@@ -6,7 +6,7 @@
 // - Rottnest tea tree: low, leaning multi-stem trunks, a wide flat dense crown of small dark olive leaves; thickets near the coast;
 // - Rottnest island pine: a straight trunk and a narrow cone of fine dark-green foliage; stands inland, often by the salt lakes.
 // Built after the island map and again after the Island Builder changes it. Off for players: ?groves turns it on.
-var GROVES_LIVE=true;var TREES_LIVE=false;/* the Tree Lab's own trees for the groves: Look Lab ?labtrees (29 Nov 2026) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
+var GROVES_LIVE=true;var TREES_LIVE=true;/* live (Paul, 29 Nov 2026: "ขึ้นเกมได้: labtrees"); ?labtrees no longer needed *//* the Tree Lab's own trees for the groves: Look Lab ?labtrees (29 Nov 2026) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
 const GROVES={on:(GROVES_LIVE||/[?&#]groves\b/.test(location.search+location.hash))&&!/[?&#]nogroves\b/.test(location.search+location.hash),trees:0,ms:0};
 window.__GROVES=GROVES;
 if(GROVES.on)(()=>{
@@ -43,13 +43,15 @@ if(GROVES.on)(()=>{
     const kind=(x,z)=>{const m=IBMAP.toMap(x,z);return I.kindAt(m[0],m[1]);};const cafe=IW(0,0);
     const ok=(x,z)=>{if(kind(x,z)!=='grass')return false;if(blocked(x,z))return false;if(Math.hypot(x-cafe.x,z-cafe.z)<13)return false;const V=window.__CAMPFISH&&__CAMPFISH.spot;if(V&&Math.hypot(x-V.x-1,z-V.z-1)<7)return false;/* not on Marlo's van */
       for(const [dx,dz] of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(kind(x+dx,z+dz)!=='grass')return false;/* keep a crown's width off paths and sand */
-      try{if(IBMAP.onPathMap&&IBMAP.onPathMap(...IBMAP.toMap(x,z),1.6))return false;}catch(e){}return true;};
+      try{if(IBMAP.onPathMap&&IBMAP.onPathMap(...IBMAP.toMap(x,z),3))return false;}catch(e){}return true;};
     const shoreD=(x,z)=>{try{return IBMAP.landD(x,z);}catch(e){return 10;}};
     /* grove centres over the whole island; tea tree thickets near the coast, pine stands inland */
     const trees=[];const minD=(x,z,r)=>trees.every(t=>Math.hypot(t.x-x,t.z-z)>r);
-    for(let g=0;g<3000&&trees.length<650;g++){const m=[(rnd()-.5)*250,(rnd()-.5)*250],c=IBMAP.toGame(m[0],m[1]);const cx=c[0],cz=c[1];if(!ok(cx,cz))continue;
+    /* fewer trees so the game stays smooth (Paul, 29 Nov 2026: 'ถ้า map โหลดช้า ลดจำนวนต้นไม้ลงให้เกมยังลื่น'): 160/220/280 by Graphics level, wider apart, 3 units off paths so Kip on a path stays in view */
+    const gq0=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),CAP=gq0.startsWith('l')?160:gq0.startsWith('m')?220:280;
+    for(let g=0;g<3000&&trees.length<CAP;g++){const m=[(rnd()-.5)*250,(rnd()-.5)*250],c=IBMAP.toGame(m[0],m[1]);const cx=c[0],cz=c[1];if(!ok(cx,cz))continue;
       const sd=shoreD(cx,cz);let pine=sd>14?rnd()<.65:rnd()<.12,n=pine?5+(rnd()*8|0):8+(rnd()*12|0),R=pine?6+rnd()*4:5+rnd()*5;
-      for(let i=0;i<n*3&&n>0;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!ok(x,z)||!minD(x,z,pine?1.9:2.2))continue;
+      for(let i=0;i<n*3&&n>0;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(!ok(x,z)||!minD(x,z,pine?2.6:3.2))continue;
         trees.push({x,z,y:groundY(x,z),pine,ht:pine?5+rnd()*3.5:3+rnd()*2.2});if(--n<=0)break;}}
     /* merged per 48-unit cell, so whole groves drop out of view together */
     const cells=new Map();trees.forEach(t=>{const k=Math.floor(t.x/48)+','+Math.floor(t.z/48);(cells.get(k)||cells.set(k,[]).get(k)).push(t);});
