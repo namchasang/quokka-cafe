@@ -6,7 +6,7 @@
 //    fish (im_wl), and it reuses this frame's shadow map instead of drawing it a second time;
 // 2. small things (tufts, flowers, bins, cups, signs...) stop casting shadows; buildings, trees and characters keep theirs.
 // Same for every Water Sea instance (Rottnest, Fremantle, South Perth). Off for players: ?fast turns it on, ?nofast forces it off.
-var FAST_LIVE=false;
+var FAST_LIVE=true;/* live (Paul, 29 Nov 2026: 'ทำทั้งสองอย่าง'); ?nofast = without */
 const FAST={on:(FAST_LIVE||/[?&#]fast\b/.test(location.search+location.hash))&&!/[?&#]nofast\b/.test(location.search+location.hash),L:26,tagged:0,noShadow:0};
 window.__FAST=FAST;
 if(FAST.on)(()=>{

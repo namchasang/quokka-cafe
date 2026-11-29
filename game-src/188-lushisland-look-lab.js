@@ -75,7 +75,7 @@ if(LUSH.on)(()=>{
       let k=T&&T.groundKind?T.groundKind(m[0],m[1]):'grass';/* the ground's own baked field: water / sand / grass, ~100x cheaper than the map's kindAt */
       if(k==='water')continue;if(blocked(x,z))continue;const y=groundY(x,z);
       if(k==='sand'){if(q<.35)J.shell.push([x,y,z,.04+Math.random()*.07]);continue;}/* no stones on the beach either (Paul, 28 Nov 2026: 'เอากรวด ก้อนหินออกจากพื้นให้หมด') */
-      const p=nz(x,z);if(p>.15&&q<.55){if(IBMAP.onPathMap&&IBMAP.onPathMap(m[0],m[1],.4))continue;/* no leaves on paths (only checked for leaves) */J.lit.push([x,y,z,.9+Math.random()*1.3]);}
+      /* no fallen leaves or twigs on the ground (Paul, 29 Nov 2026) */
 }
     if(J.i<J.n)return;job=null;commit(J);}
   function commit(J){const lit=J.lit,peb=J.peb,shell=J.shell;
@@ -90,7 +90,7 @@ if(LUSH.on)(()=>{
     /* see-through: the Foliage Engine thins leaves round one point; put it between Kip and the camera instead of on Kip */
     try{const I=IBMAP.I;if(!I.__lushUp){I.__lushUp=1;const _u=I.update;I.update=function(t,x,z,op){try{if(op&&op.reveal&&zoneOf(player.x)==='island'){const cl=camera.position.x*scene.scale.x,cz=camera.position.z,
         px=player.x+(cl-player.x)*.22,pz=player.z+(cz-player.z)*.22,m=IBMAP.toMap(px,pz);op=Object.assign({},op,{reveal:[m[0],m[1],Math.max(op.reveal[2]||2.6,4.5*(IBMAP.K||1))]});}}catch(e){}return _u.call(this,t,x,z,op);};}}catch(e){}
-    try{const T=IBMAP.I.E&&IBMAP.I.E.terr;if(T&&T.material&&!T.material.__lush){patch(T.material);try{T.setLayer('pebbles',false);}catch(e){}/* the ground's 3D pebbles and painted pebbles go too */}}catch(e){}/* the island is rebuilt after the Island Builder: patch the new ground too */
+    try{const T=IBMAP.I.E&&IBMAP.I.E.terr;if(T&&T.material&&!T.material.__lush){patch(T.material);try{T.setLayer('pebbles',false);}catch(e){}try{const F=IBMAP.I.E&&IBMAP.I.E.fol;if(F&&F.setLayer){F.setLayer('fallingleaves',false);F.setLayer('litter',false);}}catch(e){}/* the Foliage Engine's twigs and leaf litter under trees go too (Paul, 29 Nov 2026: 'เอาเศษใบไม้กิ่งไม้ออก') *//* the ground's 3D pebbles and painted pebbles go too */}}catch(e){}/* the island is rebuilt after the Island Builder: patch the new ground too */
     if(!G.parent)scene.add(G);const on=zoneOf(camTarget.x)==='island'&&!VISIT;G.visible=on;if(!on)return;
     if(!at||Math.hypot(camTarget.x-at[0],camTarget.z-at[1])>8){at=[camTarget.x,camTarget.z];rebuild(at[0],at[1]);}try{step();}catch(e){job=null;console.warn('lush',e);}})();
   /* the old box boats with a mast (WEST.boats, the lookout yachts) go from Rottnest (Paul, 29 Nov 2026: 'เอาเรือเหลี่ยมๆ ออกด้วย') */
