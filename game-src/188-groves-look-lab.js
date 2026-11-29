@@ -6,7 +6,7 @@
 // - Rottnest tea tree: low, leaning multi-stem trunks, a wide flat dense crown of small dark olive leaves; thickets near the coast;
 // - Rottnest island pine: a straight trunk and a narrow cone of fine dark-green foliage; stands inland, often by the salt lakes.
 // Built after the island map and again after the Island Builder changes it. Off for players: ?groves turns it on.
-var GROVES_LIVE=true;/* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
+var GROVES_LIVE=true;var TREES_LIVE=false;/* the Tree Lab's own trees for the groves: Look Lab ?labtrees (29 Nov 2026) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
 const GROVES={on:(GROVES_LIVE||/[?&#]groves\b/.test(location.search+location.hash))&&!/[?&#]nogroves\b/.test(location.search+location.hash),trees:0,ms:0};
 window.__GROVES=GROVES;
 if(GROVES.on)(()=>{
@@ -54,7 +54,13 @@ if(GROVES.on)(()=>{
     /* merged per 48-unit cell, so whole groves drop out of view together */
     const cells=new Map();trees.forEach(t=>{const k=Math.floor(t.x/48)+','+Math.floor(t.z/48);(cells.get(k)||cells.set(k,[]).get(k)).push(t);});
     const tg=new THREE.CylinderGeometry(.09,.16,1,6).translate(0,.5,0),d=new THREE.Object3D();
-    cells.forEach(L=>{const P=[],N=[],U=[],Ix=[];const stems=[];
+    /* every tree is now the Tree Lab's own (Tree Engine, lib/engines/trees/trees.js; Paul, 29 Nov 2026): teatree and islandpine built
+       like the lab's trees, one Tree Engine per cell so a whole grove is a handful of draws */
+    if(typeof TreeEngine!=='undefined'&&(TREES_LIVE||/[?&#]labtrees\b/.test(location.search+location.hash))){const gq=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),DN=gq.startsWith('l')?.4:gq.startsWith('m')?.55:.8;GROVES.engines=[];
+      cells.forEach(L=>{const TE=TreeEngine.create({gammaOut:true,density:DN});L.forEach((t,i)=>{const seed=(Math.round(t.x*31)^Math.round(t.z*17))+i;
+          if(t.pine)TE.plant('islandpine',t.x,t.y,t.z,seed,t.ht/8);else TE.plant('teatree',t.x,t.y,t.z,seed,t.ht/5.6);});
+        const g=TE.build();g.traverse(o=>{o.__pxSkip=1;if(o.isMesh){o.geometry.computeBoundingSphere();}});G.add(g);GROVES.engines.push(TE);});}
+    else cells.forEach(L=>{const P=[],N=[],U=[],Ix=[];const stems=[];
       L.forEach(t=>{if(t.pine){crown(t.x,t.y+t.ht*.3,t.z,t.ht*.26,t.ht*.62,170,t.ht*.12,[2,3],P,N,U,Ix,true);stems.push([t.x,t.y,t.z,t.ht*.82,.0,0,1.25,barkPine]);/* the crown() cards only go up from its centre: centre low, trunk runs up inside it (Paul, 29 Nov 2026: crown floated off the trunk) *//* dense column almost to the ground, a short trunk */}
         else{/* leaning multi-stem tea tree: each stem ends inside its own clump of leaves, so no trunk sticks out of the crown (Paul, 29 Nov 2026) */
           const k=2+(rnd()*3|0),E=new THREE.Euler(),up=new THREE.Vector3();
@@ -72,4 +78,5 @@ if(GROVES.on)(()=>{
   (function loop(){let ok=false;try{ok=IBMAP.done&&!!IBMAP.I;}catch(e){}
     const vk=(window.__CAMPFISH&&__CAMPFISH.spot)?Math.round(__CAMPFISH.spot.x)+','+Math.round(__CAMPFISH.spot.z):'';if(ok&&(builtFor!==IBMAP.I||vk!==GROVES.vk)){builtFor=IBMAP.I;GROVES.vk=vk;/* rebuilt when the island or the van's spot changes */try{build();}catch(e){GROVES.err=String(e&&e.stack||e).slice(0,300);console.warn('groves',e);}}
     try{G.visible=zoneOf(camTarget.x)==='island'&&!VISIT;}catch(e){}setTimeout(loop,1000);})();
+  (function wind(){requestAnimationFrame(wind);if(G.visible&&GROVES.engines){const t=performance.now()/1000;GROVES.engines.forEach(E=>E.update(t));}})();
 })();
