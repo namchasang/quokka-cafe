@@ -32,7 +32,7 @@ window.__IBMAP=IBMAP;
   const onPathMap=(xb,zb,e)=>pathLines().some(([P,hw])=>IslandMap.lineD(xb,zb,P)<hw+e);
   IBMAP.onPathMap=onPathMap;
   const wetCut=(h,x,z,xb,zb)=>{const dx=Math.max(WET.x1-x,0,x-WET.x2),dz=Math.max(WET.z1-z,0,z-WET.z2),d=Math.hypot(dx,dz);if(d>=4)return h;if(xb!=null&&!(d===0&&x<WET.x2-1)){/* the jetty bay stays sea even under a path stub (Paul, 20 Nov 2026: jetty and ferry sat on sand) */const m=pathLines().reduce((a,[P,hw])=>Math.min(a,IslandMap.lineD(xb,zb,P)-hw),1e9);if(m<2.4*K)return m<1.2*K?Math.max(h,.05):h;/* a land strip under the path */}const t=d/4,w=-1.4*(1-t)+h*t;return Math.min(h,w);};
-  const L=()=>SEA4.L;const yOf=h=>h<=0?L()+Math.max(h,-6):L()+(0-L())*Math.min(1,h/1.0)+Math.max(0,h-1.3)*.35;
+  const L=()=>SEA4.L;const BMH=typeof BMLOOK!=='undefined'&&BMLOOK;const yOf=h=>h<=0?L()+Math.max(h,-6):L()+(0-L())*Math.min(1,h/1.0)+Math.max(0,h-1.3)*.35;
   /* phase 4 (Paul, 14 Nov 2026): the sea follows the new island's coast. A signed distance to the new shore (+ on land, - in the
      water, game units, -9 off the grid like the old landD) is ready before the sea is built; the sea part (SEA4) reads it */
   {const D0=startDoc();PLD=D0;const N=121,CS=2,HC=IslandMap.coastFix(D0.h,N,D0.sea||0),raw=(xb,zb)=>{const fx=xb/CS+60,fz=zb/CS+60;if(fx<0||fz<0||fx>=N-1||fz>=N-1)return -4;return IslandMap.gridH(HC,N,fx,fz);};
@@ -88,7 +88,7 @@ window.__IBMAP=IBMAP;
   function build(){const t0=performance.now();cafeZ=cafeZones();
     const grp=new THREE.Group();grp.name='ibmap';grp.position.set(CX,0,CZ);grp.scale.set(-1/K,1/K,1/K);scene.add(grp);IBMAP.grp=grp;grp.updateMatrixWorld(true);
     const doc=startDoc();IBMAP.doc=doc;keep=keepSet();
-    const I=IslandMap.create({doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:true,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
+    const I=IslandMap.create({doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:!(typeof BMLOOK!=='undefined'&&BMLOOK)/* ?bmlook: the builder's own beaches and seabed */,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
       skip:{cafe:1,jetty:1,fishingboat:1,yacht:1}/* the game's own café, jetty and boats stay for now */,
       /* ground and grass in the Foliage lab's own colours (Paul, 14 Nov 2026) */noGrow:(xb,zb)=>{const g=toGame(xb,zb);return inCafe(g[0],g[1]);},fol:{radius:FOLR},
       /* every engine on the island (Paul, 15 Nov 2026: straight to the live game): moving vehicles and Vehicle Engine boats, island folk

@@ -233,6 +233,7 @@
 188-camlock.js
 188-engmap-look-lab.js
 188-ibmap-look-lab.js
+188-bmlook-look-lab.js
 188-freomap-look-lab.js
 188-spmap-look-lab.js
 188-vpmap-look-lab.js
