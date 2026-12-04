@@ -6,7 +6,7 @@
 // - Rottnest tea tree: low, leaning multi-stem trunks, a wide flat dense crown of small dark olive leaves; thickets near the coast;
 // - Rottnest island pine: a straight trunk and a narrow cone of fine dark-green foliage; stands inland, often by the salt lakes.
 // Built after the island map and again after the Island Builder changes it. Off for players: ?groves turns it on.
-var GROVES_LIVE=true;var TREES_LIVE=true;/* live (Paul, 29 Nov 2026: "ขึ้นเกมได้: labtrees"); ?labtrees no longer needed *//* the Tree Lab's own trees for the groves: Look Lab ?labtrees (29 Nov 2026) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
+var GROVES_LIVE=false;/* off (Paul, 5 Dec 2026: trees and things on the island come only from the Island Builder); ?groves shows them */var TREES_LIVE=true;/* live (Paul, 29 Nov 2026: "ขึ้นเกมได้: labtrees"); ?labtrees no longer needed *//* the Tree Lab's own trees for the groves: Look Lab ?labtrees (29 Nov 2026) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: groves"); ?nogroves = without */
 const GROVES={on:(GROVES_LIVE||/[?&#]groves\b/.test(location.search+location.hash))&&!/[?&#]nogroves\b/.test(location.search+location.hash),trees:0,ms:0};
 window.__GROVES=GROVES;
 if(GROVES.on)(()=>{
