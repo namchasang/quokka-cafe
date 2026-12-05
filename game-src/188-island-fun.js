@@ -87,6 +87,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
   function dive(p){S.dives=(S.dives&&S.dives.day===S.day)?S.dives:{day:S.day,n:0};S.dives.n++;S.seaf=S.seaf||{};const finds=[],n=2+R(2);
     for(let i=0;i<n;i++){const W=SEAF.map(f=>f.w*(f.w<8?p.rare:1)),T=W.reduce((a,b)=>a+b,0);let r=Math.random()*T,k=0;while(r>W[k]){r-=W[k];k++;}const f=SEAF[k];S.seaf[f.id]=(S.seaf[f.id]||0)+1;finds.push(f.name);}
     S.istars=(S.istars||0)+(p.rare>=2?1:0);try{save();}catch(e){}
+    try{if(window.__onDive)window.__onDive(p);}catch(e){}/* new quests hook (188-newquests) */
     say([{who:'🤿 '+p.n,text:'Kip slips into the clear water… '+(p.k==='wreck'?'Old timbers lie in the sand, covered in weed and tiny fish.':p.k==='reef'?'Bright fish dart round the coral heads.':'Rays glide over the swaying seagrass.')},{who:'🧺 Finds',text:finds.join(', ')+'. Donate them at the museum (Sea wing).'}]);levelTick();}
   let spotPins=false;function spotTick(){const L=onIsl()?diveSpots():[];if(onIsl()&&L.length&&!spotPins){L.forEach((p,i)=>pin('dive'+i,'#ff7a59',p.x,p.z,1.4));spotPins=true;}if(!onIsl()&&spotPins){L.forEach((p,i)=>unpin('dive'+i));diveSpots().forEach((p,i)=>unpin('dive'+i));spotPins=false;}}
 

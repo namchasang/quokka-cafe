@@ -49,7 +49,7 @@ if(CAMPFUN.on&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on)(()=>{
       x.fillStyle='#2a3348';x.fillRect(20,128,180,10);x.fillStyle='#e2c27c';x.fillRect(20+180*.42,128,180*.26,10);x.fillStyle='#fff';x.fillRect(20+180*Math.min(1,t)-1,124,3,18);}
     (function loop(){if(done)return;const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(hold)t+=dt*.22;draw();if(t>=1){finish();return;}requestAnimationFrame(loop);})();
     const down=e=>{e.preventDefault();hold=true;},up=e=>{e.preventDefault();if(hold&&t>.05)finish();hold=false;};b.addEventListener('pointerdown',down);addEventListener('pointerup',up);
-    function finish(){if(done)return;done=true;removeEventListener('pointerup',up);const gold=t>=.42&&t<=.68;let line;
+    function finish(){if(done)return;done=true;removeEventListener('pointerup',up);const gold=t>=.42&&t<=.68;let line;try{if(window.__onRoast)window.__onRoast(gold);}catch(e){}
       if(gold){const pay=rw(15);S.coins+=pay;st().golden=(st().golden||0)+1;if(typeof STAM_MAX!=='undefined')S.stamina=Math.min(STAM_MAX,(S.stamina||0)+15);line='Perfectly golden! Squashed between two biscuits · +'+pay+' coins';}
       else line=t<.42?'Still pale and squishy. Tasty anyway!':'Oops, it caught fire. Charcoal on a stick.';save();msg.textContent=line;b.textContent='OK';b.onclick=()=>close(d);draw();}}
   /* ---------- 4. creek fishing ---------- */
@@ -72,11 +72,11 @@ if(CAMPFUN.on&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on)(()=>{
       x.fillStyle='rgba(180,190,255,.05)';x.beginPath();x.ellipse(W*.5,H*.42,W*.7,H*.12,-.35,0,7);x.fill();
       ST.forEach(s=>{x.globalAlpha=.55+.45*Math.sin(t*2+s.ph);x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r*(W/innerWidth),0,7);x.fill();});x.globalAlpha=1;
       x.fillStyle='#0b0d12';x.beginPath();x.moveTo(0,H);for(let i=0;i<=24;i++){const X=i/24*W;x.lineTo(X,H*.86-Math.abs(Math.sin(i*1.7))*H*.08-(i%3===0?H*.06:0));}x.lineTo(W,H);x.fill();
-      next-=1/60;if(next<=0){next=1.2+Math.random()*1.8;const sx=Math.random()*W*.8,sy=Math.random()*H*.35;shoot.push({x:sx,y:sy,vx:(5+Math.random()*4)*(W/innerWidth),vy:(2+Math.random()*2)*(W/innerWidth),l:0});}
+      next-=1/60;if(next<=0){next=(window.__METEOR&&window.__METEOR())?.35+Math.random()*.6:1.2+Math.random()*1.8;/* meteor nights (188-newquests) */const sx=Math.random()*W*.8,sy=Math.random()*H*.35;shoot.push({x:sx,y:sy,vx:(5+Math.random()*4)*(W/innerWidth),vy:(2+Math.random()*2)*(W/innerWidth),l:0});}
       for(const s of shoot){s.l+=1/60;s.x+=s.vx;s.y+=s.vy;const a=Math.max(0,1-s.l/1.1);x.strokeStyle=s.hit?`rgba(255,220,120,${a})`:`rgba(255,255,255,${a})`;x.lineWidth=(s.hit?4:2.5)*(W/innerWidth);x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x-s.vx*9,s.y-s.vy*9);x.stroke();}
       for(let i=shoot.length-1;i>=0;i--)if(shoot[i].l>1.2)shoot.splice(i,1);
       const left=Math.max(0,30-Math.floor(t));tEl.textContent=left;if(t>=30){done=true;end();return;}requestAnimationFrame(loop);})();
-    function end(){const pay=rw(Math.min(40,wishes*5));S.coins+=pay;st().wishes=(st().wishes||0)+wishes;S.time+=60;save();close(d);
+    function end(){try{if(window.__onStars)window.__onStars(wishes);}catch(e){}const pay=rw(Math.min(40,wishes*5));S.coins+=pay;st().wishes=(st().wishes||0)+wishes;S.time+=60;save();close(d);
       say(['Kip: The Milky Way goes right across the sky out here. Nothing like this over the café lights.',{who:'✨ Stargazing',text:wishes+' wish'+(wishes===1?'':'es')+' made'+(pay?' · +'+pay+' coins':'')+'. Don’t tell anyone what you wished for.'}]);}}
   /* ---------- targets on the camp map ---------- */
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);if(!here()||VISIT)return T;try{const E=CAMPPARK.E;

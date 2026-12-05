@@ -62,7 +62,7 @@ const RACE={on:false,cps:[],path:[],cum:[],ai:[],k:0,t:0,count:0,done:false,g:nu
     RACE.beam=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,46,16,1,true),beamMat);RACE.beam.renderOrder=5;g.add(RACE.beam);
     RACE.arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,1,10),M('#ffd84a'));RACE.arrow.rotation.z=-Math.PI/2;const ag=new THREE.Group();ag.add(RACE.arrow);g.add(ag);RACE.arrowG=ag;
     // Kip's craft: a hired jet ski or a boat of his own
-    prevKind=BOAT.kind||null;if(kind==='jetski'){BOATS.use(null);BOAT.g.children.forEach(c=>{c.visible=false;});myski=jetski('#2f9e98',false);BOAT.g.add(myski);BOAT.vmax=11.5;BOAT.turn=3.4;BOAT.deckY=.3;BOAT.kind='jetski';}
+    prevKind=BOAT.kind||null;if(kind==='jetski'){BOATS.use(null);BOAT.g.children.forEach(c=>{c.visible=false;});myski=jetski(window.__goldSki&&window.__goldSki()?'#e8b830':'#2f9e98',false);BOAT.g.add(myski);BOAT.vmax=11.5;BOAT.turn=3.4;BOAT.deckY=.3;BOAT.kind='jetski';}
     else BOATS.use(kind==='tour'?null:kind);
     const s=C.start,b=C.cps[0],h=Math.atan2(b.z-s.z,b.x-s.x),px=-Math.sin(h),pz=Math.cos(h);BOAT.on=true;BOAT.v=0;BOAT.x=s.x;BOAT.z=s.z;BOAT.h=h;
     // two jet-ski riders on either side, a little slower or faster than Kip's craft
@@ -71,7 +71,7 @@ const RACE={on:false,cps:[],path:[],cum:[],ai:[],k:0,t:0,count:0,done:false,g:nu
     hudEl().style.display='block';popText('Race round Rottnest! Follow the light to each buoy gate',{x:BOAT.x,y:2.2,z:BOAT.z});}
   function stop(msg){if(!RACE.on)return;RACE.on=false;clearScene();if(myski){BOAT.g.remove(myski);myski=null;}BOATS.use(prevKind);if(hud)hud.style.display='none';if(msg)toast(msg,3);}
   RACE.start=start;RACE.stop=stop;RACE.make=makeCourse;
-  function finish(){const p=place();RACE.done=true;S.race=S.race||{};const d=S.day||0;if(S.race.day!==d){S.race.day=d;S.race.paid=0;}
+  function finish(){const p=place();RACE.done=true;try{if(window.__onRaceFinish)window.__onRaceFinish(p);}catch(e){}S.race=S.race||{};const d=S.day||0;if(S.race.day!==d){S.race.day=d;S.race.paid=0;}
     let pay=0;if(S.race.paid<3&&p<=2){pay=rw(p===1?60:25);S.race.paid++;S.coins=(S.coins||0)+pay;}
     const best=S.race.best&&S.race.best<RACE.t?S.race.best:RACE.t;const rec=!S.race.best||RACE.t<S.race.best;S.race.best=best;S.race.wins=(S.race.wins||0)+(p===1?1:0);try{save();}catch(e){}
     say([{who:'🏁 Race marshal',text:(p===1?'Winner! ':p===2?'Second place! ':'Third place. ')+'Your time '+fmt(RACE.t)+(rec?' · new best!':' · best '+fmt(best))+'.'+(pay?' +'+pay+' coins.':p<=2?' (Prize money is for the first three races each day.)':' Have another go!')}]);

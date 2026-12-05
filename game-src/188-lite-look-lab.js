@@ -16,7 +16,7 @@ window.__LITE=LITE;
 if(LITE.on)(()=>{
   const lv=()=>String((window.GFX&&GFX.level)||'');const lite=()=>LITE.force||lv()!=='high';
   let state=null,hooked=null;
-  function terr(){return typeof IBMAP!=='undefined'&&IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.terr;}
+  function terr(){try{return IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.terr;}catch(e){return null;}}/* IBMAP is a later const: typeof alone throws before it exists */
   function apply(){const T=terr();if(!T)return;const on=lite(),k=on+'|'+lv();
     if(k!==state){const was=state;state=k;if(!was||was.split('|')[0]!==String(on))LITE.OFF.forEach(n=>{try{T.setLayer(n,!on);}catch(e){}});
       PR.max=on?(lv()==='low'?.85:1):0;if(on)setPR(PR.max);else if(lv()==='medium')setPR(Math.min(window.devicePixelRatio||1,1.25));}

@@ -250,6 +250,7 @@
 188-menu-unlocks.js
 188-offroad.js
 188-campfun-look-lab.js
+188-newquests-look-lab.js
 188-cafe-area-settle.js
 188-camp-atv.js
 188-bay-boats-look-lab-toon.js
