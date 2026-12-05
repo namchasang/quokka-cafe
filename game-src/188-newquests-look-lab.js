@@ -10,7 +10,7 @@
 //     Remy's Challenge (win 3 boat races: a gold jet ski)
 // The story cast (Mina and her chicks Pip, Squall and Crumb, Bob, Remy, Nonna Shell, Old Hoot) stand on the island as Anime Character
 // Engine models. Quests sit in the side-quest log (SIDEQ) and are moved on by this part only. Off for players: NQ_LIVE=false.
-var NQ_LIVE=false;
+var NQ_LIVE=true;/* live: Paul, 5 Dec 2026 "ขึ้นเกมได้: เควสใหม่" (?nonewquests = off) */
 const NQ={on:(NQ_LIVE||/[?&#]newquests\b/.test(location.search+location.hash))&&!/[?&#]nonewquests\b/.test(location.search+location.hash)};window.__NQ=NQ;
 if(NQ.on)(()=>{
   const st=()=>{S.nq=S.nq||{};const n=S.nq;n.met=n.met||{};n.bond=n.bond||{};n.bag=n.bag||{};return n;};

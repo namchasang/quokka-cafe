@@ -241,7 +241,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-groves-look-lab.js | 22884-22967 | 11 | GROVES_LIVE, GROVES |
 | 188-camlock.js | 22968-22972 | 0 | CAMLOCK_LIVE |
 | 188-engmap-look-lab.js | 22973-23030 | 9 | ENGMAP_LIVE, ENGMAP |
-| 188-ibmap-look-lab.js | 23031-23231 | 107 | embedded data, do not open |
+| 188-ibmap-look-lab.js | 23031-23231 | 106 | embedded data, do not open |
 | 188-bmlook-look-lab.js | 23232-23256 | 2 |  |
 | 188-freomap-look-lab.js | 23257-23378 | 17 | FREOMAP_LIVE, FREOMAP_GM, FREOMAP |
 | 188-spmap-look-lab.js | 23379-23509 | 16 | SPMAP_LIVE, SPMAP |
