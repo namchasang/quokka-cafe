@@ -1524,6 +1524,12 @@ const MAKE={seal,picnic,sandcastle,dogfetch,flock,fishjump,sitter,swimmer,sunbat
 function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;const scene=o.scene,H=o.heightAt||(()=>0),K=o.kindAt||(()=>'grass'),W=o.water||((x,z)=>H(x,z)<0),B=o.bounds||[-50,-50,50,50],P=o.paths||[],agents=[],r=rnd(o.seed||7);
   const pathPt=(pi,s)=>{const p=P[pi];let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let d=Math.max(0,Math.min(1,s))*L;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const t=d/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,L];}d-=l;}const e=p[p.length-1];return[e[0],e[1],L];};
+  /* paths join into one network (Paul, 5 Dec 2026: 'ทางเดินเชื่อมต่อกันเป็นเส้นเดียว จักรยานและคนเดินสัญจรได้ตลอดทั้งเส้น'): at the end of a path,
+     walkers, joggers and cyclists carry on along any path that touches that end (its end or its middle) instead of turning back */
+  const LINK=P.map(()=>[[],[]]);{const proj=(p,x,z)=>{let L=0,best=1e9,bs=0;const seg=[];for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l;}let acc=0;
+      for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;const t=l2?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)):0;const d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<best){best=d;bs=(acc+seg[i-1]*t)/(L||1);}acc+=seg[i-1];}return[best,bs];};
+    P.forEach((p,i)=>{if(!p||p.length<2)return;[0,1].forEach(e=>{const q=e?p[p.length-1]:p[0];P.forEach((o,j)=>{if(j===i||!o||o.length<2)return;const[d,sj]=proj(o,q[0],q[1]);if(d<1.6)LINK[i][e].push([j,sj]);});});});}
+  const nextPath=a=>{const e=a.s>=1?1:0,L=LINK[a.pi]&&LINK[a.pi][e];if(!L||!L.length||r()<.12)return false;const[j,sj]=L[r()*L.length|0];a.pi=j;a.s=Math.max(0,Math.min(1,sj));a.dir=sj<.02?1:sj>.98?-1:(r()<.5?1:-1);return true;};
   const where=test=>{for(let i=0;i<80;i++){const x=B[0]+r()*(B[2]-B[0]),z=B[1]+r()*(B[3]-B[1]);if(test(x,z))return[x,z];}return[0,0];};
   function spawn(kind,n,op){op=op||{};for(let i=0;i<n;i++){const G=MAKE[kind](r);G.traverse(q=>{q.__pxSkip=1;});scene.add(G);const a={kind,G,x:0,z:0,y:0,h:r()*6.28,v:0,t:r()*10,st:'go',ph:r()*6,op};
       if(kind==='walker'||kind==='jogger'||kind==='cyclist'){a.pi=r()*P.length|0;a.s=r();a.dir=r()<.5?1:-1;a.side=(r()-.5)*.5;a.v={walker:1.1,jogger:2.8,cyclist:4.2}[kind]*(.85+r()*.3);
@@ -1547,7 +1553,7 @@ function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;const scene=o.scene
   return{agents,spawn,setLayer(k,on){if(on)hidden.delete(k);else hidden.add(k);},
     near:(x,z,R)=>agents.filter(a=>Math.hypot(a.x-x,a.z-z)<R),
     update(t,dt,op){op=op||{};const night=op.night||0;const nr=op.near;/* near:[x,z,r] = only folk within r of the camera move and draw (phones) */agents.forEach(a=>{const G=a.G,u=G.userData;if(nr){const dx=a.x-nr[0],dz=a.z-nr[1];if(dx*dx+dz*dz>nr[2]*nr[2]){G.visible=false;return;}}a.t+=dt;const out=hidden.has(a.kind)||(night>.6&&a.kind!=='gull'&&a.kind!=='dolphin'&&a.kind!=='boat'&&a.kind!=='fishjump'&&a.kind!=='seal');G.visible=!out;if(out)return;
-      if(a.kind==='walker'||a.kind==='jogger'||a.kind==='cyclist'){if(a.st==='rest'){a.rest-=dt;if(a.rest<=0)a.st='go';}else{const [,,L]=pathPt(a.pi,0);a.s+=a.dir*a.v*dt/L;if(a.s>1||a.s<0){a.dir*=-1;a.s=Math.max(0,Math.min(1,a.s));if(a.kind==='walker'&&r()<.5){a.st='rest';a.rest=2+r()*5;}}
+      if(a.kind==='walker'||a.kind==='jogger'||a.kind==='cyclist'){if(a.st==='rest'){a.rest-=dt;if(a.rest<=0)a.st='go';}else{const [,,L]=pathPt(a.pi,0);a.s+=a.dir*a.v*dt/L;if(a.s>1||a.s<0){a.s=Math.max(0,Math.min(1,a.s));if(!nextPath(a)){a.dir*=-1;if(a.kind==='walker'&&r()<.5){a.st='rest';a.rest=2+r()*5;}}}
           const p=pathPt(a.pi,a.s),q=pathPt(a.pi,a.s+a.dir*.01),hh=Math.atan2(q[0]-p[0],q[1]-p[1]);a.h=hh;const nx=Math.cos(hh),nz=-Math.sin(hh);a.x=p[0]+nx*a.side;a.z=p[1]+nz*a.side;}
         const mv=a.st==='go'?1:0,ph=a.t*(a.kind==='walker'?6:a.kind==='jogger'?11:8);u.legs.forEach((l,i)=>l.rotation.x=Math.sin(ph+i*Math.PI)*.6*mv);u.arms.forEach((l,i)=>l.rotation.x=a.kind==='cyclist'?-1.1:Math.sin(ph+i*Math.PI+Math.PI)*.5*mv);
         if(u.bike)u.bike.children.slice(0,2).forEach(w=>w.rotation.x=a.t*6);G.position.set(a.x,H(a.x,a.z)+(a.kind==='jogger'?Math.abs(Math.sin(ph))*.06:0),a.z);G.rotation.y=a.h;}
@@ -2266,7 +2272,7 @@ const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sig
 function makeBiz(b,BB,BP,par){const d=BIZ[b.t];if(!d)return new THREE.Group();let G;
   if(d.prop)G=BP.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});
   else if(d.boat){G=boatMesh(d.boat);G.position.set(b.x,doc.sea,b.z);G.rotation.y=b.r||0;G.userData.boat=1;par.add(G);}
-  else{G=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));if(BS!==1)G.scale.setScalar(BS);
+  else{G=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));G.scale.setScalar(fit45(G));
     if(d.pool){const pool=new THREE.Mesh(new THREE.BoxGeometry(5,.3,2.4),new THREE.MeshLambertMaterial({color:0x4ac0e0,emissive:0x0a3040}));pool.position.set(0,.16,(d.d||9)/2+3.6);G.add(pool);const deck=new THREE.Mesh(new THREE.BoxGeometry(6.4,.14,3.6),LM('#c8a878'));deck.position.set(0,.07,(d.d||9)/2+3.6);G.add(deck);}}
   /* stars over the business show its level */const c=document.createElement('canvas');c.width=128;c.height=40;const x=c.getContext('2d');x.font='bold 30px system-ui';x.textAlign='center';x.fillStyle='#ffd84a';x.strokeStyle='#5a3a10';x.lineWidth=4;const t='★'.repeat(b.lv||1);x.strokeText(t,64,30);x.fillText(t,64,30);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(2.4,.75,1);const bb=new THREE.Box3().setFromObject(G);const sc=G.scale.y||1;sp.position.set(0,((bb.max.y-G.position.y)+1.6)/sc,0);sp.scale.set(2.4/sc,.75/sc,1);sp.renderOrder=8;G.add(sp);return G;}
@@ -2301,6 +2307,13 @@ function mergeRoads(){const R=doc.roads,same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[
     for(const ea of[0,1])for(const eb of[0,1]){const pa=ea?A.pts[A.pts.length-1]:A.pts[0],pb=eb?B.pts[B.pts.length-1]:B.pts[0];if(!same(pa,pb))continue;
       const da=dirAt(A.pts,ea),db=dirAt(B.pts,eb),alone=!R.some((r,k)=>k!==i&&k!==j&&r.pts.some(p=>same(p,pa)));if(da[0]*db[0]+da[1]*db[1]>-.94&&!alone)continue;/* carry on straight, or a plain corner where only these two meet: one road that bends */
       const PA=ea?A.pts:A.pts.slice().reverse(),PB=eb?B.pts.slice().reverse():B.pts;A.pts=PA.concat(PB.slice(1));R.splice(j,1);changed=true;n++;break outer;}}}return n;}
+/* paths drawn end to end become one path (Paul, 5 Dec 2026: 'ทางเดินเมื่อสร้างแล้ว ให้เชื่อมต่อกันเป็นเส้นเดียว'): a new path that starts or ends on
+   another path's end joins it; weldPaths snaps ends onto any path they touch, and the Life Engine walks on across every join */
+function mergePaths(){const R=doc.paths||[],same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1.2;let changed=true,n=0;
+  while(changed){changed=false;outer:for(let i=0;i<R.length;i++)for(let j=0;j<R.length;j++){if(i===j)continue;const A=R[i],B=R[j];if((A.kind||'path')!==(B.kind||'path')||A.pts.length<2||B.pts.length<2)continue;
+    for(const ea of[0,1])for(const eb of[0,1]){const pa=ea?A.pts[A.pts.length-1]:A.pts[0],pb=eb?B.pts[B.pts.length-1]:B.pts[0];if(!same(pa,pb))continue;
+      if(R.some((r,k)=>k!==i&&k!==j&&[r.pts[0],r.pts[r.pts.length-1]].some(p=>same(p,pa))))continue;/* three or more meet: a junction stays a junction */
+      const PA=ea?A.pts:A.pts.slice().reverse(),PB=eb?B.pts.slice().reverse():B.pts;A.pts=PA.concat(PB.slice(1));A.w=Math.max(A.w||1.2,B.w||1.2);R.splice(j,1);changed=true;n++;break outer;}}}return n;}
 const YARD=1.0;
 /* front yard: paving from the front of a building (terrace included) to the kerb of the road it faces, so no shop sits on grass gaps or on the road */
 const YARDM=new THREE.MeshLambertMaterial({color:new THREE.Color('#d9cfb6').convertSRGBToLinear(),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -2319,9 +2332,12 @@ function gridRoads(){if(!GRID||doc.gridfix)return;doc.gridfix=1;let ch=0;doc.roa
     /* a diagonal step becomes an L along the grid */const Q=[];P.forEach((a,i)=>{const l=Q[Q.length-1];if(l&&l[0]!==a[0]&&l[1]!==a[1])Q.push([a[0],l[1]]);Q.push(a);});if(JSON.stringify(Q)!==JSON.stringify(r.pts)){r.pts=Q;ch++;}});
   doc.roads=doc.roads.filter(r=>r.pts.length>1);if(ch){mergeRoads();doc.settled3_0_75=0;Object.keys(doc).filter(k=>k.startsWith('settled3_')).forEach(k=>delete doc[k]);rebuild();save();}}
 function railClean(){if(!PLAYER||doc.railclean)return;doc.railclean=1;const n0=doc.roads.length+doc.paths.length;doc.roads=doc.roads.filter(r=>!roadVsRail(r.pts,r.type));doc.paths=doc.paths.filter(p=>!roadVsRail(p.pts,'lane'));const n=n0-doc.roads.length-doc.paths.length;if(n){rebuild();save();toast('เอาถนนที่ทับรางหรือสถานีออก '+n+' เส้น');}}
-function settleOffRoads(){railClean();gridRoads();islandVehicles();if(mergeRoads()){rebuild(REB.roads);save();}const KEY='settled3_'+BS;if(doc[KEY])return;let n=0;doc.bld.forEach((b,i)=>{const G=E.bld&&E.bld.list?E.bld.list[i]:null;if(!G||b.fixed)return;const F=realFoot(G);if(!footOnRoad(b.x,b.z,b.r||0,F,.1)){/* not on a road: still pull it up to the kerb + yard if it faces a road close by (sizes changed) */const sn=snapB(b.x,b.z,0,F);if(!sn||Math.abs(((sn.r-(b.r||0)+Math.PI*3)%(Math.PI*2))-Math.PI)>.3||Math.hypot(sn.x-b.x,sn.z-b.z)<.3||footOnRoad(sn.x,sn.z,sn.r,F,.1)||doc.bld.some((o,k)=>k!==i&&Math.hypot(o.x-sn.x,o.z-sn.z)<4))return;b.x=sn.x;b.z=sn.z;b.r=sn.r;n++;return;}const sn=snapB(b.x,b.z,0,F);if(sn&&!footOnRoad(sn.x,sn.z,sn.r,F,.1)){b.x=sn.x;b.z=sn.z;b.r=sn.r;n++;}});
+function settleOffRoads(){railClean();gridRoads();islandVehicles();if(mergeRoads()){rebuild(REB.roads);save();}try{if(mergePaths()){rebuild(['terr','fol','life']);save();}}catch(e){}const KEY='settled3_'+BS;if(doc[KEY])return;let n=0;doc.bld.forEach((b,i)=>{const G=E.bld&&E.bld.list?E.bld.list[i]:null;if(!G||b.fixed)return;const F=realFoot(G);if(!footOnRoad(b.x,b.z,b.r||0,F,.1)){/* not on a road: still pull it up to the kerb + yard if it faces a road close by (sizes changed) */const sn=snapB(b.x,b.z,0,F);if(!sn||Math.abs(((sn.r-(b.r||0)+Math.PI*3)%(Math.PI*2))-Math.PI)>.3||Math.hypot(sn.x-b.x,sn.z-b.z)<.3||footOnRoad(sn.x,sn.z,sn.r,F,.1)||doc.bld.some((o,k)=>k!==i&&Math.hypot(o.x-sn.x,o.z-sn.z)<4))return;b.x=sn.x;b.z=sn.z;b.r=sn.r;n++;return;}const sn=snapB(b.x,b.z,0,F);if(sn&&!footOnRoad(sn.x,sn.z,sn.r,F,.1)){b.x=sn.x;b.z=sn.z;b.r=sn.r;n++;}});
   doc[KEY]=1;if(n){rebuild(REB.bld||['bld']);save();toast('ขยับร้าน '+n+' หลังออกจากถนน');}}/* front yard between the front of a shop (terrace included) and the kerb */
-function addBld(b){const G=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}));if(G&&BS!==1)G.scale.setScalar(BS);if(G&&b.s==='cafe'&&b.fixed)kipCafe(G);return G;}
+/* houses and businesses are all 4 x 5 (width x depth) on the map (Paul, 5 Dec 2026: 'บ้านและธุรกิจ ให้มีขนาด 4x5'): each one is scaled evenly so
+   its walls fit a 4 x 5 box; fixed landmarks (Kip's café, the lighthouse) keep their size. The game's IslandMap does the same. */
+function fit45(G){const f=G&&G.userData&&G.userData.foot;if(!f)return BS;const w=f[2]-f[0],d=f[3]-f[1];return w>0&&d>0?Math.min(4/w,5/d):BS;}
+function addBld(b){const G=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}));if(G)G.scale.setScalar(b.fixed?BS:fit45(G));if(G&&b.s==='cafe'&&b.fixed)kipCafe(G);return G;}
 /* Kip's café is drawn with the game's own café model (Paul, 23 Nov 2026: "ร้านคาเฟ่ ขอร้านใหม่แบบ 3D"), in the style the player picked in the
    game (read from the game save of the slot the builder was opened from); the kit's stand-in stays only as the footprint for picking */
 function kipCafe(G){if(typeof KipCafe==='undefined')return;try{let st='classic';const sl=(location.search.match(/[?&]slot=(\d+)/)||[])[1];
@@ -2437,9 +2453,9 @@ const gB=BuildingKit.create({scene:new THREE.Group(),heightAt:()=>0}),gP=PropsEn
 function seeThrough(G){G.traverse(o=>{if(o.material){const m=(Array.isArray(o.material)?o.material:[o.material]).map(x=>{const c=x.clone();c.transparent=true;c.opacity=.6;c.depthWrite=false;return c;});o.material=Array.isArray(o.material)?m:m[0];o.castShadow=false;}});}
 function clearGhost(){if(ghost.obj){ghost.grp.remove(ghost.obj);ghost.obj=null;}ghost.grp.visible=false;}
 function makeGhost(){if(ghost.obj){ghost.grp.remove(ghost.obj);ghost.obj=null;}const k=st.cat,p=st.pick;let G=null,rad=1;
-  if(k==='build'&&p){G=gB.build({style:p,sign:st.sign||SAMPLE_SIGN[p],wall:st.wall||undefined});const f=G.userData.foot;rad=Math.hypot(f[2]-f[0],f[3]-f[1])/2*BS;G.position.set(0,0,0);G.scale.setScalar(BS);}
+  if(k==='build'&&p){G=gB.build({style:p,sign:st.sign||SAMPLE_SIGN[p],wall:st.wall||undefined});const f=G.userData.foot,k45=fit45(G);rad=Math.hypot(f[2]-f[0],f[3]-f[1])/2*k45;G.position.set(0,0,0);G.scale.setScalar(k45);}
   else if(k==='decor'&&p){const o={};if(p==='fence')o.lines=[[-2,0],[2,0]];if(p==='jetty')o.lines=[[0,0],[0,10]];G=gP.add(p,0,0,o);rad=p==='jetty'?5:1.2;}
-  else if(k==='biz'&&p){const d=BIZ[p];if(d.prop)G=gP.add(d.prop,0,0,{sign:d.sign});else if(d.boat)G=boatMesh(d.boat);else{G=gB.build(bopts(d,{}));G.scale.setScalar(BS);}
+  else if(k==='biz'&&p){const d=BIZ[p];if(d.prop)G=gP.add(d.prop,0,0,{sign:d.sign});else if(d.boat)G=boatMesh(d.boat);else{G=gB.build(bopts(d,{}));G.scale.setScalar(fit45(G));}
     const f=(G.userData&&G.userData.foot)||[-2,-2,2,2];rad=d.boat?(d.boat==='ferry'?5.5:d.boat==='party'?4:3):Math.hypot(f[2]-f[0],f[3]-f[1])/2;G.position.set(0,0,0);}
   else if(k==='veh'&&p){const hold=new THREE.Group();gV=VehicleEngine.create({scene:hold,heightAt:()=>0});const v=gV.add(p,0,0,{color:st.vc||undefined});G=hold;rad=Math.max(1.4,(v.L||3)/2+.4);}
   else if((k==='nature'&&p)||(st.moving)){rad=1.2;}
@@ -2516,7 +2532,7 @@ function select(s){st.sel=s;const p=selPos(s),o=doc[s.type][s.i];selRing.visible
   /* permanent fixtures (Kip's café, the jetty, landmarks): no move, turn, copy or remove (Paul, 14 Nov 2026) */if(o&&o.fixed&&!MASTER){const UPK=fixUpKind(s,o);bub.innerHTML=`<b>📌 ${FIXNAME(s,o)}<br><small>${UPK?'ย้ายหรือรื้อไม่ได้ อัปเกรดได้':'ที่สำคัญของเกาะ ย้ายหรือรื้อไม่ได้'}</small></b>${UPK?'<button data-a=fixup title="อัปเกรด" class=up>⬆<small>อัปเกรด</small></button>':''}<button data-a=x>✕</button>`;bub.classList.add('on');bub.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a==='fixup'?fixUpgrade(UPK):act(b.dataset.a));return;}
   if(s.type==='biz'){const d=BIZ[o.t],lv=o.lv||1,up=lv<3?Math.round(d.price*UPF[lv+1]):0;bub.innerHTML=`<b>${d.ic} ${d.n} ${'★'.repeat(lv)}<br><small>+${money(bizInc(o))}/${d.rent?'คืน':'วัน'}</small></b>${lv<3?`<button data-a=up title="อัปเกรด" class=up>⬆<small>${money(up)}</small></button>`:''}${menuOf(o.t)?`<button data-a=menu title="เมนู">📜<small>${menuOf(o.t).filter(x=>x.ok).length}/${menuOf(o.t).length}</small></button>`:''}<button data-a=rot title="หมุน">⟳</button><button data-a=move title="ย้าย">✥</button><button data-a=del title="ขาย">💲</button><button data-a=x>✕</button>`;bub.classList.add('on');bub.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));return;}
   const name=s.type==='stHut'?'สถานีรถไฟ':s.type==='bld'?(BNAME[o.s]||o.s)+(o.sign?' · '+o.sign:''):s.type==='veh'?VehicleEngine.KINDS[o.k].name:s.type==='props'?o.k:s.type==='trees'?'ต้นไม้':s.type==='roads'?'ถนน':'ทางเดิน';const canMove=o.x!=null,canRot=s.type==='stHut'||s.type==='bld'||s.type==='props'||s.type==='veh';
-  bub.innerHTML=`<b>${name}</b>${canRot?'<button data-a=rot title="หมุน">⟳</button>':''}${canMove?'<button data-a=move title="ย้าย">✥</button><button data-a=copy title="คัดลอก">⧉</button>':''}<button data-a=del title="รื้อ">🗑</button><button data-a=x>✕</button>`;bub.classList.add('on');
+  bub.innerHTML=o&&o.fixed?`<b>📌 ${FIXNAME(s,o)}<br><small>ย้ายได้ ลบไม่ได้</small></b>${canRot?'<button data-a=rot title="หมุน">⟳</button>':''}${canMove?'<button data-a=move title="ย้าย">✥</button>':''}<button data-a=x>✕</button>`:`<b>${name}</b>${canRot?'<button data-a=rot title="หมุน">⟳</button>':''}${canMove?'<button data-a=move title="ย้าย">✥</button><button data-a=copy title="คัดลอก">⧉</button>':''}<button data-a=del title="รื้อ">🗑</button><button data-a=x>✕</button>`;bub.classList.add('on');
   bub.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));}
 /* café and jetty upgrades from the builder (brief quokka-cafe-jetty-upgrade, Look Lab ?ibup in the game, 19 Nov 2026): the game opens the builder with &up=1;
    tapping Kip's café or the jetty shows '⬆ อัปเกรด', which saves and goes back to the game with that upgrade panel open (the game keeps the levels, coins and models) */
@@ -2529,7 +2545,7 @@ function askRemove(n){if((doc[n.type][n.i]||{}).fixed){toast('📌 '+FIXNAME(n,d
   const nm=n.type==='biz'?BIZ[o.t].n:n.type==='veh'?VehicleEngine.KINDS[o.k].name:n.type==='bld'?(BNAME[o.s]||o.s):n.type==='props'?o.k:n.type==='trees'?'ต้นไม้':n.type==='roads'?'ถนน':'ทางเดิน';
   propose({kind:'remove',x:pp.x,z:pp.z,label:(n.type==='biz'?'ขาย':'รื้อ')+nm+(refund&&!freeMode()?' ได้คืน '+money(refund):'')+'?',ok:()=>{snap();if(!freeMode()&&refund)earn(refund,pp);doc[n.type].splice(n.i,1);rebuild(REB[n.type]);save();hud();puff({x:pp.x,z:pp.z});deselect();toast('รื้อแล้ว');},no:()=>{deselect();}});}
 function deselect(){selRing.material.color.set(0xffffff);st.sel=null;st.moving=null;selRing.visible=false;bub.classList.remove('on');}
-function act(a){const s=st.sel;if(!s)return;const arr=doc[s.type],o=arr[s.i];if(o&&o.fixed&&a!=='x')return;if(a==='menu'&&o&&o.t){showMenu(o.t);return;}
+function act(a){const s=st.sel;if(!s)return;const arr=doc[s.type],o=arr[s.i];if(o&&o.fixed&&a!=='x'&&!(MASTER&&(a==='move'||a==='rot')))return;/* Master Builder: fixed pieces (the jetty...) move and turn, never copied or removed (Paul, 5 Dec 2026) */if(a==='menu'&&o&&o.t){showMenu(o.t);return;}
   if(a==='x')return deselect();
   if(a==='up'){const lv=o.lv||1,up=Math.round(BIZ[o.t].price*UPF[lv+1]);if(lv>=3)return;if(!canPay(up)){toast('เงินไม่พอ ต้องใช้ '+money(up));return;}bub.classList.remove('on');
     propose({kind:'up',x:o.x,z:o.z,label:'อัปเกรดเป็น '+'★'.repeat(lv+1)+' '+money(up)+'?',ok:()=>{snap();pay(up,o);o.lv=lv+1;rebuild(['biz']);save();hud();toast('ได้ '+money(bizInc(o))+'/'+(BIZ[o.t].rent?'คืน':'วัน')+' แล้ว');select(s);},no:()=>select(s)});return;}
@@ -2636,7 +2652,7 @@ addEventListener('pointerup',e=>{const d=down;down=null;if(!d)return;ctl.enabled
         add.forEach(o=>{const P=o.pts,s0=P[0],s1=P[P.length-1];let used=false;
           if(same(s1,NP[0])){NP.splice(0,1,...P);used=true;}else if(same(s0,NP[0])){NP.splice(0,1,...P.slice().reverse());used=true;}
           else if(same(s0,NP[NP.length-1])){NP.splice(NP.length-1,1,...P);used=true;}else if(same(s1,NP[NP.length-1])){NP.splice(NP.length-1,1,...P.slice().reverse());used=true;}
-          if(!used)L.push(o);});D.pts=NP;}const pts=D.pts.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]);if(D.kind==='road'){doc.roads.push({pts,type:D.type});mergeRoads();rebuild(REB.roads);}else{doc.paths.push({pts,w:1.2,kind:D.type});rebuild(['terr','fol','life']);}save();hud();toast('สร้างแล้ว');},no:()=>{st.draw=null;drawLine();}});return;}
+          if(!used)L.push(o);});D.pts=NP;}const pts=D.pts.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]);if(D.kind==='road'){doc.roads.push({pts,type:D.type});mergeRoads();rebuild(REB.roads);}else{doc.paths.push({pts,w:1.2,kind:D.type});try{weldPaths(doc);mergePaths();}catch(e){}rebuild(['terr','fol','life']);}save();hud();toast('สร้างแล้ว');},no:()=>{st.draw=null;drawLine();}});return;}
   const moved=Math.hypot(e.clientX-d.x,e.clientY-d.y),tap=moved<8&&performance.now()-d.t<500;if(!tap||e.target!==cv)return;const p=pick(e);if(!p)return;
   if(st.moving){if(pend)cancelPend(true);const m=st.moving;ghost.grp.visible=true;st.hold=true;ghost.grp.position.set(p.x,Hg(p.x,p.z),p.z);okRing.scale.setScalar(m.type==='bld'?5:1.4);
     propose({kind:'move',x:p.x,z:p.z,label:m.copy?'วางสำเนาตรงนี้?':'ย้ายมาตรงนี้?',ok:()=>{st.hold=false;ghost.grp.visible=false;placeMoved(p);},no:()=>{st.hold=false;ghost.grp.visible=false;}});return;}
@@ -2703,7 +2719,7 @@ let newArm=0;function confirmNew(){if(Date.now()-newArm<3000)return true;newArm=
 
 /* ---------- start ---------- */
 Sky.setWeather(doc.sky.wx||'sunny');rebuild();try{settleOffRoads();}catch(e){console.error(e);}setMode();hud();
-let last=performance.now();window.__ed={doc:()=>doc,E,rebuild,cam,ctl};
+let last=performance.now();window.__ed={doc:()=>doc,E,rebuild,cam,ctl,select:s=>select(s),act:a=>act(a),st:()=>st,bub:()=>bub};
 (function loop(){requestAnimationFrame(loop);ctl.update();const now=performance.now(),t=now/1000,dt=Math.min(.1,(now-last)/1000);last=now;
   if(E.bizBoats)E.bizBoats.forEach(o=>{if(st.moving&&st.moving.type==='biz')return;if(!o.R){o.g.position.y=doc.sea+Math.sin(t*1.3+o.ph)*.05;return;}o.ph+=dt*o.sp*14/o.R;const a=o.ph;o.g.position.set(o.b.x+Math.cos(a)*o.R,doc.sea+Math.sin(t*1.3+o.ph)*.05,o.b.z+Math.sin(a)*o.R);o.g.rotation.y=-a-Math.PI;o.g.rotation.z=Math.sin(t*1.1+o.ph)*.03;});
   if(down&&down.brush)brush(down.brush,dt*.6);

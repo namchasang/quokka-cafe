@@ -138,20 +138,22 @@ function create(o){
   if(o.landOnly){/* the host keeps its own sea and seabed: drop the ground's underwater triangles */const gm=E.terr.mesh.geometry,P=gm.attributes.position,I=gm.index.array,keep=[];const up=v=>P.getY(v)>SEA-.25;
     for(let i=0;i<I.length;i+=3)if(up(I[i])||up(I[i+1])||up(I[i+2]))keep.push(I[i],I[i+1],I[i+2]);gm.setIndex(keep);}
   G.terr.add(E.terr.mesh);
+  /* houses and businesses: walls fit a 4 x 5 box, like the builder (Paul, 5 Dec 2026) */
+  const fit45=g=>{const f=g&&g.userData&&g.userData.foot;if(!f)return BS;const w=f[2]-f[0],d=f[3]-f[1];return w>0&&d>0?Math.min(4/w,5/d):BS;};
   /* props (the jetty is fixed; bus stops are pinned: movable, never removed) */
   E.props=PropsEngine.create(Object.assign({scene:G.props,heightAt:Hg},G0));
   doc.props.forEach(p=>{if(skip[p.k])return;const q={rot:p.k==='fence'||p.k==='jetty'?0:p.r||0};if(p.k==='fence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0);q.lines=[[p.x-c*2,p.z+s*2],[p.x+c*2,p.z-s*2]];}
     if(p.k==='jetty'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||10;q.lines=[[p.x,p.z],[p.x+s*L,p.z+c*L]];if(p.w)q.width=p.w;}if(p.k==='boardwalk'||p.k==='dunefence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||8;q.lines=[[p.x-s*L/2,p.z-c*L/2],[p.x+s*L/2,p.z+c*L/2]];q.rot=0;}try{for(const k in p)if(!/^(k|x|z|r|lines|w)$/.test(k)&&q[k]===undefined)q[k]=p[k];if(p.lines&&p.lines.length>1){q.lines=p.lines;if(p.w)q.width=p.w;}E.props.add(p.k,p.x,p.z,q);}catch(e){console.warn('islandmap prop',p.k,e);}});
   /* buildings */
   E.bld=BuildingKit.create(Object.assign({scene:G.bld,heightAt:Hg},G0));E.bld.list=doc.bld.map(b=>{if(skip[b.s])return null;let grp=null;try{grp=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}/* extra Building Kit options (size, floors, colours) for maps made in code */));}catch(e){console.warn('islandmap bld',b.s,e);}
-    if(grp&&BS!==1)grp.scale.setScalar(BS);if(grp){const f=footOf(grp,b);if(f)FP.push(f);}return grp;});
+    if(grp)grp.scale.setScalar(b.fixed?BS:fit45(grp));if(grp){const f=footOf(grp,b);if(f)FP.push(f);}return grp;});
   /* businesses: shops and rentals from the Building Kit, bought boats sail a loop in deep water */
   const BQ=[];E.biz=[];G.biz=new THREE.Group();G.biz.name='im_biz';par.add(G.biz);{const BB=BuildingKit.create(Object.assign({scene:G.biz,heightAt:Hg},G0));let PB=null;
     (doc.biz||[]).forEach((b,i)=>{const d=BIZ[b.t];if(!d)return;let grp=null;try{
       if(d.boat&&typeof VehicleEngine!=='undefined'){BQ.push({b,d,i});return;}/* Vehicle Engine boats, added with the vehicles below */
       if(d.boat){grp=boatMesh(d.boat);grp.position.set(b.x,SEA,b.z);grp.rotation.y=b.r||0;G.biz.add(grp);let R0=0;for(const R of[14,11,8,6,4]){let ok=true;for(let a=0;a<6.28&&ok;a+=.4)if(Hg(b.x+Math.cos(a)*R,b.z+Math.sin(a)*R)>SEA-.6)ok=false;if(ok){R0=R;break;}}E.biz.push({g:grp,b,R:R0,ph:i*1.7,sp:{fishing:.05,party:.035,ferry:.03}[d.boat]||.04});}
       else if(d.prop){PB=PB||PropsEngine.create(Object.assign({scene:G.biz,heightAt:Hg},G0));grp=PB.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});}
-      else{grp=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));if(grp&&BS!==1)grp.scale.setScalar(BS);if(grp){const f=footOf(grp,b);if(f)FP.push(f);}}}catch(e){console.warn('islandmap biz',b.t,e);}});}
+      else{grp=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));if(grp)grp.scale.setScalar(fit45(grp));if(grp){const f=footOf(grp,b);if(f)FP.push(f);}}}catch(e){console.warn('islandmap biz',b.t,e);}});}
   /* railway: sleepers, rails and a station at each end (the host may run its own train on it) */
   if(rail.length>1){const LM=c=>new THREE.MeshLambertMaterial({color:gam?new THREE.Color(c):new THREE.Color(c).convertSRGBToLinear()});const cv=new THREE.CatmullRomCurve3(rail.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),P=cv.getSpacedPoints(Math.ceil(cv.getLength()/1.2));
     const tg=new THREE.BoxGeometry(.28,.08,1.7),rg=new THREE.BoxGeometry(1,.07,.07),sl=new THREE.InstancedMesh(tg,LM('#6a4a32'),P.length),rl=new THREE.InstancedMesh(rg,LM('#9aa0a6'),(P.length-1)*2),m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0);let ri=0;
