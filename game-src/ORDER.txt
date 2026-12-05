@@ -244,6 +244,7 @@
 188-boat-race.js
 188-island-transport-fix.js
 188-cafe2-look-lab.js
+188-cafeglb-look-lab.js
 188-camppark-look-lab.js
 188-campfish-quest.js
 188-fish2-look-lab.js
