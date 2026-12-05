@@ -24036,7 +24036,7 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
 //     3 for ★4, 4 for a legend; the green gets narrower and the needle faster with rarer fish. Two misses and it gets away.
 // A missed fish can be cast for again on the spot ('Cast again'). The fish pool, rewards, museum and quests are the old ones
 // (startFishing picks the fish, endFishing pays out). Same button and Space key as before: a press is a tap.
-var FISH2_LIVE=false;
+var FISH2_LIVE=true;/* live (Paul, 5 Dec 2026: 'ขึ้นเกมได้'); ?nofish2 = the old hold-to-lift bar */
 const FISH2={on:(FISH2_LIVE||/[?&#]fish2\b/.test(location.search+location.hash))&&!/[?&#]nofish2\b/.test(location.search+location.hash)};
 window.__FISH2=FISH2;
 if(FISH2.on)(()=>{
