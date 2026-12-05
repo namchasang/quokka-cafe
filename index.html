@@ -20496,13 +20496,20 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
       roof(G,w,d,hh,o2);
       if(o2.chimney){box(G,.6,1.6,.6,'#b8806a',w*.3,hh+1,-d*.15);box(G,.7,.12,.7,'#8a5a4a',w*.3,hh+1.8,-d*.15);}
       if(o2.verandah){const vd=1.8,vy=fh*.95;box(G,w+.2,.08,vd,o2.roofColor||'#7a8088',0,vy,d/2+vd/2).rotation.x=.12;for(let k=0;k<=Math.round(w/2);k++){const x=-w/2+k*w/Math.round(w/2);box(G,.1,vy,.1,o2.trim,x,vy/2,d/2+vd-.1);}box(G,w,.08,vd,'#a8744a',0,.12,d/2+vd/2);
-        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}}
+        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}
+        /* corner building (Paul, 5 Dec 2026: 'ตึกสไตล์หัวมุมถนนแบบออสเตรเลีย'): the verandah wraps round the right side too, with a post on
+           the corner, and the corner itself is cut off at 45 degrees with the front door in it, like an old Australian corner pub or shop */
+        if(o2.corner){const sx=w/2+vd/2;box(G,vd,.08,d+vd+.2,o2.roofColor||'#7a8088',sx,vy,vd/2).rotation.z=-.12;const n=Math.max(2,Math.round(d/2));for(let k=0;k<=n;k++){const z=-d/2+k*(d+vd)/n;box(G,.1,vy,.1,o2.trim,w/2+vd-.1,vy/2,z);}
+          box(G,vd,.08,d+vd,'#a8744a',sx,.12,vd/2);
+          if(o2.balcony&&o2.floors>1){box(G,vd,.08,d+vd,'#a8744a',sx,fh+.04,vd/2);for(let k=0;k<(d+vd)*4;k++)box(G,.03,.8,.03,o2.trim,w/2+vd-.05,fh+.45,-d/2+k/4);box(G,.06,.06,d+vd,o2.trim,w/2+vd-.05,fh+.85,vd/2);}
+          const cw=1.3,cd=box(G,cw*1.42,Math.min(2.6,fh*.8),.12,'#3a2a20',w/2-cw*.5,Math.min(2.6,fh*.8)/2,d/2-cw*.5);cd.rotation.y=Math.PI/4;
+          const cg=box(G,cw*1.42+.3,.25,.14,o2.trim,w/2-cw*.5,Math.min(2.6,fh*.8)+.15,d/2-cw*.5);cg.rotation.y=Math.PI/4;}}
       if(o2.awning){const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#f6f2e8':o2.awning;x.fillRect(i*8,0,8,8);}const t=new THREE.CanvasTexture(cv);t.encoding=ENC();t.magFilter=THREE.NearestFilter;
         const a=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,1.3),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));a.position.set(0,fh*.82,d/2+.55);a.rotation.x=-1.0;a.castShadow=true;G.add(a);}
       if(o2.deck){box(G,w+1,.25,3,'#a8744a',0,.12,d/2+1.5);for(let k=0;k<3;k++){const ty=new THREE.Group();ty.position.set(-w/3+k*w/3,0,d/2+1.6);G.add(ty);box(ty,.08,.75,.08,'#2a2420',0,.6,0);const tp=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.05,16),M('#f2ece0'));tp.position.y=.98;ty.add(tp);}}
       if(o2.sign){const s=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.8,4.2),Math.min(w*.8,4.2)*28/160),new THREE.MeshLambertMaterial({map:signTex(o2.sign,o2.signBg||'#2f5a3a',o2.signFg||'#f5ecd8')}));s.position.set(0,o2.parapet?hh+(o2.parapetH||.9)/2:fh*.98,d/2+(o2.parapet?.11:.06));G.add(s);}}
     if(!o2.round&&!o2.tower)extras(G,o2,w,d,hh,fh);
-    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2,d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
+    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2+(o2.verandah&&o2.corner?1.8:0),d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
 
   /* ---- detail layers: B.setLayer(name,on), B.update(t,{night}) ---- */
   const LAYERS=['nightlights','interior','flowerboxes','grime','moss','gutters','chimneysmoke','washing','solar','rooftop','antenna','fence','potplants'],hid=new Set(),anim=[];let rs=3;const rr=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -22569,6 +22576,11 @@ const BIZ={
   gelato:{n:'ร้านเจลาโต้',ic:'🍨',price:4500,inc:260,style:'kiosk',sign:'GELATO',awning:'#f5a3c0',wall:'#fff3e6',roofColor:'#f5a3c0'},
   cafe:{n:'คาเฟ่',ic:'☕',price:12000,inc:650,style:'cafe',sign:'SEASIDE CAFE'},
   restaurant:{n:'ร้านอาหาร',ic:'🍽️',price:20000,inc:1100,style:'shop',sign:'BAY KITCHEN',awning:'#3e7d5c',wall:'#f2e6c8'},
+  /* three more places to eat (Paul, 5 Dec 2026), each an Australian corner building: verandah round two sides, the door in the cut-off corner */
+  thai:{n:'ร้านอาหารไทย',ic:'🍜',price:16000,inc:850,style:'strip',corner:true,w:7,d:8,sign:'BAAN KIP THAI',awning:'#d8343a',wall:'#f4dca8',roofColor:'#8a3a2a',menu:'thai'},
+  fishchips:{n:'ร้าน Fish & Chips',ic:'🐟',price:8000,inc:420,style:'strip',corner:true,w:6.4,d:7,sign:'SALTY SEAGULL',awning:'#2f6fb0',wall:'#eaf2f4',roofColor:'#5a6a7a',menu:'fishchips'},
+  pub:{n:'ผับหัวมุม',ic:'🍺',price:26000,inc:1400,style:'pub',corner:true,floors:2,balcony:true,sign:'THE OLD JETTY HOTEL',wall:'#e8d4a8',roofColor:'#7a3a2a',menu:'pub'},
+
   rent1:{n:'กระท่อมพัก',ic:'🛖',price:5000,inc:250,rent:1,style:'cabin',sign:'BEACH CABIN'},
   rent2:{n:'บ้านพักหินปูน',ic:'🏠',price:9000,inc:450,rent:1,style:'islandcottage',sign:'HERITAGE STAY'},
   rent3:{n:'บ้านพักวิวทะเล',ic:'🏡',price:15000,inc:780,rent:1,style:'house',sign:'OCEAN VIEW',wall:'#f6f2e8',roofColor:'#5a6a74',shutters:'#2f6a9a'},
@@ -22596,7 +22608,7 @@ function boatMesh(kind){const G=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=n
   if(kind==='ferry'){hull(11,3.8,1.4,'#f6f6f2');bx(10.4,.3,3.4,'#1d3a6e',0,.55,0);bx(7,1.5,3.2,'#f6f6f2',-.6,1.45,0);bx(7.02,.5,3.22,'#2a3a58',-.6,1.55,0);bx(4.5,1.2,2.8,'#f6f6f2',-1.2,2.8,0);bx(4.52,.4,2.82,'#2a3a58',-1.2,2.9,0);
     const fun=bx(.7,1.2,.7,'#e85a6a',-2.6,3.9,0);bx(.72,.25,.72,'#2a2a30',-2.6,4.5,0);}
   return G;}
-const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
+const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d','corner'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
 function create(o){
   GAM=!!o.gammaOut;if(o.weld!==false)try{weldPaths(o.doc);}catch(e){}const doc=o.doc,CS=o.cs||2,BS=o.bscale||.75,par=o.parent,HW=60*CS,S=120*CS,gam=!!o.gammaOut,skip=o.skip||{},hm=o.heightMap||(h=>h),sea=doc.sea||0;
   const G={},E={};['terr','road','props','bld','fol','rail','veh'].forEach(k=>{G[k]=new THREE.Group();G[k].name='im_'+k;par.add(G[k]);});
@@ -23934,9 +23946,9 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
     /* mist round the map (Paul 23 Nov 2026: "พื้นที่นอก map เปลี่ยนจากฉากสีฟ้า เป็นหมอกเทาๆ ขาวๆ ให้ทึบมองไม่เห็น"): an opaque grey-white
        wall of mist just past the edge Kip can reach and mist ground outside (thin veils inside it looked like glass panels, so none) */
     {const H0=-20,H1=140,half=79*S,mk2=(hw,op)=>{const g=new THREE.PlaneGeometry(hw*2,H1-H0,1,8);const c=[],P=g.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xc9ced2).lerp(new THREE.Color(0xf1f3f4),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
-        g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide,transparent:op<1,opacity:op,depthWrite:op>=1}));};
+        g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide/* one-sided, facing in: when Kip walks to the edge the camera behind him is outside the wall and now sees through it (Paul, 5 Dec 2026: grey screen at the edge) */,transparent:op<1,opacity:op,depthWrite:op>=1}));};
       const mist=new THREE.Group();mist.name='campMist';mist.__pxSkip=1;G.add(mist);
-      [[half+.6,1]].forEach(([r,op])=>{[[0,-1],[0,1],[1,0],[-1,0]].forEach(([dx,dz])=>{const m=mk2(r,op);m.position.set(CX+dx*r,(H0+H1)/2,CZ+dz*r);m.rotation.y=dx?Math.PI/2:0;m.renderOrder=op<1?5:0;m.__pxSkip=1;mist.add(m);});});
+      [[half+.6,1]].forEach(([r,op])=>{[[0,-1],[0,1],[1,0],[-1,0]].forEach(([dx,dz])=>{const m=mk2(r,op);m.position.set(CX+dx*r,(H0+H1)/2,CZ+dz*r);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);m.renderOrder=op<1?5:0;m.__pxSkip=1;mist.add(m);});});
       const fl=new THREE.Mesh(new THREE.RingGeometry(half,half*6,4,1,Math.PI/4),new THREE.MeshBasicMaterial({color:0xd3d7da,fog:false,side:THREE.DoubleSide}));fl.rotation.x=-Math.PI/2;fl.position.set(CX,-.5,CZ);fl.scale.set(1.414,1.414,1);fl.__pxSkip=1;mist.add(fl);}
     const L=(x,z)=>[(x-CX)/S,(z-CZ)/S],W=(lx,lz)=>[CX+lx*S,CZ+lz*S];
     const TB=new Map();E.trees.forEach(t=>{const kk=Math.floor(t[0]/6)+','+Math.floor(t[2]/6);(TB.get(kk)||TB.set(kk,[]).get(kk)).push(t);});
@@ -24083,6 +24095,16 @@ if(FISH2.on)(()=>{
       for(let i=0;i<2;i++){x.fillStyle=i<g.miss?'#e8735a':'rgba(255,255,255,.2)';x.fillRect(W-30+i*10,by+bh+11,7,10);}}
     if(g.flash>0&&g.msg){x.globalAlpha=Math.min(1,g.flash*2);x.fillStyle='#fff';x.strokeStyle='#123';x.lineWidth=3;x.font='bold 18px system-ui';x.textAlign='center';x.strokeText(g.msg,W/2,H*.32);x.fillText(g.msg,W/2,H*.32);x.globalAlpha=1;}
     if(g.m2==='done'&&g.f){x.fillStyle='rgba(255,255,255,.9)';x.font='bold 15px system-ui';x.textAlign='center';x.fillText(g.again?'Tap "Cast again" to try once more':'',W/2,H-10);}}
+})();
+// ---------- Menus for the Island Builder's places to eat (Paul, 5 Dec 2026) ----------
+// Dishes at the Thai restaurant, the fish & chip shop and the corner pub unlock with the fish Kip has caught (the fish book, S.fdex)
+// and the crops he has grown (S.cdex, counted at every harvest; crops already in the basket count too). The builder page reads them
+// from localStorage 'qc-menu-unlocks' (lib/engines/editor/editor.js, MENUS).
+(()=>{
+  try{const _h=harvest;harvest=function(i){const st=S&&S.plots&&S.plots[i];const k=st&&st.k;const r=_h.apply(this,arguments);try{if(k){S.cdex=S.cdex||{};S.cdex[k]=(S.cdex[k]||0)+1;}}catch(e){}return r;};}catch(e){}
+  let last='';function write(){try{if(typeof S==='undefined'||!S)return;const fish=Object.keys(S.fdex||{}).filter(k=>S.fdex[k]>0);
+      const crops=Object.keys(CROPS).filter(k=>k!=='fish'&&(((S.cdex||{})[k]||0)>0||((S.inv||{})[k]||0)>0));const t=JSON.stringify({fish,crops});if(t!==last){localStorage.setItem('qc-menu-unlocks',t);last=t;}}catch(e){}}
+  setInterval(write,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')write();});addEventListener('pagehide',write);window.__menuUnlocks=()=>{write();return last;};
 })();
 // ---------- Businesses park off the road on the new island (Paul, 28 Nov 2026: 'รถ camper หาย รถขายไอติมหาย แล้วย้ายออกจากถนน') ----------
 // The Rotto Scoops caravan and the bike hire stand were placed for the old island; on the Island Builder island they could stand

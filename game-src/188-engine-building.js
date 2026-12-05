@@ -122,13 +122,20 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
       roof(G,w,d,hh,o2);
       if(o2.chimney){box(G,.6,1.6,.6,'#b8806a',w*.3,hh+1,-d*.15);box(G,.7,.12,.7,'#8a5a4a',w*.3,hh+1.8,-d*.15);}
       if(o2.verandah){const vd=1.8,vy=fh*.95;box(G,w+.2,.08,vd,o2.roofColor||'#7a8088',0,vy,d/2+vd/2).rotation.x=.12;for(let k=0;k<=Math.round(w/2);k++){const x=-w/2+k*w/Math.round(w/2);box(G,.1,vy,.1,o2.trim,x,vy/2,d/2+vd-.1);}box(G,w,.08,vd,'#a8744a',0,.12,d/2+vd/2);
-        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}}
+        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}
+        /* corner building (Paul, 5 Dec 2026: 'ตึกสไตล์หัวมุมถนนแบบออสเตรเลีย'): the verandah wraps round the right side too, with a post on
+           the corner, and the corner itself is cut off at 45 degrees with the front door in it, like an old Australian corner pub or shop */
+        if(o2.corner){const sx=w/2+vd/2;box(G,vd,.08,d+vd+.2,o2.roofColor||'#7a8088',sx,vy,vd/2).rotation.z=-.12;const n=Math.max(2,Math.round(d/2));for(let k=0;k<=n;k++){const z=-d/2+k*(d+vd)/n;box(G,.1,vy,.1,o2.trim,w/2+vd-.1,vy/2,z);}
+          box(G,vd,.08,d+vd,'#a8744a',sx,.12,vd/2);
+          if(o2.balcony&&o2.floors>1){box(G,vd,.08,d+vd,'#a8744a',sx,fh+.04,vd/2);for(let k=0;k<(d+vd)*4;k++)box(G,.03,.8,.03,o2.trim,w/2+vd-.05,fh+.45,-d/2+k/4);box(G,.06,.06,d+vd,o2.trim,w/2+vd-.05,fh+.85,vd/2);}
+          const cw=1.3,cd=box(G,cw*1.42,Math.min(2.6,fh*.8),.12,'#3a2a20',w/2-cw*.5,Math.min(2.6,fh*.8)/2,d/2-cw*.5);cd.rotation.y=Math.PI/4;
+          const cg=box(G,cw*1.42+.3,.25,.14,o2.trim,w/2-cw*.5,Math.min(2.6,fh*.8)+.15,d/2-cw*.5);cg.rotation.y=Math.PI/4;}}
       if(o2.awning){const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#f6f2e8':o2.awning;x.fillRect(i*8,0,8,8);}const t=new THREE.CanvasTexture(cv);t.encoding=ENC();t.magFilter=THREE.NearestFilter;
         const a=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,1.3),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));a.position.set(0,fh*.82,d/2+.55);a.rotation.x=-1.0;a.castShadow=true;G.add(a);}
       if(o2.deck){box(G,w+1,.25,3,'#a8744a',0,.12,d/2+1.5);for(let k=0;k<3;k++){const ty=new THREE.Group();ty.position.set(-w/3+k*w/3,0,d/2+1.6);G.add(ty);box(ty,.08,.75,.08,'#2a2420',0,.6,0);const tp=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.05,16),M('#f2ece0'));tp.position.y=.98;ty.add(tp);}}
       if(o2.sign){const s=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.8,4.2),Math.min(w*.8,4.2)*28/160),new THREE.MeshLambertMaterial({map:signTex(o2.sign,o2.signBg||'#2f5a3a',o2.signFg||'#f5ecd8')}));s.position.set(0,o2.parapet?hh+(o2.parapetH||.9)/2:fh*.98,d/2+(o2.parapet?.11:.06));G.add(s);}}
     if(!o2.round&&!o2.tower)extras(G,o2,w,d,hh,fh);
-    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2,d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
+    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2+(o2.verandah&&o2.corner?1.8:0),d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
 
   /* ---- detail layers: B.setLayer(name,on), B.update(t,{night}) ---- */
   const LAYERS=['nightlights','interior','flowerboxes','grime','moss','gutters','chimneysmoke','washing','solar','rooftop','antenna','fence','potplants'],hid=new Set(),anim=[];let rs=3;const rr=()=>(rs=(rs*16807)%2147483647)/2147483647;

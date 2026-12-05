@@ -1370,13 +1370,20 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
       roof(G,w,d,hh,o2);
       if(o2.chimney){box(G,.6,1.6,.6,'#b8806a',w*.3,hh+1,-d*.15);box(G,.7,.12,.7,'#8a5a4a',w*.3,hh+1.8,-d*.15);}
       if(o2.verandah){const vd=1.8,vy=fh*.95;box(G,w+.2,.08,vd,o2.roofColor||'#7a8088',0,vy,d/2+vd/2).rotation.x=.12;for(let k=0;k<=Math.round(w/2);k++){const x=-w/2+k*w/Math.round(w/2);box(G,.1,vy,.1,o2.trim,x,vy/2,d/2+vd-.1);}box(G,w,.08,vd,'#a8744a',0,.12,d/2+vd/2);
-        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}}
+        if(o2.balcony&&o2.floors>1){box(G,w,.08,vd,'#a8744a',0,fh+.04,d/2+vd/2);for(let k=0;k<w*4;k++)box(G,.03,.8,.03,o2.trim,-w/2+k/4,fh+.45,d/2+vd-.05);box(G,w,.06,.06,o2.trim,0,fh+.85,d/2+vd-.05);}
+        /* corner building (Paul, 5 Dec 2026: 'ตึกสไตล์หัวมุมถนนแบบออสเตรเลีย'): the verandah wraps round the right side too, with a post on
+           the corner, and the corner itself is cut off at 45 degrees with the front door in it, like an old Australian corner pub or shop */
+        if(o2.corner){const sx=w/2+vd/2;box(G,vd,.08,d+vd+.2,o2.roofColor||'#7a8088',sx,vy,vd/2).rotation.z=-.12;const n=Math.max(2,Math.round(d/2));for(let k=0;k<=n;k++){const z=-d/2+k*(d+vd)/n;box(G,.1,vy,.1,o2.trim,w/2+vd-.1,vy/2,z);}
+          box(G,vd,.08,d+vd,'#a8744a',sx,.12,vd/2);
+          if(o2.balcony&&o2.floors>1){box(G,vd,.08,d+vd,'#a8744a',sx,fh+.04,vd/2);for(let k=0;k<(d+vd)*4;k++)box(G,.03,.8,.03,o2.trim,w/2+vd-.05,fh+.45,-d/2+k/4);box(G,.06,.06,d+vd,o2.trim,w/2+vd-.05,fh+.85,vd/2);}
+          const cw=1.3,cd=box(G,cw*1.42,Math.min(2.6,fh*.8),.12,'#3a2a20',w/2-cw*.5,Math.min(2.6,fh*.8)/2,d/2-cw*.5);cd.rotation.y=Math.PI/4;
+          const cg=box(G,cw*1.42+.3,.25,.14,o2.trim,w/2-cw*.5,Math.min(2.6,fh*.8)+.15,d/2-cw*.5);cg.rotation.y=Math.PI/4;}}
       if(o2.awning){const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#f6f2e8':o2.awning;x.fillRect(i*8,0,8,8);}const t=new THREE.CanvasTexture(cv);t.encoding=ENC();t.magFilter=THREE.NearestFilter;
         const a=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,1.3),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));a.position.set(0,fh*.82,d/2+.55);a.rotation.x=-1.0;a.castShadow=true;G.add(a);}
       if(o2.deck){box(G,w+1,.25,3,'#a8744a',0,.12,d/2+1.5);for(let k=0;k<3;k++){const ty=new THREE.Group();ty.position.set(-w/3+k*w/3,0,d/2+1.6);G.add(ty);box(ty,.08,.75,.08,'#2a2420',0,.6,0);const tp=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.05,16),M('#f2ece0'));tp.position.y=.98;ty.add(tp);}}
       if(o2.sign){const s=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.8,4.2),Math.min(w*.8,4.2)*28/160),new THREE.MeshLambertMaterial({map:signTex(o2.sign,o2.signBg||'#2f5a3a',o2.signFg||'#f5ecd8')}));s.position.set(0,o2.parapet?hh+(o2.parapetH||.9)/2:fh*.98,d/2+(o2.parapet?.11:.06));G.add(s);}}
     if(!o2.round&&!o2.tower)extras(G,o2,w,d,hh,fh);
-    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2,d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
+    G.position.set(op.x||0,H(op.x||0,op.z||0),op.z||0);G.rotation.y=op.rot||0;G.userData.foot=o2.tower&&o2.podium?[-w/2-1.2,-d/2-1.2,w/2+1.2,d/2+2.8]:[-w/2,-d/2,w/2+(o2.verandah&&o2.corner?1.8:0),d/2+(o2.verandah?1.8:0)];G.traverse(q=>{q.__pxSkip=1;});scene.add(G);list.push(G);return G;}
 
   /* ---- detail layers: B.setLayer(name,on), B.update(t,{night}) ---- */
   const LAYERS=['nightlights','interior','flowerboxes','grime','moss','gutters','chimneysmoke','washing','solar','rooftop','antenna','fence','potplants'],hid=new Set(),anim=[];let rs=3;const rr=()=>(rs=(rs*16807)%2147483647)/2147483647;
@@ -2197,6 +2204,11 @@ const BIZ={
   gelato:{n:'ร้านเจลาโต้',ic:'🍨',price:4500,inc:260,style:'kiosk',sign:'GELATO',awning:'#f5a3c0',wall:'#fff3e6',roofColor:'#f5a3c0'},
   cafe:{n:'คาเฟ่',ic:'☕',price:12000,inc:650,style:'cafe',sign:'SEASIDE CAFE'},
   restaurant:{n:'ร้านอาหาร',ic:'🍽️',price:20000,inc:1100,style:'shop',sign:'BAY KITCHEN',awning:'#3e7d5c',wall:'#f2e6c8'},
+  /* three more places to eat (Paul, 5 Dec 2026), each an Australian corner building: verandah round two sides, the door in the cut-off corner */
+  thai:{n:'ร้านอาหารไทย',ic:'🍜',price:16000,inc:850,style:'strip',corner:true,w:7,d:8,sign:'BAAN KIP THAI',awning:'#d8343a',wall:'#f4dca8',roofColor:'#8a3a2a',menu:'thai'},
+  fishchips:{n:'ร้าน Fish & Chips',ic:'🐟',price:8000,inc:420,style:'strip',corner:true,w:6.4,d:7,sign:'SALTY SEAGULL',awning:'#2f6fb0',wall:'#eaf2f4',roofColor:'#5a6a7a',menu:'fishchips'},
+  pub:{n:'ผับหัวมุม',ic:'🍺',price:26000,inc:1400,style:'pub',corner:true,floors:2,balcony:true,sign:'THE OLD JETTY HOTEL',wall:'#e8d4a8',roofColor:'#7a3a2a',menu:'pub'},
+
   rent1:{n:'กระท่อมพัก',ic:'🛖',price:5000,inc:250,rent:1,style:'cabin',sign:'BEACH CABIN'},
   rent2:{n:'บ้านพักหินปูน',ic:'🏠',price:9000,inc:450,rent:1,style:'islandcottage',sign:'HERITAGE STAY'},
   rent3:{n:'บ้านพักวิวทะเล',ic:'🏡',price:15000,inc:780,rent:1,style:'house',sign:'OCEAN VIEW',wall:'#f6f2e8',roofColor:'#5a6a74',shutters:'#2f6a9a'},
@@ -2211,11 +2223,28 @@ const BIZ={
   fishing:{n:'เรือประมง',ic:'🎣',price:6000,inc:330,boat:'fishing'},
   party:{n:'เรือปาร์ตี้',ic:'🎉',price:15000,inc:850,boat:'party'},
   ferry:{n:'เรือเฟอร์รี่เช่าเหมา',ic:'⛴️',price:30000,inc:1600,boat:'ferry'}};
-const BIZ_GROUPS=[['ร้าน',['foodtruck','gelato','cafe','restaurant']],['บ้านให้เช่า',['rent1','rent2','rent3','rent4','rent5']],['เรือ',['fishing','party','ferry']],['สร้างคืน',['saltstore','qhut','airstrip','golf','bickley']]];
+const BIZ_GROUPS=[['ร้าน',['foodtruck','gelato','fishchips','cafe','thai','restaurant','pub']],['บ้านให้เช่า',['rent1','rent2','rent3','rent4','rent5']],['เรือ',['fishing','party','ferry']],['สร้างคืน',['saltstore','qhut','airstrip','golf','bickley']]];
 /* island level from the game (Paul, 15 Nov 2026): bigger businesses unlock as the island grows; GM and the plain builder page have no lock */
 const ILV=(()=>{try{return PLAYER&&!MASTER?Math.max(1,+localStorage.getItem('qc-island-level')||1):99;}catch(e){return 99;}})(),LVCAP=[0,6000,10000,16000,25000,1e12];
 const lvNeed=t=>{const p=(BIZ[t]||{}).price||0;for(let i=1;i<LVCAP.length;i++)if(p<=LVCAP[i])return i;return 5;},lvLocked=t=>lvNeed(t)>ILV;
-const LVM=[0,1,1.6,2.4],UPF=[0,0,.8,1.5];/* player version (Paul, 14 Nov 2026): Kip already earns from his café in the story, so on the island only holiday rentals and fishing earn (plus fish stalls and vegetable plots) */const earns=t=>!PLAYER||t==='fishing'||!!(BIZ[t]&&BIZ[t].rent);/* shops and the other boats keep their price but earn a quarter (Paul, 14 Nov 2026) */const incF=t=>earns(t)?1:.25;const PLAYER_DINC=['fishstall','gardenplot'];const bizInc=b=>Math.round(BIZ[b.t].inc*incF(b.t)*LVM[b.lv||1]);const bizWorth=b=>{let w=BIZ[b.t].price;for(let l=2;l<=(b.lv||1);l++)w+=BIZ[b.t].price*UPF[l];return w;};
+const LVM=[0,1,1.6,2.4],UPF=[0,0,.8,1.5];/* player version (Paul, 14 Nov 2026): Kip already earns from his café in the story, so on the island only holiday rentals and fishing earn (plus fish stalls and vegetable plots) */const earns=t=>!PLAYER||t==='fishing'||!!(BIZ[t]&&BIZ[t].rent);/* shops and the other boats keep their price but earn a quarter (Paul, 14 Nov 2026) */const incF=t=>earns(t)?1:.25;const PLAYER_DINC=['fishstall','gardenplot'];const bizInc=b=>Math.round(BIZ[b.t].inc*incF(b.t)*LVM[b.lv||1]*(typeof menuBonus==='function'?menuBonus(b.t):1));const bizWorth=b=>{let w=BIZ[b.t].price;for(let l=2;l<=(b.lv||1);l++)w+=BIZ[b.t].price*UPF[l];return w;};
+/* menus (Paul, 5 Dec 2026: 'ปลดล็อคเมนูอาหาร ด้วยปลาที่ตกได้ และผักผลไม้ที่ปลูก'): each place to eat opens with its first dish; the others unlock
+   when Kip has caught the fish and grown the crops they need in the game (the game writes them to 'qc-menu-unlocks'). Every dish past
+   the first adds 15% to the business's takings. The master builder has every dish. Fish and crop ids are the game's (parts 042, 020). */
+const FISHN={herring:'Australian herring',skippy:'ปลาสคิปปี้',whiting:'King George whiting',tailor:'ปลาเทเลอร์',squid:'หมึก',bream:'Black bream',samson:'Samson fish',dhufish:'WA dhufish',groper:'Blue groper',snapper:'Pink snapper',baldchin:'Baldchin groper',kingfish:'Yellowtail kingfish',mackerel:'Spanish mackerel'};
+const CROPN={straw:'สตรอว์เบอร์รี',pump:'ฟักทอง',nect:'เนคทารีน',tom:'มะเขือเทศเชอร์รี',lemon:'มะนาว',avo:'อะโวคาโด',chili:'พริกไทย(พริกขี้หนู)',olive:'มะกอก',basil:'โหระพา',fig:'มะเดื่อ',lgrass:'ตะไคร้',bokchoy:'ผักกวางตุ้ง',dragon:'แก้วมังกร'};
+const MENUS={
+  thai:[['ผัดไทย',{}],['ผัดกะเพรา',{c:['basil','chili']}],['ต้มยำปลา',{c:['lgrass','chili'],f:['skippy']}],['หมึกทอดกระเทียม',{f:['squid']}],['ผัดผักกวางตุ้ง',{c:['bokchoy']}],['ปลาสแนปเปอร์นึ่งมะนาว',{f:['snapper'],c:['lemon','chili']}],['ข้าวเหนียวแก้วมังกร',{c:['dragon']}]],
+  fishchips:[['Herring & chips',{}],['Whiting & chips',{f:['whiting']}],['Tailor burger',{f:['tailor'],c:['tom']}],['Salt & pepper squid',{f:['squid'],c:['lemon']}],['Dhufish fillet',{f:['dhufish'],c:['lemon']}],['Pumpkin & avo salad',{c:['pump','avo']}]],
+  pub:[['Chicken parma',{}],['Beer-battered bream',{f:['bream']}],['Snapper & chips',{f:['snapper']}],['Kingfish sashimi',{f:['kingfish'],c:['lemon']}],['Roast pumpkin & olive salad',{c:['pump','olive']}],['Fig & strawberry pavlova',{c:['fig','straw']}]]};
+const UNL=(()=>{try{return JSON.parse(localStorage.getItem('qc-menu-unlocks')||'{}');}catch(e){return {};}})();
+const dishOK=r=>MASTER?true:(r.f||[]).every(k=>(UNL.fish||[]).includes(k))&&(r.c||[]).every(k=>(UNL.crops||[]).includes(k));
+const menuOf=t=>{const m=MENUS[(BIZ[t]||{}).menu];if(!m)return null;return m.map(([n,r])=>({n,r,ok:dishOK(r)}));};
+const menuBonus=t=>{const m=menuOf(t);if(!m)return 1;return 1+.15*Math.max(0,m.filter(d=>d.ok).length-1);};
+const needTxt=r=>[].concat((r.f||[]).map(k=>'🎣 '+(FISHN[k]||k)),(r.c||[]).map(k=>'🌱 '+(CROPN[k]||k))).join(' · ');
+function showMenu(t){const d=BIZ[t],m=menuOf(t);if(!m)return;let el=$('menuPop');if(!el){el=document.createElement('div');el.id='menuPop';el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(360px,92vw);max-height:80vh;overflow:auto;background:#1d2a3a;color:#f6f2e4;border:2px solid #e8c37a;border-radius:16px;padding:14px 16px;font:14px system-ui;box-shadow:0 10px 40px rgba(0,0,0,.4)';document.body.appendChild(el);}
+  const n=m.filter(x=>x.ok).length;el.innerHTML=`<div style="font-weight:700;font-size:16px;margin-bottom:4px">${d.ic} ${d.sign} · เมนู ${n}/${m.length}</div><div style="opacity:.8;margin-bottom:8px">ทุกเมนูที่ปลดล็อกเพิ่มรายได้ +15% · ปลดล็อกด้วยปลาที่ Kip ตกได้และผักผลไม้ที่ปลูกในเกม</div>`+
+    m.map(x=>`<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.12)">${x.ok?'✅':'🔒'} <b>${x.n}</b>${x.ok||!needTxt(x.r)?'':`<div style="opacity:.75;font-size:12px;margin-left:22px">ต้องมี: ${needTxt(x.r)}</div>`}</div>`).join('')+`<button style="margin-top:10px;width:100%;padding:8px;border-radius:10px;border:0;background:#e8c37a;color:#1d2a3a;font-weight:700" onclick="this.parentNode.remove()">ปิด</button>`;}
 const LM=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
 function boatMesh(kind){const G=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));m.position.set(x,y,z);m.castShadow=true;G.add(m);return m;};
   const hull=(L,W,H,c)=>{const g=new THREE.BoxGeometry(L,H,W,6,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);if(x>L*.25){const f=1-(x-L*.25)/(L*.75)*.85;p.setZ(i,p.getZ(i)*f);}if(p.getY(i)<0)p.setZ(i,p.getZ(i)*.7);}g.computeVertexNormals();const m=new THREE.Mesh(g,LM(c));m.position.y=H/2-.35;m.castShadow=true;G.add(m);return m;};
@@ -2228,7 +2257,7 @@ function boatMesh(kind){const G=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=n
     const fun=bx(.7,1.2,.7,'#e85a6a',-2.6,3.9,0);bx(.72,.25,.72,'#2a2a30',-2.6,4.5,0);}
   return G;}
 /* building options for a business; keys left undefined would wipe the style's own size and colours */
-const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
+const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d','corner'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
 function makeBiz(b,BB,BP,par){const d=BIZ[b.t];if(!d)return new THREE.Group();let G;
   if(d.prop)G=BP.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});
   else if(d.boat){G=boatMesh(d.boat);G.position.set(b.x,doc.sea,b.z);G.rotation.y=b.r||0;G.userData.boat=1;par.add(G);}
@@ -2480,7 +2509,7 @@ const REB={stHut:['rail','fol'],veh:['veh'],biz:['biz','fol','life'],props:['pro
 const selPos=s=>{const o=doc[s.type][s.i];if(o.x!=null)return{x:o.x,z:o.z};const m=o.pts[Math.floor(o.pts.length/2)];return{x:m[0],z:m[1]};};
 function select(s){st.sel=s;const p=selPos(s),o=doc[s.type][s.i];selRing.visible=true;selRing.scale.setScalar(s.type==='bld'?6:s.type==='roads'||s.type==='paths'?3:1.6);selRing.position.set(p.x,Math.max(Hg(p.x,p.z),doc.sea)+.2,p.z);
   /* permanent fixtures (Kip's café, the jetty, landmarks): no move, turn, copy or remove (Paul, 14 Nov 2026) */if(o&&o.fixed&&!MASTER){const UPK=fixUpKind(s,o);bub.innerHTML=`<b>📌 ${FIXNAME(s,o)}<br><small>${UPK?'ย้ายหรือรื้อไม่ได้ อัปเกรดได้':'ที่สำคัญของเกาะ ย้ายหรือรื้อไม่ได้'}</small></b>${UPK?'<button data-a=fixup title="อัปเกรด" class=up>⬆<small>อัปเกรด</small></button>':''}<button data-a=x>✕</button>`;bub.classList.add('on');bub.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.a==='fixup'?fixUpgrade(UPK):act(b.dataset.a));return;}
-  if(s.type==='biz'){const d=BIZ[o.t],lv=o.lv||1,up=lv<3?Math.round(d.price*UPF[lv+1]):0;bub.innerHTML=`<b>${d.ic} ${d.n} ${'★'.repeat(lv)}<br><small>+${money(bizInc(o))}/${d.rent?'คืน':'วัน'}</small></b>${lv<3?`<button data-a=up title="อัปเกรด" class=up>⬆<small>${money(up)}</small></button>`:''}<button data-a=rot title="หมุน">⟳</button><button data-a=move title="ย้าย">✥</button><button data-a=del title="ขาย">💲</button><button data-a=x>✕</button>`;bub.classList.add('on');bub.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));return;}
+  if(s.type==='biz'){const d=BIZ[o.t],lv=o.lv||1,up=lv<3?Math.round(d.price*UPF[lv+1]):0;bub.innerHTML=`<b>${d.ic} ${d.n} ${'★'.repeat(lv)}<br><small>+${money(bizInc(o))}/${d.rent?'คืน':'วัน'}</small></b>${lv<3?`<button data-a=up title="อัปเกรด" class=up>⬆<small>${money(up)}</small></button>`:''}${menuOf(o.t)?`<button data-a=menu title="เมนู">📜<small>${menuOf(o.t).filter(x=>x.ok).length}/${menuOf(o.t).length}</small></button>`:''}<button data-a=rot title="หมุน">⟳</button><button data-a=move title="ย้าย">✥</button><button data-a=del title="ขาย">💲</button><button data-a=x>✕</button>`;bub.classList.add('on');bub.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));return;}
   const name=s.type==='stHut'?'สถานีรถไฟ':s.type==='bld'?(BNAME[o.s]||o.s)+(o.sign?' · '+o.sign:''):s.type==='veh'?VehicleEngine.KINDS[o.k].name:s.type==='props'?o.k:s.type==='trees'?'ต้นไม้':s.type==='roads'?'ถนน':'ทางเดิน';const canMove=o.x!=null,canRot=s.type==='stHut'||s.type==='bld'||s.type==='props'||s.type==='veh';
   bub.innerHTML=`<b>${name}</b>${canRot?'<button data-a=rot title="หมุน">⟳</button>':''}${canMove?'<button data-a=move title="ย้าย">✥</button><button data-a=copy title="คัดลอก">⧉</button>':''}<button data-a=del title="รื้อ">🗑</button><button data-a=x>✕</button>`;bub.classList.add('on');
   bub.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a));}
@@ -2495,7 +2524,7 @@ function askRemove(n){if((doc[n.type][n.i]||{}).fixed){toast('📌 '+FIXNAME(n,d
   const nm=n.type==='biz'?BIZ[o.t].n:n.type==='veh'?VehicleEngine.KINDS[o.k].name:n.type==='bld'?(BNAME[o.s]||o.s):n.type==='props'?o.k:n.type==='trees'?'ต้นไม้':n.type==='roads'?'ถนน':'ทางเดิน';
   propose({kind:'remove',x:pp.x,z:pp.z,label:(n.type==='biz'?'ขาย':'รื้อ')+nm+(refund&&!freeMode()?' ได้คืน '+money(refund):'')+'?',ok:()=>{snap();if(!freeMode()&&refund)earn(refund,pp);doc[n.type].splice(n.i,1);rebuild(REB[n.type]);save();hud();puff({x:pp.x,z:pp.z});deselect();toast('รื้อแล้ว');},no:()=>{deselect();}});}
 function deselect(){selRing.material.color.set(0xffffff);st.sel=null;st.moving=null;selRing.visible=false;bub.classList.remove('on');}
-function act(a){const s=st.sel;if(!s)return;const arr=doc[s.type],o=arr[s.i];if(o&&o.fixed&&a!=='x')return;
+function act(a){const s=st.sel;if(!s)return;const arr=doc[s.type],o=arr[s.i];if(o&&o.fixed&&a!=='x')return;if(a==='menu'&&o&&o.t){showMenu(o.t);return;}
   if(a==='x')return deselect();
   if(a==='up'){const lv=o.lv||1,up=Math.round(BIZ[o.t].price*UPF[lv+1]);if(lv>=3)return;if(!canPay(up)){toast('เงินไม่พอ ต้องใช้ '+money(up));return;}bub.classList.remove('on');
     propose({kind:'up',x:o.x,z:o.z,label:'อัปเกรดเป็น '+'★'.repeat(lv+1)+' '+money(up)+'?',ok:()=>{snap();pay(up,o);o.lv=lv+1;rebuild(['biz']);save();hud();toast('ได้ '+money(bizInc(o))+'/'+(BIZ[o.t].rent?'คืน':'วัน')+' แล้ว');select(s);},no:()=>select(s)});return;}

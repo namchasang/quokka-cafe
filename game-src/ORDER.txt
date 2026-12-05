@@ -245,6 +245,7 @@
 188-camppark-look-lab.js
 188-campfish-quest.js
 188-fish2-look-lab.js
+188-menu-unlocks.js
 188-offroad.js
 188-campfun-look-lab.js
 188-cafe-area-settle.js

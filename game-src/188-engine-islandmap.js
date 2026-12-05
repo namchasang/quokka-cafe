@@ -74,6 +74,11 @@ const BIZ={
   gelato:{n:'ร้านเจลาโต้',ic:'🍨',price:4500,inc:260,style:'kiosk',sign:'GELATO',awning:'#f5a3c0',wall:'#fff3e6',roofColor:'#f5a3c0'},
   cafe:{n:'คาเฟ่',ic:'☕',price:12000,inc:650,style:'cafe',sign:'SEASIDE CAFE'},
   restaurant:{n:'ร้านอาหาร',ic:'🍽️',price:20000,inc:1100,style:'shop',sign:'BAY KITCHEN',awning:'#3e7d5c',wall:'#f2e6c8'},
+  /* three more places to eat (Paul, 5 Dec 2026), each an Australian corner building: verandah round two sides, the door in the cut-off corner */
+  thai:{n:'ร้านอาหารไทย',ic:'🍜',price:16000,inc:850,style:'strip',corner:true,w:7,d:8,sign:'BAAN KIP THAI',awning:'#d8343a',wall:'#f4dca8',roofColor:'#8a3a2a',menu:'thai'},
+  fishchips:{n:'ร้าน Fish & Chips',ic:'🐟',price:8000,inc:420,style:'strip',corner:true,w:6.4,d:7,sign:'SALTY SEAGULL',awning:'#2f6fb0',wall:'#eaf2f4',roofColor:'#5a6a7a',menu:'fishchips'},
+  pub:{n:'ผับหัวมุม',ic:'🍺',price:26000,inc:1400,style:'pub',corner:true,floors:2,balcony:true,sign:'THE OLD JETTY HOTEL',wall:'#e8d4a8',roofColor:'#7a3a2a',menu:'pub'},
+
   rent1:{n:'กระท่อมพัก',ic:'🛖',price:5000,inc:250,rent:1,style:'cabin',sign:'BEACH CABIN'},
   rent2:{n:'บ้านพักหินปูน',ic:'🏠',price:9000,inc:450,rent:1,style:'islandcottage',sign:'HERITAGE STAY'},
   rent3:{n:'บ้านพักวิวทะเล',ic:'🏡',price:15000,inc:780,rent:1,style:'house',sign:'OCEAN VIEW',wall:'#f6f2e8',roofColor:'#5a6a74',shutters:'#2f6a9a'},
@@ -101,7 +106,7 @@ function boatMesh(kind){const G=new THREE.Group(),bx=(w,h,d,c,x,y,z)=>{const m=n
   if(kind==='ferry'){hull(11,3.8,1.4,'#f6f6f2');bx(10.4,.3,3.4,'#1d3a6e',0,.55,0);bx(7,1.5,3.2,'#f6f6f2',-.6,1.45,0);bx(7.02,.5,3.22,'#2a3a58',-.6,1.55,0);bx(4.5,1.2,2.8,'#f6f6f2',-1.2,2.8,0);bx(4.52,.4,2.82,'#2a3a58',-1.2,2.9,0);
     const fun=bx(.7,1.2,.7,'#e85a6a',-2.6,3.9,0);bx(.72,.25,.72,'#2a2a30',-2.6,4.5,0);}
   return G;}
-const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
+const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sign','awning','wall','roofColor','shutters','floors','balcony','w','d','corner'].forEach(k=>{if(d[k]!==undefined)r[k]=d[k];});return r;};
 function create(o){
   GAM=!!o.gammaOut;if(o.weld!==false)try{weldPaths(o.doc);}catch(e){}const doc=o.doc,CS=o.cs||2,BS=o.bscale||.75,par=o.parent,HW=60*CS,S=120*CS,gam=!!o.gammaOut,skip=o.skip||{},hm=o.heightMap||(h=>h),sea=doc.sea||0;
   const G={},E={};['terr','road','props','bld','fol','rail','veh'].forEach(k=>{G[k]=new THREE.Group();G[k].name='im_'+k;par.add(G[k]);});
