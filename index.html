@@ -19506,7 +19506,7 @@ if(SPEED.on)(()=>{
 //     going back up when they are quick again (so the light camp stays sharp);
 //  4. the sea's first pass (the scene under the water) runs at half the screen size.
 // High keeps the full look. Preview: ?lite (also applies on High so it can be seen on a computer). Live: LITE_LIVE.
-var LITE_LIVE=false;
+var LITE_LIVE=true;/* live: Paul, 5 Dec 2026 "Link 1 ลื่น" (Graphics Medium/Low only; High keeps the full look; ?nolite = off) */
 const LITE={on:(LITE_LIVE||/[?&#]lite\b/.test(location.search+location.hash))&&!/[?&#]nolite\b/.test(location.search+location.hash),
   force:/[?&#]lite\b/.test(location.search+location.hash),OFF:['footprints','pathwear','wetgrass','laneworn','litter','shadegrass','clover','shells']};
 window.__LITE=LITE;
