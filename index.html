@@ -19455,6 +19455,30 @@ if(FAST.on)(()=>{
   (function loop(){try{tagWet();trimShadows();}catch(e){console.warn('fast',e);}setTimeout(loop,2000);})();
   console.log('FAST lab on: water first pass on layer '+L+', small shadows off');
 })();
+// ---------- Rottnest speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก ... อยากให้ไว ไม่ lag เหมือน map campsite') ----------
+// Measured on the live island: ~29,000 objects in the scene, ~20,000 of them hidden (old island scenery, other towns, trip
+// maps). three.js still walks every hidden one each frame to update its matrices. The camp has none of that.
+// 1. Big hidden groups (40+ objects) are skipped by the per-frame matrix update; they update again the frame they show.
+//    Small hidden things (tap boxes, single props) still update, so taps and positions keep working.
+// 2. The sea is drawn after the land, so the GPU skips sea pixels the land already covers (same look).
+// 3. Graphics Low: the island ground drops its fine grass strokes and speckles (Terrain Engine quality 0).
+// Off with ?nospeed.
+var SPEED_LIVE=true;
+const SPEED={on:SPEED_LIVE&&!/[?&#]nospeed\b/.test(location.search+location.hash),skipped:0};window.__SPEED=SPEED;
+if(SPEED.on)(()=>{
+  const P=THREE.Object3D.prototype,_u=P.updateMatrixWorld;
+  P.updateMatrixWorld=function(force){
+    if(!this.visible&&this.parent&&this.children.length){
+      if(this.__nd===undefined||this.__ndT!==this.children.length){let n=0;this.traverse(()=>{n++;});this.__nd=n;this.__ndT=this.children.length;}
+      if(this.__nd>=40){SPEED.skipped++;return;}}
+    return _u.call(this,force);};
+  (function loop(){try{
+    const B=window.__BMLOOK;if(B&&B.sea&&B.sea.mesh)B.sea.mesh.renderOrder=999;
+    if(typeof SEA4!=='undefined'&&SEA4.sea&&SEA4.sea.mesh)SEA4.sea.mesh.renderOrder=999;
+    const T=typeof IBMAP!=='undefined'&&IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.terr;
+    if(T&&T.uniforms&&T.uniforms.uQ){const l=String((window.GFX&&GFX.level)||'');T.uniforms.uQ.value=l==='low'?0:2;}
+  }catch(e){}setTimeout(loop,1500);})();
+})();
 // ---------- Rottnest ground as one 3D surface (Look Lab: ?ground3d until GROUND3D_LIVE is true) ----------
 // Paul (13 Nov 2026): the beaches came out with pixel-step edges because the island's grass and sand are flat painted sheets
 // (one big one and many small ones for bays and lawns). Here the island ground becomes one 3D surface, the same mesh as the real
@@ -20084,10 +20108,13 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
     wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4]}:{},TEbuf=[],TElive=new Set();
-  function teGroup(list,seed){if(!TEN||!list.length)return null;const TE=TEN.create({gammaOut:GAMMA,density:Q===0?.4:Q===1?.6:.9});
+  /* speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก'): one Tree Engine per density, shared by every chunk. A new one per chunk painted
+     all its leaf and bark textures again each time a chunk loaded (a hitch while walking) and never freed them. */
+  const TEc={};function teOf(){const d=Q===0?.4:Q===1?.6:.9;if(!TEc[d]){TEc[d]=TEN.create({gammaOut:GAMMA,density:d});TElive.add(TEc[d]);}return TEc[d];}
+  function teGroup(list,seed){if(!TEN||!list.length)return null;const TE=teOf();
     list.forEach((e,i)=>{const k=e[0],m=TEK[k];if(!m)return;const hh=(KINDS[k]?KINDS[k].h:6)*(e[5]||1);TE.plant(m[0],e[1],e[2],e[3],(seed+i*131)|0,hh/m[1]);});
-    const g=TE.build();g.__pxSkip=1;g.traverse(m=>{m.__pxSkip=1;if(m.isMesh){m.frustumCulled=true;m.geometry.computeBoundingSphere();}});scene.add(g);g.__te=TE;TElive.add(TE);
-    g.count=list.length;g.dispose=()=>{TElive.delete(TE);g.traverse(m=>{if(m.isMesh){m.geometry.dispose();}});};return g;}
+    const g=TE.build();if(TE.info)TE.info.length=0;g.__pxSkip=1;g.traverse(m=>{m.__pxSkip=1;if(m.isMesh){m.frustumCulled=true;m.geometry.computeBoundingSphere();}});scene.add(g);g.__te=TE;
+    g.count=list.length;g.dispose=()=>{g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();if(m.customDepthMaterial)m.customDepthMaterial.dispose();}});};return g;}
   let EXT=[],extG=null,extDirty=false;
   const chunks=new Map(),extra=[];
   function inst(geo,mat,list,shadow,depth){if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);

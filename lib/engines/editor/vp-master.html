@@ -780,10 +780,13 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
     wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4]}:{},TEbuf=[],TElive=new Set();
-  function teGroup(list,seed){if(!TEN||!list.length)return null;const TE=TEN.create({gammaOut:GAMMA,density:Q===0?.4:Q===1?.6:.9});
+  /* speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก'): one Tree Engine per density, shared by every chunk. A new one per chunk painted
+     all its leaf and bark textures again each time a chunk loaded (a hitch while walking) and never freed them. */
+  const TEc={};function teOf(){const d=Q===0?.4:Q===1?.6:.9;if(!TEc[d]){TEc[d]=TEN.create({gammaOut:GAMMA,density:d});TElive.add(TEc[d]);}return TEc[d];}
+  function teGroup(list,seed){if(!TEN||!list.length)return null;const TE=teOf();
     list.forEach((e,i)=>{const k=e[0],m=TEK[k];if(!m)return;const hh=(KINDS[k]?KINDS[k].h:6)*(e[5]||1);TE.plant(m[0],e[1],e[2],e[3],(seed+i*131)|0,hh/m[1]);});
-    const g=TE.build();g.__pxSkip=1;g.traverse(m=>{m.__pxSkip=1;if(m.isMesh){m.frustumCulled=true;m.geometry.computeBoundingSphere();}});scene.add(g);g.__te=TE;TElive.add(TE);
-    g.count=list.length;g.dispose=()=>{TElive.delete(TE);g.traverse(m=>{if(m.isMesh){m.geometry.dispose();}});};return g;}
+    const g=TE.build();if(TE.info)TE.info.length=0;g.__pxSkip=1;g.traverse(m=>{m.__pxSkip=1;if(m.isMesh){m.frustumCulled=true;m.geometry.computeBoundingSphere();}});scene.add(g);g.__te=TE;
+    g.count=list.length;g.dispose=()=>{g.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();if(m.customDepthMaterial)m.customDepthMaterial.dispose();}});};return g;}
   let EXT=[],extG=null,extDirty=false;
   const chunks=new Map(),extra=[];
   function inst(geo,mat,list,shadow,depth){if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
