@@ -22693,7 +22693,7 @@ g.IslandMap={create,lineD,coastFix,gridH};
 // 3. more trees and bushes from the Foliage Engine (2x trees, 2x bushes) so the woodland reads as woodland; the extra trees keep off
 //    paths and the café front, and the leaves between Kip and the camera thin out (like the camp's see-through trees).
 // Off for players: ?lushisland turns it on. Works on top of ?fast.
-var BMLOOK_LIVE=false,BMLOOK=BMLOOK_LIVE||/[?&#]bmlook\b/.test(location.search+location.hash);/* Look Lab ?bmlook (Paul, 5 Dec 2026): Rottnest drawn like the Island Builder (part 188-bmlook) */
+var BMLOOK_LIVE=true/* live (Paul, 5 Dec 2026: 'เอา bmlook แบบใหม่ขึ้นเกมจริง'); ?nobmlook = the old sea and lush ground */,BMLOOK=(BMLOOK_LIVE||/[?&#]bmlook\b/.test(location.search+location.hash))&&!/[?&#]nobmlook\b/.test(location.search+location.hash);/* Look Lab ?bmlook (Paul, 5 Dec 2026): Rottnest drawn like the Island Builder (part 188-bmlook) */
 var LUSH_LIVE=true;/* live (Paul, 28 Nov 2026: 'ขึ้นเกมได้: lushisland'); ?nolush shows the old lawn */
 const LUSH={on:(LUSH_LIVE||/[?&#]lushisland\b/.test(location.search+location.hash))&&!BMLOOK&&!/[?&#]nolush\b/.test(location.search+location.hash),pieces:0,patched:0};
 window.__LUSH=LUSH;
@@ -23023,6 +23023,13 @@ window.__IBMAP=IBMAP;
   function build(){const t0=performance.now();cafeZ=cafeZones();
     const grp=new THREE.Group();grp.name='ibmap';grp.position.set(CX,0,CZ);grp.scale.set(-1/K,1/K,1/K);scene.add(grp);IBMAP.grp=grp;grp.updateMatrixWorld(true);
     const doc=startDoc();IBMAP.doc=doc;keep=keepSet();
+    /* the jetty stands over the sea (Paul, 5 Dec 2026: 'jetty ท่าเรืออยู่บนทะเล ไม่ให้จมลงเกาะ'): a path or road that runs out over the jetty
+       bay would keep a strip of land under the jetty, so its points past the shore end of the jetty are cut off (the game's jetty is the way out) */
+    try{const inBay=(xb,zb)=>{const g=toGame(xb,zb);return g[0]<WET.x2+3.6&&g[0]>WET.x1&&g[1]>WET.z1&&g[1]<WET.z2;};
+      const edge=(a,b)=>{let lo=0,hi=1;for(let k=0;k<20;k++){const m=(lo+hi)/2;if(inBay(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m))hi=m;else lo=m;}return[a[0]+(b[0]-a[0])*lo,a[1]+(b[1]-a[1])*lo];};
+      const clip=P=>{const out=[];let cur=[];for(let i=0;i<P.length;i++){const q=P[i],ins=inBay(q[0],q[1]);if(!ins){if(i&&inBay(P[i-1][0],P[i-1][1]))cur.push(edge(q,P[i-1]));cur.push(q);}
+          else if(i&&!inBay(P[i-1][0],P[i-1][1])){cur.push(edge(P[i-1],q));if(cur.length>1)out.push(cur);cur=[];}}if(cur.length>1)out.push(cur);return out;};
+      const np=[];(doc.paths||[]).forEach(p=>clip(p.pts).forEach(pts=>np.push(Object.assign({},p,{pts}))));doc.paths=np;const nr=[];(doc.roads||[]).forEach(p=>clip(p.pts).forEach(pts=>nr.push(Object.assign({},p,{pts}))));doc.roads=nr;PL=null;/* the road by the café now ends on the shore */}catch(e){}
     const I=IslandMap.create({doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:!(typeof BMLOOK!=='undefined'&&BMLOOK)/* ?bmlook: the builder's own beaches and seabed */,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
       skip:{cafe:1,jetty:1,fishingboat:1,yacht:1}/* the game's own café, jetty and boats stay for now */,
       /* ground and grass in the Foliage lab's own colours (Paul, 14 Nov 2026) */noGrow:(xb,zb)=>{const g=toGame(xb,zb);return inCafe(g[0],g[1]);},fol:{radius:FOLR},

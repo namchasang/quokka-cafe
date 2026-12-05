@@ -235,35 +235,35 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-anime-cast.js | 22105-22161 | 6 | ANIME_LIVE, ANIME |
 | 188-engine-trees.js | 22162-22495 | 24 | create, V, rng, mk, randUnit, BX, INFO, U, windify, limb |
 | 188-engine-islandmap.js | 22496-22685 | 29 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
-| 188-lushisland-look-lab.js | 22686-22788 | 14 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
+| 188-lushisland-look-lab.js | 22686-22788 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
 | 188-groves-look-lab.js | 22789-22872 | 11 | GROVES_LIVE, GROVES |
 | 188-camlock.js | 22873-22877 | 0 | CAMLOCK_LIVE |
 | 188-engmap-look-lab.js | 22878-22935 | 9 | ENGMAP_LIVE, ENGMAP |
-| 188-ibmap-look-lab.js | 22936-23125 | 105 | embedded data, do not open |
-| 188-bmlook-look-lab.js | 23126-23150 | 2 |  |
-| 188-freomap-look-lab.js | 23151-23272 | 17 | FREOMAP_LIVE, FREOMAP_GM, FREOMAP |
-| 188-spmap-look-lab.js | 23273-23403 | 16 | SPMAP_LIVE, SPMAP |
-| 188-vpmap-look-lab.js | 23404-23508 | 12 | VPMAP_LIVE, VPMAP |
-| 188-open-sea-ships-and-captain-ned.js | 23509-23628 | 21 | SHIPS, OPENSEA |
-| 188-boat-shop-and-wandering-boats.js | 23629-23709 | 14 | BOATS |
-| 188-boat-race.js | 23710-23816 | 13 | RACE_LIVE, RACE |
-| 188-island-transport-fix.js | 23817-23839 | 2 |  |
-| 188-cafe2-look-lab.js | 23840-23906 | 8 | CAFE2_LIVE, CAFE2 |
-| 188-camppark-look-lab.js | 23907-23960 | 8 | CAMPPARK_LIVE, CAMPPARK |
-| 188-campfish-quest.js | 23961-24023 | 8 |  |
-| 188-offroad.js | 24024-24041 | 2 |  |
-| 188-campfun-look-lab.js | 24042-24136 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-cafe-area-settle.js | 24137-24155 | 2 |  |
-| 188-camp-atv.js | 24156-24184 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 24185-24206 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 24207-24266 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 24267-24316 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 24317-24349 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 24350-24422 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 24423-24453 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 24454-24470 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 24471-24481 | 2 |  |
-| 188-auth.js | 24482-24560 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 24561-24596 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 24597-24640 | 7 | IB_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 24641-24662 | 3 | SHOT |
+| 188-ibmap-look-lab.js | 22936-23132 | 106 | embedded data, do not open |
+| 188-bmlook-look-lab.js | 23133-23157 | 2 |  |
+| 188-freomap-look-lab.js | 23158-23279 | 17 | FREOMAP_LIVE, FREOMAP_GM, FREOMAP |
+| 188-spmap-look-lab.js | 23280-23410 | 16 | SPMAP_LIVE, SPMAP |
+| 188-vpmap-look-lab.js | 23411-23515 | 12 | VPMAP_LIVE, VPMAP |
+| 188-open-sea-ships-and-captain-ned.js | 23516-23635 | 21 | SHIPS, OPENSEA |
+| 188-boat-shop-and-wandering-boats.js | 23636-23716 | 14 | BOATS |
+| 188-boat-race.js | 23717-23823 | 13 | RACE_LIVE, RACE |
+| 188-island-transport-fix.js | 23824-23846 | 2 |  |
+| 188-cafe2-look-lab.js | 23847-23913 | 8 | CAFE2_LIVE, CAFE2 |
+| 188-camppark-look-lab.js | 23914-23967 | 8 | CAMPPARK_LIVE, CAMPPARK |
+| 188-campfish-quest.js | 23968-24030 | 8 |  |
+| 188-offroad.js | 24031-24048 | 2 |  |
+| 188-campfun-look-lab.js | 24049-24143 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-cafe-area-settle.js | 24144-24162 | 2 |  |
+| 188-camp-atv.js | 24163-24191 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 24192-24213 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 24214-24273 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 24274-24323 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 24324-24356 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 24357-24429 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 24430-24460 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 24461-24477 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 24478-24488 | 2 |  |
+| 188-auth.js | 24489-24567 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 24568-24603 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 24604-24647 | 7 | IB_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 24648-24669 | 3 | SHOT |
