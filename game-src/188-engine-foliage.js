@@ -89,7 +89,7 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      every tree this engine grows or is given with addTree is the Tree Lab's tree, sized to this engine's own height for the kind.
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
-    wattle:['bottle',3],saltbush:['bush',1.7],daisybush:['bush',1.7],fig:['gum',9.6],norfolk:['pine',11.5]}:{},TEbuf=[],TElive=new Set();
+    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4]}:{},TEbuf=[],TElive=new Set();
   function teGroup(list,seed){if(!TEN||!list.length)return null;const TE=TEN.create({gammaOut:GAMMA,density:Q===0?.4:Q===1?.6:.9});
     list.forEach((e,i)=>{const k=e[0],m=TEK[k];if(!m)return;const hh=(KINDS[k]?KINDS[k].h:6)*(e[5]||1);TE.plant(m[0],e[1],e[2],e[3],(seed+i*131)|0,hh/m[1]);});
     const g=TE.build();g.__pxSkip=1;g.traverse(m=>{m.__pxSkip=1;if(m.isMesh){m.frustumCulled=true;m.geometry.computeBoundingSphere();}});scene.add(g);g.__te=TE;TElive.add(TE);
