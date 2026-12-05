@@ -8,6 +8,8 @@
 //    boat you own), dive, and bring up sea finds for a new Sea wing in the museum.
 // Everything sits on the engine-built island (IBMAP) and its shore field; markers are small 3D pins.
 const FUN={jobs:null,ride:null,dive:null};
+// Island ride removed (Paul, 5 Dec 2026: 'Island ride คืออะไร? ลบออก'): no menu button, no start ring; ?ride brings it back.
+var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
 (()=>{
   const onIsl=()=>{try{return IBMAP.done&&zoneOf(player.x)==='island'&&!VISIT;}catch(e){return false;}};
   const LD=(x,z)=>{try{return IBMAP.landD(x,z);}catch(e){return -9;}};
@@ -94,17 +96,17 @@ const FUN={jobs:null,ride:null,dive:null};
       if(j.t==='lookout')T.push({x:j.x,z:j.z,r:1.8,label:'Look at the view',act:()=>{say([{who:'Kip',text:'You can see the whole island from up here… and the café roof, tiny and red.'}]);jobDone(j);}});});
     const L=S.ij.jobs.find(j=>j.t==='litter'&&!j.done);if(L)litter.forEach(m=>{if(!m.parent)return;T.push({x:m.position.x,z:m.position.z,r:.9,label:'Pick up litter',act:()=>{scene.remove(m);litter=litter.filter(q=>q!==m);L.left--;try{save();}catch(e){}if(L.left<=0)jobDone(L);else toast('🧹 '+(5-L.left)+'/5',1.2);}});});
     const qj=S.ij.jobs.find(j=>j.t==='quokka'&&!j.done);if(qj){const q=quokkaNear();if(q)T.push({x:q.x,z:q.z,r:2,label:'Say hello to the quokka',act:()=>{say([{who:'Kip',text:'G’day, little mate! …It smiled. They always smile.'}]);jobDone(qj);}});}
-    if(RCP&&!FUN.ride){const s=RCP[0];T.push({x:s.x,z:s.z,r:1.8,label:'Start the round-the-island ride',act:rideStart});}
+    if(RIDE_LIVE&&RCP&&!FUN.ride){const s=RCP[0];T.push({x:s.x,z:s.z,r:1.8,label:'Start the round-the-island ride',act:rideStart});}
     try{const j=(typeof JETTY!=='undefined')&&JETTY;if(j)T.push({x:(j.x1+j.x2)/2,z:(j.z1+j.z2)/2,r:2.2,label:'🤿 Dive boat',act:diveMenu});}catch(e){}
     return T;};
 
   // ---------------- menu buttons ----------------
   (function btns(){const right=document.querySelector('.right');if(!right){setTimeout(btns,800);return;}
-    [['jobsBtn','📋 Island jobs',jobsList],['rideBtn','🚲 Island ride',()=>FUN.ride?(FUN.ride=null,toast('Ride stopped',2)):rideStart()],['diveBtn','🤿 Diving',()=>{if(!onIsl()){toast('Diving is on Rottnest',2);return;}diveMenu();}],['levelBtn','🏝️ Island level',levelInfo]].forEach(([id,t,f])=>{
+    [['jobsBtn','📋 Island jobs',jobsList],...(RIDE_LIVE?[['rideBtn','🚲 Island ride',()=>FUN.ride?(FUN.ride=null,toast('Ride stopped',2)):rideStart()]]:[]),['diveBtn','🤿 Diving',()=>{if(!onIsl()){toast('Diving is on Rottnest',2);return;}diveMenu();}],['levelBtn','🏝️ Island level',levelInfo]].forEach(([id,t,f])=>{
       const b=document.createElement('button');b.id=id;b.type='button';b.className='panel hudBtn more';b.textContent=t;b.onclick=f;right.appendChild(b);});})();
 
   // ---------------- loop ----------------
   let last=0;(function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;bob(t);if(t-last<.25)return;last=t;
-    try{if(typeof running==='undefined'||!running||!S)return;if(!IBMAP.done)return;rideCheckpoints();jobsTick();rideTick();spotTick();if((FUN.k=(FUN.k||0)+1)%20===0)levelTick();}catch(e){if(!FUN.err){FUN.err=1;console.warn('island fun',e);}}})();
+    try{if(typeof running==='undefined'||!running||!S)return;if(!IBMAP.done)return;if(RIDE_LIVE){rideCheckpoints();rideTick();}jobsTick();spotTick();if((FUN.k=(FUN.k||0)+1)%20===0)levelTick();}catch(e){if(!FUN.err){FUN.err=1;console.warn('island fun',e);}}})();
   FUN.levelInfo=levelInfo;FUN.jobsList=jobsList;FUN.rideStart=rideStart;FUN.diveMenu=diveMenu;FUN.score=islandScore;FUN.spots=diveSpots;
 })();
