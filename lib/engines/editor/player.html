@@ -2430,9 +2430,20 @@ function fillTray(){const k=st.cat;let h='';
   if(k==='life')h=`<div class=cards>${KINDS_LIFE.map(q=>`<div class="card stepper"><i>${LIFE_IC[q]}</i><span>${LIFE_TH[q]}</span><div><button class=mini data-l="${q}" data-d=-1>−</button><b id=lc_${q}>${doc.life[q]|0}</b><button class=mini data-l="${q}" data-d=1>+</button></div></div>`).join('')}</div>`;
   if(k==='sky')h=`<div class=cards>${[['6.5','🌅','เช้า'],['12','☀️','เที่ยง'],['18.2','🌇','เย็น'],['21','🌙','กลางคืน']].map(([v,e,n])=>card('h:'+v,n,`<i>${e}</i>`,false)).join('')}${[['sunny','😎','แดดจ้า'],['breezy','🍃','ลมเย็น'],['golden','✨','แสงทอง'],['clear-night','⭐','ฟ้าใส']].map(([v,e,n])=>card('w:'+v,n,`<i>${e}</i>`,doc.sky.wx===v)).join('')}</div>
     <div class=opts><label>เวลา <input type=range id=o_hr min=5 max=21 step=.1 value=${doc.sky.hour}></label><label>ระดับทะเล <input type=range id=o_sea min=-1 max=1 step=.05 value=${doc.sea}></label></div>`;
-  tray.innerHTML=h;
+  tray.innerHTML=h;applyHide(k);
   tray.querySelectorAll('img[data-b]').forEach(i=>thumb('b',i.dataset.b,i));tray.querySelectorAll('img[data-p]').forEach(i=>thumb('p',i.dataset.p,i));tray.querySelectorAll('img[data-v]').forEach(i=>thumb('v',i.dataset.v,i));tray.querySelectorAll('[data-vg]').forEach(b=>b.onclick=()=>{st.vg=+b.dataset.vg;fillTray();});
   tray.querySelectorAll('button.card').forEach(b=>b.onclick=()=>pickCard(b.dataset.key));tray.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{st.bg=+b.dataset.bg;fillTray();});tray.querySelectorAll('[data-zg]').forEach(b=>b.onclick=()=>{st.zg=+b.dataset.zg;fillTray();});bindOpts();}
+/* the Master Builder hides things from the build lists (Paul, 5 Dec 2026: 'ให้ master builder สามารถซ่อนไอเทมในหน้าต่าง list ที่มีให้สร้างใน map ได้'):
+   👁 on a card hides it (🚫 shows it again); the list is doc.hide ('cat:key'), saved with the map and published with it, so players'
+   Island Builder lists leave those cards out. The master sees hidden cards only with 'แสดงที่ซ่อน' ticked. */
+{const cs=document.createElement('style');cs.textContent='.card{position:relative}.card .eye{position:absolute;top:2px;right:2px;font-style:normal;font-size:13px;line-height:1;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 3px;cursor:pointer;z-index:2}.card.hid{opacity:.45}';document.head.appendChild(cs);}
+function hideSet(){const a=(!MASTER&&window.IB_START&&window.IB_START.hide)||doc.hide||[];return new Set(a);}
+function applyHide(k){if(!k||k==='sky'||k==='life'||k==='bulldoze')return;const H=hideSet();
+  tray.querySelectorAll('button.card').forEach(b=>{const id=k+':'+b.dataset.key,hid=H.has(id);if(!MASTER){if(hid)b.remove();return;}if(hid&&!st.showHid){b.remove();return;}
+    b.classList.toggle('hid',hid);const e=document.createElement('i');e.className='eye';e.textContent=hid?'🚫':'👁';e.title=hid?'แสดงในรายการ':'ซ่อนจากรายการ';
+    e.onclick=ev=>{ev.stopPropagation();ev.preventDefault();const L=new Set(doc.hide||[]);if(hid)L.delete(id);else L.add(id);doc.hide=[...L];save();fillTray();toast(hid?'แสดงในรายการแล้ว':'ซ่อนแล้ว ผู้เล่นจะไม่เห็นหลังกดดาวน์โหลดขึ้นเกม');};b.appendChild(e);});
+  if(MASTER){const n=(doc.hide||[]).filter(x=>x.indexOf(k+':')===0).length;let o=tray.querySelector('.opts');if(!o){o=document.createElement('div');o.className='opts';tray.appendChild(o);}
+    const l=document.createElement('label');l.innerHTML='<input type=checkbox '+(st.showHid?'checked':'')+'> แสดงที่ซ่อน ('+n+')';l.querySelector('input').onchange=e=>{st.showHid=e.target.checked;fillTray();};o.appendChild(l);}}
 function pickCard(key){if(st.cat==='sky'){if(key.startsWith('h:')){doc.sky.hour=+key.slice(2);const r=$('o_hr');if(r)r.value=doc.sky.hour;}else{doc.sky.wx=key.slice(2);Sky.setWeather(doc.sky.wx);fillTray();}save();return;}
   if(pend)cancelPend(true);st.hold=false;st.pick=st.pick===key?null:key;st.draw=null;drawLine();tray.querySelectorAll('button.card').forEach(b=>b.classList.toggle('on',b.dataset.key===st.pick));clearGhost();if(st.pick)makeGhost();setMode();
   if(st.pick)toast(st.cat==='road'?'กดค้างแล้วลากเพื่อวาด ปล่อยนิ้วเพื่อสร้าง':st.cat==='land'?'ลากบนพื้นเพื่อปั้น':'แตะพื้นเพื่อวาง แตะซ้ำได้หลายที่');}
