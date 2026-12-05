@@ -86,11 +86,13 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes;
   if(depth<.02)discard;
   gl_FragColor=vec4(sRGB(c),1.);}`});
   const MS=o.meshSize||S,mesh=new THREE.Mesh(new THREE.PlaneGeometry(MS,MS,o.meshSeg||160,o.meshSeg||160).rotateX(-Math.PI/2),wm);if(o.center)mesh.position.set(o.center[0],0,o.center[1]);mesh.frustumCulled=false;(o.parent||scene).add(mesh);
-  const size=()=>{const v=R.getDrawingBufferSize(new THREE.Vector2());rt.setSize(v.x,v.y);wm.uniforms.uRes.value.copy(v);};size();
-  return{mesh,uniforms:U,material:wm,resize:size,setLevel:y=>{U.uLevel.value=y;},setQuality:q=>{wm.uniforms.uQ.value=q;},
+  /* preScale: the first pass can run at a fraction of the screen (phones); the water still samples it by screen position */
+  let PS=o.preScale||1;const dims=v=>[Math.max(1,Math.round(v.x*PS)),Math.max(1,Math.round(v.y*PS))];
+  const size=()=>{const v=R.getDrawingBufferSize(new THREE.Vector2()),d=dims(v);rt.setSize(d[0],d[1]);wm.uniforms.uRes.value.copy(v);};size();
+  return{mesh,uniforms:U,material:wm,resize:size,setLevel:y=>{U.uLevel.value=y;},setQuality:q=>{wm.uniforms.uQ.value=q;},setPreScale:k=>{k=Math.max(.25,Math.min(1,k||1));if(k!==PS){PS=k;size();}},
     setSun:(dir,col,sky)=>{wm.uniforms.uSun.value.copy(dir).normalize();wm.uniforms.uSunC.value.copy(col);wm.uniforms.uSky.value.copy(sky);},
     /* pre(t): the first pass only (scene without water into the engine's buffer), for games that draw the final frame themselves */
-    pre:t=>{U.uT.value=t;cam.updateMatrixWorld();const v=R.getDrawingBufferSize(new THREE.Vector2());if(v.x!==rt.width||v.y!==rt.height)size();const was=R.getRenderTarget();mesh.visible=false;R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(was);mesh.visible=true;
+    pre:t=>{U.uT.value=t;cam.updateMatrixWorld();const v=R.getDrawingBufferSize(new THREE.Vector2()),d=dims(v);if(d[0]!==rt.width||d[1]!==rt.height||v.x!==wm.uniforms.uRes.value.x||v.y!==wm.uniforms.uRes.value.y)size();const was=R.getRenderTarget();mesh.visible=false;R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(was);mesh.visible=true;
       wm.uniforms.uPI.value.copy(cam.projectionMatrixInverse);wm.uniforms.uCW.value.copy(cam.matrixWorld);wm.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld);wm.uniforms.uNear.value=cam.near;wm.uniforms.uFar.value=cam.far;},
     render(t){this.pre(t);R.render(scene,cam);},bedAt:(x,z)=>H(x,z),dispose:()=>{rt.dispose();hmT.dispose();wm.dispose();mesh.geometry.dispose();}};}
 g.WaterSea={create};})(typeof window!=='undefined'?window:this);
