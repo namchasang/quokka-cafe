@@ -3,7 +3,7 @@
 //  - IslandMap (part 188-engine-islandmap) builds the builder's map document with the real engines: ground, roads and bike paths,
 //    railway and stations, buildings, bus stops, the island's native trees, parked vehicles. The player's own saved island from the
 //    Island Builder page is used when there is one on this device, otherwise the start map (the empty island after the storm).
-//  - The old 3D island's land scenery is hidden only under the flag (never deleted; ?oldisland or no flag shows it as before).
+//  - The old 3D island's land scenery is taken out of the scene under the flag (5 Dec 2026; ?oldisland shows it as before).
 //    Kip's café, deck and jetty, the characters, animals, boats, the train and the sea stay as they are for now (phase 2 moves the
 //    story places onto the new island as fixed landmarks).
 //  - Kip stands on the new ground (groundY) and walks into its buildings no more (blocked); the camera is untouched.
@@ -51,10 +51,14 @@ window.__IBMAP=IBMAP;
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
   const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
+  /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
+     each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */
+  function stash(o){o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);if(o.parent){o.__ibPar=o.parent;o.parent.remove(o);}}
+  function unstash(o){o.visible=true;o.__ibHid=0;if(!o.parent&&o.__ibPar)o.__ibPar.add(o);}
   function hideOld(){scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();let n=0;
-    scene.children.forEach(o=>{if(o.__ibSeen||keep.has(o)||!o.visible)return;o.__ibSeen=1;if(o.isLight||o.isCamera||o.isSprite||o.isPoints)return;if(o.userData&&(o.userData.frames||o.userData.lights||o.userData.lift))return;
+    scene.children.slice().forEach(o=>{if(o.__ibSeen||keep.has(o)||!o.visible)return;o.__ibSeen=1;if(o.isLight||o.isCamera||o.isSprite||o.isPoints)return;if(o.userData&&(o.userData.frames||o.userData.lights||o.userData.lift))return;
       if(o.name&&/sea|boat|ship|ferry|trip_|sky|cloud|bird/i.test(o.name))return;
-      if(o.__t3){/* the old leaf-card trees go everywhere, café included (the new island plants its own) */o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);n++;return;}
+      if(o.__t3){/* the old leaf-card trees go everywhere, café included (the new island plants its own) */stash(o);n++;return;}
       try{B.setFromObject(o);}catch(e){return;}if(B.isEmpty())return;B.applyMatrix4(inv);const cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,w=Math.max(B.max.x-B.min.x,B.max.z-B.min.z),h=B.max.y-B.min.y;
       if(zoneOf(cx)!=='island'||cx<TB.x1-8||cx>TB.x2+8||cz<TB.z1-8||cz>TB.z2+8)return;if(w>330||(w>60&&h>8))return;
       if(w<60){const ch=o.userData&&(o.userData.frames||o.userData.L)||o.__toon||o.__c3h||o.__m3;/* characters, critters and bikes */
@@ -63,7 +67,7 @@ window.__IBMAP=IBMAP;
           if(ch||o===(typeof CAFE_PX!=='undefined'&&CAFE_PX&&CAFE_PX.g))return;const c0=cafeZ[0];if(Math.abs(cx-c0[0])<6.2&&Math.abs(cz-c0[1])<4.6&&!(h<.12&&w>1.5))return;
           if(cx>JETTY.x1-1.2&&cx<DECK.x1+1&&cz>JETTY.z1-1.6&&cz<JETTY.z2+1.6&&!(h<.12&&w>1.5))return;const j0=cafeZ[1];if(Math.hypot(cx-j0[0],cz-j0[1])<6&&!(h<.12&&w>1.5))return;/* the jetty (ferries dock there) */}
         let wet=false;try{wet=landD(cx,cz)<-.2&&!(IBMAP.landD(cx,cz)>-.3);/* on the old island's water and still water on the new island (boats, buoys) */}catch(e){}if(wet)return;}
-      o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);n++;});
+      stash(o);n++;});
     try{MEADOW.on=false;}catch(e){}return n;}
   const shown=h=>'#'+new THREE.Color(h).convertSRGBToLinear().getHexString();
   const LAWN={g0:shown('#478a28'),g1:shown('#519530'),g2:shown('#5b9e36'),g3:shown('#66a63d'),g4:shown('#72ad45'),dry:shown('#86a64e')};
@@ -185,7 +189,7 @@ window.__IBMAP=IBMAP;
   (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn)IBMAP.gmBtn.style.display=on&&!document.body.classList.contains('studio')?'':'none';if(!on)return;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
     const nt=typeof NIGHT!=='undefined'?NIGHT:0;IBMAP.I.update(t,c[0],c[1],{push:p,reveal:[p[0],p[1],2.6*K],night:nt});skyTick(t,nt);
-    if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(o=>{o.visible=true;o.__ibHid=0;});try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
+    if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(unstash);try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
   (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
     try{IBMAP.veilP&&IBMAP.veilP(12+(a?18:0)+(b?15:0)+(c?15:0));}catch(e){}
     if(a&&b&&c){/* as soon as the sea and ground are ready (Paul, 15 Nov 2026: New Game still showed the old island for the first seconds) */

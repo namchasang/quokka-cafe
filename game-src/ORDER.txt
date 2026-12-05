@@ -204,6 +204,7 @@
 188-sea-real-engine-look-lab-sea4.js
 188-fast-look-lab.js
 188-speed-rottnest.js
+188-lite-look-lab.js
 188-ground3d-look-lab.js
 188-more3d-look-lab.js
 188-island-tidy-and-gfx.js

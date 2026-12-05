@@ -19462,6 +19462,7 @@ if(FAST.on)(()=>{
 //    Small hidden things (tap boxes, single props) still update, so taps and positions keep working.
 // 2. The sea is drawn after the land, so the GPU skips sea pixels the land already covers (same look).
 // 3. Graphics Low: the island ground drops its fine grass strokes and speckles (Terrain Engine quality 0).
+// 4. Hidden groups of other maps leave the scene until they are shown again (see below).
 // Off with ?nospeed.
 var SPEED_LIVE=true;
 const SPEED={on:SPEED_LIVE&&!/[?&#]nospeed\b/.test(location.search+location.hash),skipped:0};window.__SPEED=SPEED;
@@ -19472,12 +19473,54 @@ if(SPEED.on)(()=>{
       if(this.__nd===undefined||this.__ndT!==this.children.length){let n=0;this.traverse(()=>{n++;});this.__nd=n;this.__ndT=this.children.length;}
       if(this.__nd>=40){SPEED.skipped++;return;}}
     return _u.call(this,force);};
+  /* 4. Only this map's things stay in the scene (Paul, 5 Dec 2026: 'ให้ map rottnest คำนวนเฉพาะของบน map'). A hidden top-level group of
+     40+ objects (another town, the airport, trip maps, the old CBD...) leaves the scene; the moment any code shows it again
+     (visible = true, e.g. when Kip travels there) it goes straight back where it was. */
+  const PARK=SPEED.parked=new Set();
+  function park(o){const par=o.parent;if(!par)return;o.__spPar=par;par.remove(o);PARK.add(o);let v=false;
+    Object.defineProperty(o,'visible',{configurable:true,enumerable:true,get(){return v;},set(x){v=!!x;if(v)unpark(o,par);}});}
+  function unpark(o,par){if(!PARK.has(o))return;PARK.delete(o);delete o.visible;o.visible=true;if(!o.parent)par.add(o);}
+  /* put every parked group back as it was (still hidden), e.g. before a top-down snapshot of the world; parked again 2 s later */
+  SPEED.restoreAll=()=>{PARK.forEach(o=>{const par=o.__spPar;PARK.delete(o);delete o.visible;o.visible=false;if(!o.parent&&par)par.add(o);});};
+  if(typeof zoneSnap==='function'){const _zs=zoneSnap;zoneSnap=function(){try{SPEED.restoreAll();}catch(e){}return _zs.apply(this,arguments);};}
+  function tidy(){if(typeof running!=='undefined'&&!running)return;scene.children.slice().forEach(o=>{if(o.visible||o.isLight||o.isCamera||!o.children.length)return;
+    let n=0;o.traverse(()=>{n++;});if(n>=40)park(o);});}
+  (function ploop(){try{tidy();}catch(e){console.warn('speed park',e);}setTimeout(ploop,2000);})();
   (function loop(){try{
     const B=window.__BMLOOK;if(B&&B.sea&&B.sea.mesh)B.sea.mesh.renderOrder=999;
     if(typeof SEA4!=='undefined'&&SEA4.sea&&SEA4.sea.mesh)SEA4.sea.mesh.renderOrder=999;
     const T=typeof IBMAP!=='undefined'&&IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.terr;
-    if(T&&T.uniforms&&T.uniforms.uQ){const l=String((window.GFX&&GFX.level)||'');T.uniforms.uQ.value=l==='low'?0:2;}
+    if(T&&T.uniforms&&T.uniforms.uQ){const l=String((window.GFX&&GFX.level)||'');if(!(window.__LITE&&__LITE.on&&(__LITE.force||l!=='high')))T.uniforms.uQ.value=l==='low'?0:2;}
   }catch(e){}setTimeout(loop,1500);})();
+})();
+// ---------- Lighter Rottnest on phones (Look Lab ?lite, Paul 5 Dec 2026: 'ทำทั้งคู่เลย') ----------
+// What still makes Rottnest heavier than the camp is the GPU: the island ground is drawn twice a frame (once for the sea to see
+// the sand under the water, once on screen) with a detailed shader, then the sea's shader covers the screen. On Graphics Medium
+// and Low (phones start on Medium) this lab:
+//  1. draws the ground's copy for the sea without fine detail (only the sand under the water shows from it);
+//  2. drops the ground's fine detail on screen: blade strokes, speckles, footprints, worn paths, wet and shade grass, clover, litter
+//     and shells (dry grass patches, sand ripples and the tideline stay);
+//  3. renders Medium at 1x screen pixels instead of 1.25x.
+// High keeps the full look. Preview: ?lite (also applies on High so it can be seen on a computer). Live: LITE_LIVE.
+var LITE_LIVE=false;
+const LITE={on:(LITE_LIVE||/[?&#]lite\b/.test(location.search+location.hash))&&!/[?&#]nolite\b/.test(location.search+location.hash),
+  force:/[?&#]lite\b/.test(location.search+location.hash),OFF:['footprints','pathwear','wetgrass','laneworn','litter','shadegrass','clover','shells']};
+window.__LITE=LITE;
+if(LITE.on)(()=>{
+  const lv=()=>String((window.GFX&&GFX.level)||'');const lite=()=>LITE.force||lv()!=='high';
+  let state=null,hooked=null;
+  function terr(){return typeof IBMAP!=='undefined'&&IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.terr;}
+  function apply(){const T=terr();if(!T)return;const on=lite(),k=on+'|'+lv();
+    if(k!==state){const was=state;state=k;if(!was||was.split('|')[0]!==String(on))LITE.OFF.forEach(n=>{try{T.setLayer(n,!on);}catch(e){}});
+      try{if(window.GFX&&lv()==='medium'){const d=window.devicePixelRatio||1;renderer.setPixelRatio(on?1:Math.min(d,1.25));try{resize();}catch(e){}}}catch(e){}}
+    if(on&&T.uniforms.uQ)T.uniforms.uQ.value=0;
+    /* the sea's own copy of the ground: no fine detail at any level while lite (it only shows the sand under the water) */
+    const B=window.__BMLOOK;if(B&&B.sea&&hooked!==B.sea){hooked=B.sea;const s=B.sea,p=s.pre;
+      s.pre=function(){const T2=terr();if(!T2||!lite())return p.apply(this,arguments);const U=T2.uniforms,q=U.uQ.value,a=U.uLA.value.clone(),b=U.uLB.value.clone(),c=U.uLC.value.clone();
+        U.uQ.value=0;U.uLA.value.set(0,0,0,0);U.uLB.value.set(0,0,0,0);U.uLC.value.set(0,0,0,0);
+        try{return p.apply(this,arguments);}finally{U.uQ.value=q;U.uLA.value.copy(a);U.uLB.value.copy(b);U.uLC.value.copy(c);}};}}
+  (function loop(){try{apply();}catch(e){console.warn('lite',e);}setTimeout(loop,700);})();
+  console.log('LITE lab on');
 })();
 // ---------- Rottnest ground as one 3D surface (Look Lab: ?ground3d until GROUND3D_LIVE is true) ----------
 // Paul (13 Nov 2026): the beaches came out with pixel-step edges because the island's grass and sand are flat painted sheets
@@ -22977,7 +23020,7 @@ window.__ENGMAP=ENGMAP;
 //  - IslandMap (part 188-engine-islandmap) builds the builder's map document with the real engines: ground, roads and bike paths,
 //    railway and stations, buildings, bus stops, the island's native trees, parked vehicles. The player's own saved island from the
 //    Island Builder page is used when there is one on this device, otherwise the start map (the empty island after the storm).
-//  - The old 3D island's land scenery is hidden only under the flag (never deleted; ?oldisland or no flag shows it as before).
+//  - The old 3D island's land scenery is taken out of the scene under the flag (5 Dec 2026; ?oldisland shows it as before).
 //    Kip's café, deck and jetty, the characters, animals, boats, the train and the sea stay as they are for now (phase 2 moves the
 //    story places onto the new island as fixed landmarks).
 //  - Kip stands on the new ground (groundY) and walks into its buildings no more (blocked); the camera is untouched.
@@ -23025,10 +23068,14 @@ window.__IBMAP=IBMAP;
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
   const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
+  /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
+     each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */
+  function stash(o){o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);if(o.parent){o.__ibPar=o.parent;o.parent.remove(o);}}
+  function unstash(o){o.visible=true;o.__ibHid=0;if(!o.parent&&o.__ibPar)o.__ibPar.add(o);}
   function hideOld(){scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();let n=0;
-    scene.children.forEach(o=>{if(o.__ibSeen||keep.has(o)||!o.visible)return;o.__ibSeen=1;if(o.isLight||o.isCamera||o.isSprite||o.isPoints)return;if(o.userData&&(o.userData.frames||o.userData.lights||o.userData.lift))return;
+    scene.children.slice().forEach(o=>{if(o.__ibSeen||keep.has(o)||!o.visible)return;o.__ibSeen=1;if(o.isLight||o.isCamera||o.isSprite||o.isPoints)return;if(o.userData&&(o.userData.frames||o.userData.lights||o.userData.lift))return;
       if(o.name&&/sea|boat|ship|ferry|trip_|sky|cloud|bird/i.test(o.name))return;
-      if(o.__t3){/* the old leaf-card trees go everywhere, café included (the new island plants its own) */o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);n++;return;}
+      if(o.__t3){/* the old leaf-card trees go everywhere, café included (the new island plants its own) */stash(o);n++;return;}
       try{B.setFromObject(o);}catch(e){return;}if(B.isEmpty())return;B.applyMatrix4(inv);const cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,w=Math.max(B.max.x-B.min.x,B.max.z-B.min.z),h=B.max.y-B.min.y;
       if(zoneOf(cx)!=='island'||cx<TB.x1-8||cx>TB.x2+8||cz<TB.z1-8||cz>TB.z2+8)return;if(w>330||(w>60&&h>8))return;
       if(w<60){const ch=o.userData&&(o.userData.frames||o.userData.L)||o.__toon||o.__c3h||o.__m3;/* characters, critters and bikes */
@@ -23037,7 +23084,7 @@ window.__IBMAP=IBMAP;
           if(ch||o===(typeof CAFE_PX!=='undefined'&&CAFE_PX&&CAFE_PX.g))return;const c0=cafeZ[0];if(Math.abs(cx-c0[0])<6.2&&Math.abs(cz-c0[1])<4.6&&!(h<.12&&w>1.5))return;
           if(cx>JETTY.x1-1.2&&cx<DECK.x1+1&&cz>JETTY.z1-1.6&&cz<JETTY.z2+1.6&&!(h<.12&&w>1.5))return;const j0=cafeZ[1];if(Math.hypot(cx-j0[0],cz-j0[1])<6&&!(h<.12&&w>1.5))return;/* the jetty (ferries dock there) */}
         let wet=false;try{wet=landD(cx,cz)<-.2&&!(IBMAP.landD(cx,cz)>-.3);/* on the old island's water and still water on the new island (boats, buoys) */}catch(e){}if(wet)return;}
-      o.visible=false;o.__ibHid=1;IBMAP.hidden.push(o);n++;});
+      stash(o);n++;});
     try{MEADOW.on=false;}catch(e){}return n;}
   const shown=h=>'#'+new THREE.Color(h).convertSRGBToLinear().getHexString();
   const LAWN={g0:shown('#478a28'),g1:shown('#519530'),g2:shown('#5b9e36'),g3:shown('#66a63d'),g4:shown('#72ad45'),dry:shown('#86a64e')};
@@ -23159,7 +23206,7 @@ window.__IBMAP=IBMAP;
   (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn)IBMAP.gmBtn.style.display=on&&!document.body.classList.contains('studio')?'':'none';if(!on)return;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
     const nt=typeof NIGHT!=='undefined'?NIGHT:0;IBMAP.I.update(t,c[0],c[1],{push:p,reveal:[p[0],p[1],2.6*K],night:nt});skyTick(t,nt);
-    if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(o=>{o.visible=true;o.__ibHid=0;});try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
+    if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(unstash);try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
   (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
     try{IBMAP.veilP&&IBMAP.veilP(12+(a?18:0)+(b?15:0)+(c?15:0));}catch(e){}
     if(a&&b&&c){/* as soon as the sea and ground are ready (Paul, 15 Nov 2026: New Game still showed the old island for the first seconds) */
@@ -24584,7 +24631,7 @@ const RAILCLR={on:TOON_ON,n:0};
 // Paul (Nov 2026): from the island's west end the South Perth map showed across the water. The other maps are laid out east of
 // x = 99.5 in the same scene; while the camera is on the island, everything that lies wholly there is hidden, and the sea fills the view.
 (function(){if(!TOON_ON)return;let L=null,state=null;
-  function list(){L=[];const B=new THREE.Box3();scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();
+  function list(){/* keep the old members: groups parked out of the scene (part 188-speed-rottnest) are not in scene.children */const L0=[...new Set([...(L||[]),...(window.__SPEED&&__SPEED.parked?__SPEED.parked:[])])].filter(o=>!o.parent&&o.__ioH);L=L0;const B=new THREE.Box3();scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();
     const take=(o,deep)=>{if(o.isLight||o.isCamera||o.__islKeep||o.name==='sea3'||o.name==='sea3band')return;try{B.setFromObject(o);if(o.isInstancedMesh&&o.count){/* instanced pickets, tufts...: their box is the instances', not the one shape's */B.makeEmpty();const m=new THREE.Matrix4(),v=new THREE.Vector3();o.updateMatrixWorld(true);for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);B.expandByPoint(v);}}B.applyMatrix4(inv);}catch(e){return;}if(B.isEmpty())return;/* scene space: the island is drawn mirrored */
       if(B.min.x>=97.5){L.push(o);return;}if(B.max.x>99&&deep<2&&o.children.length)o.children.forEach(c=>take(c,deep+1));};
     scene.children.forEach(o=>take(o,0));}

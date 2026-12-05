@@ -2,7 +2,7 @@
 // Paul (Nov 2026): from the island's west end the South Perth map showed across the water. The other maps are laid out east of
 // x = 99.5 in the same scene; while the camera is on the island, everything that lies wholly there is hidden, and the sea fills the view.
 (function(){if(!TOON_ON)return;let L=null,state=null;
-  function list(){L=[];const B=new THREE.Box3();scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();
+  function list(){/* keep the old members: groups parked out of the scene (part 188-speed-rottnest) are not in scene.children */const L0=[...new Set([...(L||[]),...(window.__SPEED&&__SPEED.parked?__SPEED.parked:[])])].filter(o=>!o.parent&&o.__ioH);L=L0;const B=new THREE.Box3();scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();
     const take=(o,deep)=>{if(o.isLight||o.isCamera||o.__islKeep||o.name==='sea3'||o.name==='sea3band')return;try{B.setFromObject(o);if(o.isInstancedMesh&&o.count){/* instanced pickets, tufts...: their box is the instances', not the one shape's */B.makeEmpty();const m=new THREE.Matrix4(),v=new THREE.Vector3();o.updateMatrixWorld(true);for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);B.expandByPoint(v);}}B.applyMatrix4(inv);}catch(e){return;}if(B.isEmpty())return;/* scene space: the island is drawn mirrored */
       if(B.min.x>=97.5){L.push(o);return;}if(B.max.x>99&&deep<2&&o.children.length)o.children.forEach(c=>take(c,deep+1));};
     scene.children.forEach(o=>take(o,0));}
