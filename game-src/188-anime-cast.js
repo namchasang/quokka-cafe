@@ -4,12 +4,12 @@
 // animals), and Mum and Dad once they work at the café (the two family staff). Each model follows its toon entry (same spot, turn
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
-var ANIME_LIVE=true;var KIPBIG_LIVE=false;/* Kip twice as tall (Paul, 6 Dec 2026 'เพิ่มขนาดตัว kip ให้ใหญ่ขึ้น 100%'), Look Lab ?kipbig until approved */
+var ANIME_LIVE=true;var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;
 if(ANIME.on)(()=>{
-  const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE||/[?&#]kipbig\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
+  const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
     try{staff.forEach((st,i)=>{if(st.fam&&i<2)L.push([i?'dad':'mum',st.m,1.25]);});}catch(e){}return L;};
   function make(id,src,h,spec){const sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
