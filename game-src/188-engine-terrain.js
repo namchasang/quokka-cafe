@@ -44,10 +44,23 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const P=Object.assign({},DEF,o.palett
   const SW=256,SD=Math.max(16,Math.round(256*D/W)),sdat=new Uint8Array(SW*SD*4);const ST=new THREE.DataTexture(sdat,SW,SD,THREE.RGBAFormat);ST.magFilter=ST.minFilter=THREE.LinearFilter;ST.needsUpdate=true;
   const LAYERS=['pebbles','shells','footprints','pathwear','wetgrass','laneworn','drygrass','litter','shadegrass','clover','sandripples','tideline'];
   const U={tS:{value:ST},uLA:{value:new THREE.Vector4(1,1,1,1)},uLB:{value:new THREE.Vector4(1,1,1,1)},uLC:{value:new THREE.Vector4(1,1,1,1)},tM:{value:MT},tF:{value:FT},uB:{value:new THREE.Vector4(x0,z0,W,D)},uT:{value:0},uQ:{value:2},uSea:{value:SEA},uST:{value:new THREE.Color(o.sandTint||'#ffffff').convertSRGBToLinear()}};
+  /* close-up ground detail (Paul, 6 Dec 2026: the camp ground looks real, Rottnest flat): one tiling texture painted like the camp's
+     (Stream & Falls Engine 7a): soil crumbs and grit in red, grass blades and thatch in green, small leaf bits in blue; it only scales
+     the colour already there, so grass stays grass and sand stays sand; fades out away from the camera; option detail:true or setLayer('detail',true) turns it on */
+  const DET=(()=>{if(typeof document==='undefined')return null;const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),r=Math.random;
+    const R=document.createElement('canvas');R.width=R.height=N;const G2=document.createElement('canvas');G2.width=G2.height=N;const B2=document.createElement('canvas');B2.width=B2.height=N;
+    const a=R.getContext('2d');a.fillStyle='#d0d0d0';a.fillRect(0,0,N,N);for(let i=0;i<700;i++){const v=170+r()*80|0;a.fillStyle=`rgba(${v},${v},${v},.5)`;a.beginPath();a.arc(r()*N,r()*N,3+r()*7,0,7);a.fill();}
+      for(let i=0;i<3600;i++){const v=95+r()*160|0;a.fillStyle=`rgb(${v},${v},${v})`;a.fillRect(r()*N,r()*N,1+r()*2,1+r()*2);}
+    const b=G2.getContext('2d');b.fillStyle='#c8c8c8';b.fillRect(0,0,N,N);for(let i=0;i<2600;i++){const x=r()*N,y=r()*N,l=4+r()*9,an=-1.57+(r()-.5)*1.1,v=120+r()*135|0;b.strokeStyle=`rgba(${v},${v},${v},.85)`;b.lineWidth=1+r()*.8;b.beginPath();b.moveTo(x,y);b.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l);b.stroke();}
+      for(let i=0;i<500;i++){const v=80+r()*60|0;b.fillStyle=`rgba(${v},${v},${v},.35)`;b.beginPath();b.arc(r()*N,r()*N,2+r()*4,0,7);b.fill();}
+    const c2=B2.getContext('2d');c2.fillStyle='#e0e0e0';c2.fillRect(0,0,N,N);for(let i=0;i<120;i++){c2.save();c2.translate(r()*N,r()*N);c2.rotate(r()*7);const v=110+r()*70|0;c2.fillStyle=`rgba(${v},${v},${v},.55)`;c2.beginPath();c2.ellipse(0,0,5+r()*5,1.8,0,0,7);c2.fill();c2.restore();}
+    const id=g.createImageData(N,N),ra=a.getImageData(0,0,N,N).data,ga=b.getImageData(0,0,N,N).data,ba=c2.getImageData(0,0,N,N).data;for(let i=0;i<N*N*4;i+=4){id.data[i]=ra[i];id.data[i+1]=ga[i];id.data[i+2]=ba[i];id.data[i+3]=255;}g.putImageData(id,0,0);
+    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;})();
+  U.tDet={value:DET};U.uDet={value:o.detail&&DET?1:0};
   const m=new THREE.MeshLambertMaterial({color:0xffffff});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader='varying vec3 vTW;varying vec3 vTN;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n/* local frame lookup: fields are baked in mesh space, so mirrored or moved parents still line up */vTW=transformed;vTN=normalize(mat3(modelMatrix)*objectNormal);');
-    s.fragmentShader=`varying vec3 vTW;varying vec3 vTN;uniform sampler2D tF,tM,tS;uniform vec4 uB,uLA,uLB,uLC;uniform float uT,uQ,uSea;uniform vec3 uST;
+    s.vertexShader='varying vec3 vTW;varying vec3 vTN;varying float vTD;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n/* local frame lookup: fields are baked in mesh space, so mirrored or moved parents still line up */vTW=transformed;vTN=normalize(mat3(modelMatrix)*objectNormal);vTD=-(modelViewMatrix*vec4(transformed,1.)).z;');
+    s.fragmentShader=`varying vec3 vTW;varying vec3 vTN;varying float vTD;uniform sampler2D tF,tM,tS,tDet;uniform float uDet;uniform vec4 uB,uLA,uLB,uLC;uniform float uT,uQ,uSea;uniform vec3 uST;
 float th(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+1.),f.x),f.y);}
 float tf(vec2 p){return tn(p)*.5+tn(p*2.03+7.)*.3+tn(p*4.1+3.)*.2;}
@@ -86,6 +99,11 @@ vec3 sand(vec2 q,float u){vec3 c=u<.12?mix(${lin(P.sandW)},${lin(P.sand)},u/.12)
    vec2 fp=vec2(fract(tq.x/3.)*3.-1.5-(side-.5)*.35-sin(yy*.3+lane)*.4,(along-.5)*.7);float fpm=smoothstep(.13,.08,length(fp*vec2(1.,.55)))*step(.55,th(vec2(lane,7.)));c*=1.-fpm*.18;} /* footprints */
  if(uLB.y>.5){float pw=max(Mk.r,Mk.g);float halo=smoothstep(.0,.12,pw)*(1.-smoothstep(.12,.3,pw));c=mix(c,vec3(.52,.44,.32)*(.9+.2*tn(q*7.)),halo*.55*(1.-sa));}     /* pathwear: worn earth at path edges */
  if(uLB.y>.5&&Mk.g>.5){float ck=smoothstep(.97,.99,abs(sin(q.x*1.3+tn(q*2.)*6.))*abs(sin(q.y*1.1+tn(q*1.7)*5.)));float pt=smoothstep(.6,.65,tf(q*.25+40.));c=mix(c,c*.82,ck*.6+pt*.25);} /* laneworn: cracks and patches */
+ if(uDet>.5&&h>=uSea){float fd=1.-smoothstep(38.,95.,vTD);if(fd>.01){vec4 dt=texture2D(tDet,q/2.6);vec4 dt2=texture2D(tDet,q/7.3+.37);
+   float soil=(dt.r*.62+dt2.r*.38)*1.35-.2,blade=(dt.g*.7+dt2.g*.3)*1.55-.38,leaf=dt.b*1.08;
+   float onPath=smoothstep(.15,.5,max(max(Mk.r,Mk.g),Mk.b));
+   vec3 k=mix(vec3(blade),vec3(soil),.35);k=mix(k,vec3(soil*.9+.1),onPath);k=mix(k,vec3(.88+soil*.14),sa);k*=mix(1.,leaf,isG*shade*.6);
+   c*=mix(vec3(1.),k,fd*.95);}}  /* close-up detail: grass blades and soil grit, grit on paths, fine speckle on sand */
  diffuseColor.rgb=c;}`);};
   m.customProgramCacheKey=()=>'terrainE';
   const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;mesh.name='terrainEngine';
@@ -97,6 +115,6 @@ vec3 sand(vec2 q,float u){vec3 c=u<.12?mix(${lin(P.sandW)},${lin(P.sand)},u/.12)
   const api={mesh,material:m,uniforms:U,pebbles:peb,layers:LAYERS,
     /* what the ground shows at (x,z): 'water' | 'sand' | 'grass' — the same beach rule as the shader, so plants and life never land on the sand */
     groundKind(x,z){const i=Math.floor((x-x0)/W*FW),j=Math.floor((z-z0)/D*FD);if(i<0||j<0||i>=FW||j>=FD)return'water';const k=(j*FW+i)*4,h=fd[k],u=fd[k+1]/.62;if(h<SEA)return'water';if(SM&&SM[j*FW+i])return'sand';if(u<1&&h<SEA+2)return'sand';return'grass';},
-    setLayer(n,on){const i=LAYERS.indexOf(n);if(i<0)return;const v=[U.uLA,U.uLB,U.uLC][i>>2].value;v.setComponent(i%4,on?1:0);if(n==='pebbles')peb.visible=on;},
+    setLayer(n,on){if(n==='detail'){U.uDet.value=on&&DET?1:0;return;}const i=LAYERS.indexOf(n);if(i<0)return;const v=[U.uLA,U.uLB,U.uLC][i>>2].value;v.setComponent(i%4,on?1:0);if(n==='pebbles')peb.visible=on;},
     setShade(list){sdat.fill(0);list.forEach(([x,z,r])=>{const cx=(x-x0)/W*SW,cz=(z-z0)/D*SD,rx=r/W*SW,rz=r/D*SD;for(let j=Math.max(0,Math.floor(cz-rz));j<=Math.min(SD-1,Math.ceil(cz+rz));j++)for(let i=Math.max(0,Math.floor(cx-rx));i<=Math.min(SW-1,Math.ceil(cx+rx));i++){const d=Math.hypot((i-cx)/rx,(j-cz)/rz);if(d<1){const k=(j*SW+i)*4;sdat[k]=Math.max(sdat[k],Math.round(255*Math.min(1,(1-d)*1.6)));}}});ST.needsUpdate=true;},fields:FT,heightAt:H,update:t=>{U.uT.value=t;},setQuality:q=>{U.uQ.value=q;},dispose:()=>{geo.dispose();m.dispose();FT.dispose();MT.dispose();}};return api;}
 g.TerrainEngine={create};})(typeof window!=='undefined'?window:this);

@@ -6,6 +6,8 @@
 //  - its own Water Sea instance made like the builder's (ground:null, the builder's wave run-up and wet sand), over the builder heights;
 //  - the lush ground repaint is off (part 188-lushisland), so grass and sand are the Terrain Engine's own, like the builder.
 // SEA4 still runs for gameplay (sea level, boats, fishing, swimming); only its water and seabed meshes hide on Rottnest.
+/* close-up ground detail like the camp's (Look Lab ?grounddetail, Paul 6 Dec 2026: 'ทำเลย') */
+var GDETAIL_LIVE=false,GDETAIL=(GDETAIL_LIVE||/[?&#]grounddetail\b/.test(location.search+location.hash))&&!/[?&#]nodetail\b/.test(location.search+location.hash);
 if(typeof BMLOOK!=='undefined'&&BMLOOK)(()=>{
   const BM={on:true};window.__BMLOOK=BM;let sea=null,st=null;const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();
   function build(){const I=IBMAP.I,K=IBMAP.K,CX=IBMAP.CX,CZ=IBMAP.CZ,L=SEA4.L,R=130/K;
@@ -25,7 +27,7 @@ if(typeof BMLOOK!=='undefined'&&BMLOOK)(()=>{
        does not run with this look, so every small ground plant layer goes off here: tufts, flowers, wildflowers, reeds, heath, litter and
        falling leaves; the terrain's pebbles too. Bushes, saplings and trees stay (they come from the builder map). */
     try{const F=IBMAP.I.E&&IBMAP.I.E.fol;if(F&&F.setLayer)['tufts','flowers','wildflowers','reeds','heath','litter','fallingleaves'].forEach(n=>{try{F.setLayer(n,false);}catch(e){}});
-      const T=IBMAP.I.E&&IBMAP.I.E.terr;if(T&&T.setLayer)T.setLayer('pebbles',false);}catch(e){}
-    if(!IBMAP.__bmGrassHook&&IBMAP.reload){IBMAP.__bmGrassHook=1;const r0=IBMAP.reload;IBMAP.reload=function(){const v=r0.apply(this,arguments);setTimeout(function k(){try{if(!IBMAP.done)return setTimeout(k,500);const F=IBMAP.I.E.fol;['tufts','flowers','wildflowers','reeds','heath','litter','fallingleaves'].forEach(n=>F.setLayer(n,false));}catch(e){}},500);return v;};}
+      const T=IBMAP.I.E&&IBMAP.I.E.terr;if(T&&T.setLayer){T.setLayer('pebbles',false);if(GDETAIL)T.setLayer('detail',true);}}catch(e){}
+    if(!IBMAP.__bmGrassHook&&IBMAP.reload){IBMAP.__bmGrassHook=1;const r0=IBMAP.reload;IBMAP.reload=function(){const v=r0.apply(this,arguments);setTimeout(function k(){try{if(!IBMAP.done)return setTimeout(k,500);const F=IBMAP.I.E.fol;['tufts','flowers','wildflowers','reeds','heath','litter','fallingleaves'].forEach(n=>F.setLayer(n,false));if(GDETAIL)IBMAP.I.E.terr.setLayer('detail',true);}catch(e){}},500);return v;};}
     try{build();}catch(e){console.error('bmlook',e);return;}SEA4.sea.pre=()=>{};/* the old sea's render pass is not drawn any more: skip it (speed on phones) */const p0=SEA4.pre;SEA4.pre=function(){p0();try{pre();}catch(e){}};})();
 })();
