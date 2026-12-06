@@ -23290,7 +23290,7 @@ window.__IBMAP=IBMAP;
 //  - the lush ground repaint is off (part 188-lushisland), so grass and sand are the Terrain Engine's own, like the builder.
 // SEA4 still runs for gameplay (sea level, boats, fishing, swimming); only its water and seabed meshes hide on Rottnest.
 /* close-up ground detail like the camp's (Look Lab ?grounddetail, Paul 6 Dec 2026: 'ทำเลย') */
-var GDETAIL_LIVE=false,GDETAIL=(GDETAIL_LIVE||/[?&#]grounddetail\b/.test(location.search+location.hash))&&!/[?&#]nodetail\b/.test(location.search+location.hash);
+var GDETAIL_LIVE=true/* live (Paul, 6 Dec 2026: 'ขึ้นเกมได้'); ?nodetail = off */,GDETAIL=(GDETAIL_LIVE||/[?&#]grounddetail\b/.test(location.search+location.hash))&&!/[?&#]nodetail\b/.test(location.search+location.hash);
 if(typeof BMLOOK!=='undefined'&&BMLOOK)(()=>{
   const BM={on:true};window.__BMLOOK=BM;let sea=null,st=null;const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();
   function build(){const I=IBMAP.I,K=IBMAP.K,CX=IBMAP.CX,CZ=IBMAP.CZ,L=SEA4.L,R=130/K;
