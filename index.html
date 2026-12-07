@@ -5749,7 +5749,7 @@ function ambient(dt,t){weatherTick(dt,t);if(typeof WA!=='undefined'&&WA.fly)WA.f
   machineLight.visible=player.brewing>0?(Math.floor(t*6)%2===0):true;
   loreSparks.forEach((s,i)=>{s.position.y=1.7+Math.sin(t*2+i)*.1;s.visible=!S.lore[i]||Math.floor(t*2+i)%3===0;LORE[i].rune.material.color.setHex(S.lore[i]?0x6a7c80:0x8fe8ff);});
   SHELLS.forEach((s,i)=>{if(s.mesh.visible)s.mesh.position.set(s.x,.05+Math.abs(Math.sin(t*2+i))*.12,s.z);});
-  wren.mesh.position.y=Math.abs(Math.sin(t*3))*.06;gus.mesh.position.y=Math.sin(t*1.5)*.01;
+  wren.mesh.position.y=Math.abs(Math.sin(t*3))*.06;gus.mesh.position.y=(gus.gy||0)+Math.sin(t*1.5)*.01;
   const wrenEx=S.quest===0||(S.quest===1&&Object.keys(S.shells).length===3);wren.excl.visible=wrenEx;wren.excl.position.set(wren.x,1.05+Math.sin(t*3)*.06,wren.z);
   gus.excl.visible=!S.metGus;gus.excl.position.set(gus.x,1.85+Math.sin(t*3)*.06,gus.z);
   if(motes.parent){for(let i=0;i<MOTES;i++){const s=moteSeed[i];let x=((s[0]+Math.sin(t*.3+s[3])*1.2-camTarget.x)%26+39)%26-13+camTarget.x;let z=((s[2]-camTarget.z)%18+27)%18-9+camTarget.z;
@@ -25400,6 +25400,20 @@ if(GUSDESK.on){
     if(!out.length)return T;GUSDESK.list=out;
     keep.forEach(t=>{if(t.label==='Talk to Gus'){t.label='Talk to Gus · ferries, boats & trips';t.act=GUSDESK.open;}});
     return keep;}catch(e){return T;}};
+}
+/* Paul, 7 Dec 2026 (screenshot of the jetty end): 'ย้ายป้ายออก · ป้าย harbour upgrade เอาออก ให้คุยกับ gus · gus เหมือนจมดินอยู่'. The KIP'S FERRY CO.
+   arch and the HARBOUR UPGRADES board come off the jetty (harbour upgrades are in Gus's menu already); Gus stands on the builder ground. */
+if(GUSDESK.on){
+  let signsDone=false;
+  setInterval(()=>{try{
+    if(!signsDone&&typeof ISL!=='undefined'&&ISL.done){signsDone=true;
+      try{ferrySign.visible=false;Object.values(ferrySign.userData).forEach(p=>p.visible=false);const _af=applyFerryCo;applyFerryCo=function(){_af.apply(this,arguments);ferrySign.visible=false;Object.values(ferrySign.userData).forEach(p=>p.visible=false);};}catch(e){}
+      /* the harbour board: its two legs, the sign plane and its collider round HB */
+      scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const p=o.geometry.parameters;if(Math.hypot(o.position.x-HB.x,o.position.z-HB.z)>1.2)return;
+        if((o.geometry.type==='PlaneGeometry'&&Math.abs(p.width-1.4)<.01&&Math.abs(p.height-.75)<.01)||(o.geometry.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-1.6)<.01))o.visible=false;});
+      for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(Math.abs((c.x1+c.x2)/2-HB.x)<.3&&Math.abs((c.z1+c.z2)/2-HB.z)<.3&&Math.abs(c.x2-c.x1-1.5)<.05)colliders.splice(i,1);}}
+    if(gus&&gus.mesh&&typeof IBMAP!=='undefined'&&IBMAP.done){const p=gus.mesh.position;gus.gy=Math.max(0,IBMAP.groundAt(p.x,p.z));}
+  }catch(e){}},500);
 }
 // ---------- Eat out on the island (Paul, 7 Dec 2026: 'ให้ซื้อของกินจากธุรกิจอื่นใน map ได้') ----------
 // Every place to eat built in the Island Builder (taco truck, gelato, seaside café, bay kitchen, Thai, fish & chips, corner pub) now

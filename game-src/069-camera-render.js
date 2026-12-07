@@ -15,7 +15,7 @@ function ambient(dt,t){weatherTick(dt,t);if(typeof WA!=='undefined'&&WA.fly)WA.f
   machineLight.visible=player.brewing>0?(Math.floor(t*6)%2===0):true;
   loreSparks.forEach((s,i)=>{s.position.y=1.7+Math.sin(t*2+i)*.1;s.visible=!S.lore[i]||Math.floor(t*2+i)%3===0;LORE[i].rune.material.color.setHex(S.lore[i]?0x6a7c80:0x8fe8ff);});
   SHELLS.forEach((s,i)=>{if(s.mesh.visible)s.mesh.position.set(s.x,.05+Math.abs(Math.sin(t*2+i))*.12,s.z);});
-  wren.mesh.position.y=Math.abs(Math.sin(t*3))*.06;gus.mesh.position.y=Math.sin(t*1.5)*.01;
+  wren.mesh.position.y=Math.abs(Math.sin(t*3))*.06;gus.mesh.position.y=(gus.gy||0)+Math.sin(t*1.5)*.01;
   const wrenEx=S.quest===0||(S.quest===1&&Object.keys(S.shells).length===3);wren.excl.visible=wrenEx;wren.excl.position.set(wren.x,1.05+Math.sin(t*3)*.06,wren.z);
   gus.excl.visible=!S.metGus;gus.excl.position.set(gus.x,1.85+Math.sin(t*3)*.06,gus.z);
   if(motes.parent){for(let i=0;i<MOTES;i++){const s=moteSeed[i];let x=((s[0]+Math.sin(t*.3+s[3])*1.2-camTarget.x)%26+39)%26-13+camTarget.x;let z=((s[2]-camTarget.z)%18+27)%18-9+camTarget.z;

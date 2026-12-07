@@ -18,3 +18,17 @@ if(GUSDESK.on){
     keep.forEach(t=>{if(t.label==='Talk to Gus'){t.label='Talk to Gus · ferries, boats & trips';t.act=GUSDESK.open;}});
     return keep;}catch(e){return T;}};
 }
+/* Paul, 7 Dec 2026 (screenshot of the jetty end): 'ย้ายป้ายออก · ป้าย harbour upgrade เอาออก ให้คุยกับ gus · gus เหมือนจมดินอยู่'. The KIP'S FERRY CO.
+   arch and the HARBOUR UPGRADES board come off the jetty (harbour upgrades are in Gus's menu already); Gus stands on the builder ground. */
+if(GUSDESK.on){
+  let signsDone=false;
+  setInterval(()=>{try{
+    if(!signsDone&&typeof ISL!=='undefined'&&ISL.done){signsDone=true;
+      try{ferrySign.visible=false;Object.values(ferrySign.userData).forEach(p=>p.visible=false);const _af=applyFerryCo;applyFerryCo=function(){_af.apply(this,arguments);ferrySign.visible=false;Object.values(ferrySign.userData).forEach(p=>p.visible=false);};}catch(e){}
+      /* the harbour board: its two legs, the sign plane and its collider round HB */
+      scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const p=o.geometry.parameters;if(Math.hypot(o.position.x-HB.x,o.position.z-HB.z)>1.2)return;
+        if((o.geometry.type==='PlaneGeometry'&&Math.abs(p.width-1.4)<.01&&Math.abs(p.height-.75)<.01)||(o.geometry.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-1.6)<.01))o.visible=false;});
+      for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(Math.abs((c.x1+c.x2)/2-HB.x)<.3&&Math.abs((c.z1+c.z2)/2-HB.z)<.3&&Math.abs(c.x2-c.x1-1.5)<.05)colliders.splice(i,1);}}
+    if(gus&&gus.mesh&&typeof IBMAP!=='undefined'&&IBMAP.done){const p=gus.mesh.position;gus.gy=Math.max(0,IBMAP.groundAt(p.x,p.z));}
+  }catch(e){}},500);
+}
