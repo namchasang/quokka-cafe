@@ -24110,6 +24110,34 @@ if(CAFE2.on){
       const fz0=-5,fz1=FLOOR_Z,a=IW(0,(fz0+fz1)/2);const fl=box(w,.16,fz1-fz0,deckMat,a.x,.08,a.z,{noCast:true});CAFE2.floor=fl;
       CAFE2.done=true;tidy();CAFE2.slots=findSlots();sync();window.__CAFE2=CAFE2;}catch(e){console.error('cafe2',e);}})();
 }
+// ---------- Kip's café like the Island Builder's (Look Lab ?cafebm, Paul 7 Dec 2026: "แก้ให้ cafe ในหน้าเกมจริงเป็นตึกแบบนี้") ----------
+// Paul sent the builder's café (lib/engines/cafe/kipcafe.js): the same kit building as the game, but its floor under the roof
+// is plain brown planks and its counter is dark wood with a cream top, whatever the café style. In the game the five styles
+// also repaint the floor (tiles, stone, mats) and the counter (mint, blue...), so the riviera café had a pink tiled floor and a
+// mint counter. This layer gives the game the builder's floor and counter for every style; walls, roof, valance and posts
+// already follow the style the same way in both. Counter items, the sign, tables and seats stay as they are (gameplay).
+var CAFEBM_LIVE=false;
+const CAFEBM={on:(CAFEBM_LIVE||/[?&#]cafebm\b/.test(location.search+location.hash))&&!/[?&#]oldcafe\b/.test(location.search+location.hash)};
+if(CAFEBM.on){
+  /* the builder's plank canvas (kipcafe.js), 64 px, eight boards, repeat 10 x 4 over the 10.4 x 4 roofed floor */
+  const plankC=(()=>{const c=mk(64,64),x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=['#b98552','#a8774a','#c4925e','#b07c4e'][i%4];x.fillRect(0,i*8,64,8);
+    x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,i*8+7,64,1);x.fillRect((i*23)%64,i*8,1,8);}return c;})();
+  const plankT=ctex(plankC,{rep:[10,4]});
+  let top=null;
+  const find=()=>{if(top)return;scene.traverse(o=>{if(top||!o.isMesh||!o.geometry||!o.geometry.parameters)return;const p=o.geometry.parameters;
+    if(o.material&&o.material.color&&o.material.color.getHex()===0xd8c4a0&&Math.abs(p.width-5.6)<.01&&Math.abs(p.height-.08)<.01)top=o;});};
+  CAFEBM.apply=function(){try{
+    deckMat.map=plankT;deckMat.needsUpdate=true;
+    /* other look layers re-skin the old counter: hide it and its top and stand the builder's counter in their place */
+    find();if(!CAFEBM.ctr){const M=c=>new THREE.MeshLambertMaterial({color:c});const g=new THREE.Group();
+      const add=(w,h,d,c,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.y=y;m.castShadow=m.receiveShadow=true;g.add(m);};
+      add(5.4,.9,.7,'#8a5a36',0);add(5.6,.08,.8,'#e8dcc0',.49);
+      g.position.copy(ctr.position);g.rotation.copy(ctr.rotation);g.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});ctr.parent.add(g);CAFEBM.ctr=g;}
+    ctr.visible=false;if(top)top.visible=false;
+  }catch(e){console.error('cafebm',e);}};
+  const _ac=applyCafe;applyCafe=function(){_ac.apply(this,arguments);CAFEBM.apply();};
+  CAFEBM.apply();
+}
 // ---------- Kip's café made in Blender (Look Lab ?cafeglb, trial 6 Dec 2026) ----------
 // Paul asked whether the blender-skills pack helps this game: trial on Kip's café. The model is built headless by
 // tools/blender/kip_cafe.py (Blender's Python module) and exported as lib/models/cafe/kip-cafe.glb; it has the same
@@ -25348,6 +25376,26 @@ const IB_LIVE=false;/* Look Lab until Paul says it goes live: open the game with
   document.body.appendChild(btn);
   setInterval(()=>{let on=false;try{on=typeof player!=='undefined'&&island(player.x,player.z)&&!(typeof overlay!=='undefined'&&overlay)&&!(document.getElementById('owRoot')&&!document.getElementById('owRoot').hidden);}catch(e){}btn.hidden=!on;if(!on&&!ED.P.hidden){ED.close();btn.textContent='Build';}},500);
   window.ISLAND_BUILD=ED;if(/[?&#]ibdbg\b/.test(location.search))window.__IB={get S(){return S;},get player(){return player;},ED};}catch(e){console.error('island builder',e);}})();
+// ---------- Gus runs the jetty (Paul, 7 Dec 2026: "ตรงท่าเรือ เอาปุ่มที่ทำให้ เลือก map อื่นกับ outer world ออก แก้ให้เมนูทุกอย่างจากท่าเรือต้องคุยกับ Gus เท่านั้น") ----------
+// The Rottnest jetty had its own tap buttons: ferries to other towns, the South Perth evening ferry, Fremantle, the world map
+// (outer world), harbour upgrades, the tour boat, the dive boat and the boat race. They all go; walking up to Gus and talking
+// to him opens one menu with the same choices (and a chat). Fishing spots, quests and the café are untouched. ?oldjetty = old buttons.
+const GUSDESK={on:!/[?&#]oldjetty\b/.test(location.search+location.hash),list:[]};
+if(GUSDESK.on){
+  const JETTY_RE=/^(Ferry|Ferries|Harbour|Fremantle|World map|Take the tour boat|\u{1F3C1} Boat race|\u{1F93F} Dive boat)/u;
+  const near=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z)<16;
+  GUSDESK.open=function(){if(!running||overlay)return;const L=GUSDESK.list.slice();
+    const opts=[{id:'gchat',name:'Chat with Gus',note:'Harbour news and tips',fare:0,btn:'Talk',ride:()=>talkGus()}];
+    L.forEach((t,i)=>opts.push({id:'gus'+i,name:t.label.replace(/^[^\w]+\s*/u,''),note:t.disabled?'':'',lock:t.disabled?'Locked (see Quests)':null,fare:0,btn:'Go',ride:()=>{try{t.act();}catch(e){console.error(e);}}}));
+    openTravel('Gus · Main Jetty','Where are we off to, Kip?',opts,'Ferries, boats and trips all leave from Gus’s jetty.');
+    opts.forEach(o=>{const b=document.getElementById('go-'+o.id);if(b)b.textContent=o.btn;});};
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{
+    if(VISIT||zoneOf(player.x)!=='island'||typeof gus==='undefined'||!gus)return T;
+    const out=[],keep=[];T.forEach(t=>{if(t&&t.label&&JETTY_RE.test(t.label)&&near(t,gus))out.push(t);else keep.push(t);});
+    if(!out.length)return T;GUSDESK.list=out;
+    keep.forEach(t=>{if(t.label==='Talk to Gus'){t.label='Talk to Gus · ferries, boats & trips';t.act=GUSDESK.open;}});
+    return keep;}catch(e){return T;}};
+}
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);
