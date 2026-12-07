@@ -235,7 +235,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-engine-streams.js | 21447-21790 | 43 | create, ENC, root, rnd, hash, vn, fbm, N, scarpZ, baseH |
 | 188-engine-campkit.js | 21791-22023 | 26 | create, W, grad, MC, INK, mesh, ink, cnv, pick, hot |
 | 188-engine-anime.js | 22024-22276 | 35 | GAMMA, V, grad, RIM, cel, INK, cnv, part, SPH, lathe |
-| 188-anime-cast.js | 22277-22334 | 7 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
+| 188-anime-cast.js | 22277-22334 | 6 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
 | 188-engine-trees.js | 22335-22668 | 24 | create, V, rng, mk, randUnit, BX, INFO, U, windify, limb |
 | 188-engine-islandmap.js | 22669-22865 | 30 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
 | 188-lushisland-look-lab.js | 22866-22968 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |

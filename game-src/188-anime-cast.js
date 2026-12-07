@@ -4,7 +4,7 @@
 // animals), and Mum and Dad once they work at the café (the two family staff). Each model follows its toon entry (same spot, turn
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
-var ANIME_LIVE=true;/* Kip as a barista like Paul's photo (Look Lab ?kipbarista, 7 Dec 2026): white shirt, green apron, no scarf or satchel; ?kipscarf = old look */var KIPBARISTA_LIVE=false,KIPBARISTA=(KIPBARISTA_LIVE||/[?&#]kipbarista\b/.test(location.search+location.hash))&&!/[?&#]kipscarf\b/.test(location.search+location.hash);var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
+var ANIME_LIVE=true;var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;
