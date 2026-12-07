@@ -25684,7 +25684,7 @@ if(CAFEB.on){
 //     'qc-wood-on' is set (lib/engines/editor/editor.js woodOf).
 //  2. The fishing boat: a trawler moored off the jetty buys every fish in Kip's basket (6 coins each, +10%) when he comes alongside by boat.
 //  3. The chapter: its own story line 'howto' (Island life), opened after the welcome chapter, giver Gus, 7 steps, tracked like any story.
-var HOWTO_LIVE=false;
+var HOWTO_LIVE=true;/* live: Paul, 7 Dec 2026 'ขึ้นเกมได้' */
 const HOWTO={on:(HOWTO_LIVE||/[?&#]howto\b/.test(location.search+location.hash))&&!/[?&#]nohowto\b/.test(location.search+location.hash),buyer:null};
 if(HOWTO.on){
   try{localStorage.setItem('qc-wood-on','1');}catch(e){}
