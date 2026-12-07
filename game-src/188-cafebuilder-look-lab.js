@@ -5,7 +5,7 @@
 // mint chairs, festoon lights on posts, a slatted pergola, a round timber deck, white picket fence, poufs on rope rugs, beach planters.
 // Every seat placed (sofa x2, stool, chair) is a real customer seat; tables, sofas, planters and fences are solid. Saved in S.cafeDeco as
 // café-local spots (IW(0,0) is the café's origin, front faces +z), so the layout follows the café wherever the island puts it.
-var CAFEB_LIVE=false;
+var CAFEB_LIVE=true;/* live: Paul, 7 Dec 2026 'cafe builder ขึ้นเกมได้' */
 const CAFEB={on:CAFEB_LIVE||/[?&#]cafeb\b/.test(location.search+location.hash),edit:false,sel:null,pick:null,objs:[],R:16};
 if(CAFEB.on){
   const M={};const mat=(c,o)=>{const k=c+JSON.stringify(o||{});return M[k]||(M[k]=new THREE.MeshLambertMaterial(Object.assign({color:new THREE.Color(c)},o||{})));};
