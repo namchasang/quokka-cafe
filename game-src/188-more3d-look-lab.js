@@ -40,7 +40,7 @@ const MORE3D={on:typeof GROUND3D!=='undefined'&&GROUND3D.on,list:[],n:{}};
         const c=cols[(rnd()*cols.length)|0];const fm=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+rnd()*.025,0),TM(c));fm.position.set(x,h,z);g.add(fm);const lf=S(.05,1.6,.3,.7,st,x+.03,h*.4,z);lf.rotation.z=.6;g.add(lf);}
       g.position.copy(o.position);g.rotation.copy(o.rotation);g.rotation.x=0;g.rotation.z=0;g.scale.copy(o.scale);g.scale.y=Math.abs(g.scale.y);(o.parent||scene).add(g);o.visible=false;MORE3D.n.flower=(MORE3D.n.flower||0)+1;});}
   let st=0;(function tick(){const t=performance.now()/1000;st-=1/60;if(st<=0){st=2;try{scan();fire();if(t>20)flowers();}catch(e){console.warn('more3d',e);}}
-    for(const e of MORE3D.list){const s=e.src,on=!!s.parent&&s.visible&&isl(s);e.g.visible=on;mats(s).forEach(m=>{if(m.__m3v===undefined)m.__m3v=m.visible;m.visible=on?false:m.__m3v;});if(!on)continue;
+    for(const e of MORE3D.list){const s=e.src,sw=e.k==='swan'&&isl(s)/* no black swans on Rottnest (Paul, 7 Dec 2026: 'ลบนกดำๆ') */,on=!sw&&!!s.parent&&s.visible&&isl(s);e.g.visible=on;mats(s).forEach(m=>{if(m.__m3v===undefined)m.__m3v=m.visible;m.visible=(on||sw)?false:m.__m3v;});if(!on)continue;
       const dx=s.position.x-e.px,dz=s.position.z-e.pz;e.px=s.position.x;e.pz=s.position.z;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*.15;}
       e.g.position.copy(s.position);e.g.rotation.y=e.yaw;if(e.k==='dolphin')e.g.rotation.x=-Math.cos(t*2.6+e.px)*.5;}
     if(MORE3D.fire){MORE3D.fire.fl.forEach((m,i)=>{m.scale.set(1+Math.sin(t*9+i)*.12,1+Math.sin(t*11+i*2)*.2,1+Math.cos(t*8+i)*.12);m.rotation.y=t*(1+i);});}

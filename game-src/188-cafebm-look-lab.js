@@ -4,7 +4,7 @@
 // also repaint the floor (tiles, stone, mats) and the counter (mint, blue...), so the riviera café had a pink tiled floor and a
 // mint counter. This layer gives the game the builder's floor and counter for every style; walls, roof, valance and posts
 // already follow the style the same way in both. Counter items, the sign, tables and seats stay as they are (gameplay).
-var CAFEBM_LIVE=false;
+var CAFEBM_LIVE=true;/* live: Paul, 7 Dec 2026 'พื้นกับเคาน์เตอร์คาเฟ่ ขึ้นเกมได้' */
 const CAFEBM={on:(CAFEBM_LIVE||/[?&#]cafebm\b/.test(location.search+location.hash))&&!/[?&#]oldcafe\b/.test(location.search+location.hash)};
 if(CAFEBM.on){
   /* the builder's plank canvas (kipcafe.js), 64 px, eight boards, repeat 10 x 4 over the 10.4 x 4 roofed floor */
