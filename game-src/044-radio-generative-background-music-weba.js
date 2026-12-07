@@ -1,6 +1,7 @@
 // ---------- radio: generative background music (WebAudio, no files) ----------
 const RADIO={ctx:null,master:null,rev:null,st:'off',vol:.5,timer:null,next:0,step:0,bar:0,nodes:[],wave:null,crackle:null};
 const RSTATIONS={
+ island:{name:'Island Café',desc:'17 songs made for Quokka Cafe and Kip the Barista: busy café mornings, harbour afternoons, campfires and night piano by the sea.',bpm:90},
  seaside:{name:'Seaside Piano',desc:'Gentle piano and soft waves, like a slow morning on the jetty.',bpm:72},
  sleep:{name:'Sleep Lo-fi',desc:'30 slow, soft tracks for sleep and rest, with the sea, rain or a quiet room underneath.',bpm:56},
  rnb:{name:'Lo-fi R&B',desc:'30 original slow-jam tracks for late nights: neo-soul keys, a sliding bass, lazy drums and a soft humming voice.',bpm:72},
@@ -9,7 +10,7 @@ const RSTATIONS={
  breeze:{name:'Asian Breeze',desc:'Pentatonic plucks like a koto or guzheng over a calm pad.',bpm:66},
  crystal:{name:'Crystal Harbour',desc:'33 original orchestral tracks in the style of classic 90s RPGs: harp, flute, strings and music box.',bpm:80},
  off:{name:'Radio off',desc:'Just the island.'}};
-try{const v=JSON.parse(localStorage.getItem('quokka-radio')||'null');if(v){RADIO.st=v.st||'seaside';RADIO.vol=v.vol!=null?v.vol:.5;}else RADIO.st='seaside';}catch(e){RADIO.st='seaside';}try{if(!localStorage.getItem('quokka-radio-v2')){localStorage.setItem('quokka-radio-v2','1');if(RADIO.st==='off')RADIO.st='seaside';}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('quokka-radio')||'null');if(v){RADIO.st=v.st||'island';RADIO.vol=v.vol!=null?v.vol:.5;}else RADIO.st='island';}catch(e){RADIO.st='island';}try{if(!localStorage.getItem('quokka-radio-v2')){localStorage.setItem('quokka-radio-v2','1');if(RADIO.st==='off')RADIO.st='seaside';}}catch(e){}try{if(!localStorage.getItem('quokka-radio-v3')){localStorage.setItem('quokka-radio-v3','1');RADIO.st='island';}}catch(e){}// Island Café becomes everyone's station once
 function radioSave(){try{localStorage.setItem('quokka-radio',JSON.stringify({st:RADIO.st,vol:RADIO.vol}));}catch(e){}}
 function radioInit(){if(RADIO.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{const c=new AC();RADIO.ctx=c;RADIO.master=c.createGain();RADIO.master.gain.value=0;
   const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;RADIO.master.connect(comp);comp.connect(c.destination);

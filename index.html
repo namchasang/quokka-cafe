@@ -3401,7 +3401,7 @@ const GUIDE_SYS=[
  ['Saving','The game saves automatically to one of 6 slots. Load another slot from the title screen.'],
  ['Island Code (visit friends online)','\u2630 \u2192 Island Code \u2192 Get my island code. You get a code like QK-4821 and your game backs up to the cloud by itself. Friends type your code to visit the newest version of your island, even when you are offline. While visiting you can \u2661 like the caf\u00e9, \u270e sign the guestbook and \U0001F381 leave a gift. Gifts and notes arrive in Island Code \u2192 Mailbox. Keep your recovery key secret: with it you can restore the island on a new phone. No internet? The Offline code tab still makes a Dream Code to paste.'],
  ['Caf\u00e9 chain','Buy Quokka Cafe branches at Geordie Bay (900), South Perth (1,500), Victoria Park (1,800) and Fremantle (2,500). Each earns every hour 7:00\u201316:00. Open \u2630 \u2192 Caf\u00e9 HQ from anywhere to collect tills, upgrade to Level 4, change style or hire a manager who banks the till at midnight.'],
- ['Radio','\u2630 \u2192 Radio: seven stations of original music made for the café (Seaside Piano, Island Lo-fi, Lo-fi Beats, Lo-fi R&B, Sleep Lo-fi, Crystal Harbour, Asian Breeze). Every station except Seaside Piano and Asian Breeze plays named tracks you can skip; set the volume or turn it off.'],
+ ['Radio','\u2630 \u2192 Radio: eight stations of original music made for the café (Island Café, the default, plays 17 songs made for the game; then Seaside Piano, Island Lo-fi, Lo-fi Beats, Lo-fi R&B, Sleep Lo-fi, Crystal Harbour, Asian Breeze). Every station except Seaside Piano and Asian Breeze plays named tracks you can skip; set the volume or turn it off.'],
  ['Caf\u00e9 upgrades and styles','Use the Caf\u00e9 plans sign beside the deck (or \u2630 \u2192 Caf\u00e9). Four levels: Kiosk, Caf\u00e9 (450), Bistro (900) and Destination caf\u00e9 (1,500), each adding a table and bonuses. Five styles: Classic Rotto, English Cottage, French Riviera, Japanese Ryokan and Seaside Mykonos (250 coins each to unlock, then switch for free).'],
  ['Seasons and calendar','Four Australian seasons of 28 days: Summer, Autumn, Winter, Spring. Weather follows the season (wetter winters). Tap the day in the clock card, or press C.'],
  ['Mail','Check the mailbox beside the caf\u00e9. Letters from Mum, friends and the notice board, sometimes with coins.'],
@@ -3631,6 +3631,7 @@ function renderCafe(){setTimeout(hqQuestCheck,0);renderHQTabs();const isMain=hqT
 // ---------- radio: generative background music (WebAudio, no files) ----------
 const RADIO={ctx:null,master:null,rev:null,st:'off',vol:.5,timer:null,next:0,step:0,bar:0,nodes:[],wave:null,crackle:null};
 const RSTATIONS={
+ island:{name:'Island Café',desc:'17 songs made for Quokka Cafe and Kip the Barista: busy café mornings, harbour afternoons, campfires and night piano by the sea.',bpm:90},
  seaside:{name:'Seaside Piano',desc:'Gentle piano and soft waves, like a slow morning on the jetty.',bpm:72},
  sleep:{name:'Sleep Lo-fi',desc:'30 slow, soft tracks for sleep and rest, with the sea, rain or a quiet room underneath.',bpm:56},
  rnb:{name:'Lo-fi R&B',desc:'30 original slow-jam tracks for late nights: neo-soul keys, a sliding bass, lazy drums and a soft humming voice.',bpm:72},
@@ -3639,7 +3640,7 @@ const RSTATIONS={
  breeze:{name:'Asian Breeze',desc:'Pentatonic plucks like a koto or guzheng over a calm pad.',bpm:66},
  crystal:{name:'Crystal Harbour',desc:'33 original orchestral tracks in the style of classic 90s RPGs: harp, flute, strings and music box.',bpm:80},
  off:{name:'Radio off',desc:'Just the island.'}};
-try{const v=JSON.parse(localStorage.getItem('quokka-radio')||'null');if(v){RADIO.st=v.st||'seaside';RADIO.vol=v.vol!=null?v.vol:.5;}else RADIO.st='seaside';}catch(e){RADIO.st='seaside';}try{if(!localStorage.getItem('quokka-radio-v2')){localStorage.setItem('quokka-radio-v2','1');if(RADIO.st==='off')RADIO.st='seaside';}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('quokka-radio')||'null');if(v){RADIO.st=v.st||'island';RADIO.vol=v.vol!=null?v.vol:.5;}else RADIO.st='island';}catch(e){RADIO.st='island';}try{if(!localStorage.getItem('quokka-radio-v2')){localStorage.setItem('quokka-radio-v2','1');if(RADIO.st==='off')RADIO.st='seaside';}}catch(e){}try{if(!localStorage.getItem('quokka-radio-v3')){localStorage.setItem('quokka-radio-v3','1');RADIO.st='island';}}catch(e){}// Island Café becomes everyone's station once
 function radioSave(){try{localStorage.setItem('quokka-radio',JSON.stringify({st:RADIO.st,vol:RADIO.vol}));}catch(e){}}
 function radioInit(){if(RADIO.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{const c=new AC();RADIO.ctx=c;RADIO.master=c.createGain();RADIO.master.gain.value=0;
   const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;RADIO.master.connect(comp);comp.connect(c.destination);
@@ -4374,6 +4375,45 @@ function westTick(dt,t){if(zoneOf(player.x)!=='island')return;WEST.boats.forEach
 WEST.callTo=function(end){if(WEST.riding)return;const ph=WEST.ph||0,base=end==='settle'?Math.PI*1.5:Math.PI/2,tp=base+Math.PI*2*Math.round((ph-base)/(Math.PI*2));WEST.call={end,tp};if(WEST.docked(end))WEST.call.hold=30;};
 WEST.docked=function(end){const C=WEST.call;if(C&&C.end===end&&C.hold!=null)return true;if(WEST.ph==null)return false;const k=(Math.sin(WEST.ph)+1)/2;return end==='settle'?k<.004:k>.996;};
 
+// ---------- Island Café: 17 songs made for Quokka Cafe and Kip the Barista, played from music/*.mp3 (Paul, Dec 2026) ----------
+// A file station next to the generated ones: the default radio station. Songs stream from music/ (the service worker leaves them alone),
+// through RADIO.master when the page is served over http(s), or straight from the audio element when opened as a local file.
+const FSTN={island:{list:[
+ {t:'Island Café Main Theme',f:'01-island-cafe-main-theme.mp3'},
+ {t:'Busy Morning',f:'02-busy-morning.mp3'},
+ {t:'Rush',f:'03-rush.mp3'},
+ {t:'Mediterranean Harbour',f:'04-mediterranean-harbour.mp3'},
+ {t:'Mediterranean Harbourside',f:'05-mediterranean-harbourside.mp3'},
+ {t:'Campsite Serenade',f:'06-campsite-serenade.mp3'},
+ {t:'Campsite Chill',f:'07-campsite-chill.mp3'},
+ {t:'Campsite in Japan',f:'08-campsite-in-japan.mp3'},
+ {t:'Sunset at the Docks',f:'09-sunset-at-the-docks.mp3'},
+ {t:'Till We Meet Again',f:'10-till-we-meet-again.mp3'},
+ {t:'I Miss You over Quokka Island',f:'11-i-miss-you-over-quokka-island.mp3'},
+ {t:'Two Paths, One Dawn',f:'12-two-paths-one-dawn.mp3'},
+ {t:'We Got Each Other Through the Darkest Day',f:'13-we-got-each-other.mp3'},
+ {t:'Rain on the Window',f:'14-rain-on-the-window.mp3'},
+ {t:'Late Night by the Sea',f:'15-late-night-by-the-sea.mp3'},
+ {t:'You Are Not Here Anymore',f:'16-you-are-not-here-anymore.mp3'},
+ {t:'Island Lullaby',f:'17-island-lullaby.mp3'}]}};
+const FMUS={el:null,g:null,i:-1,on:false};
+const FM_LVL=.4;// songs are mastered louder than the generated stations
+function fmEl(){if(FMUS.el)return FMUS.el;const a=new Audio();a.preload='auto';a.addEventListener('ended',()=>{if(FMUS.on)fmGo(FMUS.i+1);});FMUS.el=a;
+  if(RADIO.ctx&&location.protocol!=='file:'){try{const s=RADIO.ctx.createMediaElementSource(a);const g=RADIO.ctx.createGain();g.gain.value=FM_LVL;s.connect(g);g.connect(RADIO.master);FMUS.g=g;}catch(e){FMUS.g=null;}}
+  fmVol();return a;}
+function fmVol(){if(FMUS.el&&!FMUS.g)FMUS.el.volume=Math.max(0,Math.min(1,RADIO.vol*.9*FM_LVL));}
+function fmList(){return FSTN[RADIO.st]?FSTN[RADIO.st].list:FSTN.island.list;}
+function fmGo(i,quiet){const L=fmList();FMUS.i=((i%L.length)+L.length)%L.length;const a=fmEl();a.src='music/'+L[FMUS.i].f;FMUS.on=true;const p=a.play();if(p&&p.catch)p.catch(()=>{});
+  try{localStorage.setItem('quokka-radio-song',String(FMUS.i));}catch(e){}if(!quiet&&running)toast('\u266b Now playing: '+L[FMUS.i].t,2.6);try{if(overlay==='radio')renderRadio();}catch(e){}}
+function fmStart(){if(FMUS.on&&FMUS.el&&!FMUS.el.paused)return;if(FMUS.i<0){let s=0;try{const v=localStorage.getItem('quokka-radio-song');if(v!=null)s=(+v+1)||0;}catch(e){}fmGo(s);}else{FMUS.on=true;const p=fmEl().play();if(p&&p.catch)p.catch(()=>{});}}
+function fmStop(){FMUS.on=false;if(FMUS.el&&!FMUS.el.paused)FMUS.el.pause();}
+{const _play=radioPlay;radioPlay=function(st,keepPl){if(FSTN[st||RADIO.st]===undefined)fmStop();_play(st,keepPl);if(FSTN[RADIO.st]&&RADIO.ctx)fmStart();};}
+{const _sch=radioSchedule;radioSchedule=function(){if(FSTN[RADIO.st])return;_sch();};}
+{const _vol=radioVol;radioVol=function(v){_vol(v);fmVol();};}
+{const _ren=renderRadio;renderRadio=function(){_ren();if(!FSTN[RADIO.st])return;const n=$('#rdNow');if(!n)return;const L=fmList(),k=Math.max(0,FMUS.i),tr=L[k];n.innerHTML='';
+  const sp=document.createElement('span');sp.textContent='\u266b Song '+(k+1)+'/'+L.length+' \u00b7 '+tr.t+'  ';n.appendChild(sp);
+  [['\u23ee','Previous song',-1],['\u23ed','Next song',1]].forEach(([g,l,d])=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.style.padding='2px 10px';b.style.marginLeft='6px';b.textContent=g;b.setAttribute('aria-label',l);b.onclick=()=>{fmGo(k+d);};n.appendChild(b);});};}
+document.addEventListener('visibilitychange',()=>{if(!FMUS.el)return;if(document.hidden){if(!FMUS.el.paused)FMUS.el.pause();}else if(FMUS.on&&FSTN[RADIO.st]){const p=FMUS.el.play();if(p&&p.catch)p.catch(()=>{});}});
 // ---------- Dream Code: visit a friend's island (no server) ----------
 let VISIT=null;
 const DREAM_KEYS=['day','cafeLv','cafeStyle','cafeStyles','outfit','ward','plots','props','rooms','furn','biz','jetty','ferryco','wish','staff','pc','menu','unlock','fr','museum','bundles','stars','fdex','bugs','fos','servedTotal','parentsDay','ownBike'];
