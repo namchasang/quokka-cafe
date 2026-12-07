@@ -25673,6 +25673,9 @@ if(CAFEB.on){
   CAFEB.open=function(){if(!running||overlay)return;S.cafeDeco=S.cafeDeco||[];CAFEB.edit=true;overlay='cafeb';keepZ=zm;zm=Math.min(2.8,Math.max(zm,2.2));hit.hidden=false;bar.hidden=false;try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}CAFEB.mode='idle';CAFEB.sel=null;ui2();};
   CAFEB.close=function(){if(CAFEB.draft)cancel();CAFEB.edit=false;overlay=null;zm=keepZ;hit.hidden=true;bar.hidden=true;CAFEB.sel=null;CAFEB.mode='idle';ui2();try{ui.hud.hidden=false;}catch(e){}save2();};
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!VISIT&&zoneOf(player.x)==='island'){const p=IW(4.2,-.6);T.push({x:p.x,z:p.z,r:1.6,label:'🎨 Café Builder · decorate the café front',act:CAFEB.open});}}catch(e){}return T;};
+  /* a Café Builder button in Café HQ next to its tabs (Paul, 7 Dec 2026: 'เพิ่มปุ่ม cafe builder ในหมวดตรง cafe hq') */
+  const _rt=renderHQTabs;renderHQTabs=function(){_rt.apply(this,arguments);try{const T=$('#cfTabs');if(!T||VISIT)return;const b=document.createElement('button');b.type='button';b.className='qtab';b.id='hq-cafeb';
+    b.textContent='🎨 Café Builder';b.style.cssText='background:#e2c27c;color:#1b2440;font-weight:800';b.onclick=()=>{hideOverlays();setTimeout(()=>{try{if(zoneOf(player.x)!=='island'){toast('The Café Builder opens at your Rottnest café',2.2);return;}CAFEB.open();}catch(e){}},80);};T.appendChild(b);}catch(e){}};
   window.__CAFEB=CAFEB;
 }
 // ---------- How Rottnest works: an early main-story chapter that teaches the game (Look Lab ?howto, Paul 7 Dec 2026) ----------
