@@ -189,6 +189,18 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
   if(false&&A.apron){part(body,new THREE.CylinderGeometry(bw*1.0,bw*1.12,T*.62,22,1,true,-1.0,2.0),M(A.apron),0,T*.34,0,{s:[1,1,kind==='bird'?1.1:.92]});part(body,new THREE.TorusGeometry(bw*.92,Ht*.01,6,22),M(A.apron),0,T*.62,0,{r:[Math.PI/2,0,0],s:[1,.92,1]});}
   if(A.belt){part(body,new THREE.TorusGeometry(bw*.95,Ht*.018,8,24),M(A.belt),0,T*.22,0,{r:[Math.PI/2,0,0],s:[1,kind==='bird'?1.05:.9,1]});if(A.pouch)part(body,new THREE.BoxGeometry(Ht*.08,Ht*.07,Ht*.04),M(A.pouch),bw*.55,T*.17,bw*.62,{r:[0,.5,0]});}
   if(A.satchel){const sg=new THREE.Group();sg.position.y=T*.5;sg.rotation.z=.7;body.add(sg);part(sg,new THREE.TorusGeometry(1,.07,6,30),M(A.strap||'#6a3a22'),0,0,0,{r:[Math.PI/2,0,0],s:[bw*1.02,bw*(kind==='bird'?1.05:.92),bw*.25]});const bag=part(body,new THREE.BoxGeometry(Ht*.11,Ht*.09,Ht*.05),M(A.satchel),bw*.85,T*.16,bw*.25,{r:[0,1.2,0]});part(bag,new THREE.BoxGeometry(Ht*.112,Ht*.04,Ht*.052),M(A.strap||'#6a3a22'),0,Ht*.03,0,{noInk:true});}
+  /* barista look (Paul, 7 Dec 2026, Kip like his photo: white shirt, green apron): a white shirt with short sleeves and a collar under a green
+     bib apron with a neck strap, waist ties and a front pocket. Only for a spec that asks for it (acc.barista); the other animals stay unclothed. */
+  if(A.barista&&kind!=='bird'&&kind!=='turtle'){const B=A.barista,wm=M(B.shirt||'#f6f4ee'),am=M(B.apron||'#2f6e46'),dk=M(B.tie||'#245a38');
+    part(body,new THREE.CylinderGeometry(bw*.9,bw*1.0,T*.34,22,1,true),wm,0,T*.76,0,{s:[1.04,1,kind==='bird'?1.08:.95]});
+    [-1,1].forEach(s=>{part(body,new THREE.ConeGeometry(Ht*.045,Ht*.06,3),wm,s*bw*.22,T*.9,bw*.62,{r:[Math.PI/2+.5,0,s*.5],s:[1,1,.45]});});
+    part(body,new THREE.TorusGeometry(bw*.5,Ht*.018,8,20),wm,0,T*.93,bw*.03,{r:[Math.PI/2-.15,0,0]});
+    arms.forEach(L=>{if(L.wing)return;part(L.a,CYL(Ht*.044,Ht*.04,Ht*.055,12),wm,0,-Ht*.02,0);});
+    part(body,new THREE.CylinderGeometry(bw*1.02,bw*1.16,T*.5,22,1,true,-1.05,2.1),am,0,T*.3,0,{s:[1,1,.95]});
+    part(body,new THREE.CylinderGeometry(bw*.94,bw*1.0,T*.34,18,1,true,-.62,1.24),am,0,T*.68,0,{s:[1.02,1,.97]});
+    part(body,new THREE.TorusGeometry(bw*.98,Ht*.012,6,24),dk,0,T*.52,0,{r:[Math.PI/2,0,0],s:[1,.95,1]});
+    part(body,new THREE.TorusGeometry(bw*.42,Ht*.01,6,16,Math.PI),am,0,T*.86,bw*.2,{r:[0,0,0],s:[1,1.2,1]});
+    part(body,new THREE.BoxGeometry(bw*.62,T*.13,Ht*.012),dk,0,T*.3,bw*1.1,{noInk:true});}
   if(false&&A.shirt){part(body,new THREE.CylinderGeometry(bw*.94,bw*1.04,T*.6,22,1,true,.35,Math.PI*2-.7),M('#ffffff',shirtTex(A.shirt,A.pat||'plain',A.trim||'#ffffff')),0,T*.6,0,{s:[1.03,1,.92]});}
   if(sp.prop==='cane'){const c=new THREE.Group();arms[1].a.add(c);part(c,CYL(Ht*.014,Ht*.014,Ht*.55),M('#6a4428'),Ht*.03,-Ht*.3,Ht*.05);}
   if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.1,Ht*.07,Ht*.05),M('#2a2a2e'),0,T*.62,bw*.86);

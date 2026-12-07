@@ -22211,6 +22211,18 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
   if(false&&A.apron){part(body,new THREE.CylinderGeometry(bw*1.0,bw*1.12,T*.62,22,1,true,-1.0,2.0),M(A.apron),0,T*.34,0,{s:[1,1,kind==='bird'?1.1:.92]});part(body,new THREE.TorusGeometry(bw*.92,Ht*.01,6,22),M(A.apron),0,T*.62,0,{r:[Math.PI/2,0,0],s:[1,.92,1]});}
   if(A.belt){part(body,new THREE.TorusGeometry(bw*.95,Ht*.018,8,24),M(A.belt),0,T*.22,0,{r:[Math.PI/2,0,0],s:[1,kind==='bird'?1.05:.9,1]});if(A.pouch)part(body,new THREE.BoxGeometry(Ht*.08,Ht*.07,Ht*.04),M(A.pouch),bw*.55,T*.17,bw*.62,{r:[0,.5,0]});}
   if(A.satchel){const sg=new THREE.Group();sg.position.y=T*.5;sg.rotation.z=.7;body.add(sg);part(sg,new THREE.TorusGeometry(1,.07,6,30),M(A.strap||'#6a3a22'),0,0,0,{r:[Math.PI/2,0,0],s:[bw*1.02,bw*(kind==='bird'?1.05:.92),bw*.25]});const bag=part(body,new THREE.BoxGeometry(Ht*.11,Ht*.09,Ht*.05),M(A.satchel),bw*.85,T*.16,bw*.25,{r:[0,1.2,0]});part(bag,new THREE.BoxGeometry(Ht*.112,Ht*.04,Ht*.052),M(A.strap||'#6a3a22'),0,Ht*.03,0,{noInk:true});}
+  /* barista look (Paul, 7 Dec 2026, Kip like his photo: white shirt, green apron): a white shirt with short sleeves and a collar under a green
+     bib apron with a neck strap, waist ties and a front pocket. Only for a spec that asks for it (acc.barista); the other animals stay unclothed. */
+  if(A.barista&&kind!=='bird'&&kind!=='turtle'){const B=A.barista,wm=M(B.shirt||'#f6f4ee'),am=M(B.apron||'#2f6e46'),dk=M(B.tie||'#245a38');
+    part(body,new THREE.CylinderGeometry(bw*.9,bw*1.0,T*.34,22,1,true),wm,0,T*.76,0,{s:[1.04,1,kind==='bird'?1.08:.95]});
+    [-1,1].forEach(s=>{part(body,new THREE.ConeGeometry(Ht*.045,Ht*.06,3),wm,s*bw*.22,T*.9,bw*.62,{r:[Math.PI/2+.5,0,s*.5],s:[1,1,.45]});});
+    part(body,new THREE.TorusGeometry(bw*.5,Ht*.018,8,20),wm,0,T*.93,bw*.03,{r:[Math.PI/2-.15,0,0]});
+    arms.forEach(L=>{if(L.wing)return;part(L.a,CYL(Ht*.044,Ht*.04,Ht*.055,12),wm,0,-Ht*.02,0);});
+    part(body,new THREE.CylinderGeometry(bw*1.02,bw*1.16,T*.5,22,1,true,-1.05,2.1),am,0,T*.3,0,{s:[1,1,.95]});
+    part(body,new THREE.CylinderGeometry(bw*.94,bw*1.0,T*.34,18,1,true,-.62,1.24),am,0,T*.68,0,{s:[1.02,1,.97]});
+    part(body,new THREE.TorusGeometry(bw*.98,Ht*.012,6,24),dk,0,T*.52,0,{r:[Math.PI/2,0,0],s:[1,.95,1]});
+    part(body,new THREE.TorusGeometry(bw*.42,Ht*.01,6,16,Math.PI),am,0,T*.86,bw*.2,{r:[0,0,0],s:[1,1.2,1]});
+    part(body,new THREE.BoxGeometry(bw*.62,T*.13,Ht*.012),dk,0,T*.3,bw*1.1,{noInk:true});}
   if(false&&A.shirt){part(body,new THREE.CylinderGeometry(bw*.94,bw*1.04,T*.6,22,1,true,.35,Math.PI*2-.7),M('#ffffff',shirtTex(A.shirt,A.pat||'plain',A.trim||'#ffffff')),0,T*.6,0,{s:[1.03,1,.92]});}
   if(sp.prop==='cane'){const c=new THREE.Group();arms[1].a.add(c);part(c,CYL(Ht*.014,Ht*.014,Ht*.55),M('#6a4428'),Ht*.03,-Ht*.3,Ht*.05);}
   if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.1,Ht*.07,Ht*.05),M('#2a2a2e'),0,T*.62,bw*.86);
@@ -22267,14 +22279,14 @@ window.ANIME_CHARS={create,CAST,rim:RIM,ink:INK};})();
 // animals), and Mum and Dad once they work at the café (the two family staff). Each model follows its toon entry (same spot, turn
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
-var ANIME_LIVE=true;var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
+var ANIME_LIVE=true;/* Kip as a barista like Paul's photo (Look Lab ?kipbarista, 7 Dec 2026): white shirt, green apron, no scarf or satchel; ?kipscarf = old look */var KIPBARISTA_LIVE=false,KIPBARISTA=(KIPBARISTA_LIVE||/[?&#]kipbarista\b/.test(location.search+location.hash))&&!/[?&#]kipscarf\b/.test(location.search+location.hash);var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;
 if(ANIME.on)(()=>{
   const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
     try{staff.forEach((st,i)=>{if(st.fam&&i<2)L.push([i?'dad':'mum',st.m,1.25]);});}catch(e){}return L;};
-  function make(id,src,h,spec){const sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;const C=ANIME_CHARS.create(sp,{gammaOut:true});
+  function make(id,src,h,spec){let sp=spec||ANIME_CHARS.CAST[id];if(id==='kip'&&!spec&&KIPBARISTA&&sp)sp=Object.assign({},sp,{acc:{barista:{shirt:'#f6f4ee',apron:'#2f6e46'}}});if(!sp)return null;const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
     const k=h*.95/(sp.h||1.6);C.root.scale.setScalar(k);scene.add(C.root);return{id,src,C,k};}
   /* island folk (Paul, 29 Nov 2026: 'เปลี่ยน npc บนเกาะให้เป็น animation character แบบใหม่'): every person and working quokka on Rottnest
