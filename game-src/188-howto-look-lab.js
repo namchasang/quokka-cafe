@@ -64,5 +64,13 @@ if(HOWTO.on){
   /* the intro: Gus tells it once the welcome chapter is done */
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;S.storyIntro=S.storyIntro||{};if(!storyOpen('howto')||S.storyIntro['howto:0']||((S.story||{}).howto||0)>0)return;
     S.storyIntro['howto:0']=1;H().b0=null;save();say([{who:'Gus',text:CH.intro},{who:'New chapter',text:'Island life · '+CH.title+'. Open Quests to track it, then tap Take me there.'}]);}catch(e){}},1500);
+  /* after step 1 (Paul, 7 Dec 2026: 'หลังเสิร์ฟกาแฟเสร็จแล้วให้บอกเรื่องการจ้างพนักงาน และ upgrade ร้าน'): Gus tells Kip about café staff and
+     café upgrades once, then Café HQ opens on its main page */
+  setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldStaff||!S.storyIntro||!S.storyIntro['howto:0']||((S.story||{}).howto||0)>0)return;
+    if((S.servedTotal||0)<5)return;h.toldStaff=1;save();
+    say([{who:'Gus',text:'Five happy tourists already! When the café gets busy, you don’t have to do it all yourself.'},
+      {who:'Gus',text:'Open Café HQ, the board by your café: on its Wish list you can hire café staff, 50 coins each and up to 3. They make orders and serve tourists for you, and after closing they fish and garden.'},
+      {who:'Gus',text:'Café HQ is also where you upgrade the café: more tables, more customers, more coins. And when you’re ready, pick a new style for the shop.'}],
+      ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
   window.__HOWTO=HOWTO;
 }
