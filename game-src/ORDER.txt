@@ -272,4 +272,5 @@
 188-gusdesk.js
 188-bizfood.js
 188-takeme.js
+188-movepad.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
