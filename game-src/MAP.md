@@ -278,4 +278,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 189b-island-builder.js | 25340-25383 | 7 | IB_LIVE |
 | 188-gusdesk.js | 25384-25403 | 2 | GUSDESK |
 | 188-bizfood.js | 25404-25437 | 4 | BIZFOOD |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25438-25459 | 3 | SHOT |
+| 188-takeme.js | 25438-25485 | 5 | TAKEME |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25486-25507 | 3 | SHOT |
