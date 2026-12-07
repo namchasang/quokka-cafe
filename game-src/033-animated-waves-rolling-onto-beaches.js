@@ -84,6 +84,7 @@ function weatherTick(dt,t){const W=WEATHERS[(typeof S!=='undefined'&&S.wx)||0];c
   ferry2.position.y=-.15+Math.sin(t*1.2+1)*.05;
   snorks.forEach((sn,i)=>{sn.m.position.y=-.27+Math.sin(t*2+i*1.7)*.04;});
   for(const tr of trees)tr.m.rotation.z=Math.sin(t*1.6+tr.x*.7)*(.01+.055*wxC.wind);
-  gulls.forEach(g=>{const a=t*g.sp+g.ph;const x=camTarget.x+Math.cos(a)*g.r,z=camTarget.z+Math.sin(a)*g.r*.6-2;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
-    const dx=-Math.sin(a),dz=Math.cos(a)*.6;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
+  /* on Rottnest the three gulls fly their own wide loops round the island instead of circling Kip (Paul, 7 Dec 2026) */const islG=camTarget.x<99.5&&camTarget.x>-260;
+  gulls.forEach((g,i)=>{const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
+    const dx=-Math.sin(a)*rx,dz=Math.cos(a)*rz;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
 

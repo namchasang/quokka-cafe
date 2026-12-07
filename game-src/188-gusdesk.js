@@ -4,11 +4,12 @@
 // to him opens one menu with the same choices (and a chat). Fishing spots, quests and the café are untouched. ?oldjetty = old buttons.
 const GUSDESK={on:!/[?&#]oldjetty\b/.test(location.search+location.hash),list:[]};
 if(GUSDESK.on){
-  const JETTY_RE=/^(Ferry|Ferries|Harbour|Fremantle|World map|Take the tour boat|\u{1F3C1} Boat race|\u{1F93F} Dive boat)/u;
-  const near=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z)<16;
+  const JETTY_RE=/^(Ferry|Ferries|Harbour|Fremantle|World map|Take the tour boat|Take a boat out|\u{1F3C1} Boat race|\u{1F93F} Dive boat)/u;
+  const near=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z)<24;
   GUSDESK.open=function(){if(!running||overlay)return;const L=GUSDESK.list.slice();
     const opts=[{id:'gchat',name:'Chat with Gus',note:'Harbour news and tips',fare:0,btn:'Talk',ride:()=>talkGus()}];
-    L.forEach((t,i)=>opts.push({id:'gus'+i,name:t.label.replace(/^[^\w]+\s*/u,''),note:t.disabled?'':'',lock:t.disabled?'Locked (see Quests)':null,fare:0,btn:'Go',ride:()=>{try{t.act();}catch(e){console.error(e);}}}));
+    /* driving a boat first (Paul, 7 Dec 2026: 'เพิ่มเมนูขับเรือกับ gus') */L.sort((a,b)=>(/^Take (the tour boat|a boat out)/.test(b.label)?1:0)-(/^Take (the tour boat|a boat out)/.test(a.label)?1:0));
+    L.forEach((t,i)=>opts.push({id:'gus'+i,name:/^Take the tour boat/.test(t.label)?'🚤 Drive the tour boat round Rottnest (whales, dolphins, seals, rare fish)':/^Take a boat out/.test(t.label)?'🚤 Drive a boat (the tour boat or your own)':t.label.replace(/^[^\w]+\s*/u,''),note:t.disabled?'':'',lock:t.disabled?'Locked (see Quests)':null,fare:0,btn:'Go',ride:()=>{try{t.act();}catch(e){console.error(e);}}}));
     openTravel('Gus · Main Jetty','Where are we off to, Kip?',opts,'Ferries, boats and trips all leave from Gus’s jetty.');
     opts.forEach(o=>{const b=document.getElementById('go-'+o.id);if(b)b.textContent=o.btn;});};
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{
