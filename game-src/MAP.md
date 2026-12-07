@@ -280,4 +280,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-bizfood.js | 25404-25437 | 4 | BIZFOOD |
 | 188-takeme.js | 25438-25485 | 5 | TAKEME |
 | 188-movepad.js | 25486-25520 | 3 | MOVEPAD |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25521-25542 | 3 | SHOT |
+| 188-cafebuilder-look-lab.js | 25521-25615 | 13 | CAFEB_LIVE, CAFEB |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25616-25637 | 3 | SHOT |
