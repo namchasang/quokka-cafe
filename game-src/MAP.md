@@ -277,4 +277,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-ibcloud-look-lab.js | 25304-25339 | 3 | IBCLOUD_LIVE, IBCLOUD |
 | 189b-island-builder.js | 25340-25383 | 7 | IB_LIVE |
 | 188-gusdesk.js | 25384-25403 | 2 | GUSDESK |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25404-25425 | 3 | SHOT |
+| 188-bizfood.js | 25404-25437 | 4 | BIZFOOD |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 25438-25459 | 3 | SHOT |
