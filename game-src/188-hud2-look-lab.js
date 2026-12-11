@@ -1,7 +1,7 @@
 // ---------- HUD 2: cosy wood-and-cream HUD (Look Lab ?hud2, Paul 12 Dec 2026: "มีรูป hud กับ layout สามารถปรับตามนี้ได้ไม๊") ----------
 // Paul's two mock-ups: round map in a wood ring with time / place / weather pills beside it, the main story card under it, a dark
 // tracking banner top centre, coins + pause + settings top right, Bag / Map / Radio / Guide bottom left, Photo + a round walk stick
-// bottom right, a ring menu round Kip, and every panel (Quests, Bag, Guide, Radio, Settings, pause) in cream cards with wood tabs.
+// bottom right, a ring menu round Kip (opened by the guide-book button top right; Paul 12 Dec 2026: no Bag/Map/Radio/Guide row at the bottom), and every panel (Quests, Bag, Guide, Radio, Settings, pause) in cream cards with wood tabs.
 // The old HUD elements stay in the page (their handlers keep working); this part hides them and draws its own pieces that read the
 // same state and press the old buttons. ?hud2 = on, ?nohud2 = off when live.
 var HUD2_LIVE=false;
@@ -189,8 +189,8 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     '<div id="h2pills"><div class="h2pill" id="h2time"><i></i><span></span></div><div class="h2pill" id="h2place"><i>'+I.pin+'</i><span></span></div><div class="h2pill pb" id="h2wx"><i></i><span></span></div></div>'+
     '<div id="h2quest" class="pb"><div class="hd"><i>'+I.guide+'</i><b></b></div><ul></ul><div class="carry" hidden></div><div class="go" hidden></div><div class="obj"></div><span class="tg" title="Show or hide">‹</span></div>'+
     '<div id="h2track" class="pb" hidden><div class="tab"><i>'+I.tool+'</i><span class="tt"></span></div><b></b><span class="st"></span></div>'+
-    '<div id="h2tr"><div class="h2pill pb" id="h2coins"><i>'+I.coin+'</i><span>0</span></div><div class="h2rb pb" id="h2pause" title="Pause" aria-label="Pause">'+I.pause+'</div><div class="h2rb pb" id="h2gear" title="Menu" aria-label="Menu">'+I.gear+'</div></div>'+
-    '<div id="h2bl">'+[['bag','Bag'],['map','Map'],['radio','Radio'],['guide','Guide']].map(([k,t],i)=>'<div class="h2sq pb" data-k="'+k+'"><i>'+I[k]+'</i><b>'+t+'</b>'+(i===0?'<span class="h2badge" hidden></span><span class="h2fl" style="left:-8px;bottom:-6px">'+flower+'</span>':i===3?'<span class="h2fl" style="right:-8px;top:-6px">'+flower+'</span>':'')+'</div>').join('')+'</div>'+
+    '<div id="h2tr"><div class="h2pill pb" id="h2coins"><i>'+I.coin+'</i><span>0</span></div><div class="h2rb pb" id="h2pause" title="Pause" aria-label="Pause">'+I.pause+'</div><div class="h2rb pb" id="h2gear" title="Menu" aria-label="Menu">'+I.guide+'</div></div>'+
+    /* Paul 12 Dec 2026: no Bag/Map/Radio/Guide buttons on the HUD, they open from the menu (the book button top right) */
     '<div id="h2photo" class="pb"><i>'+I.cam+'</i><b>Photo</b><span class="h2fl" style="left:-6px;top:4px">'+flower+'</span><span class="h2fl" style="right:-2px;bottom:-4px;transform:scale(.8)">'+flower+'</span></div>';
   app.appendChild(H);
   // the minimap canvas moves into the ring (its click handler moves with it)
@@ -207,7 +207,6 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   const DO={bag:()=>click('bagBtn'),map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),quests:()=>click('questBtn'),gear:()=>openSheet()};
   const wheel=on=>W.classList.toggle('on',on);
   W.addEventListener('click',e=>{const it=e.target.closest('.it');wheel(false);if(it&&DO[it.dataset.k])setTimeout(DO[it.dataset.k],0);});
-  H.querySelectorAll('.h2sq').forEach(b=>b.addEventListener('click',()=>DO[b.dataset.k]&&DO[b.dataset.k]()));
   H.querySelector('#h2gear').addEventListener('click',()=>wheel(true));
   H.querySelector('#h2pause').addEventListener('click',()=>click('pauseBtn'));
   H.querySelector('#h2coins').addEventListener('click',()=>click('cafeBtn'));
