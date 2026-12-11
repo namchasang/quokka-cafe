@@ -251,6 +251,7 @@
 188-offroad.js
 188-oldbits-off.js
 188-train-onrail.js
+188-worldmap-look-lab.js
 188-campfun-look-lab.js
 188-newquests-look-lab.js
 188-cafe-area-settle.js
