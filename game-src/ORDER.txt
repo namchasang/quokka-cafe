@@ -272,4 +272,5 @@
 188-movepad.js
 188-cafebuilder-look-lab.js
 188-howto-look-lab.js
+188-hud2-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
