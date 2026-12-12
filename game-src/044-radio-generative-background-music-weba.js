@@ -11,6 +11,10 @@ const RSTATIONS={
  crystal:{name:'Crystal Harbour',desc:'33 original orchestral tracks in the style of classic 90s RPGs: harp, flute, strings and music box.',bpm:80},
  off:{name:'Radio off',desc:'Just the island.'}};
 try{const v=JSON.parse(localStorage.getItem('quokka-radio')||'null');if(v){RADIO.st=v.st||'island';RADIO.vol=v.vol!=null?v.vol:.5;}else RADIO.st='island';}catch(e){RADIO.st='island';}try{if(!localStorage.getItem('quokka-radio-v2')){localStorage.setItem('quokka-radio-v2','1');if(RADIO.st==='off')RADIO.st='seaside';}}catch(e){}try{if(!localStorage.getItem('quokka-radio-v3')){localStorage.setItem('quokka-radio-v3','1');RADIO.st='island';}}catch(e){}// Island Café becomes everyone's station once
+/* Paul, 12 Dec 2026 ('Radio เก็บไว้แค่คลื่น island cafe นอกนั้นลบทิ้ง'): the radio offers only the Island Café station (on/off with the toggle).
+   The generated stations stay in the code only for Studio mode playlists (K); ?allradio lists them again. */
+const RADIO_ONLY_ISLAND=!/[?&#]allradio\b/.test(location.search+location.hash);
+if(RADIO_ONLY_ISLAND&&RADIO.st!=='off'&&RADIO.st!=='island')RADIO.st='island';
 function radioSave(){try{localStorage.setItem('quokka-radio',JSON.stringify({st:RADIO.st,vol:RADIO.vol}));}catch(e){}}
 function radioInit(){if(RADIO.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;try{const c=new AC();RADIO.ctx=c;RADIO.master=c.createGain();RADIO.master.gain.value=0;
   const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;RADIO.master.connect(comp);comp.connect(c.destination);
