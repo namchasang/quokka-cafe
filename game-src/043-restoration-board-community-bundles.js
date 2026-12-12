@@ -24,11 +24,11 @@ function openMail(){if(!running||overlay)return;renderMail();showOverlay('mail')
 function renderMail(){const L=$('#mlList');L.innerHTML='';if(!(S.mail||[]).length){L.textContent='No letters yet.';return;}S.mail.forEach((m,i)=>{const d=document.createElement('div');d.className='gdC';const t=document.createElement('div');t.className='gdT';t.textContent=m.from+' · '+SEASONS[seasonOf(m.day)].s+' '+dos(m.day);if(!m.read){const s=document.createElement('span');s.className='gdTag';s.textContent='New';t.appendChild(s);}const p=document.createElement('p');p.textContent=m.text;d.append(t,p);
     if(m.coins&&!m.got){const b=document.createElement('button');b.type='button';b.className='btn';b.id='mail-'+i;b.textContent='Take '+m.coins+' coins';b.onclick=()=>{m.got=true;S.coins+=m.coins;save();renderMail();};d.appendChild(b);}L.appendChild(d);m.read=true;});save();syncDayVisuals();}
 // ----- daily tasks -----
-const DTASK={serve:['Serve 12 customers',12,()=>S.served||0],photo:['Take 2 postcard photos',2],fish:['Catch a fish',1],dig:['Dig up 2 spots',2],gift:['Give a gift to a friend',1],water:['Water 3 garden beds',3],bug:['Catch a bug',1],chat:['Chat with 3 friends',3],sell:['Sell produce to Mei',1]};
-function dtInc(k){if(!S.dt||S.dt.day!==S.day)return;S.dt[k]=(S.dt[k]||0)+1;checkDaily();}
+const DTASK={serve:['Serve 12 customers',12,()=>Math.max(0,(S.servedTotal||0)-((S.dt&&S.dt.serve0)||0))],photo:['Take 2 postcard photos',2],fish:['Catch a fish',1],dig:['Dig up 2 spots',2],gift:['Give a gift to a friend',1],water:['Water 3 garden beds',3],bug:['Catch a bug',1],chat:['Chat with 3 friends',3],sell:['Sell produce to Mei',1]};
+function dtInc(k){if(!S.dt||S.dt.rday!==RDAY())return;S.dt[k]=(S.dt[k]||0)+1;checkDaily();}
 function dtVal(k){const D=DTASK[k];return D[2]?D[2]():((S.dt&&S.dt[k])||0);}
 function checkDaily(){if(VISIT||!S.dtasks||!unlocked('daily'))return;S.dtDone=S.dtDone||{};S.dtasks.forEach(k=>{if(!S.dtDone[k]&&dtVal(k)>=DTASK[k][1]){S.dtDone[k]=1;S.coins+=15;toast('Daily task done: '+DTASK[k][0]+' · +15',3);if(S.dtasks.every(q=>S.dtDone[q])){S.coins+=20;setTimeout(()=>toast('All daily tasks done! Bonus +20',3),1800);}}});}
-let dtT=0;function dailyTick(dt){dtT-=dt;if(dtT>0)return;dtT=1;if(running)checkDaily();}
+let dtT=0;function dailyTick(dt){dtT-=dt;if(dtT>0)return;dtT=1;if(running&&!VISIT&&S&&(!S.dt||S.dt.rday!==RDAY())){/* a new real day: new daily tasks */const P=['serve','photo','fish','dig','gift','water','bug','chat','sell'],p=[];while(p.length<3){const k=P[Math.floor(Math.random()*P.length)];if(!p.includes(k))p.push(k);}const had=!!S.dt;S.dtasks=p;S.dt={day:S.day,rday:RDAY(),serve0:S.servedTotal||0};S.dtDone={};try{save();}catch(e){}if(had&&unlocked('daily'))toast('📋 New daily tasks today.',3);}if(running)checkDaily();}
 
 // ---------- progressive unlocks: features open up as the story moves on ----------
 const UNLOCKS=[

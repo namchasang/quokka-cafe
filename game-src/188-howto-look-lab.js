@@ -20,7 +20,7 @@ if(HOWTO.on){
   /* ---------- 1. chopping wood at the camp ---------- */
   function nearTree(){try{if(zoneOf(player.x)!=='srp'||!CAMPPARK.E)return null;const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let best=-1,bd=2.4;
     E.trees.forEach((t,i)=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd){bd=d;best=i;}});if(best<0)return null;const t=E.trees[best];return{i:best,x:CX+t[0]*Sc,z:CZ+t[2]*Sc};}catch(e){return null;}}
-  function chop(t){const h=H(),d=S.day||1;if(h.chopDay!==d){h.chopDay=d;h.chopped=[];}if(h.chopped.includes(t.i)){toast('Already chopped this one today. Try another tree.',2);return;}
+  function chop(t){const h=H(),d=RDAY();if(h.chopDay!==d){h.chopDay=d;h.chopped=[];}if(h.chopped.includes(t.i)){toast('Already chopped this one today. Try another tree.',2);return;}
     h.chopped.push(t.i);const n=woodGet()+2;woodSet(n);h.woodTotal=(h.woodTotal||0)+2;try{sfx&&sfx('pop');}catch(e){}popText('+2 🪵 wood ('+n+')',{x:player.x,y:2.2,z:player.z});save();}
   /* ---------- 2. the fishing boat that buys fish ---------- */
   function buildBuyer(){if(HOWTO.buyer||typeof BOAT==='undefined'||!BOAT.dock)return;let spot=null;

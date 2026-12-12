@@ -36,8 +36,8 @@ if(CAMPFUN.on&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on)(()=>{
       say(['Kip: That’s everything back! Food goes in the van tonight, every night.',{who:'\u{1F9FA} Possum raid',text:'All the camp things are back · +'+pay+' coins.'}]);}}
   function foodBox(){if(raid){toast('\u{1F50E} '+raid.items.filter(o=>!o.got).length+' things still out in the forest. Look for the little glints.',3);return;}
     if(!night()){toast('\u{1F96A} Snacks for tonight. Keep the lid shut, possums live here!',2.6);return;}
-    if(st().raidDay===S.day){toast('\u{1F319} All quiet at the food box tonight.',2.4);return;}
-    st().raidDay=S.day;startRaid();
+    if(st().raidDay===RDAY()){toast('\u{1F319} All quiet at the food box tonight.',2.4);return;}
+    st().raidDay=RDAY();startRaid();
     say(['Kip: *shines the torch* Who’s there?!',{who:'Brushtail possum',text:'...This isn’t what it looks like.'},'The possum drops the empty bag and bolts into the trees. The lid is open and half the camp is gone.',
       'Kip: My marshmallows! The biscuits! My HAT?! ...Right. Into the forest with the torch. Look for things glinting.']);}
   /* ---------- 3. roast a marshmallow ---------- */

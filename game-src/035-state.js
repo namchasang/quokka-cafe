@@ -1,4 +1,7 @@
 // ---------- state ----------
+/* Paul, 12 Dec 2026: routine quests (daily tasks, special order, weekend trip, meteor nights, chop wood, paid races) reset by the real-world day, like phone games. RDAY = days since 1 Jan 1970 in the device's local time; RDOW = 0 Sun .. 6 Sat */
+function RDAY(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
+function RDOW(){return new Date().getDay();}
 const LEGACY_KEY='quokka-cafe-v1',SLOTS=6;let SLOT=1;const slotKey=n=>'quokka-cafe-slot-'+n;
 try{if(localStorage.getItem(LEGACY_KEY)&&!localStorage.getItem(slotKey(1))){localStorage.setItem(slotKey(1),localStorage.getItem(LEGACY_KEY));localStorage.removeItem(LEGACY_KEY);}}catch(e){}
 function readSlot(n){try{const r=localStorage.getItem(slotKey(n));return r?JSON.parse(r):null;}catch(e){return null;}}

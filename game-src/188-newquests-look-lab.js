@@ -179,12 +179,12 @@ if(NQ.on)(()=>{
       {get l(){const o=st().ord;return o?'Get '+ITEM[o.item]+' at the camp ('+HOW[o.item]+')':'Get it at the camp';},zone:'srp',tp:()=>{if(!campOK())return null;const o=st().ord;if(o&&o.item==='creek'){const c=window.__CAMPFUN&&__CAMPFUN.creek;return c&&c[0]?[c[0].x,c[0].z]:null;}return fire();}},
       {get l(){const o=st().ord;return o?'Bring it to '+NAMES[o.who]:'Deliver it';},tp:()=>{const o=st().ord;const n=o&&NPC[o.who];return n?[n.x,n.z]:null;}}],
     outro:()=>'A new order comes in tomorrow morning.'});
-  function newOrder(){const n=st();if(n.ord&&n.ord.day===S.day)return;if(!(step('nq_chicks')>=2||step('nq_tea')>=2||step('nq_possum')>=3||(S.campfun&&(S.campfun.golden||S.campfun.wishes))))return;/* once Kip knows the camp */
-    const who=R(['bob','remy','mina','nonna','hoot']),items=['marsh','creek'].concat(step('nq_tea')>=4?['tea']:[]);n.ord={day:S.day,who,item:R(items)};S.sq=S.sq||{};S.sq.nq_order=1;
+  function newOrder(){const n=st();if(n.ord&&n.ord.day===RDAY())return;if(!(step('nq_chicks')>=2||step('nq_tea')>=2||step('nq_possum')>=3||(S.campfun&&(S.campfun.golden||S.campfun.wishes))))return;/* once Kip knows the camp */
+    const who=R(['bob','remy','mina','nonna','hoot']),items=['marsh','creek'].concat(step('nq_tea')>=4?['tea']:[]);n.ord={day:RDAY(),who,item:R(items)};S.sq=S.sq||{};S.sq.nq_order=1;
     if(n.bag[n.ord.item])S.sq.nq_order=2;try{save();}catch(e){}toast('📝 Today’s special order: '+NAMES[who]+' wants '+ITEM[n.ord.item]+'.',4);}
-  function gotItem(k){const n=st();n.bag[k]=(n.bag[k]||0)+1;const o=n.ord;if(o&&o.day===S.day&&o.item===k&&step('nq_order')===1){S.sq.nq_order=2;toast('📝 Got '+ITEM[k]+'! Bring it to '+NAMES[o.who]+' on the island.',3.5);}try{save();}catch(e){}}
+  function gotItem(k){const n=st();n.bag[k]=(n.bag[k]||0)+1;const o=n.ord;if(o&&o.day===RDAY()&&o.item===k&&step('nq_order')===1){S.sq.nq_order=2;toast('📝 Got '+ITEM[k]+'! Bring it to '+NAMES[o.who]+' on the island.',3.5);}try{save();}catch(e){}}
   /* the weekend trip */
-  const weekId=()=>Math.floor(((S.day||1)+1)/7);const weekend=()=>{const d=(S.day||1)%7;return d===6||d===0;};
+  const weekId=()=>Math.floor((RDAY()+3)/7);const weekend=()=>{const d=RDOW();return d===6||d===0;};
   quest({id:'nq_weekend',title:'Weekend at the Falls',giver:'Marlo the camper',coins:40,
     desc:'Every weekend Marlo drives out to the falls anyway, and there is room for two more. Take a friend, sit by the fire and get to know them.',
     steps:[{l:'It’s the weekend! Marlo has room for a friend',tp:()=>null},{l:'Ask Marlo for a weekend trip with a friend',tp:()=>{const C=window.__CAMPFISH,d=C&&(C.door||C.npc);return d?[d.x,d.z]:null;}},
@@ -196,15 +196,15 @@ if(NQ.on)(()=>{
     nonna:[['I’ve seen eighty storms and never once a waterfall. Look at it, Kip.','Next time, I’m bringing my swimming cap.'],['My mother told stories round a fire like this. Every one of them had a turtle hero.','Funny, that.']],
     hoot:[['Out here there’s no lamp to keep. Just stars. Hoo.','I could get used to it. For one night.'],['Every light in the city is someone who couldn’t sleep. Every star is someone who never had to try.','...I made that up just now. Not bad, is it?']]};
   /* meteor nights: Old Hoot writes on the morning */
-  const meteorDay=()=>(S.day||1)>=3&&(S.day||1)%5===3;
+  const meteorDay=()=>RDAY()%5===0;
   window.__METEOR=()=>meteorDay()&&zone()==='srp';
   quest({id:'nq_meteor',title:'Meteor Night',giver:'Old Hoot',coins:45,
     desc:'Old Hoot keeps an eye on the sky. On meteor nights there are shooting stars everywhere over the camp, far from the island lights.',
     steps:[{l:'Old Hoot: meteor shower tonight',tp:()=>null},{l:'Get to Serpentine Falls before dark',zone:'srp',tp:()=>null},{l:'Watch the stars by the campfire after dark',zone:'srp',tp:()=>campOK()?fire():null}],
     outro:()=>'The next meteor night is in five days. Old Hoot will write.'});
-  function daily(){const n=st();newOrder();if(n.dday===S.day)return;n.dday=S.day;
+  function daily(){const n=st();newOrder();if(n.dday===RDAY())return;n.dday=RDAY();
     if(weekend()&&n.wkSet!==weekId()&&Object.keys(n.met).length){n.wkSet=weekId();S.sq=S.sq||{};S.sq.nq_weekend=1;toast('🚐 It’s the weekend: Marlo has room for a friend.',4);}
-    if(meteorDay()&&n.metDay!==S.day){n.metDay=S.day;S.sq=S.sq||{};S.sq.nq_meteor=1;S.mail=S.mail||[];S.mail.unshift({day:S.day,from:'Old Hoot',text:'Kip, the sky will be busy tonight: a meteor shower. The island lights wash it out. Go to the falls, lie back by the fire after dark and count them. Hoo. Old Hoot',coins:0,read:false,got:false});toast('📬 A letter from Old Hoot about tonight’s sky.',4);}
+    if(meteorDay()&&n.metDay!==RDAY()){n.metDay=RDAY();S.sq=S.sq||{};S.sq.nq_meteor=1;S.mail=S.mail||[];S.mail.unshift({day:S.day,from:'Old Hoot',text:'Kip, the sky will be busy tonight: a meteor shower. The island lights wash it out. Go to the falls, lie back by the fire after dark and count them. Hoo. Old Hoot',coins:0,read:false,got:false});toast('📬 A letter from Old Hoot about tonight’s sky.',4);}
     if(!meteorDay()&&step('nq_meteor')>0&&step('nq_meteor')<3)S.sq.nq_meteor=0;
     try{save();}catch(e){}}
 
@@ -232,9 +232,9 @@ if(NQ.on)(()=>{
   /* ---------------- what each friend says (talk targets) ---------------- */
   const meet=k=>{st().met[k]=1;};
   function talk(k){meet(k);const o=st().ord;
-    if(o&&o.day===S.day&&o.who===k&&step('nq_order')===2&&st().bag[o.item]){st().bag[o.item]--;bond(k,1);adv('nq_order',[{who:NAMES[k],text:R(['Oh, you remembered! Thank you, Kip.','Now that is service. A café that delivers from the hills.','Perfect. Exactly what I wanted.'])}]);return;}
+    if(o&&o.day===RDAY()&&o.who===k&&step('nq_order')===2&&st().bag[o.item]){st().bag[o.item]--;bond(k,1);adv('nq_order',[{who:NAMES[k],text:R(['Oh, you remembered! Thank you, Kip.','Now that is service. A café that delivers from the hills.','Perfect. Exactly what I wanted.'])}]);return;}
     const L=TALK[k]&&TALK[k]();if(L)return;
-    if(o&&o.day===S.day&&o.who===k&&step('nq_order')<3){say([{who:NAMES[k],text:WANT[k][o.item]},'Kip: I’ll get it at the camp: '+HOW[o.item]+'.']);return;}
+    if(o&&o.day===RDAY()&&o.who===k&&step('nq_order')<3){say([{who:NAMES[k],text:WANT[k][o.item]},'Kip: I’ll get it at the camp: '+HOW[o.item]+'.']);return;}
     say([{who:NAMES[k],text:R(IDLE[k])}]);}
   const IDLE={bob:['Lovely day for sitting. Every day is, at my age.','The tourists here are so polite. Except the gulls.','Rose would have loved your café, Kip.'],
     remy:['My coffee cart broke down in the city. Best thing that ever happened to me.','Is your milk frother faster than mine? Don’t answer.','Possums are night people. Coffee is a lifestyle choice.'],
@@ -276,7 +276,7 @@ if(NQ.on)(()=>{
       if(at('nq_wreck',1)){say([{who:'Old Hoot',text:'Map pieces so far: '+(st().pieces||0)+' of 3. The Wreck by the reef, young Kip.'}]);return true;}return false;}};
   /* ---------------- talk targets and quest actions ---------------- */
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);if(VISIT||!running)return T;try{const z=zone();
-      for(const k of['mina','bob','remy','nonna','hoot']){const n=NPC[k];if(!n.C||n.zone!==z)continue;const o=st().ord;const flag=(o&&o.day===S.day&&o.who===k&&step('nq_order')<3)||hasNews(k);T.push({x:n.x,z:n.z,r:1.4,label:(flag?'❗ ':'')+'Talk to '+NAMES[k],act:()=>talk(k)});}
+      for(const k of['mina','bob','remy','nonna','hoot']){const n=NPC[k];if(!n.C||n.zone!==z)continue;const o=st().ord;const flag=(o&&o.day===RDAY()&&o.who===k&&step('nq_order')<3)||hasNews(k);T.push({x:n.x,z:n.z,r:1.4,label:(flag?'❗ ':'')+'Talk to '+NAMES[k],act:()=>talk(k)});}
       if(z==='island'){
         if(gus&&gus.mesh&&(at('nq_gusfish',0)&&unlocked('fishing')||at('nq_gusfish',2))){const p=gus.mesh.position;T.push({x:p.x,z:p.z,r:1.6,label:'❗ Talk to Gus about his fish book',act:gusTalk});}
         const C=window.__CAMPFISH;if(C&&C.npc){if(at('nq_possum',1))T.push({x:C.npc.x,z:C.npc.z,r:1.5,label:'❗ Ask Marlo about the paw prints',act:()=>adv('nq_possum',[{who:'Marlo',text:'Paw prints? Oh no. Oh, I know exactly who that is.'},{who:'Marlo',text:'A brushtail possum stowed away in my van after the last camp trip. She rode home with me this morning and jumped out at the falls with a very heavy bag.'},'Kip: Nonna’s teapot.',{who:'Marlo',text:'Hop in. She’ll have hidden it all in the forest round the camp.'}])});
