@@ -28416,11 +28416,11 @@ const FERRY_CLOSED=/[?&#]allstories\b/.test(location.search+location.hash)?{}:{s
    if(!t&&z==='brk'){try{const s=HUBS.train.stops.brk;if(s)return{x:s.x,z:s.z,label:'Brick Town Station · train home to build'};}catch(e){}}
    return t;};}
 // ---------- Fresh Market on Rottnest (Paul, 12 Dec 2026: 'ส่วนขายปลา แก้ให้ขายที่ร้าน fresh market บนเกาะ (สร้างใหม่)') ----------
-// Look Lab ?fresh (FRESH_LIVE=false until Paul approves the look). A small open market stall near Kip's café: striped awning, a counter
+// Look Lab ?fresh (live since Paul, 13 Dec 2026 "ขึ้นเกมได้: fresh"; ?nofresh = off). A small open market stall near Kip's café: striped awning, a counter
 // with fish on ice, produce crates and a FRESH MARKET sign, run by Sandy the gull fishmonger (Anime Character Engine). '🐟 Sell fish ·
 // Fresh Market' buys every fish in Kip's bag (CROPS.fish.sell each). The 'Island life' chapter's last step points here when it is on
 // (part 188-howto reads window.__FRESH). The stall stands on free island ground 17-34 units from the café, off roads, paths and the beach.
-var FRESH_LIVE=false;
+var FRESH_LIVE=true;
 const FRESH={on:(FRESH_LIVE||/[?&#]fresh\b/.test(location.search+location.hash))&&!/[?&#]nofresh\b/.test(location.search+location.hash),g:null,x:0,z:0};window.__FRESH=FRESH;
 if(FRESH.on)(()=>{
   const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
