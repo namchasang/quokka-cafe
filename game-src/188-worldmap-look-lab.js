@@ -9,8 +9,8 @@ var WORLDMAP_LIVE=false;/* Look Lab until Paul says it goes live: open the game 
 if(WORLDMAP_LIVE||/[?&#]worldmap\b/.test(location.search+location.hash))(()=>{try{
 const WM={open:false,built:false,mode:'view',from:null,sel:null};window.__WM=WM;
 // where each game place sits on the world map
-const SPOT={island:[-42,1.5],freo:[15,17],cbd:[37,-6.5],sp:[38.5,7.6],hi:[41,2.4],vp:[42,15],air:[64,22]};
-const STOP={train:{freo:[15.5,19],cbd:[37,-10.6],vp:[49,13.5],air:[62.5,19.2]},
+const SPOT={brk:[71,-27],island:[-42,1.5],freo:[15,17],cbd:[37,-6.5],sp:[38.5,7.6],hi:[41,2.4],vp:[42,15],air:[64,22]};
+const STOP={train:{freo:[15.5,19],cbd:[37,-10.6],vp:[49,13.5],air:[62.5,19.2],brk:[70,-23.6]},
             ferry:{island:[-29.6,3.6],freo:[8.4,19.4],cbd:[36.6,.4],sp:[38.5,5.4]}};
 const SOON=[['Brick Town','Mining town · end of the railway',[71,-29]],['Brick Outpost','Port · shuttle train to Brick Town',[67,-45.5]]];
 const NAMES=[['Rottnest Island',[-42,1]],['Fremantle',[15,16]],['Perth CBD',[37.5,-9]],['Perth Airport',[64,24]]];
@@ -241,7 +241,7 @@ function locked(mode,z,from){const H=HUBS[mode];if(z===from)return null;
   try{if(PASS_ZONES.includes(z)&&!hasPass())return '🔒 Perth Pass';}catch(e){}return null;}
 function labels(){$w('wxLb').innerHTML='';LB=[];$w('wxCard').hidden=true;WM.sel=null;
   NAMES.forEach(([n,[x,z]])=>mk('wxL',n,x,4.5,z));
-  SOON.forEach(([n,s,[x,z]])=>mk('wxL soon',n+'<small>'+s+' · coming soon</small>',x,4.5,z));
+  SOON.forEach(([n,s,[x,z]])=>{if(n==='Brick Town'&&HUBS.train.stops.brk){mk('wxL',n,x,4.5,z);return;}mk('wxL soon',n+'<small>'+s+' · coming soon</small>',x,4.5,z);});
   const zq=zoneNow();if(SPOT[zq]&&WM.mode==='view')mk('wxYou','📍 You are here',SPOT[zq][0],7,SPOT[zq][1]);
   ['train','ferry'].forEach(mode=>{const H=HUBS[mode];Object.keys(STOP[mode]).forEach(z=>{if(!H.stops[z])return;const[x,y]=STOP[mode][z];
     const travel=WM.mode!=='view',mine=travel&&mode===WM.mode,here=mine&&z===WM.from,lk=mine?locked(mode,z,WM.from):null;

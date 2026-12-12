@@ -245,6 +245,7 @@
 188-cafebm-look-lab.js
 188-cafeglb-look-lab.js
 188-camppark-look-lab.js
+188-bricktown.js
 188-campfish-quest.js
 188-fish2-look-lab.js
 188-menu-unlocks.js
