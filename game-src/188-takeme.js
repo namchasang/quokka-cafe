@@ -22,15 +22,21 @@ if(TAKEME.on){
     /* fewer corners: skip points while the straight line stays free */
     const clear=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/.3);for(let q=1;q<n;q++){const u=q/n;if(blocked(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false;}return true;};
     const out=[];let a=[player.x,player.z],q=0;while(q<pts.length){let r=q;while(r+1<pts.length&&r-q<40&&clear(a,pts[r+1]))r++;out.push(pts[r]);a=pts[r];q=r+1;}return out;}
+  /* Paul, 12 Dec 2026: café work (make a drink, serve a lamington, go to the counter) is never walked to; use the tracked quest instead */
+  const CAFEJOB=/^(Make |Serve |Café counter)/;
+  function target(){let q=null;try{q=questTarget();}catch(e){}
+    if(q&&CAFEJOB.test(q.label||'')){q=null;try{if(S.track){const t=trackTarget(S.track);if(t&&!CAFEJOB.test(t.label||''))q=t;}}catch(e){}}
+    return q&&isFinite(q.x)?q:null;}
+  TAKEME.target=target;
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
-  TAKEME.start=function(q0){let q=(q0&&q0.x!=null)?q0:null;if(!q)try{q=questTarget();}catch(e){}if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
+  TAKEME.start=function(q0){let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
     const p=plan(q.x,q.z);if(!p||!p.length){toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
   function sync(){btn.textContent=TAKEME.path?'■ Stop':'🧭 Take me there';}
   (function mount(){const t=document.getElementById('mmT');if(!t){setTimeout(mount,800);return;}t.parentElement.insertBefore(btn,t.nextSibling);sync();})();
-  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!questTarget();}catch(e){}if(TAKEME.path)show=true;if(btn.hidden===show)btn.hidden=!show;},600);
+  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path)show=true;if(btn.hidden===show)btn.hidden=!show;},600);
   const _up=updatePlayer;updatePlayer=function(dt){
     if(TAKEME.path){const user=joyId!==null||['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k));
       if(user||overlay||!running){stop();return _up(dt);}

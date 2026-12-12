@@ -276,9 +276,9 @@ Find code: `grep -n 'name' game-src/*`.
 | 189b-island-builder.js | 25282-25325 | 7 | IB_LIVE |
 | 188-gusdesk.js | 25326-25360 | 4 | GUSDESK |
 | 188-bizfood.js | 25361-25394 | 4 | BIZFOOD |
-| 188-takeme.js | 25395-25442 | 5 | TAKEME |
-| 188-movepad.js | 25443-25477 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 25478-25609 | 18 | CAFEB_LIVE, CAFEB |
-| 188-howto-look-lab.js | 25610-25685 | 10 | HOWTO_LIVE, HOWTO |
-| 188-hud2-look-lab.js | 25686-26040 | 52 | HUD2_LIVE, HUD2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26041-26062 | 3 | SHOT |
+| 188-takeme.js | 25395-25448 | 6 | TAKEME |
+| 188-movepad.js | 25449-25483 | 3 | MOVEPAD |
+| 188-cafebuilder-look-lab.js | 25484-25615 | 18 | CAFEB_LIVE, CAFEB |
+| 188-howto-look-lab.js | 25616-25691 | 10 | HOWTO_LIVE, HOWTO |
+| 188-hud2-look-lab.js | 25692-26046 | 52 | HUD2_LIVE, HUD2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26047-26068 | 3 | SHOT |
