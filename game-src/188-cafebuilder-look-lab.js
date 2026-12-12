@@ -151,7 +151,7 @@ if(CAFEB.on){
     if(done){e.preventDefault();e.stopImmediatePropagation();}},true);
   /* ---------- v2: 🛒 Deco Shop and 💾 saved layouts ---------- */
   let pan=null,panTab='shop';const panEl=document.createElement('div');panEl.id='cbPan';panEl.hidden=true;document.body.appendChild(panEl);
-  function picks(){let s=(RDAY()*9301+49297)%233280;const ks=Object.keys(KINDS).filter(k=>!KINDS[k].pack),out=[];while(out.length<3){s=(s*9301+49297)%233280;const k=ks[Math.floor(s/233280*ks.length)];if(!out.includes(k))out.push(k);}return out;}
+  function picks(){let s=(RDAY()*9301+49297)%233280;const ks=Object.keys(KINDS).filter(k=>!KINDS[k].pack&&!KINDS[k].quest),out=[];while(out.length<3){s=(s*9301+49297)%233280;const k=ks[Math.floor(s/233280*ks.length)];if(!out.includes(k))out.push(k);}return out;}
   const dealP=k=>Math.round(KINDS[k].p*.8);
   function card(k,price,tag){const K=KINDS[k],n=invN(k),isNew=K.shop&&!owned(k);
     return '<div class="card">'+(tag?'<span class="tag">'+tag+'</span>':isNew?'<span class="tag new">NEW</span>':'')+'<b>'+K.ic+'</b><span class="nm">'+K.n+'</span>'+
@@ -164,7 +164,7 @@ if(CAFEB.on){
   function renderPan(){const lays=S.cafeLayouts||[];
     let h='<div class="hd"><button data-t="shop" class="'+(panTab==='shop'?'on':'')+'">🛒 Deco Shop</button><button data-t="lays" class="'+(panTab==='lays'?'on':'')+'">💾 Layouts</button><span class="sp"></span><span class="coin">🪙 '+Math.floor(S.coins).toLocaleString('en-AU')+'</span><button data-x="1">✕</button></div><div class="bd">';
     if(panTab==='shop'){h+='<h4>Today\'s picks · 20% off</h4><p class="note">New picks every day. Bought pieces go into storage: place them from the 📦 Stored tab for free.</p><div class="grid">'+picks().map(k=>card(k,dealP(k),'-20%')).join('')+'</div>';
-      const ks=Object.keys(KINDS),nw=ks.filter(k=>KINDS[k].shop&&!owned(k));
+      const ks=Object.keys(KINDS),nw=ks.filter(k=>KINDS[k].shop&&!KINDS[k].quest&&!owned(k));
       if(nw.length)h+='<h4>New pieces</h4><div class="grid">'+nw.map(k=>card(k,KINDS[k].p)).join('')+'</div>';
       /* packs: a themed set in one go, cosmetic only (a pack seat counts like any free seat) */
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);

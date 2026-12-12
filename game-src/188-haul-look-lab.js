@@ -6,7 +6,7 @@
 //  2. Dump truck: Kip climbs into the full truck and drives it along the haul road to the clay hopper at the brickworks, then tips it.
 // The clock runs from the first scoop: under 75 s = 3 stars, under 120 s = 2, else 1. Pay: coins rw(15 + 10 per star) and
 // 2 + 2 per star bricks (shared brick stock). 3 loads a real day (RDAY). Kip can stop the job any time; leaving Brick Town stops it.
-var HAUL_LIVE=false;
+var HAUL_LIVE=true;/* live with the Brick Town quests: Big Mick's daily haul shift (Paul, 12 Dec 2026) */
 const HAUL={on:(HAUL_LIVE||/[?&#]haul\b/.test(location.search+location.hash))&&!/[?&#]nohaul\b/.test(location.search+location.hash),
   built:false,mode:null,scoops:0,bucket:false,t0:0,v:{}};window.__HAUL=HAUL;
 if(HAUL.on)(()=>{
@@ -71,17 +71,17 @@ if(HAUL.on)(()=>{
   /* ---- the job ---- */
   const nearV=(o,r)=>Math.hypot(player.x-o[0],player.z-o[1])<r;
   function anim(fn,dur,done){const t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/dur);fn(k);if(k<1)requestAnimationFrame(f);else if(done)done();};requestAnimationFrame(f);}
-  function start(){if(left()<=0){say([{who:'Foreman Ruby',text:'That’s three loads today, Kip. The kilns can’t take any more clay. Come back tomorrow!'}]);return;}
-    say([{who:'Foreman Ruby',text:'The kilns are hungry! Take the loader, scoop clay off the stockpile and fill the dump truck: three buckets. Then drive the truck down the haul road to the hopper at the brickworks. Quick work earns more!'}],()=>{reset();HAUL.t0=0;enter('load');toast('🚜 Drive to the clay pile and scoop',3);});}
+  function start(){if(!(S.brick&&S.brick.metMick)){say([{who:'Big Mick',text:'Oi, who’s that climbing on my loader? Come and have a yarn first, mate. Big Mick, haul boss. I’m right here.'}]);return;}if(left()<=0){say([{who:'Big Mick',text:'Three loads, mate, that’s a full shift. The kilns are stuffed. Same time tomorrow!'}]);return;}
+    say([{who:'Big Mick',text:'Right, shift’s on! Take the loader, scoop clay off the stockpile and fill the dump truck: three buckets. Then drive the truck down the haul road to the hopper at the brickworks. Quick work earns more!'}],()=>{reset();HAUL.t0=0;enter('load');toast('🚜 Drive to the clay pile and scoop',3);});}
   function scoop(){const L=HAUL.L;if(!HAUL.t0)HAUL.t0=performance.now();anim(k=>{L.arm.rotation.x=Math.sin(k*Math.PI)*.35;},700,()=>{HAUL.bucket=true;L.dirt.visible=true;anim(k=>{L.arm.rotation.x=-.5*k;},400);toast('Bucket full! Drive to the truck',2);});}
   function tipIn(){const L=HAUL.L,T=HAUL.T;anim(k=>{L.bk.rotation.x=Math.sin(k*Math.PI)*1.1;},800,()=>{L.dirt.visible=false;HAUL.bucket=false;T.load[HAUL.scoops].visible=true;HAUL.scoops++;
     anim(k=>{L.arm.rotation.x=-.5*(1-k);},400);popText(HAUL.scoops+' / '+NEED,{x:T.x,y:2.2,z:T.z});if(HAUL.scoops>=NEED)toast('Truck full! Climb into the dump truck',2.6);});}
   function toTruck(){const L=HAUL.L;L.x=player.x;L.z=player.z;out();setTimeout(()=>{enter('haul');toast('🚚 Follow the haul road to the brickworks hopper',3);},50);}
   function dump(){const T=HAUL.T;const secs=(performance.now()-HAUL.t0)/1000;const st=secs<75?3:secs<120?2:1;
     anim(k=>{T.tr.rotation.x=-Math.sin(Math.min(1,k*1.6)*Math.PI/2)*.9*(k<.8?1:(1-k)/.2);if(k>.45)T.load.forEach(m=>m.visible=false);},1800,()=>{T.tr.rotation.x=0;
-      const h=H();h.n=(h.n||0)+1;h.best=Math.max(h.best||0,st);h.total=(h.total||0)+1;const pay=rw(15+10*st),br=2+2*st;S.coins+=pay;S.earned=(S.earned||0)+pay;
+      const h=H();h.n=(h.n||0)+1;h.best=Math.max(h.best||0,st);if(st>=2)h.good=(h.good||0)+1;h.total=(h.total||0)+1;const pay=rw(15+10*st),br=2+2*st;S.coins+=pay;S.earned=(S.earned||0)+pay;
       try{window.__BRICKQ&&__BRICKQ.addBricks&&__BRICKQ.addBricks(br);}catch(e){}save();out();
-      say([{who:'Foreman Ruby',text:'⭐'.repeat(st)+' '+Math.round(secs)+' seconds! Good clean load, Kip. '+(st===3?'Fastest shift on the field!':st===2?'Not bad at all.':'Steady wins the day.')},
+      say([{who:'Big Mick',text:'⭐'.repeat(st)+' '+Math.round(secs)+' seconds! Good clean load, Kip. '+(st===3?'Fastest shift on the field!':st===2?'Not bad at all.':'Steady wins the day.')},
         {who:'',text:'+'+pay+' coins · +'+br+' 🧱 · '+left()+' loads left today'}],()=>{reset();});});}
   function stop(){out();reset();toast('Job stopped. The loader is back at the pit.',2);}
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!inBrk()){if(HAUL.mode){HAUL.mode=null;player.bike=false;}return T;}build();if(!HAUL.built)return T;
@@ -91,7 +91,7 @@ if(HAUL.on)(()=>{
           if(HAUL.scoops>=NEED&&nearV(tp,3.4))J.push({x:tp[0],z:tp[1],r:3.6,label:'🚚 Climb into the dump truck',act:toTruck});}
         else if(nearV(HAUL.hop,3.4))J.push({x:HAUL.hop[0],z:HAUL.hop[1],r:3.6,label:'⬇ Tip the clay into the hopper',act:dump});
         if(!J.length)J.push({x:player.x,z:player.z,r:3,label:'✋ Stop the haul job',act:stop});return J;}
-      T.push({x:HAUL.L.x,z:HAUL.L.z,r:2.2,label:'🚜 Clay haul job · '+left()+' left today',act:start});}catch(e){console.warn('haul',e);}return T;};
+      T.push({x:HAUL.L.x,z:HAUL.L.z,r:2.2,label:'🚜 Big Mick’s haul shift · '+left()+' loads left today',act:start});}catch(e){console.warn('haul',e);}return T;};
   /* guidance: the quest pin points at the next thing to do while driving */
   const _qt=questTarget;questTarget=function(){if(HAUL.mode&&HAUL.built){if(HAUL.mode==='haul')return{x:HAUL.hop[0],z:HAUL.hop[1],label:'Clay hopper'};
       if(HAUL.scoops>=NEED||HAUL.bucket)return{x:HAUL.T.x,z:HAUL.T.z,label:'Dump truck'};return{x:HAUL.pile[0],z:HAUL.pile[1],label:'Clay pile'};}return _qt.apply(this,arguments);};

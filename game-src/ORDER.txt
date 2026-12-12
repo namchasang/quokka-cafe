@@ -285,6 +285,7 @@
 188-freo-ticketoffice.js
 188-farm-look-lab.js
 188-haul-look-lab.js
+188-brickquests2.js
 188-hud2-look-lab.js
 188-passlock.js
 188-mapwarm.js
