@@ -284,11 +284,11 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-bizfood.js | 26180-26213 | 4 | BIZFOOD |
 | 188-takeme.js | 26214-26267 | 6 | TAKEME |
 | 188-movepad.js | 26268-26302 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 26303-26434 | 18 | CAFEB_LIVE, CAFEB |
-| 188-howto-look-lab.js | 26435-26510 | 10 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 26511-26697 | 25 | BRICKQ_LIVE, BRICKQ |
-| 188-hud2-look-lab.js | 26698-27061 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27062-27079 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27080-27116 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-menu-words.js | 27117-27142 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27143-27164 | 3 | SHOT |
+| 188-cafebuilder-look-lab.js | 26303-26545 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 26546-26621 | 10 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 26622-26808 | 25 | BRICKQ_LIVE, BRICKQ |
+| 188-hud2-look-lab.js | 26809-27172 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27173-27190 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27191-27227 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-menu-words.js | 27228-27253 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27254-27275 | 3 | SHOT |
