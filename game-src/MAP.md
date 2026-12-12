@@ -262,34 +262,34 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-offroad.js | 24627-24644 | 2 |  |
 | 188-oldbits-off.js | 24645-24686 | 5 | OLDBITS_OFF |
 | 188-train-onrail.js | 24687-24711 | 2 | TRAINRAIL_LIVE |
-| 188-worldmap-look-lab.js | 24712-24998 | 29 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
-| 188-town3d-look-lab.js | 24999-25089 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
-| 188-rail2-look-lab.js | 25090-25293 | 25 | RAIL2_LIVE, RAIL2 |
-| 188-campfun-look-lab.js | 25294-25388 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-newquests-look-lab.js | 25389-25727 | 51 | NQ_LIVE, NQ |
-| 188-cafe-area-settle.js | 25728-25746 | 2 |  |
-| 188-camp-atv.js | 25747-25775 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 25776-25797 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 25798-25857 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 25858-25907 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 25908-25940 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 25941-26013 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 26014-26044 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 26045-26061 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 26062-26072 | 2 |  |
-| 188-auth.js | 26073-26151 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 26152-26187 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 26188-26231 | 7 | IB_LIVE |
-| 188-gusdesk.js | 26232-26266 | 4 | GUSDESK |
-| 188-bizfood.js | 26267-26300 | 4 | BIZFOOD |
-| 188-takeme.js | 26301-26354 | 6 | TAKEME |
-| 188-movepad.js | 26355-26389 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 26390-26632 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-howto-look-lab.js | 26633-26708 | 10 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 26709-26907 | 26 | BRICKQ_LIVE, BRICKQ |
-| 188-hud2-look-lab.js | 26908-27273 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27274-27291 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27292-27328 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 27329-27377 | 5 | SCENES_LIVE, SCENES |
-| 188-menu-words.js | 27378-27403 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27404-27425 | 3 | SHOT |
+| 188-worldmap-look-lab.js | 24712-25012 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
+| 188-town3d-look-lab.js | 25013-25103 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
+| 188-rail2-look-lab.js | 25104-25307 | 25 | RAIL2_LIVE, RAIL2 |
+| 188-campfun-look-lab.js | 25308-25402 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-newquests-look-lab.js | 25403-25741 | 51 | NQ_LIVE, NQ |
+| 188-cafe-area-settle.js | 25742-25760 | 2 |  |
+| 188-camp-atv.js | 25761-25789 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 25790-25811 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 25812-25871 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 25872-25921 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 25922-25954 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 25955-26027 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 26028-26058 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 26059-26075 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 26076-26086 | 2 |  |
+| 188-auth.js | 26087-26165 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 26166-26201 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 26202-26245 | 7 | IB_LIVE |
+| 188-gusdesk.js | 26246-26280 | 4 | GUSDESK |
+| 188-bizfood.js | 26281-26314 | 4 | BIZFOOD |
+| 188-takeme.js | 26315-26368 | 6 | TAKEME |
+| 188-movepad.js | 26369-26403 | 3 | MOVEPAD |
+| 188-cafebuilder-look-lab.js | 26404-26646 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 26647-26722 | 10 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 26723-26930 | 27 | BRICKQ_LIVE, BRICKQ |
+| 188-hud2-look-lab.js | 26931-27296 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27297-27314 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27315-27351 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 27352-27400 | 5 | SCENES_LIVE, SCENES |
+| 188-menu-words.js | 27401-27426 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27427-27448 | 3 | SHOT |

@@ -24,7 +24,7 @@ ov.innerHTML='<div id="wxCv"></div><div id="wxLb"></div>'+
   '<button type="button" id="wxList">List</button><button type="button" id="wxLocal">Local map</button><button type="button" id="wxClose">Close</button></div>';
 document.body.appendChild(ov);
 const st=document.createElement('style');st.textContent=
- '#wxOv{position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none;font-family:system-ui,-apple-system,sans-serif}#wxOv[hidden]{display:none}'+
+ 'body.wxOpen #dlg,body.wxOpen #toast,body.wxOpen .h2ban{visibility:hidden!important}#wxOv{position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none;font-family:system-ui,-apple-system,sans-serif}#wxOv[hidden]{display:none}'+
  '#wxCv{position:absolute;inset:0;width:100%;height:100%;display:block}#wxLb{position:absolute;inset:0;pointer-events:none;overflow:hidden}'+
  '.wxL{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:800 12.5px system-ui;color:#fff;background:rgba(22,48,74,.85);padding:3px 8px;border-radius:9px}'+
  '.wxL small{display:block;font-weight:600;font-size:10px;opacity:.85}.wxL.soon{background:rgba(255,255,255,.75);color:#3d5a73;border:2px dashed #3d5a73}'+
@@ -243,6 +243,10 @@ function labels(){$w('wxLb').innerHTML='';LB=[];$w('wxCard').hidden=true;WM.sel=
   NAMES.forEach(([n,[x,z]])=>mk('wxL',n,x,4.5,z));
   SOON.forEach(([n,s,[x,z]])=>{if(n==='Brick Town'&&HUBS.train.stops.brk){mk('wxL',n,x,4.5,z);return;}mk('wxL soon',n+'<small>'+s+' · coming soon</small>',x,4.5,z);});
   const zq=zoneNow();if(SPOT[zq]&&WM.mode==='view')mk('wxYou','📍 You are here',SPOT[zq][0],7,SPOT[zq][1]);
+  if(WM.mode==='rail2'){const R2=window.__RAIL2,ST=R2.STATIONS,r=WM.r2;Object.keys(ST).forEach(k=>{const t=ST[k].town,P=STOP.train[t];if(!P)return;
+      const mine=R2[r.line].ids.includes(k),here=k===r.k,cls='wxS'+(!mine?' dim':'')+(here?' here':'');
+      const b=mk(cls,'🚆 '+ST[k].title+(here?' · you are here':mine?' · '+HUBS.train.fare+'c':' · other line'),P[0],2,P[1],()=>pickR2(k,b));});
+    ['ferry'].forEach(mode=>{const H=HUBS[mode];Object.keys(STOP[mode]).forEach(z=>{if(!H.stops[z])return;const[x,y]=STOP[mode][z];mk('wxS dim','⛴ '+H.stops[z].n,x,2,y,null);});});return;}
   ['train','ferry'].forEach(mode=>{const H=HUBS[mode];Object.keys(STOP[mode]).forEach(z=>{if(!H.stops[z])return;const[x,y]=STOP[mode][z];
     const travel=WM.mode!=='view',mine=travel&&mode===WM.mode,here=mine&&z===WM.from,lk=mine?locked(mode,z,WM.from):null;
     const cls='wxS'+(travel&&!mine?' dim':'')+(here?' here':'')+(lk?' lock':'');
@@ -259,6 +263,13 @@ function pick(mode,z,b){const H=HUBS[mode],D=H.stops[z],card=$w('wxCard'),cb=$w(
   const g=document.createElement('button');g.type='button';g.className='go';g.id='wxgo-'+z;g.textContent='Go · '+H.fare.toLocaleString()+'c';
   g.onclick=()=>{try{if(PASS_ZONES.includes(z)&&needPass(z))return;}catch(e){}if(!pay(H.fare))return;close();hideOverlays();hubGo(mode,z);};cb.append(g);}
 
+function pickR2(k,b){const R2=window.__RAIL2,ST=R2.STATIONS,r=WM.r2,card=$w('wxCard'),cb=$w('wxCb');cb.innerHTML='';card.hidden=false;
+  document.querySelectorAll('#wxLb .wxS.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');$w('wxCn').textContent='🚆 '+ST[k].title;
+  if(k===r.k){$w('wxCs').textContent='You are here';return;}const L=R2[r.line];
+  if(!L.ids.includes(k)){$w('wxCs').textContent=(R2.lineFor(r.k,k)?'':'Not on the '+L.name+'. ')+(k==='brk'?'Change at Fremantle for the Brick Town shuttle (Platform 2).':'Ride the Loop line from Fremantle.');return;}
+  const n=L.ids.length,s=((L.ids.indexOf(k)-L.ids.indexOf(r.k))%n+n)%n;$w('wxCs').textContent=(ST[k].townName||'')+' · about '+(s*L.mins)+' min'+(ST[k].lock?' · '+ST[k].lock+' (you can still ride there)':'');
+  const g=document.createElement('button');g.type='button';g.className='go';g.id='wxgo-'+k;g.textContent='Go · '+HUBS.train.fare.toLocaleString()+'c';
+  g.onclick=()=>{const f=r.k;close();hideOverlays();R2.trip(f,k);};cb.append(g);}
 // ---------- open / close ----------
 function frame(){if(!WM.open)return;const dt=Math.min(.05,clock.getDelta());ent(dt);
   const w=innerWidth,h=innerHeight,cw=R.domElement.clientWidth||w,ch=R.domElement.clientHeight||h;if(Math.abs(C.aspect-cw/ch)>.001){C.aspect=cw/ch;C.updateProjectionMatrix();}
@@ -267,21 +278,24 @@ function frame(){if(!WM.open)return;const dt=Math.min(.05,clock.getDelta());ent(
   raf=requestAnimationFrame(frame);}
 function openWM(mode,from){if(!running)return;try{hideOverlays();}catch(e){}if(!WM.built)build();WM.mode=mode||'view';WM.from=from||null;WM.open=true;overlay='wx';
   const port=innerWidth<innerHeight;
-  if(WM.mode==='train'){T={x:40,z:6};dist=port?120:78;}else if(WM.mode==='ferry'){T={x:4,z:8};dist=port?150:100;}
+  if(WM.mode==='train'||WM.mode==='rail2'){T={x:40,z:6};dist=port?120:78;}else if(WM.mode==='ferry'){T={x:4,z:8};dist=port?150:100;}
   else{const zq=zoneNow(),s=SPOT[zq];T=s?{x:s[0]*.5+7,z:s[1]*.5}:{x:14,z:0};dist=port?190:130;}az=0;
   $w('wxT').textContent=WM.mode==='view'?'World map':'Where to?';
-  $w('wxS').textContent=WM.mode==='view'?'Drag to move · pinch to zoom · tap a station or jetty':(HUBS[WM.mode].stops[from]?HUBS[WM.mode].stops[from].n+' · '+HUBS[WM.mode].many.toLowerCase()+' · tap where you want to go':'');
+  $w('wxS').textContent=WM.mode==='rail2'?window.__RAIL2.STATIONS[WM.r2.k].title+' · '+window.__RAIL2[WM.r2.line].name.toLowerCase()+' · tap where you want to go':WM.mode==='view'?'Drag to move · pinch to zoom · tap a station or jetty':(HUBS[WM.mode].stops[from]?HUBS[WM.mode].stops[from].n+' · '+HUBS[WM.mode].many.toLowerCase()+' · tap where you want to go':'');
   $w('wxList').hidden=WM.mode==='view';$w('wxLocal').hidden=WM.mode!=='view';
-  ui.hud.hidden=true;ui.act.hidden=true;['camBtn','rideBtn','rot'].forEach(k=>{const e=document.getElementById(k);if(e)e.hidden=true;});ov.hidden=false;labels();clock.getDelta();cancelAnimationFrame(raf);frame();}
-function close(){WM.open=false;cancelAnimationFrame(raf);ov.hidden=true;overlay=null;}
+  ui.hud.hidden=true;ui.act.hidden=true;['camBtn','rideBtn','rot'].forEach(k=>{const e=document.getElementById(k);if(e)e.hidden=true;});ov.hidden=false;document.body.classList.add('wxOpen');labels();clock.getDelta();cancelAnimationFrame(raf);frame();}
+function close(){document.body.classList.remove('wxOpen');WM.open=false;cancelAnimationFrame(raf);ov.hidden=true;overlay=null;}
 $w('wxClose').onclick=()=>{close();hideOverlays();};
 $w('wxLocal').onclick=()=>{close();hideOverlays();openMap();};
-$w('wxList').onclick=()=>{const m=WM.mode,f=WM.from;close();hideOverlays();_openHub(m,f);};
+$w('wxList').onclick=()=>{const m=WM.mode,f=WM.from;close();hideOverlays();if(m==='rail2'){_r2board(WM.r2.k,WM.r2.line);return;}_openHub(m,f);};
 WM.openWM=openWM;WM.close=close;
 
 // ---------- hooks: the big map's Perth map button, and every station / jetty ----------
 const _openMap=openMap;openMap=function(){_openMap.apply(this,arguments);const b=$('#mapPerth');if(b)b.textContent='World map';};
 $('#mapPerth').addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();openWM('view');},true);
 const _openHub=openHub;openHub=function(mode,from){if(transit||VISIT||overlay)return _openHub(mode,from);openWM(mode,from);};
+/* train system 2: boarding a train opens the world map with that line's stations (Paul's train chat: wrap RAIL2.boardMenu) */
+let _r2board=null;(function hookR2(){const R2=window.__RAIL2;if(!R2||!R2.boardMenu){setTimeout(hookR2,1000);return;}_r2board=R2.boardMenu;
+  R2.boardMenu=function(k,line){if(transit||VISIT||overlay)return _r2board(k,line);WM.r2={k,line};openWM('rail2',null);};})();
 console.log('worldmap lab on');
 }catch(e){console.warn('worldmap',e);}})();

@@ -142,6 +142,15 @@ if(BRICKQ.on)(()=>{
   setInterval(()=>{try{if(step('bq_pit')===2&&S.pc&&S.pc.brkpit)adv('bq_pit',[{who:'Jodie',text:'That’s the shot! Every terrace, all the way down.'}]);}catch(e){}},1200);
   /* the way to Brick Town for the arrows: the ferry from the island, then the train from any city station */
   function wayThere(){let z;try{z=zoneOf(player.x);}catch(e){return null;}if(z==='brk')return null;
+    const R2=window.__RAIL2,ST=R2&&R2.STATIONS;
+    if(ST){/* train system 2 (live 12 Dec 2026): ferry to Fremantle, into Fremantle Station, the Brick Town shuttle from Platform 2 */
+      if(z==='r2brk')return{x:ST.brk.x,z:1.45,label:'Gate · out to Brick Town'};
+      if(z==='r2fre'){const t=ST.fre.tracks.find(t=>t.line==='BR');return{x:ST.fre.x,z:t.pz,label:'Brick Town shuttle · Platform 2 (over the footbridge)'};}
+      for(const k in ST)if(z==='r2'+k)return{x:ST[k].x,z:-1.9,label:'Loop line to Fremantle · change for Brick Town'};
+      if(z==='freo'){const T=HUBS.train.stops.freo;if(T)return{x:T.x,z:T.z,label:'Enter Fremantle Station · Brick Town shuttle'};}
+      for(const k in ST)if(ST[k].town===z&&HUBS.train.stops[z]){const T=HUBS.train.stops[z];return{x:T.x,z:T.z,label:'Enter '+ST[k].title+' · train to Fremantle'};}
+      if(z==='island'){const F=HUBS.ferry.stops.island;return{x:F.x,z:F.z,label:'Ferry to Fremantle · then the Brick Town train'};}
+      const F=HUBS.ferry.stops[z];if(F)return{x:F.x,z:F.z,label:'Ferry to Fremantle'};return null;}
     if(z==='island'){const F=HUBS.ferry.stops.island;return{x:F.x,z:F.z,label:'Ferry to the city · then the train to Brick Town'};}
     const T=HUBS.train.stops[z];if(T)return{x:T.x,z:T.z,label:'Train to Brick Town'};const F=HUBS.ferry.stops[z];if(F)return{x:F.x,z:F.z,label:'Ferry to the city'};return null;}
   const _tg=sqTarget;sqTarget=function(id){const q=QS[id];if(!q)return _tg.apply(this,arguments);const s=q.steps[step(id)];if(!s)return null;
@@ -150,10 +159,10 @@ if(BRICKQ.on)(()=>{
   const wbu=()=>+(LS('qc-brick-used')||0)||0;
   const inB=(P,label)=>P?{x:P[0],z:P[1],label}:null;
   const CH={title:'Bricks for the island',giver:'Gus',coins:150,
-    intro:'Kip, Rottnest is growing faster than the timber can keep up. Shops need something sturdier: bricks! The best ones come from Brick Town, out in the red country. Take the ferry to the city, then the train. Ask for Foreman Ruby at the brickworks.',
+    intro:'Kip, Rottnest is growing faster than the timber can keep up. Shops need something sturdier: bricks! The best ones come from Brick Town, out in the red country. Take the ferry to Fremantle, then the Brick Town train from Platform 2 at Fremantle Station. Ask for Foreman Ruby at the brickworks.',
     outro:'A brick shop on Rottnest! Ruby will be proud. From now on, shops need bricks: make them at the Brick Town brickworks whenever you visit.',
     steps:[
-      ['Go to Brick Town: ferry to the city, then the train',{check:()=>!!(H().visited||(S.seenZ&&S.seenZ.brk)),at:()=>{const w=wayThere();return w;}}],
+      ['Go to Brick Town: ferry to Fremantle, then the Brick Town train',{check:()=>!!(H().visited||(S.seenZ&&S.seenZ.brk)),at:()=>{const w=wayThere();return w;}}],
       ['Meet Foreman Ruby at the brickworks',{check:()=>!!H().metRuby,at:()=>inBrk()?inB(npcAt('ruby'),'Foreman Ruby · brickworks'):wayThere()}],
       ['Make your first batch of bricks at the kilns',{check:()=>(H().batches||0)>=1,at:()=>inBrk()?inB(KILN(),'🧱 Make bricks'):wayThere()}],
       ['Make 20 bricks',{check:()=>(H().made||0)>=20,at:()=>inBrk()?inB(KILN(),'🧱 Make bricks'):wayThere()}],
@@ -178,7 +187,7 @@ if(BRICKQ.on)(()=>{
     const K=KILN();if(H().metRuby)T.push({x:K[0],z:K[1],r:2.8,label:'🧱 Make bricks · '+batchesLeft()+' batches left today · you have '+brickGet(),act:mgOpen});
     else T.push({x:K[0],z:K[1],r:2.8,label:'Brickworks · ask Foreman Ruby first',act:talkRuby});
     const TD=npcAt('ted');T.push({x:TD[0],z:TD[1],r:2.4,label:'Talk to Stationmaster Ted',act:()=>{if(!H().vest){giveVest();return;}
-      say([{who:'Stationmaster Ted',text:R(['Trains back to the city leave from the platform behind me. Mind the gap!','That vest suits you, Kip. Ruby will have you making bricks in no time.','The brickworks are down the main street and to the right, past the hotel.'])}]);}});
+      say([{who:'Stationmaster Ted',text:R(['The shuttle back to Fremantle leaves from the platform behind me. Mind the gap!','That vest suits you, Kip. Ruby will have you making bricks in no time.','The brickworks are down the main street and to the right, past the hotel.'])}]);}});
     const P=npcAt('ruby');T.push({x:P[0],z:P[1],r:2.4,label:'Talk to Foreman Ruby',act:talkRuby});
     const N=npcAt('nugget');T.push({x:N[0],z:N[1],r:2.4,label:'Talk to Old Nugget',act:()=>{const s=step('bq_foss'),h=H();
       if(s===0)adv('bq_foss',[{who:'Old Nugget',text:'Fifty years I’ve fossicked these heaps, young fella. The miners threw out the waste rock in a hurry, and a hurry misses things.'},{who:'Old Nugget',text:'Walk round the heaps and fossick. Quartz, garnets, the odd brass button, and if your luck’s in… gold! Find five things and show me.'}]);
