@@ -13,8 +13,8 @@
 // Board: tap 'Board' at an open door, pick a stop (one fare, any stop on that line), the screen fades and Kip steps off at that
 // station's platform beside the train (no ride scene, Paul 12 Dec 2026). The old city trains (MTR) are off while this runs.
 // Look: built with the engines and the Station Kit Engine (see LOOKS below).
-var RAIL2_LIVE=false;/* Look Lab: Paul to approve before it goes live */
-const RAIL2={on:RAIL2_LIVE||/[?&#]rail2\b/.test(location.search+location.hash),lab:/[?&#]rail2\b/.test(location.search+location.hash),ov:{},
+var RAIL2_LIVE=true;/* live: Paul, 12 Dec 2026 'ขึ้นเกมได้: rail2'; ?norail2 = the old city trains */
+const RAIL2={on:(RAIL2_LIVE&&!/[?&#]norail2\b/.test(location.search+location.hash))||/[?&#]rail2\b/.test(location.search+location.hash),lab:/[?&#]rail2\b/.test(location.search+location.hash),ov:{},
   LOOP:{ids:['fre','cbd','vp','air'],LEG:28,DW:16,N:3,mins:8,name:'Loop line',cars:3},
   BR:{ids:['fre','brk'],LEG:36,DW:20,N:1,mins:20,name:'Brick Town shuttle',cars:2},TIN:7,TOUT:7,RUN:44};
 RAIL2.STATIONS={
@@ -61,14 +61,14 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     vp:{canopy:'tin',roof:'#a8aeb2',face:'brick',lamp:'heritage',bld:{style:'bungalow',wall:'#c96b4c',roof:'hip',roofColor:'#7a4a3a',trim:'#f4efe2',verandah:true},
       side:{style:'shop',wall:'#e6b98a',roof:'flat',awning:'#b34a32',sign:'CORNER DELI',verandah:true},back:'houses',trees:['gum','pep','bottle'],
       pal:{g0:'#6f8a3e',g1:'#7d9646',g2:'#8aa04e',g3:'#97aa58',g4:'#a3b262',dry:'#b8b070',path:'#cfc6b4',pathE:'#b8ae9a',gravel:'#a49c8e'}},
-    air:{canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'bigbox',wall:'#dfe6ec',roof:'flat',trim:'#ffffff',sign:'AIRPORT CENTRAL'},
+    air:{under:1,canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'bigbox',wall:'#dfe6ec',roof:'flat',trim:'#ffffff',sign:'AIRPORT CENTRAL'},
       side:{style:'kiosk',wall:'#f4f2ec',roof:'flat',awning:'#2f6f9a',sign:'TRAVEL SHOP'},back:'airport',trees:['bottle','pep','gum'],
       pal:{g0:'#7a9048',g1:'#889a50',g2:'#96a45a',g3:'#a2ae64',g4:'#aeb86e',dry:'#c0b880',path:'#d8d6d0',pathE:'#c0beb6',gravel:'#aaa8a2'}},
     brk:{canopy:'tin',roof:'#b8bcc0',face:'brick',lamp:'tin',bld:{style:'heritage',wall:'#e9c99a',roof:'hip',roofColor:'#b34a32',trim:'#f4e6cf',verandah:true},
       side:{style:'shop',wall:'#d98f6a',roof:'flat',awning:'#3e7d5c',sign:'RAILWAY STORE',verandah:true},back:'outback',trees:['gum','saltbush','gum'],
       pal:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'}}};
   const TRK=-.82;/* ground level at the tracks; platforms and the forecourt are at 0 */
-  function buildStation(k,G,K){const S0=ST[k],CX=S0.x,LK=LOOKS[k],G0={gammaOut:true};const two=S0.tracks.some(t=>t.p2),HW=two?28:23;
+  function buildStation(k,G,K){const S0=ST[k],CX=S0.x,LK=LOOKS[k],G0={gammaOut:true};const two=S0.tracks.some(t=>t.p2),HW=two?28:23,UG=!!LK.under;/* UG: underground (Airport Central, Paul 12 Dec 2026) */
     const R0=new THREE.Group();R0.name='station_'+k;R0.position.set(CX,0,0);G.add(R0);G.__pxSkip=1;let seed=k.length*97+11;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
     const farZ=Math.min(...S0.tracks.map(t=>t.z));
     /* ground: low along the tracks, up at the platform level in front, a gentle bank behind */
@@ -79,59 +79,74 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     const P1={x1:-13,x2:13,z1:-3.05,z2:1.4},P2=two?{x1:-13,x2:13,z1:-10.4,z2:-5.6}:null;const rails={};
     S0.tracks.forEach(t=>{const tr=SK.track(-HW,HW,t.z,{y:TRK,buffer:t.end?1:0});rails[t.line]=tr.y;});
     SK.platform(P1.x1,P1.x2,P1.z1,P1.z2,{faces:[-1],face:LK.face,h:.82});if(P2)SK.platform(P2.x1,P2.x2,P2.z1,P2.z2,{faces:[-1,1],face:LK.face,h:.82});
-    SK.canopy(-9,9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,8,-9.6,-6.4,{style:LK.canopy,color:LK.roof});
+    if(!UG){SK.canopy(-9,9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,8,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
     SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});
-    if(P2){SK.nameboard(-4,-8,S0.sign,{sub:'Platform 2 · Brick Town line',w:3.4,bg:'#8a2a1e'});SK.footbridge(11,-8,-.4,{h:4.4});}
+    let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
+    if(P2){SK.nameboard(-4,-8,S0.sign,{sub:'Platform 2 · Brick Town line',w:3.4,bg:'#8a2a1e'});FB=SK.footbridge(11,-8,-.4,{h:4.4,walk:true}).userData.walk;SK.nameboard(13.4,-4,'BRICK TOWN LINE',{sub:'Platform 2 · over the bridge',w:3.2,bg:'#8a2a1e',ry:-Math.PI/2});}
     [-11,-3,3.5,11].forEach((x,i)=>SK.bench(x,.85,{ry:Math.PI}));[-7,7].forEach(x=>SK.bin(x,.9));SK.clock(-1.2,-1.6,{ry:0});
-    for(let x=-12;x<=12;x+=6)SK.lamp(x,-2.2,{style:LK.lamp});if(P2)for(let x=-10;x<=10;x+=6.5)SK.lamp(x,-8,{style:LK.lamp});
+    if(!UG)for(let x=-12;x<=12;x+=6)SK.lamp(x,-2.2,{style:LK.lamp});if(P2)for(let x=-10;x<=10;x+=6.5)SK.lamp(x,-8,{style:LK.lamp});
     const boards=S0.tracks.map(t=>({t,b:SK.board(t.p2?6:-9.5,t.p2?-8.6:.45,{ry:0})}));
     SK.signal(-HW+3,S0.tracks[0].z+1.9,{y:TRK});SK.planter(-9,5.2);SK.planter(9,5.2);
     if(!two&&!S0.tracks[0].end)SK.shelter(10,-1.2,{w:2.8});
-    SK.fence(-HW,HW,farZ-2.6,{kind:'wire',y:TRK});
+    if(!UG)SK.fence(-HW,HW,farZ-2.6,{kind:'wire',y:TRK});
+    /* underground: a cut-away box with tiled walls and tunnel mouths, pillars, escalators up to the terminal, earth all round */
+    if(UG){const H=5.2,top=TRK+H,zb=farZ-2.6;SK.tunnel(-15,15,zb,6.6,{y:TRK,h:H,name:S0.sign,color:'#2f6f9a',tracks:S0.tracks.map(t=>t.z)});
+      [-7.5,1.5,10].forEach(x=>SK.pillar(x,-.1,{h:top}));SK.escalator(9.5,4.3,{ry:Math.PI/2,len:5,h:top});SK.escalator(-9.5,4.3,{ry:-Math.PI/2,len:5,h:top});
+      SK.nameboard(0,5.6,'↑ PERTH AIRPORT',{sub:'Departures · Arrivals · Exit',w:4.2,bg:'#2f6f9a'});
+      const ug=new THREE.Group();R0.add(ug);const soil=new THREE.MeshLambertMaterial({color:0x7a5a3e}),grass=new THREE.MeshLambertMaterial({color:0x7d9646}),dk=new THREE.MeshLambertMaterial({color:0x1a1d20});
+      const blk=(x1,x2,z1,z2,y1,y2)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,y2-y1,z2-z1),[soil,soil,grass,soil,soil,soil]);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.receiveShadow=true;ug.add(m);};
+      blk(-70,70,zb-40,zb-.6,TRK-.3,top);[-1,1].forEach(e=>blk(e>0?16.3:-70,e>0?70:-16.3,zb-.6,30,TRK-.3,top));
+      const tl=new THREE.MeshLambertMaterial({color:0xe6e8e4});const fw=new THREE.Mesh(new THREE.BoxGeometry(32.6,1.2,.4),tl);fw.position.set(0,.6,6.9);ug.add(fw);
+      const fl=new THREE.Mesh(new THREE.PlaneGeometry(400,300),dk);fl.rotation.x=-Math.PI/2;fl.position.y=TRK-.35;ug.add(fl);}
     /* the street out the front (Road Engine) */
     const RG=new THREE.Group();R0.add(RG);let N=null,gR=hAt;
-    try{N=RoadEngine.create(Object.assign({scene:RG,heightAt:hAt,smooth:true},G0));N.road([[-HW-2,10.2],[HW+2,10.2]],{type:'street',footpath:true});N.build();gR=(x,z)=>N.groundAt?N.groundAt(x,z,hAt(x,z)):hAt(x,z);}catch(e){console.warn('rail2 road',e);}
+    if(!UG)try{N=RoadEngine.create(Object.assign({scene:RG,heightAt:hAt,smooth:true},G0));N.road([[-HW-2,10.2],[HW+2,10.2]],{type:'street',footpath:true});N.build();gR=(x,z)=>N.groundAt?N.groundAt(x,z,hAt(x,z)):hAt(x,z);}catch(e){console.warn('rail2 road',e);}
     /* ground (Terrain Engine) */
-    let TE=null;try{TE=TerrainEngine.create(Object.assign({size:[HW*2+8,farZ*-1+26],center:[0,(farZ+16)/2-4],res:.5,heightAt:gR,seaLevel:-40,noBeach:true,detail:true,palette:LK.pal,
+    let TE=null;if(!UG)try{TE=TerrainEngine.create(Object.assign({size:[HW*2+8,farZ*-1+26],center:[0,(farZ+16)/2-4],res:.5,heightAt:gR,seaLevel:-40,noBeach:true,detail:true,palette:LK.pal,
         sandAt:k==='brk'?(x,z)=>Math.max(0,Math.min(1,.7+(Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3)*.5)):undefined,paths:[{pts:[[-HW,S0.tracks[0].z],[HW,S0.tracks[0].z]],w:4,kind:'gravel'}].concat(P2?[{pts:[[-HW,-12],[HW,-12]],w:4,kind:'gravel'}]:[])},G0));
       R0.add(TE.mesh);TE.mesh.receiveShadow=true;try{TE.setLayer&&TE.setLayer('pebbles',false);}catch(e){}}catch(e){console.warn('rail2 terrain',e);}
     /* buildings: the station building at the east end, a little shop at the west end, and the town behind the tracks */
     const BG=new THREE.Group();R0.add(BG);let BK=null;try{BK=BuildingKit.create(Object.assign({scene:BG,heightAt:()=>0},G0));}catch(e){}
-    const bld=o=>{try{return BK&&BK.build(o);}catch(e){console.warn('rail2 bld',e);return null;}};
+    const bld=o=>{if(UG)return null;try{return BK&&BK.build(o);}catch(e){console.warn('rail2 bld',e);return null;}};
     bld(Object.assign({x:19,z:2.8,rot:0,w:8,d:6.5,floors:1,sign:S0.title.toUpperCase(),steps:true},LK.bld));
     bld(Object.assign({x:-19,z:3,rot:0,w:5,d:5,floors:1},LK.side));
     const backH=(x,z)=>hAt(x,z);const BB=new THREE.Group();R0.add(BB);let BK2=null;try{BK2=BuildingKit.create(Object.assign({scene:BB,heightAt:backH},G0));}catch(e){}
-    const bb=o=>{try{return BK2&&BK2.build(o);}catch(e){return null;}};const bz=farZ-8;
+    const bb=o=>{if(UG)return null;try{return BK2&&BK2.build(o);}catch(e){return null;}};const bz=farZ-8;
     if(LK.back==='city'){[-20,-9,3,15].forEach((x,i)=>bb({x,z:bz-2-(i%2)*3,rot:0,w:7,d:7,floors:8+i*3,style:i%2?'tower':'slab',glass:true,crown:['flat','spire','stepped','slant'][i%4]}));}
     else if(LK.back==='houses'){[-20,-12,-4,4,12,20].forEach((x,i)=>bb({x,z:bz,rot:0,w:5,d:5,floors:1,style:i%2?'bungalow':'cottage',wall:['#e8d8c0','#c96b4c','#f0e6d0'][i%3],roof:'hip',roofColor:['#7a4a3a','#5a6a78','#b34a32'][i%3]}));}
     else if(LK.back==='heritage'){[-18,-9,0,9,18].forEach((x,i)=>bb({x,z:bz,rot:0,w:7,d:6,floors:2,style:i%2?'terrace':'heritage',wall:['#efe3c4','#e8cf8e','#f3e6cf'][i%3],roof:'hip',roofColor:['#b34a32','#5a6a78'][i%2],verandah:i%2===0}));}
     else if(LK.back==='airport'){bb({x:2,z:bz-4,rot:0,w:30,d:10,floors:2,style:'bigbox',wall:'#e6ecf0',sign:'PERTH AIRPORT'});}
     else if(LK.back==='outback'){[-16,16].forEach((x,i)=>bb({x,z:bz,rot:0,w:5,d:4.5,floors:1,style:'cottage',wall:['#e9c99a','#d98f6a'][i],roof:'gable',roofColor:'#9aa0a6'}));}
     /* the street: lamps, a bus stop, bike racks, parked cars */
-    let PR=null;try{const PG=new THREE.Group();R0.add(PG);PR=PropsEngine.create(Object.assign({scene:PG,heightAt:gR},G0));
+    let PR=null;if(!UG)try{const PG=new THREE.Group();R0.add(PG);PR=PropsEngine.create(Object.assign({scene:PG,heightAt:gR},G0));
       [()=>PR.along('lamp',[[-HW,8],[HW,8]],9),()=>PR.add('busstop',-8,7.8,{rot:0}),()=>PR.add('bikerack',8,6.6,{rot:0}),()=>PR.add('bikes',8,6.6,{rot:0}),()=>PR.add('bin',-3,7.6),()=>PR.add('bench',12.5,7.6,{rot:Math.PI})].forEach(f=>{try{f();}catch(e){}});}catch(e){console.warn('rail2 props',e);}
     const VG=new THREE.Group();R0.add(VG);let V=null;try{V=VehicleEngine.create(Object.assign({scene:VG,heightAt:gR},G0));
-      const cars=['sedan','hatch','ute','van','suv','sedan'].filter(c=>V.KINDS[c]);[-18,-13,4,13,22].forEach((x,i)=>{try{V.add(cars[i%cars.length]||'sedan',x,11.4,{rot:Math.PI,seed:i+seed});}catch(e){}});}catch(e){console.warn('rail2 vehicles',e);}
+      const cars=['sedan','hatch','ute','van','suv','sedan'].filter(c=>V.KINDS[c]);(UG?[]:[-18,-13,4,13,22]).forEach((x,i)=>{try{V.add(cars[i%cars.length]||'sedan',x,11.4,{rot:Math.PI,seed:i+seed});}catch(e){}});}catch(e){console.warn('rail2 vehicles',e);}
     /* trains: Vehicle Engine sets, placed by the clock every frame */
     const trains=S0.tracks.map(t=>{let v=null;try{v=t.line==='LOOP'?V.add('perthtrain',0,t.z,{cars:3}):V.add('suburban',0,t.z,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});}catch(e){console.warn('rail2 train',e);}
       if(!v)return{t,v:null};const lens=v.cars.map(C=>(C.userData.L||4.6));const len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;v.cars.forEach(C=>C.visible=false);return{t,v,lens,len};});
     const placeTrain=(o,x,dir)=>{let off=-o.len/2;o.v.cars.forEach((C,i)=>{const L=o.lens[i];const cx=x-dir*(off+L/2);C.position.set(cx,rails[o.t.line],o.t.z);C.rotation.y=dir>0?0:Math.PI;C.visible=true;off+=L+.25;});};
     /* trees and tufts (Foliage + Tree Engines), kept off the tracks, platforms, street and buildings */
     const busy=(x,z)=>(z>farZ-3&&z<6.6&&x>-HW-1&&x<HW+1)||(z>6.4&&z<15)||(Math.abs(x-19)<5.5&&z>-1&&z<7)||(Math.abs(x+19)<3.6&&z>0&&z<6)||(z<bz+5&&z>bz-12&&Math.abs(x)<24&&LK.back!=='outback');
-    let F=null;try{const FG=new THREE.Group();R0.add(FG);F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-HW-4,farZ-14,HW+4,16],heightAt:gR,
+    let F=null;if(!UG)try{const FG=new THREE.Group();R0.add(FG);F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-HW-4,farZ-14,HW+4,16],heightAt:gR,
         kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:busy,density:{tuft:k==='brk'?.5:.35,flower:.03,bush:.03,tree:0},radius:40},G0));
       try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
       const spots=[[-24,6],[-25,-1],[24,7.5],[-21,14],[-10,14.5],[2,14],[15,14.5],[26,13],[-22,farZ-6],[-8,farZ-5],[8,farZ-6],[22,farZ-5]];
       spots.forEach(([x,z],i)=>{if(busy(x,z))return;try{F.addTree(x,z,{kind:LK.trees[i%LK.trees.length],size:.7+rnd()*.4});}catch(e){}});}catch(e){console.warn('rail2 foliage',e);}
     /* people: townsfolk on the footpath, passengers strolling the platform */
     let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>z>P1.z1&&z<P1.z2&&Math.abs(x)<13?0:gR(x,z),kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
-        paths:[[[-HW,8.6],[HW,8.6]],[[-11,-.4],[11,-.4]]].concat(P2?[[[-10,-8],[10,-8]]]:[])},G0));LF.spawn('walker',k==='cbd'?9:6);}catch(e){console.warn('rail2 life',e);LF=null;}
+        paths:(UG?[]:[[[-HW,8.6],[HW,8.6]]]).concat([[[-11,-1.6],[5,-1.6]]]).concat(P2?[[[-10,-8],[10,-8]]]:[])},G0));LF.spawn('walker',k==='cbd'?9:6);}catch(e){console.warn('rail2 life',e);LF=null;}
     /* walking: the platforms (inside the gates), never past the yellow line */
-    K.walk=(x,z)=>{const lx=x-CX;if(Math.abs(lx)>12.6)return false;if(z>P1.z1+.85&&z<1.75){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}
+    /* the overpass: stairs up from each platform, the deck across the tracks; rails beside the stairs, no walking under the bridge */
+    const fbH=(lx,z)=>{if(!FB)return null;const band=zz=>Math.abs(z-zz)<.6&&lx>=FB.foot-.2&&lx<=FB.top+.1;
+      if(band(FB.z1)||band(FB.z2))return FB.h*Math.max(0,Math.min(1,(lx-FB.foot)/FB.run));if(lx>=FB.top-.05&&lx<=FB.d1-.1&&z>=FB.z1-.6&&z<=FB.z2+.6)return FB.h;return null;};
+    K.h=(x,z)=>{const h=fbH(x-CX,z);return h==null?0:h;};
+    K.walk=(x,z)=>{const lx=x-CX;if(Math.abs(lx)>12.6)return false;
+      if(FB){if(fbH(lx,z)!=null)return true;if(lx>FB.top-.4)return false;for(const zz of[FB.z1,FB.z2])if(lx>FB.foot+.5&&Math.abs(z-zz)<1.1)return false;}if(z>P1.z1+.85&&z<1.75){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}
       if(P2&&z>P2.z1+.85&&z<P2.z2-.85){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}return false;};
     K.arrive=[CX,1.1];SAFE_SPOTS[S0.z]=[K.arrive];
     const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -154,8 +169,6 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>boardMenu(k,t.line)});}}
         else TT.push({x:CX,z:t.pz+.4,r:9,disabled:true,label:v&&v.ph==='in'?'Train arriving · stand behind the yellow line':v&&v.ph==='out'?'Train leaving · next in '+fmt(r.eta):L.name+' · next train in '+fmt(r.eta),act:()=>{}});}
-      if(P2){TT.push({x:CX+10.2,z:.2,r:1.6,label:'Stairs · Platform 2 · Brick Town line',act:()=>hop(CX+9.6,-7.4,'Platform 2 · Brick Town line')});
-        TT.push({x:CX+10.2,z:-7.4,r:1.6,label:'Stairs · Platform 1 · Loop line and exit',act:()=>hop(CX+9.6,.4,'Platform 1 · Loop line')});}
       TT.push({x:CX,z:1.45,r:1.7,label:S0.lock?'Gate · '+S0.lock:'Gate · out to '+S0.townName,act:()=>gateOut(k)});};}
 
   /* ===== moving between maps ===== */

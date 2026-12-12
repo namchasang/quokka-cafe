@@ -286,7 +286,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     // pills
     const ti=H.querySelector('#h2time');ti.querySelector('i').innerHTML=night?I.moon:I.sun;txt(ti.querySelector('span'),tm);
     ti.classList.toggle('cafe',ph==='cafe');
-    txt(H.querySelector('#h2place span'),trS(ZNH[zn]||ZN&&ZN[zn]||'Rottnest Island'));
+    txt(H.querySelector('#h2place span'),trS(ZNH[zn]||(typeof TOWN_NAME!=='undefined'&&TOWN_NAME[zn])||ZN&&ZN[zn]||'Rottnest Island'));
     const wx=H.querySelector('#h2wx');if(wx.dataset.ic!==Wx.icon){wx.dataset.ic=Wx.icon;const ic=wx.querySelector('i');if(/☀/.test(Wx.icon))ic.innerHTML=I.sun;else ic.textContent=Wx.icon;}txt(wx.querySelector('span'),(S.temp!=null?S.temp:25)+'°C');
     wx.classList.toggle('low',st<=30);if(st<=30){txt(wx.querySelector('span'),(S.temp!=null?S.temp:25)+'°C · '+trS('Stamina')+' '+st+'%');}
     // story card
