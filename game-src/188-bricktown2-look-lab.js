@@ -29,7 +29,8 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   R0.add(T.mesh);T.mesh.receiveShadow=true;try{T.setLayer&&T.setLayer('pebbles',false);}catch(e){}
   // ---- buildings: the main street, the town hall with its clock tower, the corner hotel, the station, cottages ----
   const BG=new THREE.Group();R0.add(BG);const BK=BuildingKit.create(Object.assign({scene:BG,heightAt:g2},G0));const solidsB=[];
-  const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g)solidsB.push(g);return g;};
+  const SHOPS=[],BODY=[];/* every building with a sign: its shop front (part 188-brickquests sells things there) */
+  const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g){solidsB.push(g);BODY.push(o);if(o.sign)SHOPS.push({sign:o.sign,x:o.x,z:o.z,rot:o.rot||0,d:o.d||5});}return g;};
   const WALL=['#e9c99a','#d98f6a','#f0dfc0','#c96b4c','#e6b98a','#f3e6cf','#d7a06f'],AW=['#b34a32','#3e7d5c','#2f6f9a','#e8a33a'];
   const SIGNS=['GENERAL STORE','RED DIRT CAFE','HARDWARE','BAKERY','MINERS ARMS','PICK & SHOVEL','POST OFFICE','DRAPERY','CHEMIST','NEWSAGENT'];let si=0;
   for(let i=0;i<9;i++){const x=-52+i*5.2;if(Math.abs(x+24)<4)continue;
@@ -61,11 +62,13 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const FG=new THREE.Group();R0.add(FG);
   const nearRoad=(x,z)=>{const segD=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t);};
     for(const L of [MAIN,CROSS])for(let i=1;i<L.length;i++)if(segD(L[i-1],L[i])<5.5)return true;return false;};
-  const BB=new THREE.Box3();const foot=[];BG.updateMatrixWorld(true);solidsB.forEach(g=>{BB.setFromObject(g);foot.push([BB.min.x-CX-.3,BB.min.z-CZ-.3,BB.max.x-CX+.3,BB.max.z-CZ+.3]);});
+  /* building footprints in town-local units (from each building's own place and size: the old world-box version measured them before the town sat in its place, missed every building and let Kip walk through them; Paul 12 Dec 2026 'แก้ให้เดินทะลุสิ่งปลูกสร้างไม่ได้') */
+  const BB=new THREE.Box3();const foot=[];BODY.forEach(o=>{const q=Math.abs(Math.sin(o.rot||0))>.5,hw=(q?o.d:o.w)/2+.25,hd=(q?o.w:o.d)/2+.25;foot.push([o.x-hw,o.z-hd,o.x+hw,o.z+hd]);});/* the walls only: verandahs over the footpath stay walkable */
+  foot.push([-24-7.2-1.35,-6.2-1-1.35,-24-7.2+1.35,-6.2-1+1.35]);/* the clock tower */
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
   const busy=(x,z)=>MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
-    kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},radius:46},G0));
+    kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},treeKinds:['gum','saltbush','wattle'],radius:46},G0));/* treeKinds: the engine's odd chunk tree was a pine or pepper (the stray conifers) */
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
@@ -88,4 +91,4 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2};console.log('BRICK2 built');};
+  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};

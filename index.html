@@ -24435,7 +24435,8 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   R0.add(T.mesh);T.mesh.receiveShadow=true;try{T.setLayer&&T.setLayer('pebbles',false);}catch(e){}
   // ---- buildings: the main street, the town hall with its clock tower, the corner hotel, the station, cottages ----
   const BG=new THREE.Group();R0.add(BG);const BK=BuildingKit.create(Object.assign({scene:BG,heightAt:g2},G0));const solidsB=[];
-  const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g)solidsB.push(g);return g;};
+  const SHOPS=[],BODY=[];/* every building with a sign: its shop front (part 188-brickquests sells things there) */
+  const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g){solidsB.push(g);BODY.push(o);if(o.sign)SHOPS.push({sign:o.sign,x:o.x,z:o.z,rot:o.rot||0,d:o.d||5});}return g;};
   const WALL=['#e9c99a','#d98f6a','#f0dfc0','#c96b4c','#e6b98a','#f3e6cf','#d7a06f'],AW=['#b34a32','#3e7d5c','#2f6f9a','#e8a33a'];
   const SIGNS=['GENERAL STORE','RED DIRT CAFE','HARDWARE','BAKERY','MINERS ARMS','PICK & SHOVEL','POST OFFICE','DRAPERY','CHEMIST','NEWSAGENT'];let si=0;
   for(let i=0;i<9;i++){const x=-52+i*5.2;if(Math.abs(x+24)<4)continue;
@@ -24467,11 +24468,13 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const FG=new THREE.Group();R0.add(FG);
   const nearRoad=(x,z)=>{const segD=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t);};
     for(const L of [MAIN,CROSS])for(let i=1;i<L.length;i++)if(segD(L[i-1],L[i])<5.5)return true;return false;};
-  const BB=new THREE.Box3();const foot=[];BG.updateMatrixWorld(true);solidsB.forEach(g=>{BB.setFromObject(g);foot.push([BB.min.x-CX-.3,BB.min.z-CZ-.3,BB.max.x-CX+.3,BB.max.z-CZ+.3]);});
+  /* building footprints in town-local units (from each building's own place and size: the old world-box version measured them before the town sat in its place, missed every building and let Kip walk through them; Paul 12 Dec 2026 'แก้ให้เดินทะลุสิ่งปลูกสร้างไม่ได้') */
+  const BB=new THREE.Box3();const foot=[];BODY.forEach(o=>{const q=Math.abs(Math.sin(o.rot||0))>.5,hw=(q?o.d:o.w)/2+.25,hd=(q?o.w:o.d)/2+.25;foot.push([o.x-hw,o.z-hd,o.x+hw,o.z+hd]);});/* the walls only: verandahs over the footpath stay walkable */
+  foot.push([-24-7.2-1.35,-6.2-1-1.35,-24-7.2+1.35,-6.2-1+1.35]);/* the clock tower */
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
   const busy=(x,z)=>MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
-    kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},radius:46},G0));
+    kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},treeKinds:['gum','saltbush','wattle'],radius:46},G0));/* treeKinds: the engine's odd chunk tree was a pine or pepper (the stray conifers) */
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
@@ -24494,7 +24497,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2};console.log('BRICK2 built');};
+  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};
 // ---------- Marlo's camper van and the fishing round (Paul, 23 Nov 2026) ----------
 // "ให้สร้างตัวละครใหม่เป็น NPC ที่ยืนอยู่ข้าง camper van ใน map rottnest เพื่อคุย ทำเควสตกปลารอบเกาะเควสนึงก็จะปลดล็อค camppark map"
 // Marlo, a travelling quokka (fictional), has parked her motorhome (the Camp Kit van) near Kip's café. Side quest "Fishing Round the
@@ -26803,7 +26806,7 @@ if(BRICKQ.on)(()=>{
     MG.key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap();}if(e.key==='Escape')mgClose();};addEventListener('keydown',MG.key,true);
     setStage();requestAnimationFrame(loop);}
   function mgClose(){if(!MG.el)return;MG.el.remove();MG.el=null;removeEventListener('keydown',MG.key,true);if(overlay==='brickmg')overlay=null;}
-  function mgDone(h){mgClose();const n=h===3?10:2+2*h,d=H();d.mgN=(d.mgN||0)+1;d.batches=(d.batches||0)+1;addBricks(n);save();
+  function mgDone(h){mgClose();const n=(h===3?10:2+2*h)+(H().trowel?2:0),d=H();d.mgN=(d.mgN||0)+1;d.batches=(d.batches||0)+1;addBricks(n);save();
     popText('+'+n+' 🧱 bricks ('+brickGet()+')',{x:player.x,y:2.2,z:player.z});
     const L=h===3?'Three out of three! Ten perfect bricks, Rottnest will love these.':h===2?'Good batch, '+n+' bricks. A touch more care and they’d all be perfect.':h===1?n+' bricks. Some cracked in the kiln, but that’s how you learn.':'Only two came out whole. Don’t worry, my first lot was all rubble!';
     say([{who:'Foreman Ruby',text:L+' ('+batchesLeft()+' batches left today)'}]);}
@@ -26811,8 +26814,8 @@ if(BRICKQ.on)(()=>{
   const FINDS=[['nothing',.36],['quartz',.24,'a chunk of milky quartz',3],['garnet',.18,'a little red garnet',8],['button',.12,'an old miner’s brass button',5],['gold',.10,'a GOLD NUGGET',40]];
   let FSP=null;function fossSpots(){if(FSP)return FSP;const b=B2();if(!b)return[];FSP=[];b.MK.HEAPS.forEach((hp,hi)=>{for(let a=0;a<12&&FSP.filter(f=>f.h===hi).length<2;a++){const t=a/12*6.283+hi,r=hp.r*.92*Math.max(hp.sx,hp.sz)+1.1;
       const [x,z]=W(hp.x+Math.cos(t)*r,hp.z+Math.sin(t)*r);if(walk(x,z)&&!FSP.some(f=>Math.hypot(f.x-x,f.z-z)<5))FSP.push({i:FSP.length,h:hi,x,z});}});return FSP;}
-  function fossick(f){const h=H(),d=RDAY();if(h.fossDay!==d){h.fossDay=d;h.fossed=[];}if(h.fossed.includes(f.i)){toast('Already fossicked here today. Try another heap.',2.2);return;}h.fossed.push(f.i);
-    let u=Math.random(),k=FINDS[0];for(const F of FINDS){if(u<F[1]){k=F;break;}u-=F[1];}try{sfx&&sfx('pop');}catch(e){}
+  function fossick(f){const h=H(),d=RDAY();if(h.fossDay!==d){h.fossDay=d;h.fossed=[];}const lim=h.pick?2:1;if(h.fossed.filter(i=>i===f.i).length>=lim){toast('Already fossicked here today. Try another heap.',2.2);return;}h.fossed.push(f.i);
+    let u=Math.random(),k=FINDS[0];if(h.pan&&Math.random()<.1)k=FINDS[4];else for(const F of FINDS){if(u<F[1]){k=F;break;}u-=F[1];}try{sfx&&sfx('pop');}catch(e){}
     if(k[0]==='nothing'){popText('Just red dirt…',{x:player.x,y:2.2,z:player.z});save();return;}
     h.finds=(h.finds||0)+1;h.box=h.box||{};h.box[k[0]]=(h.box[k[0]]||0)+1;const pay=k[3];S.coins+=pay;S.earned=(S.earned||0)+pay;save();
     popText('Found '+k[2]+'! +'+pay+' coins',{x:player.x,y:2.2,z:player.z});if(k[0]==='gold')toast('✨ A gold nugget! Old Nugget will want to see this.',3);
@@ -26821,9 +26824,10 @@ if(BRICKQ.on)(()=>{
   const WISH=()=>{const h=H(),d=RDAY();if(h.wishDay!==d){h.wishDay=d;h.fed=0;const L=['fish'].concat(Object.keys(CROPS).filter(k=>k!=='fish'&&!CROPS[k].lock&&!CROPS[k].tree).slice(0,4));h.wish=R(L);}return h.wish;};
   const wName=k=>k==='fish'?'a fish':((CROPS[k]&&('a '+CROPS[k].name.toLowerCase()))||k);
   function smoko(){const h=H(),k=WISH();if(h.fed){say([{who:'Digger Dan',text:'Still full from smoko, mate! See you tomorrow.'}]);return;}
-    if(!((S.inv&&S.inv[k])||0)){say([{who:'Digger Dan',text:'Smoko’s at ten! Today I’m dreaming of '+wName(k)+'. Got one in your bag? Bring it up to the lookout.'}]);return;}
-    S.inv[k]--;h.fed=1;h.smoko=(h.smoko||0)+1;const pay=rw(15);S.coins+=pay;S.earned=(S.earned||0)+pay;addBricks(4);save();popText('+'+pay+' coins · +4 🧱',{x:player.x,y:2.2,z:player.z});
-    const L=[{who:'Digger Dan',text:'You beauty! '+wName(k).replace(/^an? /,'').replace(/^./,c=>c.toUpperCase())+' for smoko. Here, a few coins and four bricks off the reject pile. They’re only a bit wonky.'}];
+    let usePie=false;if(!((S.inv&&S.inv[k])||0)&&(h.pies||0)>0)usePie=true;
+    if(!usePie&&!((S.inv&&S.inv[k])||0)){say([{who:'Digger Dan',text:'Smoko’s at ten! Today I’m dreaming of '+wName(k)+'. Got one in your bag? Or a meat pie from the bakery, I never say no to a pie.'}]);return;}
+    if(usePie)h.pies--;else S.inv[k]--;h.fed=1;h.smoko=(h.smoko||0)+1;const pay=rw(15);S.coins+=pay;S.earned=(S.earned||0)+pay;addBricks(4);save();popText('+'+pay+' coins · +4 🧱',{x:player.x,y:2.2,z:player.z});
+    const L=[{who:'Digger Dan',text:(usePie?'A hot meat pie! Even better.':'You beauty! '+wName(k).replace(/^an? /,'').replace(/^./,c=>c.toUpperCase())+' for smoko.')+' Here, a few coins and four bricks off the reject pile. They’re only a bit wonky.'}];
     if(step('bq_smoko')===1&&h.smoko>=3){adv('bq_smoko',L);return;}say(L);}
   /* ---------------- 5. the haul-truck ride ---------------- */
   const RIDE={on:false};BRICKQ.ride=RIDE;
@@ -26850,7 +26854,7 @@ if(BRICKQ.on)(()=>{
       {l:'Show Old Nugget your finds',tp:()=>npcAt('nugget')}],
     outro:'Old Nugget keeps your best find on his windowsill “for luck”.'});
   quest({id:'bq_smoko',title:'Smoko Run',giver:'Digger Dan',coins:80,mood:'funny',
-    desc:'Digger Dan drives a loader in the pit and lives for smoko, the ten o’clock break. The town bakery sold out of everything, and Dan is getting grumpy.',
+    desc:'Digger Dan drives a loader in the pit and lives for smoko, the ten o’clock break. The bakery’s pies are gone by nine, and Dan is getting grumpy.',
     steps:[{l:'Talk to Digger Dan at the pit lookout',tp:()=>npcAt('dan')},{get l(){return 'Bring Dan his smoko on 3 days ('+Math.min(3,H().smoko||0)+'/3) · today: '+wName(WISH());},tp:()=>npcAt('dan')}],
     outro:'Dan still waves from his loader every time Kip comes to town, and the reject bricks keep coming.'});
   quest({id:'bq_pit',title:'Down the Pit',giver:'Jodie',coins:90,
@@ -26903,6 +26907,32 @@ if(BRICKQ.on)(()=>{
         {who:'Foreman Ruby',text:'Have a go yourself: tap Make bricks by the kilns. Three good taps and you’ve got a perfect batch. Six batches a day, the kilns need their rest.'},
         {who:'Foreman Ruby',text:'From now on, shops on your island need bricks in the Island Builder. Make plenty while you’re here!'}]);return;}
     say([{who:'Foreman Ruby',text:R(['How are the bricks treating you, Kip? You’ve got '+brickGet()+' in your stock.','The kilns are hot. Fancy firing a batch?','Old Nugget reckons there’s gold in the heaps. Fifty years, and he’s found three nuggets.'])}]);}
+  /* ---------------- the shops of Brick Town (Paul, 12 Dec 2026: 'เพิ่มให้ร้านต่างๆ ซื้อของได้') ----------------
+     Every shop with a sign sells something: food (coins -> stamina), pies for Digger Dan's smoko, bricks by the pallet, and three tools that
+     help the brickworks and fossicking. Item ids for other parts: S.brick.pies, S.brick.trowel, S.brick.pan, S.brick.pick. */
+  const food=(n,p,st)=>({n,p,note:'+'+st+' stamina',buy:()=>{try{eat(st,n);}catch(e){S.stamina=Math.min(100,(S.stamina||0)+st);}toast(n+', lovely!',2);}});
+  const tool=(k,n,p,note,msg)=>({n,p,note,lock:()=>H()[k]?'Already yours':null,buy:()=>{H()[k]=1;say([{who:'🧰 '+n,text:msg}]);}});
+  const LORE=['Gazette: the town hall clock has run five minutes fast since 1931. Nobody wants it fixed.','Gazette: haul truck driver Jodie wins the Golden Shovel award, again.','Gazette: brickworks smash record, 40,000 bricks in a week!','Gazette: kangaroo spotted reading the bus timetable at the main street stop.','Gazette: Old Nugget claims his 4th gold nugget. Witnesses unconvinced.'];
+  const SHOPDEF={
+    'BAKERY':{ic:'🥧',n:'Bakery',sub:'Fresh from the oven',m:[{n:'Meat pie for smoko',p:7,note:'In your bag for Digger Dan’s smoko',buy:()=>{H().pies=(H().pies||0)+1;toast('🥧 A hot meat pie in the bag ('+H().pies+'). Digger Dan never says no to one!',2.6);}},food('Sausage roll',6,18),food('Lamington',5,12)]},
+    'RED DIRT CAFE':{ic:'☕',n:'Red Dirt Cafe',sub:'Coffee with a view of the dust',m:[food('Flat white',5,8),food('Iced coffee',7,14),food('Damper with golden syrup',8,20)]},
+    'GENERAL STORE':{ic:'🛒',n:'General Store',sub:'Everything a miner forgets',m:[food('Bottle of water',3,10),food('Trail mix',5,14),{n:'Two pies for the road',p:13,note:'For Digger Dan’s smoko',buy:()=>{H().pies=(H().pies||0)+2;toast('🥧 Two pies in the bag ('+H().pies+')',2.2);}}]},
+    'HARDWARE':{ic:'🔨',n:'Hardware',sub:'Nails, bricks and good advice',m:[{n:'Pallet of 5 bricks',p:40,get note(){return 'Up to 3 a day · '+palLeft()+' left today';},lock:()=>palLeft()<=0?'Sold out today':null,buy:()=>{const h=H();h.palN=(h.palN||0)+1;addBricks(5);save();popText('+5 🧱 ('+brickGet()+')',{x:player.x,y:2.2,z:player.z});}},
+      tool('trowel','Brick trowel',90,'+2 bricks from every kiln batch','Ruby will love this. Every batch you fire now gives two extra bricks.')]},
+    'PICK & SHOVEL':{ic:'⛏️',n:'Pick & Shovel',sub:'Mining supplies since forever',m:[tool('pan','Gold pan',60,'Twice the chance of gold when fossicking','Swirl, tip, look for the glint. Gold turns up twice as often now.'),
+      tool('pick','Sturdy pick',80,'Fossick each spot twice a day','A proper pick! Every fossick spot can be worked twice a day now.')]},
+    'MINERS ARMS':{ic:'🍺',n:'Miners Arms',sub:'Counter meals all day',m:[food('Steak sandwich',16,34),food('Miner’s breakfast',20,44),food('Lemon squash',4,8)]},
+    'COMMERCIAL HOTEL':{ic:'🏨',n:'Commercial Hotel',sub:'Dining room open',m:[food('Counter lunch',18,40),food('Roast of the day',22,48),food('Ginger beer',4,8)]},
+    'POST OFFICE':{ic:'📮',n:'Post Office',sub:'Letters home',m:[{n:'Postcard home to Mum & Dad',p:4,note:'They love hearing from you',buy:()=>{H().cards=(H().cards||0)+1;say([{who:'📮 Post Office',text:'“Dear Mum and Dad, I made real bricks today! The town is red and dusty and everyone wears orange. Love, Kip.” Posted!'}]);}},food('Barley sugar',2,5)]},
+    'DRAPERY':{ic:'🧵',n:'Drapery',sub:'Hats, socks and cool things',m:[food('Cooling neck scarf',12,16),food('Fresh work socks',6,8)]},
+    'CHEMIST':{ic:'🧴',n:'Chemist',sub:'For the outback sun',m:[food('Sunscreen',6,10),food('Lip balm',3,4)]},
+    'NEWSAGENT':{ic:'📰',n:'Newsagent',sub:'Papers and ice blocks',m:[{n:'The Brick Town Gazette',p:3,note:'Local news',buy:()=>{say([{who:'📰 The Brick Town Gazette',text:R(LORE)}]);}},food('Ice block',3,8)]}};
+  function palLeft(){const h=H(),d=RDAY();if(h.palDay!==d){h.palDay=d;h.palN=0;}return 3-(h.palN||0);}
+  function shopFront(sh){const b=B2();const fd=sh.d/2+1.3;return W(sh.x+Math.sin(sh.rot)*fd,sh.z+Math.cos(sh.rot)*fd);}
+  function openShop(def){if(!running||overlay)return;const opts=def.m.map((it,i)=>{const lk=it.lock?it.lock():null;
+      return{id:'bk'+i,name:it.n,note:it.note||'',lock:lk,fare:it.p,btn:'Buy',ride:()=>{try{it.buy();}catch(e){console.warn(e);}try{save();}catch(e){}}};});
+    openTravel(def.ic+' '+def.n,def.sub,opts,'Brick Town shops · coins only');opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
+  BRICKQ.SHOPDEF=SHOPDEF;BRICKQ.openShop=openShop;
   /* ---------------- tap points ---------------- */
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!inBrk()||RIDE.on)return T;
     for(let i=T.length-1;i>=0;i--)if(/^Brickworks$/.test(T[i].label||''))T.splice(i,1);
@@ -26917,7 +26947,8 @@ if(BRICKQ.on)(()=>{
       else say([{who:'Old Nugget',text:s===1?'Keep fossicking! '+(h.finds||0)+' finds so far. Each spot’s worth a look once a day.':'Each spot round the heaps is worth a look once a day. Gold’s still out there, I tell ya.'}]);}});
     const D=npcAt('dan');T.push({x:D[0],z:D[1],r:2.4,label:'Talk to Digger Dan · smoko',act:()=>{if(step('bq_smoko')===0){adv('bq_smoko',[{who:'Digger Dan',text:'Mate, the bakery sold out again and smoko is the best part of my day! You run a café, right?'},{who:'Digger Dan',text:'Bring me something from your bag each day, a fish or something from your garden. I’ll pay, and you can have bricks off the reject pile.'}],()=>smoko());return;}smoko();}});
     const J=npcAt('jodie');T.push({x:J[0],z:J[1],r:2.4,label:step('bq_pit')>=1?'🚛 Ride a haul truck with Jodie':'Talk to Jodie',act:()=>{if(step('bq_pit')===0){adv('bq_pit',[{who:'Jodie',text:'G’day! I drive the haul trucks down the spiral road. Nobody knows Brick Town till they’ve seen the bottom of the pit.'},{who:'Jodie',text:'Tap me again when you’re ready and hop in the cab.'}]);return;}ride();}});
-    const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];fossSpots().forEach(f=>{if(!done.includes(f.i)&&Math.hypot(f.x-player.x,f.z-player.z)<6)T.push({x:f.x,z:f.z,r:2.2,label:'🔍 Fossick here',act:()=>fossick(f)});});
+    try{(B2().SHOPS||[]).forEach(sh=>{const def=SHOPDEF[sh.sign];if(!def)return;const P=shopFront(sh);if(Math.hypot(P[0]-player.x,P[1]-player.z)>7)return;T.push({x:P[0],z:P[1],r:2.2,label:def.ic+' '+def.n+' · shop',act:()=>openShop(def)});});}catch(e){}
+    const h=H(),d=RDAY(),done=h.fossDay===d?(h.fossed||[]).filter(i=>!h.pick||(h.fossed||[]).filter(j=>j===i).length>=2):[];fossSpots().forEach(f=>{if(!done.includes(f.i)&&Math.hypot(f.x-player.x,f.z-player.z)<6)T.push({x:f.x,z:f.z,r:2.2,label:'🔍 Fossick here',act:()=>fossick(f)});});
   }catch(e){console.warn('brickq targets',e);}return T;};
   /* fossick spots show as small dirt marks with a pick */
   let marks=null;function markTick(){if(!inBrk()){if(marks)marks.visible=false;return;}if(!marks){const S0=fossSpots();if(!S0.length)return;marks=new THREE.Group();marks.__islKeep=1;
