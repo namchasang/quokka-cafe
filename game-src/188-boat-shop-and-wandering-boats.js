@@ -58,16 +58,21 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]);const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BOATS.shop[k].name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
     openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BOATS.shop[k].name,note:BOATS.shop[k].note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
   // ---- wandering boats ----
-  function seaPoint(){const SB=seaBounds();for(let i=0;i<60;i++){const x=SB.x1+10+Math.random()*(SB.x2-SB.x1-20),z=SB.z1+10+Math.random()*(SB.z2-SB.z1-20),d=landD(x,z);if(d===-9||d<-6)return[x,z];}return null;}
+  /* keep off the shore (Paul, 12 Dec 2026: 'เรือไม่วิ่งเข้าหาชายหาดและเกาะ ให้เว้นระยะจากชายฝั่ง'): the coast is the Island Builder island's
+     (IBMAP.landD), not the old island's landD; targets sit 14+ units out and the straight run to them stays 8+ units off any shore */
+  const SD=(x,z)=>{try{if(typeof IBMAP!=='undefined'&&IBMAP.landD&&x<99.5)return IBMAP.landD(x,z);}catch(e){}return landD(x,z);};
+  const CLR=8,open=(x,z,c)=>{const d=SD(x,z);return d===-9||d<-c;};
+  const clearRun=(x0,z0,x1,z1,c)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/2);for(let i=1;i<=n;i++){const t=i/n;if(!open(x0+(x1-x0)*t,z0+(z1-z0)*t,c))return false;}return true;};
+  function seaPoint(from){const SB=seaBounds();for(let i=0;i<80;i++){const x=SB.x1+10+Math.random()*(SB.x2-SB.x1-20),z=SB.z1+10+Math.random()*(SB.z2-SB.z1-20);if(!open(x,z,CLR+6))continue;if(from&&i<70&&!clearRun(from[0],from[1],x,z,CLR))continue;return[x,z];}return null;}
   function spawn(w){const k=AMBK[Math.floor(Math.random()*AMBK.length)];if(w.g)scene.remove(w.g);const g=fin(AMB[k]());const p=seaPoint()||[0,-100];g.position.set(p[0],0,p[1]);scene.add(g);Object.assign(w,{g,k,x:p[0],z:p[1],h:Math.random()*6.28,t:null,v:AMB_V[k],life:150+Math.random()*150,ph:Math.random()*6});}
   function buildWander(){for(let i=0;i<12;i++){const w={};spawn(w);BOATS.wander.push(w);}}
   BOATS.use=useBoat;
   let built=false;(function wait(){if(typeof ISL!=='undefined'&&ISL.done&&typeof Dg!=='undefined'&&typeof BOAT!=='undefined'&&BOAT.g){if(!built){built=true;try{buildShop();}catch(e){console.error('boatshop',e);}try{buildWander();}catch(e){console.error('wander',e);}try{if(S.boatSel&&S.boats&&S.boats[S.boatSel])useBoat(S.boatSel);}catch(e){}}return;}setTimeout(wait,600);})();
   (function loop(){try{const t=performance.now()/1000,dt=1/60;BOATS.wander.forEach(w=>{if(!w.g)return;w.life-=dt;
       const far=typeof camTarget==='undefined'||Math.hypot(camTarget.x-w.x,camTarget.z-w.z)>60;if(w.life<0&&far){spawn(w);return;}
-      if(!w.t||Math.hypot(w.t[0]-w.x,w.t[1]-w.z)<3){w.t=seaPoint();if(!w.t)return;}
+      if(!w.t||Math.hypot(w.t[0]-w.x,w.t[1]-w.z)<3){w.t=seaPoint([w.x,w.z]);if(!w.t)return;}
       const th=Math.atan2(w.t[1]-w.z,w.t[0]-w.x);let dh=Math.atan2(Math.sin(th-w.h),Math.cos(th-w.h));w.h+=Math.sign(dh)*Math.min(Math.abs(dh),.6*dt);
-      const nx=w.x+Math.cos(w.h)*w.v*dt,nz=w.z+Math.sin(w.h)*w.v*dt,d=landD(nx,nz);if(d===-9||d<-2.5){w.x=nx;w.z=nz;}else w.t=null;
+      const nx=w.x+Math.cos(w.h)*w.v*dt,nz=w.z+Math.sin(w.h)*w.v*dt,d0=SD(w.x,w.z),d=SD(nx,nz);if(open(nx,nz,CLR-2)||(d!==-9&&d<-.5&&d<d0)){w.x=nx;w.z=nz;}else{/* too close: turn out to sea and pick a new target */const e=1.5,gx=SD(w.x+e,w.z)-SD(w.x-e,w.z),gz=SD(w.x,w.z+e)-SD(w.x,w.z-e);if(gx||gz){const away=Math.atan2(-gz,-gx);let dd=Math.atan2(Math.sin(away-w.h),Math.cos(away-w.h));w.h+=Math.sign(dd)*Math.min(Math.abs(dd),1.6*dt);}w.t=null;}
       w.g.position.set(w.x,Math.sin(t*1.3+w.ph)*.04,w.z);w.g.rotation.y=-w.h;w.g.rotation.z=Math.sin(t+w.ph)*.03;});}catch(e){}requestAnimationFrame(loop);})();
   // ---- interactions: the shop in Fremantle, the fleet at the jetty, and each boat's own perk out at sea ----
   const _tg=cbdTargets;cbdTargets=function(T){

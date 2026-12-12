@@ -20303,6 +20303,9 @@ g.FoliageEngine={create};})(typeof window!=='undefined'?window:this);
    Smooth driving (default; smooth:false keeps raw ground): 1 sample the ground along each road every 2 units, 2 average over ~20 units,
    3 limit the grade (maxGrade, default 6%) with no sudden changes, 4 cars and ribbons follow that profile, 5 N.groundAt(x,z,ground) cuts/fills
    the land to the road bed (+1.5 shoulder) and blends back over 5 units, 6 irons out small bumps for 10 more units so hills stay broad.
+   N.roadWorks({types,endOk}) after build(): a road-work barricade, cones and a 'ROAD WORK' diamond sign at every dead end (a road end with
+   no junction and no cul-de-sac): an unfinished road (Paul, 12 Dec 2026). types = road types to mark, endOk(x,z) = the host says that end is fine
+   (it meets a path, a building, the rail...). Returns how many ends got one; N.works is the group.
    N.cars(n) adds simple traffic that drives the lanes (left-hand traffic, Australia).  N.update(t,dt)
    Roads are smooth Catmull-Rom ribbons that follow the ground (or ramp up to bridge decks), with painted lines drawn into one
    asphalt texture per road type: centre line (dashed or double), lane lines, edge lines; kerbs and footpaths are raised strips. */
@@ -20320,6 +20323,27 @@ function asphalt(t){const S=4,w=64*S,h=t.lanes*16*S,c=document.createElement('ca
   if(t.edge!==false){L(2*S,false,'#f2efe6',1.5*S);L(h-2*S,false,'#f2efe6',1.5*S);}
   for(let i=1;i<t.lanes;i++){const y=i*lh;if(i===t.lanes/2){if(t.line==='double'){L(y-1.6*S,false,'#f2c94a',1.4*S);L(y+1.6*S,false,'#f2c94a',1.4*S);}else if(t.line==='dash')L(y,true,'#f2efe6',1.4*S);}else L(y,true,'#f2efe6',1.2*S);}
   const tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;tx.encoding=ENC();return tx;}
+/* road-work kit: orange-and-white striped barricade across the road, cones in front, a 'ROAD WORK' diamond on a post (Australian style) */
+const RWM={};const rwMat=(k,mk)=>RWM[k+GAMMA]||(RWM[k+GAMMA]=mk());
+function rwTex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;return t;}
+function rwBarrier(G,x,y,z,a,W){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=a;G.add(g);const BW=W+.5;
+  const stripe=rwMat('st',()=>new THREE.MeshLambertMaterial({map:rwTex((c,w,h)=>{c.fillStyle='#f6f2e8';c.fillRect(0,0,w,h);c.fillStyle='#f07a1e';for(let i=-h;i<w;i+=32){c.beginPath();c.moveTo(i,h);c.lineTo(i+16,h);c.lineTo(i+16+h,0);c.lineTo(i+h,0);c.fill();}},256,16)}));
+  const leg=rwMat('lg',()=>new THREE.MeshLambertMaterial({color:lin('#e9e6de')})),dark=rwMat('dk',()=>new THREE.MeshLambertMaterial({color:lin('#3a3c40')}));
+  const cone=rwMat('cn',()=>new THREE.MeshLambertMaterial({color:lin('#f07a1e')})),band=rwMat('bd',()=>new THREE.MeshLambertMaterial({color:lin('#f6f2e8')}));
+  const lamp=rwMat('lp',()=>new THREE.MeshBasicMaterial({color:lin('#ffb020')}));
+  const add=(geo,m,px,py,pz)=>{const q=new THREE.Mesh(geo,m);q.position.set(px,py,pz);q.castShadow=true;q.receiveShadow=true;g.add(q);return q;};
+  /* barricade: two striped boards on A-frame legs */
+  const bd=new THREE.BoxGeometry(BW,.16,.05),uv=bd.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*BW/2);stripe.map.wrapS=THREE.RepeatWrapping;[.5,.85].forEach(h=>add(bd,stripe,0,h,0));
+  [-BW/2+.12,BW/2-.12].forEach(lx=>{[-1,1].forEach(sd=>{const l=add(new THREE.BoxGeometry(.06,1,.06),leg,lx,.48,sd*.12);l.rotation.x=sd*.22;});
+    add(new THREE.CylinderGeometry(.07,.07,.06,10),lamp,lx,1.0,0);add(new THREE.BoxGeometry(.08,.06,.08),dark,lx,.95,0);});
+  /* cones on the way in (traffic comes from -z) */
+  const cg=new THREE.ConeGeometry(.16,.5,10),bg=new THREE.CylinderGeometry(.1,.12,.08,10),pg=new THREE.BoxGeometry(.34,.04,.34);
+  [[-W*.3,-1.0],[0,-1.3],[W*.3,-1.0]].forEach(([cx,cz])=>{add(pg,dark,cx,.02,cz);add(cg,cone,cx,.29,cz);add(bg,band,cx,.32,cz);});
+  /* the sign: on a post at the kerb, facing the traffic */
+  const sx=BW/2+.35;add(new THREE.CylinderGeometry(.04,.04,1.6,8),leg,sx,.8,-.4);
+  const sm=rwMat('sg',()=>new THREE.MeshLambertMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide,map:rwTex((c,w,h)=>{c.translate(w/2,h/2);c.rotate(Math.PI/4);c.fillStyle='#1c1c1c';c.fillRect(-w*.34,-h*.34,w*.68,h*.68);
+    c.fillStyle='#f28c28';c.fillRect(-w*.32,-h*.32,w*.64,h*.64);c.rotate(-Math.PI/4);c.fillStyle='#1c1c1c';c.font='900 30px Arial,sans-serif';c.textAlign='center';c.fillText('ROAD',0,-4);c.fillText('WORK',0,26);},128,128)}));
+  const sp=add(new THREE.PlaneGeometry(.9,.9),sm,sx,1.5,-.43);sp.rotation.y=Math.PI;sp.__rwSign=1;return g;}
 function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()=>0),roads=[],bridges=[],group=new THREE.Group();group.name='roads';scene.add(group);const M={},cars=[];
   /* keyed by type and colour: a road may carry its own colour (op.color), e.g. a sandy country lane */const mat=(k,c)=>M[k+(c||'')]||(M[k+(c||'')]=new THREE.MeshLambertMaterial({map:asphalt(c?Object.assign({},TY[k]||TY.street,{color:c}):(TY[k]||TY.street)),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   const plain=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:lin(c)}));
@@ -20386,6 +20410,13 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
   const glow=ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,240,190,.9)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
   function addLamps(c){if(c.lamps)return;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),new THREE.MeshBasicMaterial({map:glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.set(2.6,.08,0);c.C.add(m);c.lamps=m;lg('headlights').add(new THREE.Object3D());}
   const FR=[],CU=[];const api={roads,
+    roadWorks(op){op=op||{};const J=api._J,pa=api._prof;if(!J)return 0;if(api.works){group.remove(api.works);}const g=new THREE.Group();g.name='roadworks';group.add(g);api.works=g;let n=0;
+      roads.forEach((r,k)=>{if(r.bridge||(op.types&&!op.types.includes(r.type)))return;const L=r.cv.getLength();if(L<3)return;
+        [0,1].forEach(t=>{if(J.some(j=>j.roads.some(([kk,tt])=>kk===k&&(t?tt>.98:tt<.02))))return;const e=r.cv.getPointAt(t);if(op.endOk&&op.endOk(e.x,e.z))return;
+          const u=t?1-Math.min(.45,1/L):Math.min(.45,1/L),p=r.cv.getPointAt(u),tg=r.cv.getTangentAt(u),sg=t?1:-1;
+          rwBarrier(g,p.x,r.prof?pa(r,u):H(p.x,p.z),p.z,Math.atan2(tg.x*sg,tg.z*sg),r.W||r.t.lanes*r.t.lw);n++;});});
+      /* a host that mirrors the map (the game) would show the sign's words back to front: flip them back */
+      api.fixMirror=()=>{try{g.updateMatrixWorld(true);const neg=g.matrixWorld.determinant()<0;g.traverse(q=>{if(q.__rwSign)q.scale.x=neg?-1:1;});}catch(e){}};api.fixMirror();return n;},
     /* a turning circle at a road end near x,z (Paul, 14 Nov 2026: roundabouts only at the end of a road, as a cul-de-sac): a ring one road wide
        round a small island, white kerbs, sized from the road */culdesac(x,z){CU.push([x,z]);},
     /* a roundabout where roads meet near x,z (3+ arms, any road type): sized from the widest road so the ring is one road wide and
@@ -20441,7 +20472,7 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
         if(SM){const box=(a,R)=>a.map((_,i)=>{let s=0,c=0;for(let k=Math.max(0,i-R);k<=Math.min(a.length-1,i+R);k++){s+=a[k];c++;}return s/c;});const sR=r.t.smoothR!=null?r.t.smoothR:5;/* per road: smoothR (box radius in 2-unit steps) and maxGrade, e.g. a short road bridge over a railway */let g=box(box(h,sR),sR);const st=(r.t.maxGrade||G6)*L/n;
           for(let i=1;i<g.length;i++)g[i]=Math.max(g[i-1]-st,Math.min(g[i-1]+st,g[i]));for(let i=g.length-2;i>=0;i--)g[i]=Math.max(g[i+1]-st,Math.min(g[i+1]+st,g[i]));r.prof=box(g,2);}else r.prof=h;
         r.pts=pts;r.n=n;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);});r.bb=[x0,z0,x1,z1];});
-      const profAt=(r,t)=>{const f=Math.max(0,Math.min(1,t))*r.n,i=Math.min(r.n-1,Math.floor(f)),u=f-i;return r.prof[i]*(1-u)+r.prof[i+1]*u;};
+      const profAt=(r,t)=>{const f=Math.max(0,Math.min(1,t))*r.n,i=Math.min(r.n-1,Math.floor(f)),u=f-i;return r.prof[i]*(1-u)+r.prof[i+1]*u;};api._J=J;api._prof=profAt;
       /* level every junction with all its arms, all at once (doing it one junction at a time left steps where two junctions sit close on one road):
          1 each pad takes the mean height of its arms, 2 neighbouring pads on one road are relaxed so the road between them stays under the grade cap,
          3 each road is pinned flat across every pad it meets and runs straight between pads closer than two blend lengths, else eases back over 12 units */
@@ -23077,7 +23108,7 @@ function create(o){
   E.road=RoadEngine.create(Object.assign({scene:G.road,heightAt:Hfn,smooth:true,maxGrade:.06},G0));const GB=new THREE.Group();G.road.add(GB);E.bike=RoadEngine.create(Object.assign({scene:GB,heightAt:Hfn,smooth:true,maxGrade:.06},G0));
   (doc.culs||[]).forEach(q=>{E.road.culdesac(q.x,q.z);E.bike.culdesac(q.x,q.z);});
   doc.roads.forEach(r=>{if(r.pts.length<2)return;if(r.type==='bridge')E.road.bridge(r.pts,{type:'highway',height:4});else if(r.type==='bikepath')E.bike.road(rpts(r,5*CS),{type:r.type});else E.road.road(rpts(r,5*CS),r.type==='lane'?{type:'lane',color:'#a08c6a'}:{type:r.type});});
-  E.road.build();E.bike.build();GB.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)){const q=m.material.clone();q.polygonOffset=true;q.polygonOffsetFactor=(q.polygonOffsetFactor||0)+2;q.polygonOffsetUnits=(q.polygonOffsetUnits||0)+2;m.material=q;}});
+  E.road.build();E.bike.build();if(o.roadWorks){/* road-work barricade + sign at every dead-end road (unfinished road, Paul, 12 Dec 2026) */try{E.road.roadWorks({types:['island','lane','street','arterial'],endOk:(x,z)=>(doc.paths||[]).some(p=>p.pts&&p.pts.length>1&&lineD(x,z,p.pts)<2.2)||doc.roads.some(r=>r.type==='bikepath'&&r.pts.length>1&&lineD(x,z,r.pts)<2.2)||onRail(x,z,1.5)||[].concat(doc.bld||[],doc.biz||[]).some(b=>Math.hypot(b.x-x,b.z-z)<4.5)||(doc.props||[]).some(p=>(p.k==='jetty'||p.k==='busstop')&&Math.hypot(p.x-x,p.z-z)<4)});}catch(e){}setTimeout(()=>{try{E.road.fixMirror();}catch(e){}},1500);}GB.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)){const q=m.material.clone();q.polygonOffset=true;q.polygonOffsetFactor=(q.polygonOffsetFactor||0)+2;q.polygonOffsetUnits=(q.polygonOffsetUnits||0)+2;m.material=q;}});
   /* ground */
   E.terr=TerrainEngine.create(Object.assign({sandAt:sandOf(doc),sandTint:doc.sandTint,noBeach:!!doc.calm,size:[S,S],center:[0,0],res:.5*CS,heightAt:Hg,seaLevel:SEA,paths:doc.paths.map(p=>({pts:rndP(p.pts,5*CS),w:p.w,kind:p.kind})).concat(rail.length>1?[{pts:rail,w:2.2,kind:'gravel'}]:[])},o.terrain||{},G0));
   if(o.landOnly){/* the host keeps its own sea and seabed: drop the ground's underwater triangles */const gm=E.terr.mesh.geometry,P=gm.attributes.position,I=gm.index.array,keep=[];const up=v=>P.getY(v)>SEA-.25;
@@ -23118,12 +23149,16 @@ function create(o){
      networks, boats sail a loop in deep water (Paul, 15 Nov 2026). The boat businesses are Vehicle Engine boats too (more detail,
      wakes, lights at night). */
   if(typeof VehicleEngine!=='undefined'&&(o.vehicles!==false||BQ.length)){const V=E.veh=VehicleEngine.create(Object.assign({scene:G.veh,heightAt:Hg,waterLevel:SEA},G0));
-    const deepLoop=(x,z,Rs,m)=>{for(const R of Rs){const Q=[];for(let i=0;i<20;i++){const q=i/20*6.2832;Q.push([x+Math.cos(q)*R,z+Math.sin(q)*R]);}if(Q.every(p=>Hg(p[0],p[1])<SEA-m))return Q;}return null;};
+    /* boats keep off the shore (Paul, 12 Dec 2026): every point of the loop, and the whole way between points, is deep water with no land
+       within CLR map units; when the loop round the mooring hits land, the loop moves out to sea (up to 30 units) */
+    const CLR=4,wetC=(x,z,m)=>{if(Hg(x,z)>=SEA-m)return false;for(let a=0;a<6.28;a+=.785)if(Hg(x+Math.cos(a)*CLR,z+Math.sin(a)*CLR)>=SEA-.15)return false;return true;};
+    const ringAt=(x,z,R,m)=>{const n=Math.max(20,Math.ceil(R*6.2832/1.2)),Q=[];for(let i=0;i<n;i++){const q=i/n*6.2832,px=x+Math.cos(q)*R,pz=z+Math.sin(q)*R;if(!wetC(px,pz,m))return null;if(i%Math.ceil(n/20)===0)Q.push([px,pz]);}return Q;};
+    const deepLoop=(x,z,Rs,m)=>{for(const off of[0,6,12,18,24,30])for(let k=0;k<(off?8:1);k++){const cx=x+Math.cos(k*.785)*off,cz=z+Math.sin(k*.785)*off;for(const R of Rs){const Q=ringAt(cx,cz,R,m);if(Q)return Q;}}return null;};
     BQ.forEach(({b,d})=>{const K=BOATK[d.boat]||['fishingboat',1];try{const v=V.add(K[0],b.x,b.z,{rot:b.r||0});if(K[1]!==1)v.g.scale.setScalar(K[1]);const P=deepLoop(b.x,b.z,[14,11,8,6,4],.6);if(P)V.sail(v,P,{speed:K[2]});}catch(e){console.warn('islandmap boat',e);}});
     if(o.vehicles!==false)(doc.veh||[]).forEach(v=>{if(skip[v.k]||onRail(v.x,v.z,2.6))return;/* never parked on the railway */let q;try{q=V.add(v.k,v.x,v.z,{rot:v.r||0,color:v.c||undefined});}catch(e){return;}if(!v.go||o.vehiclesMove===false)return;
       const c=(VehicleEngine.KINDS[v.k]||{}).cat,a=v.r||0,ca=Math.cos(a),sa=Math.sin(a);
       try{if(c==='road'||c==='bike'){let best=0,bd=1e9,net=E.road;[E.road].concat(c==='bike'?[E.bike]:[]).forEach(N=>(N.roads||[]).forEach((r,i)=>{const d=lineD(v.x,v.z,r.pts.map(p=>Array.isArray(p)?p:[p.x,p.z]));if(d<bd){bd=d;best=i;net=N;}}));if(bd<8)V.drive(q,net,{road:best,t:.5});}
-        else if(c==='water'){let P=null;for(const R of[Math.max(4,q.L*1.6),Math.max(3,q.L*1.1),2.5]){const Q=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;Q.push([v.x+Math.cos(t)*R-ca*R,v.z+Math.sin(t)*R+sa*R]);}if(Q.every(p=>Hg(p[0],p[1])<SEA-.5)){P=Q;break;}}if(P)V.sail(q,P,{});}}catch(e){console.warn('islandmap veh',v.k,e);}});}
+        else if(c==='water'){const P=deepLoop(v.x,v.z,[Math.max(4,q.L*1.6),Math.max(3,q.L*1.1),2.5],.5);if(P){if(Math.hypot(P[0][0]-v.x,P[0][1]-v.z)>1)q.g.position.set(P[0][0],q.g.position.y,P[0][1]);V.sail(q,P,{});}}}catch(e){console.warn('islandmap veh',v.k,e);}});}
   if(o.merge){E.merged=0;['bld','props','rail'].forEach(k=>{try{E.merged+=mergeStatic(G[k]);}catch(e){console.warn('islandmap merge',k,e);}});}
   /* island folk on the paths, quokkas, kangaroos, gulls, butterflies, pelicans and dolphins (Life Engine; counts from the map's life
      settings, lifeScale to thin them on phones) */
@@ -23409,6 +23444,7 @@ window.__ENGMAP=ENGMAP;
     if((ENGMAP.k=(ENGMAP.k||0)+1)%120===0)hideOld();})();
   (function wait(){if(typeof SEA4!=='undefined'&&SEA4.built&&SEA4.bedL&&typeof GROUND3D!=='undefined'&&GROUND3D.done&&performance.now()>20000){try{build();}catch(e){console.error('engmap',e);}return;}setTimeout(wait,1000);})();
 })();
+var ROADWORKS_LIVE=false;/* road-work barricades at dead-end roads in the game island and the builder pages (Paul, 12 Dec 2026, Look Lab ?roadworks) */
 // ---------- Rottnest = the Island Builder island, built with the engines (Look Lab ?ibmap until Paul approves) ----------
 // Paul (14 Nov 2026, option ก): the game's Rottnest becomes the same island players build in the Island Builder. Phase 1 (this part):
 //  - IslandMap (part 188-engine-islandmap) builds the builder's map document with the real engines: ground, roads and bike paths,
@@ -23516,7 +23552,7 @@ window.__IBMAP=IBMAP;
       const clip=P=>{const out=[];let cur=[];for(let i=0;i<P.length;i++){const q=P[i],ins=inBay(q[0],q[1]);if(!ins){if(i&&inBay(P[i-1][0],P[i-1][1]))cur.push(edge(q,P[i-1]));cur.push(q);}
           else if(i&&!inBay(P[i-1][0],P[i-1][1])){cur.push(edge(P[i-1],q));if(cur.length>1)out.push(cur);cur=[];}}if(cur.length>1)out.push(cur);return out;};
       const np=[];(doc.paths||[]).forEach(p=>clip(p.pts).forEach(pts=>np.push(Object.assign({},p,{pts}))));doc.paths=np;const nr=[];(doc.roads||[]).forEach(p=>clip(p.pts).forEach(pts=>nr.push(Object.assign({},p,{pts}))));doc.roads=nr;PL=null;/* the road by the café now ends on the shore */}catch(e){}
-    const I=IslandMap.create({doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:!(typeof BMLOOK!=='undefined'&&BMLOOK)/* ?bmlook: the builder's own beaches and seabed */,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
+    const I=IslandMap.create({roadWorks:typeof ROADWORKS_LIVE!=='undefined'&&ROADWORKS_LIVE||/[?&#]roadworks\b/.test(location.search+location.hash)/* Look Lab ?roadworks: barricades at dead-end roads */,doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:!(typeof BMLOOK!=='undefined'&&BMLOOK)/* ?bmlook: the builder's own beaches and seabed */,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
       skip:{cafe:1,jetty:1,fishingboat:1,yacht:1}/* the game's own café, jetty and boats stay for now */,
       /* ground and grass in the Foliage lab's own colours (Paul, 14 Nov 2026) */noGrow:(xb,zb)=>{const g=toGame(xb,zb);return inCafe(g[0],g[1]);},fol:{radius:FOLR},
       /* every engine on the island (Paul, 15 Nov 2026: straight to the live game): moving vehicles and Vehicle Engine boats, island folk
@@ -23738,15 +23774,17 @@ SIDEQ.push({id:'ned',zone:'island',mood:'heart',hidden:true,title:'Captain Ned�
     g.userData={lights,dancers,swimmers};g.traverse(o=>{o.__pxSkip=1;});return g;}
   function board(k){const g=new THREE.Group();const b=add(g,new THREE.BoxGeometry(2.6,.1,.6),M(['#f4f2ec','#5ac8e0','#f1c64a','#e8734a'][k%4]),0,.02,0);b.scale.set(1,1,1);const p=person(k+3,1);p.position.set(0,.07,0);g.add(p);
     const pad=new THREE.Group();add(pad,new THREE.CylinderGeometry(.025,.025,1.6,5),M('#2a2a30'),0,0,0);add(pad,new THREE.BoxGeometry(.06,.35,.18),M('#2a2a30'),0,-.8,0);pad.position.set(.25,.9,.25);g.add(pad);g.userData={pad,p};g.traverse(o=>{o.__pxSkip=1;});return g;}
+  const LD_IB=(x,z)=>{try{if(typeof IBMAP!=='undefined'&&IBMAP.landD&&x<99.5)return IBMAP.landD(x,z);}catch(e){}return landD(x,z);};
   function build(){if(typeof SEA4==='undefined'||!SEA4.built||!SEA4.bedL)return false;
     // a loop round the island about 14 units off the coast: march out from the island's middle at each angle
+    /* the new island's coast (Paul, 12 Dec 2026: boats keep off the shore) */const landD=LD_IB;
     let cx=0,cz=0,n=0;for(let x=TB.x1;x<TB.x2;x+=4)for(let z=TB.z1;z<TB.z2;z+=4){const d=landD(x,z);if(d>0&&d!==-9){cx+=x;cz+=z;n++;}}cx/=n;cz/=n;
     const SB=seaBounds(),N=120,last=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let L=0;for(let r=0;r<330;r+=1){const x=cx+c*r,z=cz+s*r;if(x<SB.x1||x>SB.x2||z<SB.z1||z>SB.z2)break;const d=landD(x,z);if(d>0&&d!==-9)L=r;}last.push(L);}
     const sm=k=>{let t=0;for(let j=-3;j<=3;j++)t+=last[(k+j+N)%N];return t/7;};const ring=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,R=Math.max(last[i],sm(i))+14;ring.push([Math.max(SB.x1+8,Math.min(SB.x2-8,cx+Math.cos(a)*R)),Math.max(SB.z1+8,Math.min(SB.z2-8,cz+Math.sin(a)*R))]);}
     // bays and points spoil the simple ray: walk any point that sits too close to land out to open water, then smooth again
     const wet=(x,z)=>{const d=landD(x,z);return d===-9?-99:d;};
-    ring.forEach(p=>{for(let it=0;it<60&&wet(p[0],p[1])>-5;it++){let bx=p[0],bz=p[1],bv=wet(p[0],p[1]);for(let k=0;k<8;k++){const a=k/8*Math.PI*2,x=p[0]+Math.cos(a)*1.5,z=p[1]+Math.sin(a)*1.5;if(x<SB.x1+6||x>SB.x2-6||z<SB.z1+6||z>SB.z2-6)continue;const v=wet(x,z);if(v<bv){bv=v;bx=x;bz=z;}}if(bx===p[0]&&bz===p[1])break;p[0]=bx;p[1]=bz;}});
-    for(let pass=0;pass<2;pass++){const c2=ring.map((p,i)=>{const a=ring[(i+N-1)%N],b=ring[(i+1)%N],m=[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4];return wet(m[0],m[1])<-4?m:p;});c2.forEach((p,i)=>{ring[i]=p;});}
+    ring.forEach(p=>{for(let it=0;it<80&&wet(p[0],p[1])>-9;it++){let bx=p[0],bz=p[1],bv=wet(p[0],p[1]);for(let k=0;k<8;k++){const a=k/8*Math.PI*2,x=p[0]+Math.cos(a)*1.5,z=p[1]+Math.sin(a)*1.5;if(x<SB.x1+6||x>SB.x2-6||z<SB.z1+6||z>SB.z2-6)continue;const v=wet(x,z);if(v<bv){bv=v;bx=x;bz=z;}}if(bx===p[0]&&bz===p[1])break;p[0]=bx;p[1]=bz;}});
+    for(let pass=0;pass<2;pass++){const c2=ring.map((p,i)=>{const a=ring[(i+N-1)%N],b=ring[(i+1)%N],m=[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4];return wet(m[0],m[1])<-8?m:p;});c2.forEach((p,i)=>{ring[i]=p;});}
     LIFE.ring=ring;LIFE.c=[cx,cz];LIFE.last=last;
     const bb=buyerBoat();bb.__islKeep=1;scene.add(bb);LIFE.buyer={g:bb,s:0,L:9,W:3.2,x:ring[0][0],z:ring[0][1],h:0,name:'the fish buyer'};SHIPS.list.push(LIFE.buyer);
     // the party boat anchors off the Settlement side (the angle that points at the café)
@@ -23829,16 +23867,21 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]);const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BOATS.shop[k].name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
     openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BOATS.shop[k].name,note:BOATS.shop[k].note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
   // ---- wandering boats ----
-  function seaPoint(){const SB=seaBounds();for(let i=0;i<60;i++){const x=SB.x1+10+Math.random()*(SB.x2-SB.x1-20),z=SB.z1+10+Math.random()*(SB.z2-SB.z1-20),d=landD(x,z);if(d===-9||d<-6)return[x,z];}return null;}
+  /* keep off the shore (Paul, 12 Dec 2026: 'เรือไม่วิ่งเข้าหาชายหาดและเกาะ ให้เว้นระยะจากชายฝั่ง'): the coast is the Island Builder island's
+     (IBMAP.landD), not the old island's landD; targets sit 14+ units out and the straight run to them stays 8+ units off any shore */
+  const SD=(x,z)=>{try{if(typeof IBMAP!=='undefined'&&IBMAP.landD&&x<99.5)return IBMAP.landD(x,z);}catch(e){}return landD(x,z);};
+  const CLR=8,open=(x,z,c)=>{const d=SD(x,z);return d===-9||d<-c;};
+  const clearRun=(x0,z0,x1,z1,c)=>{const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/2);for(let i=1;i<=n;i++){const t=i/n;if(!open(x0+(x1-x0)*t,z0+(z1-z0)*t,c))return false;}return true;};
+  function seaPoint(from){const SB=seaBounds();for(let i=0;i<80;i++){const x=SB.x1+10+Math.random()*(SB.x2-SB.x1-20),z=SB.z1+10+Math.random()*(SB.z2-SB.z1-20);if(!open(x,z,CLR+6))continue;if(from&&i<70&&!clearRun(from[0],from[1],x,z,CLR))continue;return[x,z];}return null;}
   function spawn(w){const k=AMBK[Math.floor(Math.random()*AMBK.length)];if(w.g)scene.remove(w.g);const g=fin(AMB[k]());const p=seaPoint()||[0,-100];g.position.set(p[0],0,p[1]);scene.add(g);Object.assign(w,{g,k,x:p[0],z:p[1],h:Math.random()*6.28,t:null,v:AMB_V[k],life:150+Math.random()*150,ph:Math.random()*6});}
   function buildWander(){for(let i=0;i<12;i++){const w={};spawn(w);BOATS.wander.push(w);}}
   BOATS.use=useBoat;
   let built=false;(function wait(){if(typeof ISL!=='undefined'&&ISL.done&&typeof Dg!=='undefined'&&typeof BOAT!=='undefined'&&BOAT.g){if(!built){built=true;try{buildShop();}catch(e){console.error('boatshop',e);}try{buildWander();}catch(e){console.error('wander',e);}try{if(S.boatSel&&S.boats&&S.boats[S.boatSel])useBoat(S.boatSel);}catch(e){}}return;}setTimeout(wait,600);})();
   (function loop(){try{const t=performance.now()/1000,dt=1/60;BOATS.wander.forEach(w=>{if(!w.g)return;w.life-=dt;
       const far=typeof camTarget==='undefined'||Math.hypot(camTarget.x-w.x,camTarget.z-w.z)>60;if(w.life<0&&far){spawn(w);return;}
-      if(!w.t||Math.hypot(w.t[0]-w.x,w.t[1]-w.z)<3){w.t=seaPoint();if(!w.t)return;}
+      if(!w.t||Math.hypot(w.t[0]-w.x,w.t[1]-w.z)<3){w.t=seaPoint([w.x,w.z]);if(!w.t)return;}
       const th=Math.atan2(w.t[1]-w.z,w.t[0]-w.x);let dh=Math.atan2(Math.sin(th-w.h),Math.cos(th-w.h));w.h+=Math.sign(dh)*Math.min(Math.abs(dh),.6*dt);
-      const nx=w.x+Math.cos(w.h)*w.v*dt,nz=w.z+Math.sin(w.h)*w.v*dt,d=landD(nx,nz);if(d===-9||d<-2.5){w.x=nx;w.z=nz;}else w.t=null;
+      const nx=w.x+Math.cos(w.h)*w.v*dt,nz=w.z+Math.sin(w.h)*w.v*dt,d0=SD(w.x,w.z),d=SD(nx,nz);if(open(nx,nz,CLR-2)||(d!==-9&&d<-.5&&d<d0)){w.x=nx;w.z=nz;}else{/* too close: turn out to sea and pick a new target */const e=1.5,gx=SD(w.x+e,w.z)-SD(w.x-e,w.z),gz=SD(w.x,w.z+e)-SD(w.x,w.z-e);if(gx||gz){const away=Math.atan2(-gz,-gx);let dd=Math.atan2(Math.sin(away-w.h),Math.cos(away-w.h));w.h+=Math.sign(dd)*Math.min(Math.abs(dd),1.6*dt);}w.t=null;}
       w.g.position.set(w.x,Math.sin(t*1.3+w.ph)*.04,w.z);w.g.rotation.y=-w.h;w.g.rotation.z=Math.sin(t+w.ph)*.03;});}catch(e){}requestAnimationFrame(loop);})();
   // ---- interactions: the shop in Fremantle, the fleet at the jetty, and each boat's own perk out at sea ----
   const _tg=cbdTargets;cbdTargets=function(T){
@@ -26323,7 +26366,7 @@ const CAFEB={on:CAFEB_LIVE||/[?&#]cafeb\b/.test(location.search+location.hash),e
 /* v2 (Paul, 12 Dec 2026 'เพิ่มความสะดวก และร้านค้าของตกแต่ง', Look Lab ?cafeb2): ↶ undo / ↷ redo, ▦ snap to a half-unit grid, ⧉ copy, 📦 put away into storage
    (S.cafeInv {k:n}, placing from storage is free), category tabs, 💾 three saved layouts (S.cafeLayouts) + put all away, 🛒 Deco Shop with
    today's 3 picks at 20% off (real-world day) and 10 new pieces unlocked by buying them (S.cafeOwn). Off: identical to v1. */
-var CAFEB2_LIVE=false;
+var CAFEB2_LIVE=true;
 const CB2=CAFEB.on&&(CAFEB2_LIVE||/[?&#]cafeb2\b/.test(location.search+location.hash));CAFEB.v2=CB2;
 if(CAFEB.on){
   const M={};const mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:new THREE.Color(c)}));

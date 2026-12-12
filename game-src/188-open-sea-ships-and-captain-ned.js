@@ -87,15 +87,17 @@ SIDEQ.push({id:'ned',zone:'island',mood:'heart',hidden:true,title:'Captain Ned‚Ä
     g.userData={lights,dancers,swimmers};g.traverse(o=>{o.__pxSkip=1;});return g;}
   function board(k){const g=new THREE.Group();const b=add(g,new THREE.BoxGeometry(2.6,.1,.6),M(['#f4f2ec','#5ac8e0','#f1c64a','#e8734a'][k%4]),0,.02,0);b.scale.set(1,1,1);const p=person(k+3,1);p.position.set(0,.07,0);g.add(p);
     const pad=new THREE.Group();add(pad,new THREE.CylinderGeometry(.025,.025,1.6,5),M('#2a2a30'),0,0,0);add(pad,new THREE.BoxGeometry(.06,.35,.18),M('#2a2a30'),0,-.8,0);pad.position.set(.25,.9,.25);g.add(pad);g.userData={pad,p};g.traverse(o=>{o.__pxSkip=1;});return g;}
+  const LD_IB=(x,z)=>{try{if(typeof IBMAP!=='undefined'&&IBMAP.landD&&x<99.5)return IBMAP.landD(x,z);}catch(e){}return landD(x,z);};
   function build(){if(typeof SEA4==='undefined'||!SEA4.built||!SEA4.bedL)return false;
     // a loop round the island about 14 units off the coast: march out from the island's middle at each angle
+    /* the new island's coast (Paul, 12 Dec 2026: boats keep off the shore) */const landD=LD_IB;
     let cx=0,cz=0,n=0;for(let x=TB.x1;x<TB.x2;x+=4)for(let z=TB.z1;z<TB.z2;z+=4){const d=landD(x,z);if(d>0&&d!==-9){cx+=x;cz+=z;n++;}}cx/=n;cz/=n;
     const SB=seaBounds(),N=120,last=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let L=0;for(let r=0;r<330;r+=1){const x=cx+c*r,z=cz+s*r;if(x<SB.x1||x>SB.x2||z<SB.z1||z>SB.z2)break;const d=landD(x,z);if(d>0&&d!==-9)L=r;}last.push(L);}
     const sm=k=>{let t=0;for(let j=-3;j<=3;j++)t+=last[(k+j+N)%N];return t/7;};const ring=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,R=Math.max(last[i],sm(i))+14;ring.push([Math.max(SB.x1+8,Math.min(SB.x2-8,cx+Math.cos(a)*R)),Math.max(SB.z1+8,Math.min(SB.z2-8,cz+Math.sin(a)*R))]);}
     // bays and points spoil the simple ray: walk any point that sits too close to land out to open water, then smooth again
     const wet=(x,z)=>{const d=landD(x,z);return d===-9?-99:d;};
-    ring.forEach(p=>{for(let it=0;it<60&&wet(p[0],p[1])>-5;it++){let bx=p[0],bz=p[1],bv=wet(p[0],p[1]);for(let k=0;k<8;k++){const a=k/8*Math.PI*2,x=p[0]+Math.cos(a)*1.5,z=p[1]+Math.sin(a)*1.5;if(x<SB.x1+6||x>SB.x2-6||z<SB.z1+6||z>SB.z2-6)continue;const v=wet(x,z);if(v<bv){bv=v;bx=x;bz=z;}}if(bx===p[0]&&bz===p[1])break;p[0]=bx;p[1]=bz;}});
-    for(let pass=0;pass<2;pass++){const c2=ring.map((p,i)=>{const a=ring[(i+N-1)%N],b=ring[(i+1)%N],m=[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4];return wet(m[0],m[1])<-4?m:p;});c2.forEach((p,i)=>{ring[i]=p;});}
+    ring.forEach(p=>{for(let it=0;it<80&&wet(p[0],p[1])>-9;it++){let bx=p[0],bz=p[1],bv=wet(p[0],p[1]);for(let k=0;k<8;k++){const a=k/8*Math.PI*2,x=p[0]+Math.cos(a)*1.5,z=p[1]+Math.sin(a)*1.5;if(x<SB.x1+6||x>SB.x2-6||z<SB.z1+6||z>SB.z2-6)continue;const v=wet(x,z);if(v<bv){bv=v;bx=x;bz=z;}}if(bx===p[0]&&bz===p[1])break;p[0]=bx;p[1]=bz;}});
+    for(let pass=0;pass<2;pass++){const c2=ring.map((p,i)=>{const a=ring[(i+N-1)%N],b=ring[(i+1)%N],m=[(a[0]+p[0]*2+b[0])/4,(a[1]+p[1]*2+b[1])/4];return wet(m[0],m[1])<-8?m:p;});c2.forEach((p,i)=>{ring[i]=p;});}
     LIFE.ring=ring;LIFE.c=[cx,cz];LIFE.last=last;
     const bb=buyerBoat();bb.__islKeep=1;scene.add(bb);LIFE.buyer={g:bb,s:0,L:9,W:3.2,x:ring[0][0],z:ring[0][1],h:0,name:'the fish buyer'};SHIPS.list.push(LIFE.buyer);
     // the party boat anchors off the Settlement side (the angle that points at the caf√©)

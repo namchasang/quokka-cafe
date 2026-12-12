@@ -1038,6 +1038,9 @@ g.PropsEngine={create,kinds:Object.keys(K)};})(typeof window!=='undefined'?windo
    Smooth driving (default; smooth:false keeps raw ground): 1 sample the ground along each road every 2 units, 2 average over ~20 units,
    3 limit the grade (maxGrade, default 6%) with no sudden changes, 4 cars and ribbons follow that profile, 5 N.groundAt(x,z,ground) cuts/fills
    the land to the road bed (+1.5 shoulder) and blends back over 5 units, 6 irons out small bumps for 10 more units so hills stay broad.
+   N.roadWorks({types,endOk}) after build(): a road-work barricade, cones and a 'ROAD WORK' diamond sign at every dead end (a road end with
+   no junction and no cul-de-sac): an unfinished road (Paul, 12 Dec 2026). types = road types to mark, endOk(x,z) = the host says that end is fine
+   (it meets a path, a building, the rail...). Returns how many ends got one; N.works is the group.
    N.cars(n) adds simple traffic that drives the lanes (left-hand traffic, Australia).  N.update(t,dt)
    Roads are smooth Catmull-Rom ribbons that follow the ground (or ramp up to bridge decks), with painted lines drawn into one
    asphalt texture per road type: centre line (dashed or double), lane lines, edge lines; kerbs and footpaths are raised strips. */
@@ -1055,6 +1058,27 @@ function asphalt(t){const S=4,w=64*S,h=t.lanes*16*S,c=document.createElement('ca
   if(t.edge!==false){L(2*S,false,'#f2efe6',1.5*S);L(h-2*S,false,'#f2efe6',1.5*S);}
   for(let i=1;i<t.lanes;i++){const y=i*lh;if(i===t.lanes/2){if(t.line==='double'){L(y-1.6*S,false,'#f2c94a',1.4*S);L(y+1.6*S,false,'#f2c94a',1.4*S);}else if(t.line==='dash')L(y,true,'#f2efe6',1.4*S);}else L(y,true,'#f2efe6',1.2*S);}
   const tx=new THREE.CanvasTexture(c);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;tx.encoding=ENC();return tx;}
+/* road-work kit: orange-and-white striped barricade across the road, cones in front, a 'ROAD WORK' diamond on a post (Australian style) */
+const RWM={};const rwMat=(k,mk)=>RWM[k+GAMMA]||(RWM[k+GAMMA]=mk());
+function rwTex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;return t;}
+function rwBarrier(G,x,y,z,a,W){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=a;G.add(g);const BW=W+.5;
+  const stripe=rwMat('st',()=>new THREE.MeshLambertMaterial({map:rwTex((c,w,h)=>{c.fillStyle='#f6f2e8';c.fillRect(0,0,w,h);c.fillStyle='#f07a1e';for(let i=-h;i<w;i+=32){c.beginPath();c.moveTo(i,h);c.lineTo(i+16,h);c.lineTo(i+16+h,0);c.lineTo(i+h,0);c.fill();}},256,16)}));
+  const leg=rwMat('lg',()=>new THREE.MeshLambertMaterial({color:lin('#e9e6de')})),dark=rwMat('dk',()=>new THREE.MeshLambertMaterial({color:lin('#3a3c40')}));
+  const cone=rwMat('cn',()=>new THREE.MeshLambertMaterial({color:lin('#f07a1e')})),band=rwMat('bd',()=>new THREE.MeshLambertMaterial({color:lin('#f6f2e8')}));
+  const lamp=rwMat('lp',()=>new THREE.MeshBasicMaterial({color:lin('#ffb020')}));
+  const add=(geo,m,px,py,pz)=>{const q=new THREE.Mesh(geo,m);q.position.set(px,py,pz);q.castShadow=true;q.receiveShadow=true;g.add(q);return q;};
+  /* barricade: two striped boards on A-frame legs */
+  const bd=new THREE.BoxGeometry(BW,.16,.05),uv=bd.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*BW/2);stripe.map.wrapS=THREE.RepeatWrapping;[.5,.85].forEach(h=>add(bd,stripe,0,h,0));
+  [-BW/2+.12,BW/2-.12].forEach(lx=>{[-1,1].forEach(sd=>{const l=add(new THREE.BoxGeometry(.06,1,.06),leg,lx,.48,sd*.12);l.rotation.x=sd*.22;});
+    add(new THREE.CylinderGeometry(.07,.07,.06,10),lamp,lx,1.0,0);add(new THREE.BoxGeometry(.08,.06,.08),dark,lx,.95,0);});
+  /* cones on the way in (traffic comes from -z) */
+  const cg=new THREE.ConeGeometry(.16,.5,10),bg=new THREE.CylinderGeometry(.1,.12,.08,10),pg=new THREE.BoxGeometry(.34,.04,.34);
+  [[-W*.3,-1.0],[0,-1.3],[W*.3,-1.0]].forEach(([cx,cz])=>{add(pg,dark,cx,.02,cz);add(cg,cone,cx,.29,cz);add(bg,band,cx,.32,cz);});
+  /* the sign: on a post at the kerb, facing the traffic */
+  const sx=BW/2+.35;add(new THREE.CylinderGeometry(.04,.04,1.6,8),leg,sx,.8,-.4);
+  const sm=rwMat('sg',()=>new THREE.MeshLambertMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide,map:rwTex((c,w,h)=>{c.translate(w/2,h/2);c.rotate(Math.PI/4);c.fillStyle='#1c1c1c';c.fillRect(-w*.34,-h*.34,w*.68,h*.68);
+    c.fillStyle='#f28c28';c.fillRect(-w*.32,-h*.32,w*.64,h*.64);c.rotate(-Math.PI/4);c.fillStyle='#1c1c1c';c.font='900 30px Arial,sans-serif';c.textAlign='center';c.fillText('ROAD',0,-4);c.fillText('WORK',0,26);},128,128)}));
+  const sp=add(new THREE.PlaneGeometry(.9,.9),sm,sx,1.5,-.43);sp.rotation.y=Math.PI;sp.__rwSign=1;return g;}
 function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()=>0),roads=[],bridges=[],group=new THREE.Group();group.name='roads';scene.add(group);const M={},cars=[];
   /* keyed by type and colour: a road may carry its own colour (op.color), e.g. a sandy country lane */const mat=(k,c)=>M[k+(c||'')]||(M[k+(c||'')]=new THREE.MeshLambertMaterial({map:asphalt(c?Object.assign({},TY[k]||TY.street,{color:c}):(TY[k]||TY.street)),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   const plain=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:lin(c)}));
@@ -1121,6 +1145,13 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
   const glow=ctex(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,240,190,.9)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
   function addLamps(c){if(c.lamps)return;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),new THREE.MeshBasicMaterial({map:glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.set(2.6,.08,0);c.C.add(m);c.lamps=m;lg('headlights').add(new THREE.Object3D());}
   const FR=[],CU=[];const api={roads,
+    roadWorks(op){op=op||{};const J=api._J,pa=api._prof;if(!J)return 0;if(api.works){group.remove(api.works);}const g=new THREE.Group();g.name='roadworks';group.add(g);api.works=g;let n=0;
+      roads.forEach((r,k)=>{if(r.bridge||(op.types&&!op.types.includes(r.type)))return;const L=r.cv.getLength();if(L<3)return;
+        [0,1].forEach(t=>{if(J.some(j=>j.roads.some(([kk,tt])=>kk===k&&(t?tt>.98:tt<.02))))return;const e=r.cv.getPointAt(t);if(op.endOk&&op.endOk(e.x,e.z))return;
+          const u=t?1-Math.min(.45,1/L):Math.min(.45,1/L),p=r.cv.getPointAt(u),tg=r.cv.getTangentAt(u),sg=t?1:-1;
+          rwBarrier(g,p.x,r.prof?pa(r,u):H(p.x,p.z),p.z,Math.atan2(tg.x*sg,tg.z*sg),r.W||r.t.lanes*r.t.lw);n++;});});
+      /* a host that mirrors the map (the game) would show the sign's words back to front: flip them back */
+      api.fixMirror=()=>{try{g.updateMatrixWorld(true);const neg=g.matrixWorld.determinant()<0;g.traverse(q=>{if(q.__rwSign)q.scale.x=neg?-1:1;});}catch(e){}};api.fixMirror();return n;},
     /* a turning circle at a road end near x,z (Paul, 14 Nov 2026: roundabouts only at the end of a road, as a cul-de-sac): a ring one road wide
        round a small island, white kerbs, sized from the road */culdesac(x,z){CU.push([x,z]);},
     /* a roundabout where roads meet near x,z (3+ arms, any road type): sized from the widest road so the ring is one road wide and
@@ -1176,7 +1207,7 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
         if(SM){const box=(a,R)=>a.map((_,i)=>{let s=0,c=0;for(let k=Math.max(0,i-R);k<=Math.min(a.length-1,i+R);k++){s+=a[k];c++;}return s/c;});const sR=r.t.smoothR!=null?r.t.smoothR:5;/* per road: smoothR (box radius in 2-unit steps) and maxGrade, e.g. a short road bridge over a railway */let g=box(box(h,sR),sR);const st=(r.t.maxGrade||G6)*L/n;
           for(let i=1;i<g.length;i++)g[i]=Math.max(g[i-1]-st,Math.min(g[i-1]+st,g[i]));for(let i=g.length-2;i>=0;i--)g[i]=Math.max(g[i+1]-st,Math.min(g[i+1]+st,g[i]));r.prof=box(g,2);}else r.prof=h;
         r.pts=pts;r.n=n;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);});r.bb=[x0,z0,x1,z1];});
-      const profAt=(r,t)=>{const f=Math.max(0,Math.min(1,t))*r.n,i=Math.min(r.n-1,Math.floor(f)),u=f-i;return r.prof[i]*(1-u)+r.prof[i+1]*u;};
+      const profAt=(r,t)=>{const f=Math.max(0,Math.min(1,t))*r.n,i=Math.min(r.n-1,Math.floor(f)),u=f-i;return r.prof[i]*(1-u)+r.prof[i+1]*u;};api._J=J;api._prof=profAt;
       /* level every junction with all its arms, all at once (doing it one junction at a time left steps where two junctions sit close on one road):
          1 each pad takes the mean height of its arms, 2 neighbouring pads on one road are relaxed so the road between them stays under the grade cap,
          3 each road is pinned flat across every pad it meets and runs straight between pads closer than two blend lengths, else eases back over 12 units */
@@ -1778,9 +1809,9 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
           v.lamps.head.push(lamp(C,LM.head,.03,.1,.18,f*(L/2+.63),.78,.42),lamp(C,LM.head,.03,.1,.18,f*(L/2+.63),.78,-.42));}
         v.lamps.head.push(lamp(C,LM.cabin,L*.94,.34,1.33,0,1.36,0));
         [-L/2+.7,L/2-.7].forEach(x=>[-1,1].forEach(sd=>wheel(C,x,sd*.52,.2,.1,v.wheels)));C.userData.L=L+(cabE?.62:0);}
-      else{const L=4.4;box(C,L,1.35,1.3,'#e8e6e0',0,1.05,0);box(C,L*.96,.42,1.32,GLASS(),0,1.28,0);box(C,L,.14,1.32,'#c8344a',0,.62,0);box(C,L,.1,1.32,'#1d4f9c',0,1.62,0);
+      else{const L=4.4,BC=op.color||'#e8e6e0';/* op.color / accent / accent2 repaint the suburban set (Station Kit: the red Brick Town railcar) */box(C,L,1.35,1.3,BC,0,1.05,0);box(C,L*.96,.42,1.32,GLASS(),0,1.28,0);box(C,L,.14,1.32,op.accent||'#c8344a',0,.62,0);box(C,L,.1,1.32,op.accent2||'#1d4f9c',0,1.62,0);
         for(let k=0;k<2;k++)box(C,.5,.95,.02,'#3a4048',-L/4+k*L/2,.95,.66);v.lamps.head.push(lamp(C,LM.cabin,L*.94,.36,1.33,0,1.28,0));
-        if(cab){const f=i===0?1:-1;const nose=prof(C,[[0,.4],[.5,.4],[.5,1.0],[.25,1.7],[0,1.72]],1.28,'#e8e6e0',0,.04);nose.position.x=f*L/2;if(f<0)nose.scale.x=-1;v.lamps.head.push(lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,.4),lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,-.4));}
+        if(cab){const f=i===0?1:-1;const nose=prof(C,[[0,.4],[.5,.4],[.5,1.0],[.25,1.7],[0,1.72]],1.28,BC,0,.04);nose.position.x=f*L/2;if(f<0)nose.scale.x=-1;v.lamps.head.push(lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,.4),lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,-.4));}
         [-L/2+.6,L/2-.6].forEach(x=>[-1,1].forEach(s=>wheel(C,x,s*.52,.2,.1,v.wheels)));C.userData.L=L+(cab?.5:0);}
       v.cars.push(C);}
     v.g=v.cars[0];return v;}
@@ -2220,10 +2251,10 @@ const mk={
   wl(){clear(G.wl);E.wl=WaterLife.create({scene:G.wl,heightAt:Hg,level:doc.sea,bounds:BOUNDS});if(PLAYER)try{E.wl.setLayer('searocks',false);}catch(e){}/* no sea rocks (Paul, 15 Nov 2026) */},
   props(){clear(G.props);E.props=PropsEngine.create({scene:G.props,heightAt:Hg});doc.props.forEach(addProp);},
   road(){clear(G.road);E.road=RoadEngine.create({scene:G.road,heightAt:Hfn,smooth:true,maxGrade:.06});/* bike paths are their own network: where one meets a road it just crosses, no junction pad or sign (QA, 14 Nov 2026) */const GB=new THREE.Group();G.road.add(GB);E.bike=PLAYER?RoadEngine.create({scene:GB,heightAt:Hfn,smooth:true,maxGrade:.06}):null;
-    (doc.culs||[]).forEach(q=>{E.road.culdesac(q.x,q.z);if(E.bike)E.bike.culdesac(q.x,q.z);});doc.roads.forEach(r=>{if(r.pts.length<2)return;if(r.type==='bridge')E.road.bridge(r.pts,{type:'highway',height:4});else if(E.bike&&r.type==='bikepath')E.bike.road(rpts(r,5*CS),{type:r.type});else E.road.road(rpts(r,5*CS),r.type==='lane'&&PLAYER?{type:'lane',color:'#a08c6a'}:{type:r.type});});E.road.build();if(E.bike){E.bike.build();/* where it crosses a road the road is drawn on top */GB.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)){const q=m.material.clone();q.polygonOffset=true;q.polygonOffsetFactor=(q.polygonOffsetFactor||0)+2;q.polygonOffsetUnits=(q.polygonOffsetUnits||0)+2;m.material=q;}});}if(doc.roads.length&&!PLAYER)E.road.cars(doc.cars||0);/* player version: no generic traffic, only the island's own vehicles */},
+    (doc.culs||[]).forEach(q=>{E.road.culdesac(q.x,q.z);if(E.bike)E.bike.culdesac(q.x,q.z);});doc.roads.forEach(r=>{if(r.pts.length<2)return;if(r.type==='bridge')E.road.bridge(r.pts,{type:'highway',height:4});else if(E.bike&&r.type==='bikepath')E.bike.road(rpts(r,5*CS),{type:r.type});else E.road.road(rpts(r,5*CS),r.type==='lane'&&PLAYER?{type:'lane',color:'#a08c6a'}:{type:r.type});});E.road.build();/* road-work barricade + sign at every dead-end road (unfinished road, Paul, 12 Dec 2026; Look Lab ?roadworks until Paul approves) */if(window.ROADWORKS_LIVE||/[?&#]roadworks\b/.test(location.search+location.hash))try{E.road.roadWorks({types:['island','lane','street','arterial'],endOk:(x,z)=>(doc.paths||[]).some(p=>p.pts&&p.pts.length>1&&lineD(x,z,p.pts)<2.2)||doc.roads.some(r=>r.type==='bikepath'&&r.pts.length>1&&lineD(x,z,r.pts)<2.2)||onRail(x,z,1.5)||[].concat(doc.bld||[],doc.biz||[]).some(b=>Math.hypot(b.x-x,b.z-z)<4.5)||(doc.props||[]).some(p=>(p.k==='jetty'||p.k==='busstop')&&Math.hypot(p.x-x,p.z-z)<4)});}catch(e){}if(E.bike){E.bike.build();/* where it crosses a road the road is drawn on top */GB.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)){const q=m.material.clone();q.polygonOffset=true;q.polygonOffsetFactor=(q.polygonOffsetFactor||0)+2;q.polygonOffsetUnits=(q.polygonOffsetUnits||0)+2;m.material=q;}});}if(doc.roads.length&&!PLAYER)E.road.cars(doc.cars||0);/* player version: no generic traffic, only the island's own vehicles */},
   bld(){clear(G.bld);E.bld=BuildingKit.create({scene:G.bld,heightAt:Hg});const L=doc.bld.map(addBld);L.forEach((g,i)=>yard(g,doc.bld[i],G.bld));},
   biz(){clear(G.biz);const BB=BuildingKit.create({scene:G.biz,heightAt:Hg}),BP=PropsEngine.create({scene:G.biz,heightAt:Hg});E.biz={list:doc.biz.map(b=>makeBiz(b,BB,BP,G.biz))};E.bizBoats=[];E.biz.list.forEach((g,i)=>{const b=doc.biz[i];if(!g||!BIZ[b.t]||!BIZ[b.t].boat)return;
-      /* bought boats sail a loop round where they were put (Paul, 14 Nov 2026): the widest circle that stays in deep water */let R0=0;for(const R of[14,11,8,6,4]){let ok=true;for(let a=0;a<6.28&&ok;a+=.4)if(Hg(b.x+Math.cos(a)*R,b.z+Math.sin(a)*R)>doc.sea-.6)ok=false;if(ok){R0=R;break;}}
+      /* bought boats sail a loop round where they were put (Paul, 14 Nov 2026): the widest circle that stays in deep water */let R0=0;for(const R of[14,11,8,6,4]){let ok=true;for(let a=0;a<6.28&&ok;a+=.2)for(const r of[R-4,R,R+4])if(r>0&&Hg(b.x+Math.cos(a)*r,b.z+Math.sin(a)*r)>doc.sea-(r===R?.6:.15))ok=false;if(ok){R0=R;break;}}/* 4 units clear of the shore (Paul, 12 Dec 2026) */
       E.bizBoats.push({g,b,R:R0,ph:i*1.7,sp:{fishing:.05,party:.035,ferry:.03}[BIZ[b.t].boat]||.04});});E.biz.list.forEach((g,i)=>{const b=doc.biz[i];if(BIZ[b.t]&&!BIZ[b.t].boat)yard(g,b,G.biz);});},
   rail(){clear(G.rail);const R=railPts();if(R.length<2)return;const cv=new THREE.CatmullRomCurve3(R.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),P=cv.getSpacedPoints(Math.ceil(cv.getLength()/1.2));
     const sl=new THREE.MeshLambertMaterial({color:new THREE.Color('#6a4a32').convertSRGBToLinear()}),rl=new THREE.MeshLambertMaterial({color:new THREE.Color('#9aa0a6').convertSRGBToLinear()}),tg=new THREE.BoxGeometry(.28,.08,1.7),rg=new THREE.BoxGeometry(1,.07,.07);
@@ -2317,7 +2348,7 @@ const WATERV=['fishingboat','speedboat','yacht','kayak','houseboat'];
 const vehOK=k=>!PLAYER||(MASTER&&doc.town&&doc.town!=='rott')/* town maps in the master builder: every car, taxi, bus and truck */||k==='bike'||k==='islandbus'||k==='foodtruck'||WATERV.includes(k);
 function addVeh(o){const V=E.veh;let v;try{v=V.add(o.k,o.x,o.z,{rot:o.r||0,color:o.c||undefined});}catch(e){return null;}if(!o.go)return v;const c=VCAT(o.k),a=o.r||0,ca=Math.cos(a),sa=Math.sin(a);
   if((c==='road'||c==='bike')&&E.road&&E.road.roads){let best=0,bd=1e9,net=E.road;[E.road].concat(c==='bike'&&E.bike?[E.bike]:[]).forEach(N=>N.roads.forEach((r,i)=>{const d=lineD(o.x,o.z,r.pts.map(p=>Array.isArray(p)?p:[p.x,p.z]));if(d<bd){bd=d;best=i;net=N;}}));if(bd<8)V.drive(v,net,{road:best,t:.5});}
-  else if(c==='water'){/* the loop must stay in deep water (Paul, 15 Nov 2026: a boat sailed across the island); the widest one that fits, or stay moored */let P=null;for(const R of[Math.max(4,v.L*1.6),Math.max(3,v.L*1.1),2.5]){const Q=[];for(let i=0;i<16;i++){const q=i/16*Math.PI*2;Q.push([o.x+Math.cos(q)*R-ca*R,o.z+Math.sin(q)*R+sa*R]);}if(Q.every(p=>Hg(p[0],p[1])<doc.sea-.5)){P=Q;break;}}if(P)V.sail(v,P,{});}
+  else if(c==='water'){/* the loop must stay in deep water (Paul, 15 Nov 2026: a boat sailed across the island); the widest one that fits, or stay moored *//* and off the shore (Paul, 12 Dec 2026): no land within 4 units of the loop; the loop moves out to sea if it must */const SEAL=doc.sea,wetC=(x,z)=>{if(Hg(x,z)>=SEAL-.5)return false;for(let a=0;a<6.28;a+=.785)if(Hg(x+Math.cos(a)*4,z+Math.sin(a)*4)>=SEAL-.15)return false;return true;};let P=null;for(const off of[0,6,12,18,24,30]){for(let k=0;k<(off?8:1)&&!P;k++){const cx=o.x+Math.cos(k*.785)*off,cz=o.z+Math.sin(k*.785)*off;for(const R of[Math.max(4,v.L*1.6),Math.max(3,v.L*1.1),2.5]){const n=Math.max(20,Math.ceil(R*6.2832/1.2)),Q=[];let ok=true;for(let i=0;i<n&&ok;i++){const q=i/n*Math.PI*2,px=cx+Math.cos(q)*R,pz=cz+Math.sin(q)*R;if(!wetC(px,pz))ok=false;else if(i%Math.ceil(n/16)===0)Q.push([px,pz]);}if(ok){P=Q;break;}}}if(P)break;}if(P)V.sail(v,P,{});}
   else if(c==='air')V.fly(v,{runway:[[o.x,o.z],[o.x+ca*30,o.z-sa*30]],alt:v.kind==='airliner'?24:12,radius:v.kind==='airliner'?40:24});
   else if(c==='rail')V.rail(v,[[o.x,o.z],[o.x+ca*20,o.z-sa*20],[o.x+ca*40,o.z-sa*40]],{speed:3});
   return v;}

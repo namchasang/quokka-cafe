@@ -11,7 +11,7 @@ const CAFEB={on:CAFEB_LIVE||/[?&#]cafeb\b/.test(location.search+location.hash),e
 /* v2 (Paul, 12 Dec 2026 'เพิ่มความสะดวก และร้านค้าของตกแต่ง', Look Lab ?cafeb2): ↶ undo / ↷ redo, ▦ snap to a half-unit grid, ⧉ copy, 📦 put away into storage
    (S.cafeInv {k:n}, placing from storage is free), category tabs, 💾 three saved layouts (S.cafeLayouts) + put all away, 🛒 Deco Shop with
    today's 3 picks at 20% off (real-world day) and 10 new pieces unlocked by buying them (S.cafeOwn). Off: identical to v1. */
-var CAFEB2_LIVE=false;
+var CAFEB2_LIVE=true;
 const CB2=CAFEB.on&&(CAFEB2_LIVE||/[?&#]cafeb2\b/.test(location.search+location.hash));CAFEB.v2=CB2;
 if(CAFEB.on){
   const M={};const mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:new THREE.Color(c)}));
