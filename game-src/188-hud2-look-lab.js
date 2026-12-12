@@ -274,7 +274,9 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const tm=(typeof dayLabel==='function'?dayLabel():'Day '+S.day)+'  '+hh+':'+(mi<10?'0':'')+mi;
     let zn='island';try{zn=zoneOf(player.x);}catch(e){}if(player.x>1700&&player.x<1860)zn='srp';
     const Wx=(typeof WEATHERS!=='undefined'&&WEATHERS[S.wx||0])||{icon:'☀',label:''};
-    let q=null,tq=null;try{const L=QUESTS().filter(x=>x.open);q=L.find(x=>x.id==='main')||L[0];tq=L.find(x=>x.id===S.track);}catch(e){}
+    let q=null,tq=null;try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);tq=L.find(x=>x.id===S.track&&!dn(x))||null;
+      /* Paul, 12 Dec 2026: the card stayed on 'Bring Mum & Dad' after it was done and a tracked quest never showed. The card now shows the tracked quest; with none, the main goal while it is unfinished, then the next unfinished quest */
+      const mq=L.find(x=>x.id==='main');q=tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){}
     const ph=(()=>{try{return phase();}catch(e){return'';}})();
     const st=Math.round(S.stamina==null?100:S.stamina);
     const tg=typeof curQuest!=='undefined'?curQuest:null;const dist=tg?Math.round(Math.hypot(tg.x-player.x,tg.z-player.z)*10):null;

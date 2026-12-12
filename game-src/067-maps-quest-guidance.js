@@ -61,6 +61,7 @@ function questTarget(){const zq=zoneOf(player.x);if(zq==='hi'||zq==='vp'||zq==='
   const near=list=>{let b=null,bd=1e9;list.forEach(o=>{const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;b=o;}});return b;};
   if(zq==='freo'){const left=FREO_STOPS.filter(f=>!(S.fq&&S.fq[f.id]));if(left.length){let b=left[0],bd=1e9;left.forEach(f=>{const d=Math.hypot(f.x-player.x,f.z-player.z);if(d<bd){bd=d;b=f;}});return{x:b.x,z:b.z,label:b.label};}return{x:288,z:-17.6,label:'Ferry back to Rottnest'};}
   if(player.x>100)return basketCount()?{x:mei.x,z:mei.z,label:'Sell produce to Mei'}:{x:SPX,z:-8.6,label:'Ferry back to Rottnest'};
+  /* a quest the player chose to track wins over café work (Paul, 12 Dec 2026) */if(S.track&&S.track!=='main'){try{const tt=trackTarget(S.track);if(tt)return tt;}catch(e){}}
   if(phase()==='cafe'){const waiting=customers.filter(c=>c.state==='wait');
     if(player.carry){const mt=waiting.filter(c=>c.order===player.carry);if(mt.length){const c=near(mt);return{x:c.x,z:c.z,label:'Serve '+ITEMS[c.order].name};}}
     if(waiting.length){const c=waiting.reduce((a,b)=>a.patience<b.patience?a:b);const st=STATIONS.find(s=>s.key===c.order);return{x:st.x,z:IWz(0,-1.65),label:'Make '+ITEMS[c.order].name};}
