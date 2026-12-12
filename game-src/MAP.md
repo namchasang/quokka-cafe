@@ -285,7 +285,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-movepad.js | 26123-26157 | 3 | MOVEPAD |
 | 188-cafebuilder-look-lab.js | 26158-26289 | 18 | CAFEB_LIVE, CAFEB |
 | 188-howto-look-lab.js | 26290-26365 | 10 | HOWTO_LIVE, HOWTO |
-| 188-hud2-look-lab.js | 26366-26729 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 26730-26747 | 1 | PASSLOCK_LIVE |
-| 188-menu-words.js | 26748-26773 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26774-26795 | 3 | SHOT |
+| 188-brickquests.js | 26366-26552 | 25 | BRICKQ_LIVE, BRICKQ |
+| 188-hud2-look-lab.js | 26553-26916 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 26917-26934 | 1 | PASSLOCK_LIVE |
+| 188-menu-words.js | 26935-26960 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26961-26982 | 3 | SHOT |

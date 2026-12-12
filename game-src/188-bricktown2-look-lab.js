@@ -67,7 +67,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
     kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},radius:46},G0));
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
-  for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'teatree',size:.6+rnd()*.5});}catch(e){}}
+  for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
       paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]]},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
@@ -88,4 +88,4 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT};console.log('BRICK2 built');};
+  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2};console.log('BRICK2 built');};

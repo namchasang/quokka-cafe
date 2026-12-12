@@ -68,7 +68,7 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
   function setOn(e,on){e.on=on;(e.src.userData.frames||[]).forEach(f=>{f.__t3h=on;if(f.m)f.m.visible=!on;if(f.d)f.d.visible=!on;});e.g.visible=on;}
   const infoOf=o=>{const F=o.userData&&o.userData.frames;const c=F&&F[0]&&F[0].c;return c&&c.__toon;};
   const keyOf=t=>t.k+'|'+(t.apron||'')+'|'+(t.tint||'')+'|'+(t.v?JSON.stringify(t.v):'');
-  const isl=e=>{try{if(e.src===player.mesh)return zoneOf(player.x)==='island';const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
+  const isl=e=>{try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
   function adopt(o){const t=infoOf(o);if(!t||o.__toon)return;const gp=o.geometry&&o.geometry.parameters;if(!gp)return;
     const m=model(t,gp.height*Math.abs(o.scale.y));const e={src:o,frames:o.userData.frames,key:keyOf(t),g:m.g,u:m.u,q:m.isQ,on:false,px:o.position.x,pz:o.position.z,yaw:0,yawT:0,amp:0,ph:Math.random()*6,zt:0};
     o.__toon=e;TOON.list.push(e);if(o.parent)o.parent.add(e.g);e.g.position.copy(o.position);setOn(e,isl(e));}

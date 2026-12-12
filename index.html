@@ -19150,7 +19150,7 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
   function setOn(e,on){e.on=on;(e.src.userData.frames||[]).forEach(f=>{f.__t3h=on;if(f.m)f.m.visible=!on;if(f.d)f.d.visible=!on;});e.g.visible=on;}
   const infoOf=o=>{const F=o.userData&&o.userData.frames;const c=F&&F[0]&&F[0].c;return c&&c.__toon;};
   const keyOf=t=>t.k+'|'+(t.apron||'')+'|'+(t.tint||'')+'|'+(t.v?JSON.stringify(t.v):'');
-  const isl=e=>{try{if(e.src===player.mesh)return zoneOf(player.x)==='island';const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
+  const isl=e=>{try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
   function adopt(o){const t=infoOf(o);if(!t||o.__toon)return;const gp=o.geometry&&o.geometry.parameters;if(!gp)return;
     const m=model(t,gp.height*Math.abs(o.scale.y));const e={src:o,frames:o.userData.frames,key:keyOf(t),g:m.g,u:m.u,q:m.isQ,on:false,px:o.position.x,pz:o.position.z,yaw:0,yawT:0,amp:0,ph:Math.random()*6,zt:0};
     o.__toon=e;TOON.list.push(e);if(o.parent)o.parent.add(e.g);e.g.position.copy(o.position);setOn(e,isl(e));}
@@ -24034,7 +24034,7 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
 // entrance, registered as a stop 'brk' on the existing city train line (HUBS.train.stops), so stations everywhere list Brick Town and
 // the station here lists the rest. Arriving builds the map first (tripEnsure).
 var BRICK_LIVE=true;/* live: Paul, 12 Dec 2026 'เอา bricktown ขึ้นเกมจริง'; ?nobrick turns it off */
-const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick2?\b/.test(location.search+location.hash),v2:/[?&#]brick2\b/.test(location.search+location.hash),CX:1975,CZ:0};
+const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick[12]?\b/.test(location.search+location.hash),v2:!/[?&#]brick1\b/.test(location.search+location.hash)/* the detailed town is live (Paul, 12 Dec 2026 'ขึ้นเกมได้'); ?brick1 = first version */,CX:1975,CZ:0};
 if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   const k='brk',CX=BRICK.CX,CZ=BRICK.CZ,T=TRIPS[k]={x1:CX-64,x2:CX+64,z1:-46,z2:46,tour:null,name:'Brick Town',title:'Brick Town',bg:'#c8784c'};
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
@@ -24199,7 +24199,7 @@ if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   // on board a city train: a stop without a city-train platform (Brick Town) gets there the station way, so the fare is never lost
   {const w=()=>{if(typeof mtrGo!=='function'){setTimeout(w,500);return;}const _mg=mtrGo;mtrGo=function(from,to,i){try{if(!MTR.st[to]){MTR.menuFor=null;if(MTR.st[from])MTR.st[from].hold=false;return hubGo('train',to);}}catch(e){}return _mg.apply(this,arguments);};};w();}
   BRICK.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Train to Brick Town…',1.8);
-    setTimeout(()=>{player.bike=false;player.carry=null;player.lying=false;player.x=K.arrive[0];player.z=K.arrive[1];updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('Brick Town',2.4);},800);};
+    setTimeout(()=>{player.bike=false;player.carry=null;player.lying=false;player.x=K.arrive[0];player.z=K.arrive[1];try{player.mesh.position.set(player.x,groundY(player.x,player.z),player.z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('Brick Town',2.4);},800);};
   (function go(){if(!BRICK.lab)return;/* ?brick drops Kip at Brick Town once the game runs */try{if(running&&!overlay&&!dlgOpen()&&!transit&&typeof player!=='undefined'&&!BRICK.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){BRICK.went=1;BRICK.enter();return;}}catch(e){}setTimeout(go,800);})();
   window.__BRICK=BRICK;
 }catch(e){console.error('brick town',e);}})();
@@ -24272,7 +24272,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
     kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},radius:46},G0));
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
-  for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'teatree',size:.6+rnd()*.5});}catch(e){}}
+  for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
       paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]]},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
@@ -24293,7 +24293,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT};console.log('BRICK2 built');};
+  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2};console.log('BRICK2 built');};
 // ---------- Marlo's camper van and the fishing round (Paul, 23 Nov 2026) ----------
 // "ให้สร้างตัวละครใหม่เป็น NPC ที่ยืนอยู่ข้าง camper van ใน map rottnest เพื่อคุย ทำเควสตกปลารอบเกาะเควสนึงก็จะปลดล็อค camppark map"
 // Marlo, a travelling quokka (fictional), has parked her motorhome (the Camp Kit van) near Kip's café. Side quest "Fishing Round the
@@ -26363,6 +26363,193 @@ if(HOWTO.on){
       ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
   window.__HOWTO=HOWTO;
 }
+// ---------- Brick Town quests (Paul, 12 Dec 2026: 'ทำข้อ 1,2 เพราะเป็น quest หลัก จากนั้นทำ 3-5 เป็น side quest หลังจากนั้น ขึ้นเกมได้') ----------
+// Gameplay for the detailed Brick Town (parts 188-bricktown + 188-bricktown2, Mine Kit Engine). Two main pieces, then three side quests:
+//  1. Bricks are a building material. Once Foreman Ruby has shown Kip the brickworks, shops and businesses in the player Island Builder
+//     also need bricks (lib/engines/editor/editor.js brickOf: price/1000, 2..30); the stock is shared with the builder in localStorage
+//     'qc-brick' (S.bricks mirrors it for the save), 'qc-brick-on' turns the cost on, 'qc-brick-used' counts bricks laid.
+//  2. The brickworks mini-game: '🧱 Make bricks' at the kilns. Three taps with a needle in the green: mix the clay, press the mould, fire
+//     the kiln. A batch makes 2 + 2 per good tap (10 for three out of three); 6 batches a real day.
+//     1+2 are the main-story line 'brick' (Bricks for the island, giver Gus), opened after 'Island life' (howto) once the ferry is open.
+//  3. Fossicker's Luck (Old Nugget): fossick round the waste heaps (each spot once a real day): quartz, garnet, a miner's button, gold.
+//  4. Smoko Run (Digger Dan at the pit lookout): each real day Dan fancies one thing from Kip's bag (fish or a crop): coins + 4 bricks.
+//  5. Down the Pit (Jodie the haul-truck driver): ride a yellow haul truck down the spiral road, then a postcard of the pit.
+// Live with Brick Town v2 (BRICKQ_LIVE, ?nobrickquests = off). QA: window.__BRICKQ (mg, ride, H).
+var BRICKQ_LIVE=true;/* live: Paul, 12 Dec 2026 'ขึ้นเกมได้' */
+const BRICKQ={on:BRICKQ_LIVE&&typeof BRICK!=='undefined'&&BRICK.on&&BRICK.v2&&!/[?&#]nobrickquests\b/.test(location.search+location.hash)};window.__BRICKQ=BRICKQ;
+if(BRICKQ.on)(()=>{
+  const H=()=>{S.brick=S.brick||{};return S.brick;};
+  const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,String(v));}catch(e){}return null;};
+  const brickGet=()=>Math.max(0,+(LS('qc-brick')||0)||0);
+  const brickSet=n=>{LS('qc-brick',Math.max(0,n|0));S.bricks=Math.max(0,n|0);};
+  const addBricks=n=>{brickSet(brickGet()+n);H().made=(H().made||0)+n;};
+  BRICKQ.bricks=brickGet;
+  /* a save carries its bricks (and the builder switch) to a new device */
+  setInterval(()=>{try{if(!running||typeof S==='undefined')return;const b=brickGet();if(b===0&&(S.bricks||0)>0&&!H().sync)brickSet(S.bricks);H().sync=1;if(S.bricks!==brickGet())S.bricks=brickGet();
+    if(H().metRuby&&LS('qc-brick-on')!=='1')LS('qc-brick-on','1');}catch(e){}},2000);
+  const B2=()=>window.__BRICK2||null;
+  const inBrk=()=>{try{return zoneOf(player.x)==='brk'&&!!B2();}catch(e){return false;}};
+  const W=(lx,lz)=>{const b=B2();return[(b?b.CX:BRICK.CX)+lx,(b?b.CZ:BRICK.CZ)+lz];};
+  const walk=(x,z)=>{try{return B2().K.walk(x,z);}catch(e){return true;}};
+  function freeSpot(lx,lz){for(let r=0;r<9;r+=.6)for(let a=0;a<16;a++){const t=a/16*6.283,[x,z]=W(lx+Math.cos(t)*r,lz+Math.sin(t)*r);if(walk(x,z)&&walk(x+.6,z)&&walk(x-.6,z)&&walk(x,z+.6)&&walk(x,z-.6))return[x,z];}return W(lx,lz);}
+  const SP={};const spot=(k,lx,lz)=>SP[k]||(B2()?(SP[k]=freeSpot(lx,lz)):W(lx,lz));
+  const near=(P,r)=>P&&Math.hypot(P[0]-player.x,P[1]-player.z)<r;
+  const R=a=>a[Math.random()*a.length|0];
+  /* ---------------- the people of Brick Town (Anime Character Engine) ---------------- */
+  const NPC={};
+  function mkModel(cast,h,patch){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[cast]));if(patch)patch(sp);const C=ANIME_CHARS.create(sp,{gammaOut:true});
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.scale.setScalar(h*.95/(sp.h||1.6));return C;}
+  const hiVis=(c,hat)=>sp=>{sp.cloth=Object.assign({},sp.cloth,{shirt:c,trim:'#f4f2ec',pat:'plain'});sp.acc=Object.assign({},sp.acc,{scarf:c});if(hat)sp.hat=hat;};
+  const npc=(id,o)=>NPC[id]=Object.assign({id,h:1.5,C:null},o);
+  npc('ruby',{name:'Foreman Ruby',cast:'bob',where:()=>spot('ruby',-9.6,22.4),patch:hiVis('#f08a2a',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
+  npc('dan',{name:'Digger Dan',cast:'remy',where:()=>spot('dan',1.2,1.4),patch:sp=>{hiVis('#f2c230',{k:'beanie',c:'#f08a2a',b:'#f2c230'})(sp);sp.prop=null;}});
+  npc('nugget',{name:'Old Nugget',cast:'hoot',h:1.4,where:()=>spot('nugget',33,-12),patch:sp=>{sp.hat={k:'sun',c:'#c8a060',b:'#8a5a32'};sp.prop=null;}});
+  npc('jodie',{name:'Jodie',cast:'mina',h:1.45,where:()=>spot('jodie',9,12.5),patch:hiVis('#3a8ad8',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
+  const npcAt=k=>{const n=NPC[k];return n.x!=null?[n.x,n.z]:n.where();};
+  function npcTick(dt){const on=running&&!VISIT&&inBrk();for(const k in NPC){const n=NPC[k];
+    if(on&&!n.C){try{const P=n.where();n.x=P[0];n.z=P[1];n.C=mkModel(n.cast,n.h,n.patch);n.C.root.position.set(n.x,groundY(n.x,n.z),n.z);scene.add(n.C.root);}catch(e){console.warn('brickq npc',e);n.C=null;}}
+    else if(!on&&n.C){scene.remove(n.C.root);n.C=null;}
+    if(n.C){const dx=player.x-n.x,dz=player.z-n.z;if(Math.hypot(dx,dz)<7){const a=Math.atan2(dx,dz),r=n.C.root.rotation.y,df=((a-r+Math.PI*3)%(Math.PI*2))-Math.PI;n.C.root.rotation.y=r+df*Math.min(1,dt*4);}try{n.C.update(dt,0);}catch(e){}}}}
+  /* ---------------- 2. the brickworks mini-game ---------------- */
+  const KILN=()=>spot('kiln',-6.4,23.4);
+  const BATCHES=6;
+  function batchesLeft(){const h=H(),d=RDAY();if(h.mgDay!==d){h.mgDay=d;h.mgN=0;}return BATCHES-(h.mgN||0);}
+  const MG={el:null};BRICKQ.mg=MG;
+  function mgOpen(){if(MG.el)return;if(batchesLeft()<=0){say([{who:'Foreman Ruby',text:'The kilns are full for today, Kip. Come back tomorrow and we’ll fire another lot.'}]);return;}
+    const el=document.createElement('div');el.id='brkMG';el.style.cssText='position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(40,20,10,.35);font-family:inherit';
+    el.innerHTML='<div style="width:min(92vw,420px);background:#fbf3e4;border:3px solid #8a5a32;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);color:#3a2a1e;text-align:center">'+
+      '<div style="font-weight:700;font-size:18px">🧱 Brickworks</div><div id="brkMGst" style="margin:6px 0 10px;font-size:14px"></div>'+
+      '<div style="position:relative;height:30px;border-radius:15px;background:#e8d6b8;overflow:hidden;border:2px solid #b08050"><div id="brkMGg" style="position:absolute;top:0;bottom:0;background:#6ab04c"></div><div id="brkMGn" style="position:absolute;top:-2px;bottom:-2px;width:5px;background:#b8402a;border-radius:3px"></div></div>'+
+      '<div id="brkMGdots" style="margin:10px 0;font-size:20px;letter-spacing:6px"></div>'+
+      '<button id="brkMGb" class="btn" style="font-size:18px;padding:10px 28px">Tap!</button> <button id="brkMGx" class="btn" style="font-size:14px;padding:8px 12px;opacity:.8">Close</button></div>';
+    document.getElementById('app').appendChild(el);MG.el=el;overlay='brickmg';
+    const ST=[['Mix the clay','Tap when the needle is in the green: water and red clay, just right.',.30,1.1],['Press the mould','Press when the needle is in the green: a clean, square brick.',.22,1.45],['Fire the kiln','Open the damper in the green: hot enough, not too hot.',.15,1.85]];
+    const g={i:0,hits:[],t:0,lock:0,c:0,w:0,sp:0};MG.g=g;
+    const setStage=()=>{const s=ST[g.i];g.w=s[2];g.c=.15+Math.random()*(.7-g.w)+g.w/2;g.sp=s[3];g.t=Math.random()*2;el.querySelector('#brkMGst').innerHTML='<b>'+(g.i+1)+'/3 · '+s[0]+'</b><br>'+s[1];
+      const gg=el.querySelector('#brkMGg');gg.style.left=((g.c-g.w/2)*100)+'%';gg.style.width=(g.w*100)+'%';el.querySelector('#brkMGdots').textContent=[0,1,2].map(i=>i<g.hits.length?(g.hits[i]?'🟩':'🟥'):'⬜').join('');};
+    const pos=()=>.5-.5*Math.cos(g.t*g.sp*Math.PI);
+    let last=performance.now();const loop=now=>{if(!MG.el)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!g.lock)g.t+=dt;el.querySelector('#brkMGn').style.left='calc('+(pos()*100)+'% - 2px)';requestAnimationFrame(loop);};
+    const tap=()=>{if(g.lock||g.i>=3)return;const p=pos(),hit=Math.abs(p-g.c)<=g.w/2;g.hits.push(hit);try{sfx&&sfx(hit?'pop':'tick');}catch(e){}g.lock=1;
+      el.querySelector('#brkMGdots').textContent=[0,1,2].map(i=>i<g.hits.length?(g.hits[i]?'🟩':'🟥'):'⬜').join('');
+      setTimeout(()=>{g.lock=0;g.i++;if(g.i<3)setStage();else mgDone(g.hits.filter(Boolean).length);},650);};
+    MG.tap=tap;el.querySelector('#brkMGb').onclick=tap;el.querySelector('#brkMGx').onclick=()=>mgClose();
+    MG.key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tap();}if(e.key==='Escape')mgClose();};addEventListener('keydown',MG.key,true);
+    setStage();requestAnimationFrame(loop);}
+  function mgClose(){if(!MG.el)return;MG.el.remove();MG.el=null;removeEventListener('keydown',MG.key,true);if(overlay==='brickmg')overlay=null;}
+  function mgDone(h){mgClose();const n=h===3?10:2+2*h,d=H();d.mgN=(d.mgN||0)+1;d.batches=(d.batches||0)+1;addBricks(n);save();
+    popText('+'+n+' 🧱 bricks ('+brickGet()+')',{x:player.x,y:2.2,z:player.z});
+    const L=h===3?'Three out of three! Ten perfect bricks, Rottnest will love these.':h===2?'Good batch, '+n+' bricks. A touch more care and they’d all be perfect.':h===1?n+' bricks. Some cracked in the kiln, but that’s how you learn.':'Only two came out whole. Don’t worry, my first lot was all rubble!';
+    say([{who:'Foreman Ruby',text:L+' ('+batchesLeft()+' batches left today)'}]);}
+  /* ---------------- 3. fossicking round the waste heaps ---------------- */
+  const FINDS=[['nothing',.36],['quartz',.24,'a chunk of milky quartz',3],['garnet',.18,'a little red garnet',8],['button',.12,'an old miner’s brass button',5],['gold',.10,'a GOLD NUGGET',40]];
+  let FSP=null;function fossSpots(){if(FSP)return FSP;const b=B2();if(!b)return[];FSP=[];b.MK.HEAPS.forEach((hp,hi)=>{for(let a=0;a<12&&FSP.filter(f=>f.h===hi).length<2;a++){const t=a/12*6.283+hi,r=hp.r*.92*Math.max(hp.sx,hp.sz)+1.1;
+      const [x,z]=W(hp.x+Math.cos(t)*r,hp.z+Math.sin(t)*r);if(walk(x,z)&&!FSP.some(f=>Math.hypot(f.x-x,f.z-z)<5))FSP.push({i:FSP.length,h:hi,x,z});}});return FSP;}
+  function fossick(f){const h=H(),d=RDAY();if(h.fossDay!==d){h.fossDay=d;h.fossed=[];}if(h.fossed.includes(f.i)){toast('Already fossicked here today. Try another heap.',2.2);return;}h.fossed.push(f.i);
+    let u=Math.random(),k=FINDS[0];for(const F of FINDS){if(u<F[1]){k=F;break;}u-=F[1];}try{sfx&&sfx('pop');}catch(e){}
+    if(k[0]==='nothing'){popText('Just red dirt…',{x:player.x,y:2.2,z:player.z});save();return;}
+    h.finds=(h.finds||0)+1;h.box=h.box||{};h.box[k[0]]=(h.box[k[0]]||0)+1;const pay=k[3];S.coins+=pay;S.earned=(S.earned||0)+pay;save();
+    popText('Found '+k[2]+'! +'+pay+' coins',{x:player.x,y:2.2,z:player.z});if(k[0]==='gold')toast('✨ A gold nugget! Old Nugget will want to see this.',3);
+    if(step('bq_foss')===1&&h.finds>=5)toast('Five finds! Show Old Nugget your treasures.',3);}
+  /* ---------------- 4. Digger Dan's smoko ---------------- */
+  const WISH=()=>{const h=H(),d=RDAY();if(h.wishDay!==d){h.wishDay=d;h.fed=0;const L=['fish'].concat(Object.keys(CROPS).filter(k=>k!=='fish'&&!CROPS[k].lock&&!CROPS[k].tree).slice(0,4));h.wish=R(L);}return h.wish;};
+  const wName=k=>k==='fish'?'a fish':((CROPS[k]&&('a '+CROPS[k].name.toLowerCase()))||k);
+  function smoko(){const h=H(),k=WISH();if(h.fed){say([{who:'Digger Dan',text:'Still full from smoko, mate! See you tomorrow.'}]);return;}
+    if(!((S.inv&&S.inv[k])||0)){say([{who:'Digger Dan',text:'Smoko’s at ten! Today I’m dreaming of '+wName(k)+'. Got one in your bag? Bring it up to the lookout.'}]);return;}
+    S.inv[k]--;h.fed=1;h.smoko=(h.smoko||0)+1;const pay=rw(15);S.coins+=pay;S.earned=(S.earned||0)+pay;addBricks(4);save();popText('+'+pay+' coins · +4 🧱',{x:player.x,y:2.2,z:player.z});
+    const L=[{who:'Digger Dan',text:'You beauty! '+wName(k).replace(/^an? /,'').replace(/^./,c=>c.toUpperCase())+' for smoko. Here, a few coins and four bricks off the reject pile. They’re only a bit wonky.'}];
+    if(step('bq_smoko')===1&&h.smoko>=3){adv('bq_smoko',L);return;}say(L);}
+  /* ---------------- 5. the haul-truck ride ---------------- */
+  const RIDE={on:false};BRICKQ.ride=RIDE;
+  function ride(){const b=B2();if(!b||!b.TR||!b.TR.length||RIDE.on)return;const T=b.TR[0],P=b.PIT;const y0=P.road.getPointAt(0).y,y1=P.road.getPointAt(1).y;const top=y0>y1?0:1;
+    RIDE.on=true;RIDE.T=T;RIDE.t=0;RIDE.dur=18;RIDE.top=top;RIDE.back=[player.x,player.z];T.w=999;player.bike=false;transit=true;
+    say([{who:'Jodie',text:'Hop up in the cab! Hold on to your hat, it’s a long way down.'}]);
+    let lt=performance.now();const tick=()=>{if(!RIDE.on)return;const nw=performance.now(),dt=Math.min(.5,(nw-lt)/1000);lt=nw;RIDE.t+=dt;let k=Math.min(1,RIDE.t/(RIDE.dur*.5)),u=RIDE.t<RIDE.dur*.5?k:1-Math.min(1,(RIDE.t-RIDE.dur*.5)/(RIDE.dur*.5));
+      const uu=top===0?u:1-u,q=Math.min(.999,Math.max(.001,uu)),p=P.road.getPointAt(q),tg=P.road.getTangentAt(q);T.u=q;T.g.position.copy(p);T.g.rotation.y=Math.atan2(-tg.z,tg.x)+((top===0)===(RIDE.t<RIDE.dur*.5)?0:Math.PI);T.ld.visible=RIDE.t>RIDE.dur*.5;
+      const w=new THREE.Vector3();T.g.getWorldPosition(w);player.x=w.x;player.z=w.z;try{player.mesh.position.set(w.x,w.y+.35,w.z);}catch(e){}transit=true;
+      if(RIDE.t>=RIDE.dur){RIDE.on=false;T.w=1;transit=false;const [x,z]=RIDE.back;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}try{updateCamera(0,true);}catch(e){}
+        S.pc=S.pc||{};const first=!S.pc.brkhaul;if(first)S.pc.brkhaul=S.day||1;H().rode=(H().rode||0)+1;save();
+        const L=[{who:'Jodie',text:'Down to the bottom and back up with a load of clay. Not bad for your first shift, Kip!'}];if(first)L.push({who:'📮 Postcard',text:'Haul truck ride · Brick Town (in your album)'});
+        if(step('bq_pit')===1)adv('bq_pit',L);else say(L);return;}
+      requestAnimationFrame(tick);};requestAnimationFrame(tick);}
+  /* ---------------- side quests (moved on by this part only) ---------------- */
+  const step=id=>(S.sq&&S.sq[id])||0;const QS={};
+  function quest(q){q.zone='brk';q.mood=q.mood||'heart';q.steps.forEach(s=>{if(!s.zone)s.zone='brk';s.chk=()=>false;});QS[q.id]=q;SIDEQ.push(q);return q;}
+  function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();
+    if(i>=q.steps.length){const pay=rw(q.coins);S.coins+=pay;L.push({who:(q.mood==='funny'?'\u{1F602} ':'\u{1F49B} ')+'Side quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});if(S.track==='sq_'+id)S.track=null;}
+    try{save();}catch(e){}if(L.length)say(L,cb);else if(cb)cb();}
+  quest({id:'bq_foss',title:'Fossicker’s Luck',giver:'Old Nugget',coins:100,
+    desc:'Old Nugget has fossicked the Brick Town heaps for fifty years. He swears the miners threw out treasure with the waste rock, and he wants a young pair of eyes to prove it.',
+    steps:[{l:'Talk to Old Nugget by the waste heaps',tp:()=>npcAt('nugget')},{get l(){return 'Fossick round the waste heaps: 5 finds ('+Math.min(5,H().finds||0)+'/5)';},tp:()=>{const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];let b=null,bd=1e9;fossSpots().forEach(f=>{if(done.includes(f.i))return;const dd=Math.hypot(f.x-player.x,f.z-player.z);if(dd<bd){bd=dd;b=[f.x,f.z];}});return b;}},
+      {l:'Show Old Nugget your finds',tp:()=>npcAt('nugget')}],
+    outro:'Old Nugget keeps your best find on his windowsill “for luck”.'});
+  quest({id:'bq_smoko',title:'Smoko Run',giver:'Digger Dan',coins:80,mood:'funny',
+    desc:'Digger Dan drives a loader in the pit and lives for smoko, the ten o’clock break. The town bakery sold out of everything, and Dan is getting grumpy.',
+    steps:[{l:'Talk to Digger Dan at the pit lookout',tp:()=>npcAt('dan')},{get l(){return 'Bring Dan his smoko on 3 days ('+Math.min(3,H().smoko||0)+'/3) · today: '+wName(WISH());},tp:()=>npcAt('dan')}],
+    outro:'Dan still waves from his loader every time Kip comes to town, and the reject bricks keep coming.'});
+  quest({id:'bq_pit',title:'Down the Pit',giver:'Jodie',coins:90,
+    desc:'Jodie drives the yellow haul trucks up and down the spiral road all day. She says nobody really knows Brick Town until they’ve seen the bottom of the pit.',
+    steps:[{l:'Talk to Jodie by the haul road',tp:()=>npcAt('jodie')},{l:'Ride a haul truck down the pit with Jodie',tp:()=>npcAt('jodie')},{l:'Take a postcard photo of the pit from the lookout',tp:()=>W(2.2,4)}],
+    outro:'Jodie pinned your postcard of the pit in the truck cab.'});
+  /* the pit postcards (the photo button finds these; the truck ride gives its own) */
+  try{[['brkpit','Brick Town open pit','place',()=>[W(2.2,4)],4.5],['brkworks','Brick Town brickworks','place',()=>[W(-6.4,23.4)],4],['brkhall','Brick Town hall','place',()=>[W(-31.2,-2.6)],4],
+      ['brkhaul','Haul truck ride','place',()=>[],1]].forEach(([id,name,cat,pos,r])=>PCS.push({id,name,zone:'brk',cat,pos,r}));PC_TOTAL=PCS.filter(p=>!isSpecial(p.cat)).length;
+    if(typeof PC_HINTS!=='undefined')Object.assign(PC_HINTS,{brkpit:'Brick Town open pit · from the lookout at the end of the main street',brkworks:'Brick Town brickworks · the domed kilns',brkhall:'Brick Town hall · the clock tower',brkhaul:'Haul truck ride · ride with Jodie'});}catch(e){console.warn('brickq pc',e);}
+  setInterval(()=>{try{if(step('bq_pit')===2&&S.pc&&S.pc.brkpit)adv('bq_pit',[{who:'Jodie',text:'That’s the shot! Every terrace, all the way down.'}]);}catch(e){}},1200);
+  /* the way to Brick Town for the arrows: the ferry from the island, then the train from any city station */
+  function wayThere(){let z;try{z=zoneOf(player.x);}catch(e){return null;}if(z==='brk')return null;
+    if(z==='island'){const F=HUBS.ferry.stops.island;return{x:F.x,z:F.z,label:'Ferry to the city · then the train to Brick Town'};}
+    const T=HUBS.train.stops[z];if(T)return{x:T.x,z:T.z,label:'Train to Brick Town'};const F=HUBS.ferry.stops[z];if(F)return{x:F.x,z:F.z,label:'Ferry to the city'};return null;}
+  const _tg=sqTarget;sqTarget=function(id){const q=QS[id];if(!q)return _tg.apply(this,arguments);const s=q.steps[step(id)];if(!s)return null;
+    if(!inBrk())return wayThere();const P=s.tp&&s.tp();return P?{x:P[0],z:P[1],label:s.l}:null;};
+  /* ---------------- 1. the main-story line 'brick' ---------------- */
+  const wbu=()=>+(LS('qc-brick-used')||0)||0;
+  const inB=(P,label)=>P?{x:P[0],z:P[1],label}:null;
+  const CH={title:'Bricks for the island',giver:'Gus',coins:150,
+    intro:'Kip, Rottnest is growing faster than the timber can keep up. Shops need something sturdier: bricks! The best ones come from Brick Town, out in the red country. Take the ferry to the city, then the train. Ask for Foreman Ruby at the brickworks.',
+    outro:'A brick shop on Rottnest! Ruby will be proud. From now on, shops need bricks: make them at the Brick Town brickworks whenever you visit.',
+    steps:[
+      ['Go to Brick Town: ferry to the city, then the train',{check:()=>!!(H().visited||(S.seenZ&&S.seenZ.brk)),at:()=>{const w=wayThere();return w;}}],
+      ['Meet Foreman Ruby at the brickworks',{check:()=>!!H().metRuby,at:()=>inBrk()?inB(npcAt('ruby'),'Foreman Ruby · brickworks'):wayThere()}],
+      ['Make your first batch of bricks at the kilns',{check:()=>(H().batches||0)>=1,at:()=>inBrk()?inB(KILN(),'🧱 Make bricks'):wayThere()}],
+      ['Make 20 bricks',{check:()=>(H().made||0)>=20,at:()=>inBrk()?inB(KILN(),'🧱 Make bricks'):wayThere()}],
+      ['Build a shop with bricks in the Island Builder (Menu → Play → Island Builder)',{check:()=>{if(wbu()>0)return true;return false;},at:()=>null}]]};
+  const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.brick)D.brick={name:'Brick Town',short:'Brick Town',chapters:[CH]};return D;};
+  STORY_ORDER.push('brick');
+  const opened=()=>!!(S.story&&(S.story.howto||0)>=1)&&(typeof freoUnlocked!=='function'||freoUnlocked());
+  const _so=storyOpen;storyOpen=function(a){if(a==='brick')return opened()||!!H().visited;return _so(a);};
+  const _st=storyTarget;storyTarget=function(a){if(a!=='brick')return _st(a);const c=storyChap('brick');if(!c)return null;const s=chapSteps(c).find(x=>!stepDone(x));return s?stepTarget(s):null;};
+  setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;if(inBrk()&&!H().visited){H().visited=1;save();}
+    S.storyIntro=S.storyIntro||{};if(!storyOpen('brick')||S.storyIntro['brick:0']||((S.story||{}).brick||0)>0)return;
+    S.storyIntro['brick:0']=1;save();say([{who:'Gus',text:CH.intro},{who:'New chapter',text:'Brick Town · '+CH.title+'. Open Quests to track it, then tap Take me there.'}]);}catch(e){}},1500);
+  function talkRuby(){const h=H();if(!h.metRuby){h.metRuby=1;LS('qc-brick-on','1');save();
+      say([{who:'Foreman Ruby',text:'So you’re the café quokka from Rottnest! Gus wrote ahead. Welcome to Brick Town.'},
+        {who:'Foreman Ruby',text:'Every brick here starts as red clay from the pit. We mix it, press it in the mould and fire it in those domed kilns.'},
+        {who:'Foreman Ruby',text:'Have a go yourself: tap Make bricks by the kilns. Three good taps and you’ve got a perfect batch. Six batches a day, the kilns need their rest.'},
+        {who:'Foreman Ruby',text:'From now on, shops on your island need bricks in the Island Builder. Make plenty while you’re here!'}]);return;}
+    say([{who:'Foreman Ruby',text:R(['How are the bricks treating you, Kip? You’ve got '+brickGet()+' in your stock.','The kilns are hot. Fancy firing a batch?','Old Nugget reckons there’s gold in the heaps. Fifty years, and he’s found three nuggets.'])}]);}
+  /* ---------------- tap points ---------------- */
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!inBrk()||RIDE.on)return T;
+    for(let i=T.length-1;i>=0;i--)if(/^Brickworks$/.test(T[i].label||''))T.splice(i,1);
+    const K=KILN();if(H().metRuby)T.push({x:K[0],z:K[1],r:2.8,label:'🧱 Make bricks · '+batchesLeft()+' batches left today · you have '+brickGet(),act:mgOpen});
+    else T.push({x:K[0],z:K[1],r:2.8,label:'Brickworks · ask Foreman Ruby first',act:talkRuby});
+    const P=npcAt('ruby');T.push({x:P[0],z:P[1],r:2.4,label:'Talk to Foreman Ruby',act:talkRuby});
+    const N=npcAt('nugget');T.push({x:N[0],z:N[1],r:2.4,label:'Talk to Old Nugget',act:()=>{const s=step('bq_foss'),h=H();
+      if(s===0)adv('bq_foss',[{who:'Old Nugget',text:'Fifty years I’ve fossicked these heaps, young fella. The miners threw out the waste rock in a hurry, and a hurry misses things.'},{who:'Old Nugget',text:'Walk round the heaps and fossick. Quartz, garnets, the odd brass button, and if your luck’s in… gold! Find five things and show me.'}]);
+      else if(s===1&&(h.finds||0)>=5)adv('bq_foss',[{who:'Old Nugget',text:'Well I never! '+Object.keys(h.box||{}).map(k=>({quartz:'Quartz',garnet:'garnets',button:'a miner’s button',gold:'GOLD'}[k])).join(', ')+'. You’ve got the eye, Kip.'}]);
+      else say([{who:'Old Nugget',text:s===1?'Keep fossicking! '+(h.finds||0)+' finds so far. Each spot’s worth a look once a day.':'Each spot round the heaps is worth a look once a day. Gold’s still out there, I tell ya.'}]);}});
+    const D=npcAt('dan');T.push({x:D[0],z:D[1],r:2.4,label:'Talk to Digger Dan · smoko',act:()=>{if(step('bq_smoko')===0){adv('bq_smoko',[{who:'Digger Dan',text:'Mate, the bakery sold out again and smoko is the best part of my day! You run a café, right?'},{who:'Digger Dan',text:'Bring me something from your bag each day, a fish or something from your garden. I’ll pay, and you can have bricks off the reject pile.'}],()=>smoko());return;}smoko();}});
+    const J=npcAt('jodie');T.push({x:J[0],z:J[1],r:2.4,label:step('bq_pit')>=1?'🚛 Ride a haul truck with Jodie':'Talk to Jodie',act:()=>{if(step('bq_pit')===0){adv('bq_pit',[{who:'Jodie',text:'G’day! I drive the haul trucks down the spiral road. Nobody knows Brick Town till they’ve seen the bottom of the pit.'},{who:'Jodie',text:'Tap me again when you’re ready and hop in the cab.'}]);return;}ride();}});
+    const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];fossSpots().forEach(f=>{if(!done.includes(f.i)&&Math.hypot(f.x-player.x,f.z-player.z)<6)T.push({x:f.x,z:f.z,r:2.2,label:'🔍 Fossick here',act:()=>fossick(f)});});
+  }catch(e){console.warn('brickq targets',e);}return T;};
+  /* fossick spots show as small dirt marks with a pick */
+  let marks=null;function markTick(){if(!inBrk()){if(marks)marks.visible=false;return;}if(!marks){const S0=fossSpots();if(!S0.length)return;marks=new THREE.Group();marks.__islKeep=1;
+      S0.forEach(f=>{const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CircleGeometry(.7,12),new THREE.MeshLambertMaterial({color:0x7a3a1e}));m.rotation.x=-Math.PI/2;g.add(m);
+        const hd=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),new THREE.MeshLambertMaterial({color:0x8a5a32}));hd.position.set(.3,.4,.1);hd.rotation.z=.4;g.add(hd);const pk=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.08),new THREE.MeshLambertMaterial({color:0x6a6e74}));pk.position.set(.12,.82,.1);pk.rotation.z=.4;g.add(pk);
+        g.position.set(f.x,groundY(f.x,f.z)+.03,f.z);f.g=g;marks.add(g);});marks.traverse(o=>{o.__pxSkip=1;});scene.add(marks);}
+    marks.visible=true;const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];fossSpots().forEach(f=>{if(f.g)f.g.children[1].visible=f.g.children[2].visible=!done.includes(f.i);});}
+  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,((now||last)-last)/1000);last=now||last;try{npcTick(dt);markTick();}catch(e){}})();
+  Object.assign(BRICKQ,{H,NPC,fossSpots,fossick,smoko,rideGo:ride,mgOpen,addBricks,brickGet,step,CH});
+})();
 // ---------- HUD 2: cosy wood-and-cream HUD (Look Lab ?hud2, Paul 12 Dec 2026: "มีรูป hud กับ layout สามารถปรับตามนี้ได้ไม๊") ----------
 // Paul's two mock-ups: round map in a wood ring with time / place / weather pills beside it, the main story card under it, a dark
 // tracking banner top centre, coins + pause + settings top right, Bag / Map / Radio / Guide bottom left, Photo + the action button

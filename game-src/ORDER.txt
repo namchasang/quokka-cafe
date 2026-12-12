@@ -278,6 +278,7 @@
 188-movepad.js
 188-cafebuilder-look-lab.js
 188-howto-look-lab.js
+188-brickquests.js
 188-hud2-look-lab.js
 188-passlock.js
 188-menu-words.js

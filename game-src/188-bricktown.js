@@ -8,7 +8,7 @@
 // entrance, registered as a stop 'brk' on the existing city train line (HUBS.train.stops), so stations everywhere list Brick Town and
 // the station here lists the rest. Arriving builds the map first (tripEnsure).
 var BRICK_LIVE=true;/* live: Paul, 12 Dec 2026 'เอา bricktown ขึ้นเกมจริง'; ?nobrick turns it off */
-const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick2?\b/.test(location.search+location.hash),v2:/[?&#]brick2\b/.test(location.search+location.hash),CX:1975,CZ:0};
+const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick[12]?\b/.test(location.search+location.hash),v2:!/[?&#]brick1\b/.test(location.search+location.hash)/* the detailed town is live (Paul, 12 Dec 2026 'ขึ้นเกมได้'); ?brick1 = first version */,CX:1975,CZ:0};
 if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   const k='brk',CX=BRICK.CX,CZ=BRICK.CZ,T=TRIPS[k]={x1:CX-64,x2:CX+64,z1:-46,z2:46,tour:null,name:'Brick Town',title:'Brick Town',bg:'#c8784c'};
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
@@ -173,7 +173,7 @@ if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   // on board a city train: a stop without a city-train platform (Brick Town) gets there the station way, so the fare is never lost
   {const w=()=>{if(typeof mtrGo!=='function'){setTimeout(w,500);return;}const _mg=mtrGo;mtrGo=function(from,to,i){try{if(!MTR.st[to]){MTR.menuFor=null;if(MTR.st[from])MTR.st[from].hold=false;return hubGo('train',to);}}catch(e){}return _mg.apply(this,arguments);};};w();}
   BRICK.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Train to Brick Town…',1.8);
-    setTimeout(()=>{player.bike=false;player.carry=null;player.lying=false;player.x=K.arrive[0];player.z=K.arrive[1];updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('Brick Town',2.4);},800);};
+    setTimeout(()=>{player.bike=false;player.carry=null;player.lying=false;player.x=K.arrive[0];player.z=K.arrive[1];try{player.mesh.position.set(player.x,groundY(player.x,player.z),player.z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('Brick Town',2.4);},800);};
   (function go(){if(!BRICK.lab)return;/* ?brick drops Kip at Brick Town once the game runs */try{if(running&&!overlay&&!dlgOpen()&&!transit&&typeof player!=='undefined'&&!BRICK.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){BRICK.went=1;BRICK.enter();return;}}catch(e){}setTimeout(go,800);})();
   window.__BRICK=BRICK;
 }catch(e){console.error('brick town',e);}})();
