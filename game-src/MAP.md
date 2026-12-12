@@ -287,9 +287,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cafebuilder-look-lab.js | 26407-26649 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
 | 188-howto-look-lab.js | 26650-26725 | 10 | HOWTO_LIVE, HOWTO |
 | 188-brickquests.js | 26726-26961 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-hud2-look-lab.js | 26962-27327 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27328-27345 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27346-27382 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 27383-27431 | 5 | SCENES_LIVE, SCENES |
-| 188-menu-words.js | 27432-27457 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27458-27479 | 3 | SHOT |
+| 188-haul-look-lab.js | 26962-27061 | 12 | HAUL_LIVE, HAUL |
+| 188-hud2-look-lab.js | 27062-27427 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27428-27445 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27446-27482 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 27483-27531 | 5 | SCENES_LIVE, SCENES |
+| 188-menu-words.js | 27532-27557 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27558-27579 | 3 | SHOT |
