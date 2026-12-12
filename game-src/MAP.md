@@ -289,12 +289,13 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-howto-look-lab.js | 26742-26817 | 10 | HOWTO_LIVE, HOWTO |
 | 188-brickquests.js | 26818-27053 | 33 | BRICKQ_LIVE, BRICKQ |
 | 188-freo-ticketoffice.js | 27054-27101 | 5 | TIX_LIVE, TIX |
-| 188-haul-look-lab.js | 27102-27201 | 12 | HAUL_LIVE, HAUL |
-| 188-hud2-look-lab.js | 27202-27573 | 55 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27574-27591 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27592-27628 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 27629-27677 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 27678-27701 | 3 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 27702-27745 | 6 | FRESH_LIVE, FRESH |
-| 188-menu-words.js | 27746-27771 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27772-27793 | 3 | SHOT |
+| 188-farm-look-lab.js | 27102-27270 | 20 | FARM_LIVE, FARM |
+| 188-haul-look-lab.js | 27271-27370 | 12 | HAUL_LIVE, HAUL |
+| 188-hud2-look-lab.js | 27371-27742 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27743-27760 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27761-27797 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 27798-27846 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 27847-27870 | 3 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 27871-27914 | 6 | FRESH_LIVE, FRESH |
+| 188-menu-words.js | 27915-27940 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27941-27962 | 3 | SHOT |
