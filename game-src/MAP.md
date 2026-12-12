@@ -292,5 +292,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-passlock.js | 27444-27461 | 1 | PASSLOCK_LIVE |
 | 188-mapwarm.js | 27462-27498 | 3 | MAPWARM_LIVE, MAPWARM |
 | 188-scenes.js | 27499-27547 | 5 | SCENES_LIVE, SCENES |
-| 188-menu-words.js | 27548-27573 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27574-27595 | 3 | SHOT |
+| 188-story-phase1.js | 27548-27556 | 1 | STORY_CLOSED |
+| 188-menu-words.js | 27557-27582 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27583-27604 | 3 | SHOT |

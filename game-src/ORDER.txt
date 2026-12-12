@@ -285,5 +285,6 @@
 188-passlock.js
 188-mapwarm.js
 188-scenes.js
+188-story-phase1.js
 188-menu-words.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
