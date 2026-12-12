@@ -1,7 +1,7 @@
 // ---------- HUD 2: cosy wood-and-cream HUD (Look Lab ?hud2, Paul 12 Dec 2026: "มีรูป hud กับ layout สามารถปรับตามนี้ได้ไม๊") ----------
 // Paul's two mock-ups: round map in a wood ring with time / place / weather pills beside it, the main story card under it, a dark
-// tracking banner top centre, coins + pause + settings top right, Bag / Map / Radio / Guide bottom left, Photo + a round walk stick
-// bottom right, a ring menu round Kip (opened by the guide-book button top right; Paul 12 Dec 2026: no Bag/Map/Radio/Guide row at the bottom), and every panel (Quests, Bag, Guide, Radio, Settings, pause) in cream cards with wood tabs.
+// tracking banner top centre, coins + pause + settings top right, Bag / Map / Radio / Guide bottom left, Photo + the action button
+// bottom right, the round walk stick bottom left (Paul 12 Dec 2026), a ring menu round Kip (opened by the guide-book button top right; Paul 12 Dec 2026: no Bag/Map/Radio/Guide row at the bottom), and every panel (Quests, Bag, Guide, Radio, Settings, pause) in cream cards with wood tabs.
 // The old HUD elements stay in the page (their handlers keep working); this part hides them and draws its own pieces that read the
 // same state and press the old buttons. ?hud2 = on, ?nohud2 = off when live.
 var HUD2_LIVE=true;/* live: Paul, 12 Dec 2026 'ขึ้นเกมได้: hud2' */
@@ -98,10 +98,10 @@ body.hud2 #hud .leftcol,body.hud2 #hud .right,body.hud2 #trackBar,body.hud2 #joy
 .h2badge{position:absolute;right:calc(var(--h2u)*-6);top:calc(var(--h2u)*-6);min-width:calc(var(--h2u)*26);height:calc(var(--h2u)*26);border-radius:999px;background:#e2463c;color:#fff;border:calc(var(--h2u)*2.5) solid #fff;font:700 calc(var(--h2u)*14)/1 Fredoka,sans-serif;display:grid;place-items:center;padding:0 4px}
 .h2fl{position:absolute;pointer-events:none;width:calc(var(--h2u)*22);height:calc(var(--h2u)*22)}
 /* bottom right: photo + walk stick */
-#h2photo{position:absolute;right:calc(env(safe-area-inset-right,0px) + var(--h2u)*196);bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*24);width:calc(var(--h2u)*112);height:calc(var(--h2u)*112);border-radius:50%;
+#h2photo{position:absolute;right:calc(env(safe-area-inset-right,0px) + var(--h2u)*150);bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*20);width:calc(var(--h2u)*112);height:calc(var(--h2u)*112);border-radius:50%;
   background:radial-gradient(circle at 50% 40%,#fdf6e7,#ecd9b3);border:calc(var(--h2u)*4) solid #a8703f;box-shadow:inset 0 0 0 calc(var(--h2u)*2) #fffaf0,0 calc(var(--h2u)*4) 0 #6e4220,0 6px 12px rgba(0,0,0,.25);display:grid;grid-template-rows:1fr auto;justify-items:center;padding:calc(var(--h2u)*14) 0 calc(var(--h2u)*14)}
 #h2photo i{width:calc(var(--h2u)*52);height:calc(var(--h2u)*52)}#h2photo b{font-size:calc(var(--h2u)*18);font-weight:600}
-body.hud2 #movePad{left:auto!important;right:calc(env(safe-area-inset-right,0px) + var(--h2u)*14)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*14)!important;width:calc(var(--h2u)*172)!important;height:calc(var(--h2u)*172)!important;
+body.hud2 #movePad{right:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u)*14)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*14)!important;width:calc(var(--h2u)*172)!important;height:calc(var(--h2u)*172)!important;
   background:radial-gradient(circle,rgba(60,70,60,.42) 0 66%,rgba(40,48,40,.5) 67%)!important;box-shadow:0 0 0 calc(var(--h2u)*5) #a8703f,0 0 0 calc(var(--h2u)*8) #6e4220,0 6px 14px rgba(0,0,0,.3)!important}
 body.hud2 #movePad .nub{width:calc(var(--h2u)*70)!important;height:calc(var(--h2u)*70)!important;margin:calc(var(--h2u)*-35) 0 0 calc(var(--h2u)*-35)!important;background:rgba(255,255,255,.16)!important;box-shadow:0 0 0 calc(var(--h2u)*2) rgba(255,255,255,.35)!important;
   display:grid;place-items:center;padding:calc(var(--h2u)*12)}
@@ -109,19 +109,20 @@ body.hud2 #movePad .nub svg{width:100%;height:100%}
 body.hud2 #movePad .keys{position:absolute;left:0;right:0;top:calc(var(--h2u)*-24);text-align:center;font:600 calc(var(--h2u)*12) Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 /* action, ride, friend and camera buttons as wood rounds */
 body.hud2 #camBtn{display:none!important}
-body.hud2 #act{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*42)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*206)!important;width:calc(var(--h2u)*116)!important;height:calc(var(--h2u)*116)!important;
+body.hud2 #act{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*16)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*18)!important;width:calc(var(--h2u)*116)!important;height:calc(var(--h2u)*116)!important;
   background:radial-gradient(circle at 50% 38%,#ffd86b,#f2a93b)!important;border:calc(var(--h2u)*4) solid #a8641f!important;box-shadow:0 calc(var(--h2u)*4) 0 #6e3d10,0 6px 14px rgba(0,0,0,.3)!important;color:#4a2a08!important;font-family:Fredoka,Mitr,sans-serif!important;font-weight:700!important;font-size:calc(var(--h2u)*17)!important}
-body.hud2 #act.off{filter:grayscale(.5) brightness(.95);opacity:.8}
+body.hud2 #act.off{display:none!important}
 body.hud2 #act .key{color:#7a4a12!important;border-color:rgba(122,74,18,.4)!important;background:rgba(255,255,255,.35)!important}
 body.hud2 #rideBtn,body.hud2 #frBtn{width:calc(var(--h2u)*72)!important;height:calc(var(--h2u)*72)!important;background:radial-gradient(circle at 50% 40%,#fdf6e7,#ecd9b3)!important;border:calc(var(--h2u)*3) solid #a8703f!important;
   box-shadow:0 calc(var(--h2u)*3) 0 #6e4220,0 4px 10px rgba(0,0,0,.25)!important;color:#4a3020!important;font-family:Fredoka,Mitr,sans-serif!important;font-weight:600!important;font-size:calc(var(--h2u)*14)!important}
 body.hud2 #rideBtn small,body.hud2 #frBtn small{color:#8a6a4a!important}
-body.hud2 #rideBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*216)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important}
-body.hud2 #frBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*300)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*44)!important;border-color:#e0708a!important;color:#a23a5a!important}
+body.hud2 #rideBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*38)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important}
+body.hud2 #frBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*170)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important;border-color:#e0708a!important;color:#a23a5a!important}
 body.hud2 #rot{right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*84)!important;grid-template-columns:repeat(4,calc(var(--h2u)*40))!important;gap:calc(var(--h2u)*6)!important}
+body.hud2 #ibmGM{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;transform:none!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*134)!important;padding:6px 12px!important;font:700 12px Fredoka,system-ui,sans-serif!important}
 body.hud2 #rot button{width:calc(var(--h2u)*40)!important;height:calc(var(--h2u)*40)!important;border-radius:50%!important;background:rgba(253,246,231,.92)!important;border:calc(var(--h2u)*2.5) solid #a8703f!important;color:#6e4220!important;font-size:calc(var(--h2u)*18)!important;padding:0!important}
 /* dialogue on parchment */
-@media (min-height:521px){body.hud2 #dlg:not([style*=top]){bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*136)!important;max-width:min(760px,calc(100vw - 2*var(--h2u)*420))!important;min-width:min(520px,90vw)}}
+@media (min-height:521px) and (min-width:900px){body.hud2 #dlg:not([style*=top]){bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*136)!important;max-width:min(760px,calc(100vw - 2*var(--h2u)*420))!important;min-width:min(520px,90vw)}}
 body.hud2 #dlg{background:linear-gradient(#fdf7ea,#f4e6c8)!important;border:calc(var(--h2u)*3) solid #b07a45!important;border-radius:calc(var(--h2u)*18)!important;color:#3d2717!important;box-shadow:inset 0 0 0 2px #fffaf0,0 4px 0 #7a4a22,0 8px 18px rgba(0,0,0,.3)!important;font-family:Fredoka,Mitr,sans-serif!important}
 body.hud2 #dlg .who{background:#7a4a22!important;color:#ffe6a8!important;border:none!important;border-radius:999px!important;font-family:Fredoka,Mitr,sans-serif!important;font-weight:700!important;padding:3px 14px!important}
 body.hud2 #dlg p{color:#3d2717!important;font-weight:500}body.hud2 #dlg .more{color:#a8703f!important}
@@ -219,6 +220,9 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
 @media (max-height:520px),(max-width:700px){#h2quest li{font-size:calc(var(--h2u)*17)}#h2quest .hd b{font-size:calc(var(--h2u)*21)}.h2pill{font-size:calc(var(--h2u)*20)}}
 @media (max-width:900px){#h2track{max-width:34vw}}
 @media (max-height:520px){#h2quest .obj{display:none}}
+/* tall phones: coins drop under the pause and menu buttons so the pills never run into them */
+@media (max-width:560px){#h2tr{flex-wrap:wrap;justify-content:flex-end;width:calc(var(--h2u)*150);row-gap:calc(var(--h2u)*8)}#h2coins{order:2}
+  body.hud2 #rot{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*150)!important}body.hud2 #ibmGM{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*206)!important}}
 `;document.head.appendChild(css);
   // ---- build ----
   const H=document.createElement('div');H.id='hud2';H.hidden=true;H.setAttribute('aria-label','Game HUD');
