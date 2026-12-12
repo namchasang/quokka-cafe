@@ -51,7 +51,7 @@ if(HOWTO.on){
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something in the Island Builder (Menu ☰ → Play → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
+      ['Build something in the Island Builder (Menu 📖 → Settings → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
       ['Plant a crop in your garden and harvest it',{check:()=>Object.keys(S.cdex||{}).length>0,at:()=>{try{const p=PLOTS[0];return at(p.x,p.z,'Kip’s garden');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],

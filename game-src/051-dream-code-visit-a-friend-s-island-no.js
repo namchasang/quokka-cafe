@@ -21,7 +21,7 @@ async function qcSync(force){const m=qcMe();if(!m||VISIT||qcBusy)return;const no
   try{const o=Object.assign({},S);['time','served','earned','closed','waves','online'].forEach(k=>delete o[k]);o.savedAt=now;
     const j=await qcRpc('qc_sync',{p_code:m.code,p_secret:m.secret,p_owner:m.owner,p_island:m.island,p_snap:qcSnapOf(S,{owner:m.owner,island:m.island}),p_save:o,p_cafe:S.cafeLv||1});
     const newGifts=j.gifts>(qcStat.gifts||0)&&qcStat.ok;qcStat=Object.assign(qcStat,{at:Date.now(),ok:true,err:'',likes:j.likes,visits:j.visits,gifts:j.gifts});
-    if(newGifts||(j.gifts&&!qcStat.told)){qcStat.told=1;toast('\u{1F381} A friend left you a gift \u00b7 \u2630 \u2192 Island Code \u2192 Mailbox',4);}
+    if(newGifts||(j.gifts&&!qcStat.told)){qcStat.told=1;toast('\u{1F381} A friend left you a gift \u00b7 Menu → Settings → Island Code → Mailbox',4);}
   }catch(e){qcStat.ok=false;qcStat.err=e.message;qcStat.at=Date.now()-60000;}finally{qcBusy=false;if(overlay==='visit'&&icTab==='mine')renderIC();}}
 function qcSyncSoon(){if(!qcMe()||VISIT)return;clearTimeout(qcTimer);qcTimer=setTimeout(()=>qcSync(false),4000);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&qcMe()&&!VISIT)qcSync(true);});

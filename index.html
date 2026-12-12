@@ -3091,7 +3091,7 @@ function QUESTS(){const g=S.qg||{};return[
  {id:'main',title:'Bring Mum & Dad to Rottnest',giver:'Kip’s own goal',desc:'Kip left his little home in Victoria Park to open a café on Rottnest, the business he has dreamed of since he was small. Save enough coins to build a spare room and buy two ferry tickets, so Mum and Dad can move to the island and help run the café.',
   steps:[['Open Quokka Cafe each morning and serve tourists to earn coins',(S.servedTotal||0)>0],['Build the spare room for Mum & Dad (Wishlist · 120 coins)',!!S.wish.room],['Buy two ferry tickets (Wishlist · 150 coins)',!!S.wish.tickets]],reward:'Mum and Dad move in and help at the café every day',open:true},
  {id:'hq',title:'Start here: Caf\u00e9 HQ & Kip\u2019s Journey',giver:'From Gus \u00b7 Main Jetty',desc:'Kip\u2019s Journey (the Wishlist) is the main thing to work on: every item you buy grows the caf\u00e9 and moves the story forward, all the way to Mum and Dad moving to the island. You manage it from Caf\u00e9 HQ, where you also upgrade the caf\u00e9, choose its style, buy branches and teleport between your caf\u00e9s for free.',
-  steps:[['Open Caf\u00e9 HQ (\u2630 menu \u2192 Caf\u00e9 HQ)',!!g.hqOpen],['Find Kip\u2019s Journey (Wishlist) in the Rottnest tab',!!g.wishSeen],['Buy your first Wishlist item with caf\u00e9 coins',Object.keys(S.wish||{}).some(k=>S.wish[k])]],reward:'25 coins, and the road to Mum and Dad is clear',open:true},
+  steps:[['Open Café HQ (tap your coins, top right)',!!g.hqOpen],['Find Kip\u2019s Journey (Wishlist) in the Rottnest tab',!!g.wishSeen],['Buy your first Wishlist item with caf\u00e9 coins',Object.keys(S.wish||{}).some(k=>S.wish[k])]],reward:'25 coins, and the road to Mum and Dad is clear',open:true},
  ...storyQuests(),
  ...sqQuests(),
  {id:'shells',title:'Nana Wren’s lost shells',giver:'From Nana Wren · beside Rottnest Lighthouse',desc:'The morning tide carried off Nana Wren’s shell collection. Three shells washed up on East Beach. They only show up after the café closes at 4pm.',
@@ -3396,17 +3396,17 @@ const GUIDE_SYS=[
  ['Businesses and harbour','Buy island businesses, collect tills, upgrade the jetty for more ferries and customers.'],
  ['Homes and rent','Owned homes pay rent every night, plus 2 coins for each piece of furniture placed.'],
  ['Bag','See basket, furniture, seeds, keys and collections. Change outfits.'],
- ['Perth Pass','Rottnest Island, South Perth and Heirisson Island are free. Fremantle and Victoria Park need the Perth Pass: buy it on itch.io or Payhip, then open \u2630 \u2192 Perth Pass and type your code. The full itch.io and Google Play versions include it.'],
+ ['Perth Pass','Rottnest Island, South Perth and Heirisson Island are free. Fremantle and Victoria Park need the Perth Pass: buy it on itch.io or Payhip, then open Menu (📖 top right) → Settings → Perth Pass and type your code. The full itch.io and Google Play versions include it.'],
  ['Side quests','19 funny and heartfelt errands across Rottnest, South Perth, Heirisson Island, Fremantle and Victoria Park. They show in Quests with a laughing or heart icon. Track one to follow the red line; walk up to the marked place to talk. Some need a drink carried from the café counter, fish in your basket, or a visit after dark.'],
  ['Area stories','Each area has its own story in chapters: Rottnest (3), South Perth (3), Heirisson Island (1), Fremantle (3) and Victoria Park (2). A chapter starts when you arrive and leads you to places, people and activities, mostly by taking their postcards. Open Quests and press Track to follow the red line. Each finished chapter pays coins and opens the next one.'],
  ['Pause','Press the pause button (two bars) at the top right, or Esc on a keyboard, to stop time. The game also pauses by itself when you switch apps or tabs.'],
  ['Special events','Some mornings bring a surprise: a staff sick day (serve everyone yourself for bonus coins), a cruise crowd (double tourists), a heatwave (smoothies sell best) or a food critic (serve them fast for 80 coins). The event shows at 7:00 and in the clock box.'],
- ['Unstuck','If Kip ever gets stuck or can\u2019t move, open \u2630 \u2192 Unstuck. Kip hops to the nearest road sign or bus stop and any stuck ride or dialog is cleared.'],
+ ['Unstuck','If Kip ever gets stuck or can\u2019t move, open Menu (📖 top right) → Settings → Unstuck. Kip hops to the nearest road sign or bus stop and any stuck ride or dialog is cleared.'],
  ['Saving','The game saves automatically to one of 6 slots. Load another slot from the title screen.'],
- ['Island Code (visit friends online)','\u2630 \u2192 Island Code \u2192 Get my island code. You get a code like QK-4821 and your game backs up to the cloud by itself. Friends type your code to visit the newest version of your island, even when you are offline. While visiting you can \u2661 like the caf\u00e9, \u270e sign the guestbook and \U0001F381 leave a gift. Gifts and notes arrive in Island Code \u2192 Mailbox. Keep your recovery key secret: with it you can restore the island on a new phone. No internet? The Offline code tab still makes a Dream Code to paste.'],
- ['Caf\u00e9 chain','Buy Quokka Cafe branches at Geordie Bay (900), South Perth (1,500), Victoria Park (1,800) and Fremantle (2,500). Each earns every hour 7:00\u201316:00. Open \u2630 \u2192 Caf\u00e9 HQ from anywhere to collect tills, upgrade to Level 4, change style or hire a manager who banks the till at midnight.'],
- ['Radio','\u2630 \u2192 Radio: eight stations of original music made for the café (Island Café, the default, plays 17 songs made for the game; then Seaside Piano, Island Lo-fi, Lo-fi Beats, Lo-fi R&B, Sleep Lo-fi, Crystal Harbour, Asian Breeze). Every station except Seaside Piano and Asian Breeze plays named tracks you can skip; set the volume or turn it off.'],
- ['Caf\u00e9 upgrades and styles','Use the Caf\u00e9 plans sign beside the deck (or \u2630 \u2192 Caf\u00e9). Four levels: Kiosk, Caf\u00e9 (450), Bistro (900) and Destination caf\u00e9 (1,500), each adding a table and bonuses. Five styles: Classic Rotto, English Cottage, French Riviera, Japanese Ryokan and Seaside Mykonos (250 coins each to unlock, then switch for free).'],
+ ['Island Code (visit friends online)','Menu (📖 top right) → Settings → Island Code → Get my island code. You get a code like QK-4821 and your game backs up to the cloud by itself. Friends type your code to visit the newest version of your island, even when you are offline. While visiting you can \u2661 like the caf\u00e9, \u270e sign the guestbook and \U0001F381 leave a gift. Gifts and notes arrive in Island Code \u2192 Mailbox. Keep your recovery key secret: with it you can restore the island on a new phone. No internet? The Offline code tab still makes a Dream Code to paste.'],
+ ['Caf\u00e9 chain','Buy Quokka Cafe branches at Geordie Bay (900), South Perth (1,500), Victoria Park (1,800) and Fremantle (2,500). Each earns every hour 7:00\u201316:00. Tap your coins (top right) from anywhere to open Café HQ, then collect tills, upgrade to Level 4, change style or hire a manager who banks the till at midnight.'],
+ ['Radio','Menu (📖 top right) → Radio: the Island Café station plays 17 songs made for the game. Skip songs, set the volume or turn it off.'],
+ ['Caf\u00e9 upgrades and styles','Use the Caf\u00e9 plans sign beside the deck (or tap your coins, top right). Four levels: Kiosk, Caf\u00e9 (450), Bistro (900) and Destination caf\u00e9 (1,500), each adding a table and bonuses. Five styles: Classic Rotto, English Cottage, French Riviera, Japanese Ryokan and Seaside Mykonos (250 coins each to unlock, then switch for free).'],
  ['Seasons and calendar','Four Australian seasons of 28 days: Summer, Autumn, Winter, Spring. Weather follows the season (wetter winters). Tap the day in the clock card, or press C.'],
  ['Mail','Check the mailbox beside the caf\u00e9. Letters from Mum, friends and the notice board, sometimes with coins.'],
  ['Daily tasks','Three small tasks every morning, 15 coins each, plus a bonus for all three.'],
@@ -3430,7 +3430,7 @@ function renderGuide(){const T=$('#gdTabs');T.innerHTML='';[['start','How to pla
   const zoneFilter=()=>{const row=document.createElement('div');row.className='qtabs';[['all','All']].concat(Object.keys(ZN).map(k=>[k,ZN[k]])).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(guideZone===k?' on':'');b.textContent=l;b.onclick=()=>{guideZone=k;renderGuide();};row.appendChild(b);});B.appendChild(row);};
   if(guideTab==='start'){card('Your story','Kip the quokka opens a tiny café on Rottnest Island. Serve the ferry crowds, grow Perth Hills produce, save for the wishlist and bring Mum & Dad over. After that the game keeps going: buy businesses, homes and explore Perth.');
     card('A typical day','7:00 open the café → serve each ferry wave → 16:00 close → garden, explore, take the ferry or bus → 22:00 sleep. Check the tracked quest at the top of the screen, or under the minimap on phones.');
-    const g=document.createElement('div');g.className='gdKeys';GUIDE_KEYS.forEach(([a,b])=>{const x=document.createElement('b');x.textContent=a;const y=document.createElement('span');y.textContent=b;g.append(x,y);});card('Controls','Keyboard keys in brackets work on desktop; on phones use the on-screen buttons and the ☰ menu.',null,g);}
+    const g=document.createElement('div');g.className='gdKeys';GUIDE_KEYS.forEach(([a,b])=>{const x=document.createElement('b');x.textContent=a;const y=document.createElement('span');y.textContent=b;g.append(x,y);});card('Controls','Keyboard keys in brackets work on desktop; on phones use the on-screen buttons and the menu button (📖, top right).',null,g);}
   if(guideTab==='places'){zoneFilter();GUIDE_PLACES.filter(p=>guideZone==='all'||p[0]===guideZone).forEach(([z,n,t])=>card(n,t,ZN[z]));}
   if(guideTab==='quests'){QUESTS().forEach(q=>{const done=q.steps.length&&q.steps.every(s=>s[1]);const tag=!q.open?'Locked':done?'Done':S.track===q.id?'Tracking':'Open';const ul=document.createElement('ul');ul.className='gdSteps';q.steps.forEach(s=>{const li=document.createElement('li');li.textContent=(s[1]?'✓ ':'○ ')+s[0];if(s[1])li.className='ok';ul.appendChild(li);});
     const ex=document.createElement('div');ex.appendChild(ul);const rw=document.createElement('p');rw.className='gdRw';rw.textContent='Reward: '+q.reward;ex.appendChild(rw);if(q.open&&!done){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=S.track===q.id?'Tracking on map':'Track on map';b.disabled=S.track===q.id;b.onclick=()=>{S.track=q.id;save();renderGuide();toast('Tracking: '+q.title);};ex.appendChild(b);}
@@ -4445,7 +4445,7 @@ async function qcSync(force){const m=qcMe();if(!m||VISIT||qcBusy)return;const no
   try{const o=Object.assign({},S);['time','served','earned','closed','waves','online'].forEach(k=>delete o[k]);o.savedAt=now;
     const j=await qcRpc('qc_sync',{p_code:m.code,p_secret:m.secret,p_owner:m.owner,p_island:m.island,p_snap:qcSnapOf(S,{owner:m.owner,island:m.island}),p_save:o,p_cafe:S.cafeLv||1});
     const newGifts=j.gifts>(qcStat.gifts||0)&&qcStat.ok;qcStat=Object.assign(qcStat,{at:Date.now(),ok:true,err:'',likes:j.likes,visits:j.visits,gifts:j.gifts});
-    if(newGifts||(j.gifts&&!qcStat.told)){qcStat.told=1;toast('\u{1F381} A friend left you a gift \u00b7 \u2630 \u2192 Island Code \u2192 Mailbox',4);}
+    if(newGifts||(j.gifts&&!qcStat.told)){qcStat.told=1;toast('\u{1F381} A friend left you a gift \u00b7 Menu → Settings → Island Code → Mailbox',4);}
   }catch(e){qcStat.ok=false;qcStat.err=e.message;qcStat.at=Date.now()-60000;}finally{qcBusy=false;if(overlay==='visit'&&icTab==='mine')renderIC();}}
 function qcSyncSoon(){if(!qcMe()||VISIT)return;clearTimeout(qcTimer);qcTimer=setTimeout(()=>qcSync(false),4000);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&qcMe()&&!VISIT)qcSync(true);});
@@ -4703,7 +4703,7 @@ function openPass(where){if(VISIT)return;passFor=where||null;hideOverlays();cons
   const B=$('#psBuy');B.innerHTML='';if(!own){const a=document.createElement('button');a.type='button';a.className='btn';a.id='psBuyBtn';a.textContent='Buy Perth Pass \u00b7 '+PASS_PRICE;a.onclick=goBuyPass;B.appendChild(a);}
   
   $('#psInput').value='';$('#psMsg').textContent='';$('#psMsg').className='psMsg';$('#psInput').closest('label').hidden=own;$('#psRedeem').hidden=own;showOverlay('pass');}
-async function redeemPass(){const v=$('#psInput').value;const m=$('#psMsg');if(/^\s*GM/i.test(v)&&await gmCheck(v)){gmEnable();m.textContent='\u2605 Game Master account active: full game unlocked on this device.';m.className='psMsg ok';setTimeout(()=>{hideOverlays();toast('\u2605 Game Master mode \u00b7 open \u2630 \u2192 GM for tools',3.5);},900);return;}const c=passCodeShape(v);if(!c){const opened=goBuyPass();if(opened){m.textContent=(v.trim()?'That code isn\u2019t valid. ':'')+'Opening the Perth Pass shop ('+PASS_PRICE+'). Your code arrives by email after you pay.';m.className='psMsg bad';}return;}
+async function redeemPass(){const v=$('#psInput').value;const m=$('#psMsg');if(/^\s*GM/i.test(v)&&await gmCheck(v)){gmEnable();m.textContent='\u2605 Game Master account active: full game unlocked on this device.';m.className='psMsg ok';setTimeout(()=>{hideOverlays();toast('\u2605 Game Master mode \u00b7 open Menu → Settings → GM for tools',3.5);},900);return;}const c=passCodeShape(v);if(!c){const opened=goBuyPass();if(opened){m.textContent=(v.trim()?'That code isn\u2019t valid. ':'')+'Opening the Perth Pass shop ('+PASS_PRICE+'). Your code arrives by email after you pay.';m.className='psMsg bad';}return;}
   const btn=$('#psRedeem');m.textContent='Checking your code…';m.className='psMsg';btn.disabled=true;let r=null;try{r=await passRedeemServer(c);}catch(e){btn.disabled=false;m.textContent='Can’t reach the Perth Pass server right now. Check your internet and try again.';m.className='psMsg bad';return;}btn.disabled=false;
   if(!r||!r.ok){m.textContent=r&&r.reason==='limit'?'This code is already used on 3 devices. Email us if you need help.':'That code isn’t valid. Check it matches your email (QCP-XXXX-XXXX-XX).';m.className='psMsg bad';return;}
   S.pass=true;try{localStorage.setItem('qc-perth-pass','1');}catch(e){}save();m.textContent='Perth Pass unlocked! Fremantle and Victoria Park are open.';m.className='psMsg ok';$('#passBtn').textContent='Perth Pass \u2713';
@@ -5459,7 +5459,7 @@ function rw(c){return Math.round(c*rewardMult()/5)*5;}
 function sqDoneN(z){return SIDEQ.filter(q=>(!z||q.zone===z)&&sqStep(q)>=q.steps.length).length;}
 const JOURNEY=[
  {t:'Chapter 1 · A Kiosk by the Jetty',z:'Rottnest',lore:'Fresh out of university and all the way from Victoria Park, Kip steps off the ferry with an apron, a coffee machine and a promise to Mum and Dad: build a café so good they will want to move to the island.',
-  goals:[['Serve your first customers',()=>(S.servedTotal||0)>0,'Open at 7:00 and serve the ferry crowd','main'],['Learn Café HQ and this journal',()=>S.qg&&S.qg.hqDone,'☰ → Café HQ','hq'],['Buy the deck hammock',()=>S.wish.hammock,'Wishlist · 40 coins'],['Buy the twin-group espresso machine',()=>S.wish.machine,'Wishlist · 70 coins'],['Hire your first café staff',()=>(S.staff||0)>=1,'Wishlist · 50 coins'],['Grow and harvest your first crop',()=>S.qg&&S.qg.harvested,'Garden beds beside the café','garden'],['Help Nana Wren find her shells',()=>S.quest>=2,'Lighthouse, after 16:00','shells']]},
+  goals:[['Serve your first customers',()=>(S.servedTotal||0)>0,'Open at 7:00 and serve the ferry crowd','main'],['Learn Café HQ and this journal',()=>S.qg&&S.qg.hqDone,'Tap your coins (top right)','hq'],['Buy the deck hammock',()=>S.wish.hammock,'Wishlist · 40 coins'],['Buy the twin-group espresso machine',()=>S.wish.machine,'Wishlist · 70 coins'],['Hire your first café staff',()=>(S.staff||0)>=1,'Wishlist · 50 coins'],['Grow and harvest your first crop',()=>S.qg&&S.qg.harvested,'Garden beds beside the café','garden'],['Help Nana Wren find her shells',()=>S.quest>=2,'Lighthouse, after 16:00','shells']]},
  {t:'Chapter 2 · Mum & Dad Come Home',z:'Rottnest',lore:'The café is busy, but the spare room is empty. Two ferry tickets stand between Kip and the people who believed in a tiny quokka with a big dream.',
   goals:[['Upgrade the café to Level 2 · Café',()=>cafeLv()>=2,'Café HQ · 450 coins'],['Build the spare room for Mum & Dad',()=>S.wish.room,'Wishlist · 120 coins','main'],['Buy two ferry tickets',()=>S.wish.tickets,'Wishlist · 150 coins','main'],['Read all three island lore stones',()=>Object.keys(S.lore||{}).length>=3,'Glowing stones around the island','lore'],['Finish a Rottnest side quest',()=>sqDoneN('island')>=1,'Quests · laughing or heart icon'],['Collect 15 postcards',()=>pcCount()>=15,'Photo button near places, people and animals','postcards']]},
  {t:'Chapter 3 · Island Entrepreneur',z:'Rottnest',lore:'With family behind the counter, Kip looks at the island with new eyes: bikes, ice cream, a second café on Geordie Bay, and a bigger jetty for bigger ferries.',
@@ -5769,7 +5769,7 @@ function ambient(dt,t){weatherTick(dt,t);if(typeof WA!=='undefined'&&WA.fly)WA.f
     p.el.style.left=((tmpV.x+1)/2*r.width)+'px';p.el.style.top=((1-tmpV.y)/2*r.height)+'px';p.el.style.opacity=String(clamp(1.6-p.t,0,1));if(p.t>1.6){p.el.remove();pops.splice(i,1);}}}
 let last=performance.now();
 let errShown=0,transitT=0;
-function reportErr(where,e){try{console.error(where,e);}catch(_){}const n=performance.now();if(n-errShown>8000){errShown=n;toast('The quokka went for a quick smoko \u2615 \u00b7 \u2630 \u2192 Unstuck if Kip can\u2019t move ('+where+': '+(e&&e.message||e)+')',6);}}
+function reportErr(where,e){try{console.error(where,e);}catch(_){}const n=performance.now();if(n-errShown>8000){errShown=n;toast('The quokka went for a quick smoko \u2615 \u00b7 Menu → Settings → Unstuck if Kip can\u2019t move ('+where+': '+(e&&e.message||e)+')',6);}}
 function safeRun(where,fn){try{fn();}catch(e){reportErr(where,e);}}
 // ---------- engine for a bigger island: freeze still objects, cull far ones, batch small billboards ----------
 // Still objects stop recomputing their matrices every frame. A cheap check unfreezes anything the game moves.
@@ -19921,7 +19921,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
   function newJobs(){const n=(S.ilvl||1)>=3?4:3,types=['coffee','litter','quokka','lookout'].sort(()=>Math.random()-.5).slice(0,n);
     S.ij={day:S.day,jobs:types.map(t=>{const j={t,done:false};if(t==='coffee'){const p=randLand(.2,1.4);if(p){j.x=p.x;j.z=p.z;}}if(t==='litter'){const p=randLand(.2,1.6);if(p){j.x=p.x;j.z=p.z;j.left=5;}}if(t==='lookout'){let best=null,bd=-1;for(let i=0;i<60;i++){const q=randLand(5,99);if(!q)continue;const h=gy(q.x,q.z);if(h>bd){bd=h;best=q;}}if(best){j.x=best.x;j.z=best.z;}}return j;})};
     try{save();}catch(e){}}
-  function jobsTick(){if(!S)return;if(!S.ij||S.ij.day!==S.day){newJobs();if(onIsl())toast('📋 New island jobs today · ☰ → Play → Island jobs',4);litter.forEach(m=>scene.remove(m));litter=[];}
+  function jobsTick(){if(!S)return;if(!S.ij||S.ij.day!==S.day){newJobs();if(onIsl())toast('📋 New island jobs today · Menu → Settings → Island jobs',4);litter.forEach(m=>scene.remove(m));litter=[];}
     const J=S.ij.jobs;J.forEach((j,i)=>{const key='job'+i;if(j.done||j.x==null||!onIsl()){unpin(key);return;}pin(key,j.t==='coffee'?'#f2a640':j.t==='litter'?'#5fbf7a':'#6aa7ff',j.x,j.z);});
     // litter pieces round the litter spot
     const L=J.find(j=>j.t==='litter'&&!j.done&&j.x!=null);if(L&&onIsl()&&!litter.length){for(let k=0;k<L.left;k++){const a=k/L.left*6.283+Math.random(),r=1.4+Math.random()*2.4,x=L.x+Math.cos(a)*r,z=L.z+Math.sin(a)*r;
@@ -25673,7 +25673,7 @@ if(HOWTO.on){
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something in the Island Builder (Menu ☰ → Play → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
+      ['Build something in the Island Builder (Menu 📖 → Settings → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
       ['Plant a crop in your garden and harvest it',{check:()=>Object.keys(S.cdex||{}).length>0,at:()=>{try{const p=PLOTS[0];return at(p.x,p.z,'Kip’s garden');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
@@ -26055,6 +26055,32 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     D.querySelector('.pv').onclick=()=>{if(i>0)show(i-1);};D.querySelector('.nx').onclick=()=>{if(i<cards.length-1)show(i+1);};
     show(i);};
   HUD2.draw=draw;HUD2.wheel=wheel;window.__HUD2=HUD2;
+})();
+// ---------- Menu wording for HUD 2 (Paul, 12 Dec 2026: 'แก้ข้อความเลย') ----------
+// The ☰ button is gone: text now points to the menu (📖 book button, top right) → Settings, and to the coins for Café HQ.
+// The Thai lines are copied from the old English keys so the Thai mode keeps working.
+(()=>{const M='เมนู (📖 มุมขวาบน) → ตั้งค่า → ',m='เมนู → ตั้งค่า → ';
+  const P=[
+    ['Open Café HQ (☰ menu → Café HQ)','Open Café HQ (tap your coins, top right)',()=>'เปิด Café HQ (แตะยอดเหรียญมุมขวาบน)'],
+    ['☰ → Café HQ','Tap your coins (top right)',()=>'แตะยอดเหรียญมุมขวาบน'],
+    ['Rottnest Island, South Perth and Heirisson Island are free. Fremantle and Victoria Park need the Perth Pass: buy it on itch.io or Payhip, then open ☰ → Perth Pass and type your code. The full itch.io and Google Play versions include it.',
+     'Rottnest Island, South Perth and Heirisson Island are free. Fremantle and Victoria Park need the Perth Pass: buy it on itch.io or Payhip, then open Menu (📖 top right) → Settings → Perth Pass and type your code. The full itch.io and Google Play versions include it.',t=>t.replace('☰ → ',M)],
+    ['If Kip ever gets stuck or can’t move, open ☰ → Unstuck. Kip hops to the nearest road sign or bus stop and any stuck ride or dialog is cleared.',
+     'If Kip ever gets stuck or can’t move, open Menu (📖 top right) → Settings → Unstuck. Kip hops to the nearest road sign or bus stop and any stuck ride or dialog is cleared.',t=>t.replace('☰ → ',M)],
+    ['Keyboard keys in brackets work on desktop; on phones use the on-screen buttons and the ☰ menu.','Keyboard keys in brackets work on desktop; on phones use the on-screen buttons and the menu button (📖, top right).',t=>t.replace('เมนู ☰','ปุ่มเมนู 📖 มุมขวาบน')],
+    ['The quokka went for a quick smoko ☕ · ☰ → Unstuck if Kip can’t move (','The quokka went for a quick smoko ☕ · Menu → Settings → Unstuck if Kip can’t move (',t=>t.replace('☰ → ',m)],
+    ['★ Game Master mode · open ☰ → GM for tools','★ Game Master mode · open Menu → Settings → GM for tools',t=>t.replace('☰ → ',m)]];
+  /* the other guide lines: the same swaps on every old key that still has ☰ */
+  const EN=[['Open ☰ → Café HQ from anywhere to collect','Tap your coins (top right) from anywhere to open Café HQ, then collect'],['(or ☰ → Café)','(or tap your coins, top right)'],
+    ['then open ☰ → Perth Pass','then open Menu (📖 top right) → Settings → Perth Pass'],['☰ → Island Code → Get my','Menu (📖 top right) → Settings → Island Code → Get my']];
+  try{Object.keys(TH).forEach(k=>{if(k.indexOf('☰')<0)return;let n=k;EN.forEach(([a,b])=>{n=n.split(a).join(b);});if(n===k||TH[n]!=null)return;
+    TH[n]=TH[k].replace('เปิด ☰ → ศูนย์บัญชาการคาเฟ่','แตะยอดเหรียญมุมขวาบนเพื่อเปิดศูนย์บัญชาการคาเฟ่').replace('(หรือ ☰ → คาเฟ่)','(หรือแตะยอดเหรียญมุมขวาบน)').split('☰ → ').join(M);});}catch(e){}
+  try{P.forEach(([o,n,f])=>{const v=TH[o];if(v!=null&&TH[n]==null)TH[n]=f(v);});}catch(e){}
+  try{thLoad({
+    'Menu (📖 top right) → Radio: the Island Café station plays 17 songs made for the game. Skip songs, set the volume or turn it off.':'เมนู (📖 มุมขวาบน) → วิทยุ: สถานี Island Café เล่น 17 เพลงที่แต่งให้เกมนี้ ข้ามเพลง ปรับเสียง หรือปิดวิทยุได้',
+    'Build something in the Island Builder (Menu 📖 → Settings → Island Builder)':'สร้างอะไรสักอย่างใน Island Builder (เมนู 📖 → ตั้งค่า → Island Builder)',
+    '📋 New island jobs today · Menu → Settings → Island jobs':'📋 งานบนเกาะวันนี้มาแล้ว · เมนู → ตั้งค่า → Island jobs',
+    'Menu → Settings → Island Code → Mailbox':'เมนู → ตั้งค่า → รหัสเกาะ → ตู้จดหมาย'});}catch(e){}
 })();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.

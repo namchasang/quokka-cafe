@@ -40,7 +40,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
   function newJobs(){const n=(S.ilvl||1)>=3?4:3,types=['coffee','litter','quokka','lookout'].sort(()=>Math.random()-.5).slice(0,n);
     S.ij={day:S.day,jobs:types.map(t=>{const j={t,done:false};if(t==='coffee'){const p=randLand(.2,1.4);if(p){j.x=p.x;j.z=p.z;}}if(t==='litter'){const p=randLand(.2,1.6);if(p){j.x=p.x;j.z=p.z;j.left=5;}}if(t==='lookout'){let best=null,bd=-1;for(let i=0;i<60;i++){const q=randLand(5,99);if(!q)continue;const h=gy(q.x,q.z);if(h>bd){bd=h;best=q;}}if(best){j.x=best.x;j.z=best.z;}}return j;})};
     try{save();}catch(e){}}
-  function jobsTick(){if(!S)return;if(!S.ij||S.ij.day!==S.day){newJobs();if(onIsl())toast('📋 New island jobs today · ☰ → Play → Island jobs',4);litter.forEach(m=>scene.remove(m));litter=[];}
+  function jobsTick(){if(!S)return;if(!S.ij||S.ij.day!==S.day){newJobs();if(onIsl())toast('📋 New island jobs today · Menu → Settings → Island jobs',4);litter.forEach(m=>scene.remove(m));litter=[];}
     const J=S.ij.jobs;J.forEach((j,i)=>{const key='job'+i;if(j.done||j.x==null||!onIsl()){unpin(key);return;}pin(key,j.t==='coffee'?'#f2a640':j.t==='litter'?'#5fbf7a':'#6aa7ff',j.x,j.z);});
     // litter pieces round the litter spot
     const L=J.find(j=>j.t==='litter'&&!j.done&&j.x!=null);if(L&&onIsl()&&!litter.length){for(let k=0;k<L.left;k++){const a=k/L.left*6.283+Math.random(),r=1.4+Math.random()*2.4,x=L.x+Math.cos(a)*r,z=L.z+Math.sin(a)*r;

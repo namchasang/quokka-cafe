@@ -281,4 +281,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cafebuilder-look-lab.js | 25491-25622 | 18 | CAFEB_LIVE, CAFEB |
 | 188-howto-look-lab.js | 25623-25698 | 10 | HOWTO_LIVE, HOWTO |
 | 188-hud2-look-lab.js | 25699-26058 | 53 | HUD2_LIVE, HUD2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26059-26080 | 3 | SHOT |
+| 188-menu-words.js | 26059-26084 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26085-26106 | 3 | SHOT |

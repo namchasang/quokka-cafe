@@ -27,7 +27,7 @@ function ambient(dt,t){weatherTick(dt,t);if(typeof WA!=='undefined'&&WA.fly)WA.f
     p.el.style.left=((tmpV.x+1)/2*r.width)+'px';p.el.style.top=((1-tmpV.y)/2*r.height)+'px';p.el.style.opacity=String(clamp(1.6-p.t,0,1));if(p.t>1.6){p.el.remove();pops.splice(i,1);}}}
 let last=performance.now();
 let errShown=0,transitT=0;
-function reportErr(where,e){try{console.error(where,e);}catch(_){}const n=performance.now();if(n-errShown>8000){errShown=n;toast('The quokka went for a quick smoko \u2615 \u00b7 \u2630 \u2192 Unstuck if Kip can\u2019t move ('+where+': '+(e&&e.message||e)+')',6);}}
+function reportErr(where,e){try{console.error(where,e);}catch(_){}const n=performance.now();if(n-errShown>8000){errShown=n;toast('The quokka went for a quick smoko \u2615 \u00b7 Menu → Settings → Unstuck if Kip can\u2019t move ('+where+': '+(e&&e.message||e)+')',6);}}
 function safeRun(where,fn){try{fn();}catch(e){reportErr(where,e);}}
 // ---------- engine for a bigger island: freeze still objects, cull far ones, batch small billboards ----------
 // Still objects stop recomputing their matrices every frame. A cheap check unfreezes anything the game moves.
