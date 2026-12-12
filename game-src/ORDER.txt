@@ -254,6 +254,7 @@
 188-train-onrail.js
 188-worldmap-look-lab.js
 188-town3d-look-lab.js
+188-rail2-look-lab.js
 188-campfun-look-lab.js
 188-newquests-look-lab.js
 188-cafe-area-settle.js
