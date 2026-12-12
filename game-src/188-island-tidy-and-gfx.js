@@ -9,8 +9,10 @@ const ISLAND_STORE=[];
 (function(){
   const BOXES=[{id:'cottage-red-1',b:[-80.3,-39.7,-76.9,-36.4]},{id:'tower-house',b:[-82.8,-36.8,-79.5,-32.4]},{id:'cottage-red-2',b:[-87.2,-38.9,-83.8,-35.6]},{id:'cottage-green',b:[-85.2,-26.5,-81.8,-23.1]}];
   function store(){const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert(),B=new THREE.Box3();scene.updateMatrixWorld(true);
-    BOXES.forEach(bx=>{const [x1,z1,x2,z2]=bx.b,objs=[];scene.children.forEach(o=>{if(o.__stored||o.isLight||(o.name||'').startsWith('sea')||o.__g3)return;try{B.setFromObject(o).applyMatrix4(inv);}catch(e){return;}if(B.isEmpty())return;
-        const cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,w=B.max.x-B.min.x,d=B.max.z-B.min.z;if(w>6||d>6||B.max.y-B.min.y<.05)return;if(cx>x1-.3&&cx<x2+.3&&cz>z1-.3&&cz<z2+.3){objs.push(o);o.traverse(q=>q.layers.set(31));o.__stored=1;}});
+    /* speed (12 Dec 2026): each scene child is measured once, not once per box on every run (was ~150 ms every 3 s for the first minute of play) */
+    const CAND=[];scene.children.forEach(o=>{if(o.__stored||o.__tidySeen||o.isLight||(o.name||'').startsWith('sea')||o.__g3)return;try{B.setFromObject(o).applyMatrix4(inv);}catch(e){return;}if(B.isEmpty())return;o.__tidySeen=1;
+      const cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,w=B.max.x-B.min.x,d=B.max.z-B.min.z;if(w>6||d>6||B.max.y-B.min.y<.05)return;if(cx<-90||cx>-74||cz<-42||cz>-20)return;CAND.push([o,cx,cz]);});
+    BOXES.forEach(bx=>{const [x1,z1,x2,z2]=bx.b,objs=[];CAND.forEach(([o,cx,cz])=>{if(o.__stored)return;if(cx>x1-.3&&cx<x2+.3&&cz>z1-.3&&cz<z2+.3){objs.push(o);o.traverse(q=>q.layers.set(31));o.__stored=1;}});
       const cols=[];if(typeof colliders!=='undefined')colliders.forEach(c=>{if(c.x1>=x1-.5&&c.x2<=x2+.5&&c.z1>=z1-.5&&c.z2<=z2+.5){cols.push([c.x1,c.z1,c.x2,c.z2]);c.x1=c.x2=c.z1=c.z2=-9999;}});
       let e=ISLAND_STORE.find(q=>q.id===bx.id);if(!e){e={id:bx.id,box:bx.b,objs:[],cols:[]};ISLAND_STORE.push(e);}e.objs.push(...objs);e.cols.push(...cols);});console.log('TIDY stored '+ISLAND_STORE.map(s=>s.id+':'+s.objs.length).join(' '));}
   function pictures(){const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert(),B=new THREE.Box3();scene.updateMatrixWorld(true);let n=0;
