@@ -230,6 +230,7 @@
 188-engine-anime.js
 188-anime-cast.js
 188-engine-trees.js
+188-engine-minekit.js
 188-engine-islandmap.js
 188-lushisland-look-lab.js
 188-groves-look-lab.js
@@ -246,6 +247,7 @@
 188-cafeglb-look-lab.js
 188-camppark-look-lab.js
 188-bricktown.js
+188-bricktown2-look-lab.js
 188-campfish-quest.js
 188-fish2-look-lab.js
 188-menu-unlocks.js

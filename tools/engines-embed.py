@@ -5,7 +5,7 @@ import os
 P={'terrain':('Terrain Engine','terrain/terrain.js'),'foliage':('Foliage Engine','foliage/foliage.js'),'road':('Road Engine','road/road.js'),
  'building':('Building Kit','building/building.js'),'props':('Props Engine','props/props.js'),'vehicle':('Vehicle Engine','vehicle/vehicle.js'),
  'life':('Life Engine','life/life.js'),'waterlife':('Water Life','water-sea/waterlife.js'),'sky':('Sky & Weather Engine','sky/sky.js'),
- 'streams':('Stream & Falls Engine','streams/streams.js'),'campkit':('Camp Kit Engine','campkit/campkit.js'),
+ 'streams':('Stream & Falls Engine','streams/streams.js'),'campkit':('Camp Kit Engine','campkit/campkit.js'),'minekit':('Mine Kit Engine','minekit/minekit.js'),
  'anime':('Anime Character Engine','characters/anime.js'),'trees':('Tree Engine','trees/trees.js'),
  'islandmap':('Island Map loader','islandmap/islandmap.js')}
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

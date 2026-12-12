@@ -8,7 +8,7 @@
 // entrance, registered as a stop 'brk' on the existing city train line (HUBS.train.stops), so stations everywhere list Brick Town and
 // the station here lists the rest. Arriving builds the map first (tripEnsure).
 var BRICK_LIVE=true;/* live: Paul, 12 Dec 2026 'เอา bricktown ขึ้นเกมจริง'; ?nobrick turns it off */
-const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick\b/.test(location.search+location.hash),CX:1975,CZ:0};
+const BRICK={on:BRICK_LIVE&&!/[?&#]nobrick\b/.test(location.search+location.hash),lab:/[?&#]brick2?\b/.test(location.search+location.hash),v2:/[?&#]brick2\b/.test(location.search+location.hash),CX:1975,CZ:0};
 if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   const k='brk',CX=BRICK.CX,CZ=BRICK.CZ,T=TRIPS[k]={x1:CX-64,x2:CX+64,z1:-46,z2:46,tour:null,name:'Brick Town',title:'Brick Town',bg:'#c8784c'};
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
@@ -19,6 +19,7 @@ if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
   // the station entrance: one more stop on the city train line
   try{if(typeof HUBS!=='undefined'&&HUBS.train&&!HUBS.train.stops[k])HUBS.train.stops[k]={n:'Brick Town Station',x:STX,z:STZ};}catch(e){}
   TRIP_BUILD[k]=function(G,K){
+    if(BRICK.v2&&typeof window.BRICK2_BUILD==='function'&&typeof MINEKIT_ENGINE!=='undefined'){try{window.BRICK2_BUILD(G,K,{CX,CZ,STX,STZ});BRICK.built=true;return;}catch(e){console.error('brick2',e);}}
     const V=(x,y,z)=>new THREE.Vector3(x,y,z);let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
     const R0=new THREE.Group();R0.name='brickTown';R0.position.set(CX,0,CZ);R0.__pxSkip=1;G.add(R0);G.__pxSkip=1;
     const gtex=(()=>{const d=new Uint8Array([120,120,120,255,195,195,195,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();

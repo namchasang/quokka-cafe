@@ -1,0 +1,91 @@
+// ---------- Brick Town, detailed (Look Lab ?brick2, Paul 12 Dec 2026: "เริ่ม Mine Kit Engine กับ Brick Town เวอร์ชันละเอียดเลย") ----------
+// The same town, rebuilt with the engines like the camp and Rottnest: the Terrain Engine's ground in outback reds (dry olive grass
+// in patches, wind-rippled red sand, rock on the slopes, close-up grit), the Road Engine's main street with kerbs and footpaths and
+// a gravel haul road out to the pit, the Building Kit's heritage shops with tin verandahs, the hotel and cottages, the Props Engine's
+// lamps, benches and fences, the Foliage and Tree Engines' gums, wattles and saltbush, the Life Engine's townsfolk and kangaroos, and
+// the new Mine Kit Engine (lib/engines/minekit, part 188-engine-minekit.js): the terraced open pit with its spiral haul road and
+// trucks, waste heaps raised into the ground, headframe, chimney, water tower, processing plant, brick kilns and brick stacks.
+// Part 188-bricktown builds this instead of the first version when the page has ?brick2 (and drops Kip there). Players keep v1.
+window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
+  const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
+  let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+  // ---- the land: gentle swells, the lookout hill, then the Mine Kit digs the pit and raises the heaps ----
+  const swell=(x,z)=>(Math.sin(x*.07+z*.05)*.5+Math.sin(x*.19-z*.13)*.25)*.45+2.6*Math.exp(-((x+56)*(x+56)/90+(z-33)*(z-33)/60));
+  let HFN=swell;const MK=MINEKIT_ENGINE.create(Object.assign({heightAt:(x,z)=>HFN(x,z)},G0));R0.add(MK.root);
+  const PIT=MK.pit(22,4,{r:17,benches:7,dh:1.2});
+  MK.heap(47,-14,{r:10,h:4.2});MK.heap(57,10,{r:8,h:3.4,ry:.6});MK.heap(32,-27,{r:7,h:3});
+  const g1=(x,z)=>MK.groundAt(x,z,swell(x,z));
+  // ---- roads first (the ground is fitted to their beds) ----
+  const RG=new THREE.Group();R0.add(RG);const N=RoadEngine.create(Object.assign({scene:RG,heightAt:g1,smooth:true,maxGrade:.06},G0));
+  const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30]],HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
+  N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
+  N.road([[-24,-24],[-38,-24]],{type:'lane',color:'#b88a5e'});
+  N.build();const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
+  // ---- ground ----
+  const T=TerrainEngine.create(Object.assign({size:[134,100],center:[0,0],res:.5,heightAt:g2,seaLevel:-40,noBeach:true,detail:true,
+    sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3+Math.sin(x*.05+z*.13)*.4;return Math.max(0,Math.min(1,.8+n*.5));},
+    palette:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'},
+    paths:[{pts:[[-30,-24],[-30,-12]],w:2,kind:'gravel'},{pts:[[-6,10],[-6,22]],w:2.4,kind:'gravel'}]},G0));
+  R0.add(T.mesh);T.mesh.receiveShadow=true;try{T.setLayer&&T.setLayer('pebbles',false);}catch(e){}
+  // ---- buildings: the main street, the town hall with its clock tower, the corner hotel, the station, cottages ----
+  const BG=new THREE.Group();R0.add(BG);const BK=BuildingKit.create(Object.assign({scene:BG,heightAt:g2},G0));const solidsB=[];
+  const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g)solidsB.push(g);return g;};
+  const WALL=['#e9c99a','#d98f6a','#f0dfc0','#c96b4c','#e6b98a','#f3e6cf','#d7a06f'],AW=['#b34a32','#3e7d5c','#2f6f9a','#e8a33a'];
+  const SIGNS=['GENERAL STORE','RED DIRT CAFE','HARDWARE','BAKERY','MINERS ARMS','PICK & SHOVEL','POST OFFICE','DRAPERY','CHEMIST','NEWSAGENT'];let si=0;
+  for(let i=0;i<9;i++){const x=-52+i*5.2;if(Math.abs(x+24)<4)continue;
+    bld({x,z:.2,rot:0,w:4.6,d:5,floors:1+(i%3===1?1:0),style:i%2?'shop':'heritage',wall:WALL[i%7],roof:'flat',verandah:true,awning:AW[i%4],sign:SIGNS[si++%SIGNS.length]});
+    if(x>-36&&x<-26)continue;/* the hotel's corner */bld({x,z:11.8,rot:Math.PI,w:4.6,d:5,floors:1,style:i%2?'heritage':'shop',wall:WALL[(i+3)%7],roof:'flat',verandah:true,awning:AW[(i+1)%4],sign:SIGNS[si++%SIGNS.length]});}
+  bld({x:-31,z:12.4,rot:Math.PI,w:8,d:6,floors:2,style:'pub',wall:'#e3c08c',roof:'hip',roofColor:'#b34a32',verandah:true,sign:'COMMERCIAL HOTEL'});
+  // town hall: Building Kit body + a clock tower made here
+  {const hx=-24-7.2,hz=-6.2;bld({x:hx,z:hz,rot:0,w:7,d:6,floors:2,style:'heritage',wall:'#e8cf8e',roof:'hip',roofColor:'#c9573c',sign:'TOWN HALL'});
+   const tw=new THREE.Group();tw.position.set(hx,g2(hx,hz-1),hz-1);R0.add(tw);const M=c=>new THREE.MeshLambertMaterial({color:c});
+   const tb=new THREE.Mesh(new THREE.BoxGeometry(2.1,4.4,2.1),M('#edd69a'));tb.position.y=6.4+2.2;tw.add(tb);
+   const cf=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.08,24),M('#fffaf0'));cf.rotation.x=Math.PI/2;cf.position.set(0,9.6,1.08);tw.add(cf);
+   [[0,.5],[.35,0]].forEach(([a,b])=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.04),M('#2a2a2a'));h.position.set(a*.3,9.6+b*.3,1.14);h.rotation.z=a?-.9:0;tw.add(h);});
+   const sp=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.8,4),M('#c9573c'));sp.rotation.y=Math.PI/4;sp.position.y=11.7;tw.add(sp);tw.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});}
+  bld({x:-30,z:-27.4,rot:0,w:8,d:4,floors:1,style:'heritage',wall:'#e8cf9a',roof:'gable',roofColor:'#b34a32',verandah:true,sign:'BRICK TOWN STATION'});
+  const HOUSE=['cottage','house','cottage','bungalow'];let hk=0;
+  for(const [z0,rot] of [[-14,0],[24,Math.PI]])for(let x=-54;x<=-4;x+=6.4){if(Math.abs(x+24)<4||(z0<0&&(Math.hypot(x+40,z0+18)<6||Math.hypot(x+12,z0+20)<5||Math.hypot(x+6,z0+15)<5)))continue;if(z0>0&&x>-12)continue;
+    bld({x:x+(rnd()-.5),z:z0+(rnd()-.5)*1.5,rot,w:5,d:5,floors:1,style:HOUSE[hk++%4],wall:['#f1e7d2','#e3c9a6','#d9b48c','#efe3c4'][hk%4],roof:'gable',roofColor:['#a7aeb3','#b34a32','#8f969b'][hk%3],verandah:hk%2===0});}
+  // ---- the mine and the brickworks (Mine Kit), standing on the finished ground ----
+  HFN=g2;
+  MK.headframe(-40,-18,{h:9,ry:.2});MK.chimney(-12,-20,{h:12});MK.waterTower(-6,-14);MK.plant(46,26,{ry:Math.PI});MK.fuel(44,-2);MK.office(28,30,{n:2});
+  MK.kiln(-11,27);MK.kiln(-6.4,27);MK.kiln(-1.8,27);MK.bricks(-11,32,{cols:4,rows:2});MK.bricks(-2,32,{cols:3,rows:2});
+  const TR=MK.trucks(PIT,4);MK.dust(22,4,{y:PIT.y0-5});
+  // ---- street furniture ----
+  const PG=new THREE.Group();R0.add(PG);const P=PropsEngine.create(Object.assign({scene:PG,heightAt:g2},G0));
+  [()=>P.along('lamp',[[-56,3.1],[0,3.1]],8),()=>P.along('lamp',[[-56,8.9],[0,8.9]],8),()=>P.add('bench',-20,3.3,{rot:0}),()=>P.add('bench',-14,8.7,{rot:Math.PI}),()=>P.add('bin',-17,3.3),
+   ()=>P.add('sign',-6,9.4,{lines:['BRICK TOWN','POP. 412']}),()=>P.add('fence',0,0,{lines:[[38,-10],[44,-2],[44,12],[38,20]]}),()=>P.add('busstop',-36,3.3,{rot:0}),()=>P.add('picnic',-48,22),
+   ()=>P.add('crate',40,-4),()=>P.add('crate',41,-3.4),()=>P.add('bin',-40,8.9)].forEach(f=>{try{f();}catch(e){}});
+  // ---- bush: gums, wattles and saltbush, dry tufts (Foliage + Tree Engines) ----
+  const FG=new THREE.Group();R0.add(FG);
+  const nearRoad=(x,z)=>{const segD=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t);};
+    for(const L of [MAIN,CROSS])for(let i=1;i<L.length;i++)if(segD(L[i-1],L[i])<5.5)return true;return false;};
+  const BB=new THREE.Box3();const foot=[];BG.updateMatrixWorld(true);solidsB.forEach(g=>{BB.setFromObject(g);foot.push([BB.min.x-CX-.3,BB.min.z-CZ-.3,BB.max.x-CX+.3,BB.max.z-CZ+.3]);});
+  const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
+  const busy=(x,z)=>MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
+  const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
+    kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},radius:46},G0));
+  try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
+  for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'teatree',size:.6+rnd()*.5});}catch(e){}}
+  // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
+  let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
+      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]]},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+  // ---- mist round the map, like the camp ----
+  {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
+    const HX=63.5,HZ=46.5,mist=new THREE.Group();G.add(mist);[[0,-1,HX*2],[0,1,HX*2],[1,0,HZ*2],[-1,0,HZ*2]].forEach(([dx,dz,w])=>{const m=mk(w+2);m.position.set(CX+dx*HX,(H0+H1)/2,CZ+dz*HZ);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);mist.add(m);});}
+  R0.traverse(o=>{o.__pxSkip=1;});G.traverse(o=>{o.__pxSkip=1;});
+  // ---- Kip: ground, walls ----
+  K.h=(x,z)=>g2(x-CX,z-CZ);
+  K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;
+    for(const s of MK.solids)if(Math.hypot(lx-s[0],lz-s[1])<s[2])return false;return true;};
+  K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
+  let tt=0;K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0;MK.tick(dt,nt);try{T.update(tt);}catch(e){}try{N.update&&N.update(tt,dt);}catch(e){}try{P.night=nt;P.update(tt);}catch(e){}
+    try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}};
+  const W=(lx,lz)=>[CX+lx,CZ+lz];
+  K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
+    {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
+    {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
+    {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
+  window.__BRICK2={MK,N,T,BK,P,F,L,PIT};console.log('BRICK2 built');};
