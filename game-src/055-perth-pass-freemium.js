@@ -39,7 +39,7 @@ async function redeemPass(){const v=$('#psInput').value;const m=$('#psMsg');if(/
   if(!r||!r.ok){m.textContent=r&&r.reason==='limit'?'This code is already used on 3 devices. Email us if you need help.':'That code isn’t valid. Check it matches your email (QCP-XXXX-XXXX-XX).';m.className='psMsg bad';return;}
   S.pass=true;try{localStorage.setItem('qc-perth-pass','1');}catch(e){}save();m.textContent='Perth Pass unlocked! Fremantle and Victoria Park are open.';m.className='psMsg ok';$('#passBtn').textContent='Perth Pass \u2713';
   setTimeout(()=>{hideOverlays();toast('\u{1F39F} Perth Pass unlocked \u00b7 Fremantle & Victoria Park are open',3.5);},900);}
-const PASS_ZONES=['freo','vp','cbd'];
+const PASS_ZONES=['freo','vp'];/* Perth CBD is free (Paul, 12 Dec 2026: 'ให้ cbd ฟรี') */
 function needPass(where){if(hasPass())return false;openPass(where);return true;}
 function openPause(){if(!running||overlay)return;$('#pzInfo').textContent='Time is stopped at '+fmtTime(S.time)+' on '+dayLabel()+'. Kip, customers and the clock wait for you.';showOverlay('pause');}
 function togglePause(){if(overlay==='pause'){hideOverlays();return;}openPause();}

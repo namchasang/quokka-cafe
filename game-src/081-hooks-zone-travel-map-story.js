@@ -4,7 +4,7 @@ if(AIR.on){
   ZONE_DEF.air={B:AIRB,title:'Perth Airport',eb:'Airport · flights to everywhere',bg:'#7aa356',rects:[[713,-30,817,-12,'#7aa356'],[713,-26,817,-22.6,'#4a4d55'],[716,-16.2,800,-7.8,'#b8bab8'],[726,-8,796,-3,'#d8dcde'],[714,-.4,816,2.2,'#4a4d55'],[718,2.2,814,4.6,'#a8583a'],[736,5,802,15.4,'#4a4d55'],[717,4.9,731,11.5,'#2a2e34'],[800,-11.8,812,-3,'#7aa356']],
     labels:[['Perth Airport',761,-5.5,1],['Runway',765,-24.3,1],['Control tower',807.5,-8.4,1],['Viewing deck',806,-10.5,0],['Arrivals',756,-1.5,0],['Airport Central',724,8.2,1],['Car hire',760,8,0],['Gates',760,-12,0]]};
   const _tg=cbdTargets;cbdTargets=function(T){_tg(T);const z=zoneOf(player.x);
-    if(z==='cbd')T.push({x:685,z:-22.1,r:1.4,label:'Train to the Airport · Airport Central'+(hasPass()?'':' · \u{1F512} Perth Pass'),act:()=>airTrain('air')});
+    if(z==='cbd')T.push({x:685,z:-22.1,r:1.4,label:'Train to the Airport · Airport Central',act:()=>airTrain('air')});
     if(z!=='air')return;T.push({x:724,z:12.4,r:1.5,label:'Train to Perth Station (city)',act:()=>airTrain('cbd')});
     AIR.npcs.forEach(n=>T.push({x:n.x,z:n.z+.5,r:1.3,label:'Talk to '+n.name,act:()=>airTalk(n)}));
     if(storyChap('air')&&S.qg&&S.qg.askHut&&!S.qg.suitcase)T.push({x:799.4,z:14.9,r:1.2,label:'Pick up the blue suitcase',act:()=>{S.qg.suitcase=1;AIR.case.visible=false;save();say(['A blue suitcase with a yellow tag: MILO. It’s full of footy cards. And socks. Mostly socks.']);}});
@@ -15,7 +15,7 @@ if(AIR.on){
     if(n.id==='milo'&&n0===1&&!S.qg.gaveCase){if(S.qg.suitcase){S.qg.gaveCase=1;save();say([{who:'Milo',text:'MY SUITCASE! My footy cards! Thank you, Kip!'},{who:'Auntie June',text:'We’ll come to the café as soon as we land on Rottnest. Save us a table.'}]);}else say([{who:'Milo',text:'My blue suitcase didn’t come out on the belt. Raj at car hire might have seen it.'}]);return;}
     if(n.id==='raj'&&n0===1&&!S.qg.askHut){S.qg.askHut=1;save();say([{who:'Raj',text:'A blue suitcase with a yellow tag? Rolled off a trolley this morning. Last I saw, it was heading for the far end of the lot.'}]);return;}
     say(n.lines());}
-  window.airTrain=function(dest){if(transit||VISIT)return;if(dest==='air'&&needPass('cbd'))return;if(!pay(FARE_RIDE))return;transit=true;fadeTarget=.95;toast(dest==='air'?'Train to the Airport · Airport Central…':'Train to Perth Station…',2.2);
+  window.airTrain=function(dest){if(transit||VISIT)return;if(!pay(FARE_RIDE))return;transit=true;fadeTarget=.95;toast(dest==='air'?'Train to the Airport · Airport Central…':'Train to Perth Station…',2.2);
     setTimeout(()=>{S.time+=20;player.bike=false;player.carry=null;if(dest==='air'){player.x=AIR.land[0];player.z=AIR.land[1];}else{player.x=680;player.z=-19.6;}updateCamera(0,true);fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[dest]=1;
       if(dest==='air'){S.fq=S.fq||{};if(!S.fq.visitAir){S.fq.visitAir=1;save();say(['Kip: The airport! Planes taking off over the hills… and somewhere in arrivals, Auntie June and Milo.']);}}},900);};
   [['airtower','Control tower','place',4.2],['airterm','Terminal canopy','place',5],['planespot','Plane spotting','place',3.4,()=>[[AIR.P.deck.x,AIR.P.deck.z]]],['airstn','Airport Central','place',4],['carhire','Car hire lot','place',4]]

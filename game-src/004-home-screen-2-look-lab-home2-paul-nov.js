@@ -250,7 +250,7 @@ var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIV
     <div class="card panel">
       <div class="eyebrow">Perth Pass</div>
       <h2 id="psTitle">Unlock Fremantle &amp; Victoria Park</h2>
-      <p class="bgE" id="psSub">Rottnest Island, South Perth and Heirisson Island are free to play. The Perth Pass opens Fremantle, Victoria Park and Perth CBD for good.</p>
+      <p class="bgE" id="psSub">Rottnest Island, South Perth, Heirisson Island, Perth CBD and the airport are free to play. The Perth Pass opens Fremantle and Victoria Park for good.</p>
       <ul class="psList">
         <li><b>Fremantle</b> · the Cappuccino Strip, markets, the round house and a harbour-side café branch</li>
         <li><b>Victoria Park</b> · Albany Hwy shops, new friends, seeds and furniture you can’t get elsewhere</li>
