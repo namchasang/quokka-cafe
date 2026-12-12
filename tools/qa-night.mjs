@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const [out = 'qa-out', secs = '45', file = 'index.html', only = ''] = process.argv.slice(2);
+const [out = 'qa-out', secs = '45', file = 'play/index.html', only = ''] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 // name -> query. ?shot=x,z,hour,weather,zoom,yaw is photo mode (no menus, no save).
 const RUNS = [

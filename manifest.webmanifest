@@ -2,7 +2,7 @@
   "name": "Quokka Cafe and Friends",
   "short_name": "Quokka Cafe",
   "description": "A cozy pixel-art café sim on Rottnest Island, Perth.",
-  "start_url": "./",
+  "start_url": "./play/",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [

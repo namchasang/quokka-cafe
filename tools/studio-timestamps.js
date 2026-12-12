@@ -2,7 +2,7 @@
 // Usage: node tools/studio-timestamps.js   (run from the repo root)
 // 0:00 = the first note of the first track. Trim the start of the recording to that note.
 const fs = require('fs');
-const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const src = fs.readFileSync(__dirname + '/../play/index.html', 'utf8');
 const a = src.indexOf('const CR_SCALES='), b = src.indexOf('const LF_V=');
 const c = src.indexOf('const PL_GAP='), d = src.indexOf('let PL_SEL=');
 const e = src.indexOf('const LF_V='), f = src.indexOf('function rim(');

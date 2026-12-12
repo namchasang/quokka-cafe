@@ -1,20 +1,20 @@
 # Quokka Cafe and Friends: notes for Claude
 
-Cozy café sim RPG on Rottnest Island and Perth. Live (free soft opening): https://quokka-cafe.com/ (custom domain since 12 Dec 2026, file `CNAME`; the old https://namchasang.github.io/quokka-cafe/ redirects there). Saves live in localStorage per site address, so saves made on the old github.io address do not show on the new one; signed-in players get theirs back from the cloud save.
+Cozy café sim RPG on Rottnest Island and Perth. Live (free soft opening): website https://quokka-cafe.com/ (root `index.html`, `guides/`, `img/`, `fonts/`, `radio.js`, copied from paulperthailab `quokka-world/`; its Play buttons go to `play/`) and the game at https://quokka-cafe.com/play/ (Paul, 13 Dec 2026). The game file is `play/index.html` with `<base href="../">` (part 000) so every relative path still points at the repo root; the website forwards any URL with a query or a token (`?resume=`, `?pnew=`, sign-in) to `play/`. Custom domain since 12 Dec 2026 (file `CNAME`, DNS at GoDaddy: four GitHub A records, www CNAME namchasang.github.io; the old https://namchasang.github.io/quokka-cafe/ redirects there). Saves live in localStorage per site address, so saves made on the old github.io address do not show on the new one; signed-in players get theirs back from the cloud save.
 Owner: Paul (Paul Perth AI Lab). Replies to Paul in Thai unless he writes English.
 
 ## Save tokens: never read index.html whole
-- The game is ONE file, `index.html` (~640 KB). Its source lives in `game-src/` as ~50 numbered parts.
+- The game is ONE file, `play/index.html` (~5 MB). The root `index.html` is the game's website, not the game. Its source lives in `game-src/` as ~50 numbered parts.
 - Open `game-src/MAP.md` first: it says which part holds which code and lists its top-level names.
 - Find code with `grep -n 'name' game-src/*`, then Read only that part (or a line range of it).
-- Edit the part, then run `python3 tools/gamekit.py build` (joins parts into index.html and bumps the sw.js cache).
+- Edit the part, then run `python3 tools/gamekit.py build` (joins parts into play/index.html and bumps the sw.js cache).
 - `build` is safe if someone edited index.html directly: it re-splits. If both changed, it stops; nothing is lost.
 
 ## Every change
 1. `git pull` first: another Claude session also commits to this repo.
 2. Edit `game-src/`, then `python3 tools/gamekit.py build`.
-3. Test: `node tools/smoke.mjs index.html 40 shot.png`. The game takes ~30 s to start on software WebGL; check the screenshot.
-   Deeper tests: copy index.html to `__t.html` (listed in .git/info/exclude), insert `window.__t={...}` before the final `})();`.
+3. Test: `node tools/smoke.mjs play/index.html 40 shot.png`. The game takes ~30 s to start on software WebGL; check the screenshot.
+   Deeper tests: copy play/index.html to `__t.html` at the repo root (the base tag still works there) (listed in .git/info/exclude), insert `window.__t={...}` before the final `})();`.
 4. Commit with a plain-English message, then push. GitHub Pages deploys in about a minute.
 
 ## Standing rules (Paul's decisions)
