@@ -170,7 +170,7 @@ if(BRICKQ.on)(()=>{
       ['Build a shop with bricks in the Island Builder (Menu → Play → Island Builder)',{check:()=>{if(wbu()>0)return true;return false;},at:()=>null}]]};
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.brick)D.brick={name:'Brick Town',short:'Brick Town',chapters:[CH]};return D;};
   STORY_ORDER.push('brick');
-  const opened=()=>!!(S.story&&(S.story.howto||0)>=1)&&(typeof freoUnlocked!=='function'||freoUnlocked());
+  const opened=()=>!!(S.story&&(S.story.howto||0)>=1);/* Paul, 12 Dec 2026: the ferry to Fremantle Station opens when this line starts (part 188-rail2), so it no longer waits for freoUnlocked */
   const _so=storyOpen;storyOpen=function(a){if(a==='brick')return opened()||!!H().visited;return _so(a);};
   const _st=storyTarget;storyTarget=function(a){if(a!=='brick')return _st(a);const c=storyChap('brick');if(!c)return null;const s=chapSteps(c).find(x=>!stepDone(x));return s?stepTarget(s):null;};
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;if(inBrk()&&!H().visited){H().visited=1;save();}
