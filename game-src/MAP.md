@@ -288,10 +288,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-howto-look-lab.js | 26666-26741 | 10 | HOWTO_LIVE, HOWTO |
 | 188-brickquests.js | 26742-26977 | 33 | BRICKQ_LIVE, BRICKQ |
 | 188-haul-look-lab.js | 26978-27077 | 12 | HAUL_LIVE, HAUL |
-| 188-hud2-look-lab.js | 27078-27443 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27444-27461 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27462-27498 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 27499-27547 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 27548-27556 | 1 | STORY_CLOSED |
-| 188-menu-words.js | 27557-27582 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27583-27604 | 3 | SHOT |
+| 188-hud2-look-lab.js | 27078-27449 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27450-27467 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27468-27504 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 27505-27553 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 27554-27562 | 1 | STORY_CLOSED |
+| 188-menu-words.js | 27563-27588 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27589-27610 | 3 | SHOT |

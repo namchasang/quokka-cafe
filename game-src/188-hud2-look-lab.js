@@ -37,7 +37,12 @@ body.hud2{--h2wood:#a8703f;--h2wood2:#7a4a22;--h2cream:#fbf3e2;--h2cream2:#f3e3c
 @media (max-height:520px),(max-width:700px){body.hud2{--h2u:.68px}}
 @media (max-height:400px){body.hud2{--h2u:.6px}}
 /* old HUD pieces stay in the page but out of sight */
-body.hud2 #hud .leftcol,body.hud2 #hud .right,body.hud2 #trackBar,body.hud2 #joyHint,body.hud2 #movePad .k,body.hud2 #movePad .tip{display:none!important}
+body.hud2 #hud .leftcol,body.hud2 #hud .right,body.hud2 #trackBar,body.hud2 #joyHint,body.hud2 #movePad .tip{display:none!important}
+body.hud2 #movePad .k{width:calc(var(--h2u)*36)!important;height:calc(var(--h2u)*36)!important;margin:calc(var(--h2u)*-18) 0 0 calc(var(--h2u)*-18)!important;background:rgba(253,246,231,.92)!important;color:#6e4220!important;border:calc(var(--h2u)*2.5) solid #a8703f!important;font:700 calc(var(--h2u)*16)/1 Fredoka,system-ui,sans-serif!important;box-shadow:0 2px 0 #6e4220!important;z-index:2}
+body.hud2 #movePad .k.on{background:#ffd86b!important;color:#4a2a08!important}
+#h2quest .tm{margin-top:calc(var(--h2u)*8)}#h2quest .tm:empty{display:none}
+body.hud2 #takeMeBtn{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:calc(var(--h2u)*7) calc(var(--h2u)*16)!important;border-radius:999px!important;border:2px solid #c2861e!important;background:linear-gradient(#ffe28a,#f5b93c)!important;color:#4a2a08!important;font:700 calc(var(--h2u)*15)/1 Fredoka,Mitr,sans-serif!important;box-shadow:0 3px 0 #9a6414!important;cursor:pointer}
+body.hud2 #takeMeBtn[hidden]{display:none!important}
 #hud2{position:fixed;inset:0;pointer-events:none;z-index:7;font-family:"Fredoka","Mitr",system-ui,sans-serif;color:var(--h2ink)}
 #hud2[hidden]{display:none!important}#hud2 *{box-sizing:border-box}
 #hud2 .pb{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -230,7 +235,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   H.innerHTML=
     '<div id="h2ring"><span class="n">N</span><span class="fl" style="left:-4px;bottom:22%">'+flower+'</span><span class="fl" style="left:12%;bottom:-6px;transform:scale(.8)">'+flower+'</span></div>'+
     '<div id="h2pills"><div class="h2pill" id="h2time"><i></i><span></span></div><div class="h2pill" id="h2place"><i>'+I.pin+'</i><span></span></div><div class="h2pill pb" id="h2wx"><i></i><span></span></div></div>'+
-    '<div id="h2quest" class="pb"><div class="hd"><i>'+I.guide+'</i><b></b></div><ul></ul><div class="carry" hidden></div><div class="go" hidden></div><div class="obj"></div><span class="tg" title="Show or hide">‹</span></div>'+
+    '<div id="h2quest" class="pb"><div class="hd"><i>'+I.guide+'</i><b></b></div><ul></ul><div class="carry" hidden></div><div class="go" hidden></div><div class="tm"></div><div class="obj"></div><span class="tg" title="Show or hide">‹</span></div>'+
     '<div id="h2track" class="pb" hidden><div class="tab"><i>'+I.tool+'</i><span class="tt"></span></div><b></b><span class="st"></span></div>'+
     '<div id="h2tr"><div class="h2pill pb" id="h2coins"><i>'+I.coin+'</i><span>0</span></div><div class="h2rb pb" id="h2pause" title="Pause" aria-label="Pause">'+I.pause+'</div><div class="h2rb pb" id="h2gear" title="Menu" aria-label="Menu">'+I.guide+'</div></div>'+
     /* Paul 12 Dec 2026: no Bag/Map/Radio/Guide buttons on the HUD, they open from the menu (the book button top right) */
@@ -239,7 +244,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   // the minimap canvas moves into the ring (its click handler moves with it)
   const mm=document.getElementById('mm');if(mm)H.querySelector('#h2ring').appendChild(mm);
   // the walk stick shows a footprint
-  const pad=document.getElementById('movePad');if(pad){const nub=pad.querySelector('.nub');if(nub)nub.innerHTML=I.foot;if(!matchMedia('(pointer:coarse)').matches){const k=document.createElement('div');k.className='keys';k.textContent='W A S D';pad.appendChild(k);}}
+  const pad=document.getElementById('movePad');if(pad){const nub=pad.querySelector('.nub');if(nub)nub.innerHTML=I.foot;}
   // ring menu
   const W=document.createElement('div');W.id='h2wheel';const R=150;
   const items=[['quests','Quests',-90],['bag','Bag',-30],['radio','Radio',30],['guide','Guide',90],['gear','Settings',150],['map','Map',210]];
@@ -260,7 +265,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   H.querySelector('#h2photo').addEventListener('click',()=>click('camBtn'));
   H.querySelector('#h2track').addEventListener('click',()=>{try{openQuest(S.track);}catch(e){}});
   const qc=H.querySelector('#h2quest');let qMin=false;try{qMin=localStorage.getItem('qc-hud2-qmin')==='1';}catch(e){}
-  qc.addEventListener('click',e=>{if(e.target.closest('.tg')){qMin=!qMin;try{localStorage.setItem('qc-hud2-qmin',qMin?'1':'0');}catch(_){}e.stopPropagation();draw(true);return;}try{openQuest('main');}catch(_){}});
+  qc.addEventListener('click',e=>{if(e.target.closest('.tg')){qMin=!qMin;try{localStorage.setItem('qc-hud2-qmin',qMin?'1':'0');}catch(_){}e.stopPropagation();draw(true);return;}if(e.target.closest('#takeMeBtn'))return;try{openQuest(qc.dataset.q||'main');}catch(_){}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')wheel(false);});
   // ---- read the game state ----
   const ZNH={island:'Rottnest Island',sp:'South Perth',hi:'Heirisson Island',vp:'Victoria Park',freo:'Fremantle',cbd:'Perth CBD',air:'Perth Airport',srp:'Serpentine Falls'};
@@ -290,7 +295,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const wx=H.querySelector('#h2wx');if(wx.dataset.ic!==Wx.icon){wx.dataset.ic=Wx.icon;const ic=wx.querySelector('i');if(/☀/.test(Wx.icon))ic.innerHTML=I.sun;else ic.textContent=Wx.icon;}txt(wx.querySelector('span'),(S.temp!=null?S.temp:25)+'°C');
     wx.classList.toggle('low',st<=30);if(st<=30){txt(wx.querySelector('span'),(S.temp!=null?S.temp:25)+'°C · '+trS('Stamina')+' '+st+'%');}
     // story card
-    if(q){qc.hidden=false;qc.classList.toggle('min',qMin);txt(qc.querySelector('.hd b'),trS(q.title));const nx=q.steps.findIndex(x=>!x[1]);
+    if(q){qc.dataset.q=q.id;qc.hidden=false;qc.classList.toggle('min',qMin);txt(qc.querySelector('.hd b'),trS(q.title));const nx=q.steps.findIndex(x=>!x[1]);
       const steps=q.steps.map((x,i)=>({s:x[0],d:!!x[1],n:i===nx}));let show=steps;if(steps.length>4){const a=Math.max(0,Math.min(nx<0?steps.length-4:nx-1,steps.length-4));show=steps.slice(a,a+4);}
       qc.querySelector('ul').innerHTML=show.map(x=>'<li class="'+(x.d?'done':x.n?'next':'')+'"><span class="ck">'+(x.d?'✓':'')+'</span><span>'+esc(trS(x.s))+'</span></li>').join('');
       txt(qc.querySelector('.tg'),qMin?'›':'‹');}else qc.hidden=true;
@@ -302,6 +307,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     if(show){tb.hidden=false;const nx=tq.steps.find(x=>!x[1]);txt(tb.querySelector('.tt'),trS(tq.title));txt(tb.querySelector('b'),trS(nx?nx[0]:'All steps done — reward unlocked!'));
       txt(tb.querySelector('.st'),tg?trS(tg.label||'')+(dist!=null?' · '+dist+' m':''):'');}else tb.hidden=true;
     txt(H.querySelector('#h2coins span'),Math.floor(S.coins||0).toLocaleString('en-AU'));
+    {const tb=document.getElementById('takeMeBtn'),slot=qc.querySelector('.tm');if(tb&&tb.parentElement!==slot)slot.appendChild(tb);}
     // the photo button follows the old one (only shown where a postcard can be taken)
     const cb=document.getElementById('camBtn');H.querySelector('#h2photo').style.display=cb&&cb.hidden?'none':'';
   }
