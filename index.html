@@ -27406,16 +27406,20 @@ if(FARM.on)(()=>{try{
   K.walk=(x,z)=>walkL(x-CX,z-CZ);
   /* ---- the ground: hilltop yard, a slope down to the beach, the bay, and a headland across it ---- */
   const WL=-3.2,N=121;
+  /* the bay (Paul's painting): the yard sits on a hill at the bay's west side; the camera looks across the beds to the north-east, the
+     water curves round in front with a white beach, and a headland with the lighthouse closes the bay on the far right */
+  const BAY={x:40,z:-40,r:32};
   function hAt(lx,lz){/* doc height: >0 land (2 = the yard level), ~0..0.3 beach sand, <0 sea */
-    const yard=Math.max(0,1-Math.max(0,Math.max(Math.abs(lx-.5)-15,0)/10,0));
-    let h;if(lz>-9)h=2+Math.max(0,(lz-14)*.04);else h=2-Math.min(1,(-9-lz)/9)*1.88;/* down to 0.12 at z -18 */
-    if(lz<-21)h=.12-(-21-lz)*.12;/* beach then the sea floor */
-    h=Math.max(h,-2.6);
-    /* the land runs on round the left of the yard, lower */
-    if(lx<-16)h=Math.max(h,1.4+Math.sin(lz*.08)*.3-(lx<-40?(-40-lx)*.05:0));
-    /* the headland across the bay, with its own beach */
-    const dh=Math.hypot((lx-26)*.8,(lz+46)*1);const hd=2.4-dh*.11;if(hd>h)h=hd;
-    if(lx>30&&lz>-40)h=Math.max(h,.9-Math.max(0,(-lz-26))*.05+Math.max(0,lx-30)*.02);/* the bay's right shore */
+    const d=Math.hypot(lx-BAY.x,(lz-BAY.z)*1.05)-BAY.r;/* <0 inside the bay */
+    let h;if(d<-1.5)h=Math.max(-2.6,-(-1.5-d)*.16);else if(d<2.5)h=.06+(d+1.5)*.04;/* wet sand to dry sand */else h=Math.min(2,.22+(d-2.5)*.16);
+    /* the headland: a rocky arm from the east shore with the lighthouse hill on its tip */
+    const seg=(px,pz,ax,az,bx,bz)=>{const vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*vx+(pz-az)*vz)/(vx*vx+vz*vz)));return Math.hypot(px-ax-vx*t,pz-az-vz*t);};
+    const ha=seg(lx,lz,62,-10,46,-50);if(ha<9)h=Math.max(h,Math.min(1.6,.12+(9-ha)*.22));
+    const hl=Math.hypot(lx-46,lz+55);if(hl<10)h=Math.max(h,Math.min(2.6,.2+(10-hl)*.32));
+    /* the hilltop: the yard and a margin stay at full height, then a short bank down */
+    {const ex=Math.max(0,-12.2-3-lx,lx-11.8-3),ez=Math.max(0,-7.6-3-lz,lz-9.8-3),e=Math.hypot(ex,ez);if(e<7){const hy=2-e/7*1.9;if(hy>h)h=hy;}}
+    /* the open sea beyond the map's north-east corner */
+    if(lx<20&&lz<-58)h=Math.min(h,-2.4);
     return h;}
   const hm=h=>h>0?WL+(h>=1.99?3.2:h*1.55):WL+h*.8;
   let I=null,SEA=null;
@@ -27424,29 +27428,29 @@ if(FARM.on)(()=>{try{
     const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+hAt(i-60,j-60).toFixed(3));
     const trees=[];const tr=(kind,x,z,s)=>trees.push({k:kind,x,z,s});
     /* the big shade tree by the shed, gums and peppermints round the yard, island pines and tea trees on the headland */
-    tr('gum',-14.5,-2,1.25);tr('pep',-15,6.5,.9);tr('pep',14.6,2.2,.85);tr('gum',15,-4.2,.8);tr('teatree',-13.2,10.5,.55);tr('teatree',13.8,9.6,.5);
-    [[-19,-8],[-22,0],[-24,9],[-28,-6],[-20,14],[-32,4],[18,-12],[22,-16]].forEach(([x,z],i)=>tr(i%3?'teatree':'pep',x,z,.6+(i%4)*.12));
-    [[20,-48],[24,-55],[32,-52],[36,-44],[16,-42],[30,-58],[22,-38]].forEach(([x,z],i)=>tr(i%2?'islandpine':'teatree',x,z,.55+(i%3)*.15));
+    tr('gum',-15,-5,1.35);tr('pep',-16,4.5,1.0);tr('gum',-6,-12.5,1.1);tr('pep',15.5,9,.8);tr('teatree',-13.2,11,.55);tr('teatree',15,-9.5,.5);tr('pep',4,-13,.7);
+    [[-19,-10],[-22,0],[-24,9],[-28,-6],[-20,14],[-32,4],[-12,-18],[-4,-20],[2,-22],[18,12],[24,8]].forEach(([x,z],i)=>tr(i%3?'teatree':'pep',x,z,.6+(i%4)*.12));
+    [[52,-36],[55,-28],[58,-18],[42,-52],[50,-58],[54,-44],[60,-8],[40,-48]].forEach(([x,z],i)=>tr(i%2?'islandpine':'teatree',x,z,.55+(i%3)*.15));
     const doc={v:1,ver:1,town:'farm',name:'Quokka Farm',sea:0,calm:true,keepPools:false,h,paths:[[[0,10],[0,16],[-3,24]]].map(p=>({pts:p,w:1.4,k:'path'})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
-      trees,fol:{tuft:.3,flower:.25,bush:.12,tree:0},life:{gull:6,pelican:1,dolphin:1,boat:2,kayak:1,flock:1,butterfly:5}};
+      trees,fol:{tuft:.35,flower:.6,bush:.2,tree:0},life:{gull:4,pelican:1,dolphin:1,boat:0,kayak:0,flock:1,butterfly:5}};
     const grp=new THREE.Group();grp.name='farmmap';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
-    try{I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:gq.startsWith('h')?50:34,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,heightMap:hm,
-      fol:{mix:null,radius:gq.startsWith('l')?16:24,keepOut:(x,z)=>x>YARD.x1-1&&x<YARD.x2+1&&z>YARD.z1-1&&z<YARD.z2+1},lifeScale:gq.startsWith('l')?.15:gq.startsWith('m')?.3:.5,waterLevel:WL,searocks:true});}catch(e){console.error('farm islandmap',e);}
+    try{FARM.I=I=null;I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:gq.startsWith('h')?50:34,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,heightMap:hm,
+      fol:{mix:null,radius:gq.startsWith('l')?16:24,keepOut:(x,z)=>x>YARD.x1-1&&x<YARD.x2+1&&z>YARD.z1-1&&z<YARD.z2+1},lifeScale:gq.startsWith('l')?.15:gq.startsWith('m')?.3:.5,waterLevel:WL,searocks:false});}catch(e){console.error('farm islandmap',e);}
     grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh)o.receiveShadow=true;});
     try{const F=I.E&&I.E.fol;if(F&&F.setLayer)['reeds','litter','fallingleaves'].forEach(n=>{try{F.setLayer(n,false);}catch(e){}});const Tr=I.E&&I.E.terr;if(Tr&&Tr.setLayer){try{Tr.setLayer('pebbles',false);}catch(e){}try{Tr.setLayer('detail',true);}catch(e){}}}catch(e){}
     K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx>YARD.x1-2&&lx<YARD.x2+2&&lz>YARD.z1-2&&lz<YARD.z2+2)return 0;try{return I?I.heightAt(lx,lz):0;}catch(e){return 0;}};
-    try{if(typeof WaterSea!=='undefined'&&I){SEA=WaterSea.create({renderer,scene,camera,heightAt:(x,z)=>I.heightAt(x-CX,z-CZ),bounds:{x0:CX-60,z0:CZ-60,w:120,h:120},heightRes:[384,384],ground:null,level:WL,run:.2,wetScale:.3,size:120,meshSize:160});
+    try{if(typeof WaterSea!=='undefined'&&I){SEA=WaterSea.create({renderer,scene,camera,heightAt:(x,z)=>I.heightAt(x-CX,z-CZ),bounds:{x0:CX-60,z0:CZ-60,w:120,h:120},heightRes:[384,384],ground:null,level:WL,run:.2,wetScale:.3,size:120,meshSize:420});
       SEA.mesh.name='seaFarm';SEA.mesh.visible=false;}}catch(e){console.warn('farm sea',e);}
     buildYard(G);
     /* the lighthouse on the headland (Building Kit) */
     try{const LG=new THREE.Group();G.add(LG);const BK=BuildingKit.create({scene:LG,heightAt:(x,z)=>I?I.heightAt(x-CX,z-CZ):0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
-      BK.build({x:CX+26,z:CZ-48,rot:.4,style:'lighthouse',w:3,d:3,floors:6});BK.build({x:CX+29.5,z:CZ-45.5,rot:.4,w:3.4,d:3,floors:1,style:'cottage',wall:'#f8f6f0',roof:'gable',roofColor:'#c8344a'});LG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm lighthouse',e);}
+      BK.build({x:CX+46,z:CZ-56,rot:.4,style:'lighthouse',w:2.2,d:2.2,floors:3});BK.build({x:CX+49.5,z:CZ-53,rot:.4,w:3.4,d:3,floors:1,style:'cottage',wall:'#f8f6f0',roof:'gable',roofColor:'#c8344a'});LG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm lighthouse',e);}
     K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;try{I&&I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
       try{P&&(P.night=nt,P.update(t));}catch(e){}};
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       TT.push({x:CX,z:CZ+9.4,r:1.6,label:'🚪 Back to Rottnest',act:()=>FARM.leave()});
       TT.push({x:CX+BENCH[0],z:CZ+BENCH[1]+.9,r:1.3,label:'🪑 Sit and enjoy the view',act:()=>{say([{who:'Kip',text:'The sea, the lighthouse, my own little farm. Not bad for a café quokka.'}]);}});};
-    console.log('FARM built');};
+    FARM.I=I;FARM.SEA=SEA;console.log('FARM built');};
   /* ---- the yard: beds, shed, tank, fence, bench, lamp, sign ---- */
   let P=null;
   function buildYard(G){const Y=new THREE.Group();Y.position.set(CX,0,CZ);G.add(Y);
@@ -27483,22 +27487,60 @@ if(FARM.on)(()=>{try{
       try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{lines:['QUOKKA','FARM'],rot:.3});}catch(e){}
       try{P.add('tap',-4.4,-6.4);}catch(e){}try{P.add('planter',7,-7);}catch(e){}try{P.add('planter',-2,-7.2);}catch(e){}try{P.add('rock',-11.2,8.6,{scale:1.4});}catch(e){}
       PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
+    /* a low dry-stone wall behind the back fence, flower borders, the brick patio with an easel, grass edges (the painting) */
+    {let r=7;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647;};
+      for(let x=-12.8;x<12.6;x+=.55){const w=.5+rn()*.25,h=.45+rn()*.35;const m=bx(w,h,.5,['#c9c2b4','#b8b0a2','#d6d0c4'][(rn()*3)|0],x,h/2,-8.55);m.rotation.y=(rn()-.5)*.2;}
+      const FL=['#9a7ad8','#b48ae6','#f2d040','#fff6e8','#f29ab8','#e8763a'],leaf=L('#5f9a45'),leaf2=L('#4a8a3a');
+      const clump=(x,z,n)=>{const g=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),rn()<.5?leaf:leaf2);g.position.set(x,.22,z);g.scale.set(1.2,.6,1);g.castShadow=true;Y.add(g);
+        const c=FL[(rn()*FL.length)|0];for(let i=0;i<(n||6);i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07+rn()*.04,6,4),L(c));f.position.set(x+(rn()-.5)*.8,.38+rn()*.28,z+(rn()-.5)*.6);Y.add(f);}
+        if(rn()<.35){for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.05,.55,5),L(FL[i%2]));sp.position.set(x+(rn()-.5)*.6,.5,z+(rn()-.5)*.5);Y.add(sp);}}};
+      for(let x=-12.2;x<-2;x+=1.05)clump(x,10.9+rn()*.4,7);for(let x=2.2;x<12;x+=1.1)clump(x,10.9+rn()*.4,7);/* front border */
+      for(let z=-6.6;z<10;z+=1.15)clump(-13.1-rn()*.4,z,6);/* left border */for(let z=-2.6;z<10;z+=1.2)clump(12.9+rn()*.3,z,6);/* right border */
+      [[-6.4,-4.2],[-7.4,-2.9],[-11.7,-6.7],[-3.6,-7.3],[-12.4,-1.6]].forEach(([x,z])=>clump(x,z,8));/* round the shed */
+      /* brick patio, back right */const c=document.createElement('canvas');c.width=c.height=64;const x2=c.getContext('2d');x2.fillStyle='#b8806a';x2.fillRect(0,0,64,64);x2.fillStyle='#c98e74';
+      for(let j=0;j<8;j++)for(let i=0;i<4;i++){x2.fillRect(i*16+(j%2)*8+1,j*8+1,14,6);}const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(3,2);
+      const pm=new THREE.MeshLambertMaterial({map:tx});pm.polygonOffset=true;pm.polygonOffsetFactor=-3;pm.polygonOffsetUnits=-3;const pt=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4.2),pm);pt.rotation.x=-Math.PI/2;pt.position.set(9,.03,-5.6);pt.receiveShadow=true;Y.add(pt);
+      /* the easel with a little painting of the bay */const ex=6.8,ez=-5.2;[[-.25,.1],[.25,.1],[0,-.25]].forEach(([a,b])=>{const l=bx(.05,1.4,.05,'#8a5a2e',ex+a,.68,ez+b);l.rotation.x=b<0?-.2:.12;});
+      const pc=document.createElement('canvas');pc.width=64;pc.height=48;const p2=pc.getContext('2d');p2.fillStyle='#9fd4f0';p2.fillRect(0,0,64,24);p2.fillStyle='#2fa8c8';p2.fillRect(0,22,64,12);p2.fillStyle='#f4e6c0';p2.fillRect(0,32,64,6);p2.fillStyle='#5f9a45';p2.fillRect(0,38,64,10);p2.fillStyle='#fff';p2.fillRect(46,8,4,14);p2.fillStyle='#c8344a';p2.fillRect(45,6,6,3);
+      const pn=new THREE.Mesh(new THREE.BoxGeometry(.9,.66,.04),[L('#f8f2e2'),L('#f8f2e2'),L('#f8f2e2'),L('#f8f2e2'),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(pc)}),L('#f8f2e2')]);pn.position.set(ex,1.15,ez+.12);pn.rotation.x=-.14;pn.rotation.y=-.5;Y.add(pn);
+      /* grass edging round the yard (the sand yard sits in a green lawn) */const gm=L('#7fb85a');gm.polygonOffset=true;gm.polygonOffsetFactor=-1;gm.polygonOffsetUnits=-1;
+      [[0,10.75,26,1.3],[-13.2,1.1,1.5,18],[13,3,1.5,15]].forEach(([x,z,w,d])=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gm);g.rotation.x=-Math.PI/2;g.position.set(x,.018,z);g.receiveShadow=true;Y.add(g);});}
     Y.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});}
+  /* ---- 3D crops in the farm beds: lettuces, carrots, pumpkins, tomatoes, fruit trees from the plot state (the sprites hide here) ---- */
+  const C3={};const cm={};const M3=c=>cm[c]||(cm[c]=new THREE.MeshLambertMaterial({color:c}));
+  function crop3d(i){const p=PLOTS[i];if(!p)return;const st=S.plots&&S.plots[i];const C=st&&CROPS[st.k];const ready=st&&st.g>=C.days;const stage=!st?-1:ready?2:st.g===0?0:1;const key=st?st.k+stage:'';
+    if(p.sprite3dKey===key&&C3[i])return;p.sprite3dKey=key;if(C3[i]){scene.remove(C3[i]);C3[i]=null;}if(!st)return;
+    const g=new THREE.Group();g.position.set(p.x,.24,p.z);g.__pxSkip=1;const add=(geo,c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(geo,M3(c));m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m;};
+    const SP=new THREE.SphereGeometry(.2,8,6),CN=new THREE.ConeGeometry(.05,.35,5);let r=i*97+3;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647;};
+    const cols=3,rows=2,spot=(a,b)=>[(a-(cols-1)/2)*.52+(rn()-.5)*.08,(b-(rows-1)/2)*.5+(rn()-.5)*.08];
+    const tree=!!C.tree,col=C.col||'#d8402e';
+    if(stage===0){for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);add(CN,'#6aa84a',x,.12,z,.8,.6,.8);add(CN,'#7fb85a',x+.06,.1,z,.6,.5,.6).rotation.z=.6;}}
+    else if(tree){add(new THREE.CylinderGeometry(.06,.08,.8,6),'#6b4428',0,.4,0);add(SP,'#4f8f40',0,1.0,0,2.6,2.2,2.4);if(stage===2)for(let k=0;k<9;k++)add(new THREE.SphereGeometry(.07,6,4),col,(rn()-.5)*.8,.8+rn()*.5,(rn()-.5)*.7+.2);}
+    else if(st.k==='pump'){for(let k=0;k<3;k++)add(SP,k%2?'#4f8f40':'#3f7a35',(k-1)*.55,.12,0,1.6,.6,1.4);if(stage===2){add(SP,col,-.3,.2,.12,1.3,1,1.3);add(SP,col,.4,.18,-.1,1.1,.85,1.1);}}
+    else if(st.k==='tom'||st.k==='chili'||st.k==='straw'||st.k==='dragon'){for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);add(SP,a%2?'#4f8f40':'#5fa048',x,stage===2?.22:.14,z,stage===2?1:.7,stage===2?1.25:.8,stage===2?1:.7);
+        if(stage===2)for(let k=0;k<3;k++)add(new THREE.SphereGeometry(st.k==='chili'?.04:.07,6,4),col,x+(rn()-.5)*.3,.2+rn()*.25,z+.12+rn()*.08);}}
+    else if(st.k==='carrot'||st.k==='beet'||st.k==='radish'){for(let a=0;a<cols+1;a++)for(let b=0;b<rows;b++){const x=(a-cols/2)*.42,z=(b-.5)*.5;for(let k=0;k<3;k++){const l=add(CN,'#5fa048',x+(k-1)*.05,.2,z,.7,1,.7);l.rotation.z=(k-1)*.35;}if(stage===2){const c=add(new THREE.ConeGeometry(.07,.28,6),col,x,.03,z+.08);c.rotation.x=Math.PI;}}}
+    else{/* leafy greens: round heads of lettuce-like leaves */for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);const sc=stage===2?1:.65;add(SP,a%2?'#8fd06a':'#7cc25a',x,.13*sc+.02,z,1.25*sc,.85*sc,1.25*sc);add(SP,'#a8e07a',x,.2*sc+.04,z,.7*sc,.5*sc,.7*sc);
+        if(stage===2&&col&&!/^#?[4-9a]/.test('x'))add(new THREE.SphereGeometry(.06,6,4),col,x+.12,.25,z+.1);}}
+    scene.add(g);C3[i]=g;}
+  function crops3d(){if(!moved)return;for(let i=0;i<PLOTS.length;i++){try{crop3d(i);const p=PLOTS[i];if(p.plant)p.plant.visible=false;}catch(e){}}}
+  {const _rp=refreshPlots;refreshPlots=function(){const r=_rp.apply(this,arguments);try{crops3d();}catch(e){}return r;};}
+  FARM.crops3d=crops3d;
   /* ---- the sea pre-pass (like the town maps): the old water layers hide while the camera is in the farm ---- */
   const OLDW=()=>[typeof water!=='undefined'?water:null,typeof sparkWater!=='undefined'?sparkWater:null,typeof shore!=='undefined'?shore:null,typeof foam!=='undefined'?foam:null,typeof waves!=='undefined'?waves:null,typeof SEA3!=='undefined'?SEA3.sea:null].filter(Boolean);
   const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();let seaOn=false;
   function pre(){let on=false;try{on=zoneOf(camTarget.x)===k&&!!SEA;}catch(e){}
     if(on!==seaOn){if(SEA)SEA.mesh.visible=on;OLDW().forEach(o=>{if(on){if(o.__fmv===undefined)o.__fmv=o.visible;o.visible=false;}else if(o.__fmv!==undefined){o.visible=o.__fmv;o.__fmv=undefined;}});seaOn=on;}
-    if(!on)return;OLDW().forEach(o=>{o.visible=false;});
+    if(!on)return;OLDW().forEach(o=>{o.visible=false;});try{scene.fog.near=48;scene.fog.far=200;camera.far=Math.max(camera.far,260);camera.updateProjectionMatrix();}catch(e){}/* clear air over the bay */
     try{sd.copy(sun.position).sub(sun.target.position);sc.copy(sun.color).multiplyScalar(sun.intensity);sk.copy(hemi.color).multiplyScalar(hemi.intensity);SEA.setSun(sd,sc,sk);}catch(e){}
     SEA.mesh.position.set(Math.round(camTarget.x),0,Math.round(camTarget.z));SEA.pre(performance.now()/1000);}
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- the farm camera: over the beds to the bay (Paul's painting) ---- */
-  const CAM={off:new THREE.Vector3(0,6.3,12.6),look:-10,ly:.3};FARM.CAM=CAM;const ct=new THREE.Vector3();
+  const CAM={off:new THREE.Vector3(-7.4,8.8,14.2),look:new THREE.Vector3(4.6,1.7,-8.6)};FARM.CAM=CAM;const ct=new THREE.Vector3();
   const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(z!==k||overlay==='title'||overlay==='slots')return;
     const tx=CX+(player.x-CX)*.6,tz=CZ+2+(player.z-CZ-2)*.8,zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1));
     ct.set(tx,0,tz);if(!FARM.ct||snap)FARM.ct=ct.clone();else FARM.ct.lerp(ct,1-Math.exp(-(dt||.016)*4));
-    camera.position.set(FARM.ct.x+CAM.off.x*zz,CAM.off.y*zz,FARM.ct.z+CAM.off.z*zz);camera.lookAt(FARM.ct.x,CAM.ly,FARM.ct.z+CAM.look);};
+    camera.position.set(FARM.ct.x+CAM.off.x*zz,CAM.off.y*zz,FARM.ct.z+CAM.off.z*zz);camera.lookAt(FARM.ct.x+CAM.look.x,CAM.look.y,FARM.ct.z+CAM.look.z);};
   /* ---- the garden moves in: the same plots by index, now on the farm beds ---- */
   let moved=false;
   function relocate(){if(moved)return true;if(typeof PLOTS==='undefined'||!PLOTS.length)return false;
@@ -27516,7 +27558,7 @@ if(FARM.on)(()=>{try{
       p.spark=spriteMesh([iconCanvas('spark')],.4,.4,{basic:true,shadow:false});p.spark.visible=false;scene.add(p.spark);PLOTS.push(p);}
     try{if(S&&Array.isArray(S.plots))while(S.plots.length<PLOTS.length)S.plots.push(null);}catch(e){}
     if(g)try{GARDEN.x1=CX+YARD.x1;GARDEN.x2=CX+YARD.x2;GARDEN.z1=CZ+YARD.z1;GARDEN.z2=CZ+YARD.z2;}catch(e){}
-    try{refreshPlots();}catch(e){}buildHut(g);moved=true;console.log('FARM: garden moved in, '+PLOTS.length+' beds');return true;}
+    moved=true;try{refreshPlots();}catch(e){}buildHut(g);console.log('FARM: garden moved in, '+PLOTS.length+' beds');return true;}
   (function wait(){if(!relocate())setTimeout(wait,700);})();
   /* ---- on Rottnest: the garden hut at the old garden, with three small planted beds ---- */
   function buildHut(g){if(!g)return;const hx=(g.x1+g.x2)/2,hz=(g.z1+g.z2)/2;FARM.HUT={x:hx,z:hz+1.6};
