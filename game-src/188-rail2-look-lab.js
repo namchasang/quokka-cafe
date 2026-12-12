@@ -1,10 +1,11 @@
 // ---------- Train system 2 (Look Lab ?rail2, Paul 12 Dec 2026: 'ทำระบบรถไฟ และสถานี แบบ modular ที่เชื่อมกับ map ต่างๆ ได้เลย') ----------
 // Stations are their own small maps (modules), separate from the town maps, each in its own strip of x like the trip maps:
-//   r2fre Fremantle Station (x 2100..2150), r2cbd Perth Station (2200..2250), r2vp Victoria Park Station (2300..2350),
-//   r2air Airport Central (2400..2460), r2brk Brick Town Station (2500..2550).
+//   r2fre Fremantle Station (x 2095..2155), r2cbd Perth Station (2200..2250), r2vp Victoria Park Station (2300..2350),
+//   r2air Airport Central (2400..2450), r2brk Brick Town Station (2500..2550).
 // The loop line (Paul: 'วิ่งเป็นวงกลม') runs Fremantle -> Perth -> Victoria Park -> Airport Central -> Fremantle without end: three 3-car
 // trains on one shared clock (real seconds), so a train is always somewhere on the loop and each station sees it arrive, wait with its doors
-// open, and leave. Brick Town is not on the loop: a 2-car red shuttle runs Airport Central (Platform 2) <-> Brick Town Station.
+// open, and leave. Brick Town is not on the loop: a 2-car red shuttle branches off at Fremantle Station (Platform 2) <-> Brick Town Station
+// (Paul via the map chat, 12 Dec 2026: the Brick Town line starts at Fremantle, not the airport).
 // Only the station Kip is in draws its trains; the rest is just the clock, so it costs nothing.
 // Access gate = the link between maps: the gate in a station hall takes Kip out into its town map (or says the town opens soon), and the
 // station entrance in the town map takes him into the station hall. Town maps never build stations or platforms; they only give
@@ -14,12 +15,12 @@
 var RAIL2_LIVE=false;/* Look Lab: Paul to approve before it goes live */
 const RAIL2={on:RAIL2_LIVE||/[?&#]rail2\b/.test(location.search+location.hash),lab:/[?&#]rail2\b/.test(location.search+location.hash),ov:{},
   LOOP:{ids:['fre','cbd','vp','air'],LEG:28,DW:16,N:3,mins:8,name:'Loop line',cars:3},
-  BR:{ids:['air','brk'],LEG:36,DW:20,N:1,mins:20,name:'Brick Town shuttle',cars:2},TIN:7,TOUT:7,RUN:44};
+  BR:{ids:['fre','brk'],LEG:36,DW:20,N:1,mins:20,name:'Brick Town shuttle',cars:2},TIN:7,TOUT:7,RUN:44};
 RAIL2.STATIONS={
-  fre:{x:2125,title:'Fremantle Station',sign:'FREMANTLE',town:'freo',townName:'Fremantle',tracks:[{line:'LOOP',z:-4,pz:-2.5}],floor:'#e9dcc0',wall:'#d9c6a0'},
+  fre:{x:2125,title:'Fremantle Station',sign:'FREMANTLE',town:'freo',townName:'Fremantle',tracks:[{line:'LOOP',z:-4,pz:-2.5},{line:'BR',z:-12,pz:-10.5,p2:1}],floor:'#e9dcc0',wall:'#d9c6a0'},
   cbd:{x:2225,title:'Perth Station',sign:'PERTH',town:'cbd',townName:'Perth CBD',lock:'Perth CBD opens soon',tracks:[{line:'LOOP',z:-4,pz:-2.5}],floor:'#e4e2dc',wall:'#c9c6be'},
   vp:{x:2325,title:'Victoria Park Station',sign:'VICTORIA PARK',town:'vp',townName:'Victoria Park',lock:'Victoria Park opens soon',tracks:[{line:'LOOP',z:-4,pz:-2.5}],floor:'#e6ddd0',wall:'#cdbba4'},
-  air:{x:2430,title:'Airport Central',sign:'AIRPORT CENTRAL',town:'air',townName:'Perth Airport',lock:'Perth Airport opens soon',tracks:[{line:'LOOP',z:-4,pz:-2.5},{line:'BR',z:-12,pz:-10.5,p2:1}],floor:'#e2e6ea',wall:'#bcc6cf'},
+  air:{x:2430,title:'Airport Central',sign:'AIRPORT CENTRAL',town:'air',townName:'Perth Airport',lock:'Perth Airport opens soon',tracks:[{line:'LOOP',z:-4,pz:-2.5}],floor:'#e2e6ea',wall:'#bcc6cf'},
   brk:{x:2525,title:'Brick Town Station',sign:'BRICK TOWN',town:'brk',townName:'Brick Town',tracks:[{line:'BR',z:-4,pz:-2.5,end:1}],floor:'#ecd2b4',wall:'#c8784c'}};
 if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=>{try{
   const ST=RAIL2.STATIONS,zid=k=>'r2'+k,CL=6.4,GAP=.25,TW=1.7,TY=-.9;
@@ -33,7 +34,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       eta=Math.min(eta,((i*SEG-p)%C+C)%C);}
     return{vis,eta,DW:L.DW};}
   /* travel direction at a station: the loop always runs east; the shuttle comes in from the far end and goes back */
-  const dirs=(line,k)=>line==='LOOP'?[1,1]:k==='air'?[-1,1]:[1,-1];
+  const dirs=(line,k)=>line==='LOOP'?[1,1]:k==='fre'?[-1,1]:[1,-1];
   const doorsOf=(q,DW)=>Math.max(0,Math.min(1,(q-.4)/.9,(DW-.4-q)/.9));
   /* ===== register each station as its own map ===== */
   Object.keys(ST).forEach(k=>{const S0=ST[k],z=zid(k),CX=S0.x,W=S0.tracks.some(t=>t.p2)?30:25;
@@ -148,12 +149,17 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     const st=HUBS.train.stops[S0.town];return st?hqTpSpot(st.x,st.z):SAFE_SPOTS[S0.town]?SAFE_SPOTS[S0.town][0]:[0,0];}
   function gateOut(k){const S0=ST[k];if(S0.lock){toast('🚧 '+S0.lock+'. You can still ride the trains from here.',2.6);return;}
     if(typeof PASS_ZONES!=='undefined'&&PASS_ZONES.includes(S0.town)&&typeof needPass==='function'&&needPass(S0.town))return;
+    if(k==='brk'&&window.__BRICK&&typeof __BRICK.enter==='function'){__BRICK.enter();return;}/* Brick Town's own way in: builds the map, Kip at the station front */
     const [x,z]=townSpot(k);fadeTo(x,z,S0.townName,()=>{S.seenZ=S.seenZ||{};S.seenZ[S0.town]=1;});}
+  /* for other parts (the world map): which line joins two stations, and a paid trip between them */
+  function lineFor(a,b){for(const ln of['LOOP','BR'])if(RAIL2[ln].ids.includes(a)&&RAIL2[ln].ids.includes(b))return ln;return null;}
+  function trip(a,b){const ln=lineFor(a,b);if(!ln||a===b)return false;const L=RAIL2[ln],n=L.ids.length,s=((L.ids.indexOf(b)-L.ids.indexOf(a))%n+n)%n;
+    if(!pay(HUBS.train.fare))return false;hideOverlays();ride(a,b,ln,s*L.mins);return true;}
   RAIL2.enter=function(k){const S0=ST[k];if(!S0)return;try{tripEnsure(S0.z);}catch(e){}fadeTo(S0.x,3.6,S0.title+' · tap the gate to go back out',()=>{try{tripEnsure(S0.z);}catch(e){}});};
   /* boarding: pick a stop on this line; Kip steps off at that platform beside the train */
   function boardMenu(k,line){const L=RAIL2[line],i=L.ids.indexOf(k),n=L.ids.length,H=HUBS.train;
     const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>ride(k,d,line,s*L.mins)});}
-    openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The shuttle runs between Airport Central and Brick Town.');}
+    openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
     fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}
   /* ===== in the town maps: the old station door becomes the way into the station map ===== */
@@ -161,7 +167,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     for(let i=T.length-1;i>=0;i--){const l=T[i]&&T[i].label;if(typeof l==='string'&&(l.indexOf(HUBS.train.many+' · ')===0||l.indexOf('Train to the Airport')===0||l.indexOf('Train to Perth Station')===0))T.splice(i,1);}
     for(const k in ST){const S0=ST[k];if(S0.town!==zq)continue;const st=HUBS.train.stops[S0.town];if(!st)continue;
       T.push({x:st.x,z:st.z,r:1.6,label:'Enter '+S0.title+' · trains',act:()=>RAIL2.enter(k)});}};}
-  window.__RAIL2=RAIL2;Object.assign(RAIL2,{lineAt,ride,gateOut,boardMenu});
+  window.__RAIL2=RAIL2;Object.assign(RAIL2,{lineAt,ride,gateOut,boardMenu,lineFor,trip});
   /* the lab: once a game is running, drop Kip in Fremantle Station's hall (once per page load) */
   (function go(){if(!RAIL2.lab)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&typeof player!=='undefined'&&!RAIL2.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){RAIL2.went=1;RAIL2.enter('fre');return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('rail2',e);}})();

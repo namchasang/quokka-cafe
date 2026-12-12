@@ -263,29 +263,29 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-train-onrail.js | 24486-24510 | 2 | TRAINRAIL_LIVE |
 | 188-worldmap-look-lab.js | 24511-24797 | 29 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
 | 188-town3d-look-lab.js | 24798-24888 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
-| 188-rail2-look-lab.js | 24889-25055 | 19 | RAIL2_LIVE, RAIL2 |
-| 188-campfun-look-lab.js | 25056-25150 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-newquests-look-lab.js | 25151-25489 | 51 | NQ_LIVE, NQ |
-| 188-cafe-area-settle.js | 25490-25508 | 2 |  |
-| 188-camp-atv.js | 25509-25537 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 25538-25559 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 25560-25619 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 25620-25669 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 25670-25702 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 25703-25775 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 25776-25806 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 25807-25823 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 25824-25834 | 2 |  |
-| 188-auth.js | 25835-25913 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 25914-25949 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 25950-25993 | 7 | IB_LIVE |
-| 188-gusdesk.js | 25994-26028 | 4 | GUSDESK |
-| 188-bizfood.js | 26029-26062 | 4 | BIZFOOD |
-| 188-takeme.js | 26063-26116 | 6 | TAKEME |
-| 188-movepad.js | 26117-26151 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 26152-26283 | 18 | CAFEB_LIVE, CAFEB |
-| 188-howto-look-lab.js | 26284-26359 | 10 | HOWTO_LIVE, HOWTO |
-| 188-hud2-look-lab.js | 26360-26723 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 26724-26741 | 1 | PASSLOCK_LIVE |
-| 188-menu-words.js | 26742-26767 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26768-26789 | 3 | SHOT |
+| 188-rail2-look-lab.js | 24889-25061 | 20 | RAIL2_LIVE, RAIL2 |
+| 188-campfun-look-lab.js | 25062-25156 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-newquests-look-lab.js | 25157-25495 | 51 | NQ_LIVE, NQ |
+| 188-cafe-area-settle.js | 25496-25514 | 2 |  |
+| 188-camp-atv.js | 25515-25543 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 25544-25565 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 25566-25625 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 25626-25675 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 25676-25708 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 25709-25781 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 25782-25812 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 25813-25829 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 25830-25840 | 2 |  |
+| 188-auth.js | 25841-25919 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 25920-25955 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 25956-25999 | 7 | IB_LIVE |
+| 188-gusdesk.js | 26000-26034 | 4 | GUSDESK |
+| 188-bizfood.js | 26035-26068 | 4 | BIZFOOD |
+| 188-takeme.js | 26069-26122 | 6 | TAKEME |
+| 188-movepad.js | 26123-26157 | 3 | MOVEPAD |
+| 188-cafebuilder-look-lab.js | 26158-26289 | 18 | CAFEB_LIVE, CAFEB |
+| 188-howto-look-lab.js | 26290-26365 | 10 | HOWTO_LIVE, HOWTO |
+| 188-hud2-look-lab.js | 26366-26729 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 26730-26747 | 1 | PASSLOCK_LIVE |
+| 188-menu-words.js | 26748-26773 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26774-26795 | 3 | SHOT |
