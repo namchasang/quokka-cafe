@@ -34,17 +34,27 @@ if(BRICKQ.on)(()=>{
   const NPC={};
   function mkModel(cast,h,patch){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[cast]));if(patch)patch(sp);const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.scale.setScalar(h*.95/(sp.h||1.6));return C;}
-  const hiVis=(c,hat)=>sp=>{sp.cloth=Object.assign({},sp.cloth,{shirt:c,trim:'#f4f2ec',pat:'plain'});sp.acc=Object.assign({},sp.acc,{scarf:c});if(hat)sp.hat=hat;};
+  /* everyone in Brick Town wears a hi-vis work vest (Paul, 12 Dec 2026; Anime Character Engine acc.hivis) */
+  const hiVis=(c,hat)=>sp=>{sp.acc=Object.assign({},sp.acc,{hivis:{c},shirt:null,pat:null});if(hat)sp.hat=hat;};
   const npc=(id,o)=>NPC[id]=Object.assign({id,h:1.5,C:null},o);
   npc('ruby',{name:'Foreman Ruby',cast:'bob',where:()=>spot('ruby',-9.6,22.4),patch:hiVis('#f08a2a',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
-  npc('dan',{name:'Digger Dan',cast:'remy',where:()=>spot('dan',1.2,1.4),patch:sp=>{hiVis('#f2c230',{k:'beanie',c:'#f08a2a',b:'#f2c230'})(sp);sp.prop=null;}});
-  npc('nugget',{name:'Old Nugget',cast:'hoot',h:1.4,where:()=>spot('nugget',33,-12),patch:sp=>{sp.hat={k:'sun',c:'#c8a060',b:'#8a5a32'};sp.prop=null;}});
+  npc('dan',{name:'Digger Dan',cast:'remy',where:()=>spot('dan',1.2,1.4),patch:sp=>{hiVis('#e6e23a',{k:'beanie',c:'#f08a2a',b:'#f2c230'})(sp);sp.prop=null;}});
+  npc('nugget',{name:'Old Nugget',cast:'hoot',h:1.4,where:()=>spot('nugget',33,-12),patch:sp=>{hiVis('#e6e23a',{k:'sun',c:'#c8a060',b:'#8a5a32'})(sp);sp.prop=null;}});
   npc('jodie',{name:'Jodie',cast:'mina',h:1.45,where:()=>spot('jodie',9,12.5),patch:hiVis('#3a8ad8',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
+  npc('ted',{name:'Stationmaster Ted',cast:'bob',h:1.45,where:()=>spot('ted',-32.6,-21.4),patch:sp=>{hiVis('#f59a1c',{k:'captain',c:'#2a3a5a',b:'#f2c230'})(sp);sp.fur='#7c7470';sp.fur2='#b8aca4';}});
   const npcAt=k=>{const n=NPC[k];return n.x!=null?[n.x,n.z]:n.where();};
   function npcTick(dt){const on=running&&!VISIT&&inBrk();for(const k in NPC){const n=NPC[k];
     if(on&&!n.C){try{const P=n.where();n.x=P[0];n.z=P[1];n.C=mkModel(n.cast,n.h,n.patch);n.C.root.position.set(n.x,groundY(n.x,n.z),n.z);scene.add(n.C.root);}catch(e){console.warn('brickq npc',e);n.C=null;}}
     else if(!on&&n.C){scene.remove(n.C.root);n.C=null;}
     if(n.C){const dx=player.x-n.x,dz=player.z-n.z;if(Math.hypot(dx,dz)<7){const a=Math.atan2(dx,dz),r=n.C.root.rotation.y,df=((a-r+Math.PI*3)%(Math.PI*2))-Math.PI;n.C.root.rotation.y=r+df*Math.min(1,dt*4);}try{n.C.update(dt,0);}catch(e){}}}}
+  /* the free hi-vis vest: the stationmaster hands it over on Kip's first visit; Kip wears it whenever he is in Brick Town */
+  function giveVest(){const h=H();if(h.vest)return;h.vest=1;save();
+    say([{who:'Stationmaster Ted',text:'Welcome to Brick Town! Hold on there, young fella, nobody walks round a mine town without one of these.'},
+      {who:'Stationmaster Ted',text:'Here: your own hi-vis vest, free from the town. Bright orange and silver, so the haul trucks see you coming.'},
+      {who:'🦺 Got a hi-vis vest',text:'Kip wears it whenever he is in Brick Town.'}]);}
+  BRICKQ.giveVest=giveVest;
+  setInterval(()=>{try{if(running&&!VISIT&&inBrk()&&!H().vest&&!transit&&!overlay&&!dlgOpen()&&fadeTarget<.5)giveVest();}catch(e){}},700);
+  function kipVest(){try{const want=inBrk()&&!!H().vest;for(const a of ANIME.list){if(a.id!=='kip'||!a.C||!a.C.hivis)continue;if(a.C.hivis.visible!==want)a.C.hivis.visible=want;}}catch(e){}}
   /* ---------------- 2. the brickworks mini-game ---------------- */
   const KILN=()=>spot('kiln',-6.4,23.4);
   const BATCHES=6;
@@ -167,6 +177,8 @@ if(BRICKQ.on)(()=>{
     for(let i=T.length-1;i>=0;i--)if(/^Brickworks$/.test(T[i].label||''))T.splice(i,1);
     const K=KILN();if(H().metRuby)T.push({x:K[0],z:K[1],r:2.8,label:'🧱 Make bricks · '+batchesLeft()+' batches left today · you have '+brickGet(),act:mgOpen});
     else T.push({x:K[0],z:K[1],r:2.8,label:'Brickworks · ask Foreman Ruby first',act:talkRuby});
+    const TD=npcAt('ted');T.push({x:TD[0],z:TD[1],r:2.4,label:'Talk to Stationmaster Ted',act:()=>{if(!H().vest){giveVest();return;}
+      say([{who:'Stationmaster Ted',text:R(['Trains back to the city leave from the platform behind me. Mind the gap!','That vest suits you, Kip. Ruby will have you making bricks in no time.','The brickworks are down the main street and to the right, past the hotel.'])}]);}});
     const P=npcAt('ruby');T.push({x:P[0],z:P[1],r:2.4,label:'Talk to Foreman Ruby',act:talkRuby});
     const N=npcAt('nugget');T.push({x:N[0],z:N[1],r:2.4,label:'Talk to Old Nugget',act:()=>{const s=step('bq_foss'),h=H();
       if(s===0)adv('bq_foss',[{who:'Old Nugget',text:'Fifty years I’ve fossicked these heaps, young fella. The miners threw out the waste rock in a hurry, and a hurry misses things.'},{who:'Old Nugget',text:'Walk round the heaps and fossick. Quartz, garnets, the odd brass button, and if your luck’s in… gold! Find five things and show me.'}]);
@@ -182,6 +194,6 @@ if(BRICKQ.on)(()=>{
         const hd=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),new THREE.MeshLambertMaterial({color:0x8a5a32}));hd.position.set(.3,.4,.1);hd.rotation.z=.4;g.add(hd);const pk=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.08),new THREE.MeshLambertMaterial({color:0x6a6e74}));pk.position.set(.12,.82,.1);pk.rotation.z=.4;g.add(pk);
         g.position.set(f.x,groundY(f.x,f.z)+.03,f.z);f.g=g;marks.add(g);});marks.traverse(o=>{o.__pxSkip=1;});scene.add(marks);}
     marks.visible=true;const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];fossSpots().forEach(f=>{if(f.g)f.g.children[1].visible=f.g.children[2].visible=!done.includes(f.i);});}
-  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,((now||last)-last)/1000);last=now||last;try{npcTick(dt);markTick();}catch(e){}})();
+  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,((now||last)-last)/1000);last=now||last;try{npcTick(dt);markTick();kipVest();}catch(e){}})();
   Object.assign(BRICKQ,{H,NPC,fossSpots,fossick,smoko,rideGo:ride,mgOpen,addBricks,brickGet,step,CH});
 })();

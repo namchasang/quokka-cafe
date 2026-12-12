@@ -30,9 +30,10 @@ function folkHead(G,r){const sp=FOLK[r()*FOLK.length|0],f=sp.f,w=sp.wide||1;msh(
     else msh(G,SPH,f,s*.09*w,1.21,0,sp.ear==='small'?.03:.045,sp.ear==='small'?.03:.045,.025);});
   if(sp.n==='kangaroo'||sp.n==='possum'||sp.n==='quokka'){const t=msh(G,CYL,f,0,.5,-.18,.04,sp.n==='kangaroo'?.6:.35,.04);t.rotation.x=1.1;}
   return sp.f;}
-function person(r){const G=new THREE.Group(),sh=SHIRT[r()*8|0],pa=PANTS[r()*5|0],ha=HAIR[r()*5|0];let sk=SKIN[r()*5|0];
+let HIVIS=false;/* o.hivis: every walker wears a fluoro work vest with silver bands (Brick Town, Paul 12 Dec 2026) */
+function person(r){const G=new THREE.Group(),sh=HIVIS?['#f59a1c','#e6e23a','#f07a1c'][r()*3|0]:SHIRT[r()*8|0],pa=PANTS[r()*5|0],ha=HAIR[r()*5|0];let sk=SKIN[r()*5|0];
   const legs=[-1,1].map(s=>{const L=new THREE.Group();L.position.set(s*.09,.46,0);msh(L,CYL,pa,0,-.22,0,.065,.46,.065);msh(L,SPH,'#2a2a30',0,-.46,.04,.07,.04,.1);G.add(L);return L;});
-  msh(G,CYL,sh,0,.7,0,.17,.48,.12);if(FOLK_ON)sk=folkHead(G,r);else{msh(G,SPH,sk,0,1.07,0,.13,.14,.13);msh(G,SPH,ha,0,1.13,-.02,.135,.1,.13);}
+  msh(G,CYL,sh,0,.7,0,.17,.48,.12);if(HIVIS){msh(G,CYL,'#eef2f4',0,.62,0,.176,.035,.126);msh(G,CYL,'#eef2f4',0,.8,0,.176,.035,.126);}if(FOLK_ON)sk=folkHead(G,r);else{msh(G,SPH,sk,0,1.07,0,.13,.14,.13);msh(G,SPH,ha,0,1.13,-.02,.135,.1,.13);}
   const arms=[-1,1].map(s=>{const A=new THREE.Group();A.position.set(s*.21,.9,0);msh(A,CYL,sh,0,-.12,0,.05,.24,.05);msh(A,SPH,sk,0,-.3,0,.05,.06,.05);G.add(A);return A;});
   if(r()<.35){msh(G,CYL,['#f6f2e8','#e85a6a','#3a8ad0'][r()*3|0],0,1.22,0,.17,.03,.17);msh(G,CYL,'#f6f2e8',0,1.25,0,.11,.08,.11);}/* sun hat */G.userData={legs,arms};return G;}
 function quokka(r){const G=new THREE.Group(),f='#8a6446',l='#c8a07a';msh(G,SPH,f,0,.22,0,.2,.2,.24);msh(G,SPH,l,0,.2,.08,.13,.15,.14);msh(G,SPH,f,0,.42,.12,.13,.12,.12);[-1,1].forEach(s=>msh(G,SPH,f,s*.08,.53,.1,.04,.04,.03));
@@ -76,7 +77,7 @@ function seal(r){const G=new THREE.Group(),c=['#5a4e44','#6a5c50','#4e443c'][r()
   const fl=[-1,1].map(sx=>{const f=msh(G,SPH,c,sx*.3,.1,.25,.2,.05,.1);return f;});const tail=msh(G,SPH,c,0,.12,-.78,.25,.06,.14);G.userData={legs:[],arms:[],fl,tail,body:b};return G;}
 const MAKE={seal,picnic,sandcastle,dogfetch,flock,fishjump,sitter,swimmer,sunbather,fisher,walker:person,jogger:person,cyclist:person,quokka,kangaroo:roo,gull,butterfly:bfly,pelican,dolphin,boat,kayak};
 function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;const scene=o.scene,H=o.heightAt||(()=>0),K=o.kindAt||(()=>'grass'),W=o.water||((x,z)=>H(x,z)<0),B=o.bounds||[-50,-50,50,50],P=o.paths||[],agents=[],r=rnd(o.seed||7);
+function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;HIVIS=!!o.hivis;const scene=o.scene,H=o.heightAt||(()=>0),K=o.kindAt||(()=>'grass'),W=o.water||((x,z)=>H(x,z)<0),B=o.bounds||[-50,-50,50,50],P=o.paths||[],agents=[],r=rnd(o.seed||7);
   const pathPt=(pi,s)=>{const p=P[pi];let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let d=Math.max(0,Math.min(1,s))*L;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const t=d/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,L];}d-=l;}const e=p[p.length-1];return[e[0],e[1],L];};
   /* paths join into one network (Paul, 5 Dec 2026: 'ทางเดินเชื่อมต่อกันเป็นเส้นเดียว จักรยานและคนเดินสัญจรได้ตลอดทั้งเส้น'): at the end of a path,
      walkers, joggers and cyclists carry on along any path that touches that end (its end or its middle) instead of turning back */

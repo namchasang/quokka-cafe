@@ -70,7 +70,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
-      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]]},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
   // ---- mist round the map, like the camp ----
   {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};

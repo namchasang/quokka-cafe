@@ -21228,9 +21228,10 @@ function folkHead(G,r){const sp=FOLK[r()*FOLK.length|0],f=sp.f,w=sp.wide||1;msh(
     else msh(G,SPH,f,s*.09*w,1.21,0,sp.ear==='small'?.03:.045,sp.ear==='small'?.03:.045,.025);});
   if(sp.n==='kangaroo'||sp.n==='possum'||sp.n==='quokka'){const t=msh(G,CYL,f,0,.5,-.18,.04,sp.n==='kangaroo'?.6:.35,.04);t.rotation.x=1.1;}
   return sp.f;}
-function person(r){const G=new THREE.Group(),sh=SHIRT[r()*8|0],pa=PANTS[r()*5|0],ha=HAIR[r()*5|0];let sk=SKIN[r()*5|0];
+let HIVIS=false;/* o.hivis: every walker wears a fluoro work vest with silver bands (Brick Town, Paul 12 Dec 2026) */
+function person(r){const G=new THREE.Group(),sh=HIVIS?['#f59a1c','#e6e23a','#f07a1c'][r()*3|0]:SHIRT[r()*8|0],pa=PANTS[r()*5|0],ha=HAIR[r()*5|0];let sk=SKIN[r()*5|0];
   const legs=[-1,1].map(s=>{const L=new THREE.Group();L.position.set(s*.09,.46,0);msh(L,CYL,pa,0,-.22,0,.065,.46,.065);msh(L,SPH,'#2a2a30',0,-.46,.04,.07,.04,.1);G.add(L);return L;});
-  msh(G,CYL,sh,0,.7,0,.17,.48,.12);if(FOLK_ON)sk=folkHead(G,r);else{msh(G,SPH,sk,0,1.07,0,.13,.14,.13);msh(G,SPH,ha,0,1.13,-.02,.135,.1,.13);}
+  msh(G,CYL,sh,0,.7,0,.17,.48,.12);if(HIVIS){msh(G,CYL,'#eef2f4',0,.62,0,.176,.035,.126);msh(G,CYL,'#eef2f4',0,.8,0,.176,.035,.126);}if(FOLK_ON)sk=folkHead(G,r);else{msh(G,SPH,sk,0,1.07,0,.13,.14,.13);msh(G,SPH,ha,0,1.13,-.02,.135,.1,.13);}
   const arms=[-1,1].map(s=>{const A=new THREE.Group();A.position.set(s*.21,.9,0);msh(A,CYL,sh,0,-.12,0,.05,.24,.05);msh(A,SPH,sk,0,-.3,0,.05,.06,.05);G.add(A);return A;});
   if(r()<.35){msh(G,CYL,['#f6f2e8','#e85a6a','#3a8ad0'][r()*3|0],0,1.22,0,.17,.03,.17);msh(G,CYL,'#f6f2e8',0,1.25,0,.11,.08,.11);}/* sun hat */G.userData={legs,arms};return G;}
 function quokka(r){const G=new THREE.Group(),f='#8a6446',l='#c8a07a';msh(G,SPH,f,0,.22,0,.2,.2,.24);msh(G,SPH,l,0,.2,.08,.13,.15,.14);msh(G,SPH,f,0,.42,.12,.13,.12,.12);[-1,1].forEach(s=>msh(G,SPH,f,s*.08,.53,.1,.04,.04,.03));
@@ -21274,7 +21275,7 @@ function seal(r){const G=new THREE.Group(),c=['#5a4e44','#6a5c50','#4e443c'][r()
   const fl=[-1,1].map(sx=>{const f=msh(G,SPH,c,sx*.3,.1,.25,.2,.05,.1);return f;});const tail=msh(G,SPH,c,0,.12,-.78,.25,.06,.14);G.userData={legs:[],arms:[],fl,tail,body:b};return G;}
 const MAKE={seal,picnic,sandcastle,dogfetch,flock,fishjump,sitter,swimmer,sunbather,fisher,walker:person,jogger:person,cyclist:person,quokka,kangaroo:roo,gull,butterfly:bfly,pelican,dolphin,boat,kayak};
 function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;const scene=o.scene,H=o.heightAt||(()=>0),K=o.kindAt||(()=>'grass'),W=o.water||((x,z)=>H(x,z)<0),B=o.bounds||[-50,-50,50,50],P=o.paths||[],agents=[],r=rnd(o.seed||7);
+function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;HIVIS=!!o.hivis;const scene=o.scene,H=o.heightAt||(()=>0),K=o.kindAt||(()=>'grass'),W=o.water||((x,z)=>H(x,z)<0),B=o.bounds||[-50,-50,50,50],P=o.paths||[],agents=[],r=rnd(o.seed||7);
   const pathPt=(pi,s)=>{const p=P[pi];let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let d=Math.max(0,Math.min(1,s))*L;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const t=d/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,L];}d-=l;}const e=p[p.length-1];return[e[0],e[1],L];};
   /* paths join into one network (Paul, 5 Dec 2026: 'ทางเดินเชื่อมต่อกันเป็นเส้นเดียว จักรยานและคนเดินสัญจรได้ตลอดทั้งเส้น'): at the end of a path,
      walkers, joggers and cyclists carry on along any path that touches that end (its end or its middle) instead of turning back */
@@ -22240,6 +22241,14 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
     part(body,new THREE.TorusGeometry(bw*.42,Ht*.01,6,16,Math.PI),am,0,T*.86,bw*.2,{r:[0,0,0],s:[1,1.2,1]});
     part(body,new THREE.BoxGeometry(bw*.62,T*.13,Ht*.012),dk,0,T*.3,bw*1.1,{noInk:true});}
   if(false&&A.shirt){part(body,new THREE.CylinderGeometry(bw*.94,bw*1.04,T*.6,22,1,true,.35,Math.PI*2-.7),M('#ffffff',shirtTex(A.shirt,A.pat||'plain',A.trim||'#ffffff')),0,T*.6,0,{s:[1.03,1,.92]});}
+  /* hi-vis work vest (Paul, 12 Dec 2026: everyone in Brick Town wears one): a zipped fluoro vest with two silver reflective bands and
+     shoulder straps. Always built, shown only when acc.hivis is set (true or {c,band}); the game shows or hides it with C.hivis.visible. */
+  const hv=new THREE.Group();body.add(hv);hv.visible=!!A.hivis;
+  if(kind!=='turtle'){const HV=(A.hivis&&A.hivis!==true)?A.hivis:{},vm=M(HV.c||'#f59a1c'),bm=M(HV.band||'#eef2f4'),zs=kind==='bird'?1.08:.93,rr=y=>bw*(1.06-.14*(y-.31)/.5);
+    part(hv,new THREE.CylinderGeometry(rr(.81),rr(.31),T*.5,24,1,true),vm,0,T*.56,0,{s:[1.03,1,zs]});
+    [.41,.57].forEach(y=>part(hv,new THREE.TorusGeometry(rr(y)*1.04,Ht*.014,6,26),bm,0,T*y,0,{r:[Math.PI/2,0,0],s:[1,zs*1.0,1.25],noInk:true}));
+    [-1,1].forEach(s=>part(hv,new THREE.BoxGeometry(bw*.22,T*.2,bw*1.6),vm,s*bw*.42,T*.83,0,{s:[1,1,zs*.95]}));}
+  /* (kept out of the shared material cache key so other specs are unchanged) */
   if(sp.prop==='cane'){const c=new THREE.Group();arms[1].a.add(c);part(c,CYL(Ht*.014,Ht*.014,Ht*.55),M('#6a4428'),Ht*.03,-Ht*.3,Ht*.05);}
   if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.1,Ht*.07,Ht*.05),M('#2a2a2e'),0,T*.62,bw*.86);
   if(sp.prop==='lantern'){const c=new THREE.Group();arms[0].a.add(c);part(c,CYL(Ht*.04,Ht*.04,Ht*.08,8),M('#f6d27a'),0,-bw*1.1,Ht*.04);}
@@ -22261,7 +22270,7 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
     if(body.userData.tail)body.userData.tail.rotation.y=Math.sin(t*(3+4*a))*.25;
     H.rotation.x=-.05*a-.1*run+Math.sin(t*1.3)*.02;H.rotation.y=Math.sin(t*.7)*.15*(1-a);H.rotation.z=Math.sin(t*.9)*.05*(1-a);
     blinkT-=dt;if(blinkT<0&&!(sp.face&&sp.face.smile)){fpM.map=closed;if(blinkT<-.12){fpM.map=face;blinkT=2+Math.random()*4;}}}
-  return{root,update,spec:sp,head:H,body};}
+  return{root,update,spec:sp,head:H,body,hivis:hv};}
 /* the cast (fictional, from the story bible): Kip and his family are quokkas, Captain Gus a pelican, Bob a koala, Mina a gull,
    Old Hoot an owl, Skye an osprey, Remy a possum, Nonna Shell a sea turtle */
 const CAST={
@@ -24403,7 +24412,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
-      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]]},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
   // ---- mist round the map, like the camp ----
   {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
@@ -26656,17 +26665,27 @@ if(BRICKQ.on)(()=>{
   const NPC={};
   function mkModel(cast,h,patch){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[cast]));if(patch)patch(sp);const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.scale.setScalar(h*.95/(sp.h||1.6));return C;}
-  const hiVis=(c,hat)=>sp=>{sp.cloth=Object.assign({},sp.cloth,{shirt:c,trim:'#f4f2ec',pat:'plain'});sp.acc=Object.assign({},sp.acc,{scarf:c});if(hat)sp.hat=hat;};
+  /* everyone in Brick Town wears a hi-vis work vest (Paul, 12 Dec 2026; Anime Character Engine acc.hivis) */
+  const hiVis=(c,hat)=>sp=>{sp.acc=Object.assign({},sp.acc,{hivis:{c},shirt:null,pat:null});if(hat)sp.hat=hat;};
   const npc=(id,o)=>NPC[id]=Object.assign({id,h:1.5,C:null},o);
   npc('ruby',{name:'Foreman Ruby',cast:'bob',where:()=>spot('ruby',-9.6,22.4),patch:hiVis('#f08a2a',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
-  npc('dan',{name:'Digger Dan',cast:'remy',where:()=>spot('dan',1.2,1.4),patch:sp=>{hiVis('#f2c230',{k:'beanie',c:'#f08a2a',b:'#f2c230'})(sp);sp.prop=null;}});
-  npc('nugget',{name:'Old Nugget',cast:'hoot',h:1.4,where:()=>spot('nugget',33,-12),patch:sp=>{sp.hat={k:'sun',c:'#c8a060',b:'#8a5a32'};sp.prop=null;}});
+  npc('dan',{name:'Digger Dan',cast:'remy',where:()=>spot('dan',1.2,1.4),patch:sp=>{hiVis('#e6e23a',{k:'beanie',c:'#f08a2a',b:'#f2c230'})(sp);sp.prop=null;}});
+  npc('nugget',{name:'Old Nugget',cast:'hoot',h:1.4,where:()=>spot('nugget',33,-12),patch:sp=>{hiVis('#e6e23a',{k:'sun',c:'#c8a060',b:'#8a5a32'})(sp);sp.prop=null;}});
   npc('jodie',{name:'Jodie',cast:'mina',h:1.45,where:()=>spot('jodie',9,12.5),patch:hiVis('#3a8ad8',{k:'ranger',c:'#f2c230',b:'#d8a020'})});
+  npc('ted',{name:'Stationmaster Ted',cast:'bob',h:1.45,where:()=>spot('ted',-32.6,-21.4),patch:sp=>{hiVis('#f59a1c',{k:'captain',c:'#2a3a5a',b:'#f2c230'})(sp);sp.fur='#7c7470';sp.fur2='#b8aca4';}});
   const npcAt=k=>{const n=NPC[k];return n.x!=null?[n.x,n.z]:n.where();};
   function npcTick(dt){const on=running&&!VISIT&&inBrk();for(const k in NPC){const n=NPC[k];
     if(on&&!n.C){try{const P=n.where();n.x=P[0];n.z=P[1];n.C=mkModel(n.cast,n.h,n.patch);n.C.root.position.set(n.x,groundY(n.x,n.z),n.z);scene.add(n.C.root);}catch(e){console.warn('brickq npc',e);n.C=null;}}
     else if(!on&&n.C){scene.remove(n.C.root);n.C=null;}
     if(n.C){const dx=player.x-n.x,dz=player.z-n.z;if(Math.hypot(dx,dz)<7){const a=Math.atan2(dx,dz),r=n.C.root.rotation.y,df=((a-r+Math.PI*3)%(Math.PI*2))-Math.PI;n.C.root.rotation.y=r+df*Math.min(1,dt*4);}try{n.C.update(dt,0);}catch(e){}}}}
+  /* the free hi-vis vest: the stationmaster hands it over on Kip's first visit; Kip wears it whenever he is in Brick Town */
+  function giveVest(){const h=H();if(h.vest)return;h.vest=1;save();
+    say([{who:'Stationmaster Ted',text:'Welcome to Brick Town! Hold on there, young fella, nobody walks round a mine town without one of these.'},
+      {who:'Stationmaster Ted',text:'Here: your own hi-vis vest, free from the town. Bright orange and silver, so the haul trucks see you coming.'},
+      {who:'🦺 Got a hi-vis vest',text:'Kip wears it whenever he is in Brick Town.'}]);}
+  BRICKQ.giveVest=giveVest;
+  setInterval(()=>{try{if(running&&!VISIT&&inBrk()&&!H().vest&&!transit&&!overlay&&!dlgOpen()&&fadeTarget<.5)giveVest();}catch(e){}},700);
+  function kipVest(){try{const want=inBrk()&&!!H().vest;for(const a of ANIME.list){if(a.id!=='kip'||!a.C||!a.C.hivis)continue;if(a.C.hivis.visible!==want)a.C.hivis.visible=want;}}catch(e){}}
   /* ---------------- 2. the brickworks mini-game ---------------- */
   const KILN=()=>spot('kiln',-6.4,23.4);
   const BATCHES=6;
@@ -26789,6 +26808,8 @@ if(BRICKQ.on)(()=>{
     for(let i=T.length-1;i>=0;i--)if(/^Brickworks$/.test(T[i].label||''))T.splice(i,1);
     const K=KILN();if(H().metRuby)T.push({x:K[0],z:K[1],r:2.8,label:'🧱 Make bricks · '+batchesLeft()+' batches left today · you have '+brickGet(),act:mgOpen});
     else T.push({x:K[0],z:K[1],r:2.8,label:'Brickworks · ask Foreman Ruby first',act:talkRuby});
+    const TD=npcAt('ted');T.push({x:TD[0],z:TD[1],r:2.4,label:'Talk to Stationmaster Ted',act:()=>{if(!H().vest){giveVest();return;}
+      say([{who:'Stationmaster Ted',text:R(['Trains back to the city leave from the platform behind me. Mind the gap!','That vest suits you, Kip. Ruby will have you making bricks in no time.','The brickworks are down the main street and to the right, past the hotel.'])}]);}});
     const P=npcAt('ruby');T.push({x:P[0],z:P[1],r:2.4,label:'Talk to Foreman Ruby',act:talkRuby});
     const N=npcAt('nugget');T.push({x:N[0],z:N[1],r:2.4,label:'Talk to Old Nugget',act:()=>{const s=step('bq_foss'),h=H();
       if(s===0)adv('bq_foss',[{who:'Old Nugget',text:'Fifty years I’ve fossicked these heaps, young fella. The miners threw out the waste rock in a hurry, and a hurry misses things.'},{who:'Old Nugget',text:'Walk round the heaps and fossick. Quartz, garnets, the odd brass button, and if your luck’s in… gold! Find five things and show me.'}]);
@@ -26804,7 +26825,7 @@ if(BRICKQ.on)(()=>{
         const hd=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),new THREE.MeshLambertMaterial({color:0x8a5a32}));hd.position.set(.3,.4,.1);hd.rotation.z=.4;g.add(hd);const pk=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.08),new THREE.MeshLambertMaterial({color:0x6a6e74}));pk.position.set(.12,.82,.1);pk.rotation.z=.4;g.add(pk);
         g.position.set(f.x,groundY(f.x,f.z)+.03,f.z);f.g=g;marks.add(g);});marks.traverse(o=>{o.__pxSkip=1;});scene.add(marks);}
     marks.visible=true;const h=H(),d=RDAY(),done=h.fossDay===d?h.fossed||[]:[];fossSpots().forEach(f=>{if(f.g)f.g.children[1].visible=f.g.children[2].visible=!done.includes(f.i);});}
-  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,((now||last)-last)/1000);last=now||last;try{npcTick(dt);markTick();}catch(e){}})();
+  let last=performance.now();(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,((now||last)-last)/1000);last=now||last;try{npcTick(dt);markTick();kipVest();}catch(e){}})();
   Object.assign(BRICKQ,{H,NPC,fossSpots,fossick,smoko,rideGo:ride,mgOpen,addBricks,brickGet,step,CH});
 })();
 // ---------- HUD 2: cosy wood-and-cream HUD (Look Lab ?hud2, Paul 12 Dec 2026: "มีรูป hud กับ layout สามารถปรับตามนี้ได้ไม๊") ----------
