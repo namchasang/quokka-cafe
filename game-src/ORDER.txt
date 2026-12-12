@@ -276,5 +276,6 @@
 188-cafebuilder-look-lab.js
 188-howto-look-lab.js
 188-hud2-look-lab.js
+188-passlock.js
 188-menu-words.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

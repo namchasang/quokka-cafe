@@ -283,5 +283,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cafebuilder-look-lab.js | 25760-25891 | 18 | CAFEB_LIVE, CAFEB |
 | 188-howto-look-lab.js | 25892-25967 | 10 | HOWTO_LIVE, HOWTO |
 | 188-hud2-look-lab.js | 25968-26331 | 54 | HUD2_LIVE, HUD2 |
-| 188-menu-words.js | 26332-26357 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26358-26379 | 3 | SHOT |
+| 188-passlock.js | 26332-26349 | 1 | PASSLOCK_LIVE |
+| 188-menu-words.js | 26350-26375 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 26376-26397 | 3 | SHOT |
