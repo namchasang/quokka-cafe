@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Deco Kit Lab · Café Builder pieces</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#cfe8f2;font:600 13px system-ui,"Noto Sans Thai",sans-serif;color:#3a2a1a}
+#ui{position:fixed;left:10px;top:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:#fbf4e4;border:3px solid #8a5a36;border-radius:16px;box-shadow:0 6px 0 #5e3c22}
+#ui .hd{background:#8a5a36;color:#fbf4e4;padding:9px 12px;font-size:15px}#ui .hd small{display:block;font-weight:500;opacity:.85;font-size:11.5px}
+#ui .bd{padding:10px 12px}#ui h4{margin:10px 0 6px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#8a5a36}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}.tabs button,.row button{border:0;border-radius:14px;padding:6px 11px;background:#e8d8b8;color:#5e3c22;font:700 12px system-ui;cursor:pointer}.tabs button.on,.row button.on{background:#3aa860;color:#fff}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}.list div{background:#fff;border:2px solid #e8d8b8;border-radius:10px;padding:5px;text-align:center;cursor:pointer;font-size:11px}
+.list div b{display:block;font-size:20px}.list div.on{border-color:#3aa860;background:#eefaf0}
+.sw{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.sw span{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c8b898;cursor:pointer}
+#info{background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:8px 10px;line-height:1.5}#info .tag{display:inline-block;border-radius:8px;padding:0 7px;font-size:11px;color:#fff;margin-right:4px}
+.pack{background:linear-gradient(135deg,#d8343a,#f2c230);color:#fff;border-radius:12px;padding:9px 11px;margin-top:8px}.pack b{font-size:14px}.pack p{margin:4px 0 0;font-weight:500;font-size:12px}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#hint{position:fixed;right:10px;bottom:10px;background:rgba(58,42,26,.8);color:#fbf4e4;padding:6px 10px;border-radius:10px;font-size:12px}
+</style></head><body>
+<div id="ui"><div class="hd">🎨 Deco Kit Lab<small>ของตกแต่ง Café Builder ทุกชิ้น ยืนข้าง Kip ขนาดจริงในเกม (2.3 m)</small></div><div class="bd">
+<div class="tabs" id="tabs"></div>
+<div class="list" id="list"></div>
+<h4>ชิ้นที่เลือก</h4><div id="info">แตะของในรายการหรือในฉาก</div>
+<h4>สี</h4><div class="sw" id="sw"></div>
+<div class="row"><button id="bNight">🌙 กลางคืน</button><button id="bSpin">⟳ หมุน</button><button id="bKip" class="on">🐾 Kip</button><button id="bAll">ดูทั้งหมด</button></div>
+<div id="packBox"></div>
+</div></div><div id="hint">ลากเพื่อหมุนกล้อง · หมุนล้อเพื่อซูม</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../characters/anime.js"></script>
+<script src="decokit.js"></script>
+<script>
+(()=>{
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();const DAY=new THREE.Color('#cfe8f2'),NIGHT=new THREE.Color('#1c2440');scene.background=DAY.clone();
+const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,400);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;
+const hemi=new THREE.HemisphereLight(0xdff2ff,0xa89070,.65),sun=new THREE.DirectionalLight(0xfff0d8,1.0);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:120});scene.add(hemi,sun,sun.target);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:new THREE.Color('#e9dcc0').convertSRGBToLinear()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const K=DECOKIT.create({gammaOut:false}),KD=DECOKIT.KINDS,SRC={free:['ฟรี (ชุดเริ่มต้น)','#3aa860'],coin:['Deco Shop · เหรียญ','#3d8fd0'],quest:['ปลดจากเควส','#8a5ab0'],pack:['Pack','#d8343a']};
+const keys=Object.keys(KD),SP=4.2,PER=6,items={};let sel=null,filter='all',spin=false;
+/* lay every piece out in rows by source, each on a little tile with a label */
+function label(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(251,244,228,.95)';x.beginPath();x.roundRect?x.roundRect(4,8,248,48,14):x.rect(4,8,248,48);x.fill();x.fillStyle='#3a2a1a';x.font='700 24px system-ui';x.textAlign='center';x.fillText(t,128,41);
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.scale.set(2.6,.65,1);s.renderOrder=9;return s;}
+const groups={free:[],coin:[],pack:[]};keys.forEach(k=>(groups[KD[k].src]||groups.free).push(k));
+let row=0;Object.keys(groups).forEach(gk=>{groups[gk].forEach((k,i)=>{const col=i%PER,r=row+Math.floor(i/PER),x=(col-(PER-1)/2)*SP,z=r*SP*1.15;
+  const tile=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.75,.06,32),new THREE.MeshLambertMaterial({color:new THREE.Color(gk==='pack'?'#f6d9c8':gk==='coin'?'#d9e8f6':'#e2f0d8').convertSRGBToLinear()}));tile.position.set(x,.03,z);tile.receiveShadow=true;scene.add(tile);
+  const lb=label(KD[k].n);lb.position.set(x,3.5,z);scene.add(lb);items[k]={x,z,c:KD[k].def,g:null,tile,lb};place(k);});row+=Math.ceil(groups[gk].length/PER)+.6;});
+function place(k){const it=items[k];if(it.g)scene.remove(it.g);const g=K.build(k,it.c);g.position.set(it.x,.06,it.z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}o.userData.k=k;});it.g=g;scene.add(g);}
+/* Kip at his game height (2.3 m) beside the picked piece */
+let kip=null;try{const C=ANIME_CHARS.create(ANIME_CHARS.CAST.kip,{});kip=C;C.root.scale.setScalar(2.3/1.55);C.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(C.root);C.root.position.set(-SP*3.6,0,0);C.root.rotation.y=.5;}catch(e){console.warn('kip',e);}
+const SWC=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48','#d8343a','#2fa860','#2f6fb0','#6a3a22'];
+const sw=document.getElementById('sw');SWC.forEach(c=>{const s=document.createElement('span');s.style.background=c;s.onclick=()=>{if(!sel)return;items[sel].c=c;place(sel);info();};sw.appendChild(s);});
+const TABS={all:'ทั้งหมด',free:'ฟรี',coin:'Deco Shop',pack:'🏮 Thai Night Market'};const tabs=document.getElementById('tabs');
+Object.keys(TABS).forEach(t=>{const b=document.createElement('button');b.textContent=TABS[t];b.dataset.t=t;b.onclick=()=>{filter=t;draw();};tabs.appendChild(b);});
+function draw(){tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===filter));const L=document.getElementById('list');L.innerHTML='';
+  keys.filter(k=>filter==='all'||KD[k].src===filter).forEach(k=>{const d=document.createElement('div');d.innerHTML='<b>'+KD[k].ic+'</b>'+KD[k].n;d.className=k===sel?'on':'';d.onclick=()=>pick(k);L.appendChild(d);});
+  const P=DECOKIT.PACKS.thai;document.getElementById('packBox').innerHTML=filter==='pack'||filter==='all'?'<div class="pack"><b>'+P.ic+' '+P.n+' · '+P.price+'</b><p>'+P.items.length+' ชิ้น · '+P.desc+'</p><p>ของสวยอย่างเดียว ที่นั่งใน pack ให้ผลกับลูกค้าเท่าที่นั่งฟรี</p></div>':'';}
+function info(){const K2=KD[sel],it=items[sel],s=SRC[K2.src];const b=new THREE.Box3().setFromObject(it.g),v=new THREE.Vector3();b.getSize(v);
+  document.getElementById('info').innerHTML='<b style="font-size:15px">'+K2.ic+' '+K2.n+'</b><br><span class="tag" style="background:'+s[1]+'">'+s[0]+(K2.pack?' · '+DECOKIT.PACKS[K2.pack].n:'')+'</span>'+(K2.p?'🪙 '+K2.p:'')+
+    '<br>ขนาด '+v.x.toFixed(1)+' × '+v.z.toFixed(1)+' m · สูง '+v.y.toFixed(1)+' m<br>'+(K2.seats?'🪑 ที่นั่งลูกค้า '+K2.seats.length+' ที่':'ไม่มีที่นั่ง')+(K2.col?' · ทึบ เดินผ่านไม่ได้':' · เดินผ่านได้')+' · หมวด '+K2.cat;}
+const PX=()=>innerWidth>760?-2.2:0;/* the panel covers the left: look a little left of the piece */
+function labels(on){Object.values(items).forEach(i=>i.lb.visible=on);}
+function pick(k){sel=k;labels(false);const it=items[k];ctl.target.set(it.x+PX()*.6,1.1,it.z);cam.position.set(it.x+PX()*.6+3.5,4.4,it.z+8.5);if(kip){kip.root.position.set(it.x+2.2,.06,it.z+.6);kip.root.rotation.y=-.5;}info();draw();}
+/* tap a piece in the scene */const rc=new THREE.Raycaster(),m=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;m.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(m,cam);
+  const h=rc.intersectObjects(Object.values(items).map(i=>i.g),true)[0];if(h&&h.object.userData.k)pick(h.object.userData.k);});
+let night=false;document.getElementById('bNight').onclick=e=>{night=!night;e.target.classList.toggle('on',night);scene.background.copy(night?NIGHT:DAY);hemi.intensity=night?.22:.65;sun.intensity=night?.12:1;};
+document.getElementById('bSpin').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin);};
+document.getElementById('bKip').onclick=e=>{if(!kip)return;kip.root.visible=!kip.root.visible;e.target.classList.toggle('on',kip.root.visible);};
+document.getElementById('bAll').onclick=()=>{sel=null;labels(true);ctl.target.set(PX()*2,0,row*SP*.5);cam.position.set(PX()*2,row*SP*.9,row*SP*1.6);draw();document.getElementById('info').textContent='แตะของในรายการหรือในฉาก';};
+const q=new URLSearchParams(location.search).get('k');draw();if(q&&KD[q])pick(q);else document.getElementById('bAll').click();
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+let t0=performance.now();(function loop(){const t=performance.now(),dt=Math.min(.05,(t-t0)/1000);t0=t;if(spin&&sel)items[sel].g.rotation.y+=dt*.6;if(kip)try{kip.update(dt,0);}catch(e){}ctl.update();R.render(scene,cam);requestAnimationFrame(loop);})();
+window.__lab={pick,items};
+})();
+</script></body></html>

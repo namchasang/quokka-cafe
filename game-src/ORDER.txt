@@ -232,6 +232,7 @@
 188-engine-trees.js
 188-engine-minekit.js
 188-engine-stationkit.js
+188-engine-decokit.js
 188-engine-islandmap.js
 188-lushisland-look-lab.js
 188-groves-look-lab.js
