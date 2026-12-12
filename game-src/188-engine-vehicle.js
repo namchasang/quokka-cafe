@@ -171,9 +171,9 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
           v.lamps.head.push(lamp(C,LM.head,.03,.1,.18,f*(L/2+.63),.78,.42),lamp(C,LM.head,.03,.1,.18,f*(L/2+.63),.78,-.42));}
         v.lamps.head.push(lamp(C,LM.cabin,L*.94,.34,1.33,0,1.36,0));
         [-L/2+.7,L/2-.7].forEach(x=>[-1,1].forEach(sd=>wheel(C,x,sd*.52,.2,.1,v.wheels)));C.userData.L=L+(cabE?.62:0);}
-      else{const L=4.4;box(C,L,1.35,1.3,'#e8e6e0',0,1.05,0);box(C,L*.96,.42,1.32,GLASS(),0,1.28,0);box(C,L,.14,1.32,'#c8344a',0,.62,0);box(C,L,.1,1.32,'#1d4f9c',0,1.62,0);
+      else{const L=4.4,BC=op.color||'#e8e6e0';/* op.color / accent / accent2 repaint the suburban set (Station Kit: the red Brick Town railcar) */box(C,L,1.35,1.3,BC,0,1.05,0);box(C,L*.96,.42,1.32,GLASS(),0,1.28,0);box(C,L,.14,1.32,op.accent||'#c8344a',0,.62,0);box(C,L,.1,1.32,op.accent2||'#1d4f9c',0,1.62,0);
         for(let k=0;k<2;k++)box(C,.5,.95,.02,'#3a4048',-L/4+k*L/2,.95,.66);v.lamps.head.push(lamp(C,LM.cabin,L*.94,.36,1.33,0,1.28,0));
-        if(cab){const f=i===0?1:-1;const nose=prof(C,[[0,.4],[.5,.4],[.5,1.0],[.25,1.7],[0,1.72]],1.28,'#e8e6e0',0,.04);nose.position.x=f*L/2;if(f<0)nose.scale.x=-1;v.lamps.head.push(lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,.4),lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,-.4));}
+        if(cab){const f=i===0?1:-1;const nose=prof(C,[[0,.4],[.5,.4],[.5,1.0],[.25,1.7],[0,1.72]],1.28,BC,0,.04);nose.position.x=f*L/2;if(f<0)nose.scale.x=-1;v.lamps.head.push(lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,.4),lamp(C,LM.head,.03,.12,.25,f*(L/2+.5),.75,-.4));}
         [-L/2+.6,L/2-.6].forEach(x=>[-1,1].forEach(s=>wheel(C,x,s*.52,.2,.1,v.wheels)));C.userData.L=L+(cab?.5:0);}
       v.cars.push(C);}
     v.g=v.cars[0];return v;}
