@@ -154,13 +154,50 @@ body.hud2 .h2tab{position:absolute;left:calc(var(--h2u)*18);top:calc(var(--h2u)*
 body.hud2 .h2tab i{width:calc(var(--h2u)*40);height:calc(var(--h2u)*40);display:block;background:#fdf6e7;border-radius:50%;padding:calc(var(--h2u)*5);box-shadow:0 0 0 calc(var(--h2u)*3) #d9a15c}
 body.hud2 .h2tab svg{width:100%;height:100%;display:block}
 body.hud2 .overlay .card{margin-top:calc(var(--h2u)*30)}
-/* quest log: list on the left, the chosen quest on the right (wide screens) */
-@media (min-width:760px){body.hud2 #questOv .card{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:22px;max-width:min(980px,94vw)!important;width:94vw}
-  body.hud2 #questOv .card>*{grid-column:2}body.hud2 #questOv .card>h2:first-of-type{grid-column:1/3}body.hud2 #questOv #qEyebrow{grid-column:1/3}
-  body.hud2 #questOv #qTabs{grid-column:1;grid-row:3/span 7;display:flex!important;flex-direction:column;align-items:stretch;max-height:60vh;overflow:auto;align-self:start}
-  body.hud2 #questOv #qTabs .qtab{border-radius:14px!important;text-align:left;padding:12px 14px!important;font-size:15px}}
-body.hud2 #questOv .qsteps li{color:#4a3020}body.hud2 #questOv .qstatus{background:#ffd86b;color:#4a2a08;border-radius:999px;padding:2px 10px;font-size:13px;margin-left:8px}
-body.hud2 #questOv #qTitle{background:none!important;box-shadow:none!important;color:#3d2717!important;text-shadow:none!important;font:700 22px Fredoka,Mitr,sans-serif!important;margin:0 0 4px!important;padding:0!important;display:block}
+
+/* ---- RPG-style Quest and Guide panels (Paul 12 Dec 2026): tabs on top, list left, picture + details right ---- */
+body.hud2 #questOv .card.h2rpg,body.hud2 #guideOv .card.h2rpg{width:min(1040px,calc(100vw - 70px))!important;max-width:none!important;height:min(620px,calc(100vh - 40px - var(--h2u)*64));max-height:none!important;display:flex!important;flex-direction:column;overflow:visible!important;padding:calc(var(--h2u)*54) calc(var(--h2u)*20) calc(var(--h2u)*18)!important}
+body.hud2 .card.h2rpg>*:not(.h2tab):not(.h2rp):not(.h2x){display:none!important}
+.h2x{position:absolute;right:calc(var(--h2u)*-12);top:calc(var(--h2u)*-12);width:calc(var(--h2u)*48);height:calc(var(--h2u)*48);border-radius:50%;border:calc(var(--h2u)*3) solid #fffaf0;background:linear-gradient(#b7814b,#8e5a2c);color:#fff;font:700 calc(var(--h2u)*24)/1 Fredoka,sans-serif;box-shadow:0 3px 0 #5a3414,0 4px 10px rgba(0,0,0,.3);cursor:pointer;z-index:3;display:grid;place-items:center;padding:0}
+.h2rp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:calc(var(--h2u)*14) calc(var(--h2u)*22);font-family:Fredoka,Mitr,sans-serif;color:#4a3020}
+.h2rp .ftabs{grid-column:1/-1;display:flex;gap:calc(var(--h2u)*8);flex-wrap:wrap}
+.h2rp .ftabs button{border:calc(var(--h2u)*2) solid #e2cfa8;background:#f4e8cf;color:#6e4a2a;border-radius:999px;padding:calc(var(--h2u)*8) calc(var(--h2u)*20);font:600 calc(var(--h2u)*17)/1 Fredoka,Mitr,sans-serif;cursor:pointer;box-shadow:0 2px 0 #e2cfa8}
+.h2rp .ftabs button.on{background:linear-gradient(#ffe28a,#f7c34f);border-color:#e0a93a;color:#4a2a08;box-shadow:0 2px 0 #c98f1e}
+.h2rp .list{min-height:0;overflow:auto;display:grid;align-content:start;gap:calc(var(--h2u)*8);padding:calc(var(--h2u)*6);border-radius:calc(var(--h2u)*18);background:#f6ebd3;box-shadow:inset 0 0 0 calc(var(--h2u)*2) #ecdbb8}
+.h2rp .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:calc(var(--h2u)*12);padding:calc(var(--h2u)*10) calc(var(--h2u)*14);border-radius:calc(var(--h2u)*14);background:#fffaf0;border:calc(var(--h2u)*2) solid transparent;cursor:pointer;text-align:left}
+.h2rp .row.on{background:linear-gradient(#fff1c2,#ffe49a);border-color:#f0c25a}
+.h2rp .row .ic{width:calc(var(--h2u)*48);height:calc(var(--h2u)*48);border-radius:50%;background:#f1e2c1;display:grid;place-items:center;font-size:calc(var(--h2u)*26)}
+.h2rp .row b{display:block;font-size:calc(var(--h2u)*17.5);font-weight:600;color:#3d2717;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2rp .row small{display:block;font-size:calc(var(--h2u)*14.5);color:#8a6a4a;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2rp .row .chev{font-size:calc(var(--h2u)*22);color:#8a6a4a;font-weight:700}
+.h2rp .row.plain{grid-template-columns:minmax(0,1fr) auto}.h2rp .row.plain b{font-size:calc(var(--h2u)*18)}
+.h2badge2{display:inline-block;padding:calc(var(--h2u)*3) calc(var(--h2u)*12);border-radius:999px;background:#ffd86b;color:#5a3a08;font:600 calc(var(--h2u)*14)/1.3 Fredoka,Mitr,sans-serif;white-space:nowrap}
+.h2badge2.side{background:#cfe8f6;color:#1f5a7a}.h2badge2.daily{background:#d9efc8;color:#36692a}.h2badge2.done{background:#e6e0d4;color:#6a5a48}
+.h2rp .det{min-height:0;overflow:auto;border-radius:calc(var(--h2u)*18);background:#fffaf0;box-shadow:inset 0 0 0 calc(var(--h2u)*2) #ecdbb8,0 3px 0 #e2cfa8;padding:0 0 calc(var(--h2u)*14);display:flex;flex-direction:column;position:relative}
+.h2rp .pic{flex:none;height:calc(var(--h2u)*170);margin:calc(var(--h2u)*10) calc(var(--h2u)*10) 0;border-radius:calc(var(--h2u)*14);background:#bfe3ef url(home-art.webp) center/cover no-repeat;box-shadow:inset 0 0 0 calc(var(--h2u)*3) #fff}
+.h2rp .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--h2u)*14) calc(var(--h2u)*20) 0}
+.h2rp .dh b{font-size:calc(var(--h2u)*22);font-weight:700;color:#3d2717;line-height:1.2}
+.h2rp .giv{padding:calc(var(--h2u)*2) calc(var(--h2u)*20) 0;font-size:calc(var(--h2u)*14);color:#2f86b0;font-weight:600}
+.h2rp .ds{padding:calc(var(--h2u)*8) calc(var(--h2u)*20) 0;font-size:calc(var(--h2u)*16);line-height:1.45;color:#4a3020;margin:0}
+.h2rp .stp{list-style:none;margin:calc(var(--h2u)*12) calc(var(--h2u)*20) 0;padding:0;display:grid;gap:calc(var(--h2u)*7)}
+.h2rp .stp li{display:grid;grid-template-columns:calc(var(--h2u)*26) 1fr;gap:calc(var(--h2u)*10);align-items:center;font-size:calc(var(--h2u)*15.5);color:#6a5038;line-height:1.25}
+.h2rp .stp .ck{width:calc(var(--h2u)*24);height:calc(var(--h2u)*24);border-radius:50%;border:calc(var(--h2u)*2.5) solid #b9a58a;background:#fff;display:grid;place-items:center;font-size:calc(var(--h2u)*14);font-weight:700;color:#fff}
+.h2rp .stp li.done .ck{background:#4cae4f;border-color:#2f8a35}.h2rp .stp li.next{color:#3d2717;font-weight:600}
+.h2rp .ft{margin:auto calc(var(--h2u)*14) 0;padding:calc(var(--h2u)*12) calc(var(--h2u)*6) 0;border-top:calc(var(--h2u)*1.5) solid #ecdbb8;display:flex;align-items:center;gap:calc(var(--h2u)*10);flex-wrap:wrap}
+.h2rp .ft .rw{flex:1;min-width:0;display:flex;align-items:center;gap:calc(var(--h2u)*8);font-size:calc(var(--h2u)*15);color:#4a3020}.h2rp .ft .rw b{font-weight:700}
+.h2rp .ft .rw i{width:calc(var(--h2u)*22);height:calc(var(--h2u)*22);flex:none}
+.h2go{border:none;border-radius:999px;padding:calc(var(--h2u)*11) calc(var(--h2u)*24);background:linear-gradient(#ffe28a,#f5b93c);color:#4a2a08;font:700 calc(var(--h2u)*18)/1 Fredoka,Mitr,sans-serif;box-shadow:0 calc(var(--h2u)*4) 0 #c08518,0 4px 10px rgba(0,0,0,.18);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.h2go i{width:calc(var(--h2u)*20);height:calc(var(--h2u)*20)}.h2go.off{background:#f1e2c1;color:#6e4a2a;box-shadow:0 calc(var(--h2u)*4) 0 #d4bf96}
+.h2rp .gx{padding:calc(var(--h2u)*10) calc(var(--h2u)*20) 0}.h2rp .gx .gdKeys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:calc(var(--h2u)*14)}.h2rp .gx .gdKeys b{color:#3d2717}.h2rp .gx .gdKeys span{color:#6a5038}
+.h2rp .gx ul{padding-left:18px;margin:4px 0;font-size:calc(var(--h2u)*14.5)}.h2rp .gx .btn{margin-top:8px}
+.h2rp .pg{display:flex;align-items:center;justify-content:center;gap:calc(var(--h2u)*12);margin-top:auto;padding-top:calc(var(--h2u)*10);font:600 calc(var(--h2u)*15) Fredoka,sans-serif;color:#6a5038}
+.h2rp .pg button{width:calc(var(--h2u)*34);height:calc(var(--h2u)*34);border-radius:50%;border:calc(var(--h2u)*2) solid #e2cfa8;background:#fffaf0;color:#6e4a2a;font:700 calc(var(--h2u)*16)/1 Fredoka,sans-serif;cursor:pointer}
+.h2rp .pg button:disabled{opacity:.4}
+.h2rp .mascot{position:absolute;right:calc(var(--h2u)*10);bottom:calc(var(--h2u)*8);width:calc(var(--h2u)*64);height:calc(var(--h2u)*64);pointer-events:none}
+.h2rp .zf{display:flex;gap:6px;flex-wrap:wrap;padding:2px 2px 4px}.h2rp .zf button{border:2px solid #e2cfa8;background:#fffaf0;border-radius:999px;padding:4px 10px;font:600 12px Fredoka,Mitr,sans-serif;color:#6e4a2a;cursor:pointer}.h2rp .zf button.on{background:#ffe28a;border-color:#e0a93a}
+.h2rp .empty{padding:20px;text-align:center;color:#8a6a4a;font-size:calc(var(--h2u)*16)}
+@media (max-height:520px){.h2rp{--h2u:.78px}.h2rp .pic{height:calc(var(--h2u)*96)}.h2rp .row .ic{width:calc(var(--h2u)*38);height:calc(var(--h2u)*38);font-size:calc(var(--h2u)*20)}.h2rp .row{padding:calc(var(--h2u)*7) calc(var(--h2u)*10)}}
+@media (max-width:640px){.h2rp{grid-template-columns:1fr;grid-template-rows:auto minmax(0,.8fr) minmax(0,1.2fr)}}
 /* menu sheet (Settings) as a cream card in the middle */
 body.hud2 #menuSheet{left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 30px))!important;background:linear-gradient(#fffaf0,#f7ebd1)!important;border:4px solid #c09060!important;border-radius:22px!important;
   box-shadow:inset 0 0 0 3px #fffdf6,0 6px 0 #8a5a30,0 12px 30px rgba(0,0,0,.35)!important;padding:16px!important}
@@ -261,5 +298,58 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   // wood tab with an icon on the main panels; their own headings become plain titles
   const TABS={questOv:['quests','Quests'],bagOv:['bag','Bag'],guideOv:['guide','Guide'],radioOv:['radio','Radio'],pauseOv:['gear','Settings'],mapOv:['map','Map']};
   Object.keys(TABS).forEach(id=>{const c=document.querySelector('#'+id+' .card');if(!c)return;c.classList.add('h2tabbed');const t=document.createElement('div');t.className='h2tab';t.innerHTML='<i>'+I[TABS[id][0]]+'</i><span>'+TABS[id][1]+'</span>';c.insertBefore(t,c.firstChild);});
+
+  // ---- RPG-style Quests panel (Paul 12 Dec 2026): All/Main/Side/Daily/Completed, list left, picture + details right ----
+  const PIN='<svg viewBox="0 0 48 48"><path d="M24 44S9 29 9 19a15 15 0 0130 0c0 10-15 25-15 25z" fill="#5a3a08"/><circle cx="24" cy="19" r="6" fill="#ffe28a"/></svg>';
+  const kindOf=q=>(q.id==='main'||q.id==='hq'||/^story_/.test(q.id))?'main':/daily|special/i.test(q.id+' '+q.title)?'daily':'side';
+  const KLAB={main:'Main',side:'Side',daily:'Daily'};
+  const qIcon=q=>{const t=(q.id+' '+q.title).toLowerCase();return q.id==='main'?'⛴️':q.id==='hq'?'☕':/story/.test(t)?'📖':/daily|special/.test(t)?'📅':/shell/.test(t)?'🐚':/fish|boat|jetty|wreck|dive/.test(t)?'🐟':/star/.test(t)?'⭐':/festival|meteor/.test(t)?'🎉':/build|room|house|cottage|bench|planter/.test(t)?'🏠':/garden|crop|seed|grow/.test(t)?'🌱':/friend|chat|talk|tea/.test(t)?'💬':/photo|postcard/.test(t)?'📷':/camp|fire|van/.test(t)?'🏕️':/race|ski/.test(t)?'🏁':/bird|fly|chick/.test(t)?'🐦':'📜';};
+  const qDone=q=>q.steps.length&&q.steps.every(x=>x[1]);
+  const rwText=r=>r==null?'':typeof r==='string'?r:(r.textContent||String(r));
+  let qFilt=null;
+  function qCard(){const c=document.querySelector('#questOv .card');if(!c)return null;if(!c.querySelector('.h2rp')){c.classList.add('h2rpg');const x=document.createElement('button');x.type='button';x.className='h2x';x.setAttribute('aria-label','Close');x.textContent='✕';x.onclick=()=>hideOverlays();c.appendChild(x);const r=document.createElement('div');r.className='h2rp';c.appendChild(r);}return c.querySelector('.h2rp');}
+  const _rq=renderQuest;
+  renderQuest=function(){try{_rq();}catch(e){}
+    const R=qCard();if(!R)return;const all=QUESTS().filter(q=>q.open);if(!all.length)return;
+    let q=all.find(x=>x.id===qSel)||all[0];
+    if(!qFilt)qFilt=qDone(q)?'done':kindOf(q);
+    const inF=x=>qFilt==='all'?!qDone(x):qFilt==='done'?qDone(x):kindOf(x)===qFilt&&!qDone(x);
+    const L=all.filter(inF);if(!inF(q)&&L.length){q=L[0];qSel=q.id;}
+    const F=[['all','All'],['main','Main'],['side','Side'],['daily','Daily'],['done','Completed']];
+    const done=qDone(q),tracked=S.track===q.id&&!done,k=done?'done':kindOf(q);const nx=q.steps.findIndex(x=>!x[1]);
+    R.innerHTML='<div class="ftabs">'+F.map(([a,b])=>'<button type="button" data-f="'+a+'" class="'+(qFilt===a?'on':'')+'">'+esc(trS(b))+'</button>').join('')+'</div>'+
+      '<div class="list">'+(L.length?L.map(x=>{const kk=qDone(x)?'done':kindOf(x);const n=x.steps.find(s=>!s[1]);return '<div class="row'+(x.id===q.id?' on':'')+'" data-q="'+esc(x.id)+'"><span class="ic">'+qIcon(x)+'</span><span><b>'+esc(trS(x.title))+'</b><small>'+esc(trS(n?n[0]:x.giver||''))+'</small></span>'+(kk==='main'||x.id===S.track?'<span class="h2badge2 '+kk+'">'+esc(trS(x.id===S.track&&!qDone(x)?'Tracking':KLAB[kk]||'Done'))+'</span>':'<span></span>')+'<span class="chev">›</span></div>';}).join(''):'<div class="empty">'+esc(trS('Nothing here yet'))+'</div>')+'</div>'+
+      '<div class="det"><div class="pic" style="background-position:'+(['50% 40%','20% 60%','80% 50%','35% 80%','65% 25%'][Math.abs([...q.id].reduce((a,c)=>a+c.charCodeAt(0),0))%5])+'"></div>'+
+      '<div class="dh"><b>'+esc(trS(q.title))+'</b><span class="h2badge2 '+k+'">'+esc(trS(done?'Done':KLAB[k]))+'</span></div>'+(q.giver?'<div class="giv">'+esc(trS(q.giver))+'</div>':'')+
+      '<p class="ds">'+esc(trS(q.desc||''))+'</p><ul class="stp">'+q.steps.map((x,i)=>'<li class="'+(x[1]?'done':i===nx?'next':'')+'"><span class="ck">'+(x[1]?'✓':'')+'</span><span>'+esc(trS(x[0]))+'</span></li>').join('')+'</ul>'+
+      '<div class="ft"><div class="rw"><b>'+esc(trS('Reward'))+'</b><i>'+I.coin+'</i><span>'+esc(trS(rwText(q.reward)))+'</span></div>'+(done?'':'<button type="button" class="h2go'+(tracked?' off':'')+'"><i>'+PIN+'</i>'+esc(trS(tracked?'Stop tracking':'Track Quest'))+'</button>')+'</div></div>';
+    R.querySelectorAll('.ftabs button').forEach(b=>b.onclick=()=>{qFilt=b.dataset.f;const M=QUESTS().filter(x=>x.open&&(qFilt==='all'?!qDone(x):qFilt==='done'?qDone(x):kindOf(x)===qFilt&&!qDone(x)));if(M.length)qSel=M[0].id;renderQuest();});
+    R.querySelectorAll('.row[data-q]').forEach(b=>b.onclick=()=>{qSel=b.dataset.q;renderQuest();R.querySelector('.det').scrollTop=0;});
+    const go=R.querySelector('.h2go');if(go)go.onclick=()=>{S.track=S.track===q.id?null:q.id;save();if(S.track)toast('Tracking: '+q.title);renderQuest();draw(true);};};
+  {const _oq=openQuest;openQuest=function(id,isNew){qFilt=null;return _oq(id,isNew);};}
+  // ---- RPG-style Guide panel: category tabs, topic list left, picture + page right with 1/n paging ----
+  let gSel={};
+  function gCard(){const c=document.querySelector('#guideOv .card');if(!c)return null;if(!c.querySelector('.h2rp')){c.classList.add('h2rpg');const x=document.createElement('button');x.type='button';x.className='h2x';x.setAttribute('aria-label','Close');x.textContent='✕';x.onclick=()=>hideOverlays();c.appendChild(x);const r=document.createElement('div');r.className='h2rp';c.appendChild(r);}return c.querySelector('.h2rp');}
+  const _rg=renderGuide;
+  renderGuide=function(){_rg();const R=gCard();if(!R)return;const B=document.getElementById('gdBody'),T=document.getElementById('gdTabs');
+    const tabs=[...T.querySelectorAll('button')].map(b=>({b,on:b.classList.contains('on'),t:b.textContent}));
+    const cards=[...B.querySelectorAll('.gdC')];const zrow=B.querySelector(':scope>.qtabs');
+    const key=guideTab+'|'+(typeof guideZone!=='undefined'?guideZone:'');let i=Math.min(gSel[key]||0,Math.max(0,cards.length-1));
+    R.innerHTML='<div class="ftabs"></div><div class="list"></div><div class="det"><div class="pic"></div><div class="dh"><b></b><span class="h2badge2" hidden></span></div><p class="ds"></p><div class="gx"></div><div class="pg"><button type="button" class="pv" aria-label="Previous">‹</button><span></span><button type="button" class="nx" aria-label="Next">›</button></div><span class="mascot">'+I.kip+'</span></div>';
+    const ft=R.querySelector('.ftabs');tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.t;if(t.on)b.className='on';b.onclick=()=>t.b.click();ft.appendChild(b);});
+    const L=R.querySelector('.list');
+    if(zrow){const z=document.createElement('div');z.className='zf';[...zrow.querySelectorAll('button')].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.textContent;if(o.classList.contains('on'))b.className='on';b.onclick=()=>o.click();z.appendChild(b);});L.appendChild(z);}
+    if(!cards.length){L.insertAdjacentHTML('beforeend','<div class="empty">'+esc(trS('Nothing here yet'))+'</div>');}
+    cards.forEach((c,n)=>{const r=document.createElement('div');r.className='row plain'+(n===i?' on':'');const t=c.querySelector('.gdT');const tt=t?t.childNodes[0]&&t.childNodes[0].textContent:'';r.innerHTML='<span><b></b></span><span class="chev">›</span>';r.querySelector('b').textContent=tt||'';r.onclick=()=>{gSel[key]=n;show(n);};L.appendChild(r);});
+    const D=R.querySelector('.det');
+    function show(n){i=n;gSel[key]=n;[...L.querySelectorAll('.row')].forEach((r,k)=>r.classList.toggle('on',k===n));const c=cards[n];if(!c)return;const t=c.querySelector('.gdT'),tag=t&&t.querySelector('.gdTag');
+      D.querySelector('.dh b').textContent=t?(t.childNodes[0]&&t.childNodes[0].textContent||''):'';const bg=D.querySelector('.dh .h2badge2');bg.hidden=!tag;if(tag)bg.textContent=tag.textContent;
+      const p=c.querySelector(':scope>p');D.querySelector('.ds').textContent=p?p.textContent:'';
+      const gx=D.querySelector('.gx');gx.innerHTML='';[...c.children].forEach(ch=>{if(ch===t||ch===p)return;gx.appendChild(ch);});
+      D.querySelector('.pic').style.backgroundPosition=['50% 40%','20% 60%','80% 50%','35% 80%','65% 25%','10% 30%','90% 70%'][(n+guideTab.length)%7];
+      D.querySelector('.pg span').textContent=(n+1)+' / '+cards.length;D.querySelector('.pv').disabled=n<=0;D.querySelector('.nx').disabled=n>=cards.length-1;D.scrollTop=0;
+      const row=L.querySelectorAll('.row')[n];if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});}
+    D.querySelector('.pv').onclick=()=>{if(i>0)show(i-1);};D.querySelector('.nx').onclick=()=>{if(i<cards.length-1)show(i+1);};
+    show(i);};
   HUD2.draw=draw;HUD2.wheel=wheel;window.__HUD2=HUD2;
 })();
