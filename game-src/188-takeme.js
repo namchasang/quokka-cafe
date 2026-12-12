@@ -11,7 +11,7 @@ if(TAKEME.on){
     const ci=v=>Math.max(0,Math.min(W-1,Math.round((v-x0)/C))),cj=v=>Math.max(0,Math.min(H-1,Math.round((v-z0)/C)));
     const s=cj(player.z)*W+ci(player.x);let t=cj(gz)*W+ci(gx);
     /* the goal itself may stand inside something (an NPC, a counter): aim at the nearest free cell round it */
-    if(!free(t)){let best=-1,bd=1e9;for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++){const i=ci(gx)+di,j=cj(gz)+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(free(k)){const d=di*di+dj*dj;if(d<bd){bd=d;best=k;}}}if(best<0)return null;t=best;}
+    if(!free(t)){let best=-1,bd=1e9;for(let dj=-20;dj<=20;dj++)for(let di=-20;di<=20;di++){const i=ci(gx)+di,j=cj(gz)+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(free(k)){const d=di*di+dj*dj;if(d<bd){bd=d;best=k;}}}if(best<0)return null;t=best;}
     const ti=t%W,tj=(t-ti)/W,hh=k=>{const i=k%W,j=(k-i)/W;return Math.hypot(i-ti,j-tj);};
     const heap=[],push=(k,f)=>{heap.push([f,k]);let n=heap.length-1;while(n>0){const p=(n-1)>>1;if(heap[p][0]<=heap[n][0])break;[heap[p],heap[n]]=[heap[n],heap[p]];n=p;}},
       pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let n=0;for(;;){const l=2*n+1,r=l+1;let m=n;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===n)break;[heap[m],heap[n]]=[heap[n],heap[m]];n=m;}}return top;};
@@ -30,7 +30,11 @@ if(TAKEME.on){
   TAKEME.target=target;
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
   TAKEME.start=function(q0){let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
-    const p=plan(q.x,q.z);if(!p||!p.length){toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
+    const p=plan(q.x,q.z);if(!p||!p.length){
+      /* station maps: stairs and the footbridge are not in blocked(), so hop there with a quick fade (Paul, 12 Dec 2026) */
+      let zq='';try{zq=zoneOf(player.x);}catch(e){}
+      if(/^r2/.test(zq)){fadeTarget=.95;setTimeout(()=>{let P=[q.x,q.z];try{P=freeNear(q.x,q.z);}catch(e){}player.x=P[0];player.z=P[1];try{updateCamera(0,true);}catch(e){}fadeTarget=0;popText('Here!',{x:player.x,y:2,z:player.z});},450);return;}
+      toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};

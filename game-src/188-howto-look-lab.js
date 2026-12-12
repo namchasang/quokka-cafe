@@ -47,15 +47,15 @@ if(HOWTO.on){
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops from your garden and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, crops, fish and boats. The island is yours to build, Kip. Off you go!',
+    outro:'That’s the lot! Café, wood, decorating, fish and boats. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something in the Island Builder (Menu 📖 → Settings → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
-      ['Plant a crop in your garden and harvest it',{check:()=>Object.keys(S.cdex||{}).length>0,at:()=>{try{const p=PLOTS[0];return at(p.x,p.z,'Kip’s garden');}catch(e){return null;}}}],
+      /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waits for the new Quokka garden map */
+      ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
-      ['Sell fish to the fishing boat past the jetty',{check:()=>(H().soldFish||0)>0,at:()=>HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null}]]};
+      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'})]};
   function nearTreeAny(){try{const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let b=null,bd=1e9;E.trees.forEach(t=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd&&d>1){bd=d;b={x,z};}});return b;}catch(e){return null;}}
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.howto)D.howto={name:'Island life',short:'Island life',chapters:[CH]};return D;};
   STORY_ORDER.splice(1,0,'howto');

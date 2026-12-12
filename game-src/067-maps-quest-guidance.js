@@ -56,12 +56,11 @@ function drawMapDynamic(x,W,H,s,t,q,B){const m=mapper(W,H,B);const sp=B!==MM&&!B
   x.save();x.translate(PX,PZ);x.rotate(ang);x.fillStyle=ROUNDMM.on?'#f39a2b':'#ffd34d';x.strokeStyle=ROUNDMM.on?'#ffffff':'#2a1d1a';x.lineWidth=1.5*s;x.beginPath();x.moveTo(7*s,0);x.lineTo(-5*s,-5*s);x.lineTo(-2*s,0);x.lineTo(-5*s,5*s);x.closePath();x.fill();x.stroke();x.restore();}
 const PIN_ROWS=["..ooooo..",".orrrrro.","orrwwrrro","orrwwrrro","orrrrrrro",".orrrrro.","..orrro..","..orrro..","...oro...","...oro...","....o...."];
 const questPin=spriteMesh([pix(PIN_ROWS,{o:'#3a1418',r:'#ff5d5d',w:'#ffffff'})],.5,.62,{basic:true,shadow:false});questPin.visible=false;scene.add(questPin);
-function questTarget(){const zq=zoneOf(player.x);if(zq==='hi'||zq==='vp'||zq==='cbd'){if(S.track==='vpfood'&&zq==='vp'){const tt=trackTarget('vpfood');if(tt)return tt;}const c=nearestPostcard();return c||{x:BUS_STOPS[zq].x,z:BUS_STOPS[zq].z+.6,label:'Bus back to South Perth'};}
+function questTarget(){const zq=zoneOf(player.x);/* a quest the player chose to track wins over everything else, in every map (Paul, 12 Dec 2026: café work, the 'ferry back' fallback on trip maps) */if(S.track&&S.track!=='main'){try{const tt=trackTarget(S.track);if(tt)return tt;}catch(e){}}if(zq==='hi'||zq==='vp'||zq==='cbd'){if(S.track==='vpfood'&&zq==='vp'){const tt=trackTarget('vpfood');if(tt)return tt;}const c=nearestPostcard();return c||{x:BUS_STOPS[zq].x,z:BUS_STOPS[zq].z+.6,label:'Bus back to South Perth'};}
   if(false){}
   const near=list=>{let b=null,bd=1e9;list.forEach(o=>{const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;b=o;}});return b;};
   if(zq==='freo'){const left=FREO_STOPS.filter(f=>!(S.fq&&S.fq[f.id]));if(left.length){let b=left[0],bd=1e9;left.forEach(f=>{const d=Math.hypot(f.x-player.x,f.z-player.z);if(d<bd){bd=d;b=f;}});return{x:b.x,z:b.z,label:b.label};}return{x:288,z:-17.6,label:'Ferry back to Rottnest'};}
   if(player.x>100)return basketCount()?{x:mei.x,z:mei.z,label:'Sell produce to Mei'}:{x:SPX,z:-8.6,label:'Ferry back to Rottnest'};
-  /* a quest the player chose to track wins over café work (Paul, 12 Dec 2026) */if(S.track&&S.track!=='main'){try{const tt=trackTarget(S.track);if(tt)return tt;}catch(e){}}
   if(phase()==='cafe'){const waiting=customers.filter(c=>c.state==='wait');
     if(player.carry){const mt=waiting.filter(c=>c.order===player.carry);if(mt.length){const c=near(mt);return{x:c.x,z:c.z,label:'Serve '+ITEMS[c.order].name};}}
     if(waiting.length){const c=waiting.reduce((a,b)=>a.patience<b.patience?a:b);const st=STATIONS.find(s=>s.key===c.order);return{x:st.x,z:IWz(0,-1.65),label:'Make '+ITEMS[c.order].name};}

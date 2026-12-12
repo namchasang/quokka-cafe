@@ -5622,12 +5622,11 @@ function drawMapDynamic(x,W,H,s,t,q,B){const m=mapper(W,H,B);const sp=B!==MM&&!B
   x.save();x.translate(PX,PZ);x.rotate(ang);x.fillStyle=ROUNDMM.on?'#f39a2b':'#ffd34d';x.strokeStyle=ROUNDMM.on?'#ffffff':'#2a1d1a';x.lineWidth=1.5*s;x.beginPath();x.moveTo(7*s,0);x.lineTo(-5*s,-5*s);x.lineTo(-2*s,0);x.lineTo(-5*s,5*s);x.closePath();x.fill();x.stroke();x.restore();}
 const PIN_ROWS=["..ooooo..",".orrrrro.","orrwwrrro","orrwwrrro","orrrrrrro",".orrrrro.","..orrro..","..orrro..","...oro...","...oro...","....o...."];
 const questPin=spriteMesh([pix(PIN_ROWS,{o:'#3a1418',r:'#ff5d5d',w:'#ffffff'})],.5,.62,{basic:true,shadow:false});questPin.visible=false;scene.add(questPin);
-function questTarget(){const zq=zoneOf(player.x);if(zq==='hi'||zq==='vp'||zq==='cbd'){if(S.track==='vpfood'&&zq==='vp'){const tt=trackTarget('vpfood');if(tt)return tt;}const c=nearestPostcard();return c||{x:BUS_STOPS[zq].x,z:BUS_STOPS[zq].z+.6,label:'Bus back to South Perth'};}
+function questTarget(){const zq=zoneOf(player.x);/* a quest the player chose to track wins over everything else, in every map (Paul, 12 Dec 2026: café work, the 'ferry back' fallback on trip maps) */if(S.track&&S.track!=='main'){try{const tt=trackTarget(S.track);if(tt)return tt;}catch(e){}}if(zq==='hi'||zq==='vp'||zq==='cbd'){if(S.track==='vpfood'&&zq==='vp'){const tt=trackTarget('vpfood');if(tt)return tt;}const c=nearestPostcard();return c||{x:BUS_STOPS[zq].x,z:BUS_STOPS[zq].z+.6,label:'Bus back to South Perth'};}
   if(false){}
   const near=list=>{let b=null,bd=1e9;list.forEach(o=>{const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;b=o;}});return b;};
   if(zq==='freo'){const left=FREO_STOPS.filter(f=>!(S.fq&&S.fq[f.id]));if(left.length){let b=left[0],bd=1e9;left.forEach(f=>{const d=Math.hypot(f.x-player.x,f.z-player.z);if(d<bd){bd=d;b=f;}});return{x:b.x,z:b.z,label:b.label};}return{x:288,z:-17.6,label:'Ferry back to Rottnest'};}
   if(player.x>100)return basketCount()?{x:mei.x,z:mei.z,label:'Sell produce to Mei'}:{x:SPX,z:-8.6,label:'Ferry back to Rottnest'};
-  /* a quest the player chose to track wins over café work (Paul, 12 Dec 2026) */if(S.track&&S.track!=='main'){try{const tt=trackTarget(S.track);if(tt)return tt;}catch(e){}}
   if(phase()==='cafe'){const waiting=customers.filter(c=>c.state==='wait');
     if(player.carry){const mt=waiting.filter(c=>c.order===player.carry);if(mt.length){const c=near(mt);return{x:c.x,z:c.z,label:'Serve '+ITEMS[c.order].name};}}
     if(waiting.length){const c=waiting.reduce((a,b)=>a.patience<b.patience?a:b);const st=STATIONS.find(s=>s.key===c.order);return{x:st.x,z:IWz(0,-1.65),label:'Make '+ITEMS[c.order].name};}
@@ -26448,7 +26447,7 @@ if(TAKEME.on){
     const ci=v=>Math.max(0,Math.min(W-1,Math.round((v-x0)/C))),cj=v=>Math.max(0,Math.min(H-1,Math.round((v-z0)/C)));
     const s=cj(player.z)*W+ci(player.x);let t=cj(gz)*W+ci(gx);
     /* the goal itself may stand inside something (an NPC, a counter): aim at the nearest free cell round it */
-    if(!free(t)){let best=-1,bd=1e9;for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++){const i=ci(gx)+di,j=cj(gz)+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(free(k)){const d=di*di+dj*dj;if(d<bd){bd=d;best=k;}}}if(best<0)return null;t=best;}
+    if(!free(t)){let best=-1,bd=1e9;for(let dj=-20;dj<=20;dj++)for(let di=-20;di<=20;di++){const i=ci(gx)+di,j=cj(gz)+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(free(k)){const d=di*di+dj*dj;if(d<bd){bd=d;best=k;}}}if(best<0)return null;t=best;}
     const ti=t%W,tj=(t-ti)/W,hh=k=>{const i=k%W,j=(k-i)/W;return Math.hypot(i-ti,j-tj);};
     const heap=[],push=(k,f)=>{heap.push([f,k]);let n=heap.length-1;while(n>0){const p=(n-1)>>1;if(heap[p][0]<=heap[n][0])break;[heap[p],heap[n]]=[heap[n],heap[p]];n=p;}},
       pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let n=0;for(;;){const l=2*n+1,r=l+1;let m=n;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===n)break;[heap[m],heap[n]]=[heap[n],heap[m]];n=m;}}return top;};
@@ -26467,7 +26466,11 @@ if(TAKEME.on){
   TAKEME.target=target;
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
   TAKEME.start=function(q0){let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
-    const p=plan(q.x,q.z);if(!p||!p.length){toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
+    const p=plan(q.x,q.z);if(!p||!p.length){
+      /* station maps: stairs and the footbridge are not in blocked(), so hop there with a quick fade (Paul, 12 Dec 2026) */
+      let zq='';try{zq=zoneOf(player.x);}catch(e){}
+      if(/^r2/.test(zq)){fadeTarget=.95;setTimeout(()=>{let P=[q.x,q.z];try{P=freeNear(q.x,q.z);}catch(e){}player.x=P[0];player.z=P[1];try{updateCamera(0,true);}catch(e){}fadeTarget=0;popText('Here!',{x:player.x,y:2,z:player.z});},450);return;}
+      toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
@@ -26785,15 +26788,15 @@ if(HOWTO.on){
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops from your garden and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, crops, fish and boats. The island is yours to build, Kip. Off you go!',
+    outro:'That’s the lot! Café, wood, decorating, fish and boats. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something in the Island Builder (Menu 📖 → Settings → Island Builder)',{check:()=>{try{const D=IBMAP.doc;const n=(D.bld||[]).length+(D.biz||[]).length;if(H().b0==null){H().b0=n;return false;}return n>H().b0;}catch(e){return false;}},at:()=>null}],
-      ['Plant a crop in your garden and harvest it',{check:()=>Object.keys(S.cdex||{}).length>0,at:()=>{try{const p=PLOTS[0];return at(p.x,p.z,'Kip’s garden');}catch(e){return null;}}}],
+      /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waits for the new Quokka garden map */
+      ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
-      ['Sell fish to the fishing boat past the jetty',{check:()=>(H().soldFish||0)>0,at:()=>HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null}]]};
+      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'})]};
   function nearTreeAny(){try{const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let b=null,bd=1e9;E.trees.forEach(t=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd&&d>1){bd=d;b={x,z};}});return b;}catch(e){return null;}}
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.howto)D.howto={name:'Island life',short:'Island life',chapters:[CH]};return D;};
   STORY_ORDER.splice(1,0,'howto');
@@ -27681,6 +27684,65 @@ const STORY_CLOSED=/[?&#]allstories\b/.test(location.search+location.hash)?[]:['
 {const _so=storyOpen;storyOpen=function(a){if(STORY_CLOSED.includes(a))return false;return _so.apply(this,arguments);};
  const _st=storyTarget;storyTarget=function(a){if(STORY_CLOSED.includes(a))return null;return _st.apply(this,arguments);};
  setInterval(()=>{try{if(S&&S.track&&STORY_CLOSED.some(a=>S.track==='story_'+a))S.track=null;}catch(e){}},2000);}
+/* Ferries to maps that are not open (Paul, 12 Dec 2026 'ก.'): Gus's ferry list shows South Perth and Perth CBD as 'opens soon'. The
+   Fremantle ferry is train system 2's: once the Brick Town story starts it goes to Fremantle Station (trains only, the town needs the
+   Perth Pass). The Fremantle story line needs the town, so it opens only with the Pass. */
+const FERRY_CLOSED=/[?&#]allstories\b/.test(location.search+location.hash)?{}:{sp:'South Perth opens soon',cbd:'Perth CBD opens soon',hi:'Heirisson Island opens soon',vp:'Victoria Park opens soon'};
+{const _oh=openHub;openHub=function(mode,from){if(mode!=='ferry')return _oh.apply(this,arguments);const _ot=openTravel;
+   openTravel=function(t,sub,opts,cta){opts=(opts||[]).map(o=>o&&!o.here&&FERRY_CLOSED[o.id]?Object.assign({},o,{lock:'🔒 '+FERRY_CLOSED[o.id]}):o);return _ot.call(this,t,sub,opts,cta);};
+   try{return _oh.apply(this,arguments);}finally{openTravel=_ot;}};
+ const _so2=storyOpen;storyOpen=function(a){if(a==='freo'&&typeof hasPass==='function'&&!hasPass())return false;return _so2.apply(this,arguments);};}
+/* Brick Town line guidance for Take me there (Paul, 12 Dec 2026: 'แก้ main quest ใน bricktown ทั้งหมดให้ใช้ take me there ได้'): on Rottnest the
+   ferry is booked through Gus, so the line points at Gus (the jetty spot is out over the water); in Brick Town a step with no spot of its own
+   (build a shop in the Island Builder) points at the station, the way home. */
+{const _stb=storyTarget;storyTarget=function(a){const t=_stb.apply(this,arguments);if(a!=='brick')return t;let z='';try{z=zoneOf(player.x);}catch(e){}
+   if(z==='island'&&t&&/^Ferry/.test(t.label||'')&&typeof gus!=='undefined'&&gus)return{x:gus.x,z:gus.z,label:'Talk to Gus · ferry to Fremantle Station'};
+   if(!t&&z==='brk'){try{const s=HUBS.train.stops.brk;if(s)return{x:s.x,z:s.z,label:'Brick Town Station · train home to build'};}catch(e){}}
+   return t;};}
+// ---------- Fresh Market on Rottnest (Paul, 12 Dec 2026: 'ส่วนขายปลา แก้ให้ขายที่ร้าน fresh market บนเกาะ (สร้างใหม่)') ----------
+// Look Lab ?fresh (FRESH_LIVE=false until Paul approves the look). A small open market stall near Kip's café: striped awning, a counter
+// with fish on ice, produce crates and a FRESH MARKET sign, run by Sandy the gull fishmonger (Anime Character Engine). '🐟 Sell fish ·
+// Fresh Market' buys every fish in Kip's bag (CROPS.fish.sell each). The 'Island life' chapter's last step points here when it is on
+// (part 188-howto reads window.__FRESH). The stall stands on free island ground 17-34 units from the café, off roads, paths and the beach.
+var FRESH_LIVE=false;
+const FRESH={on:(FRESH_LIVE||/[?&#]fresh\b/.test(location.search+location.hash))&&!/[?&#]nofresh\b/.test(location.search+location.hash),g:null,x:0,z:0};window.__FRESH=FRESH;
+if(FRESH.on)(()=>{
+  const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+  const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
+  const INK=new THREE.MeshBasicMaterial({color:0x2a1a14,side:THREE.BackSide});
+  const box=(p,w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;};
+  const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.6);}catch(e){return false;}};
+  const inland=(x,z)=>{try{return IBMAP.landD?IBMAP.landD(x,z)>4:landD(x,z)>4;}catch(e){return true;}};
+  const okAt=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){const px=x+i*.9,pz=z+j*.9;if(blocked(px,pz)||onRoad(px,pz)||!inland(px,pz))return false;}return true;};
+  function spot(){const o=IW(0,0);for(let r=17;r<=34;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+.4,x=o.x+Math.cos(t)*r,z=o.z+Math.sin(t)*r;if(okAt(x,z))return[x,z];}return null;}
+  function sign(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#fdf6e6';x.fillRect(0,0,256,64);x.strokeStyle='#2f6f9a';x.lineWidth=6;x.strokeRect(3,3,250,58);
+    x.fillStyle='#2f6f9a';x.font='bold 34px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);const t=new THREE.CanvasTexture(c);return t;}
+  function build(){const P=spot();if(!P)return false;const [x,z]=P;const g=new THREE.Group();
+    [[-1.9,-1],[1.9,-1],[-1.9,1],[1.9,1]].forEach(([a,b])=>box(g,.14,2.4,.14,'#8a5a32',a,1.2,b));
+    for(let i=0;i<8;i++)box(g,.52,.08,2.5,i%2?'#ffffff':'#3a7fb8',-1.82+i*.52,2.45,0);/* striped awning */
+    box(g,3.8,.9,1.0,'#b87a4a',0,.45,.55);box(g,3.9,.08,1.1,'#7a4a2a',0,.94,.55);/* counter */
+    box(g,2.6,.12,.8,'#dff3fb',0,1.02,.55);/* ice tray */
+    const fishC=['#8fa8b8','#c8846a','#a8b8c0','#e0a060'];for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),M(fishC[i%4]));f.scale.set(2.3,.6,.9);f.position.set(-1.1+i*.36,1.12,.45+(i%2)*.2);f.rotation.y=(i%2?.3:-.3);g.add(f);}
+    [[-2.6,'#e04a3a'],[2.6,'#f2a23a']].forEach(([a,c])=>{box(g,.9,.5,.7,'#c89a5a',a,.25,.7);for(let k=0;k<5;k++){const v=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),M(c));v.position.set(a-.25+(k%3)*.25,.6,.55+(k>2?.25:0));g.add(v);}});
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:sign('FRESH MARKET')}));sg.position.set(0,2.95,1.27);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
+    g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
+    const o=IW(0,0);g.rotation.y=Math.atan2(o.x-x,o.z-z);/* the counter faces the café */
+    g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);FRESH.g=g;FRESH.x=x;FRESH.z=z;
+    const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y);FRESH.front=[x+fx*1.9,z+fz*1.9];
+    try{colliders.push({x1:x-2.1,x2:x+2.1,z1:z-1.3,z2:z+1.3});}catch(e){}
+    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.mina));sp.name='Sandy';sp.cloth=Object.assign({},sp.cloth,{shirt:'#3a7fb8',apron:'#f4f0e6'});sp.acc=Object.assign({},sp.acc,{scarf:'#f4f0e6'});
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
+      C.root.position.set(x-fx*.4,groundY(x,z),z-fz*.4);C.root.rotation.y=g.rotation.y;scene.add(C.root);FRESH.C=C;}catch(e){console.warn('fresh npc',e);}
+    return true;}
+  function sell(){const n=(S.inv&&S.inv.fish)||0;if(!n){say([{who:'Sandy',text:'G’day, Kip! Fresh fish is my whole life. Catch some round the island and I’ll buy every one.'}]);return;}
+    const pay=n*((CROPS.fish&&CROPS.fish.sell)||6);S.inv.fish=0;S.coins+=pay;S.earned=(S.earned||0)+pay;S.howto=S.howto||{};S.howto.soldFish=(S.howto.soldFish||0)+n;save();
+    popText('+'+pay+' coins',{x:player.x,y:2.2,z:player.z});say([{who:'Sandy',text:n+' fish, straight off the line! That’s '+pay+' coins. They’ll be on someone’s plate by lunch.'}]);}
+  FRESH.sell=sell;
+  (function wait(){try{if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!FRESH.g){if(build())return;}}catch(e){console.warn('fresh',e);}setTimeout(wait,1500);})();
+  let lt=performance.now();setInterval(()=>{try{const vis=zoneOf(camTarget.x)==='island';if(FRESH.g)FRESH.g.visible=vis;if(FRESH.C){FRESH.C.root.visible=vis;const nw=performance.now();FRESH.C.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;}}catch(e){}},100);
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(FRESH.g&&!VISIT&&zoneOf(player.x)==='island'){const n=(S.inv&&S.inv.fish)||0;
+      T.push({x:FRESH.front[0],z:FRESH.front[1],r:2,label:'🐟 Sell fish · Fresh Market'+(n?' ('+n+')':''),act:sell});}}catch(e){}return T;};
+})();
 // ---------- Menu wording for HUD 2 (Paul, 12 Dec 2026: 'แก้ข้อความเลย') ----------
 // The ☰ button is gone: text now points to the menu (📖 book button, top right) → Settings, and to the coins for Café HQ.
 // The Thai lines are copied from the old English keys so the Thai mode keeps working.
