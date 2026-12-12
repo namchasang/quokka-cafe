@@ -36,6 +36,8 @@ function shirtTex(base,pat,trim){return cnv(256,256,(g,w,h)=>{g.fillStyle=base;g
   else if(pat==='floral'){for(let i=0;i<46;i++){const x=(i*53)%w,y=(i*97)%h;for(let p=0;p<5;p++){g.beginPath();g.arc(x+Math.cos(p*1.26)*7,y+Math.sin(p*1.26)*7,5,0,7);g.fill();}g.fillStyle='#f6e27a';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle=trim;}}
   else if(pat==='coat'){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(w*.49,0,w*.02,h);g.fillStyle='#e8c35a';for(let y=40;y<h;y+=40){g.beginPath();g.arc(w*.45,y,5,0,7);g.fill();g.beginPath();g.arc(w*.55,y,5,0,7);g.fill();}g.fillRect(0,h*.92,w,6);}
   else if(pat==='ranger'){g.fillRect(w*.49,0,w*.02,h);g.fillRect(w*.3,h*.2,w*.12,h*.12);g.fillRect(w*.58,h*.2,w*.12,h*.12);g.fillStyle='#e8c35a';g.beginPath();g.arc(w*.36,h*.3,8,0,7);g.fill();}
+  else if(pat==='check'){g.globalAlpha=.5;for(let x=0;x<w;x+=40)g.fillRect(x,0,16,h);for(let y=0;y<h;y+=40)g.fillRect(0,y,w,16);g.globalAlpha=.3;g.fillStyle='#000';for(let x=0;x<w;x+=40)g.fillRect(x+6,0,3,h);g.globalAlpha=1;}
+  else if(pat==='hibiscus'){for(let i=0;i<14;i++){const x=(i*71+30)%w,y=(i*113+40)%h;g.fillStyle=trim;for(let p=0;p<5;p++){g.beginPath();g.ellipse(x+Math.cos(p*1.26)*13,y+Math.sin(p*1.26)*13,12,8,p*1.26,0,7);g.fill();}g.fillStyle='#f6d23a';g.beginPath();g.arc(x,y,5,0,7);g.fill();}}
   else if(pat==='knit'){g.globalAlpha=.25;g.fillStyle='#000';for(let y=0;y<h;y+=8)for(let x=(y/8%2)*6;x<w;x+=12)g.fillRect(x,y,6,4);}
   const n=g.getImageData(0,0,w,h);for(let i=0;i<n.data.length;i+=4){const v=(Math.random()-.5)*10;n.data[i]+=v;n.data[i+1]+=v;n.data[i+2]+=v;}g.putImageData(n,0,0);});}
 /* the face: big anime eyes (iris gradient, pupil, two highlights, a heavy upper lash line), brows, blush and a small mouth, drawn on a
@@ -94,6 +96,12 @@ function head(H,sp,R,M,face){const fur=M(sp.fur),fur2=M(sp.fur2||sp.fur);
     if(hat.k==='ranger'){part(H,CYL(R*1.75,R*1.75,R*.07,24),hm,0,R*.72,0,{r:[-.1,0,0]});part(H,CYL(R*.78,R*.9,R*.55,20),hm,0,R*.98,-R*.05,{r:[-.1,0,0]});part(H,CYL(R*.92,R*.92,R*.12,20),hb,0,R*.8,-R*.04,{r:[-.1,0,0]});}
     if(hat.k==='beanie'){part(H,SPH(R*1.05,20,12),hm,0,R*.32,-R*.05,{s:[1,.75,1]});part(H,CYL(R*1.06,R*1.06,R*.22,20),hb,0,R*.22,-R*.05);part(H,SPH(R*.22,10,8),hb,0,R*1.08,-R*.08);}
     if(hat.k==='sun'){part(H,CYL(R*1.5,R*1.6,R*.06,24),hm,0,R*.7,0,{r:[-.18,0,0]});part(H,SPH(R*.85,20,12),hm,0,R*.75,-R*.05,{s:[1,.6,1]});part(H,CYL(R*.88,R*.88,R*.14,20),hb,0,R*.8,-R*.05,{r:[-.18,0,0]});}
+    /* Style Studio hats (Paul, 12 Dec 2026) */
+    if(hat.k==='straw'){part(H,CYL(R*1.55,R*1.62,R*.06,26),hm,0,R*.72,0,{r:[-.16,0,0]});part(H,SPH(R*.84,20,12),hm,0,R*.76,-R*.05,{s:[1,.62,1]});part(H,CYL(R*.86,R*.86,R*.16,20),hb,0,R*.82,-R*.05,{r:[-.16,0,0]});
+      if(hat.f){const fl=M(hat.f);for(let p=0;p<5;p++){const a2=p*1.257;part(H,SPH(R*.12,10,8),fl,R*.62+Math.cos(a2)*R*.13,R*.98+Math.sin(a2)*R*.13,R*.42,{s:[1,1,.4],noInk:true});}part(H,SPH(R*.08,8,6),M('#f6d23a'),R*.62,R*.98,R*.47,{noInk:true});}}
+    if(hat.k==='cap'){part(H,SPH(R*1.0,22,12,0,Math.PI*2,0,1.3),hm,0,R*.36,-R*.04,{s:[1.02,1,1.02]});part(H,CYL(R*.7,R*.7,R*.05,20),hb,0,R*.68,R*.7,{s:[1,1,.75],r:[.18,0,0]});part(H,SPH(R*.1,8,6),hb,0,R*1.18,-R*.04,{noInk:true});}
+    if(hat.k==='bucket'){part(H,CYL(R*.9,R*1.0,R*.5,22),hm,0,R*.86,-R*.04,{r:[-.12,0,0]});part(H,CYL(R*1.0,R*1.38,R*.2,24,),hm,0,R*.58,-R*.02,{r:[-.12,0,0]});part(H,CYL(R*.98,R*.98,R*.1,22),hb,0,R*.68,-R*.03,{r:[-.12,0,0]});}
+    if(hat.k==='helmet'){part(H,SPH(R*1.08,22,12,0,Math.PI*2,0,1.5),hm,0,R*.22,-R*.05,{s:[1,1.02,1.08]});for(let i=-1;i<=1;i++)part(H,new THREE.BoxGeometry(R*.14,R*.08,R*1.6),hb,i*R*.38,R*1.2-Math.abs(i)*R*.12,-R*.05,{noInk:true});}
     if(hat.k==='bandana'){part(H,SPH(R*1.04,22,12,),hm,0,R*.18,-R*.06,{s:[1,.72,1]});part(H,new THREE.ConeGeometry(R*.25,R*.6,6),hm,0,R*.15,-R*1.08,{r:[-1.2,0,0]});}}
   return fp;}
 /* ---------- a whole character ---------- */
@@ -209,6 +217,27 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
     part(hv,new THREE.CylinderGeometry(rr(.81),rr(.31),T*.5,24,1,true),vm,0,T*.56,0,{s:[1.03,1,zs]});
     [.41,.57].forEach(y=>part(hv,new THREE.TorusGeometry(rr(y)*1.04,Ht*.014,6,26),bm,0,T*y,0,{r:[Math.PI/2,0,0],s:[1,zs*1.0,1.25],noInk:true}));
     [-1,1].forEach(s=>part(hv,new THREE.BoxGeometry(bw*.22,T*.2,bw*1.6),vm,s*bw*.42,T*.83,0,{s:[1,1,zs*.95]}));}
+  /* Style Studio wardrobe (Paul, 12 Dec 2026: 'character customisation'): clothes the player picks for Kip. Only a spec that asks for them
+     gets them. acc.top {k:'tee'|'tank'|'shirt'|'hoodie'|'jacket'|'sweater', c, pat, trim, c2 (inner tee of open shirts/jackets)};
+     acc.bottom {k:'shorts'|'pants', c, trim}; acc.boots (shoe colour) + acc.sole; acc.shades (sunglasses colour). Hats are sp.hat. */
+  const TOP=A.top,BOT=A.bottom;
+  if(TOP&&kind==='mammal'){const tm=M('#ffffff',shirtTex(TOP.c,TOP.pat||'plain',TOP.trim||'#ffffff')),pr=prof.filter(q=>q[1]>=T*.15&&q[1]<=T*.9);
+    const shell=(k,ph0,ph1)=>part(body,new THREE.LatheGeometry([[bw*1.03,T*.14]].concat(pr.map(q=>[q[0]*k,q[1]])).concat([[bw*.56*k,T*.93]]).map(q=>new THREE.Vector2(q[0],q[1])),24,ph0,ph1),tm,0,0,0,{s:[1,1,1.02]});
+    const open=TOP.k==='shirt'||TOP.k==='jacket';
+    if(open){const im=M(TOP.c2||'#f6f4ee');part(body,new THREE.LatheGeometry([[bw*1.0,T*.15]].concat(pr.map(q=>[q[0]*1.05,q[1]])).concat([[bw*.54,T*.92]]).map(q=>new THREE.Vector2(q[0],q[1])),24),im,0,0,0,{s:[1,1,1.01]});
+      const o=shell(1.1,.32,Math.PI*2-.64);o.material=tm;o.material.side=THREE.DoubleSide;
+      [-1,1].forEach(s=>part(body,new THREE.ConeGeometry(Ht*.05,Ht*.07,3),tm,s*bw*.26,T*.9,bw*.6,{r:[Math.PI/2+.5,0,s*.55],s:[1,1,.45]}));}
+    else shell(1.08);
+    if(TOP.k==='hoodie'){part(body,new THREE.TorusGeometry(bw*.5,Ht*.04,10,20),tm,0,T*.9,-bw*.18,{r:[Math.PI/2-.5,0,0]});part(body,new THREE.BoxGeometry(bw*.9,T*.16,Ht*.02),M(TOP.trim||TOP.c),0,T*.32,bw*1.0,{noInk:true});}
+    if(TOP.k==='sweater'||TOP.k==='hoodie')part(body,new THREE.TorusGeometry(bw*1.02,Ht*.018,6,24),M(TOP.trim||TOP.c),0,T*.16,0,{r:[Math.PI/2,0,0],s:[1,.95,1]});
+    const sl=TOP.k==='tank'?0:(TOP.k==='hoodie'||TOP.k==='jacket'||TOP.k==='sweater')?2:1;
+    arms.forEach(L=>{if(L.wing||!sl)return;part(L.a,CYL(Ht*.045,Ht*.041,Ht*(sl>1?.09:.06),12),tm,0,-Ht*(sl>1?.04:.025),0);if(sl>1){part(L.b,CYL(Ht*.04,Ht*.036,Ht*.07,12),tm,0,-Ht*.03,0);part(L.b,CYL(Ht*.037,Ht*.037,Ht*.014,12),M(TOP.trim||TOP.c),0,-Ht*.066,0,{noInk:true});}});}
+  if(BOT&&kind==='mammal'){const bm=M(BOT.c);part(body,lathe([[bw*.7,-T*.07],[bw*.98,-T*.01],[bw*1.1,T*.1],[bw*1.1,T*.2],[bw*1.05,T*.25]],24),bm,0,0,0,{s:[1,1,.95]});
+    if(BOT.trim)part(body,new THREE.TorusGeometry(bw*1.06,Ht*.014,6,24),M(BOT.trim),0,T*.22,0,{r:[Math.PI/2,0,0],s:[1,.92,1],noInk:true});
+    legs.forEach(L=>{part(L.a,CYL(Ht*.08,Ht*.085,hipY*.46,14),bm,0,-hipY*.17,0);if(BOT.k==='pants')part(L.b,CYL(Ht*.06,Ht*.066,hipY*.36,14),bm,0,-hipY*.16,0);});}
+  if(A.sole&&kind==='mammal')legs.forEach(L=>{const y=-hipY*.42;part(L.b,SPH(Ht*.056,14,10),M(A.sole),0,y+Ht*.0,Ht*.06,{s:[.86,.3,2.05],noInk:true});});
+  if(A.shades){const sm=M(A.shades),g=new THREE.Group();g.position.set(0,R*.12,R*.96);H.add(g);[-1,1].forEach(s=>part(g,SPH(R*.24,16,10),sm,s*R*.3,0,0,{s:[1.15,.85,.3]}));
+    part(g,new THREE.BoxGeometry(R*.24,R*.05,R*.05),sm,0,R*.06,R*.02,{noInk:true});[-1,1].forEach(s=>part(g,new THREE.BoxGeometry(R*.05,R*.05,R*.7),sm,s*R*.58,R*.04,-R*.32,{r:[0,s*.25,0],noInk:true}));}
   /* (kept out of the shared material cache key so other specs are unchanged) */
   if(sp.prop==='cane'){const c=new THREE.Group();arms[1].a.add(c);part(c,CYL(Ht*.014,Ht*.014,Ht*.55),M('#6a4428'),Ht*.03,-Ht*.3,Ht*.05);}
   if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.1,Ht*.07,Ht*.05),M('#2a2a2e'),0,T*.62,bw*.86);
