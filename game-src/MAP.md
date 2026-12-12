@@ -264,33 +264,33 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-train-onrail.js | 24690-24714 | 2 | TRAINRAIL_LIVE |
 | 188-worldmap-look-lab.js | 24715-25015 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
 | 188-town3d-look-lab.js | 25016-25106 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
-| 188-rail2-look-lab.js | 25107-25310 | 25 | RAIL2_LIVE, RAIL2 |
-| 188-campfun-look-lab.js | 25311-25405 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-newquests-look-lab.js | 25406-25744 | 51 | NQ_LIVE, NQ |
-| 188-cafe-area-settle.js | 25745-25763 | 2 |  |
-| 188-camp-atv.js | 25764-25792 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 25793-25814 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 25815-25874 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 25875-25924 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 25925-25957 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 25958-26030 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 26031-26061 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 26062-26078 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 26079-26089 | 2 |  |
-| 188-auth.js | 26090-26168 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 26169-26204 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 26205-26248 | 7 | IB_LIVE |
-| 188-gusdesk.js | 26249-26283 | 4 | GUSDESK |
-| 188-bizfood.js | 26284-26317 | 4 | BIZFOOD |
-| 188-takeme.js | 26318-26371 | 6 | TAKEME |
-| 188-movepad.js | 26372-26406 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 26407-26649 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-howto-look-lab.js | 26650-26725 | 10 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 26726-26961 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-haul-look-lab.js | 26962-27061 | 12 | HAUL_LIVE, HAUL |
-| 188-hud2-look-lab.js | 27062-27427 | 54 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 27428-27445 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 27446-27482 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 27483-27531 | 5 | SCENES_LIVE, SCENES |
-| 188-menu-words.js | 27532-27557 | 4 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27558-27579 | 3 | SHOT |
+| 188-rail2-look-lab.js | 25107-25326 | 27 | RAIL2_LIVE, RAIL2 |
+| 188-campfun-look-lab.js | 25327-25421 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-newquests-look-lab.js | 25422-25760 | 51 | NQ_LIVE, NQ |
+| 188-cafe-area-settle.js | 25761-25779 | 2 |  |
+| 188-camp-atv.js | 25780-25808 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 25809-25830 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 25831-25890 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 25891-25940 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 25941-25973 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 25974-26046 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 26047-26077 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 26078-26094 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 26095-26105 | 2 |  |
+| 188-auth.js | 26106-26184 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 26185-26220 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 26221-26264 | 7 | IB_LIVE |
+| 188-gusdesk.js | 26265-26299 | 4 | GUSDESK |
+| 188-bizfood.js | 26300-26333 | 4 | BIZFOOD |
+| 188-takeme.js | 26334-26387 | 6 | TAKEME |
+| 188-movepad.js | 26388-26422 | 3 | MOVEPAD |
+| 188-cafebuilder-look-lab.js | 26423-26665 | 37 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 26666-26741 | 10 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 26742-26977 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-haul-look-lab.js | 26978-27077 | 12 | HAUL_LIVE, HAUL |
+| 188-hud2-look-lab.js | 27078-27443 | 54 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 27444-27461 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 27462-27498 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 27499-27547 | 5 | SCENES_LIVE, SCENES |
+| 188-menu-words.js | 27548-27573 | 4 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 27574-27595 | 3 | SHOT |

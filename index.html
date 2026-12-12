@@ -25275,7 +25275,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}
         else TT.push({x:CX,z:t.pz+.4,r:9,disabled:true,label:v&&v.ph==='in'?'Train arriving · stand behind the yellow line':v&&v.ph==='out'?'Train leaving · next in '+fmt(r.eta):L.name+' · next train in '+fmt(r.eta),act:()=>{}});}
-      TT.push({x:CX,z:1.45,r:1.7,label:S0.lock?'Gate · '+S0.lock:'Gate · out to '+S0.townName,act:()=>gateOut(k)});};}
+      {const lk=RAIL2.townLock?RAIL2.townLock(k):S0.lock;TT.push({x:CX,z:1.45,r:1.7,label:lk?'Gate · '+lk:'Gate · out to '+S0.townName,act:()=>gateOut(k)});}
+      if(k==='fre')TT.push({x:CX-6.2,z:1.3,r:1.6,label:'Ferry to Rottnest · '+HUBS.ferry.fare+'c',act:()=>{if(transit||VISIT)return;if(!pay(HUBS.ferry.fare))return;hubGo('ferry','island');}});};}
 
   /* ===== moving between maps ===== */
   function fadeTo(x,z,msg,fn){if(transit||VISIT)return;transit=true;fadeTarget=.95;player.bike=false;player.carry=null;player.lying=false;
@@ -25284,7 +25285,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   /* the town end of each gate: where Kip comes out, and the spot in the town that leads back in */
   function townSpot(k){const S0=ST[k];if(k==='brk'){try{tripEnsure('brk');}catch(e){}const P=TRIPS.brk;return P&&P.K?P.K.arrive:[1945,-22];}
     const st=HUBS.train.stops[S0.town];return st?hqTpSpot(st.x,st.z):SAFE_SPOTS[S0.town]?SAFE_SPOTS[S0.town][0]:[0,0];}
-  function gateOut(k){const S0=ST[k];if(S0.lock){toast('🚧 '+S0.lock+'. You can still ride the trains from here.',2.6);return;}
+  function gateOut(k){const S0=ST[k],lk=RAIL2.townLock?RAIL2.townLock(k):S0.lock;if(lk){toast('🔒 '+lk+'. You can still ride the trains from here.',2.8);return;}
     if(typeof PASS_ZONES!=='undefined'&&PASS_ZONES.includes(S0.town)&&typeof needPass==='function'&&needPass(S0.town))return;
     if(k==='brk'&&window.__BRICK&&typeof __BRICK.enter==='function'){__BRICK.enter();return;}/* Brick Town's own way in: builds the map, Kip at the station front */
     const [x,z]=townSpot(k);fadeTo(x,z,S0.townName,()=>{S.seenZ=S.seenZ||{};S.seenZ[S0.town]=1;});}
@@ -25299,6 +25300,21 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
     fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}
+  /* ===== stations open, towns may be locked (Paul, 12 Dec 2026: 'train station ทุกสถานีสามารถไปได้ แต่เข้าเมืองไม่ได้ถ้ายัง lock อยู่') =====
+     The Brick Town line starts the ferry to Fremantle: a player whose Fremantle is still locked (no Perth Pass, or the ferry company not
+     bought) rides the ferry straight into Fremantle Station for the trains; the station's gate says the town is locked; a ferry back to
+     Rottnest leaves from the station. Every station is reachable by train; each town's gate checks its own lock. */
+  const brickOn=()=>{try{return !!((S.storyIntro&&S.storyIntro['brick:0'])||(S.brick&&S.brick.visited)||(S.seenZ&&S.seenZ.brk));}catch(e){return false;}};
+  const freoTownOpen=()=>{try{return (typeof freoUnlocked!=='function'||freoUnlocked())&&(typeof hasPass!=='function'||hasPass());}catch(e){return true;}};
+  RAIL2.townLock=k=>{const S0=ST[k];if(S0.lock)return S0.lock;if(S0.town==='freo'&&!freoTownOpen())return typeof hasPass==='function'&&!hasPass()?'Fremantle needs the Perth Pass':'Fremantle opens later in the story';return null;};
+  function ferryToStation(){if(typeof rideLog==='function')rideLog('ferry','freo');toast('Ferry to Fremantle…',1.6);
+    fadeTo(ST.fre.x,1.1,'Fremantle Station · trains only for now',()=>{try{tripEnsure(ST.fre.z);}catch(e){}S.time+=HUBS.ferry.mins||35;});}
+  {const _oh=openHub;openHub=function(mode,from){if(mode!=='ferry')return _oh.apply(this,arguments);const _ot=openTravel;
+    openTravel=function(t,sub,opts,cta){opts=(opts||[]).map(o=>{if(!o||o.id!=='freo'||o.here)return o;if(freoTownOpen())return o;if(o.lock&&!brickOn())return o;
+        return Object.assign({},o,{id:'r2freferry',name:'Fremantle Station · trains',lock:null,note:'About '+(HUBS.ferry.mins||35)+' min · for the trains (the town is still locked)',ride:ferryToStation});});
+      return _ot.call(this,t,sub,opts,cta);};
+    try{return _oh.apply(this,arguments);}finally{openTravel=_ot;}};}
+  RAIL2.ferryToStation=ferryToStation;
   /* ===== in the town maps: the old station door becomes the way into the station map ===== */
   {const _ct=cbdTargets;cbdTargets=function(T){_ct(T);let zq;try{zq=zoneOf(player.x);}catch(e){return;}
     for(let i=T.length-1;i>=0;i--){const l=T[i]&&T[i].label;if(typeof l==='string'&&(l.indexOf(HUBS.train.many+' · ')===0||l.indexOf('Train to the Airport')===0||l.indexOf('Train to Perth Station')===0))T.splice(i,1);}
@@ -26895,7 +26911,7 @@ if(BRICKQ.on)(()=>{
       ['Build a shop with bricks in the Island Builder (Menu → Play → Island Builder)',{check:()=>{if(wbu()>0)return true;return false;},at:()=>null}]]};
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.brick)D.brick={name:'Brick Town',short:'Brick Town',chapters:[CH]};return D;};
   STORY_ORDER.push('brick');
-  const opened=()=>!!(S.story&&(S.story.howto||0)>=1)&&(typeof freoUnlocked!=='function'||freoUnlocked());
+  const opened=()=>!!(S.story&&(S.story.howto||0)>=1);/* Paul, 12 Dec 2026: the ferry to Fremantle Station opens when this line starts (part 188-rail2), so it no longer waits for freoUnlocked */
   const _so=storyOpen;storyOpen=function(a){if(a==='brick')return opened()||!!H().visited;return _so(a);};
   const _st=storyTarget;storyTarget=function(a){if(a!=='brick')return _st(a);const c=storyChap('brick');if(!c)return null;const s=chapSteps(c).find(x=>!stepDone(x));return s?stepTarget(s):null;};
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;if(inBrk()&&!H().visited){H().visited=1;save();}
