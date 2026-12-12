@@ -25702,7 +25702,7 @@ if(HOWTO.on){
 // bottom right, a ring menu round Kip (opened by the guide-book button top right; Paul 12 Dec 2026: no Bag/Map/Radio/Guide row at the bottom), and every panel (Quests, Bag, Guide, Radio, Settings, pause) in cream cards with wood tabs.
 // The old HUD elements stay in the page (their handlers keep working); this part hides them and draws its own pieces that read the
 // same state and press the old buttons. ?hud2 = on, ?nohud2 = off when live.
-var HUD2_LIVE=false;
+var HUD2_LIVE=true;/* live: Paul, 12 Dec 2026 'ขึ้นเกมได้: hud2' */
 // ?hud2 is remembered on this device (the new-game prologue reloads the page without the link's ?), ?nohud2 forgets it
 const HUD2={on:(()=>{const u=location.search+location.hash;let m=null;try{if(/[?&#]nohud2\b/.test(u))localStorage.removeItem('qc-hud2');else if(/[?&#]hud2\b/.test(u))localStorage.setItem('qc-hud2','1');m=localStorage.getItem('qc-hud2');}catch(e){}
   return !/[?&#]nohud2\b/.test(u)&&(HUD2_LIVE||m==='1'||/[?&#]hud2\b/.test(u));})()};
@@ -25899,6 +25899,8 @@ body.hud2 .card.h2rpg>*:not(.h2tab):not(.h2rp):not(.h2x){display:none!important}
 /* menu sheet (Settings) as a cream card in the middle */
 body.hud2 #menuSheet{left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 30px))!important;background:linear-gradient(#fffaf0,#f7ebd1)!important;border:4px solid #c09060!important;border-radius:22px!important;
   box-shadow:inset 0 0 0 3px #fffdf6,0 6px 0 #8a5a30,0 12px 30px rgba(0,0,0,.35)!important;padding:16px!important}
+body.hud2 #menuSheet .h2back{position:sticky;top:0;z-index:2;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:8px 18px;border-radius:999px;border:2px solid #c9a77a;background:#fffaf0;color:#6e4220;font:700 15px Fredoka,Mitr,sans-serif;box-shadow:0 3px 0 #c9a77a;cursor:pointer}
+.h2back{display:none}
 body.hud2 #menuSheet .grid{grid-template-columns:repeat(3,1fr)!important}
 body.hud2 #menuSheet h4{color:#7a4a22!important;font:700 15px Fredoka,Mitr,sans-serif!important}
 body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc49b!important;border-radius:14px!important;color:#4a3020!important;font:600 13px Fredoka,Mitr,sans-serif!important;box-shadow:0 2px 0 #dcc49b!important}
@@ -25939,6 +25941,9 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   document.body.appendChild(W);
   const click=id=>{const b=document.getElementById(id);if(b){b.click();return true;}return false;};
   const openSheet=()=>{const mb=document.getElementById('menuBtn');if(mb)mb.click();};
+  // Settings sheet: a Back button on top returns to the ring menu (Paul 12 Dec 2026)
+  {const sh=document.getElementById('menuSheet');if(sh&&!sh.querySelector('.h2back')){const b=document.createElement('button');b.type='button';b.className='h2back';b.textContent='‹ Back';
+    b.addEventListener('click',e=>{e.stopPropagation();sh.classList.remove('on');const mb=document.getElementById('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');setTimeout(()=>wheel(true),0);});sh.insertBefore(b,sh.firstChild);}}
   const DO={bag:()=>click('bagBtn'),map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),quests:()=>click('questBtn'),gear:()=>openSheet()};
   const wheel=on=>W.classList.toggle('on',on);
   W.addEventListener('click',e=>{const it=e.target.closest('.it');wheel(false);if(it&&DO[it.dataset.k])setTimeout(DO[it.dataset.k],0);});
