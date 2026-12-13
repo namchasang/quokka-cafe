@@ -27938,7 +27938,7 @@ if(TIX.on)(()=>{
 var FARM_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้' */
 /* Farm look 2 (Paul, 13 Dec 2026 'ทำเลย อ้างอิงให้เหมือนภาพ impression'): Garden Engine detail on: corrugated tin, gutters to the tank, shed
    interior, potting bench, woodpile, creeper, sleeper beds with brackets, plant labels, straw mulch, grass and pebbles. Look Lab ?farm2. */
-var FARM2_LIVE=false;const FARM2=FARM2_LIVE||/[?&#]farm2\b/.test(location.search+location.hash);
+var FARM2_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้' */const FARM2=FARM2_LIVE||/[?&#]farm2\b/.test(location.search+location.hash);
 const FARM={farm2:FARM2,on:((FARM_LIVE&&!/[?&#]nofarm\b/.test(location.search+location.hash))||/[?&#]farm(hut)?\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,drop:/[?&#]farm2?\b/.test(location.search+location.hash),CX:2650,CZ:0};
 window.__FARM=FARM;
 if(FARM.on)(()=>{try{
@@ -28075,9 +28075,12 @@ if(FARM.on)(()=>{try{
   /* ---- the farm camera: over the beds to the bay (Paul's painting) ---- */
   const CAM={off:new THREE.Vector3(-4,9.5,17),look:new THREE.Vector3(1.5,3.6,-9.5),tz:6};FARM.CAM=CAM;const ct=new THREE.Vector3();
   const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(z!==k||overlay==='title'||overlay==='slots')return;
-    const tx=CX+(player.x-CX)*.6,tz=CZ+2+(player.z-CZ-2)*.8+(CAM.tz||0),zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1));
+    const tx=CX+(player.x-CX)*.6,tz=CZ+2+(player.z-CZ-2)*.8,zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1));
     ct.set(tx,0,tz);if(!FARM.ct||snap)FARM.ct=ct.clone();else FARM.ct.lerp(ct,1-Math.exp(-(dt||.016)*4));
-    camera.position.set(FARM.ct.x+CAM.off.x*zz,CAM.off.y*zz,FARM.ct.z+CAM.off.z*zz);camera.lookAt(FARM.ct.x+CAM.look.x,CAM.look.y,FARM.ct.z+CAM.look.z);};
+    /* the ⟲ ⟳ camera buttons (Paul, 13 Dec 2026): the painting view turns round Kip by the game's yaw, the same way as on Rottnest */
+    const a=typeof yaw!=='undefined'?yaw:0,ca=Math.cos(a),sa=Math.sin(a),R=(x,z)=>[x*ca+z*sa,-x*sa+z*ca],T=CAM.tz||0;
+    const [ox,oz]=R(CAM.off.x*zz,T+CAM.off.z*zz),[lx,lz]=R(CAM.look.x,T+CAM.look.z);
+    camera.position.set(FARM.ct.x+ox,CAM.off.y*zz,FARM.ct.z+oz);camera.lookAt(FARM.ct.x+lx,CAM.look.y,FARM.ct.z+lz);};
   /* ---- the garden moves in: the same plots by index, now on the farm beds ---- */
   let moved=false;
   function relocate(){if(moved)return true;if(typeof PLOTS==='undefined'||!PLOTS.length)return false;
@@ -28117,10 +28120,10 @@ if(FARM.on)(()=>{try{
     H.traverse(o=>{o.__pxSkip=1;});try{col(hx-1.6,hz-.6-1.15,hx+1.6,hz-.6+1.15);}catch(e){}FARM.hut=H;
     try{if(MIR)sg.scale.x=-1;}catch(e){}}
   /* ---- in and out ---- */
-  FARM.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;
+  FARM.enter=function(){if(transit||VISIT)return;try{FARM.prevYaw=yawT;yawT=yaw=0;}catch(e){}try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;
     setTimeout(()=>{player.bike=false;player.carry=null;player.lying=false;player.x=ARR[0];player.z=ARR[1];try{player.mesh.position.set(player.x,0,player.z);}catch(e){}FARM.ct=null;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;
       S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('🌱 Quokka Farm',2.2);},700);};
-  FARM.leave=function(){if(transit||VISIT)return;const P0=FARM.HUT||{x:-30,z:4};transit=true;fadeTarget=.95;
+  FARM.leave=function(){if(transit||VISIT)return;try{if(FARM.prevYaw!=null){yawT=yaw=FARM.prevYaw;FARM.prevYaw=null;}}catch(e){}const P0=FARM.HUT||{x:-30,z:4};transit=true;fadeTarget=.95;
     setTimeout(()=>{player.x=P0.x;player.z=P0.z+.6;try{player.mesh.position.set(player.x,groundY(player.x,player.z),player.z);}catch(e){}updateCamera(0,true);fadeTarget=0;transit=false;},700);};
   const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{if(FARM.HUT&&zoneOf(player.x)==='island'&&Math.hypot(player.x-FARM.HUT.x,player.z-FARM.HUT.z)<6)
     TT.push({x:FARM.HUT.x,z:FARM.HUT.z,r:1.8,label:'🌱 Enter Quokka Farm',act:()=>FARM.enter()});}catch(e){}return TT;};

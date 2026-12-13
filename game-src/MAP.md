@@ -293,23 +293,23 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-howto-look-lab.js | 27550-27642 | 13 | HOWTO_LIVE, HOWTO |
 | 188-brickquests.js | 27643-27878 | 33 | BRICKQ_LIVE, BRICKQ |
 | 188-freo-ticketoffice.js | 27879-27925 | 5 | TIX_LIVE, TIX |
-| 188-farm-look-lab.js | 27926-28131 | 25 | FARM_LIVE, FARM2_LIVE, FARM |
-| 188-haul-look-lab.js | 28132-28231 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 28232-28457 | 32 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 28458-28478 | 2 |  |
-| 188-rod-from-gus.js | 28479-28493 | 2 |  |
-| 188-garden-quest.js | 28494-28527 | 4 |  |
-| 188-hud2-look-lab.js | 28528-28899 | 55 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 28900-28917 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 28918-28954 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 28955-29005 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 29006-29039 | 4 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 29040-29083 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 29084-29152 | 8 | DECOSHOP_LIVE, DSHOP |
-| 188-hq-rottnest.js | 29153-29195 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 29196-29221 | 4 |  |
-| 188-map2.js | 29222-29417 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 29418-29464 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 29465-29625 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 29626-29720 | 10 | WREG |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29721-29742 | 3 | SHOT |
+| 188-farm-look-lab.js | 27926-28134 | 25 | FARM_LIVE, FARM2_LIVE, FARM |
+| 188-haul-look-lab.js | 28135-28234 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 28235-28460 | 32 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 28461-28481 | 2 |  |
+| 188-rod-from-gus.js | 28482-28496 | 2 |  |
+| 188-garden-quest.js | 28497-28530 | 4 |  |
+| 188-hud2-look-lab.js | 28531-28902 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 28903-28920 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 28921-28957 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 28958-29008 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 29009-29042 | 4 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 29043-29086 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 29087-29155 | 8 | DECOSHOP_LIVE, DSHOP |
+| 188-hq-rottnest.js | 29156-29198 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 29199-29224 | 4 |  |
+| 188-map2.js | 29225-29420 | 26 | MAP2_LIVE, MAP2 |
+| 188-theme-intro.js | 29421-29467 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 29468-29628 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 29629-29723 | 10 | WREG |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29724-29745 | 3 | SHOT |
