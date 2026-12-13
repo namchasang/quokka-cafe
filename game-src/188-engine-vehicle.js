@@ -42,7 +42,7 @@ const ROAD={
   campervan:{name:'Swagman Camper',L:3.0,W:1.18,body:[[-1.5,.24],[1.5,.24],[1.52,.62],[1.25,.78],[-1.5,.8],[-1.52,.5]],cab:[[-1.48,.76],[1.12,.76],[.86,1.36],[-1.48,1.6]],wb:1.0,wr:.24,popTop:true,color:'#f2ead6',two:'#2f8a8a'},
   caravan:{name:'Tow Caravan',L:2.6,W:1.15,body:[[-1.3,.3],[1.3,.3],[1.32,1.35],[1.15,1.5],[-1.2,1.5],[-1.32,1.3]],wb:0,wr:.22,trailer:true,color:'#f4f2ec',two:'#e86a3a'},
   truck:{name:'Delivery Truck',L:4.2,W:1.3,body:[[.75,.32],[2.1,.32],[2.12,.8],[1.95,1.5],[.75,1.55]],cab:[[1.05,1.0],[1.98,1.0],[1.94,1.42],[1.05,1.45]],box:[-2.1,.7,2.8,1.9],wb:1.5,wr:.3,color:'#f4f2ec'},
-  islandbus:{name:'Island Loop bus',L:5.6,W:1.35,body:[[-2.8,.3],[2.8,.3],[2.82,1.8],[2.7,1.95],[-2.75,1.95],[-2.82,1.8]],wb:1.9,wr:.3,bus:true,color:'#f2f0e8',two:'#2f8a8a',livery:'ISLAND LOOP'},
+  islandbus:{name:'Island Loop bus',L:3.9,W:1.42,body:[[-1.95,.34],[1.95,.34],[2.02,.72],[1.98,1.32],[1.86,1.72],[1.6,1.94],[-1.62,1.94],[-1.88,1.72],[-2.0,1.32],[-2.03,.72]],wb:1.22,wr:.4,bus:true,cute:true,color:'#fff1d6',two:'#3fb6a8',livery:'ISLAND LOOP'}/* small and round like the Garage's rides (Paul, 13 Dec 2026: 'ลดขนาดรถ loop bus ลง ทำทรงให้น่ารัก') */,
   citybus:{name:'City bus',L:6.2,W:1.4,body:[[-3.1,.28],[3.1,.28],[3.12,1.9],[3.0,2.02],[-3.05,2.02],[-3.12,1.9]],wb:2.2,wr:.3,bus:true,color:'#e8e6e0',two:'#1d4f9c',livery:'CITY ROUTES'},
   foodtruck:{name:'Food truck',L:3.4,W:1.25,body:[[-1.7,.28],[1.7,.28],[1.72,.7],[1.45,.85],[-1.7,.88],[-1.72,.55]],cab:[[.55,.84],[1.3,.84],[1.05,1.4],[.55,1.42]],box:[-1.7,.85,2.2,1.55],wb:1.15,wr:.27,hatchSide:true,color:'#e8b860',livery:'TACOS & COFFEE'},
   icecream:{name:'Ice-cream van',L:3.0,W:1.18,body:[[-1.5,.24],[1.5,.24],[1.52,.62],[1.25,.78],[-1.5,.8],[-1.52,.5]],cab:[[-1.48,.76],[1.05,.76],[.78,1.4],[-1.48,1.44]],wb:1.0,wr:.24,hatchSide:true,cone:true,color:'#f6d6e0',two:'#7ac8d8',livery:'SCOOPS'},
@@ -86,6 +86,9 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
     if(D.tray){box(body,1.1,.05,W*.96,'#3a3e44',-.85,.72,0);[[-.3,1],[-1.4,1]].forEach(([x])=>box(body,.05,.22,W*.96,col,x,.82,0));[-1,1].forEach(s=>box(body,1.12,.22,.05,col,-.85,.82,s*W*.47));}
     if(D.bus){/* windows band, doors, destination */box(body,L*.92,.62,W+.02,GLASS(),0,1.32,0);box(body,L*.98,.18,W+.03,two,0,.62,0);box(body,.06,1.3,.04,'#20262c',L*.38,1.0,W/2+.01);box(body,.06,1.3,.04,'#20262c',L*.33,1.0,W/2+.01);
       box(body,.05,.9,W*.9,GLASS(),L/2+.005,1.25,0);v.dest=decal(body,tex([D.livery||'LOOP'],'#111','#ffb020',160,24),W*.8,.16,L/2+.03,1.78,0,Math.PI/2);
+      if(D.cute){/* rounded roof cap, a roof rack with a surfboard, round eyes for headlights and chunky pastel bumpers */const cap=mesh(body,new THREE.CylinderGeometry(W*.48,W*.48,L*.8,18),m(two),0,1.92,0);cap.rotation.z=Math.PI/2;cap.scale.set(.4,1,1);
+        box(body,L*.5,.05,W*.7,'#6a4a32',-.1,2.18,0);const sb=box(body,L*.46,.05,.34,'#ffb35c',-.1,2.24,0);
+        [-1,1].forEach(z=>{const e=mesh(body,new THREE.SphereGeometry(.15,12,10),LM.head,L/2+.02,.62,z*W*.32);e.scale.x=.5;v.lamps.head.push(e);});}
       for(let i=0;i<6;i++){const p=box(body,.22,.3,.22,['#e8b088','#8a5a3a','#f0c8a0','#c08860'][i%4],-L*.35+i*L*.12,1.2,(i%2?.3:-.3));v.people.push(p);}}
     if(D.livery){const t=tex([op.livery||D.livery],'rgba(0,0,0,0)',D.bus?'#1d3a4a':'#2a2e33',220,40);[1,-1].forEach(s=>decal(body,t,L*.55,.3,D.bus?-.1:D.box?D.box[0]+D.box[2]/2:-.2,D.bus?.95:D.box?D.box[1]+D.box[3]*.6:.9,s*(W/2+.012),s>0?0:Math.PI));}
     if(D.stripes){[-.14,.14].forEach(z=>box(body,L*.7,.012,.09,'#f4f2ec',.05,D.body[3][1]+.01,z));}
@@ -202,7 +205,7 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
   /* ---------- api ---------- */
   function add(kind,x,z,op){op=op||{};const K=KINDS[kind];if(!K)throw new Error('VehicleEngine: unknown kind '+kind);let v;
     if(K.cat==='road')v=roadCar(kind,op);else if(K.cat==='water')v=boat(kind,op);else if(K.cat==='rail')v=train(kind,op);else if(K.cat==='air')v=plane(kind,op);else v=bike(op);
-    v.name=K.name;v.mode='park';v.speed=0;v.sp=0;v.t=0;v.dist=0;v.rot=op.rot||0;
+    v.name=K.name;v.g.name='veh:'+kind;v.mode='park';v.speed=0;v.sp=0;v.t=0;v.dist=0;v.rot=op.rot||0;
     if(v.cat==='rail'){let off=0;v.cars.forEach(C=>{C.position.set(x-off,H(x-off,z),z);C.rotation.y=v.rot;off+=(C.userData.L||4)+.25;});}
     else{root.add(v.g);v.g.position.set(x,v.cat==='water'?WL:H(x,z),z);v.g.rotation.y=v.rot;}
     v.g.userData.vehicle={kind,cat:v.cat,name:v.name};all.push(v);applyLayers(v);return v;}

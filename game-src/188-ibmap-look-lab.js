@@ -100,7 +100,7 @@ window.__IBMAP=IBMAP;
   IBMAP.reload=()=>{teardown();build();};/* after the player edits the island in the Island Builder */
   function build(){const t0=performance.now();cafeZ=cafeZones();
     const grp=new THREE.Group();grp.name='ibmap';grp.position.set(CX,0,CZ);grp.scale.set(-1/K,1/K,1/K);scene.add(grp);IBMAP.grp=grp;grp.updateMatrixWorld(true);
-    const doc=startDoc();IBMAP.doc=doc;(IBMAP.docHooks||[]).forEach(f=>{try{f(doc);}catch(e){console.warn('ibmap docHook',e);}});/* game-side edits to the builder map before it is built (part 188-wharfplaza...) */keep=keepSet();
+    const doc=startDoc();IBMAP.doc=doc;/* Baan Kip Thai removed (Paul, 13 Dec 2026: 'ลบ baan kip thai ออก'); the builder refunds it */doc.biz=(doc.biz||[]).filter(o=>!o||o.t!=='thai');/* no riderless bikes on the roads (Paul, 13 Dec 2026: 'ลบจักรยานที่วิ่งไปมาไม่มีคนปั่นบนถนนออก'); Life cyclists keep riding the paths */doc.veh=(doc.veh||[]).filter(o=>!o||o.k!=='bike');(IBMAP.docHooks||[]).forEach(f=>{try{f(doc);}catch(e){console.warn('ibmap docHook',e);}});/* game-side edits to the builder map before it is built (part 188-wharfplaza...) */keep=keepSet();
     /* the jetty stands over the sea (Paul, 5 Dec 2026: 'jetty ท่าเรืออยู่บนทะเล ไม่ให้จมลงเกาะ'): a path or road that runs out over the jetty
        bay would keep a strip of land under the jetty, so its points past the shore end of the jetty are cut off (the game's jetty is the way out) */
     try{const inBay=(xb,zb)=>{const g=toGame(xb,zb);return g[0]<WET.x2+3.6&&g[0]>WET.x1&&g[1]>WET.z1&&g[1]<WET.z2;};
