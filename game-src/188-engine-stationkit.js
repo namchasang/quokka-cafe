@@ -9,7 +9,8 @@
    - catenary(x1,x2,z,{side}), gates(x,z,{n,ry}), machine, bench, bin, board (departure board, returns {set(lines)}), clock, nameboard,
      lamp(x,z,{style}), shelter, footbridge(x,z1,z2,{h}), fence(x1,x2,z,{kind}), signal, planter.
    const K=STATIONKIT_ENGINE.create({gammaOut, heightAt:(x,z)=>y});  scene.add(K.root);  K.tick(dt, dark 0..1) each frame.
-   K.solids: [[x,z,r],...] circles Kip cannot walk into.  Units: game units (about metres), track level = the y given to track().
+   K.solids: [[x,z,r],...] circles Kip cannot walk into.
+   Meshes a host may reskin carry userData.role ('deck','face','roof','valance') and userData.size [w,h] in metres.  Units: game units (about metres), track level = the y given to track().
    gammaOut: the host has no sRGB output step (the game); colours then match the lab. */
 (function(){'use strict';
 function create(o){o=o||{};const GAMMA=!!o.gammaOut;const root=new THREE.Group();root.name='stationkit';const H0=o.heightAt||(()=>0);
@@ -48,9 +49,9 @@ function track(x1,x2,z,op){op=op||{};const y=op.y==null?H0((x1+x2)/2,z):op.y,L=x
   return{y:y+.36,g};}
 /* ---------- platform ---------- */
 function platform(x1,x2,z1,z2,op){op=op||{};const h=op.h==null?.82:op.h,top=op.top==null?0:op.top,w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2,g=grp(cx,top,cz);
-  const pt=pavers();const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/2.4,d/2.4);return t;})()});
+  const pt=pavers();const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.userData.role='deck';deck.userData.size=[w,d];deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/2.4,d/2.4);return t;})()});
   const faceM=op.face==='concrete'?M('#b9b4aa'):M('#ffffff',{map:(()=>{const t=brick().clone();t.needsUpdate=true;t.repeat.set(w/3,h/1.2);return t;})()});
-  B(g,w,h,d-.2,faceM,0,-h-.12,0);
+  const fc=B(g,w,h,d-.2,faceM,0,-h-.12,0);fc.userData.role='face';fc.userData.size=[w,h];
   (op.faces||[-1]).forEach(s=>{const ez=s*(d/2);B(g,w,.1,.42,'#e6e1d6',0,-.06,ez-s*.18);/* coping */B(g,w,.012,.1,'#f2c230',0,.0,ez-s*.46);/* yellow line */
     const tm=M('#ffffff',{map:(()=>{const t=tactile().clone();t.needsUpdate=true;t.repeat.set(w/.5,1);return t;})()});B(g,w,.012,.4,tm,0,0,ez-s*.78);});
   /* ramps down at the ends */[-1,1].forEach(e=>{const rg=new THREE.BoxGeometry(1.6,.12,d-.6);const r=mesh(rg,M('#c9c4b9'),e*(w/2+.75),-h*.5,0,g);r.rotation.z=e*Math.atan2(h,1.6);});
@@ -67,10 +68,10 @@ function canopy(x1,x2,z1,z2,op){op=op||{};const st=op.style||'heritage',w=x2-x1,
   if(st==='modern'){B(g,w,.16,.3,FM('#eef0f2'),0,ht,-d/2+.15);B(g,w,.16,.3,FM('#eef0f2'),0,ht,d/2-.15);B(g,w,.18,.3,FM('#eef0f2'),0,ht,0);
     for(let x=-w/2;x<=w/2+.01;x+=3)B(g,.12,.14,d,FM('#eef0f2'),x,ht+.02,0);const gl=B(g,w,.05,d,FM(roofC,{opacity:.55}),0,ht+.14,0);gl.material.userData.base=.55;gl.castShadow=false;}
   else{const rm=FM('#ffffff',{map:(()=>{const t=tin(roofC).clone();t.needsUpdate=true;t.repeat.set(w/1.2,1);return t;})(),side:THREE.DoubleSide});
-    if(st==='tin'){const r=B(g,w+.4,.06,d+.5,rm,0,ht,0);r.rotation.x=-.12;}
-    else{[-1,1].forEach(s=>{const r=B(g,w+.4,.06,d/2+.35,rm,0,ht+.28,s*(d/4+.08));r.rotation.x=s*.28;});
+    if(st==='tin'){const r=B(g,w+.4,.06,d+.5,rm,0,ht,0);r.rotation.x=-.12;r.userData.role='roof';r.userData.size=[w+.4,d+.5];}
+    else{[-1,1].forEach(s=>{const r=B(g,w+.4,.06,d/2+.35,rm,0,ht+.28,s*(d/4+.08));r.rotation.x=s*.28;r.userData.role='roof';r.userData.size=[w+.4,d/2+.35];});
       /* valance: scalloped boards along both long edges */const vt=cvTex(64,16,(x)=>{x.fillStyle='#efe6d0';for(let i=0;i<8;i++){x.beginPath();x.moveTo(i*8,0);x.lineTo(i*8+8,0);x.lineTo(i*8+8,9);x.arc(i*8+4,9,4,0,Math.PI);x.lineTo(i*8,0);x.fill();}x.fillStyle='#c8503a';x.fillRect(0,0,64,3);},w/2,1);
-      vt.wrapT=THREE.ClampToEdgeWrapping;[-1,1].forEach(s=>{const v=mesh(new THREE.PlaneGeometry(w+.4,.5),FM('#ffffff',{map:vt,alphaTest:.5,side:THREE.DoubleSide}),0,ht-.05,s*(d/2+.43),g);v.castShadow=true;});}
+      vt.wrapT=THREE.ClampToEdgeWrapping;[-1,1].forEach(s=>{const v=mesh(new THREE.PlaneGeometry(w+.4,.5),FM('#ffffff',{map:vt,alphaTest:.5,side:THREE.DoubleSide}),0,ht-.05,s*(d/2+.43),g);v.castShadow=true;v.userData.role='valance';v.userData.size=[w+.4,.5];});}
     B(g,w+.4,.12,.14,FM('#8a9096'),0,ht-.1,d/2+.36);B(g,w+.4,.12,.14,FM('#8a9096'),0,ht-.1,-d/2-.36);/* gutters */}
   fades.push({x1:root.position.x+x1-.6,x2:root.position.x+x2+.6,z1:z1-.8,z2:z2+.5,mats:fade,cur:1,tgt:1});return g;}
 function cut(px,pz){for(const f of fades)f.tgt=px>f.x1&&px<f.x2&&pz>f.z1&&pz<f.z2?.08:1;}
