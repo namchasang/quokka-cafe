@@ -301,6 +301,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-story-phase1.js | 28455-28478 | 3 | STORY_CLOSED, FERRY_CLOSED |
 | 188-freshmarket-look-lab.js | 28479-28522 | 6 | FRESH_LIVE, FRESH |
 | 188-decoshop-look-lab.js | 28523-28591 | 8 | DECOSHOP_LIVE, DSHOP |
-| 188-menu-words.js | 28592-28617 | 4 |  |
-| 188-map2.js | 28618-28813 | 26 | MAP2_LIVE, MAP2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28814-28835 | 3 | SHOT |
+| 188-hq-rottnest.js | 28592-28630 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 28631-28656 | 4 |  |
+| 188-map2.js | 28657-28852 | 26 | MAP2_LIVE, MAP2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28853-28874 | 3 | SHOT |
