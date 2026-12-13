@@ -28904,7 +28904,7 @@ if(/#garage\b/.test(location.hash)){const t=setInterval(()=>{if(typeof running!=
 // stool, chair) is a real customer seat; tables, sofas, planters and fences are solid. Saved in S.cafeDeco ({k,x,z,r,c}) as café-local spots
 // (IW(0,0) is the café's origin, front faces +z), so the layout follows the café wherever the island puts it.
 var CAFEB_LIVE=true;/* live: Paul, 7 Dec 2026 'cafe builder ขึ้นเกมได้' */
-const CAFEB={on:CAFEB_LIVE||/[?&#]cafeb\b/.test(location.search+location.hash),edit:false,mode:'idle',sel:null,draft:null,orig:null,objs:[],R:16};
+const CAFEB={on:CAFEB_LIVE||/[?&#]cafeb\b/.test(location.search+location.hash),edit:false,mode:'idle',sel:null,draft:null,orig:null,objs:[],R:26};
 /* v2 (Paul, 12 Dec 2026 'เพิ่มความสะดวก และร้านค้าของตกแต่ง', Look Lab ?cafeb2): ↶ undo / ↷ redo, ▦ snap to a half-unit grid, ⧉ copy, 📦 put away into storage
    (S.cafeInv {k:n}, placing from storage is free), category tabs, 💾 three saved layouts (S.cafeLayouts) + put all away, 🛒 Deco Shop with
    today's 3 picks at 20% off (real-world day) and 10 new pieces unlocked by buying them (S.cafeOwn). Off: identical to v1. */
@@ -28942,9 +28942,14 @@ if(CAFEB.on){
   /* flat pieces (floors, tiles, walkways, rugs, the round deck; DECOKIT flat:1) go under seats, tables and chairs (Paul, 13 Dec 2026:
      'แก้ให้ทุกชิ้นวางใต้ที่นั่ง โต๊ะ เก้าอี้ได้'): the Café Builder's own pieces don't block them, and they never block anything */
   const isFlat=k=>!!(KINDS[k]&&KINDS[k].flat);
-  const okSpot=(x,z,k)=>{const o=O();if(Math.hypot(x-o.x,z-o.z)>CAFEB.R||onRoad(x,z))return false;if(!isFlat(k))return !blocked(x,z);
-    const mine=CAFEB.objs.map(it=>it.col).filter(Boolean),keep=mine.map(c=>{const i=colliders.indexOf(c);if(i>=0)colliders.splice(i,1);return c;});
-    try{return !blocked(x,z);}finally{keep.forEach(c=>colliders.push(c));}};
+  /* Paul, 13 Dec 2026: 'วางไอเทมกลุ่ม path and floor ได้ทุกที่ในร้าน' + 'เพิ่มพื้นที่ร้านให้ตกแต่งสนามหญ้าว่างข้างร้านด้วย': the area reaches the lawns
+     beside the café (R 26); land comes from the Island Builder island (IBMAP.landD), not the old island's coastline, which still marked
+     parts of that lawn as sea; floors and paths go anywhere on land that is not a road or path, under tables, seats and the café floor too */
+  const onLand=(x,z)=>{try{return IBMAP.landD(x,z)>.6;}catch(e){return !blocked(x,z);}};
+  const hitCol=(x,z,skip)=>{for(const c of colliders){if(skip&&skip.includes(c))continue;if(x>c.x1-.12&&x<c.x2+.12&&z>c.z1-.12&&z<c.z2+.12)return true;}return false;};
+  const okSpot=(x,z,k)=>{const o=O();if(Math.hypot(x-o.x,z-o.z)>CAFEB.R||onRoad(x,z)||!onLand(x,z))return false;if(isFlat(k))return true;
+    return !hitCol(x,z);};
+  CAFEB.okAt=(k,x,z)=>{const o=O();return okSpot(o.x+x,o.z+z,k);};/* QA */
   function drawDraft(){const D=CAFEB.draft;if(!D)return;if(D.g)scene.remove(D.g);D.g=mesh(D.d);const x=D.g.position.x,z=D.g.position.z,ok=okSpot(x,z,D.d.k);D.ok=ok;
     ring.visible=true;ring.position.set(x,D.g.position.y+.06,z);ring.material.color.set(ok?'#ffd34d':'#e8443a');ring.scale.setScalar(ringS(D.d.k));}
   function startDraft(d,orig){CAFEB.draft={d,g:null,ok:true};CAFEB.orig=orig||null;drawDraft();ui2();}

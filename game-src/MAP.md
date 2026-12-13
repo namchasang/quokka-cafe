@@ -294,47 +294,47 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-takeme.js | 28563-28620 | 6 | TAKEME |
 | 188-movepad.js | 28621-28655 | 3 | MOVEPAD |
 | 188-garage-look-lab.js | 28656-28897 | 33 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
-| 188-cafebuilder-look-lab.js | 28898-29121 | 32 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-cafemenu.js | 29122-29135 | 1 |  |
-| 188-howto-look-lab.js | 29136-29237 | 15 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 29238-29473 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-freo-ticketoffice.js | 29474-29520 | 5 | TIX_LIVE, TIX |
-| 188-farm-look-lab.js | 29521-29731 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
-| 188-shedroom-look-lab.js | 29732-29982 | 37 | SHEDROOM_LIVE, QSHED |
-| 188-haul-look-lab.js | 29983-30082 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 30083-30308 | 33 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 30309-30329 | 2 |  |
-| 188-rod-from-gus.js | 30330-30344 | 2 |  |
-| 188-gofish-quest.js | 30345-30364 | 2 |  |
-| 188-garden-quest.js | 30365-30399 | 4 |  |
-| 188-hud2-look-lab.js | 30400-30772 | 56 | HUD2_LIVE, HUD2 |
-| 188-fixcam.js | 30773-30789 | 1 | FIXCAM_LIVE |
-| 188-passlock.js | 30790-30807 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 30808-30844 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 30845-30895 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 30896-30929 | 4 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 30930-30973 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 30974-31053 | 9 | DECOSHOP_LIVE, DSHOP |
-| 188-wharf2-look-lab.js | 31054-31144 | 12 | WHARF2_LIVE, WHARF2 |
-| 188-wharf-gus.js | 31145-31177 | 3 | WHARFGUS_LIVE |
-| 188-wharfplaza-look-lab.js | 31178-31252 | 9 | WHARFPLAZA_LIVE, WPZ |
-| 188-hq-rottnest.js | 31253-31295 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 31296-31321 | 4 |  |
-| 188-map2.js | 31322-31525 | 27 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 31526-31552 | 3 |  |
-| 188-theme-intro.js | 31553-31599 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31600-31761 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31762-31859 | 10 | WREG |
-| 188-timber-flag.js | 31860-31867 | 1 |  |
-| 188-edges-look-lab.js | 31868-32034 | 23 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 32035-32086 | 6 | init |
-| 188-edgemaps-look-lab.js | 32087-32323 | 32 |  |
-| 188-cbd2-look-lab.js | 32324-32407 | 10 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32408-32629 | 35 |  |
-| 188-freoedges-look-lab.js | 32630-32795 | 21 |  |
-| 188-airport-look-lab.js | 32796-33000 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-worldmap2-look-lab.js | 33001-33189 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 33190-33273 | 9 | POSTIE |
-| 188-hidehud.js | 33274-33305 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 33306-33785 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33786-33807 | 3 | SHOT |
+| 188-cafebuilder-look-lab.js | 28898-29126 | 33 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-cafemenu.js | 29127-29140 | 1 |  |
+| 188-howto-look-lab.js | 29141-29242 | 15 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 29243-29478 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-freo-ticketoffice.js | 29479-29525 | 5 | TIX_LIVE, TIX |
+| 188-farm-look-lab.js | 29526-29736 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
+| 188-shedroom-look-lab.js | 29737-29987 | 37 | SHEDROOM_LIVE, QSHED |
+| 188-haul-look-lab.js | 29988-30087 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 30088-30313 | 33 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 30314-30334 | 2 |  |
+| 188-rod-from-gus.js | 30335-30349 | 2 |  |
+| 188-gofish-quest.js | 30350-30369 | 2 |  |
+| 188-garden-quest.js | 30370-30404 | 4 |  |
+| 188-hud2-look-lab.js | 30405-30777 | 56 | HUD2_LIVE, HUD2 |
+| 188-fixcam.js | 30778-30794 | 1 | FIXCAM_LIVE |
+| 188-passlock.js | 30795-30812 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 30813-30849 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 30850-30900 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 30901-30934 | 4 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 30935-30978 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 30979-31058 | 9 | DECOSHOP_LIVE, DSHOP |
+| 188-wharf2-look-lab.js | 31059-31149 | 12 | WHARF2_LIVE, WHARF2 |
+| 188-wharf-gus.js | 31150-31182 | 3 | WHARFGUS_LIVE |
+| 188-wharfplaza-look-lab.js | 31183-31257 | 9 | WHARFPLAZA_LIVE, WPZ |
+| 188-hq-rottnest.js | 31258-31300 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 31301-31326 | 4 |  |
+| 188-map2.js | 31327-31530 | 27 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 31531-31557 | 3 |  |
+| 188-theme-intro.js | 31558-31604 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31605-31766 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31767-31864 | 10 | WREG |
+| 188-timber-flag.js | 31865-31872 | 1 |  |
+| 188-edges-look-lab.js | 31873-32039 | 23 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 32040-32091 | 6 | init |
+| 188-edgemaps-look-lab.js | 32092-32328 | 32 |  |
+| 188-cbd2-look-lab.js | 32329-32412 | 10 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32413-32634 | 35 |  |
+| 188-freoedges-look-lab.js | 32635-32800 | 21 |  |
+| 188-airport-look-lab.js | 32801-33005 | 28 | AIRPORT_LIVE, AIRPORT |
+| 188-worldmap2-look-lab.js | 33006-33194 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 33195-33278 | 9 | POSTIE |
+| 188-hidehud.js | 33279-33310 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 33311-33790 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33791-33812 | 3 | SHOT |
