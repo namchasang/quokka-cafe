@@ -13,7 +13,7 @@ const OUTPOST={live:OUTPOST_LIVE,on:(OUTPOST_LIVE||/[?&#]outpost\b/.test(locatio
   drop:/[?&#]outpost\b/.test(location.search+location.hash),CX:2830,CZ:0,FARE:3};
 window.__OUTPOST=OUTPOST;
 if(OUTPOST.on)(()=>{try{
-  const k='outpost',CX=OUTPOST.CX,CZ=OUTPOST.CZ,T=TRIPS[k]={x1:CX-60,x2:CX+60,z1:-60,z2:40,tour:null,name:'Brick Outpost',title:'Brick Outpost',bg:'#c8784c'};
+  const k='outpost',CX=OUTPOST.CX,CZ=OUTPOST.CZ,T=TRIPS[k]={x1:CX-60,x2:CX+60,z1:-60,z2:40,tour:null,name:'Brick Outpost',title:'Brick Outpost',bg:'#c8784c',note:'Shuttle up to Brick Town, or the ferry home from the jetty.'};
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
   const ARR=[CX,CZ+19.5];
   const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,

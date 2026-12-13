@@ -21,7 +21,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
     soon:id=>(WREG.get(id)||{}).soon||'Opens soon'
   };
   // ---- manifests ----
-  // gate kinds: ferry | train | shuttle | road | door | gate (station access gate). 'to' = module id.
+  // gate kinds: ferry | train | shuttle | road | door | gate (station access gate) | edge (walk off a side: side n/s/e/w). 'to' = module id.
   const M=[
     {id:'island',zone:'island',kind:'town',region:'sea',name:{en:'Rottnest Island',th:'เกาะรอตเนสต์'},tier:'free',status:'live',unlock:'always',
       engines:['islandmap','terrain','foliage','trees','road','props','building','life','waterlife','vehicle','sea','sky'],
@@ -70,6 +70,9 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
   ];
   const BY={};M.forEach(m=>BY[m.id]=m);
   WREG.modules=M;WREG.list=()=>M.slice();WREG.get=id=>BY[id]||null;
+  /* later parts add their own modules (edge maps, sub-maps) and gates */
+  WREG.add=m=>{if(!m||!m.id)return null;if(BY[m.id]){Object.assign(BY[m.id],m);return BY[m.id];}M.push(m);BY[m.id]=m;return m;};
+  WREG.addGate=(id,g)=>{const m=BY[id];if(!m)return;m.gates=m.gates||[];if(!m.gates.some(x=>x.id===g.id))m.gates.push(g);};
   WREG.byZone=z=>M.find(m=>m.zone===z)||null;
   WREG.station=k=>M.find(m=>m.station===k)||null;
   // why a module is closed right now (null = open). Order: status, then Perth Pass, then its own rule.

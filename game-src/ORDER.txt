@@ -305,4 +305,6 @@
 188-theme-intro.js
 188-outpost-look-lab.js
 188-world-registry.js
+188-edges-look-lab.js
+188-edgemaps-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

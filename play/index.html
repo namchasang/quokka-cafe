@@ -2932,7 +2932,7 @@ function objective(){{const e=evCur();if(e&&phase()==='cafe'&&zoneOf(player.x)==
   if((S.stamina==null?100:S.stamina)<=20)return'Kip is very hungry! Buy food at the General Store in the Settlement before stamina hits 0.';
   {const zz=zoneOf(player.x);if(zz==='hi')return'Heirisson Island \u00b7 Photograph the kangaroos and swans. Bus back from the stop by the Causeway.';if(zz==='vp')return'Victoria Park \u00b7 Eat your way down Albany Highway. Bus stop at the west end.';if(zz==='cbd')return'Perth CBD \u00b7 Ferry from Mends St Jetty, City Loop bus on Wellington St.';}
   if(zoneOf(player.x)==='freo'){const n=FREO_STOPS.filter(f=>S.fq&&S.fq[f.id]).length;return'Fremantle \u00b7 A day out in Freo ('+n+'/'+FREO_STOPS.length+'). Ferry back from B-Shed.';}
-  if(player.x>840&&typeof tripOf==='function'&&tripOf(player.x)){const P=TRIPS[tripOf(player.x)];return P.title+' \u00b7 '+(TOUR&&TOUR.trip?'The tour van waits in the car park.':'Your car waits in the car park.');}
+  if(player.x>840&&typeof tripOf==='function'&&tripOf(player.x)){const P=TRIPS[tripOf(player.x)];return P.title+' \u00b7 '+(P.note||(TOUR&&TOUR.trip?'The tour van waits in the car park.':'Your car waits in the car park.'));}
   if(player.x>100)return basketCount()?'South Perth · Sell your harvest to Mei at the Swan River Grocer.':'South Perth · Take the ferry back to Rottnest from the jetty.';
   if(phase()==='cafe')return'Serve tourists until 16:00. Ferries from Fremantle bring a new wave about every hour.';
   if(S.track){const q=QUESTS().find(x=>x.id===S.track);if(q&&q.open&&!questDone(q)){const nx=q.steps.find(x=>!x[1]);return'\u2605 '+q.title+': '+nx[0];}}
@@ -29486,7 +29486,7 @@ const OUTPOST={live:OUTPOST_LIVE,on:(OUTPOST_LIVE||/[?&#]outpost\b/.test(locatio
   drop:/[?&#]outpost\b/.test(location.search+location.hash),CX:2830,CZ:0,FARE:3};
 window.__OUTPOST=OUTPOST;
 if(OUTPOST.on)(()=>{try{
-  const k='outpost',CX=OUTPOST.CX,CZ=OUTPOST.CZ,T=TRIPS[k]={x1:CX-60,x2:CX+60,z1:-60,z2:40,tour:null,name:'Brick Outpost',title:'Brick Outpost',bg:'#c8784c'};
+  const k='outpost',CX=OUTPOST.CX,CZ=OUTPOST.CZ,T=TRIPS[k]={x1:CX-60,x2:CX+60,z1:-60,z2:40,tour:null,name:'Brick Outpost',title:'Brick Outpost',bg:'#c8784c',note:'Shuttle up to Brick Town, or the ferry home from the jetty.'};
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
   const ARR=[CX,CZ+19.5];
   const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,
@@ -29655,7 +29655,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
     soon:id=>(WREG.get(id)||{}).soon||'Opens soon'
   };
   // ---- manifests ----
-  // gate kinds: ferry | train | shuttle | road | door | gate (station access gate). 'to' = module id.
+  // gate kinds: ferry | train | shuttle | road | door | gate (station access gate) | edge (walk off a side: side n/s/e/w). 'to' = module id.
   const M=[
     {id:'island',zone:'island',kind:'town',region:'sea',name:{en:'Rottnest Island',th:'เกาะรอตเนสต์'},tier:'free',status:'live',unlock:'always',
       engines:['islandmap','terrain','foliage','trees','road','props','building','life','waterlife','vehicle','sea','sky'],
@@ -29704,6 +29704,9 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
   ];
   const BY={};M.forEach(m=>BY[m.id]=m);
   WREG.modules=M;WREG.list=()=>M.slice();WREG.get=id=>BY[id]||null;
+  /* later parts add their own modules (edge maps, sub-maps) and gates */
+  WREG.add=m=>{if(!m||!m.id)return null;if(BY[m.id]){Object.assign(BY[m.id],m);return BY[m.id];}M.push(m);BY[m.id]=m;return m;};
+  WREG.addGate=(id,g)=>{const m=BY[id];if(!m)return;m.gates=m.gates||[];if(!m.gates.some(x=>x.id===g.id))m.gates.push(g);};
   WREG.byZone=z=>M.find(m=>m.zone===z)||null;
   WREG.station=k=>M.find(m=>m.station===k)||null;
   // why a module is closed right now (null = open). Order: status, then Perth Pass, then its own rule.
@@ -29727,6 +29730,273 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
     T(()=>Object.keys(RAIL2.STATIONS).forEach(k=>{if(!WREG.station(k))out.push('RAIL2 station '+k+' missing from registry');}),0);
     return out.length?out:['ok: '+M.length+' modules, '+M.filter(m=>m.status==='live').length+' live'];};
 })();
+// ---------- Edge gates + small edge maps (Look Lab ?edges; Paul, 13 Dec 2026: 'ระบบประตูขอบ ... ทำข้อ 1-3') ----------
+// Plan: claude/quokka-cafe-map-expansion-plan.md. Every main map may link to a small map on each side. Kip walks onto the edge gate
+// (a signpost and a glowing arrow on the ground at that side of the map: no tap needed), the screen fades and he steps out at the
+// matching gate on the far side of the next map. Gates are registered in the world registry as kind 'edge' with their side.
+//   EDGES.link(a, sideA, b, sideB, {pa, pb})   sides 'n' (-z, up the screen), 's' (+z), 'e' (+x), 'w' (-x); pa/pb = fixed gate spots
+//                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
+//   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
+//                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
+// Edge maps sit in their own strip of x from 2930 on (srps 2990, bsalt 3150, bdig 3310, fharb 3470).
+// Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
+var EDGES_LIVE=false;
+const EDGES={live:EDGES_LIVE,on:(EDGES_LIVE||/[?&#](edges|edge=\w+)\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
+  drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
+window.__EDGES=EDGES;
+const EDGEMAP={};window.__EDGEMAP=EDGEMAP;
+if(EDGES.on)(()=>{try{
+  const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  const GO=()=>{try{return renderer.outputEncoding!==THREE.sRGBEncoding;}catch(e){return true;}};
+  const gql=()=>String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();
+  const L=c=>new THREE.MeshLambertMaterial({color:c});
+  /* ================= the small-map builder ================= */
+  EDGEMAP.make=function(d){const k=d.id,CX=d.cx,CZ=0,H=d.half||50,WL=d.sea?(d.WL==null?-1.4:d.WL):-40;
+    const T=TRIPS[k]={x1:CX-H,x2:CX+H,z1:-H,z2:H,tour:null,name:d.title,title:d.title,bg:d.bg||'#7a8a5a',note:d.note||'Follow the signposts to walk on to the next place.'};
+    const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
+    const ARR=[CX+(d.arrive||[0,0])[0],CZ+(d.arrive||[0,0])[1]];
+    const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,zone:{rects:[[T.x1,T.z1,T.x2,T.z2,T.bg]],labels:[[T.title,CX,CZ,1]]}};
+    T.K=K;T.built=false;ZONE_DEF[k]={B:{x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2},title:T.title,eb:d.eb||'',bg:T.bg,rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[k]=[K.arrive];TOWN_NAME[k]=T.title;
+    const C={k,CX,CZ,H,WL,K,T,d,solids:[],decks:[],I:null,SEA:null,R:null,BK:null,P:null,V:null};EDGES.maps[k]=C;
+    C.solid=(x1,z1,x2,z2)=>C.solids.push([Math.min(x1,x2),Math.min(z1,z2),Math.max(x1,x2),Math.max(z1,z2)]);
+    C.deck=(x1,z1,x2,z2,y)=>C.decks.push([Math.min(x1,x2),Math.min(z1,z2),Math.max(x1,x2),Math.max(z1,z2),y==null?.12:y]);
+    const deckAt=(lx,lz)=>{for(const q of C.decks)if(lx>q[0]&&lx<q[2]&&lz>q[1]&&lz<q[3])return q[4];return null;};
+    C.gH=(lx,lz)=>{const dk=deckAt(lx,lz);if(dk!=null)return dk;try{return C.I?C.I.heightAt(lx,lz):0;}catch(e){return 0;}};
+    const hm=d.hm||(h=>h>=2?Math.min(3,(h-2)*.7):h>0?WL+.14+h/2*(-WL-.14):WL+h*.8);
+    K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ,m=H-3.5;if(lx<-m||lx>m||lz<-m||lz>m)return false;for(const s of C.solids)if(lx>s[0]&&lx<s[2]&&lz>s[1]&&lz<s[3])return false;
+      if(d.walk&&d.walk(lx,lz)===false)return false;if(deckAt(lx,lz)!=null)return true;return !d.sea||C.gH(lx,lz)>WL+.1;};
+    K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(d.flat&&d.flat(lx,lz))return 0;return d.sea?Math.max(WL,C.gH(lx,lz)):C.gH(lx,lz);};
+    /* helpers for the def's own build */
+    C.bx=(par,w,h,dd,c,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),typeof c==='string'?L(c):c);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=m.receiveShadow=true;par.add(m);return m;};
+    C.cy=(par,r,h,c,x,y,z,r2)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r2==null?r:r2,h,12),typeof c==='string'?L(c):c);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m;};
+    C.plane=(par,w,dd,mat,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,dd),mat);m.rotation.x=-Math.PI/2;if(ry)m.rotation.z=ry;m.position.set(x,y,z);m.receiveShadow=true;
+      if(m.material){m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-2;}par.add(m);return m;};
+    C.tex=(w,h,draw,rx,ry)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t;};
+    C.planks=(w,dd,base,line)=>new THREE.MeshLambertMaterial({map:C.tex(128,128,(x)=>{x.fillStyle=base;x.fillRect(0,0,128,128);for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(0,0,0,.06)':'rgba(255,255,255,.05)';x.fillRect(0,i*16,128,16);x.fillStyle=line;x.fillRect(0,i*16+15,128,1);}},w/2,dd/2)});
+    C.bld=o=>{try{const g=C.BK.build(o);if(!o.walkThrough)C.solid(o.x-o.w/2-.1,o.z-o.d/2-.1,o.x+o.w/2+.1,o.z+o.d/2+.1);return g;}catch(e){console.warn(k+' bld',e);}};
+    C.prop=(kind,x,z,o)=>{try{return C.P.add(kind,x,z,o||{});}catch(e){}};
+    C.veh=(kind,x,z,o)=>{try{return C.V.add(kind,x,z,o||{});}catch(e){console.warn(k+' veh',kind,e);}};
+    C.npc=(o)=>{/* a standing Anime Character Engine villager (animals in clothes) */try{if(typeof ANIME==='undefined'&&typeof AnimeCharacter==='undefined'&&typeof ANIME_ENGINE==='undefined')return null;}catch(e){return null;}return null;};
+    TRIP_BUILD[k]=function(G,K){const q=gql(),lo=q.startsWith('l'),me=q.startsWith('m');const GN=60,N=121;/* IslandMap docs are always 121 x 121 cells (cs 1): the ground runs 10 past the playable edge, under the mist */
+      const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+d.hAt(i-GN,j-GN).toFixed(3));
+      const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:false,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
+        trees:d.trees||[],fol:d.fol||{tuft:.4,flower:.2,bush:.3,tree:0},life:d.life||{gull:2,butterfly:3}};
+      const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
+      try{C.I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:lo?28:40,gammaOut:GO(),heightMap:hm,terrain:Object.assign({detail:true},d.palette?{palette:d.palette}:{},d.terrain||{}),
+        fol:{mix:null,radius:lo?16:24,keepOut:(x,z)=>(d.keepOut&&d.keepOut(x,z))||deckAt(x,z)!=null},lifeScale:lo?.2:me?.35:.55,waterLevel:d.sea?WL:-40,searocks:false});}catch(e){console.error(k+' islandmap',e);}
+      grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh)o.receiveShadow=true;});
+      try{const F=C.I.E&&C.I.E.fol;if(F&&F.setLayer)['reeds','litter','fallingleaves'].forEach(n=>{try{F.setLayer(n,false);}catch(e){}});const Tr=C.I.E&&C.I.E.terr;if(Tr&&Tr.setLayer)try{Tr.setLayer('pebbles',false);}catch(e){}}catch(e){}
+      if(d.sea)try{if(typeof WaterSea!=='undefined'&&C.I){C.SEA=WaterSea.create({renderer,scene,camera,heightAt:(x,z)=>C.I.heightAt(x-CX,z-CZ),bounds:{x0:CX-GN,z0:CZ-GN,w:GN*2,h:GN*2},heightRes:[384,384],ground:null,level:WL,run:d.run==null?.2:d.run,wetScale:.3,size:GN*2,meshSize:GN*6});
+        C.SEA.mesh.name='sea_'+k;C.SEA.mesh.visible=false;}}catch(e){console.warn(k+' sea',e);}
+      const R=C.R=new THREE.Group();R.name=k+'Built';R.position.set(CX,0,CZ);G.add(R);
+      try{C.BK=BuildingKit.create({scene:R,heightAt:(x,z)=>C.gH(x,z),gammaOut:GO()});}catch(e){}
+      try{const PG=new THREE.Group();R.add(PG);C.P=PropsEngine.create({scene:PG,heightAt:(x,z)=>C.gH(x,z),gammaOut:GO()});}catch(e){}
+      try{const VG=new THREE.Group();R.add(VG);C.V=VehicleEngine.create({scene:VG,heightAt:(x,z)=>C.gH(x,z),waterLevel:WL,gammaOut:true,seed:k.length*7});}catch(e){}
+      try{d.build&&d.build(R,C);}catch(e){console.error(k+' build',e);}
+      mist(G,C);
+      R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
+      K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;
+        try{C.I&&C.I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
+        try{C.V&&C.V.update&&C.V.update(dt||.016,{night:nt});}catch(e){}try{C.P&&(C.P.night=nt,C.P.update&&C.P.update(t));}catch(e){}try{d.tick&&d.tick(dt||.016,t,C,nt);}catch(e){}};
+      K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide|^Ferry/.test(TT[i].label||''))TT.splice(i,1);try{d.targets&&d.targets(TT,C);}catch(e){}};
+      console.log('EDGEMAP built '+k);};
+    return C;};
+  /* mist walls round a small map (like the camp's): opaque, facing in */
+  function mist(G,C){const H=C.H,H0=-20,H1=120,half=H-1;
+    const mk=(hw)=>{const g=new THREE.PlaneGeometry(hw*2,H1-H0,1,8);const c=[],P=g.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xc9ced2).lerp(new THREE.Color(0xf1f3f4),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
+      g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
+    const M=new THREE.Group();M.name='mist_'+C.k;M.__pxSkip=1;G.add(M);
+    [[0,-1],[0,1],[1,0],[-1,0]].forEach(([dx,dz])=>{const m=mk(half);m.position.set(C.CX+dx*half,(H0+H1)/2,C.CZ+dz*half);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);m.__pxSkip=1;M.add(m);});}
+  /* every edge map's sea: one pre-pass hook (like the farm), old water layers hidden while the camera is in a sea map */
+  const OLDW=()=>[typeof water!=='undefined'?water:null,typeof sparkWater!=='undefined'?sparkWater:null,typeof shore!=='undefined'?shore:null,typeof foam!=='undefined'?foam:null,typeof waves!=='undefined'?waves:null,typeof SEA3!=='undefined'?SEA3.sea:null].filter(Boolean);
+  const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();let seaOn=null;
+  function pre(){let C=null;try{C=EDGES.maps[zoneOf(camTarget.x)]||null;}catch(e){}const on=C&&C.SEA?C:null;
+    if(on!==seaOn){Object.values(EDGES.maps).forEach(m=>{if(m.SEA)m.SEA.mesh.visible=m===on;});OLDW().forEach(o=>{if(on){if(o.__egv===undefined)o.__egv=o.visible;o.visible=false;}else if(o.__egv!==undefined){o.visible=o.__egv;o.__egv=undefined;}});seaOn=on;}
+    if(!on)return;OLDW().forEach(o=>{o.visible=false;});try{scene.fog.near=50;scene.fog.far=190;camera.far=Math.max(camera.far,240);camera.updateProjectionMatrix();}catch(e){}
+    try{sd.copy(sun.position).sub(sun.target.position);sc.copy(sun.color).multiplyScalar(sun.intensity);sk.copy(hemi.color).multiplyScalar(hemi.intensity);on.SEA.setSun(sd,sc,sk);}catch(e){}
+    on.SEA.mesh.position.set(Math.round(camTarget.x),0,Math.round(camTarget.z));on.SEA.pre(performance.now()/1000);}
+  (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
+
+  /* ================= edge gates ================= */
+  const SIDE={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
+  const nameOf=k=>{try{return (window.__WORLD&&__WORLD.get(k)&&__WORLD.get(k).name.en)||TOWN_NAME[k]||k;}catch(e){return k;}};
+  /* find a gate spot on side sd of module k: walkable ground nearest the middle of that side, with walkable ground just inside it */
+  function findSpot(k,sd){const T=TRIPS[k];if(!T||!T.K)return null;const K=T.K,[dx,dz]=SIDE[sd],cx=(T.x1+T.x2)/2,cz=(T.z1+T.z2)/2,hx=(T.x2-T.x1)/2,hz=(T.z2-T.z1)/2;
+    const ext=dx?hx:hz,along=dx?hz:hx;
+    for(let inn=1;inn<ext*.6;inn+=.5)for(let a=0;a<along*.7;a+=.5)for(const sg of a?[1,-1]:[1]){const off=a*sg;
+      const x=cx+dx*(ext-inn)+(dx?0:off),z=cz+dz*(ext-inn)+(dz?0:off);
+      if(K.walk(x,z)&&K.walk(x-dx*1.5,z-dz*1.5)&&K.walk(x-dx*3,z-dz*3))return[x,z];}
+    return null;}
+  EDGES.link=function(a,sa,b,sb,o){o=o||{};const ga={id:a+'>'+b,k:a,side:sa,to:b,toSide:sb,pos:o.pa||null,label:o.la||nameOf(b)},gb={id:b+'>'+a,k:b,side:sb,to:a,toSide:sa,pos:o.pb||null,label:o.lb||nameOf(a)};
+    ga.peer=gb;gb.peer=ga;EDGES.gates.push(ga,gb);
+    try{if(window.__WORLD){__WORLD.addGate(a,{id:'edge-'+sa,kind:'edge',side:sa,label:'Walk to '+ga.label,to:b});__WORLD.addGate(b,{id:'edge-'+sb,kind:'edge',side:sb,label:'Walk to '+gb.label,to:a});}}catch(e){}
+    return ga;};
+  function place(g){if(g.at)return g.at;try{tripEnsure(g.k);}catch(e){}if(!TRIPS[g.k]||!TRIPS[g.k].built)return null;g.at=g.pos||findSpot(g.k,g.side);if(g.at)marker(g);return g.at;}
+  /* the gate's look: a signpost with the next place's name and an arrow glowing on the ground, pointing out of the map */
+  function marker(g){const T=TRIPS[g.k];if(!T||!T.G||g.mk)return;const [dx,dz]=SIDE[g.side],[x,z]=g.at,y=T.K.h(x,z)||0;const M=new THREE.Group();M.name='edgeGate';M.position.set(x,y,z);M.__pxSkip=1;M.__islKeep=1;
+    const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.8,.1);sh.lineTo(.3,.1);sh.lineTo(.3,-.9);sh.lineTo(-.3,-.9);sh.lineTo(-.3,.1);sh.lineTo(-.8,.1);sh.lineTo(0,1.1);
+    const ar=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.75,depthWrite:false,fog:false}));ar.rotation.x=-Math.PI/2;ar.rotation.z=Math.atan2(dx,-dz)*-1;ar.position.y=.06;ar.renderOrder=3;M.add(ar);g.arrow=ar;
+    const c=document.createElement('canvas');c.width=512;c.height=128;const x2=c.getContext('2d');x2.fillStyle='#6e4a2a';x2.fillRect(0,0,512,128);x2.fillStyle='#8a5e36';x2.fillRect(6,6,500,116);x2.fillStyle='#fff3d6';x2.font='bold 44px sans-serif';x2.textAlign='center';x2.textBaseline='middle';
+    const arrows={n:'↑ ',s:'↓ ',e:'→ ',w:'← '};let txt=g.label.toUpperCase();if(txt.length>18)txt=txt.slice(0,18);x2.fillText(arrows[g.side]+txt,256,66);
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,2,0);try{if(typeof MIR!=='undefined'&&MIR&&g.k==='island')sg.scale.x=-1;}catch(e){}M.add(sg);
+    const post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.2,.12),L('#5e4430'));post.position.set(-1.05,1.1,-.02);post.castShadow=true;M.add(post);const p2=post.clone();p2.position.x=1.05;M.add(p2);
+    const side=Math.abs(dx)>0?(dx>0?1:-1):0;M.position.x+=side*0;T.G.add(M);g.mk=M;}
+  /* walking onto a gate takes Kip through (armed only after he has stepped away from the gate he arrived at) */
+  function go(g){const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
+    transit=true;fadeTarget=.95;toast('→ '+g.label,1.6);
+    setTimeout(()=>{const [dx,dz]=SIDE[p.side];const sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
+      try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
+  EDGES.go=go;
+  setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
+      EDGES.gates.forEach(g=>{if(g.k!==z)return;if(!place(g))return;if(g.arrow)g.arrow.material.opacity=.45+Math.sin(t*3)*.3;
+        const d=Math.hypot(player.x-g.at[0],player.z-g.at[1]);if(g.armed===false){if(d>2.6)g.armed=true;return;}if(d<1.25)go(g);});}catch(e){}},120);
+  /* Take me there / map signs see the gates */
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:'🚶 Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
+  EDGES.place=place;
+  (function drop(){if(!EDGES.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!EDGES.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){const k=EDGES.drop[1];if(TRIPS[k]){EDGES.went=1;try{tripEnsure(k);}catch(e){}
+        transit=true;fadeTarget=.95;setTimeout(()=>{const a=TRIPS[k].K.arrive;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}updateCamera(0,true);fadeTarget=0;transit=false;toast(TRIPS[k].title,2.2);},700);return;}}}catch(e){}setTimeout(drop,800);})();
+}catch(e){console.error('edges',e);}})();
+// ---------- Edge maps (Look Lab ?edges; Paul, 13 Dec 2026, plan claude/quokka-cafe-map-expansion-plan.md) ----------
+// Small engine-built maps joined to the main maps by edge gates (part 188-edges-look-lab):
+//   srps  Serpentine · Park Entrance (south of the falls camp): creek with a footbridge and stepping stones, car park, ranger station,
+//         camp park with powered sites. Junior Ranger card (4 stamps across both Serpentine maps), creek fishing, canoe paddle.
+//   bsalt Brick Town · Salt Lake (east of Brick Town): a pink-white salt pan, land-yacht club, land yachts sailing across the crust.
+//         Land-yacht race (3 a real day), salt crystals (5 spots, once a real day each), sunset bench.
+//   bdig  Brick Town · Old Diggings (south of Brick Town): red ridges, mullock mounds, timber windlass shafts, a tin miner's hut and
+//         a rusty ute. Fossicking at 6 spots (once a real day each; the gold pan from the Hardware doubles gold).
+// All Look Lab: EDGES_LIVE=false in part 188-edges-look-lab (?edges, ?edge=<id> drops Kip there).
+if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
+  const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
+  const pay=(n,why)=>{S.coins=(S.coins||0)+n;try{save();}catch(e){}toast('+'+n+' coins · '+why,2.6);};
+  const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:EDGES.live?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always'},m));}catch(e){}};
+  const near=(C,lx,lz,r)=>Math.hypot(player.x-C.CX-lx,player.z-lz)<(r||2);
+
+  /* ======================= Serpentine · Park Entrance ======================= */
+  {const cz=lx=>-10+3*Math.sin(lx*.06);/* the creek's line */
+    const CAR={x1:-32,x2:-8,z1:8,z2:26},CAMP={x:27,z:26},RANGER={x:13,z:6};
+    const inCar=(x,z)=>x>CAR.x1-1&&x<CAR.x2+1&&z>CAR.z1-1&&z<CAR.z2+1;
+    const C=EDGEMAP.make({id:'srps',cx:2990,half:50,title:'Serpentine · Park Entrance',eb:'National park entrance · creek and camp park',bg:'#5e7a3a',sea:true,WL:-1.4,
+      palette:{g0:'#5f7a3a',g1:'#6e8a44',g2:'#7a924c',g3:'#8a9a56',g4:'#96a25e',dry:'#a89a62',dirt:'#7a5a3a',rock:'#8a8378',path:'#b49a72',pathE:'#9a805a',gravel:'#a89a84'},
+      arrive:[-14,20],
+      hAt:(lx,lz)=>{const d=Math.abs(lz-cz(lx));let h=2+.5*Math.sin(lx*.07)*Math.cos(lz*.05)+(lz<-20?(-20-lz)*.06:0);
+        if(d<3.2)h=-1.1+d*.12;else if(d<7)h=Math.min(h,.1+(d-3.2)/3.8*1.9);if(inCar(lx,lz)||Math.hypot(lx-CAMP.x,lz-CAMP.z)<11)h=2;return h;},
+      flat:(lx,lz)=>inCar(lx,lz),
+      paths:[{pts:[[0,48],[0,34],[-8,24]],w:3,kind:'gravel'},{pts:[[-8,18],[0,8],[0,-3]],w:1.8},{pts:[[0,-17],[0,-30],[2,-44]],w:1.6},{pts:[[0,8],[14,10],[24,20]],w:1.8},{pts:[[6,-6],[20,-8],[34,-12]],w:1.2}],
+      trees:(()=>{const t=[];const add=(k,x,z,s)=>t.push({k,x,z,s});let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+        for(let i=0;i<70;i++){const x=-46+r()*92,z=-46+r()*92;if(inCar(x,z)||Math.abs(z-cz(x))<6||Math.abs(x)<4||Math.hypot(x-CAMP.x,z-CAMP.z)<13||Math.hypot(x-RANGER.x,z-RANGER.z)<6)continue;add(i%5?'gum':'pep',x,z,.8+r()*.5);}
+        for(let i=0;i<18;i++){const x=-44+r()*88,z=cz(0)+(r()<.5?-1:1)*(7.5+r()*3);add(i%3?'teatree':'wattle',x,z,.6+r()*.3);}return t;})(),
+      fol:{tuft:.6,flower:.35,bush:.4,tree:0},life:{gull:0,butterfly:6,flock:2,kangaroo:2},
+      keepOut:(x,z)=>inCar(x,z)||Math.hypot(x-CAMP.x,z-CAMP.z)<11||Math.abs(x)<3.5&&z>-46,
+      build:(R,C)=>{const B=C.bx;
+        /* footbridge over the creek and stepping stones downstream */
+        const bz1=cz(0)-6.5,bz2=cz(0)+6.5;{const m=C.planks(3.2,bz2-bz1,'#a8804e','#6e4e2e');B(R,3.2,.2,bz2-bz1,m,0,.1,(bz1+bz2)/2);
+          [-1.55,1.55].forEach(x=>{B(R,.1,.1,bz2-bz1,'#6e4e2e',x,.9,(bz1+bz2)/2);for(let z=bz1;z<=bz2;z+=1.6)B(R,.1,.85,.1,'#6e4e2e',x,.45,z);});C.deck(-1.6,bz1,1.6,bz2,.2);}
+        for(let i=0;i<7;i++){const x=16+i*1.25,z=cz(x)-3.6+i*1.2;C.cy(R,.5,.5,'#9a958a',x,-.95,z,.6);C.deck(x-.45,z-.45,x+.45,z+.45,-.7);}
+        /* car park: bitumen with white bays, parked cars */
+        {const w=CAR.x2-CAR.x1,d=CAR.z2-CAR.z1;const t=C.tex(256,256,(x)=>{x.fillStyle='#5a5c60';x.fillRect(0,0,256,256);for(let i=0;i<900;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;x.fillRect(Math.random()*256,Math.random()*256,2,2);}
+            x.fillStyle='#e8e8e2';for(let i=0;i<=8;i++){x.fillRect(i*32-1,0,3,70);x.fillRect(i*32-1,186,3,70);}});
+          C.plane(R,w,d,new THREE.MeshLambertMaterial({map:t}),(CAR.x1+CAR.x2)/2,.03,(CAR.z1+CAR.z2)/2);
+          [['sedan',-30,10.5],['ute',-24,10.5],['campervan',-15,10.5],['suv',-27,23.5],['hatch',-12,23.5]].forEach(([k,x,z],i)=>{C.veh(k,x+1.5,z,{rot:i<3?Math.PI/2:-Math.PI/2});C.solid(x,z-2.3,x+3,z+2.3);});}
+        /* ranger station, park sign, picnic shelter */
+        C.bld({x:RANGER.x,z:RANGER.z,rot:Math.PI,w:6,d:5,floors:1,style:'cottage',wall:'#c9b48c',roof:'gable',roofColor:'#4d6a4a',verandah:true,sign:'RANGER STATION'});
+        C.prop('sign',4,40,{text:['SERPENTINE','NATIONAL PARK'],rot:.2,w:2.4});C.prop('sign',-6,-1,{text:['FALLS TRACK','UP THE CREEK'],rot:-.3});
+        [[-4,4],[6,2],[-20,4]].forEach(([x,z])=>C.prop('bench',x,z,{rot:0}));[[-6,30],[6,30],[-30,4],[-10,4]].forEach(([x,z])=>C.prop('lamp',x,z));
+        /* camp park: the Camp Kit camp, two caravans, a powered-site post row */
+        try{const CK=CAMPKIT_ENGINE.create({gammaOut:true,sign:'Park Entrance Camp',camera});CK.root.position.set(CAMP.x,0,CAMP.z);CK.root.scale.setScalar(.6);R.add(CK.root);C.CK=CK;
+          CK.solids.forEach(([x,z,r])=>{const X=CAMP.x+x*.6,Z=CAMP.z+z*.6,rr=r*.6;C.solid(X-rr,Z-rr,X+rr,Z+rr);});}catch(e){console.warn('srps camp',e);}
+        [['caravan',38,14,.3],['caravan',40,32,-.4]].forEach(([k,x,z,r])=>{C.veh(k,x,z,{rot:r});C.solid(x-2.6,z-1.6,x+2.6,z+1.6);});
+        for(let i=0;i<4;i++){const x=34+i*2.6;B(R,.3,.9,.3,'#d8d2c2',x,.45,22);B(R,.32,.18,.32,'#2f6a4a',x,.95,22);}
+        /* hire canoes pulled up on the bank */
+        [[-8,cz(-8)+4.6],[-5.5,cz(-5.5)+4.8]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,C.gH(x,z)+.15,z);g.rotation.y=.2+i*.3;R.add(g);const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),L2(i?'#e8732a':'#2f8ac8'));m.scale.set(2,.3,.45);g.add(m);});
+      },
+      targets:(TT,C)=>{const jr=S.jr||{};
+        TT.push({x:C.CX+RANGER.x,z:RANGER.z+3.2,r:1.8,label:jr.on?(jr.done?'🌿 Ranger Wren · thanks again':'🌿 Junior Ranger card'):'🌿 Talk to Ranger Wren',act:ranger});
+        TT.push({x:C.CX-8,z:cz(-8)+3.6,r:1.6,label:'🛶 Paddle the creek',act:()=>{transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=20;fadeTarget=0;transit=false;say([{who:'Kip',text:'Up past the paperbarks and back. A cormorant followed me the whole way.'}]);},900);}});
+        TT.push({x:C.CX+12,z:cz(12)+3.4,r:1.5,label:'🎣 Cast a line in the creek',act:()=>{stamp('creek');try{startFishing({name:'the park creek',river:true,x:C.CX+12,z:cz(12)+3.4});}catch(e){}}});},
+      tick:(dt,t,C)=>{try{C.CK&&C.CK.tick(dt,typeof NIGHT!=='undefined'?NIGHT:0,camera);}catch(e){}if(zoneOf(player.x)==='srps'&&Math.abs(player.x-C.CX)<1.6&&Math.abs(player.z-cz(0))<5)stamp('bridge');}});
+    function L2(c){return new THREE.MeshLambertMaterial({color:c});}
+    const STAMPS=[['ranger','Meet Ranger Wren'],['bridge','Cross the creek footbridge'],['creek','Cast a line in the park creek'],['falls','See Serpentine Falls (north gate)']];
+    function stamp(id){const jr=S.jr;if(!jr||!jr.on||jr.done||jr.st[id])return;jr.st[id]=1;toast('🌿 Junior Ranger stamp: '+STAMPS.find(s=>s[0]===id)[1],2.4);
+      if(STAMPS.every(s=>jr.st[s[0]])){jr.done=1;setTimeout(()=>{say([{who:'Ranger Wren',text:'Four stamps! Junior Ranger Kip, the park is proud of you. Here, a little something for the café tip jar.'}]);pay(rw(60),'Junior Ranger badge');},1400);}try{save();}catch(e){}}
+    function ranger(){S.jr=S.jr||{on:0,st:{}};const jr=S.jr;
+      if(!jr.on){jr.on=1;say([{who:'Ranger Wren',text:'G’day! Welcome to the park. Want to be a Junior Ranger? Collect four stamps on this card.'},
+          {who:'Ranger Wren',text:STAMPS.slice(1).map(s=>'• '+s[1]).join('\n')}]);stamp('ranger');return;}
+      if(jr.done){say([{who:'Ranger Wren',text:'Junior Ranger Kip! Watch for black cockatoos up the track this afternoon.'}]);return;}
+      say([{who:'Ranger Wren',text:'Your card so far:\n'+STAMPS.map(s=>(jr.st[s[0]]?'✅ ':'⬜ ')+s[1]).join('\n')}]);}
+    /* the falls stamp: being in the falls camp with the card */
+    setInterval(()=>{try{if(running&&zoneOf(player.x)==='srp')stamp('falls');}catch(e){}},1500);
+    reg({id:'srps',zone:'srps',region:'hills',parent:'srp',name:{en:'Serpentine · Park Entrance',th:'ทางเข้าอุทยานเซอร์เพนไทน์'},engines:['islandmap','terrain','foliage','trees','life','sea','building','campkit','vehicle','props'],gates:[]});
+    EDGES.link('srp','s','srps','n',{pb:[2990,-42.5],la:'Park Entrance',lb:'Serpentine Falls'});
+    EDGES.srps=C;}
+
+  /* ======================= Brick Town · Salt Lake ======================= */
+  {const LAKE={x:4,z:-6,rx:30,rz:22};const inLake=(x,z,m)=>((x-LAKE.x)/(LAKE.rx+(m||0)))**2+((z-LAKE.z)/(LAKE.rz+(m||0)))**2<1;
+    const CRY=[[-14,-14],[10,-20],[22,-4],[-4,2],[14,8]];const YACHTS=[];
+    const C=EDGEMAP.make({id:'bsalt',cx:3150,half:50,title:'Brick Town · Salt Lake',eb:'A salt pan east of town',bg:'#e6c8c0',
+      palette:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'},
+      terrain:{sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3;return Math.max(0,Math.min(1,.75+n*.5));}},
+      arrive:[-40,30],
+      hAt:(lx,lz)=>inLake(lx,lz,4)?2:2+Math.min(1.6,(((lx-LAKE.x)/(LAKE.rx+4))**2+((lz-LAKE.z)/(LAKE.rz+4))**2-1)*1.4)+.25*Math.sin(lx*.13)*Math.sin(lz*.11),
+      paths:[{pts:[[-46,30],[-30,26],[-20,20]],w:2,kind:'gravel'},{pts:[[-20,20],[24,26],[36,18]],w:1.4,kind:'gravel'}],
+      trees:(()=>{const t=[];let sd=17;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<46;i++){const x=-46+r()*92,z=-46+r()*92;if(inLake(x,z,6))continue;t.push({k:i%3?'saltbush':'gum',x,z,s:.6+r()*.4});}return t;})(),
+      fol:{tuft:.35,flower:.1,bush:.25,tree:0},life:{butterfly:2,kangaroo:3,flock:1},
+      keepOut:(x,z)=>inLake(x,z,3),
+      build:(R,C)=>{/* the salt crust: pink at the rim fading to white, with a crackle pattern */
+        const t=C.tex(512,512,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,40,w/2,h/2,w/2);g.addColorStop(0,'#fbf8f4');g.addColorStop(.7,'#f4e6e4');g.addColorStop(1,'#e6b8b8');x.fillStyle=g;x.fillRect(0,0,w,h);
+          x.strokeStyle='rgba(180,160,160,.35)';x.lineWidth=1.5;for(let i=0;i<160;i++){let px=Math.random()*w,py=Math.random()*h;x.beginPath();x.moveTo(px,py);for(let k=0;k<4;k++){px+=(Math.random()-.5)*60;py+=(Math.random()-.5)*60;x.lineTo(px,py);}x.stroke();}});
+        const m=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshLambertMaterial({map:t}));m.scale.set(LAKE.rx,LAKE.rz,1);m.rotation.x=-Math.PI/2;m.position.set(LAKE.x,.03,LAKE.z);m.receiveShadow=true;R.add(m);
+        C.bld({x:-26,z:16,rot:0,w:7,d:5,floors:1,style:'heritage',wall:'#e8d2a8',roof:'gable',roofColor:'#9aa0a6',sign:'LAND YACHT CLUB'});
+        C.prop('sign',-34,26,{text:['SALT LAKE','LAND YACHTS'],rot:.3});C.prop('bench',30,24,{rot:-.4});C.prop('flagpole',-20,12);
+        /* land yachts: a three-wheeled frame with a sail, sailing ovals on the crust */
+        const yacht=(col)=>{const g=new THREE.Group();const fm=new THREE.MeshLambertMaterial({color:'#3a3f46'});const b=(w,h,d,c,x,y,z)=>C.bx(g,w,h,d,c,x,y,z);
+          b(3,.12,.16,fm,0,.5,0);b(.16,.12,2.2,fm,-1,.5,0);[[1.5,0],[-1,-1.05],[-1,1.05]].forEach(([x,z])=>C.cy(g,.28,.12,'#222',x,.28,z).rotation.x=Math.PI/2);
+          C.cy(g,.05,3.6,'#ddd',0.2,2.3,0);const sl=new THREE.Shape();sl.moveTo(0,0);sl.lineTo(0,3.3);sl.lineTo(-1.8,0);const s=new THREE.Mesh(new THREE.ShapeGeometry(sl),new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}));s.position.set(.15,.6,0);s.rotation.y=Math.PI/2;g.add(s);return g;};
+        ['#e8402e','#2f8ac8','#f2c230'].forEach((c,i)=>{const g=yacht(c);R.add(g);YACHTS.push({g,ph:i*2.1,rx:LAKE.rx*.6-i*3,rz:LAKE.rz*.55-i*2,sp:.12+i*.025});});
+        CRY.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,.05,z);R.add(g);for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.18+Math.random()*.12),new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#6a5a5a'}));c.position.set((Math.random()-.5)*.6,.15,(Math.random()-.5)*.6);c.scale.y=1.6;g.add(c);}C['cry'+x+z]=g;});},
+      tick:(dt,t,C)=>{YACHTS.forEach(y=>{const a=t*y.sp+y.ph,x=LAKE.x+Math.cos(a)*y.rx,z=LAKE.z+Math.sin(a)*y.rz;y.g.position.set(x,0,z);y.g.rotation.y=-a-Math.PI/2+Math.PI;});
+        const sl=S.salt||{};CRY.forEach(([x,z])=>{const g=C['cry'+x+z];if(g)g.visible=sl['c'+x+z]!==RD();});},
+      targets:(TT,C)=>{TT.push({x:C.CX-26,z:19.4,r:1.8,label:'⛵ Land-yacht race',act:race});
+        const sl=S.salt||{};CRY.forEach(([x,z])=>{if(sl['c'+x+z]!==RD())TT.push({x:C.CX+x,z,r:1.3,label:'💎 Salt crystals',act:()=>{S.salt=S.salt||{};S.salt['c'+x+z]=RD();S.salt.n=(S.salt.n||0)+1;toast('💎 Salt crystals ('+S.salt.n+')',2);pay(rw(6),'salt crystals');}});});
+        TT.push({x:C.CX+30,z:25,r:1.5,label:'🌅 Sit and watch the salt lake',act:()=>say([{who:'Kip',text:'The whole lake turns pink at sunset. Like a strawberry milkshake the size of a town.'}])});}});
+    function race(){S.salt=S.salt||{};const d=RD();if(S.salt.rd!==d){S.salt.rd=d;S.salt.rn=0;}if(S.salt.rn>=3){say([{who:'Club captain',text:'Three races a day, mate. The wind needs a rest too.'}]);return;}
+      S.salt.rn++;transit=true;fadeTarget=.95;toast('⛵ Racing across the salt…',2);
+      setTimeout(()=>{fadeTarget=0;transit=false;const p=Math.random()<.35?1:Math.random()<.6?2:3;const prize=[0,rw(45),rw(20),rw(8)][p];
+        say([{who:'Club captain',text:['','First across the line! Nobody reads the wind like you.','Second! Half a sail behind.','Third. The crust was bumpy today.'][p]}]);pay(prize,'land-yacht race');},1600);}
+    reg({id:'bsalt',zone:'bsalt',region:'outback',parent:'brk',name:{en:'Brick Town · Salt Lake',th:'ทะเลสาบเกลือ'},engines:['islandmap','terrain','foliage','trees','life','building','props'],gates:[]});
+    EDGES.link('brk','e','bsalt','w',{pb:[3106,28],la:'Salt Lake',lb:'Brick Town'});
+    EDGES.bsalt=C;}
+
+  /* ======================= Brick Town · Old Diggings ======================= */
+  {const SHAFTS=[[-18,-10],[6,-20],[22,4],[-8,14]],SPOTS=[[-24,-4],[-12,-24],[14,-12],[30,-14],[10,18],[-30,20]],HUT={x:0,z:2};
+    const C=EDGEMAP.make({id:'bdig',cx:3310,half:50,title:'Brick Town · Old Diggings',eb:'Abandoned gold diggings south of town',bg:'#b8643c',
+      palette:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'},
+      terrain:{sandAt:(x,z)=>{const n=Math.sin(x*.09+z*.13)*.5+Math.sin(x*.21-z*.17)*.3;return Math.max(0,Math.min(1,.85+n*.5));}},
+      arrive:[0,-40],
+      hAt:(lx,lz)=>{let h=2+Math.max(0,(lz-24))*.12+Math.max(0,Math.abs(lx)-36)*.15+.3*Math.sin(lx*.17+lz*.09);
+        SPOTS.concat(SHAFTS).forEach(([x,z],i)=>{const d=Math.hypot(lx-x-2.2,lz-z-1.4);if(d<3)h+=(3-d)*.28*(i%2?.8:1);});return h;},
+      paths:[{pts:[[0,-46],[0,-20],[HUT.x,HUT.z-3]],w:1.8,kind:'gravel'},{pts:[[0,-12],[-18,-8],[-26,-2]],w:1.1},{pts:[[0,-12],[14,-12],[22,2]],w:1.1}],
+      trees:(()=>{const t=[];let sd=29;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<40;i++){const x=-46+r()*92,z=-46+r()*92;if(Math.abs(x)<4&&z<0||Math.hypot(x-HUT.x,z-HUT.z)<7)continue;t.push({k:i%2?'saltbush':(i%3?'gum':'wattle'),x,z,s:.55+r()*.4});}return t;})(),
+      fol:{tuft:.3,flower:.05,bush:.25,tree:0},life:{kangaroo:2,flock:1},
+      build:(R,C)=>{C.bld({x:HUT.x,z:HUT.z,rot:0,w:5,d:4,floors:1,style:'cottage',wall:'#b8b4aa',roof:'gable',roofColor:'#8f969b',verandah:true,sign:"MINER'S HUT"});
+        /* timber windlass shafts */
+        SHAFTS.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,C.gH(x,z),z);R.add(g);const w='#7a5a3a';
+          C.bx(g,2,.2,2,'#5e4430',0,.1,0);[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]].forEach(([a,b])=>C.bx(g,.14,.3,.14,w,a,.3,b));
+          [-.9,.9].forEach(a=>C.bx(g,.14,1.6,.14,w,a,.9,0));const d=C.cy(g,.22,1.7,'#8a6a44',0,1.5,0);d.rotation.z=Math.PI/2;C.bx(g,.06,.6,.06,'#4a3a2a',.95,1.3,.3);
+          const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({color:'#1a120c'}));hole.rotation.x=-Math.PI/2;hole.position.y=.21;g.add(hole);C.solid(x-1.1,z-1.1,x+1.1,z+1.1);});
+        C.veh('ute',12,-2,{rot:.6,color:'#9a5a32'});C.solid(9.6,-4.4,14.4,.4);
+        C.prop('sign',-4,-30,{text:['OLD DIGGINGS','KEEP OFF SHAFTS'],rot:-.2});C.prop('fence',0,0,{lines:[[-20,-12.4],[-16,-12.4]]});
+        SPOTS.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,C.gH(x,z)+.02,z);R.add(g);const m=new THREE.Mesh(new THREE.RingGeometry(.5,.75,20),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.5,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);C['sp'+x+z]=g;});},
+      tick:(dt,t,C)=>{const f=S.dig||{};SPOTS.forEach(([x,z])=>{const g=C['sp'+x+z];if(!g)return;g.visible=f['s'+x+z]!==RD();g.children[0].material.opacity=.3+Math.sin(t*3+x)*.2;});},
+      targets:(TT,C)=>{const f=S.dig||{};SPOTS.forEach(([x,z])=>{if(f['s'+x+z]!==RD())TT.push({x:C.CX+x,z,r:1.3,label:'🪙 Fossick here',act:()=>fossick(x,z)});});
+        TT.push({x:C.CX+HUT.x,z:HUT.z+3,r:1.8,label:"🏚 Old miner's hut",act:()=>say([{who:'Kip',text:'A tin mug, a calendar from long ago and a note: “Gone to town. Back when it rains.” It hasn’t rained much.'}])});}});
+    function fossick(x,z){S.dig=S.dig||{};S.dig['s'+x+z]=RD();const pan=!!(S.brick&&S.brick.pan),r=Math.random();
+      if(r<(pan?.36:.18)){S.dig.gold=(S.dig.gold||0)+1;pay(rw(40),'a gold nugget!');}
+      else if(r<(pan?.6:.45)){S.dig.fossils=(S.dig.fossils||0)+1;toast('🦴 A little fossil shell ('+S.dig.fossils+'). Old Hoot will love this.',2.8);}
+      else if(r<.75){pay(rw(8),'an old bottle');}else toast('Just red dirt this time.',1.8);try{save();}catch(e){}}
+    reg({id:'bdig',zone:'bdig',region:'outback',parent:'brk',name:{en:'Brick Town · Old Diggings',th:'เหมืองทองเก่า'},engines:['islandmap','terrain','foliage','trees','life','building','props','vehicle'],gates:[]});
+    EDGES.link('brk','s','bdig','n',{pb:[3310,-42.5],la:'Old Diggings',lb:'Brick Town'});
+    EDGES.bdig=C;}
+}catch(e){console.error('edgemaps',e);}})();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);
