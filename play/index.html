@@ -28281,7 +28281,7 @@ if(CAFEB.on){
   const ringS=k=>(KINDS[k]&&KINDS[k].ring)||1.1;
   /* packs (Paul, 12 Dec 2026): themed sets sold together, cosmetic only. Owned packs in S.cafePacks {id:1}; real-money checkout is not built
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
-  var DECOPACK_LIVE=false;/* the pack section in the Deco Shop shows only in the Look Lab until Paul approves */
+  var DECOPACK_LIVE=true;/* live 13 Dec 2026 (Paul: 'ชุดตกแต่ง Thai Night Market ขึ้นเกมได้'); bought with gems in the Garage's Decor sets tab */
   const PACK_PREVIEW=/[?&#]decopack\b/.test(location.search+location.hash);
   const packOwned=id=>PACK_PREVIEW||!!(S.cafePacks&&S.cafePacks[id]);
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48'];
@@ -28440,7 +28440,7 @@ if(CAFEB.on){
       /* packs: a themed set in one go, cosmetic only (a pack seat counts like any free seat) */
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);
         h+='<h4>'+P.ic+' Pack · '+P.n+'</h4><div class="pk"><div class="pki">'+P.items.map(k=>'<span title="'+KINDS[k].n+'">'+KINDS[k].ic+'</span>').join('')+'</div><p>'+P.items.length+' pieces · '+P.desc+'</p>'+
-          (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':'<b class="soon">'+P.price+' · coming soon</b>')+'</div>';});
+          (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':(typeof __GARAGE!=='undefined'&&__GARAGE.open_?'<button data-gpack="'+id+'" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;background:linear-gradient(#ffe28a,#f5b93c);color:#5a3414;cursor:pointer">💎 Get it in the Garage · Decor sets</button>':'<b class="soon">'+P.price+' · coming soon</b>'))+'</div>';});
       ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});{const hm=ks.filter(k=>KINDS[k].room&&owned(k)&&!KINDS[k].pack);if(hm.length)h+='<h4>🏠 Quokka Shed furniture</h4><p class="note">For the room inside your Quokka Shed at the farm: talk to Kupt or open the shed door to decorate.</p><div class="grid">'+hm.map(k=>card(k,KINDS[k].p)).join('')+'</div>';}
       /* tip the developer (Paul, 13 Dec 2026: 'ในหน้าต่าง shop เพิ่มปุ่ม tip the developer อธิบายว่า Enjoy the game? please support our dev') */
       try{if(typeof SHOP_LINKS!=='undefined'&&SHOP_LINKS.tip)h+='<div style="margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#fff4dc;border:2px solid #f0c770;text-align:center"><b style="display:block;font-size:16px;margin-bottom:4px">Enjoy the game?</b><p class="note" style="margin:0 0 8px">Please support our dev ♥</p><button data-tip="1" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 18px;background:linear-gradient(#ff9fb3,#f0607e);color:#fff;cursor:pointer">♥ Tip the developer</button></div>';}catch(e){}}
@@ -28449,6 +28449,7 @@ if(CAFEB.on){
         (L?'<button data-load="'+i+'"'+(P.cost>S.coins?' disabled':'')+'>'+(P.cost?'Load · buy 🪙 '+P.cost:'Load')+'</button>':'')+'<button class="sv" data-save="'+i+'">'+(L?'Save over':'Save here')+'</button>'+(L?'<button class="cl" data-clear="'+i+'">✕</button>':'')+'</div>';}
       h+='<div class="lay"><div class="ln"><b>📦 Put everything away</b><small>Clears the café front; every piece goes into storage, nothing is lost.</small></div><button class="cl" data-all="1"'+(CAFEB.objs.length?'':' disabled')+'>Put all away</button></div>';}
     panEl.innerHTML=h+'</div>';}
+  panEl.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gpack]');if(b){e.stopPropagation();try{if(CAFEB.edit&&CAFEB.close)CAFEB.close();}catch(_){}try{__GARAGE.open_('deco');}catch(_){}}},true);
   panEl.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){e.stopPropagation();try{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;}catch(_){}}},true);
   function openPan(t){if(CAFEB.draft)cancel();CAFEB.sel=null;ui2();panTab=t||panTab;pan=1;panEl.hidden=false;hit.hidden=true;renderPan();}
   let alone=false;/* the shop opened on its own (the Deco Shop building on the island, part 188-decoshop): no builder, no Layouts tab */
