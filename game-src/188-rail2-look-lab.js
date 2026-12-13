@@ -52,7 +52,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
      Vehicle Engine trains (metro set on the loop, a repainted red railcar on the Brick Town line) and parked cars, Props on the street,
      Foliage + Tree Engine trees and tufts, Life Engine townsfolk on the footpath and passengers on the platform. */
   const LOOKS={
-    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
+    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',pave:'redbrick',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
       side:{style:'cafe',wall:'#e8d8b8',roof:'flat',awning:'#3e7d5c',sign:'PLATFORM CAFE',verandah:true},back:'heritage',trees:['norfolk','pep','pep'],
       pal:{g0:'#6f8a3e',g1:'#7d9646',g2:'#8aa04e',g3:'#97aa58',g4:'#a3b262',dry:'#b8b070',path:'#cfc6b4',pathE:'#b8ae9a',gravel:'#a49c8e'}},
     cbd:{canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'heritage',wall:'#e9dcc4',roof:'hip',roofColor:'#5a6a78',trim:'#ffffff',floors:2},
@@ -81,12 +81,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* tracks, platforms, canopies, wires */
     const P1={x1:-13,x2:13,z1:-3.05,z2:1.4},P2=two?{x1:-13,x2:13,z1:-10.4,z2:-5.6}:null;const rails={};
     S0.tracks.forEach(t=>{const tr=SK.track(-HW,HW,t.z,{y:TRK,buffer:t.end?1:0});rails[t.line]=tr.y;});
-    SK.platform(P1.x1,P1.x2,P1.z1,P1.z2,{faces:[-1],face:LK.face,h:.82});if(P2)SK.platform(P2.x1,P2.x2,P2.z1,P2.z2,{faces:[-1,1],face:LK.face,h:.82});
+    SK.platform(P1.x1,P1.x2,P1.z1,P1.z2,{faces:[-1],face:LK.face,h:.82,pave:LK.pave});if(P2)SK.platform(P2.x1,P2.x2,P2.z1,P2.z2,{faces:[-1,1],face:LK.face,h:.82,pave:LK.pave});
     /* canopies end clear of the departures board (x -9.5) and, at Fremantle, of the overpass stairs (x 5.8+) (overlap check, 13 Dec 2026) */
     if(!UG){SK.canopy(-8,P2?5:9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,5,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
-    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});
+    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82,pave:LK.pave});const GT=SK.gates(0,1.95,{n:4});
     /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
        so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
     const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
