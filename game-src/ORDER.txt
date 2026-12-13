@@ -305,6 +305,7 @@
 188-wharfplaza-look-lab.js
 188-hq-rottnest.js
 188-menu-words.js
+188-i18n-more.js
 188-map2.js
 188-welcome-howto.js
 188-theme-intro.js
