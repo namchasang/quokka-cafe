@@ -292,33 +292,34 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-bizfood.js | 27819-27852 | 4 | BIZFOOD |
 | 188-takeme.js | 27853-27910 | 6 | TAKEME |
 | 188-movepad.js | 27911-27945 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 27946-28166 | 31 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-howto-look-lab.js | 28167-28260 | 13 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 28261-28496 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-freo-ticketoffice.js | 28497-28543 | 5 | TIX_LIVE, TIX |
-| 188-farm-look-lab.js | 28544-28754 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
-| 188-shedroom-look-lab.js | 28755-28997 | 36 | SHEDROOM_LIVE, QSHED |
-| 188-haul-look-lab.js | 28998-29097 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 29098-29323 | 32 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 29324-29344 | 2 |  |
-| 188-rod-from-gus.js | 29345-29359 | 2 |  |
-| 188-garden-quest.js | 29360-29393 | 4 |  |
-| 188-hud2-look-lab.js | 29394-29765 | 55 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 29766-29783 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 29784-29820 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 29821-29871 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 29872-29905 | 4 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 29906-29949 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 29950-30029 | 9 | DECOSHOP_LIVE, DSHOP |
-| 188-wharf2-look-lab.js | 30030-30120 | 12 | WHARF2_LIVE, WHARF2 |
-| 188-hq-rottnest.js | 30121-30163 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 30164-30189 | 4 |  |
-| 188-map2.js | 30190-30385 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 30386-30432 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 30433-30593 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 30594-30691 | 10 | WREG |
-| 188-edges-look-lab.js | 30692-30828 | 18 | EDGES_LIVE, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 30829-31050 | 30 |  |
-| 188-cbd2-look-lab.js | 31051-31125 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31126-31300 | 27 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31301-31322 | 3 | SHOT |
+| 188-garage-look-lab.js | 27946-28149 | 27 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
+| 188-cafebuilder-look-lab.js | 28150-28370 | 31 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 28371-28464 | 13 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 28465-28700 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-freo-ticketoffice.js | 28701-28747 | 5 | TIX_LIVE, TIX |
+| 188-farm-look-lab.js | 28748-28958 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
+| 188-shedroom-look-lab.js | 28959-29201 | 36 | SHEDROOM_LIVE, QSHED |
+| 188-haul-look-lab.js | 29202-29301 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 29302-29527 | 32 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 29528-29548 | 2 |  |
+| 188-rod-from-gus.js | 29549-29563 | 2 |  |
+| 188-garden-quest.js | 29564-29597 | 4 |  |
+| 188-hud2-look-lab.js | 29598-29969 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 29970-29987 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 29988-30024 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 30025-30075 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 30076-30109 | 4 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 30110-30153 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 30154-30233 | 9 | DECOSHOP_LIVE, DSHOP |
+| 188-wharf2-look-lab.js | 30234-30324 | 12 | WHARF2_LIVE, WHARF2 |
+| 188-hq-rottnest.js | 30325-30367 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 30368-30393 | 4 |  |
+| 188-map2.js | 30394-30589 | 26 | MAP2_LIVE, MAP2 |
+| 188-theme-intro.js | 30590-30636 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 30637-30797 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 30798-30895 | 10 | WREG |
+| 188-edges-look-lab.js | 30896-31032 | 18 | EDGES_LIVE, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31033-31254 | 30 |  |
+| 188-cbd2-look-lab.js | 31255-31329 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31330-31504 | 27 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31505-31526 | 3 | SHOT |
