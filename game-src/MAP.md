@@ -317,4 +317,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-world-registry.js | 30285-30382 | 10 | WREG |
 | 188-edges-look-lab.js | 30383-30519 | 18 | EDGES_LIVE, EDGES, EDGEMAP |
 | 188-edgemaps-look-lab.js | 30520-30741 | 30 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30742-30763 | 3 | SHOT |
+| 188-cbd2-look-lab.js | 30742-30816 | 9 | CBD2_LIVE, CBD2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30817-30838 | 3 | SHOT |
