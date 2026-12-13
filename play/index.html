@@ -30799,7 +30799,7 @@ if(OUTPOST.on)(()=>{try{
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- in and out ---- */
   function land(x,z,msg){player.bike=false;player.carry=null;player.lying=false;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2.4);}
-  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
+  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;try{if(typeof isGM==='function'&&isGM())return false;}catch(e){}return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
   OUTPOST.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Shuttle to Brick Outpost…',1.8);
     setTimeout(()=>{land(ARR[0],ARR[1],'⚓ Brick Outpost');S.seenZ=S.seenZ||{};S.seenZ[k]=1;try{save();}catch(e){}},800);};
   OUTPOST.shuttle=function(){const fare=OUTPOST.FARE;openTravel('🚃 Brick Town shuttle','Brick Outpost halt',[{id:'opbrk',name:'Brick Town · Brick Town Station',note:'About 10 min · the red shuttle up the hill',fare,btn:'Ride',
@@ -31044,7 +31044,8 @@ if(EDGES.on)(()=>{try{
   /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
      until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
      Quest chats: set EDGES.lockMsg[id] for a hint and call EDGES.open(id) when the quest opens the way. */
-  EDGES.lockMsg={};EDGES.opened=id=>EDGES_LAB||!!(S.edgeOpen&&S.edgeOpen[id]);
+  EDGES.lockMsg={};EDGES.gm=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};/* GM accounts walk everywhere (Paul, 13 Dec 2026: 'ตั้งให้ GM เดินไปได้ทุกที่') */
+  EDGES.opened=id=>EDGES_LAB||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
   EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town'};
   if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!EDGES.liveIds.includes(g.to)||EDGES.liveIds.includes(g.k)||EDGES.opened(g.to))return null;

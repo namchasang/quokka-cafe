@@ -147,7 +147,7 @@ if(OUTPOST.on)(()=>{try{
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- in and out ---- */
   function land(x,z,msg){player.bike=false;player.carry=null;player.lying=false;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2.4);}
-  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
+  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;try{if(typeof isGM==='function'&&isGM())return false;}catch(e){}return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
   OUTPOST.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Shuttle to Brick Outpost…',1.8);
     setTimeout(()=>{land(ARR[0],ARR[1],'⚓ Brick Outpost');S.seenZ=S.seenZ||{};S.seenZ[k]=1;try{save();}catch(e){}},800);};
   OUTPOST.shuttle=function(){const fare=OUTPOST.FARE;openTravel('🚃 Brick Town shuttle','Brick Outpost halt',[{id:'opbrk',name:'Brick Town · Brick Town Station',note:'About 10 min · the red shuttle up the hill',fare,btn:'Ride',

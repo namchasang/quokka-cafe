@@ -318,9 +318,9 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-theme-intro.js | 30606-30652 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
 | 188-outpost-look-lab.js | 30653-30814 | 19 | OUTPOST_LIVE, OUTPOST |
 | 188-world-registry.js | 30815-30912 | 10 | WREG |
-| 188-edges-look-lab.js | 30913-31070 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31071-31298 | 31 |  |
-| 188-cbd2-look-lab.js | 31299-31373 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31374-31593 | 35 |  |
-| 188-worldmap2-look-lab.js | 31594-31724 | 16 | WORLDMAP2_LIVE, WM2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31725-31746 | 3 | SHOT |
+| 188-edges-look-lab.js | 30913-31071 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31072-31299 | 31 |  |
+| 188-cbd2-look-lab.js | 31300-31374 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31375-31594 | 35 |  |
+| 188-worldmap2-look-lab.js | 31595-31725 | 16 | WORLDMAP2_LIVE, WM2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31726-31747 | 3 | SHOT |

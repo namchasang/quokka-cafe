@@ -132,7 +132,8 @@ if(EDGES.on)(()=>{try{
   /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
      until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
      Quest chats: set EDGES.lockMsg[id] for a hint and call EDGES.open(id) when the quest opens the way. */
-  EDGES.lockMsg={};EDGES.opened=id=>EDGES_LAB||!!(S.edgeOpen&&S.edgeOpen[id]);
+  EDGES.lockMsg={};EDGES.gm=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};/* GM accounts walk everywhere (Paul, 13 Dec 2026: 'ตั้งให้ GM เดินไปได้ทุกที่') */
+  EDGES.opened=id=>EDGES_LAB||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
   EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town'};
   if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!EDGES.liveIds.includes(g.to)||EDGES.liveIds.includes(g.k)||EDGES.opened(g.to))return null;
