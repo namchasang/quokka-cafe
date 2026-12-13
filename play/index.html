@@ -24147,6 +24147,12 @@ const TX={
   shingle:cv((g,W,H)=>{const r=R0(59);g.fillStyle='#6a4a32';g.fillRect(0,0,W,H);const rows=10,rh=H/rows;
     for(let y=0;y<rows;y++){let x=-(y%2)*W/16;while(x<W){const sw=W/10+r()*W/20;g.fillStyle=['#8a6444','#7a5638','#94704e','#6e4c30'][(r()*4)|0];g.fillRect(x+1,y*rh,sw-2,rh-1);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x+1,y*rh+rh-3,sw-2,3);x+=sw;}}
     for(let i=0;i<60;i++){g.fillStyle=`rgba(${90+r()*40},${120+r()*40},${50+r()*20},${.35+r()*.35})`;g.beginPath();g.ellipse(r()*W,r()*H,3+r()*12,2+r()*6,0,0,6.3);g.fill();}}),
+  tile:cv((g,W,H)=>{/* red clay tiles in rows (Paul's Timber Town painting, 13 Dec 2026): rounded tile ends, dark gaps, sun-bleached and mossy patches */
+    const r=R0(61);g.fillStyle='#6a2e1e';g.fillRect(0,0,W,H);const rows=9,rh=H/rows;for(let y=0;y<rows;y++){let x=-(y%2)*W/18;while(x<W){const sw=W/9;
+      g.fillStyle=['#b4523a','#a84830','#c05e44','#9a4430','#b85a3e','#a2503a'][(r()*6)|0];g.beginPath();g.moveTo(x+1,y*rh);g.lineTo(x+sw-1,y*rh);g.lineTo(x+sw-1,y*rh+rh*.8);
+      g.quadraticCurveTo(x+sw/2,y*rh+rh*1.08,x+1,y*rh+rh*.8);g.closePath();g.fill();g.fillStyle='rgba(255,220,180,.18)';g.fillRect(x+sw*.3,y*rh+2,sw*.25,rh*.7);
+      g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+1,y*rh+rh*.84,sw-2,rh*.08);x+=sw;}}
+    for(let i=0;i<20;i++){g.fillStyle=`rgba(${100+r()*40},${120+r()*30},${60+r()*20},${.15+r()*.2})`;g.beginPath();g.ellipse(r()*W,r()*H,3+r()*9,2+r()*4,0,0,6.3);g.fill();}}),
   win:cv((g,W,H)=>{/* atlas: left half a window that can glow at night, right half one with closed curtains */for(let k=0;k<2;k++){const ox=k*W/2,w=W/2;g.fillStyle='#3a2a1c';g.fillRect(ox,0,w,H);
       g.fillStyle=k?'#5a3a3a':'#26323c';g.fillRect(ox+w*.1,H*.06,w*.8,H*.88);if(!k){g.fillStyle='rgba(160,200,230,.35)';g.fillRect(ox+w*.14,H*.1,w*.3,H*.25);}else{g.fillStyle='#8a4a42';g.fillRect(ox+w*.1,H*.06,w*.4,H*.88);g.fillStyle='#7a3e38';g.fillRect(ox+w*.5,H*.06,w*.4,H*.88);}
       g.fillStyle='#3a2a1c';g.fillRect(ox+w*.47,0,w*.06,H);g.fillRect(ox,H*.47,w,H*.05);}},256,256),
@@ -24167,7 +24173,7 @@ TX.winGlow.wrapS=TX.winGlow.wrapT=TX.win.wrapS=TX.win.wrapT=THREE.ClampToEdgeWra
 /* ---------------- materials (shared, one per texture) ---------------- */
 /* every kit material is double sided: the shader flips each face's normal to the side seen, so winding never matters */
 const toon=(map,extra)=>new THREE.MeshToonMaterial(Object.assign({map,gradientMap:grad,vertexColors:true,side:THREE.DoubleSide},extra||{}));
-const MAT={stone:toon(TX.stone),plaster:toon(TX.plaster),wood:toon(TX.wood),planks:toon(TX.planks),log:toon(TX.log),ring:toon(TX.ring),slate:toon(TX.slate,{side:THREE.DoubleSide}),shingle:toon(TX.shingle,{side:THREE.DoubleSide}),
+const MAT={stone:toon(TX.stone),plaster:toon(TX.plaster),wood:toon(TX.wood),planks:toon(TX.planks),log:toon(TX.log),ring:toon(TX.ring),slate:toon(TX.slate,{side:THREE.DoubleSide}),shingle:toon(TX.shingle,{side:THREE.DoubleSide}),tile:toon(TX.tile,{side:THREE.DoubleSide}),
   cobble:toon(TX.cobble),win:toon(TX.win,{emissive:new THREE.Color(1,.72,.4),emissiveMap:TX.winGlow,emissiveIntensity:0}),door:toon(TX.door),
   paint:new THREE.MeshToonMaterial({gradientMap:grad,vertexColors:true,side:THREE.DoubleSide}),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,color:0x8a7050}),
@@ -24212,7 +24218,7 @@ function cyl(B,x,y0,z,r1,r2,h,seg,tint,s,ax,caps){seg=seg||10;s=s||2;const P=(a,
 const solids=[],walks=[],smokes=[],lamps=[],spin=[],signs=[],named={};
 const root=new THREE.Group();root.name='timberKit';
 const C={stone:['#e8d6b0','#d8c8a8','#f0dcb4','#cfc4b0','#e4cfa0'],plaster:['#f4ead2','#efe0c0','#f2e4cc','#ecd2b0','#f6eee0','#e8d8c4','#e8c4b8','#ecd0c4'],beam:['#5a3a22','#4e3220','#6a4428','#3e2c20'],
-  slate:['#c8ccd2','#b8bcc4','#d4d6da','#aab0b8'],shingle:['#c8b8a0','#b8a488','#d2c2a8'],shutter:['#5a7a8a','#7a8a5a','#8a3a2e','#4a6a7a','#9a7a4a','#7a2e26','#8a3a2e']};
+  slate:['#c8ccd2','#b8bcc4','#d4d6da','#aab0b8'],shingle:['#c8b8a0','#b8a488','#d2c2a8'],tile:['#e8b8a8','#dca898','#f0c4b0','#d8a090'],shutter:['#5a7a8a','#7a8a5a','#8a3a2e','#4a6a7a','#9a7a4a','#7a2e26','#8a3a2e']};
 const footMin=(x,z,w,d,rot)=>{const c=Math.cos(rot||0),s=Math.sin(rot||0);let lo=1e9,hi=-1e9;for(const [a,b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,0],[0,.5],[0,-.5],[.5,0],[-.5,0]]){const lx=a*w,lz=b*d,X=x+lx*c+lz*s,Z=z-lx*s+lz*c;const h=HA(X,Z);lo=Math.min(lo,h);hi=Math.max(hi,h);}return[lo,hi];};
 function addSolid(x,z,w,d,rot,m){m=m==null?.1:m;const c=Math.abs(Math.cos(rot||0)),s=Math.abs(Math.sin(rot||0)),W=w*c+d*s,D=w*s+d*c;solids.push([x-W/2-m,z-D/2-m,x+W/2+m,z+D/2+m]);}
 /* ---------------- small modules ---------------- */
@@ -24333,7 +24339,7 @@ function cabin(op){const o=Object.assign({base:'log',upper:'log',floors:1,h0:2.7
 /* ---------------- big pieces ---------------- */
 function hall(op){/* an abbey-like hall: nave + aisles + transept + crossing tower + two front towers with spires + apse; front faces +z */
   const x=op.x,z=op.z,rot=op.rot||0,nw=op.w||7,nl=op.l||16,nh=op.h||7.4,st=op.stone||'#e2cfa4',sl=op.roofCol||'#aeb4bc',[lo,hi]=footMin(x,z,nw+5,nl,rot),y=op.y==null?hi:op.y;
-  frame(x,y,z,rot);const S=bt('walls','stone'),T=TINT(st,.04),ro={roofMat:'slate',roofCol:sl,gableMat:'stone',gableCol:st,pitch:.95};addSolid(x,z,nw+5,nl+2.6,rot,.1);
+  frame(x,y,z,rot);const S=bt('walls',op.wallMat||'stone'),T=TINT(st,.04),ro={roofMat:'slate',roofCol:sl,gableMat:'stone',gableCol:st,pitch:.95};addSolid(x,z,nw+5,nl+2.6,rot,.1);
   box(S,0,lo-y-.4,0,nw+5.4,(y-lo)+.5,nl+1,T.clone().multiplyScalar(.85),1.6,'t');
   box(S,0,0,0,nw,nh,nl,T,1.6,'t');let s=frame0();frameLocal(0,0,0);roof('walls',nw,nl,nh,Object.assign({},ro,{ridge:'z',ov:.3,go:.2}));restore(s);
   [-1,1].forEach(sg=>{const ax=sg*(nw/2+1.25);box(S,ax,0,-.5,2.5,4.2,nl-3,T,1.6,'t');const R=bt('roofs','slate'),rc=TINT(sl,.05);const x0=sg*(nw/2),x1=sg*(nw/2+2.8);
@@ -24361,6 +24367,12 @@ function hall(op){/* an abbey-like hall: nave + aisles + transept + crossing tow
     [-1,1].forEach(q=>box(D,q*1.75,0,fz+.13,.42,3.2,.26,TINT(st,.05),1.2));}
   /* the round window in the gable */{const c0=V(0,nh+1.2,fz+.04),D=bt('walls','paint'),n=Q>0?16:10;for(let k=0;k<n;k++){const a0=k/n*6.2832,a1=(k+1)/n*6.2832,i=D.v,dk=col('#2a2622');vert(D,c0,V(0,0,1),0,0,dk);vert(D,c0.clone().add(V(Math.cos(a0)*.55,Math.sin(a0)*.55,0)),V(0,0,1),0,0,dk);vert(D,c0.clone().add(V(Math.cos(a1)*.55,Math.sin(a1)*.55,0)),V(0,0,1),0,0,dk);D.i.push(i,i+1,i+2);
       bar(bt('walls','stone'),c0.clone().add(V(Math.cos(a0)*.7,Math.sin(a0)*.7,.01)),c0.clone().add(V(Math.cos(a1)*.7,Math.sin(a1)*.7,.01)),.26,.1,V(0,0,1),TINT(st,.05),1);}}
+  if(op.clock){/* a clock face over the round window (Paul's painting): its own small mesh */const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+    g.fillStyle='#3a3430';g.beginPath();g.arc(128,128,126,0,6.3);g.fill();g.fillStyle='#f4ecd8';g.beginPath();g.arc(128,128,110,0,6.3);g.fill();g.fillStyle='#2a221c';
+    for(let k=0;k<12;k++){const a=k/12*6.2832;g.save();g.translate(128+Math.sin(a)*92,128-Math.cos(a)*92);g.rotate(a);g.fillRect(-3,-10,6,k%3?14:22);g.restore();}
+    g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(128,128);g.lineTo(128+52,128-30);g.stroke();g.lineWidth=6;g.beginPath();g.moveTo(128,128);g.lineTo(128-8,128-80);g.stroke();
+    g.fillStyle='#c8a040';g.beginPath();g.arc(128,128,10,0,6.3);g.fill();const t=new THREE.CanvasTexture(c);t.encoding=ENC();
+    const m=new THREE.Mesh(new THREE.CircleGeometry(.85,28),new THREE.MeshToonMaterial({map:t,gradientMap:grad}));m.position.copy(V(0,nh+1.2,fz+.12).applyMatrix4(XF));m.quaternion.setFromRotationMatrix(XF);signs.push(m);root.add(m);}
   if(op.name)named[op.name]={x,z,rot,y,w:nw,d:nl,door:[x+Math.sin(rot)*(fz+1.4),z+Math.cos(rot)*(fz+1.4)]};
   if(op.sign)sign(op.sign,0,nh-3.6,fz+.08,{w:4.4,h:.7,local:true});
   return{x,z,y,door:[x+Math.sin(rot)*(fz+1.4),z+Math.cos(rot)*(fz+1.4)]};}
@@ -24448,10 +24460,13 @@ function boat(x,z,rot,y){/* a rowboat: hull from planks, thwarts and oars */fram
 function raft(x,z,y){frame(x,y==null?0:y,z,0);for(let k=0;k<6;k++)cyl(bt('props','log'),-1.4,.15,-1.1+k*.44,.22,.22,2.8,8,TINT('#a8805a',.1),2,'x',{B:bt('props','ring'),t:col('#ffffff')});box(bt('props','wood'),0,.36,0,2.6,.06,.2,TINT('#6a4a30'),1);}
 function sign(text,x,y,z,op){op=op||{};/* a carved timber board with dark letters: its own small mesh (crisp text) */const w=op.w||2.4,h=op.h||.6,c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');
   g.fillStyle='#8a5e36';g.fillRect(0,0,c.width,c.height);for(let i=0;i<40;i++){g.strokeStyle='rgba(50,30,15,.25)';g.beginPath();const yy=Math.random()*c.height;g.moveTo(0,yy);g.lineTo(c.width,yy+Math.random()*6-3);g.stroke();}
-  g.strokeStyle='#4a2e18';g.lineWidth=10;g.strokeRect(5,5,c.width-10,c.height-10);g.fillStyle='#2a1a0e';g.textAlign='center';g.textBaseline='middle';let fs=Math.min(c.height*.62,80);g.font='bold '+fs+'px Georgia,serif';while(g.measureText(text).width>c.width*.88&&fs>10){fs-=2;g.font='bold '+fs+'px Georgia,serif';}
-  g.fillText(text,c.width/2,c.height/2+2);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshToonMaterial({map:t,gradientMap:grad}));
+  g.strokeStyle='#4a2e18';g.lineWidth=10;g.strokeRect(5,5,c.width-10,c.height-10);g.fillStyle='#2a1a0e';g.textAlign='center';g.textBaseline='middle';let fs=Math.min(c.height*.62,80);g.font='bold '+fs+'px Georgia,serif';while(String(text).indexOf('|')<0&&g.measureText(text).width>c.width*.88&&fs>10){fs-=2;g.font='bold '+fs+'px Georgia,serif';}
+  {const ls=String(text).split('|');if(ls.length>1){let f2=Math.min(c.height*.36,60);g.font='bold '+f2+'px Georgia,serif';while(ls.some(l=>g.measureText(l).width>c.width*.88)&&f2>10){f2-=2;g.font='bold '+f2+'px Georgia,serif';}ls.forEach((l,i)=>g.fillText(l,c.width/2,c.height*(i+.5)/ls.length+2));}else g.fillText(text,c.width/2,c.height/2+2);}const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshToonMaterial({map:t,gradientMap:grad}));
   const p=V(x,y,z);if(op.local)p.applyMatrix4(XF);m.position.copy(p);const q=new THREE.Quaternion().setFromRotationMatrix(op.local?XF:new THREE.Matrix4().makeRotationY(op.rot||0));m.quaternion.copy(q);if(op.local)m.translateZ(.02);
   if(op.mirror)m.scale.x=-1;m.castShadow=true;signs.push(m);root.add(m);return m;}
+function gateSign(text,x,z,rot){/* WELCOME TO|TIMBER TOWN: a timber frame with a board hanging from it (Paul's painting) */const y=HA(x,z);frame(x,y,z,rot||0);const W=bt('props','log'),t=TINT('#6a4a30',.05);
+  [-1,1].forEach(s=>{box(W,s*1.5,0,0,.22,3.4,.22,t,1);const b=bt('props','wood');bar(b,V(s*1.5,2.6,0),V(s*1.1,3.15,0),.1,.1,V(0,0,1),t,1);});box(bt('props','wood'),0,3.3,0,3.7,.22,.26,t,1);
+  [-1,1].forEach(s=>box(bt('props','paint'),s*.85,2.75,0,.04,.55,.04,col('#3a3a3a'),1));sign(text,0,2.3,.05,{w:2.2,h:.9,local:true});solids.push([x-1.7,z-.25,x-1.3,z+.25],[x+1.3,z-.25,x+1.7,z+.25]);}
 function signpost(text,x,z,rot){const y=HA(x,z);frame(x,y,z,rot||0);const W=bt('props','wood'),t=TINT('#5e4430',.05);[-1,1].forEach(s=>box(W,s*1.05,0,0,.12,2.2,.12,t,1));sign(text,0,1.85,.08,{w:2.4,h:.6,local:true});solids.push([x-1.2,z-.2,x+1.2,z+.2]);}
 /* a paved lane (setts and flagstones) laid on the ground along pts, kerb stones at its edges, and a low stone wall on any side where the
    ground falls away (Conques lanes). o: {w, wall:true|false, step:.6} */
@@ -24490,7 +24505,7 @@ function finish(){for(const k in BT){const [layer,m]=k.split('|');const B=BT[k];
 let T=0;function tick(dt,op){op=op||{};T+=dt;const dk=Math.max(0,Math.min(1,op.dark||0));MAT.win.emissiveIntensity=dk*1.25;MAT.glow.color.setRGB(.55+dk*.5,.42+dk*.4,.28+dk*.2);MAT.pool.opacity=dk*.55;
   for(const s of spin){s.o.rotation[s.ax]+=s.v*dt;}if(LAYERS.smoke)tickSmoke(dt,op.wind==null?.4:op.wind,T);if(SM)SM.m.material.uniforms.uCol.value.setRGB(.95-dk*.55,.95-dk*.55,.97-dk*.5);}
 function setLayer(n,on){LAYERS[n]=!!on;(MESH[n]||[]).forEach(m=>m.visible=!!on);if(n==='smoke'&&SM)SM.m.visible=!!on;if(n==='props'){spin.forEach(s=>s.o.visible=!!on);signs.forEach(s=>s.visible=!!on);}}
-return{root,lane,arched,house,cabin,hall,mill,trestle,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
+return{root,gateSign,lane,arched,house,cabin,hall,mill,trestle,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
   solids,walks,smokes,lamps,named,walkAt:(x,z)=>{let b=null;for(const f of walks){const y=f(x,z);if(y!=null&&(b==null||y>b))b=y;}return b;},
   blocked:(x,z)=>solids.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]),mats:MAT};}
 window.TIMBERKIT={create};})();
@@ -32642,6 +32657,11 @@ if(WM2.on)(()=>{try{
 // Look Lab: TIMBER_LIVE=false; ?timber (part 188-timber-flag) turns on the edge maps and drops Kip here; window.__TIMBER for QA.
 var TIMBER_LIVE=!/[?&#]notimbertown\b/.test(location.search+location.hash);/* live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); ?notimbertown = off */
 const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
+/* Timber Town look 2 (Paul, 13 Dec 2026: 'พัฒนาภูมิทัศน์ และปรับปรุงผิวอาคารให้สมจริงเหมือนในภาพ', his painting): Look Lab ?ttlook2 (remembered as qc-ttlook2, ?nottlook2 clears).
+   Mixed roofs (clay tile, slate, shingle), cream half-timber with dark beams, a pale stone hall with a clock, four market stalls, a welcome gate,
+   split-rail fences, log piles and a log cart, broadleaf trees among the firs, a flowery meadow. */
+var TTLOOK2_LIVE=false;
+const TTLOOK2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook2\b/.test(q))localStorage.removeItem('qc-ttlook2');else if(/[?&#]ttlook2\b/.test(q))localStorage.setItem('qc-ttlook2','1');return TTLOOK2_LIVE||localStorage.getItem('qc-ttlook2')==='1';}catch(e){return TTLOOK2_LIVE||/[?&#]ttlook2\b/.test(q);}})();TIMBER.look2=TTLOOK2;
 /* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
 setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
 TIMBER.on=(TIMBER_LIVE||/[?&#](timber|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make&&typeof TIMBERKIT!=='undefined';
@@ -32785,29 +32805,37 @@ if(TIMBER.on)(()=>{try{
       paths:[{pts:[[-7.5,-.5],[7.5,-.5]],w:11,kind:'gravel'}/* the paved square */,{pts:LANE,w:2,kind:'gravel'},{pts:LW,w:1.6,kind:'gravel'},{pts:LE,w:1.6,kind:'gravel'},{pts:LS,w:1.4,kind:'gravel'},{pts:LS2,w:1.4,kind:'gravel'}],
       /* a thick fir forest all round the village (Paul, 13 Dec 2026: 'ต้นสนรอบเมืองให้แน่นๆ เป็นป่าเลย'): a jittered grid, closer on High,
          kept off the lanes, the house terraces, the hall and the square; the camera side (south) stays open past the lane so Kip is seen */
-      trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'];
+      trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'],KI=TTLOOK2?['pep','fig','fir','pep','wattle','fir']:K;
         for(let x=-48;x<=48;x+=sp)for(let z=-48;z<=46;z+=sp){const X=x+(r()-.5)*sp*.8,Z=z+(r()-.5)*sp*.8;
           if(ALLP.some(P=>segD(X,Z,P)<3.2))continue;if(PADS.some(p=>Math.abs(X-p.x)<p.w/2+2.2&&Math.abs(Z-p.z)<p.d/2+2.2))continue;
           if(Z>30&&Math.abs(X)<14)continue;if(Z>38&&Math.abs(X)<30&&r()<.6)continue;
-          const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:K[t.length%K.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
+          const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:edge?K[t.length%K.length]:KI[t.length%KI.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
         return t;})(),
-      fol:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:4},
+      fol:TTLOOK2?{tuft:.35,flower:.7,bush:.12,tree:0}:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:TTLOOK2?8:4},
       keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
-        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'});
-        HOUSES.forEach(([x,z,w,d,fl,o],i)=>K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o)));
+        const hall=K.hall(Object.assign({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'},TTLOOK2?{stone:'#dccaa4',wallMat:'plaster',spireCol:'#6a7078',roofCol:'#8a929c',clock:true}:{}));
+        const RM=['slate','tile','shingle','slate','tile','shingle','slate'],RC={tile:['#dcb0a4','#d0a498','#e4bcac'],slate:['#8a929c','#9aa2ac','#7e868f'],shingle:['#b89a78','#c8a888']};
+        HOUSES.forEach(([x,z,w,d,fl,o],i)=>{const L2=TTLOOK2?(()=>{const m=RM[i%RM.length];return{roofMat:m,roofCol:RC[m][i%RC[m].length],beam:['#4a2e1a','#5a3a22','#3e281a'][i%3],dormers:i%2===0?Math.max(1,Math.round(w/3)):0,chimney:true};})():{};
+          K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o,L2));});
         /* the square: well, stalls, the woodwork bench and steam box, the order board, lanterns */
         K.well(-3,2.4);K.stall(-6,4.4,.08,{goods:['#e86a3a','#f2c230','#c84a5a','#e8d8b0']});K.stall(6,4.6,-.08,{col:'#3a7aa8',goods:['#8a5a3a','#c8a070','#6a4a30']});
         /* the bakery's stall out front */K.stall(13,21.3,0,{col:'#c84a3a',goods:['#d8a060','#e8c080','#c88a50']});
         {const y=C.gH(BENCH.x,BENCH.z);K.bench(BENCH.x,BENCH.z+1.4,Math.PI);K.logs(BENCH.x+1.6,BENCH.z,{n:2,rows:1,len:1.6,r:.18});K.crate(BENCH.x-1.6,BENCH.z+.2,.8);}
         K.barrel(STEAM.x,STEAM.z);K.barrel(STEAM.x-.7,STEAM.z+.3);K.crate(STEAM.x+1,STEAM.z,.9);
-        K.signpost('ORDER BOARD',BOARD.x,BOARD.z+.4,0);K.signpost('TIMBER TOWN',3.2,42,-.1);K.sign('BAKERY',13+1.3,C.gH(13,17)+2.95,17+2.42,{w:1.6,h:.4});K.sign('INN',-18-1.4,C.gH(-18,1)+3.15,1+2.62,{w:1.2,h:.4});
+        K.signpost('ORDER BOARD',BOARD.x,BOARD.z+.4,0);if(!TTLOOK2)K.signpost('TIMBER TOWN',3.2,42,-.1);K.sign('BAKERY',13+1.3,C.gH(13,17)+2.95,17+2.42,{w:1.6,h:.4});K.sign('INN',-18-1.4,C.gH(-18,1)+3.15,1+2.62,{w:1.2,h:.4});
         [[1.6,40],[-1.6,30],[-6.2,22],[-1,12],[3.8,6],[-9,-1.5],[9,-1.5],[-14.6,-12],[14.6,-12],[-19,-24],[19,-24],[-9,13],[8,13]].forEach(([x,z])=>K.lantern(x,z));
         [[-6,8],[6,8]].forEach(([x,z])=>K.bench(x,z,0));K.cart(-10,24,.5);K.barrel(-17.5,4.6);K.barrel(19.4,3.4);
         /* terrace walls along the contours, with gaps for the lanes */
         [[[-30,8],[-8.5,8]],[[4.5,8],[30,8]],[[-30,-9.5],[-12.5,-9.5]],[[12.5,-9.5],[30,-9.5]],[[-30,24],[-9,24]],[[2,22],[30,22]]].forEach(p=>K.wall(p,{up:.4}));
         /* stone-paved lanes up and down the hill, low stone walls where the ground falls away, a paved square (Paul, 13 Dec 2026, Conques photo:
            'ทางเดินในเมืองจะเป็นขึ้นลงเนิน เป็นพื้นหินปูแบบนี้') */
+        if(TTLOOK2){/* the painting's market, welcome gate, fences and logs */
+          K.stall(-2.2,-4.2,.1,{col:'#e8b830',goods:['#e86a3a','#6aa84a','#f2c230']});K.stall(2.6,-4.4,-.1,{col:'#5a9a5a',goods:['#c84a5a','#e8d8b0','#8a5a3a']});K.cart(8.6,2.6,-.6);
+          K.gateSign('WELCOME TO|TIMBER TOWN',0,44.5,0);
+          K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[40,30]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
+          K.logs(-8,38,{n:4,rows:3,len:3});K.logs(9.5,39,{n:3,rows:2,len:2.6,rot:.4});K.cart(-6.5,34,.9);K.logs(26,10,{n:3,rows:2,len:2.4,rot:1.2});
+          [[-4.5,41],[4.5,41],[-14,30],[16,30]].forEach(([x,z])=>K.lantern(x,z));}
         K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},

@@ -16,6 +16,11 @@
 // Look Lab: TIMBER_LIVE=false; ?timber (part 188-timber-flag) turns on the edge maps and drops Kip here; window.__TIMBER for QA.
 var TIMBER_LIVE=!/[?&#]notimbertown\b/.test(location.search+location.hash);/* live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); ?notimbertown = off */
 const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
+/* Timber Town look 2 (Paul, 13 Dec 2026: 'พัฒนาภูมิทัศน์ และปรับปรุงผิวอาคารให้สมจริงเหมือนในภาพ', his painting): Look Lab ?ttlook2 (remembered as qc-ttlook2, ?nottlook2 clears).
+   Mixed roofs (clay tile, slate, shingle), cream half-timber with dark beams, a pale stone hall with a clock, four market stalls, a welcome gate,
+   split-rail fences, log piles and a log cart, broadleaf trees among the firs, a flowery meadow. */
+var TTLOOK2_LIVE=false;
+const TTLOOK2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook2\b/.test(q))localStorage.removeItem('qc-ttlook2');else if(/[?&#]ttlook2\b/.test(q))localStorage.setItem('qc-ttlook2','1');return TTLOOK2_LIVE||localStorage.getItem('qc-ttlook2')==='1';}catch(e){return TTLOOK2_LIVE||/[?&#]ttlook2\b/.test(q);}})();TIMBER.look2=TTLOOK2;
 /* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
 setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
 TIMBER.on=(TIMBER_LIVE||/[?&#](timber|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make&&typeof TIMBERKIT!=='undefined';
@@ -159,29 +164,37 @@ if(TIMBER.on)(()=>{try{
       paths:[{pts:[[-7.5,-.5],[7.5,-.5]],w:11,kind:'gravel'}/* the paved square */,{pts:LANE,w:2,kind:'gravel'},{pts:LW,w:1.6,kind:'gravel'},{pts:LE,w:1.6,kind:'gravel'},{pts:LS,w:1.4,kind:'gravel'},{pts:LS2,w:1.4,kind:'gravel'}],
       /* a thick fir forest all round the village (Paul, 13 Dec 2026: 'ต้นสนรอบเมืองให้แน่นๆ เป็นป่าเลย'): a jittered grid, closer on High,
          kept off the lanes, the house terraces, the hall and the square; the camera side (south) stays open past the lane so Kip is seen */
-      trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'];
+      trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'],KI=TTLOOK2?['pep','fig','fir','pep','wattle','fir']:K;
         for(let x=-48;x<=48;x+=sp)for(let z=-48;z<=46;z+=sp){const X=x+(r()-.5)*sp*.8,Z=z+(r()-.5)*sp*.8;
           if(ALLP.some(P=>segD(X,Z,P)<3.2))continue;if(PADS.some(p=>Math.abs(X-p.x)<p.w/2+2.2&&Math.abs(Z-p.z)<p.d/2+2.2))continue;
           if(Z>30&&Math.abs(X)<14)continue;if(Z>38&&Math.abs(X)<30&&r()<.6)continue;
-          const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:K[t.length%K.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
+          const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:edge?K[t.length%K.length]:KI[t.length%KI.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
         return t;})(),
-      fol:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:4},
+      fol:TTLOOK2?{tuft:.35,flower:.7,bush:.12,tree:0}:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:TTLOOK2?8:4},
       keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
-        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'});
-        HOUSES.forEach(([x,z,w,d,fl,o],i)=>K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o)));
+        const hall=K.hall(Object.assign({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'},TTLOOK2?{stone:'#dccaa4',wallMat:'plaster',spireCol:'#6a7078',roofCol:'#8a929c',clock:true}:{}));
+        const RM=['slate','tile','shingle','slate','tile','shingle','slate'],RC={tile:['#dcb0a4','#d0a498','#e4bcac'],slate:['#8a929c','#9aa2ac','#7e868f'],shingle:['#b89a78','#c8a888']};
+        HOUSES.forEach(([x,z,w,d,fl,o],i)=>{const L2=TTLOOK2?(()=>{const m=RM[i%RM.length];return{roofMat:m,roofCol:RC[m][i%RC[m].length],beam:['#4a2e1a','#5a3a22','#3e281a'][i%3],dormers:i%2===0?Math.max(1,Math.round(w/3)):0,chimney:true};})():{};
+          K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o,L2));});
         /* the square: well, stalls, the woodwork bench and steam box, the order board, lanterns */
         K.well(-3,2.4);K.stall(-6,4.4,.08,{goods:['#e86a3a','#f2c230','#c84a5a','#e8d8b0']});K.stall(6,4.6,-.08,{col:'#3a7aa8',goods:['#8a5a3a','#c8a070','#6a4a30']});
         /* the bakery's stall out front */K.stall(13,21.3,0,{col:'#c84a3a',goods:['#d8a060','#e8c080','#c88a50']});
         {const y=C.gH(BENCH.x,BENCH.z);K.bench(BENCH.x,BENCH.z+1.4,Math.PI);K.logs(BENCH.x+1.6,BENCH.z,{n:2,rows:1,len:1.6,r:.18});K.crate(BENCH.x-1.6,BENCH.z+.2,.8);}
         K.barrel(STEAM.x,STEAM.z);K.barrel(STEAM.x-.7,STEAM.z+.3);K.crate(STEAM.x+1,STEAM.z,.9);
-        K.signpost('ORDER BOARD',BOARD.x,BOARD.z+.4,0);K.signpost('TIMBER TOWN',3.2,42,-.1);K.sign('BAKERY',13+1.3,C.gH(13,17)+2.95,17+2.42,{w:1.6,h:.4});K.sign('INN',-18-1.4,C.gH(-18,1)+3.15,1+2.62,{w:1.2,h:.4});
+        K.signpost('ORDER BOARD',BOARD.x,BOARD.z+.4,0);if(!TTLOOK2)K.signpost('TIMBER TOWN',3.2,42,-.1);K.sign('BAKERY',13+1.3,C.gH(13,17)+2.95,17+2.42,{w:1.6,h:.4});K.sign('INN',-18-1.4,C.gH(-18,1)+3.15,1+2.62,{w:1.2,h:.4});
         [[1.6,40],[-1.6,30],[-6.2,22],[-1,12],[3.8,6],[-9,-1.5],[9,-1.5],[-14.6,-12],[14.6,-12],[-19,-24],[19,-24],[-9,13],[8,13]].forEach(([x,z])=>K.lantern(x,z));
         [[-6,8],[6,8]].forEach(([x,z])=>K.bench(x,z,0));K.cart(-10,24,.5);K.barrel(-17.5,4.6);K.barrel(19.4,3.4);
         /* terrace walls along the contours, with gaps for the lanes */
         [[[-30,8],[-8.5,8]],[[4.5,8],[30,8]],[[-30,-9.5],[-12.5,-9.5]],[[12.5,-9.5],[30,-9.5]],[[-30,24],[-9,24]],[[2,22],[30,22]]].forEach(p=>K.wall(p,{up:.4}));
         /* stone-paved lanes up and down the hill, low stone walls where the ground falls away, a paved square (Paul, 13 Dec 2026, Conques photo:
            'ทางเดินในเมืองจะเป็นขึ้นลงเนิน เป็นพื้นหินปูแบบนี้') */
+        if(TTLOOK2){/* the painting's market, welcome gate, fences and logs */
+          K.stall(-2.2,-4.2,.1,{col:'#e8b830',goods:['#e86a3a','#6aa84a','#f2c230']});K.stall(2.6,-4.4,-.1,{col:'#5a9a5a',goods:['#c84a5a','#e8d8b0','#8a5a3a']});K.cart(8.6,2.6,-.6);
+          K.gateSign('WELCOME TO|TIMBER TOWN',0,44.5,0);
+          K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[40,30]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
+          K.logs(-8,38,{n:4,rows:3,len:3});K.logs(9.5,39,{n:3,rows:2,len:2.6,rot:.4});K.cart(-6.5,34,.9);K.logs(26,10,{n:3,rows:2,len:2.4,rot:1.2});
+          [[-4.5,41],[4.5,41],[-14,30],[16,30]].forEach(([x,z])=>K.lantern(x,z));}
         K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},
