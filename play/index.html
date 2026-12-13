@@ -31211,6 +31211,13 @@ if(WPZ.on)(()=>{
     [-1,1].forEach(sd=>{const k=new THREE.Mesh(new THREE.BoxGeometry(DEP,.16,.28),M('#f0e8d6'));k.position.set(0,.04,sd*(WID/2-.14));k.receiveShadow=true;G.add(k);});
     const ro=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.5,DEP/2-.5),40),new THREE.MeshLambertMaterial({map:roseTex()}));ro.rotation.x=-Math.PI/2;ro.position.set(0,.012,0);ro.receiveShadow=true;G.add(ro);
     slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;
+    /* the boardwalk's rope posts and ropes stop at the paving (Paul, 13 Dec 2026: 'เอารั้วของทางเดินไม้ wharf ที่ซ้อนกับพื้นของ wharf plaza ออก') */
+    try{const WR=__WHARF2.W&&__WHARF2.W.root;if(WR){WR.updateMatrixWorld(true);const v=new THREE.Vector3();let n=0;
+      WR.traverse(o=>{if(!o.isMesh||!o.geometry)return;const g=o.geometry,P=g.parameters||{};
+        const rope=g.type==='TubeGeometry',post=g.type==='CylinderGeometry'&&Math.abs((P.height||0)-.7)<.02&&(P.radiusTop||1)<.065;if(!rope&&!post)return;
+        if(!g.boundingSphere)g.computeBoundingSphere();v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);if(o.parent)scene.worldToLocal(v);
+        const dx=v.x-c0[0],dz=v.z-c0[1],lu=dx*ux+dz*uz,lv=dx*vx+dz*vz;if(Math.abs(lu)<=DEP/2+.5&&Math.abs(lv)<=WID/2+.5){o.visible=false;o.__wpzHid=1;n++;}});
+      WPZ.hidRopes=n;}}catch(e){console.warn('wpz ropes',e);}
     /* pieces from the Deco Kit (local frame: +x inland, z along the shore) */
     const DK=DECOKIT.create({gammaOut:true});
     const put=(k,lx,lz,rot,col,sc,opt,solid)=>{let g;try{g=DK.build(k,col||(DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].def),opt);}catch(e){return null;}
