@@ -2356,7 +2356,7 @@ const bopts=(d,o)=>{const r=Object.assign({style:d.style,verandah:true},o);['sig
 function makeBiz(b,BB,BP,par){const d=BIZ[b.t];if(!d)return new THREE.Group();let G;
   if(d.prop)G=BP.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});
   else if(d.boat){G=boatMesh(d.boat);G.position.set(b.x,doc.sea,b.z);G.rotation.y=b.r||0;G.userData.boat=1;par.add(G);}
-  else{G=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));G.scale.setScalar(fit45(G));
+  else{G=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));G.scale.setScalar(fit45(G,b));
     if(d.pool){const pool=new THREE.Mesh(new THREE.BoxGeometry(5,.3,2.4),new THREE.MeshLambertMaterial({color:0x4ac0e0,emissive:0x0a3040}));pool.position.set(0,.16,(d.d||9)/2+3.6);G.add(pool);const deck=new THREE.Mesh(new THREE.BoxGeometry(6.4,.14,3.6),LM('#c8a878'));deck.position.set(0,.07,(d.d||9)/2+3.6);G.add(deck);}}
   /* stars over the business show its level */const c=document.createElement('canvas');c.width=128;c.height=40;const x=c.getContext('2d');x.font='bold 30px system-ui';x.textAlign='center';x.fillStyle='#ffd84a';x.strokeStyle='#5a3a10';x.lineWidth=4;const t='★'.repeat(b.lv||1);x.strokeText(t,64,30);x.fillText(t,64,30);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(2.4,.75,1);const bb=new THREE.Box3().setFromObject(G);const sc=G.scale.y||1;sp.position.set(0,((bb.max.y-G.position.y)+1.6)/sc,0);sp.scale.set(2.4/sc,.75/sc,1);sp.renderOrder=8;G.add(sp);return G;}
@@ -2421,8 +2421,12 @@ function settleOffRoads(){railClean();gridRoads();islandVehicles();if(mergeRoads
 /* houses and businesses are all 4 x 5 (width x depth) on the map (Paul, 5 Dec 2026: 'บ้านและธุรกิจ ให้มีขนาด 4x5'): each one is scaled evenly so
    its walls fit a 4 x 5 box; fixed landmarks (Kip's café, the lighthouse) keep their size. The game's IslandMap does the same. */
 /* one scale for every house and business (Paul, 13 Dec 2026: 'ให้ใช้สเกลเดียวกันทั้งหมดประมาณ 75–80%'): 78% of real size, same as islandmap.js */
-function fit45(G){return window.IB_UNISCALE||.78;}
-function addBld(b){const G=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}));if(G)G.scale.setScalar(b.fixed?BS:fit45(G));if(G&&b.s==='cafe'&&b.fixed)kipCafe(G);return G;}
+/* never onto a road (Paul, 13 Dec 2026: 'ร้าน baan kip thai ล้นออกมาถนน'): shrink just enough to keep clear of every road, same as islandmap.js */
+function fit45(g,b){const U=(window.IB_UNISCALE||.78),f=g&&g.userData&&g.userData.foot;if(!f||!b||!doc.roads||!doc.roads.length)return U;const r=b.r||0,c=Math.cos(r),s=Math.sin(r),P=[];
+    for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)P.push([f[0]+(f[2]-f[0])*i/4,f[1]+(f[3]-f[1])*j/4]);
+    const ok=k=>P.every(([lx,lz])=>{const X=b.x+(lx*c+lz*s)*k,Z=b.z+(-lx*s+lz*c)*k;return !doc.roads.some(rd=>rd.type!=='bridge'&&rd.pts&&rd.pts.length>1&&lineD(X,Z,rd.pts)<(RW[rd.type]||2)*.5+.15);});
+    for(let k=U;k>=.34;k-=.03)if(ok(k))return k;return .34;}
+function addBld(b){const G=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}));if(G)G.scale.setScalar(b.fixed?BS:fit45(G,b));if(G&&b.s==='cafe'&&b.fixed)kipCafe(G);return G;}
 /* Kip's café is drawn with the game's own café model (Paul, 23 Nov 2026: "ร้านคาเฟ่ ขอร้านใหม่แบบ 3D"), in the style the player picked in the
    game (read from the game save of the slot the builder was opened from); the kit's stand-in stays only as the footprint for picking */
 function kipCafe(G){if(typeof KipCafe==='undefined')return;try{let st='classic';const sl=(location.search.match(/[?&]slot=(\d+)/)||[])[1];
