@@ -150,6 +150,11 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* trains: Vehicle Engine sets, placed by the clock every frame */
     const trains=S0.tracks.map(t=>{let v=null;try{v=t.line==='LOOP'?V.add('perthtrain',0,t.z,{cars:3}):V.add('suburban',0,t.z,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});}catch(e){console.warn('rail2 train',e);}
       if(!v)return{t,v:null};const lens=v.cars.map(C=>(C.userData.L||4.6));const len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;v.cars.forEach(C=>C.visible=false);return{t,v,lens,len};});
+    S0.trains=trains;
+    /* doors that open (ride scene, part 188-ride2): a dark doorway grows from the middle of each door, both sides of every car */
+    const doorFx=(o,d)=>{if(!o.df){o.df=[];const per=o.t.line==='LOOP'?[-4.6*.3,4.6*.18]:[-1.1,1.1],w=o.t.line==='LOOP'?.54:.5,zz=o.t.line==='LOOP'?.70:.68,hh=o.t.line==='LOOP'?1.12:.95,yy=o.t.line==='LOOP'?1.03:.95;
+        const mt=new THREE.MeshBasicMaterial({color:0x262c33});o.v.cars.forEach(C=>per.forEach(dx=>[-1,1].forEach(sd=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,.03),mt);m.position.set(dx,yy,sd*zz);m.visible=false;C.add(m);o.df.push(m);})));}
+      for(const m of o.df){m.visible=d>.02;m.scale.x=Math.max(.01,d);}};
     const placeTrain=(o,x,dir)=>{let off=-o.len/2;o.v.cars.forEach((C,i)=>{const L=o.lens[i];const cx=x-dir*(off+L/2);C.position.set(cx,rails[o.t.line],o.t.z);C.rotation.y=dir>0?0:Math.PI;C.visible=true;off+=L+.25;});};
     /* trees and tufts (Foliage + Tree Engines), kept off the tracks, platforms, street and buildings */
     const busy=(x,z)=>(z>farZ-3&&z<6.6&&x>-HW-1&&x<HW+1)||(z>6.4&&z<15)||(Math.abs(x-19)<5.5&&z>-1&&z<7)||(Math.abs(x+19)<3.6&&z>0&&z<6)||(z<bz+5&&z>bz-12&&Math.abs(x)<24&&LK.back!=='outback');
@@ -173,13 +178,16 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     K.arrive=[CX,1.1];SAFE_SPOTS[S0.z]=[K.arrive];
     const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     S0.state=t=>{const L=RAIL2[t.line],i=L.ids.indexOf(k);const ov=RAIL2.ov[k+t.line];let r=lineAt(L,i,now());
-      if(ov){const e=now()-ov.t0;if(e<5)r={vis:{ph:'dwell',q:L.DW-5+e},eta:r.eta,DW:L.DW};else if(e<5+RAIL2.TOUT)r={vis:{ph:'out',u:(e-5)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
+      if(ov&&ov.board){/* ride scene (part 188-ride2): doors stay open while Kip steps on, close, then the train leaves */const e=now()-ov.t0,H=ov.hold;
+        if(e<H)r={vis:{ph:'dwell',q:e<H-1.4?5:L.DW-.4-(H-e)},eta:r.eta,DW:L.DW};else if(e<H+RAIL2.TOUT)r={vis:{ph:'out',u:(e-H)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
+      else if(ov){const e=now()-ov.t0;if(e<5)r={vis:{ph:'dwell',q:L.DW-5+e},eta:r.eta,DW:L.DW};else if(e<5+RAIL2.TOUT)r={vis:{ph:'out',u:(e-5)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
       return r;};
     let bt=0,tt=0;
     K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0,D=RAIL2.RUN;
       for(const o of trains){if(!o.v)continue;const r=S0.state(o.t),v=r.vis,[ad,dd]=dirs(o.t.line,k);
         if(!v){o.v.cars.forEach(C=>C.visible=false);continue;}let x=0;if(v.ph==='in')x=-ad*D*(1-v.u)*(1-v.u);else if(v.ph==='out')x=dd*D*v.u*v.u;
-        placeTrain(o,x,v.ph==='out'?dd:ad);}
+        placeTrain(o,x,v.ph==='out'?dd:ad);
+        if(RAIL2.doorFx)doorFx(o,v.ph==='dwell'?doorsOf(v.q,r.DW):0);}
       SK.cut(player.x-CX,player.z);SK.tick(dt,nt);try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
@@ -236,11 +244,11 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   /* for other parts (the world map): which line joins two stations, and a paid trip between them */
   function lineFor(a,b){for(const ln of['LOOP','BR'])if(RAIL2[ln].ids.includes(a)&&RAIL2[ln].ids.includes(b))return ln;return null;}
   function trip(a,b){const ln=lineFor(a,b);if(!ln||a===b)return false;const L=RAIL2[ln],n=L.ids.length,s=((L.ids.indexOf(b)-L.ids.indexOf(a))%n+n)%n;
-    if(!pay(HUBS.train.fare))return false;hideOverlays();ride(a,b,ln,s*L.mins);return true;}
+    if(!pay(HUBS.train.fare))return false;hideOverlays();RAIL2.ride(a,b,ln,s*L.mins);return true;}
   RAIL2.enter=function(k){const S0=ST[k];if(!S0)return;try{tripEnsure(S0.z);}catch(e){}fadeTo(S0.x,3.6,S0.title+' · tap the gate to go back out',()=>{try{tripEnsure(S0.z);}catch(e){}});};
   /* boarding: pick a stop on this line; Kip steps off at that platform beside the train */
   function boardMenu(k,line){const L=RAIL2[line],i=L.ids.indexOf(k),n=L.ids.length,H=HUBS.train;
-    const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>ride(k,d,line,s*L.mins)});}
+    const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>RAIL2.ride(k,d,line,s*L.mins)});}
     openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
     fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}

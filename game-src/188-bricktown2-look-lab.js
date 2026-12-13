@@ -6,6 +6,7 @@
 // the new Mine Kit Engine (lib/engines/minekit, part 188-engine-minekit.js): the terraced open pit with its spiral haul road and
 // trucks, waste heaps raised into the ground, headframe, chimney, water tower, processing plant, brick kilns and brick stacks.
 // Part 188-bricktown builds this instead of the first version when the page has ?brick2 (and drops Kip there). Players keep v1.
+var BRICKRAIL_LIVE=false;/* Brick Town railway behind the station: Look Lab ?brickrail until Paul says it goes live */
 window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
   let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
@@ -66,7 +67,11 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const BB=new THREE.Box3();const foot=[];BODY.forEach(o=>{const q=Math.abs(Math.sin(o.rot||0))>.5,hw=(q?o.d:o.w)/2+.25,hd=(q?o.w:o.d)/2+.25;foot.push([o.x-hw,o.z-hd,o.x+hw,o.z+hd]);});/* the walls only: verandahs over the footpath stay walkable */
   foot.push([-24-7.2-1.35,-6.2-1-1.35,-24-7.2+1.35,-6.2-1+1.35]);/* the clock tower */
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
-  const busy=(x,z)=>MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
+  /* the railway behind the station (Paul, 13 Dec 2026, Look Lab ?brickrail): a track right across the map at z -36, a low platform behind the
+     station; a red train comes in from the left (west), stops at the platform and runs out to the right (east) to the map's edge */
+  const RAILON=(typeof BRICKRAIL_LIVE!=='undefined'&&BRICKRAIL_LIVE)||/[?&#]brickrail\b/.test(location.search+location.hash),RZ=-36,RY=.2,PL={x1:-40,x2:-20,z1:-34.9,z2:-29.5,top:.45};
+  const railBand=(x,z)=>RAILON&&z>-39&&z<PL.z2+.3&&(z<-33.6||(x>PL.x1-1&&x<PL.x2+1));
+  const busy=(x,z)=>railBand(x,z)||MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
     kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},treeKinds:['gum','saltbush','wattle'],radius:46},G0));/* treeKinds: the engine's odd chunk tree was a pine or pepper (the stray conifers) */
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
@@ -74,21 +79,40 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
       paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+  // ---- the railway (Look Lab ?brickrail) ----
+  let RAIL=null;if(RAILON&&typeof STATIONKIT_ENGINE!=='undefined')try{const SK=STATIONKIT_ENGINE.create(Object.assign({heightAt:g2},G0));R0.add(SK.root);
+    const RG2=new THREE.Group();R0.add(RG2);const bm=new THREE.MeshLambertMaterial({color:0xa85a34});
+    {const sh=new THREE.Shape();sh.moveTo(-2.6,-1.2);sh.lineTo(2.6,-1.2);sh.lineTo(1.9,-.28);sh.lineTo(-1.9,-.28);sh.lineTo(-2.6,-1.2);const g=new THREE.ExtrudeGeometry(sh,{depth:140,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(-70,0,0);
+      const m=new THREE.Mesh(g,bm);m.position.set(0,RY,RZ);m.receiveShadow=true;RG2.add(m);}/* a red-earth bank under the ballast where the ground dips */
+    const tr=SK.track(-70,70,RZ,{y:RY});
+    const pf=SK.platform(PL.x1,PL.x2,PL.z1,PL.z2,{h:.75,top:PL.top,faces:[-1]});
+    try{SK.nameboard(-30,PL.z2-1.3,'BRICK TOWN',{y:PL.top});}catch(e){}
+    [-36,-24].forEach(x=>{try{SK.bench(x,PL.z2-1.6,{y:PL.top,ry:Math.PI});}catch(e){}});[-38.5,-21.5].forEach(x=>{try{SK.lamp(x,PL.z2-.7,{style:'heritage',y:PL.top});}catch(e){}});
+    try{SK.signal(-46,RZ+2.2);}catch(e){}try{SK.signal(-14,RZ-2.2);}catch(e){}
+    const VG=new THREE.Group();R0.add(VG);const V=VehicleEngine.create(Object.assign({scene:VG,heightAt:()=>tr.y},G0));
+    const v=V.add('suburban',0,RZ,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});const lens=v.cars.map(C=>C.userData.L||4.6),len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;
+    const place=x=>{let off=-len/2;v.cars.forEach((C,i)=>{const L0=lens[i],cx=x-(off+L0/2);C.position.set(cx,tr.y,RZ);C.rotation.y=0;C.visible=true;off+=L0+.25;});};
+    /* the timetable: 60 s round: in from the left (9 s, slowing), at the platform (14 s), out to the right (11 s, speeding up), then gone */
+    const CYC=60,TIN=9,DW=14,TOUT=11,STOP=-30,X0=-84,X1=86;
+    const at=t=>{const q=((t%CYC)+CYC)%CYC;if(q<TIN){const u=q/TIN;return{x:STOP-(STOP-X0)*(1-u)*(1-u),ph:'in'};}if(q<TIN+DW)return{x:STOP,ph:'dwell',q:q-TIN};
+      if(q<TIN+DW+TOUT){const u=(q-TIN-DW)/TOUT;return{x:STOP+(X1-STOP)*u*u,ph:'out'};}return null;};
+    RAIL={SK,V,v,place,at,tr,CYC,next:()=>{const q=((performance.now()/1000)%CYC+CYC)%CYC;return q<TIN?0:CYC-q;}};}catch(e){console.warn('brick rail',e);RAIL=null;}
   // ---- mist round the map, like the camp ----
   {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
     const HX=63.5,HZ=46.5,mist=new THREE.Group();G.add(mist);[[0,-1,HX*2],[0,1,HX*2],[1,0,HZ*2],[-1,0,HZ*2]].forEach(([dx,dz,w])=>{const m=mk(w+2);m.position.set(CX+dx*HX,(H0+H1)/2,CZ+dz*HZ);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);mist.add(m);});}
   R0.traverse(o=>{o.__pxSkip=1;});G.traverse(o=>{o.__pxSkip=1;});
   // ---- Kip: ground, walls ----
-  K.h=(x,z)=>g2(x-CX,z-CZ);
-  K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;
+  K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(RAIL&&lx>PL.x1&&lx<PL.x2&&lz>PL.z1+.5&&lz<PL.z2)return PL.top;return g2(lx,lz);};
+  K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;if(RAIL&&lz<PL.z1+.6&&lz>-39)return false;
     for(const s of MK.solids)if(Math.hypot(lx-s[0],lz-s[1])<s[2])return false;return true;};
   K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
   let tt=0;K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0;MK.tick(dt,nt);try{T.update(tt);}catch(e){}try{N.update&&N.update(tt,dt);}catch(e){}try{P.night=nt;P.update(tt);}catch(e){}
-    try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}};
+    try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}
+    if(RAIL)try{const r=RAIL.at(performance.now()/1000);if(r)RAIL.place(r.x);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
   const W=(lx,lz)=>[CX+lx,CZ+lz];
   K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};
+  window.__BRICK2={RAIL,MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};

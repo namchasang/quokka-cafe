@@ -103,14 +103,29 @@ function lamp(x,z,op){op=op||{};const st=op.style||'heritage',g=grp(x,op.y||0,z,
   else{CY(g,.06,.08,2.8,st==='tin'?'#4a3a2a':'#2f4a3a',0,0,0,8);CY(g,.12,.18,.12,'#2f4a3a',0,2.8,0,8);const l=CY(g,.16,.12,.34,glowM('#ffe6a0'),0,2.92,0,8);l.castShadow=false;CY(g,.02,.2,.16,'#2f4a3a',0,3.26,0,8);}return g;}
 function shelter(x,z,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);const w=op.w||3;B(g,w,.08,1.3,'#8a9096',0,2.3,0);[-1,1].forEach(s=>B(g,.08,2.3,.08,'#8a9096',s*w/2,0,-.55));
   const gl=B(g,w,1.9,.04,M('#bfe4f0',{transparent:true,opacity:.35}),0,.3,-.6);gl.castShadow=false;[-1,1].forEach(s=>{const q=B(g,.04,1.9,1.1,M('#bfe4f0',{transparent:true,opacity:.35}),s*w/2,.3,-.05);q.castShadow=false;});bench(0,-.25,{y:0}).position.set(x,op.y||0,z-.25);return g;}
+let PLT=null;function plateTex(){if(PLT)return PLT;const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#8a939b';g.fillRect(0,0,128,128);
+  for(let y=0;y<128;y+=10)for(let x=(y/10%2)*5;x<128;x+=10){g.save();g.translate(x+3,y+3);g.rotate((y/10%2?1:-1)*.7);g.fillStyle='#a9b1b8';g.fillRect(-3,-1,6,2);g.fillStyle='#6f7880';g.fillRect(-3,1,6,1);g.restore();}
+  g.fillStyle='#5d666e';g.fillRect(0,0,128,3);g.fillRect(0,0,3,128);g.fillStyle='#4e565d';for(const [x,y] of[[8,8],[120,8],[8,120],[120,120],[64,8],[8,64]]){g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=ENC();t.anisotropy=4;PLT=t;return t;}
 function footbridge(x,z1,z2,op){op=op||{};const h=op.h||4.6,y=op.y||0,g=grp(x,y,0);const L=z2-z1,cz=(z1+z2)/2;const c=op.color||'#5a7a8a',glass=M('#bfe4f0',{transparent:true,opacity:.35});
   /* the span: a steel deck with glass sides and a light roof, on slim columns */
-  B(g,1.9,.18,L+1.6,c,0,h,cz);[-1,1].forEach(s=>{const q=B(g,.04,1.1,L+1.6,glass,s*.93,h+.18,cz);q.castShadow=false;B(g,.08,.08,L+1.6,c,s*.93,h+1.3,cz);});
+  B(g,1.9,.18,L+1.6,c,0,h,cz);
+  /* steel deck detail (Paul, 13 Dec 2026): checker plate in panels with bolted seams, yellow edge lines; cross beams underneath */
+  {const dl=L+1.6,tx=plateTex();const pt=tx.clone();pt.needsUpdate=true;pt.repeat.set(1,dl/1.9);const q=mesh(new THREE.PlaneGeometry(1.86,dl),M('#ffffff',{map:pt}),0,h+.185,cz,g);q.rotation.x=-Math.PI/2;q.castShadow=false;
+    [-1,1].forEach(s=>{B(g,.06,.012,dl,'#e8c04a',s*.84,h+.18,cz).castShadow=false;B(g,.1,.22,dl,'#46606e',s*.95,h-.04,cz);});
+    for(let zz=z1-.8+.6;zz<z2+.8;zz+=1.2)B(g,1.86,.14,.12,'#46606e',0,h-.14,zz);}
+  [-1,1].forEach(s=>{const q=B(g,.04,1.1,L+1.6,glass,s*.93,h+.18,cz);q.castShadow=false;B(g,.08,.08,L+1.6,c,s*.93,h+1.3,cz);});
   if(!op.walk){B(g,2.1,.08,L+1.8,c,0,h+2.1,cz);for(let zz=z1-.8;zz<=z2+.81;zz+=(L+1.6)/4)[-1,1].forEach(s=>B(g,.07,2.1,.07,c,s*.95,h+.18,zz));}/* a walkable bridge has no roof: the camera must see Kip on it */
   /* each end: a stair flight down along the platform, with handrails, on four columns */
   [z1,z2].forEach(zz=>{[-.85,.85].forEach(s=>[-.6,.6].forEach(t=>B(g,.12,h,.12,c,s,0,zz+t)));
     const run=4.2,st=new THREE.Group();st.position.set(-1.0-run/2,h/2,zz);g.add(st);const ang=Math.atan2(h,run);
-    const fl=B(st,Math.hypot(h,run),.14,1.3,'#b9b4aa',0,-.07,0);fl.rotation.z=ang;[-1,1].forEach(s=>{const r=B(st,Math.hypot(h,run),.06,.06,c,0,.85,s*.66);r.rotation.z=ang;});
+    [-1,1].forEach(s=>{const sg=B(st,Math.hypot(h,run),.34,.08,'#46606e',0,-.3,s*.66);sg.rotation.z=ang;const r=B(st,Math.hypot(h,run),.06,.06,c,0,.85,s*.66);r.rotation.z=ang;});
+    /* real steps (Paul, 13 Dec 2026): treads with a yellow nosing and open risers, between two steel stringers */
+    {const N=Math.max(8,Math.round(h/.22)),dx=run/N,dy=h/N,foot=-1.0-run;const tg=new THREE.BoxGeometry(dx+.02,.06,1.24),rg=new THREE.BoxGeometry(.04,dy-.04,1.24),ng=new THREE.BoxGeometry(.07,.065,1.24);
+      const tm=new THREE.InstancedMesh(tg,M('#8e959c',{map:plateTex()}),N),rm=new THREE.InstancedMesh(rg,M('#6a737c'),N),nm=new THREE.InstancedMesh(ng,M('#e8c04a'),N),d=new THREE.Object3D();
+      for(let i=0;i<N;i++){const top=(i+1)*dy;d.position.set(foot+(i+.5)*dx,top-.03,zz);d.updateMatrix();tm.setMatrixAt(i,d.matrix);
+        d.position.set(foot+i*dx+.02,top-dy/2-.01,zz);d.updateMatrix();rm.setMatrixAt(i,d.matrix);d.position.set(foot+i*dx+.035,top-.028,zz);d.updateMatrix();nm.setMatrixAt(i,d.matrix);}
+      [tm,rm,nm].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m);});}
     for(let i=0;i<10;i++){const f=i/9;B(g,.08,1,.08,c,-1.0-run*(1-f),0,zz+.66);}
     if(!op.walk)solids.push([x,zz,1.1],[x-1.0-run*.5,zz,1.1]);});g.userData.walk={x,h,run:4.2,top:x-1.0,foot:x-1.0-4.2,z1,z2,d0:x-.95,d1:x+.95};return g;}
 function fence(x1,x2,z,op){op=op||{};const k=op.kind||'palisade',y=op.y||0,g=grp(0,y,z);const L=x2-x1;
