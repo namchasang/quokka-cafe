@@ -6,7 +6,9 @@
 // are placed later from the Café Builder's 📦 Stored tab. It stands on free island ground 5-16 units from the Fresh Market stall (off roads,
 // paths and the beach), or 18-36 units from the café when the market is off.
 var DECOSHOP_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้: decoshop' */
-const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null};window.__DSHOP=DSHOP;
+const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null,treeR:6};window.__DSHOP=DSHOP;
+/* builder trees never stand on the Deco Shop's spot (map coords from the doc's gp_deco piece or where the game last put the shop, qc-gp) */
+if(DSHOP.on)try{(IBMAP.docHooks=IBMAP.docHooks||[]).push(doc=>{let c=(doc.props||[]).find(q=>q&&q.k==='gp_deco');if(!c)try{c=JSON.parse(localStorage.getItem('qc-gp')||'{}').gp_deco;}catch(e){}if(!c)c=DSHOP.mapAt&&{x:DSHOP.mapAt[0],z:DSHOP.mapAt[1]};if(!c)return;DSHOP.dropped=[];doc.trees=(doc.trees||[]).filter(q=>{const far=Math.hypot(q.x-c.x,q.z-c.z)>=DSHOP.treeR;if(!far)DSHOP.dropped.push(q.k);return far;});});}catch(e){console.warn('decoshop hook',e);}
 if(DSHOP.on)(()=>{
   const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
   const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
@@ -45,19 +47,19 @@ if(DSHOP.on)(()=>{
         else box(g,.26,.2,.2,c,-1.6+i*.64,h+.13,-1.15);}});
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:sign('DECO SHOP')}));sg.position.set(0,2.95,1.57);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
     g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
-    /* real Deco Kit pieces on show in the front yard */
-    try{const DK=DECOKIT.create({gammaOut:true});[['umbw',-1.9,3.0,0,'#7fcfb8'],['bistro',-1.9,3.0,0],['chairp',-2.6,3.0,1.57],['chairm',-1.2,3.0,-1.57],['palm',2.1,2.3,0],['planter',1.2,3.2,0],['lantern',2.6,3.4,0]].forEach(([k,a,b,r,c])=>{
-      const q=DK.build(k,c);if(!q)return;q.position.set(a,0,b);q.rotation.y=r||0;q.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(q);});}catch(e){console.warn('decoshop pieces',e);}
+    /* no display pieces out front (Paul, 13 Dec 2026: 'เอาต้นไม้กับวัตถุหน้า deco shop ออกหน่อย') */
     const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_deco',x,z,g.rotation.y);}catch(e){}}/* the open front faces the camera side (and the path, when spot() found one there) */
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);DSHOP.g=g;DSHOP.x=x;DSHOP.z=z;
-    try{IBMAP.keepClear(x,z,4.6);}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
+    try{IBMAP.keepClear(x,z,6.5);}catch(e){}
+    /* builder trees on the shop's spot go too: the doc hook below drops them; if some stand here now, rebuild the island once */
+    try{const m=IBMAP.toMap(x,z),hit=(IBMAP.doc.trees||[]).some(q=>Math.hypot(q.x-m[0],q.z-m[1])<DSHOP.treeR);if(hit&&!DSHOP.reloaded&&IBMAP.reload){DSHOP.reloaded=1;DSHOP.mapAt=m;setTimeout(()=>{try{IBMAP.reload();}catch(e){}},400);}}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),px=Math.cos(g.rotation.y),pz=-Math.sin(g.rotation.y);
-    DSHOP.front=[x+fx*1.9+px*.4,z+fz*1.9+pz*.4];
+    DSHOP.front=[x+fx*2.6,z+fz*2.6];/* Posy stands out front (Paul, 13 Dec 2026: 'ย้าย npc มาไว้หน้าร้านไว้คุยเพื่อเข้า deco shop ง่ายๆ') */
     /* walls are solid; the front yard stays walkable */
     try{const c=Math.abs(fx)>Math.abs(fz);colliders.push(c?{x1:x-1.6,x2:x+1.6,z1:z-2.3,z2:z+2.3}:{x1:x-2.3,x2:x+2.3,z1:z-1.6,z2:z+1.6});}catch(e){}
     try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.remy));sp.name='Posy';sp.cloth=Object.assign({},sp.cloth,{shirt:'#d0607a',apron:'#7fcfb8'});sp.acc=Object.assign({},sp.acc,{scarf:'#f4f0e6'});
       const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
-      C.root.position.set(x+px*.4-fx*.05,groundY(x,z),z+pz*.4-fz*.05);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
+      C.root.position.set(x+fx*2.4,groundY(x+fx*2.4,z+fz*2.4),z+fz*2.4);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
     return true;}
   /* Posy talks first (Paul, 13 Dec 2026: 'ให้ posy พูด'): a longer hello on the first visit, then one short line that changes each
      real day, then the shop opens */
