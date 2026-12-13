@@ -310,6 +310,7 @@
 188-hq-rottnest.js
 188-menu-words.js
 188-map2.js
+188-welcome-howto.js
 188-theme-intro.js
 188-outpost-look-lab.js
 188-world-registry.js

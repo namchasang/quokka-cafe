@@ -317,14 +317,15 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-hq-rottnest.js | 30824-30866 | 4 | HQROT_LIVE |
 | 188-menu-words.js | 30867-30892 | 4 |  |
 | 188-map2.js | 30893-31088 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 31089-31135 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31136-31297 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31298-31395 | 10 | WREG |
-| 188-timber-flag.js | 31396-31403 | 1 |  |
-| 188-edges-look-lab.js | 31404-31562 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31563-31790 | 31 |  |
-| 188-cbd2-look-lab.js | 31791-31865 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31866-32085 | 35 |  |
-| 188-worldmap2-look-lab.js | 32086-32228 | 19 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32229-32586 | 49 | TIMBER_LIVE, TIMBER |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32587-32608 | 3 | SHOT |
+| 188-welcome-howto.js | 31089-31115 | 3 |  |
+| 188-theme-intro.js | 31116-31162 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31163-31324 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31325-31422 | 10 | WREG |
+| 188-timber-flag.js | 31423-31430 | 1 |  |
+| 188-edges-look-lab.js | 31431-31589 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31590-31817 | 31 |  |
+| 188-cbd2-look-lab.js | 31818-31892 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31893-32112 | 35 |  |
+| 188-worldmap2-look-lab.js | 32113-32255 | 19 | WORLDMAP2_LIVE, WM2 |
+| 188-timbertown-look-lab.js | 32256-32613 | 49 | TIMBER_LIVE, TIMBER |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32614-32635 | 3 | SHOT |
