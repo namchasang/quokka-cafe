@@ -45,7 +45,7 @@ function readGLB(buf,car){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0
   (json.scenes[json.scene||0].nodes||[]).forEach(n=>node(n,root));root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});return root;}
 const CACHE={},CARS_GLASS={van:1,vanshell:1,conv:1,fourwd:1};
 function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if(!r.ok)throw new Error(id+' '+r.status);return r.arrayBuffer();}).then(b=>readGLB(b,CARS_GLASS[id])));}
-function inst(id,skin){return load(id).then(g=>{const c=g.clone(true);if(skin)c.traverse(o=>{if(o.userData&&o.userData.body)o.material=TM(skin);});return c;});}
+function inst(id,skin,skin2){return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
 // ---------- what is for sale ----------
 const RIDES=[
@@ -60,6 +60,24 @@ const CARSL=[
  {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
  {id:'conv',name:'Vintage convertible',col:'#45b0c2',gem:800,d:'Top down, chrome trim and little tail fins. Drives like the Wren City Hatch.'},
  {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'}];
+/* Camper van paint (Paul, 13 Dec 2026: 'ทำเป็น Look Lab ให้ดูก่อนได้ เช่น ชุดสีครีม ฟ้ามินต์ เหลือง ชมพูพาสเทล และแบบทูโทน ให้มีทั้งสีที่ใช้ coin ซื้อ และใช้เพชรซื้อ').
+   Look Lab ?vanpaint / #vanpaint (VANPAINT_LIVE=false): a Paint row on the van card. Plain pastels (body and roof one colour) buy with coins, two-tones (body + roof in a second colour) with gems; Classic cream keeps the factory white roof.
+   Saved S.garage.paint (chosen) and S.garage.paints (owned). Shows on the showroom van; the van in the world picks it up once Kip's van drives there. */
+const VANPAINT_LIVE=false,VPON=VANPAINT_LIVE||/[?&#]vanpaint\b/.test(location.search+location.hash);
+const PAINT=[
+ {id:'p_cream',name:'Classic cream',c:'#e3c27e',free:1},
+ {id:'p_mint',name:'Mint blue',c:'#7fcdbf',coin:800},
+ {id:'p_sun',name:'Sunny yellow',c:'#f2c63c',coin:800},
+ {id:'p_pink',name:'Pastel pink',c:'#f0a2b8',coin:800},
+ {id:'p_lilac',name:'Lilac',c:'#b9a0e2',coin:1200},
+ {id:'t_mint',name:'Mint & white',c:'#6fc6b6',c2:'#fbf7ee',gem:120},
+ {id:'t_coral',name:'Coral & cream',c:'#ee7a68',c2:'#f6ecd6',gem:120},
+ {id:'t_sky',name:'Sky & sand',c:'#76b6e6',c2:'#efdcb0',gem:120},
+ {id:'t_lemon',name:'Lemon & mint',c:'#a8dccf',c2:'#f6dc6e',gem:120},
+ {id:'t_sunset',name:'Sunset (pink & peach)',c:'#f29ab4',c2:'#fbd3a8',gem:150}];
+GAR.PAINT=PAINT;GAR.vpon=VPON;
+const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PAINT[0];};
+const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
 const BOATSL=[
  {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
@@ -167,7 +185,9 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
     else if(it.coin&&!own)B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');
     if(own)B.push('<button data-a="use" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Riding this one':'Ride this one')+'</button>');
     if(it.gem&&!own){B.push('<button data-a="try" class="alt">'+(GAR.trial===it.id?'Stop the test ride':'Test ride today')+'</button>');B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}}
-  else if(GAR.tab==='car'&&it.id==='van'){h+='<div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
+  else if(GAR.tab==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+' · '+(p.free?'free':paintOwn(p)?'✓':p.coin?COINI+' '+p.coin:GEMI+' '+p.gem)+'</button>').join('')+'</div>';
+      if(!paintOwn(P))B.push(P.coin?'<button data-a="pbuy"'+((S.coins||0)<P.coin?' disabled':'')+'>Paint it · '+COINI+' '+P.coin+'</button>':'<button disabled>'+GEMI+' '+P.gem+' · gems coming soon</button>');}
+    h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
     B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else B.push('<button disabled>In the story · chapter 11</button>');}
   else if(GAR.tab==='deco'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(GAR.tab==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
@@ -180,6 +200,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){GAR.tab=b.dataset.t;sel=LIST()[0];inside=false;drawAll();stage();return;}
   if(b.dataset.id){sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
   if(b.dataset.int){G0().int=b.dataset.int;inside=true;drawCard();stage();return;}
+  if(b.dataset.paint){G0().paint=b.dataset.paint;inside=false;drawCard();stage();return;}
+  if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
   if(a==='free'){S.ownBike='cruiser';G0().look='bike';toast('Your island bike is ready. Press B or the ride button to hop on.',3);}
   if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}toast('Bought the '+sel.name+'!',2.4);}
@@ -202,7 +224,7 @@ let stageN=0;
 async function stage(){if(!SC)return;const n=++stageN;setBg(BG[GAR.tab]);if(ITEM){STAND.remove(ITEM);}ITEM=new THREE.Group();STAND.add(ITEM);const it=sel;if(!it)return;const add=m=>{if(n===stageN)ITEM.add(m);return m;};
   try{const K=kipModel();
     if(GAR.tab==='ride'){const m=add(await inst(it.id,it.col));m.scale.setScalar(DSCALE);if(K){K.root.position.set(.2,0,1.25);K.root.rotation.y=-.3;add(K.root);}}
-    else if(GAR.tab==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const m=add(await inst(id,it.col));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
+    else if(GAR.tab==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const P=(VPON&&it.id==='van'&&(id==='van'||id==='vanshell'))?paintOf():null;const m=add(await inst(id,P?P.c:it.col,P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:null));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
     else if(GAR.tab==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const m=add(await inst(it.id,it.col));m.scale.setScalar(DSCALE);m.position.y=.45;}
     else if(GAR.tab==='deco'){const P=[[-1.2,-.6,.7],[1.2,-.6,-.7],[-1,.8,1.2],[1.1,.8,-1.2]];
       if(it.parts){for(let i=0;i<it.parts.length;i++){const m=add(await inst(it.parts[i][0]));m.scale.setScalar(DSCALE);m.position.set(P[i][0],0,P[i][1]);m.rotation.y=P[i][2];}}
