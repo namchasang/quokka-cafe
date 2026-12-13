@@ -6,7 +6,7 @@
 //                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
 //   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
 //                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
-// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470, fsouth 6030; next free 6190).
+// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470, fsouth 6030, airport airm 6260 + airarr 6400 (part 188-airport); next free 6480).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):

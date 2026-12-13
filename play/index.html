@@ -31866,7 +31866,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
 //                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
 //   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
 //                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
-// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470, fsouth 6030; next free 6190).
+// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470, fsouth 6030, airport airm 6260 + airarr 6400 (part 188-airport); next free 6480).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
@@ -32788,23 +32788,23 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
 }catch(e){console.error('freoedges',e);}})();
 // ---------- Perth Airport main map + Arrivals hall (Look Lab ?airport, also with ?edges; Paul, 13 Dec 2026:
 // 'สร้าง Perth Airport main map + Arrivals hall เป็น Look Lab ใช้โซนว่างตั้งแต่ x 6030 ขึ้นไป') ----------
-// Two small engine map modules made with EDGEMAP.make (part 188-edges), in the free strip after Timber Town (5820-5920):
-//   airm    Perth Airport (x 6030-6150, centre 6090): the landside forecourt. Terminal across the back (glass front, wave roof,
+// Two small engine map modules made with EDGEMAP.make (part 188-edges), in the free strip after Fremantle South Beach (fsouth 5980-6080):
+//   airm    Perth Airport (x 6200-6320, centre 6260): the landside forecourt. Terminal across the back (glass front, wave roof,
 //           ARRIVALS / DEPARTURES doors), kerb with a taxi rank and the airport bus, the forecourt road (Road Engine) with traffic,
 //           a paved plaza with palms and the Airport Central entrance (the underground station: '🚉 Airport Central · trains'),
 //           the short-term car park in front, and airside behind a fence on the right: apron with parked airliners (plain white,
 //           made-up tail colours, no real airline), a pier with a jet bridge, the control tower, and a runway along the back
 //           where a plane takes off every 50 s.
-//   airarr  Perth Airport · Arrivals hall (x 6200-6260, centre 6230, indoor): two baggage carousels with bags going round,
+//   airarr  Perth Airport · Arrivals hall (x 6370-6430, centre 6400, indoor): two baggage carousels with bags going round,
 //           the arrivals board (city names only), the doors passengers come out of, the meeting rail with greeters holding
 //           name signs, the information desk, the FLAT WHITE BAR coffee kiosk, a souvenir shop (opens the Deco Shop) and seats.
 // Ways in (lab): Airport Central's access gate opens (rail2 townLock off for 'air' while the lab is on) and anyone landing in
 // the old airport town is moved to the new forecourt; '🛬 Enter the Arrivals hall' at the terminal's ARRIVALS doors.
 // No airline names or liveries anywhere (CLAUDE.md standing rules). AIRPORT_LIVE=false; window.__AIRPORT.
-// Next free strip after this part: x 6330.
+// Next free strip after this part: x 6480.
 var AIRPORT_LIVE=false;
 const AIRPORT={live:AIRPORT_LIVE,on:(AIRPORT_LIVE||/[?&#](airport|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make,
-  CX:6090,HX:6230};
+  CX:6260,HX:6400};
 window.__AIRPORT=AIRPORT;
 if(AIRPORT.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
