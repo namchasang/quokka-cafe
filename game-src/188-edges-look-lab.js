@@ -6,7 +6,7 @@
 //                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
 //   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
 //                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
-// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470).
+// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470, fsouth 6030; next free 6190).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
@@ -134,10 +134,14 @@ if(EDGES.on)(()=>{try{
      until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
      Quest chats: set EDGES.lockMsg[id] for a hint and call EDGES.open(id) when the quest opens the way. */
   EDGES.lockMsg={};EDGES.gm=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};/* GM accounts walk everywhere (Paul, 13 Dec 2026: 'ตั้งให้ GM เดินไปได้ทุกที่') */
-  EDGES.opened=id=>EDGES_LAB||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
+  /* EDGES.gated[id]=1: a map that waits for its opening quest even before it is in EDGES_LIVE_IDS (Fremantle group, Look Lab).
+     ?edgelock keeps quest locks on inside the Look Lab, so the opening quests can be played there (GM accounts still walk everywhere). */
+  EDGES.gated={};EDGES.labLock=/[?&#]edgelock\b/.test(location.search+location.hash);
+  EDGES.opened=id=>(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
   EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
-  const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town'};
-  if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!EDGES.liveIds.includes(g.to)||EDGES.liveIds.includes(g.k)||EDGES.opened(g.to))return null;
+  const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town',freo:'the shopkeepers of Fremantle'};
+  /* a gate is shut when it leads into a quest-locked map that is not open yet; the way back to the parent town is never shut */
+  if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!(EDGES.liveIds.includes(g.to)||EDGES.gated[g.to])||(EDGES.liveIds.includes(g.k)&&!EDGES.gated[g.to])||EDGES.opened(g.to))return null;
     return EDGES.lockMsg[g.to]||('🔒 '+g.label+' is closed for now. Ask '+(PAR_HINT[g.k]||'around town')+' (coming soon).');};
   setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
       EDGES.gates.forEach(g=>{if(g.k!==z)return;if(!place(g))return;if(g.arrow)g.arrow.material.opacity=.45+Math.sin(t*3)*.3;
@@ -153,7 +157,7 @@ if(EDGES.on)(()=>{try{
       player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2);S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;try{save();}catch(e){}},700);}
   EDGES.hop=hop;
   {const _b2=buildTargets;buildTargets=function(){const TT=_b2.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.doors.forEach(D=>{
-      if(D.a===z&&Math.hypot(player.x-D.pos[0],player.z-D.pos[1])<8)TT.push({x:D.pos[0],z:D.pos[1],r:1.8,label:D.in,act:()=>{try{tripEnsure(D.b);}catch(e){}const T=TRIPS[D.b];const a=D.bPos||(T&&T.K&&T.K.arrive);if(a)hop(a[0],a[1],nameOf(D.b),D.b);}});
+      if(D.a===z&&Math.hypot(player.x-D.pos[0],player.z-D.pos[1])<8)TT.push({x:D.pos[0],z:D.pos[1],r:1.8,label:(()=>{let m=null;try{m=EDGES.lockFn&&EDGES.lockFn({k:D.a,to:D.b,label:nameOf(D.b)});}catch(e){}return m?D.in.replace(/^\S+/,'🔒'):D.in;})(),act:()=>{let m=null;try{m=EDGES.lockFn&&EDGES.lockFn({k:D.a,to:D.b,label:nameOf(D.b)});}catch(e){}if(m){toast(m,3);return;}try{tripEnsure(D.b);}catch(e){}const T=TRIPS[D.b];const a=D.bPos||(T&&T.K&&T.K.arrive);if(a)hop(a[0],a[1],nameOf(D.b),D.b);}});
       if(D.b===z){const T=TRIPS[D.b];const o=D.bPos||(T&&T.K&&T.K.door)||(T&&T.K&&T.K.arrive);if(o)TT.push({x:o[0],z:o[1]+1.2,r:1.8,label:D.out,act:()=>hop(D.pos[0],D.pos[1]+1.5,nameOf(D.a),null)});}});}catch(e){}return TT;};}
   (function drop(){if(!EDGES.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!EDGES.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){const k=EDGES.drop[1];if(TRIPS[k]){EDGES.went=1;try{tripEnsure(k);}catch(e){}
         transit=true;fadeTarget=.95;setTimeout(()=>{const a=TRIPS[k].K.arrive;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}updateCamera(0,true);fadeTarget=0;transit=false;toast(TRIPS[k].title,2.2);},700);return;}}}catch(e){}setTimeout(drop,800);})();

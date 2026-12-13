@@ -142,38 +142,46 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
 
   /* ======================= Fremantle · Boat Harbour (south of Fremantle) ======================= */
   {const shoreZ=lx=>4+2*Math.sin(lx*.05);/* land to the south (+z), the harbour basin to the north */
-    const PENS=[[-22,-6,-30],[-8,-6,-30],[6,-6,-30]],MKT={x:20,z:12},YARD={x:-26,z:14};
+    /* layout 2 (Paul, 13 Dec 2026: 'เช็กหน้าร้านใน Boat Harbour และ NPC 3 ตัว ว่าหาเจอง่าย'): the three shops sit right on the road from the gate,
+       fronts to the camera on Harbour Street (z 26.5) and the chippy beside the arrival spot; each keeper stands at the road end of their shop front.
+       The pens now start at the quay (they used to start 9 units out in the water, so nobody could walk onto them). */
+    const PENS=[[-22,3,-22],[-8,3,-22],[6,3,-22]],MKT={x:12,z:21},YARD={x:-12,z:21},CHIP={x:7,z:34};
+    const MARGE=[5.6,25.4],WES=[-5.6,25.4],LOU=[4.1,37.3];/* Marge and Wes flank the road at the Harbour Street corner, Lou beside the arrival spot */
     const C=EDGEMAP.make({id:'fharb',cx:3470,half:50,title:'Fremantle · Boat Harbour',eb:'Fishing boats, fish market and boatyard',bg:'#3a8aa8',sea:true,WL:-1.4,
       palette:{g0:'#6e8a44',g1:'#7a924c',g2:'#86985a',g3:'#929e62',g4:'#9aa86a',dry:'#b8a878',path:'#c8bca4',pathE:'#a89a84',gravel:'#b0a894',rock:'#9a948a'},
-      arrive:[0,38],note:'Walk back up the signposted road to Fremantle.',
+      arrive:[0,40],note:'Fish Market, Boatyard and Chippy on Harbour Street · walk back up the road to Fremantle.',
       hAt:(lx,lz)=>{const d=lz-shoreZ(lx);if(d>0)return 2;if(d>-2.5)return .08+(d+2.5)*.7;return Math.max(-2.8,-.5+(d+2.5)*.12);},
-      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4},{pts:[[-27,22.8],[21,22.8]],w:1.8}],
-      keepOut:(x,z)=>(x>13&&x<27&&z>11&&z<24.5)||(x>-32&&x<-20&&z>11&&z<24.5)||(x>4.5&&x<11.5&&z>25&&z<32.5),
-      trees:[[-44,30],[-38,40],[44,30],[38,42],[-12,30],[12,30],[-44,16],[44,18]].map(([x,z],i)=>({k:i%2?'norfolk':'pep',x,z,s:.8+(i%3)*.15})),
-      fol:{tuft:.25,flower:.25,bush:.15,tree:0},life:{gull:10,pelican:3,dolphin:1,boat:0,flock:1},
+      paths:[{pts:[[0,46],[0,26.5],[0,8]],w:3,kind:'gravel'},{pts:[[-30,9],[30,9]],w:2.4},{pts:[[-24,26.5],[22,26.5]],w:2.2}],
+      keepOut:(x,z)=>(x>5&&x<19.5&&z>16&&z<28.5)||(x>-19.5&&x<-5&&z>16&&z<28.5)||(x>3&&x<11&&z>30.5&&z<39)||(x>-27&&x<-16&&z>11&&z<19)||Math.abs(x)<3.2||(z>24.5&&z<28.6&&x>-26&&x<24)||(z>36&&z<44&&Math.abs(x)<6),
+      trees:[[-44,30],[-38,42],[44,30],[38,42],[-44,16],[44,18],[-31,37],[31,37],[-24,44],[24,44]].map(([x,z],i)=>({k:i%2?'norfolk':'pep',x,z,s:.8+(i%3)*.15})),
+      fol:{tuft:.2,flower:.25,bush:.05,tree:0},life:{gull:10,pelican:3,dolphin:1,boat:0,flock:1},
       build:(R,C)=>{/* the stone sea wall and quay along the shore, timber pens out into the basin */
         for(let x=-48;x<48;x+=4){const z=shoreZ(x+2);C.bx(R,4.2,1.7,1.4,'#b8b2a4',x+2,-.75,z-.6);}
         C.deck(-48,shoreZ(0)-1.4,48,shoreZ(0)+.4,.12);
         PENS.forEach(([x,z1,z2])=>{const m=C.planks(2.2,Math.abs(z2-z1),'#b48a5a','#6e4e2e');C.bx(R,2.2,.22,Math.abs(z2-z1),m,x,.01,(z1+z2)/2);C.deck(x-1.1,z2,x+1.1,z1+1,.12);
-          for(let z=z2+.5;z<z1;z+=3)[x-1.05,x+1.05].forEach(px=>C.cy(R,.15,2.6,'#5e4430',px,-1.2,z));
-          C.veh('fishingboat',x+3.2,z2+8,{rot:Math.PI/2});C.veh(x>0?'speedboat':'fishingboat',x-3.2,z2+14,{rot:-Math.PI/2});});
+          for(let z=z2+.5;z<z1-1.5;z+=3)[x-1.05,x+1.05].forEach(px=>C.cy(R,.15,2.6,'#5e4430',px,-1.2,z));
+          C.veh('fishingboat',x+3.2,z2+6,{rot:Math.PI/2});C.veh(x>0?'speedboat':'fishingboat',x-3.2,z2+12,{rot:-Math.PI/2});});
         C.veh('yacht',26,-24,{rot:.3});C.veh('houseboat',-36,-20,{rot:-.4});
-        C.bld({x:MKT.x,z:MKT.z+4,rot:0,w:10,d:6,floors:1,style:'heritage',wall:'#e8dcc4',roof:'gable',roofColor:'#2f6a8a',verandah:true,sign:'FISH MARKET'});
-        C.bld({x:YARD.x,z:YARD.z+4,rot:0,w:9,d:6,floors:1,style:'heritage',wall:'#c9c2b4',roof:'gable',roofColor:'#8f969b',sign:'BOATYARD'});
-        C.bld({x:8,z:28,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
-        /* the harbour folk stand at their shop fronts (Paul, 13 Dec 2026: 'mapนี้จะไปหา npc ที่ท่าเรือยังไง'), with a signpost at the road */
-        C.npc(R,'mina',{name:'Auctioneer Marge',cloth:{shirt:'#2f6a8a',apron:'#f4f0e6'},hat:{k:'cap',c:'#2f6a8a',b:'#1e4a64'}},MKT.x-3,MKT.z+7.6,0);
-        C.npc(R,'bob',{name:'Shipwright Wes',cloth:{shirt:'#c86a2a',pants:'#3a4a6a',apron:'#8a6a4a',shorts:false}},YARD.x+3,YARD.z+7.6,0);
-        C.npc(R,'remy',{name:'Chippy Lou',cloth:{shirt:'#f4f0e6',apron:'#2f8ac8'}},10.2,30.7,-.3);
-        C.prop('arrowpost',2.4,23.6,{arrows:['FISH MARKET','BOATYARD','CHIPPY']});
-        /* a boat up on stands in the yard */
-        {const g=new THREE.Group();g.position.set(YARD.x+7,0,YARD.z-1);g.rotation.y=.2;R.add(g);[-2,0,2].forEach(x=>C.bx(g,.3,1.2,1.6,'#7a5a3a',x,.6,0));const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshLambertMaterial({color:'#e8e2d4'}));h.scale.set(3.6,.9,1.1);h.position.y=1.7;g.add(h);C.solid(YARD.x+3,YARD.z-2.6,YARD.x+11,YARD.z+.6);}
-        [[-6,8],[8,8],[-18,8],[18,8]].forEach(([x,z])=>C.prop('lamp',x,z));[[-12,8.6],[12,8.6]].forEach(([x,z])=>C.prop('bench',x,z,{rot:Math.PI}));
-        C.prop('sign',-4,40,{text:['FISHING BOAT','HARBOUR'],rot:.2});[[-28,-34],[28,-36]].forEach(([x,z])=>C.prop('buoy',x,z));},
-      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x-3,z:MKT.z+8.6,r:2,label:'🐟 Talk to Auctioneer Marge · morning fish auction',act:auction});
-        TT.push({x:C.CX+YARD.x+3,z:YARD.z+8.6,r:2,label:'🔧 Talk to Shipwright Wes · help in the boatyard',act:yard});
-        TT.push({x:C.CX+10.2,z:31.6,r:1.8,label:'🍟 Chippy Lou · fish and chips',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
-        PENS.forEach(([x])=>TT.push({x:C.CX+x,z:-26,r:1.4,label:'🎣 Fish off the pen',act:()=>{try{startFishing({name:'the boat harbour',boat:false,x:C.CX+x,z:-26});}catch(e){}}}));}});
+        C.bld({x:MKT.x,z:MKT.z,rot:0,w:10,d:6,floors:1,style:'heritage',wall:'#e8dcc4',roof:'gable',roofColor:'#2f6a8a',verandah:true,sign:'FISH MARKET'});
+        C.bld({x:YARD.x,z:YARD.z,rot:0,w:9,d:6,floors:1,style:'heritage',wall:'#c9c2b4',roof:'gable',roofColor:'#8f969b',sign:'BOATYARD'});
+        C.bld({x:CHIP.x,z:CHIP.z,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        C.npc(R,'mina',{name:'Auctioneer Marge',cloth:{shirt:'#2f6a8a',apron:'#f4f0e6'},hat:{k:'cap',c:'#2f6a8a',b:'#1e4a64'}},MARGE[0],MARGE[1],-.35);
+        C.npc(R,'bob',{name:'Shipwright Wes',cloth:{shirt:'#c86a2a',pants:'#3a4a6a',apron:'#8a6a4a',shorts:false}},WES[0],WES[1],.35);
+        C.npc(R,'remy',{name:'Chippy Lou',cloth:{shirt:'#f4f0e6',apron:'#2f8ac8'}},LOU[0],LOU[1],-.4);
+        /* signposts: at the arrival spot and at the Harbour Street crossroads */
+        C.prop('arrowpost',2.6,42,{arrows:['FISH MARKET','BOATYARD','CHIPPY']});C.prop('arrowpost',-2.6,28.6,{arrows:['FISH MARKET','BOATYARD','PENS']});
+        /* fish crates and a chalkboard out front of the market, timber stacks by the boatyard: shop fronts read at a glance */
+        [[15,24.8],[16.3,24.8],[15.6,25.5]].forEach(([x,z])=>C.bx(R,.9,.45,.6,'#5a7a9a',x,.23,z));C.bx(R,.08,1,.7,'#2f3a33',11,.5,24.9);
+        [[-15,24.9],[-15.6,24.9]].forEach(([x,z],i)=>C.bx(R,.5,.25+i*.25,2.4,'#b48a5a',x,.12+i*.12,z,Math.PI/2));
+        /* a boat up on stands beside the boatyard */
+        {const g=new THREE.Group();g.position.set(-22,0,15);g.rotation.y=.2;R.add(g);[-2,0,2].forEach(x=>C.bx(g,.3,1.2,1.6,'#7a5a3a',x,.6,0));const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshLambertMaterial({color:'#e8e2d4'}));h.scale.set(3.6,.9,1.1);h.position.y=1.7;g.add(h);C.solid(-26,13.4,-18,16.6);}
+        [[-6,8],[8,8],[-18,8],[18,8],[-4,27.8],[4,24.6]].forEach(([x,z])=>C.prop('lamp',x,z));[[-12,8.6],[12,8.6]].forEach(([x,z])=>C.prop('bench',x,z,{rot:Math.PI}));
+        C.prop('sign',-4.2,40,{text:['FISHING BOAT','HARBOUR'],rot:.2});[[-28,-34],[28,-36]].forEach(([x,z])=>C.prop('buoy',x,z));},
+      targets:(TT,C)=>{TT.push({x:C.CX+MARGE[0],z:MARGE[1]+.9,r:2,label:'🐟 Talk to Auctioneer Marge · morning fish auction',act:auction});
+        TT.push({x:C.CX+WES[0],z:WES[1]+.9,r:2,label:'🔧 Talk to Shipwright Wes · help in the boatyard',act:yard});
+        TT.push({x:C.CX+LOU[0],z:LOU[1]+.9,r:1.8,label:'🍟 Chippy Lou · fish and chips',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
+        PENS.forEach(([x])=>TT.push({x:C.CX+x,z:-19,r:1.4,label:'🎣 Fish off the pen',act:()=>{try{startFishing({name:'the boat harbour',boat:false,x:C.CX+x,z:-19});}catch(e){}}}));}});
+    C.SPOTS={marge:MARGE,wes:WES,lou:LOU};
     function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer Marge',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
       if(S.harb.auc===d){say([{who:'Auctioneer Marge',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
       let pool=[];try{pool=FISH.filter(f=>!f.junk&&f.r>=3);}catch(e){}const f=pool.length?pool[d%pool.length]:null;if(!f){toast('No rare catch today',1.6);return;}const price=rw(40);
