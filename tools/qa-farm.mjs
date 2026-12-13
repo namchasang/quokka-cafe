@@ -10,8 +10,8 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
 pg.on('console', m => { const t = m.text(); if (m.type() === 'error' && !/Failed to load|net::|favicon|api\/config/.test(t)) errs.push(t.slice(0, 200)); if (/FARM/.test(t)) console.log(t); });
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
-await pg.addInitScript(g => { try { localStorage.setItem('qc-gfx', g); } catch (e) { } }, gfx);
-await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?farm`, { waitUntil: 'commit', timeout: 120000 });
+await pg.addInitScript(g => { try { localStorage.setItem('qc-gfx', g); localStorage.setItem('qc-radio-tip', '1'); } catch (e) { } }, gfx);
+await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?${process.env.FARMQ||"farm"}`, { waitUntil: 'commit', timeout: 120000 });
 await pg.waitForFunction(() => window.__t && window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"), null, { timeout: 300000, polling: 2000 });
 await pg.evaluate(() => { const T = window.__t; T.ev("try{localStorage.removeItem('qc-slot1')}catch(e){}"); T.startGame({}); T.ev("dlgQ=[];dlgDone=null;ui.dlg.hidden=true;"); });
 await pg.waitForFunction(() => window.__t.ev("!!(__FARM.oldGarden!==undefined&&PLOTS.length>=20)"), null, { timeout: 120000, polling: 1000 });

@@ -26,4 +26,5 @@ await pg.evaluate(() => __GLAB.set('props')); await shot('props');
 await pg.evaluate(() => __GLAB.look(-5, 0, -2, 12)); await shot('props_a');
 await pg.evaluate(() => __GLAB.look(5, 0, 3, 12)); await shot('props_b');
 await pg.evaluate(() => __GLAB.set('farm')); await shot('farm');
+for (const [i, L] of JSON.parse(process.env.LOOKS || '[]').entries()) { await pg.evaluate(l => __GLAB.look(...l), L); await shot('look' + i); }
 console.log(JSON.stringify({ kinds: K.length, errs })); await b.close(); srv.close();

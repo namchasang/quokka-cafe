@@ -13,7 +13,7 @@ input[type=range]{width:100%}#hint{position:fixed;right:10px;bottom:10px;backgro
 <h4>ผัก (แตะเพื่อดูใกล้)</h4><div class="list" id="list"></div>
 <h4>ลม</h4><input type="range" id="wind" min="0" max="3" step=".1" value="1">
 <h4>ลอง</h4><div class="row"><button id="bWater">💧 รดน้ำทุกแปลง</button><button id="bHarv">🧺 เก็บเกี่ยวแถวพร้อมเก็บ</button><button id="bReset">↺ ปลูกใหม่</button><button id="bNight">🌙</button></div>
-<h4>Graphics</h4><div class="row" id="gfx"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high" class="on">High</button></div>
+<h4>รายละเอียด</h4><div class="row"><button onclick="location.search=location.search.replace(/&?detail=0/,'')+(/detail=0/.test(location.search)?'':(location.search?'&':'?')+'detail=0')">สลับ แบบละเอียด / แบบเรียบ</button></div><h4>Graphics</h4><div class="row" id="gfx"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high" class="on">High</button></div>
 <div id="stat" style="margin-top:8px;font-weight:500;font-size:11.5px;color:#6a5a4a"></div>
 </div></div><div id="hint">ลากเพื่อหมุนกล้อง · หมุนล้อเพื่อซูม</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -27,7 +27,7 @@ const scene=new THREE.Scene();const DAY=new THREE.Color('#cfe8f2'),NIGHT=new THR
 const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,400);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;
 const hemi=new THREE.HemisphereLight(0xdff2ff,0xa89070,.7),sun=new THREE.DirectionalLight(0xfff0d8,1.0);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:120});scene.add(hemi,sun,sun.target);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:new THREE.Color('#e2c48e').convertSRGBToLinear()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-let Q=(location.search.match(/q=(low|medium|high)/)||[])[1]||'high';let E=GARDEN_ENGINE.create({gammaOut:false,quality:Q});
+let Q=(location.search.match(/q=(low|medium|high)/)||[])[1]||'high';const DET=!/detail=0/.test(location.search);let E=GARDEN_ENGINE.create({gammaOut:false,quality:Q,detail:DET});
 const KEYS=Object.keys(GARDEN_ENGINE.KINDS),SX=2.6,SZ=2.3;let root=new THREE.Group();scene.add(root);let beds=[],sel=null,view=(location.search.match(/v=(\w+)/)||[])[1]||'crops';
 function label(t){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.fillStyle='rgba(251,244,228,.95)';x.fillRect(4,6,248,44);x.fillStyle='#3a2a1a';x.font='700 24px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,29);
   const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.scale.set(2.2,.48,1);s.renderOrder=9;return s;}
@@ -42,11 +42,11 @@ function build(){scene.remove(root);root=new THREE.Group();scene.add(root);beds=
       const g=E.prop(k,o);g.position.set((c-1.5)*5,0,(r-1.5)*5);root.add(g);const lb=label(k);lb.position.set((c-1.5)*5,3.2,(r-1.5)*5);root.add(lb);});
     [['plank',13],['brick',16]].forEach(([st,x])=>{const g=E.prop('path',{pts:[[x,-4],[x,1],[x+2.5,4]],w:1.2,style:st});root.add(g);const lb=label('path '+st);lb.position.set(x,2.4,-4);root.add(lb);});
     const bd=E.bed(2.4,1.4);bd.position.set(9,0,0);root.add(bd);const lb=label('bed');lb.position.set(9,3,0);root.add(lb);if(kip){kip.root.position.set(8,0,3);kip.root.rotation.y=-.4;}look(0,0,0,26);}
-  else{/* a small farm corner like Paul's painting */const shed=E.prop('shed',{});shed.position.set(-6,0,-4);root.add(shed);const t=E.prop('tank',{});t.position.set(-2.6,0,-5.4);root.add(t);
+  else{/* a small farm corner like Paul's painting */const shed=E.prop('shed',{pipeTo:[3.4,-1.4,2.2]});shed.position.set(-6,0,-4);root.add(shed);const t=E.prop('tank',{});t.position.set(-2.6,0,-5.4);root.add(t);
     const br=E.prop('barrow',{});br.position.set(-3.4,0,-2);br.rotation.y=.5;root.add(br);const f=E.prop('fence',{lines:[[-9,-7],[8,-7],[8,7]]});root.add(f);const w=E.prop('wall',{lines:[[-9,-7.8],[8,-7.8]]});root.add(w);
     const fl=E.prop('flowers',{lines:[[-9,7.6],[6,7.6]]});root.add(fl);const sc=E.prop('scarecrow',{});sc.position.set(6,0,-4.5);root.add(sc);const ar=E.prop('arch',{});ar.position.set(0,0,6.8);root.add(ar);
     const pa=E.prop('path',{pts:[[0,7.5],[0,-6]],w:1.2});root.add(pa);const ca=E.prop('can',{});ca.position.set(-1,0,3.4);root.add(ca);
-    const pick=['tom','pump','straw','lemon','bokchoy','chili','basil','apple'];pick.forEach((k,i)=>{const c=i%4,r=(i/4)|0;const g=E.bed(1.9,1.36,{quiet:true});g.position.set((c<2?-1:1)*(Math.abs(c-1.5)*2.8+.8),0,r*2.6-2);root.add(g);beds.push({g,k,st:2});});plantAll();
+    const pick=['tom','pump','straw','lemon','bokchoy','chili','basil','apple'];pick.forEach((k,i)=>{const c=i%4,r=(i/4)|0;const g=E.bed(1.9,1.36,{quiet:true,flowers:i%3===0});g.position.set((c<2?-1:1)*(Math.abs(c-1.5)*2.8+.8),0,r*2.6-2);root.add(g);beds.push({g,k,st:2});});plantAll();
     if(kip){kip.root.position.set(-1.2,0,2.5);kip.root.rotation.y=.4;}look(0,0,0,18);}
   stat();}
 function look(x,y,z,d){ctl.target.set(x,y+.5,z);cam.position.set(x+d*.55,d*.62,z+d*.8);}
@@ -55,7 +55,7 @@ const L=document.getElementById('list');KEYS.forEach((k,i)=>{const d=document.cr
   L.querySelectorAll('div').forEach(x=>x.classList.toggle('on',x===d));look(0,0,(i-KEYS.length/2)*SZ,5.5);if(kip){kip.root.position.set(SX*1.9,0,(i-KEYS.length/2)*SZ+.6);}};L.appendChild(d);});
 function views(){document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));}
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{view=b.dataset.v;views();build();});views();
-document.querySelectorAll('#gfx button').forEach(b=>{b.classList.toggle('on',b.dataset.q===Q);b.onclick=()=>{Q=b.dataset.q;E=GARDEN_ENGINE.create({gammaOut:false,quality:Q});document.querySelectorAll('#gfx button').forEach(x=>x.classList.toggle('on',x===b));build();};});
+document.querySelectorAll('#gfx button').forEach(b=>{b.classList.toggle('on',b.dataset.q===Q);b.onclick=()=>{Q=b.dataset.q;E=GARDEN_ENGINE.create({gammaOut:false,quality:Q,detail:DET});document.querySelectorAll('#gfx button').forEach(x=>x.classList.toggle('on',x===b));build();};});
 let wind=1;document.getElementById('wind').oninput=e=>wind=+e.target.value;
 document.getElementById('bWater').onclick=()=>beds.forEach(B=>B.g.setWet(true));
 document.getElementById('bHarv').onclick=()=>beds.forEach(B=>{if(B.st===2&&B.crop){const c=B.crop;B.crop=null;E.pop(c);}});
