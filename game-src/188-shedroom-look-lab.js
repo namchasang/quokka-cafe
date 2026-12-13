@@ -17,7 +17,14 @@ const QSHED={on:(SHEDROOM_LIVE||/[?&#](shedroom|qshed)\b/.test(location.search+l
 window.__QSHED=QSHED;
 if(QSHED.on)(()=>{try{
   const k='qshed',CX=QSHED.CX,CZ=QSHED.CZ,FX=FARM.CX,FZ=FARM.CZ;
-  const T=TRIPS[k]={x1:CX-40,x2:CX+40,z1:-40,z2:40,tour:null,name:'Quokka Shed',title:'Quokka Shed',bg:'#c8a878'};
+  const T=TRIPS[k]={x1:CX-40,x2:CX+40,z1:-40,z2:40,tour:null,name:'Quokka Shed',title:'Quokka Shed',bg:'#c8a878',note:'Kip’s room at Quokka Farm.'};
+  /* HUD sub line and quest pin in the farm and the shed (Paul's screenshot, 13 Dec 2026: 'Your car waits in the car park' and
+     'Ferry back to Rottnest · 88476 m'): the farm and the room get their own note, and the trip-map ferry fallback points at the way out */
+  try{if(TRIPS.farm&&!TRIPS.farm.note)TRIPS.farm.note='Kip’s garden by the bay.';}catch(e){}
+  try{const _qt=questTarget;questTarget=function(){const t=_qt.apply(this,arguments);try{
+    if(t&&t.label==='Ferry back to Rottnest'){const z=zoneOf(player.x);
+      if(z==='qshed')return{x:CX+2.4,z:CZ+RD-.5,label:'Back to the farm'};
+      if(z==='farm')return{x:FARM.CX,z:FARM.CZ+9.4,label:'Back to Rottnest'};}}catch(e){}return t;};}catch(e){console.warn('qshed questTarget',e);}
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
   const RW=4,RD=3,WH=2.6;/* room half sizes (floor x -4..4, z -3..3) and wall height */
   const ARR=[CX-2.4,CZ+2.1];
@@ -37,7 +44,7 @@ if(QSHED.on)(()=>{try{
     /* the yard outside and the floor of timber boards */
     /* Paul's painting of the sunny coastal meadow (13 Dec 2026: 'เอาภาพนี้ใส่ background ข้างใต้ shed') fills the view behind the room:
        a camera-facing backdrop far behind it, sized to cover the screen every frame (no fog, drawn first) */
-    {const tx=new THREE.TextureLoader().load('art/scenes/quokka-shed-meadow.webp');tx.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:THREE.LinearEncoding;
+    {const tx=new THREE.TextureLoader().load('art/scenes/quokka-shed-path.webp');/* Paul, 13 Dec 2026: new backdrop (sandy paths, fences, bay) */tx.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:THREE.LinearEncoding;
       const bd=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,depthWrite:false,depthTest:false,fog:false}));bd.renderOrder=-5;bd.frustumCulled=false;bd.visible=false;scene.add(bd);QSHED.backdrop=bd;}
     const fl=tex(x=>{for(let i=0;i<8;i++){x.fillStyle=['#b88a58','#a87a4a','#c4955f','#b0804e'][i%4];x.fillRect(0,i*16,128,16);x.fillStyle='rgba(60,30,10,.35)';x.fillRect(0,i*16+15,128,1);x.fillRect((i*37)%128,i*16,1,16);}},[3,2.4]);
     bx(RW*2,.1,RD*2,new THREE.MeshLambertMaterial({map:fl}),0,-.05,0);
