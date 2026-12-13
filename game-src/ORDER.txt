@@ -308,6 +308,7 @@
 188-decoshop-look-lab.js
 188-wharf2-look-lab.js
 188-wharf-gus.js
+188-wharfplaza-look-lab.js
 188-hq-rottnest.js
 188-menu-words.js
 188-map2.js

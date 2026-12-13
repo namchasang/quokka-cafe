@@ -315,18 +315,19 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-decoshop-look-lab.js | 30760-30839 | 9 | DECOSHOP_LIVE, DSHOP |
 | 188-wharf2-look-lab.js | 30840-30930 | 12 | WHARF2_LIVE, WHARF2 |
 | 188-wharf-gus.js | 30931-30963 | 3 | WHARFGUS_LIVE |
-| 188-hq-rottnest.js | 30964-31006 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 31007-31032 | 4 |  |
-| 188-map2.js | 31033-31228 | 26 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 31229-31255 | 3 |  |
-| 188-theme-intro.js | 31256-31302 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31303-31464 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31465-31562 | 10 | WREG |
-| 188-timber-flag.js | 31563-31570 | 1 |  |
-| 188-edges-look-lab.js | 31571-31729 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31730-31957 | 31 |  |
-| 188-cbd2-look-lab.js | 31958-32032 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32033-32252 | 35 |  |
-| 188-worldmap2-look-lab.js | 32253-32395 | 19 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32396-32753 | 49 | TIMBER_LIVE, TIMBER |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32754-32775 | 3 | SHOT |
+| 188-wharfplaza-look-lab.js | 30964-31033 | 8 | WHARFPLAZA_LIVE, WPZ |
+| 188-hq-rottnest.js | 31034-31076 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 31077-31102 | 4 |  |
+| 188-map2.js | 31103-31298 | 26 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 31299-31325 | 3 |  |
+| 188-theme-intro.js | 31326-31372 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31373-31534 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31535-31632 | 10 | WREG |
+| 188-timber-flag.js | 31633-31640 | 1 |  |
+| 188-edges-look-lab.js | 31641-31799 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31800-32027 | 31 |  |
+| 188-cbd2-look-lab.js | 32028-32102 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32103-32322 | 35 |  |
+| 188-worldmap2-look-lab.js | 32323-32465 | 19 | WORLDMAP2_LIVE, WM2 |
+| 188-timbertown-look-lab.js | 32466-32823 | 49 | TIMBER_LIVE, TIMBER |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32824-32845 | 3 | SHOT |
