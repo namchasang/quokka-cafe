@@ -28605,7 +28605,7 @@ const SETS=[
  {id:'ds',name:'Beach shack',gem:350,parts:[['ds1','Deck chair'],['ds2','Straw umbrella'],['ds3','Surfboard by the wall'],['ds4','Hammock']]},
  {id:'dw',name:'Wildflower garden',gem:400,parts:[['dw1','Wildflower pot'],['dw2','Garden arch'],['dw3','Painted bench'],['dw4','Chalk sign']]}];
 if(typeof DECOKIT!=='undefined'&&DECOKIT.PACKS&&DECOKIT.PACKS.thai)SETS.push({id:'pk_thai',name:DECOKIT.PACKS.thai.n,gem:400,dk:DECOKIT.PACKS.thai.items,note:'Was A$2.99; now 400 gems in the gem shop'});
-const GEMP=[{id:'p1',name:'Handful',n:120,aud:'1.99'},{id:'p2',name:'Small pouch',n:330,aud:'4.99'},{id:'p3',name:'Big pouch',n:650,aud:'9.99'},{id:'p4',name:'Chest',n:1400,aud:'19.99'},{id:'p5',name:'Treasure chest',n:3000,aud:'39.99'},{id:'pw',name:'Welcome pack',n:350,aud:'4.99',note:'Once only · + Rottnest stripe tee and sunglasses'}];
+const GEMP=[{id:'p1',name:'Handful',n:120,aud:'1.99'},{id:'p2',name:'Small pouch',n:330,aud:'4.99'},{id:'p3',name:'Big pouch',n:650,aud:'9.99'},{id:'p4',name:'Chest',n:1400,aud:'19.99'},{id:'p5',name:'Treasure chest',n:3000,aud:'39.99'},{id:'pw',name:'Welcome pack',n:350,aud:'4.99',note:'A welcome price for new players'}];
 GAR.data={RIDES,CARSL,INT,BOATSL,SETS,GEMP};
 // ---------- state ----------
 const G0=()=>S.garage||(S.garage={look:'bike',int:'int_wood',own:{}});
@@ -28614,7 +28614,7 @@ const G0=()=>S.garage||(S.garage={look:'bike',int:'int_wood',own:{}});
 // A pack opens its Payment Link with ?client_reference_id=<Supabase user id>; the webhook credits the gems; the game polls qc_me.
 // Owned gem items live in qc_accounts.owned (server), never in localStorage. Only items Kip can use in the world are for sale:
 // rides (ride_<id>) and decor sets (set_<id>); cars, boats and van bedrooms stay 'coming soon' until they work in the world.
-const GEM_LINKS={p1:'',p2:'',p3:'',p4:'',p5:'',pw:''};/* Stripe Payment Link URLs (https://buy.stripe.com/...), filled in once Paul makes them */
+const GEM_LINKS={p1:'https://buy.stripe.com/28E5kD8JC8EKfSl2ZIcwg02',p2:'https://buy.stripe.com/4gM4gze3W1cidKdfMucwg03',p3:'https://buy.stripe.com/bJe5kDf807AGbC543Mcwg04',p4:'https://buy.stripe.com/28E8wP7Fy08e9tXeIqcwg05',p5:'https://buy.stripe.com/6oU7sL6Bu08e49DgQycwg06',pw:'https://buy.stripe.com/8x24gz2le3kqbC58k2cwg07'};/* Stripe Payment Link URLs (https://buy.stripe.com/...), filled in once Paul makes them */
 const ME=()=>{try{return AUTH.me||null;}catch(e){return null;}},SIGNED=()=>{try{return !!(AUTH.s&&AUTH.user&&AUTH.user.id);}catch(e){return false;}};
 const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();return !!(m&&m.owned&&m.owned[k]);};
 const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
