@@ -42,7 +42,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
     {id:'brk',zone:'brk',kind:'town',region:'outback',name:{en:'Brick Town',th:'บริคทาวน์'},tier:'free',status:'live',unlock:'brick',
       engines:['terrain','road','building','props','foliage','trees','life','minekit'],art:'art/scenes/brick-town.webp',stories:['brick'],
       gates:[{id:'brk-station-door',kind:'train',label:'Brick Town Station',to:'r2brk',via:'RAIL2.enter'},
-             {id:'brk-outpost',kind:'shuttle',label:'Shuttle to Brick Outpost',to:'outpost'}]},
+             {id:'brk-outpost',kind:'shuttle',label:'Shuttle to Brick Outpost',to:'outpost',via:'OUTPOST.enter'}]},
     // stations: their own small modules (train-system chat owns them); stations always open, the gate checks the town
     {id:'r2fre',zone:'r2fre',kind:'station',region:'south',station:'fre',name:{en:'Fremantle Station',th:'สถานีฟรีแมนเทิล'},tier:'free',status:'live',unlock:'rail2',
       engines:['stationkit','terrain','road','building','foliage','trees','life','vehicle'],art:'art/scenes/freo-station.webp',lines:['LOOP','BR'],
@@ -64,8 +64,9 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
       gates:[{id:'vp-station-door',kind:'train',label:'Victoria Park Station',to:'r2vp'}]},
     {id:'air',zone:'air',kind:'town',region:'south',name:{en:'Perth Airport',th:'สนามบินเพิร์ท'},tier:'free',status:'planned',soon:'Perth Airport opens soon',stories:['air'],
       gates:[{id:'air-station-door',kind:'train',label:'Airport Central',to:'r2air'}]},
-    {id:'outpost',zone:'outpost',kind:'town',region:'outback',name:{en:'Brick Outpost',th:'ท่าเรือบริคเอาท์โพสต์'},tier:'free',status:'planned',soon:'Brick Outpost is coming soon',
-      gates:[{id:'outpost-shuttle',kind:'shuttle',label:'Shuttle to Brick Town',to:'brk'},{id:'outpost-jetty',kind:'ferry',label:'Outpost jetty',to:'island'}]}
+    {id:'outpost',zone:'outpost',kind:'town',region:'outback',name:{en:'Brick Outpost',th:'ท่าเรือบริคเอาท์โพสต์'},tier:'free',status:T(()=>OUTPOST.live?'live':'lab','planned'),lab:'?outpost',soon:'Brick Outpost is coming soon',
+      engines:['islandmap','terrain','foliage','trees','life','sea','building','stationkit','vehicle','minekit','props'],
+      gates:[{id:'outpost-shuttle',kind:'shuttle',label:'Shuttle to Brick Town',to:'brk',via:'OUTPOST.shuttle'},{id:'outpost-jetty',kind:'ferry',label:'Outpost jetty',to:'island',via:'OUTPOST.ferry'}]}
   ];
   const BY={};M.forEach(m=>BY[m.id]=m);
   WREG.modules=M;WREG.list=()=>M.slice();WREG.get=id=>BY[id]||null;

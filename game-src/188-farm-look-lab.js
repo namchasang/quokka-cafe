@@ -110,7 +110,7 @@ if(FARM.on)(()=>{try{
     [-1.15,1.4,3.95,6.5].forEach((z,i)=>put('path',0,0,{pts:[[-5.6,z],[8.1,z]],w:i===3?.9:1.0,style:'plank',seed:20+i}));put('arch',5.3,-5.4,{w:1.7,h:2,flower:'#b48ae6'},Math.PI/2);
     /* bench, lamp, sign, tap from the Props Engine */
     try{const PG=new THREE.Group();Y.add(PG);P=PropsEngine.create({scene:PG,heightAt:()=>0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
-      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{lines:['QUOKKA','FARM'],rot:.3});}catch(e){}
+      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{text:['QUOKKA','FARM'],rot:.3});}catch(e){}
       try{P.add('tap',TANK.x+1.0,TANK.z+.2);}catch(e){}try{P.add('rock',-11.2,8.6,{scale:1.4});}catch(e){}
       PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
     /* clouds in the sky over the bay (the painting) */
