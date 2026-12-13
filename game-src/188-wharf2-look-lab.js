@@ -10,7 +10,7 @@
 // '🛠️ Wharf Builder' at the shore end: move it along the coast, turn it, make it longer/shorter, colours (deck, roof, kiosk, flag), decor
 // on/off; there is no remove (quest item, 🔒). Saved in S.wharf {dx,da,dl,st,it}. A change that would put the approach or head on land is
 // refused. QA: __WHARF2.set({...}) applies a config (returns false if refused), __WHARF2.openB()/closeB().
-var WHARF2_LIVE=false;
+var WHARF2_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้: wharf2' */
 const WHARF2={on:(WHARF2_LIVE||/[?&#]wharf2\b/.test(location.search+location.hash))&&!/[?&#]nowharf2\b/.test(location.search+location.hash),W:null};window.__WHARF2=WHARF2;
 if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
   const LEN=11,HL=7,HW=11,WID=3;
@@ -44,7 +44,12 @@ if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
   /* Kip on the wharf: its own walk height; posts, kiosk and shelter block, the rest is open */
   const onW=(x,z)=>WHARF2.W&&x<99.5?WHARF2.W.h(x,z):null;
   const _gy=groundY;groundY=function(x,z){const h=onW(x,z);if(h!=null)return h;return _gy(x,z);};
-  const _bl=blocked;_bl0=_bl;blocked=function(x,z){if(onW(x,z)!=null){for(const s of WHARF2.W.solids)if(Math.hypot(x-s[0],z-s[1])<s[2]+.2)return true;return false;}return _bl(x,z);};
+  /* the way on (Paul, 13 Dec 2026: 'จากทราย เดินขึ้นท่าเรือไม่ได้เลย'): the old island's coastline still calls the sand in front of the
+     boardwalk 'sea', so a corridor from the boardwalk's end 7 units inland, as wide as the wharf, is blocked only by real colliders */
+  const inWay=(x,z)=>{const W=WHARF2.W,p=WHARF2.p;if(!W||!p||x>99.5)return false;const sh=W.spots.shore,SWl=Math.hypot(sh[0]-p.x,sh[1]-p.z)-1.5,c=Math.cos(p.a),s=Math.sin(p.a),dx=x-p.x,dz=z-p.z,lx=dx*c+dz*s,lz=-dx*s+dz*c;
+    return lx>=-SWl-7&&lx<=0&&Math.abs(lz)<=WID/2+.7;};
+  const hitCol=(x,z)=>{try{for(const o of colliders)if(x>o.x1-.15&&x<o.x2+.15&&z>o.z1-.15&&z<o.z2+.15)return true;}catch(e){}return false;};
+  const _bl=blocked;_bl0=_bl;blocked=function(x,z){if(onW(x,z)!=null){for(const s of WHARF2.W.solids)if(Math.hypot(x-s[0],z-s[1])<s[2]+.2)return true;return false;}if(inWay(x,z))return hitCol(x,z);return _bl(x,z);};
   (function wait(){try{if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!WHARF2.W){hideOld();if(!build()){S.wharf=DEF();build();}if(WHARF2.W)return;}}catch(e){console.warn('wharf2',e);}setTimeout(wait,1200);})();
   let lt=performance.now();(function loop(){requestAnimationFrame(loop);const W=WHARF2.W;if(!W)return;const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;
     let on=true;try{on=zoneOf(camTarget.x)==='island';}catch(e){}W.root.visible=on;if(!on)return;

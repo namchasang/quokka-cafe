@@ -23,7 +23,8 @@ if(HOWTO.on){
   function chop(t){const h=H(),d=RDAY();if(h.chopDay!==d){h.chopDay=d;h.chopped=[];}if(h.chopped.includes(t.i)){toast('Already chopped this one today. Try another tree.',2);return;}
     h.chopped.push(t.i);const n=woodGet()+2;woodSet(n);h.woodTotal=(h.woodTotal||0)+2;try{sfx&&sfx('pop');}catch(e){}popText('+2 🪵 wood ('+n+')',{x:player.x,y:2.2,z:player.z});save();}
   /* ---------- 2. the fishing boat that buys fish ---------- */
-  function buildBuyer(){if(HOWTO.buyer||typeof BOAT==='undefined'||!BOAT.dock)return;let spot=null;
+  /* Paul, 13 Dec 2026: 'เอาเรือ we buy fish ออกจาก map': no trawler while the Fresh Market buys the fish (it is only the fallback) */
+  function buildBuyer(){if(HOWTO.buyer||typeof BOAT==='undefined'||!BOAT.dock)return;if(window.__FRESH&&__FRESH.on){HOWTO.buyer=null;HOWTO.noTrawler=1;return;}let spot=null;
     const other=[];try{(IBMAP.doc.biz||[]).forEach(b=>{other.push([-38-b.x/.855,-.5+b.z/.855]);});}catch(e){}
     for(let r=12;r<=30&&!spot;r+=2)for(let a=0;a<24&&!spot;a++){const t=a/24*6.283,x=BOAT.dock.x+Math.cos(t)*r,z=BOAT.dock.z+Math.sin(t)*r;try{if(landD(x,z)<-4||landD(x,z)===-9){let ok=true;for(let q=0;q<8;q++){const u=q/8*6.283;const d=landD(x+Math.cos(u)*4,z+Math.sin(u)*4);if(!(d<-2.5||d===-9)){ok=false;break;}}if(ok&&other.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))ok=false;if(ok)spot={x,z};}}catch(e){}}
     if(!spot)return;const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
@@ -36,7 +37,7 @@ if(HOWTO.on){
   function sellFish(){const n=(S.inv&&S.inv.fish)||0;if(!n){say([{who:'Skipper Dot',text:'G’day, Kip! Got any fish? Catch some round the island and bring them out here, we buy the lot.'}]);return;}
     const base=n*((CROPS.fish&&CROPS.fish.sell)||6),pay=Math.round(base*1.1);S.inv.fish=0;S.coins+=pay;S.earned=(S.earned||0)+pay;H().soldFish=(H().soldFish||0)+n;save();
     popText('+'+pay+' coins',{x:player.x,y:2.2,z:player.z});say([{who:'Skipper Dot',text:n+' fish! Lovely catch. That’s '+pay+' coins, a little extra for bringing them out to us.'}]);}
-  (function wait(){try{if(running&&typeof BOAT!=='undefined'&&BOAT.dock){buildBuyer();if(HOWTO.buyer)return;}}catch(e){}setTimeout(wait,1500);})();
+  (function wait(){try{if(running&&typeof BOAT!=='undefined'&&BOAT.dock){buildBuyer();if(HOWTO.buyer||HOWTO.noTrawler)return;}}catch(e){}setTimeout(wait,1500);})();
   setInterval(()=>{try{if(typeof BOAT!=='undefined'&&BOAT.on)H().boat=1;if(HOWTO.buyer){const t=performance.now()/1000;HOWTO.buyer.g.position.y=-.1+Math.sin(t*1.1)*.05;HOWTO.buyer.g.visible=zoneOf(camTarget.x)==='island';}}catch(e){}},200);
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{
     const t=nearTree();if(t)T.push({x:t.x,z:t.z,r:2.6,label:'🪓 Chop wood (+2) · you have '+woodGet(),act:()=>chop(t)});
