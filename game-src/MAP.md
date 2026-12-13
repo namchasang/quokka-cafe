@@ -325,13 +325,14 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-outpost-look-lab.js | 31560-31721 | 19 | OUTPOST_LIVE, OUTPOST |
 | 188-world-registry.js | 31722-31819 | 10 | WREG |
 | 188-timber-flag.js | 31820-31827 | 1 |  |
-| 188-edges-look-lab.js | 31828-31987 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 31988-32039 | 6 | init |
-| 188-edgemaps-look-lab.js | 32040-32268 | 31 |  |
-| 188-cbd2-look-lab.js | 32269-32343 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32344-32564 | 35 |  |
-| 188-worldmap2-look-lab.js | 32565-32752 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 32753-32836 | 9 | POSTIE |
-| 188-hidehud.js | 32837-32868 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 32869-33348 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33349-33370 | 3 | SHOT |
+| 188-edges-look-lab.js | 31828-31991 | 23 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 31992-32043 | 6 | init |
+| 188-edgemaps-look-lab.js | 32044-32280 | 32 |  |
+| 188-cbd2-look-lab.js | 32281-32355 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32356-32576 | 35 |  |
+| 188-freoedges-look-lab.js | 32577-32742 | 21 |  |
+| 188-worldmap2-look-lab.js | 32743-32930 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 32931-33014 | 9 | POSTIE |
+| 188-hidehud.js | 33015-33046 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 33047-33526 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33527-33548 | 3 | SHOT |
