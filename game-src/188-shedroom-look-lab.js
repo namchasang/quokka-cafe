@@ -11,9 +11,9 @@
 //   window trim, cross bars and shutters, door colour, porch (deck / verandah), and the yard (picket or rustic fence, lattice screens, flower beds).
 //   Colours are free; each structural piece is bought once (S.shedOwn). Saved in S.shedLook. Kupt's menu opens it on the farm.
 // Look Lab: SHEDROOM_LIVE=false, ?shedroom (on), ?qshed (drops Kip in the room). window.__QSHED
-var SHEDROOM_LIVE=false;
+var SHEDROOM_LIVE=true;/* live: Paul, 13 Dec 2026 "ขึ้นเกมได้: qshed" */
 const QSHED={on:(SHEDROOM_LIVE||/[?&#](shedroom|qshed)\b/.test(location.search+location.hash))&&typeof FARM!=='undefined'&&FARM.on&&typeof DECOKIT!=='undefined',
-  drop:/[?&#]qshed\b/.test(location.search+location.hash),CX:3000,CZ:0,HX:-9.8,HZ:1.1,HW:3.6,HD:2.8};
+  drop:/[?&#]qshed\b/.test(location.search+location.hash),CX:9000,CZ:0,HX:-9.8,HZ:1.1,HW:3.6,HD:2.8};
 window.__QSHED=QSHED;
 if(QSHED.on)(()=>{try{
   const k='qshed',CX=QSHED.CX,CZ=QSHED.CZ,FX=FARM.CX,FZ=FARM.CZ;
@@ -110,8 +110,8 @@ if(QSHED.on)(()=>{try{
     const L=list();if(!L.length)h+='<div style="opacity:.75;padding:8px">'+(ED.tab==='stored'?'Storage is empty. Pieces you buy in the Deco Shop or put away land here.':'Nothing here yet: the 🛒 Deco Shop sells Quokka Shed furniture.')+'</div>';
     L.forEach(q=>{const K2=KD[q],n=invN(q),lock=K2.tt&&!owned(q)&&!n;h+='<div class="it'+(lock?' lock':'')+(D&&D.d.k===q?' on':'')+'" data-k="'+(lock?'':q)+'"><b>'+K2.ic+'</b>'+K2.n+'<small>'+(lock?'Made in Timber Town · soon':n?'📦 '+n+' stored':K2.p+' coins')+'</small></div>';});
     h+='</div><div class="act">';
-    if(D)h+='<span class="msg">'+(D.ok?'Tap the floor to move it.':'Not here: inside the room, clear of other furniture.')+'</span><button data-a="rot">⟳ Turn</button><button data-a="col">🎨 Colour</button>'+(D.orig?'<button data-a="away">📦 Put away</button>':'')+'<button data-a="cancel">✕</button><button data-a="ok" class="on"'+(D.ok?'':' disabled')+'>'+(D.orig?'✓ Done':(invN(D.d.k)?'✓ Place (from storage)':'✓ Place · 🪙 '+KD[D.d.k].p))+'</button>';
-    else h+='<span class="msg">Pick a piece, or tap a piece in the room to move it.</span>';
+    if(D)h+='<span class="msg">'+(D.ok?'Drag it, or tap the floor to move it.':'Not here: inside the room, clear of other furniture.')+'</span><button data-a="rot">⟳ Turn</button><button data-a="col">🎨 Colour</button>'+(D.orig?'<button data-a="away">📦 Put away</button>':'')+'<button data-a="cancel">✕</button><button data-a="ok" class="on"'+(D.ok?'':' disabled')+'>'+(D.orig?'✓ Done':(invN(D.d.k)?'✓ Place (from storage)':'✓ Place · 🪙 '+KD[D.d.k].p))+'</button>';
+    else h+='<span class="msg">Pick a piece, or press and hold a piece in the room and drag it.</span>';
     bar.innerHTML=h+'</div>';}
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48','#7a9a6a','#c8604a'];
   let dg=null;const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,36),new THREE.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;ring.renderOrder=5;R.add(ring);
@@ -135,13 +135,25 @@ if(QSHED.on)(()=>{try{
     if(a==='cancel')cancel();if(a==='ok')commit();if(a==='away')putAway();});
   /* tap the floor: move the draft there, or pick up the piece under the tap */
   const rc=new THREE.Raycaster(),mv=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
-  function onTap(e){if(!ED.on)return;const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,camera);
-    if(!ED.draft){const hits=rc.intersectObjects(PL.children,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==PL)o=o.parent;const it=items.find(x=>x.g===o);if(it){it.g.visible=false;ED.draft={d:Object.assign({},it.d),orig:it};drawDraft();render();}}return;}
-    if(rc.ray.intersectPlane(floor,hitP)){const snap=v=>Math.round(v*4)/4;ED.draft.d.x=snap(hitP.x-CX);ED.draft.d.z=snap(hitP.z-CZ);drawDraft();render();}}
-  renderer.domElement.addEventListener('pointerup',e=>{try{onTap(e);}catch(er){console.warn(er);}});
+  /* press and hold a piece to drag it (Paul, 13 Dec 2026: 'คลิ๊กค้างแล้วย้าย item ได้'); a quick tap picks it up as before; a new piece from the row
+     follows the finger too. Letting go of a dragged room piece drops it there when the spot is free. */
+  const setMv=e=>{const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,camera);};
+  const snapQ=v=>Math.round(v*4)/4;
+  function floorTo(e){setMv(e);if(rc.ray.intersectPlane(floor,hitP)&&ED.draft){ED.draft.d.x=snapQ(hitP.x-CX);ED.draft.d.z=snapQ(hitP.z-CZ);drawDraft();}}
+  function pieceAt(e){setMv(e);const hits=rc.intersectObjects(PL.children,true);if(!hits.length)return null;let o=hits[0].object;while(o.parent&&o.parent!==PL)o=o.parent;return items.find(x=>x.g===o)||null;}
+  function grab(it){it.g.visible=false;ED.draft={d:Object.assign({},it.d),orig:it};drawDraft();render();}
+  const DRG={on:false,hold:null,x:0,y:0,it:null,moved:false};
+  renderer.domElement.addEventListener('pointerdown',e=>{if(!ED.on)return;try{DRG.x=e.clientX;DRG.y=e.clientY;DRG.moved=false;DRG.it=null;
+    if(ED.draft){DRG.on=true;return;}const it=pieceAt(e);if(!it)return;DRG.it=it;clearTimeout(DRG.hold);DRG.hold=setTimeout(()=>{if(DRG.it&&!ED.draft){grab(DRG.it);DRG.on=true;DRG.held=true;floorTo(e);render();}},220);}catch(er){console.warn(er);}});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!ED.on)return;if(Math.hypot(e.clientX-DRG.x,e.clientY-DRG.y)>6)DRG.moved=true;
+    if(!DRG.on&&DRG.it&&DRG.moved&&!ED.draft){clearTimeout(DRG.hold);grab(DRG.it);DRG.on=true;DRG.held=true;}
+    if(DRG.on){try{floorTo(e);}catch(er){}}});
+  renderer.domElement.addEventListener('pointerup',e=>{if(!ED.on)return;clearTimeout(DRG.hold);try{
+    if(DRG.on){DRG.on=false;floorTo(e);const D=ED.draft;if(DRG.held&&D&&D.orig&&D.ok){commit();}else render();DRG.held=false;DRG.it=null;return;}
+    if(DRG.it&&!ED.draft){grab(DRG.it);}DRG.it=null;}catch(er){console.warn(er);}});
   function openEd(){if(!running||VISIT)return;if(zoneOf(player.x)!==k){enter();setTimeout(()=>{try{openEd();}catch(e){}},1600);return;}if(overlay&&overlay!=='qshb')return;
     ED.on=true;overlay='qshb';try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}bar.hidden=false;render();}
-  function closeEd(){if(!ED.on)return;cancel(true);ED.on=false;bar.hidden=true;if(overlay==='qshb')overlay=null;try{ui.hud.hidden=false;}catch(e){}}
+  function closeEd(){if(!ED.on)return;cancel(true);ED.on=false;bar.hidden=true;if(overlay==='qshb')overlay=null;try{ui.hud.hidden=false;ui.act.hidden=false;updateActButton();}catch(e){}}/* the action (Space) button comes back */
   QSHED.openEd=openEd;QSHED.closeEd=closeEd;QSHED.pick=pick;QSHED.commit=commit;QSHED.items=items;
   /* ---------- on the farm: the Quokka Shed building and Kupt the Botanist ---------- */
   let kupt=null,shedG=null,yardG=null,signM=null;const KP=[QSHED.HX+2.6,QSHED.HZ+2.2];
@@ -225,7 +237,7 @@ if(QSHED.on)(()=>{try{
     if(k2==='shut')want(v==='on'?'shut':null,{shutters:v==='on'?(L2.shutters||'#5a8a7a'):null});if(k2==='porch')want(v==='none'?null:v,{porch:v==='none'?null:v});
     if(k2==='fence')want(v==='none'?null:v,{fence:v==='none'?null:v});if(a==='lattice')want(L2.lattice?null:'lattice',{lattice:!L2.lattice});if(a==='flowers')want(L2.flowers?null:'flowers',{flowers:!L2.flowers});});
   function openExt(){if(!running||VISIT)return;if(zoneOf(player.x)!=='farm'){toast('The Quokka Shed is at Quokka Farm',2);return;}overlay='qsext';try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}renderExt();xo.hidden=false;}
-  function closeExt(){xo.hidden=true;if(overlay==='qsext')overlay=null;try{ui.hud.hidden=false;}catch(e){}}
+  function closeExt(){xo.hidden=true;if(overlay==='qsext')overlay=null;try{ui.hud.hidden=false;ui.act.hidden=false;updateActButton();}catch(e){}}
   QSHED.openExt=openExt;QSHED.closeExt=closeExt;QSHED.setLook=setLook;
   (function go(){if(!QSHED.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!QSHED.went){QSHED.went=1;try{tripEnsure('farm');}catch(e){}enter();return;}}catch(e){}setTimeout(go,900);})();
 }catch(e){console.error('qshed',e);}})();
