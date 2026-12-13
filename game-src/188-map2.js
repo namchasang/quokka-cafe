@@ -80,6 +80,7 @@ if(MAP2.on)(()=>{
   /* ---- CSS ---- */
   const css=document.createElement('style');css.textContent=`
 #mapOv .card.m2on>*:not(.m2):not(#mapBack):not(.btns){display:none!important}
+#mapOv .card:not(.m2on)>.m2{display:none!important}
 #mapOv .card.m2on{width:min(1180px,96vw)!important;max-width:none!important;padding-top:calc(var(--h2u,1px)*54)!important}
 #mapOv .card.m2on .h2tab{display:none!important}
 .m2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;font-family:Fredoka,Mitr,sans-serif;color:#4a3020}
@@ -184,7 +185,7 @@ if(MAP2.on)(()=>{
   {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(overlay==='map'){const z=zoneOf(player.x);const card=document.querySelector('#mapOv .card');
       if(supported(z))show(z);else if(card)card.classList.remove('m2on');}}catch(e){console.error(e);}return r;};}
   /* other modes of the old map page (Perth / world map, fast travel) show the old page */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo')card.classList.remove('m2on');}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo'){card.classList.remove('m2on');/* back to the island view (Perth map pressed twice): new map again, never the old one (Paul, 13 Dec 2026) */setTimeout(()=>{try{if(overlay==='map'&&mapMode==='zone'){const z=zoneOf(player.x);if(supported(z))show(z);}}catch(e){}},0);}}},true);
   /* ---- make each zone's picture once Kip is there and the game is calm ---- */
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||MAP2.busy)return;const z=zoneOf(player.x);if(!bounds(z)||MAP2.pic[z])return;
       if(z==='island'){let ok=false;try{ok=IBMAP.done;}catch(e){}if(!ok)return;}
