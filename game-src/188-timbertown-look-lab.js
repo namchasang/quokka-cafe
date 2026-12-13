@@ -19,7 +19,7 @@ const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
 /* Timber Town look 2 (Paul, 13 Dec 2026: 'พัฒนาภูมิทัศน์ และปรับปรุงผิวอาคารให้สมจริงเหมือนในภาพ', his painting): Look Lab ?ttlook2 (remembered as qc-ttlook2, ?nottlook2 clears).
    Mixed roofs (clay tile, slate, shingle), cream half-timber with dark beams, a pale stone hall with a clock, four market stalls, a welcome gate,
    split-rail fences, log piles and a log cart, broadleaf trees among the firs, a flowery meadow. */
-var TTLOOK2_LIVE=false;
+var TTLOOK2_LIVE=!/[?&#]nottlook2\b/.test(location.search+location.hash);/* live (Paul, 13 Dec 2026: 'ลำธารสร้างเสร็จแล้วขึ้นเกมได้: ttlook2') */
 const TTLOOK2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook2\b/.test(q))localStorage.removeItem('qc-ttlook2');else if(/[?&#]ttlook2\b/.test(q))localStorage.setItem('qc-ttlook2','1');return TTLOOK2_LIVE||localStorage.getItem('qc-ttlook2')==='1';}catch(e){return TTLOOK2_LIVE||/[?&#]ttlook2\b/.test(q);}})();TIMBER.look2=TTLOOK2;
 /* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
 setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
@@ -43,6 +43,8 @@ if(TIMBER.on)(()=>{try{
   const mistTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,256,0,0);
     gr.addColorStop(0,'#fff');gr.addColorStop(.42,'#fff');gr.addColorStop(.62,'#888');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,4,256);return new THREE.CanvasTexture(c);})();
   function scenery(C,o){o=o||{};const G=C.T.G,H=C.H;
+    /* fresh water: no floating kelp rafts or sea rocks from Water Life (Paul, 13 Dec 2026: 'มีแผ่นสีน้ำตาลบนน้ำ') */
+    try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl&&wl.setLayer){wl.setLayer('kelp',false);wl.setLayer('searocks',false);}}catch(e){}
     /* EDGEMAP's own opaque mist walls go; ours fade out higher up so the fir wall and the mountains show over them */
     G.children.filter(c=>c.name==='mist_'+C.k).forEach(c=>c.visible=false);
     const M=new THREE.Group();M.name='tmist_'+C.k;M.__pxSkip=1;G.add(M);
@@ -123,7 +125,7 @@ if(TIMBER.on)(()=>{try{
         K.cabin({x:28,z:-8,w:5,d:4.4,rot:-.25});K.cabin({x:-14,z:30,w:5.2,d:4.4,rot:.35});K.cabin({x:36,z:-24,w:4.6,d:4.2,rot:-.1});K.cabin({x:-30,z:-26,w:5,d:4.4,rot:.2,porch:false});
         K.cabin({x:14,z:28,w:5,d:4.4,rot:-.15,name:'chipcab'});
         CHOP.forEach(([x,z])=>{/* a chopping block by each marked fir */K.logs(x+1.6,z+1.4,{n:1,rows:1,len:.9,r:.3,rot:1.2});});
-        [[2,28],[4,10],[-2,7],[3,-12],[0,-24],[8,-15],[12,16]].forEach(([x,z])=>K.lantern(x+1.1,z));K.bench(-4,12,-1.2);K.raft(LAKE.x+4,LAKE.z-8,WL+.05);K.boat(-11,16,1.2,WL+.02);
+        [[2,28],[4,10],[-2,7],[3,-12],[0,-24],[8,-15],[12,16]].forEach(([x,z])=>K.lantern(x+1.1,z));K.bench(-4,12,-1.2);K.raft(LAKE.x+4,LAKE.z-8,WL+.05);K.boat(-11,16,1.2,WL+.32);/* floats (Paul, 13 Dec 2026: 'เรือจมน้ำ') */
         kitDone(R,C);
         /* the lake jetty (Wharf Engine), out from the east shore */
         try{const W=C.W=WHARF_ENGINE.create({gammaOut:true,heightAt:(x,z)=>C.gH(x,z),seaLevel:WL,seed:9});
@@ -154,6 +156,8 @@ if(TIMBER.on)(()=>{try{
   const HALL={x:0,z:-15,w:6.8,l:15},PLAZA={x1:-10,x2:10,z1:-6.5,z2:6};
   const LANE=[[0,46],[0,36],[-6,26],[-3,14],[2,6],[0,0]],LW=[[-9,0],[-14,-6],[-19,-20],[-15,-32]],LE=[[9,0],[13,-6],[20,-20],[15,-33]],LS=[[-3,14],[-14,12],[-21,20]],LS2=[[-3,14],[8,12],[18,22]];
   const BENCH={x:7.4,z:-3.2},STEAM={x:-7.4,z:-3.2},BOARD={x:-4.4,z:-5.2};
+  /* the town brook (Paul, 13 Dec 2026: 'เพิ่มลำธารไหลผ่านเมือง', look 2): down the east side from the hills to the entrance meadow, clear of the terraces */
+  const BROOK=[[30,-50],[31,-38],[33,-24],[34,-12],[33.6,0],[35,8],[36,18],[35.6,28],[31,36],[27,43],[18,49]];
   {const base=(lx,lz)=>{const s=Math.max(0,Math.min(1,(42-lz)/84));return .5+10*(sm(s)*.55+s*.45)+(Math.abs(lx)>26?(Math.abs(lx)-26)*.16:0)+.3*Math.sin(lx*.13)*Math.cos(lz*.11);};
     const PADS=HOUSES.map(([x,z,w,d])=>({x,z,w:w+1.6,d:d+2.4,y:base(x,z)})).concat([{x:HALL.x,z:HALL.z,w:HALL.w+8,d:HALL.l+4,y:base(0,HALL.z)},{x:0,z:(PLAZA.z1+PLAZA.z2)/2,w:PLAZA.x2-PLAZA.x1,d:PLAZA.z2-PLAZA.z1,y:base(0,0)}]);
     const yAt=(lx,lz)=>{let y=base(lx,lz),wsum=0,acc=0;for(const p of PADS){const dx=Math.max(0,Math.abs(lx-p.x)-p.w/2),dz=Math.max(0,Math.abs(lz-p.z)-p.d/2),d=Math.hypot(dx,dz);if(d<3){const k=1-sm(d/3);acc+=p.y*k;wsum+=k;}}
@@ -166,12 +170,12 @@ if(TIMBER.on)(()=>{try{
          kept off the lanes, the house terraces, the hall and the square; the camera side (south) stays open past the lane so Kip is seen */
       trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'],KI=TTLOOK2?['pep','fig','fir','pep','wattle','fir']:K;
         for(let x=-48;x<=48;x+=sp)for(let z=-48;z<=46;z+=sp){const X=x+(r()-.5)*sp*.8,Z=z+(r()-.5)*sp*.8;
-          if(ALLP.some(P=>segD(X,Z,P)<3.2))continue;if(PADS.some(p=>Math.abs(X-p.x)<p.w/2+2.2&&Math.abs(Z-p.z)<p.d/2+2.2))continue;
+          if(ALLP.some(P=>segD(X,Z,P)<3.2))continue;if(TTLOOK2&&segD(X,Z,BROOK)<2.8)continue;if(PADS.some(p=>Math.abs(X-p.x)<p.w/2+2.2&&Math.abs(Z-p.z)<p.d/2+2.2))continue;
           if(Z>30&&Math.abs(X)<14)continue;if(Z>38&&Math.abs(X)<30&&r()<.6)continue;
           const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:edge?K[t.length%K.length]:KI[t.length%KI.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
         return t;})(),
       fol:TTLOOK2?{tuft:.35,flower:.7,bush:.12,tree:0}:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:TTLOOK2?8:4},
-      keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
+      keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||(TTLOOK2&&segD(x,z,BROOK)<1.6)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
         const hall=K.hall(Object.assign({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'},TTLOOK2?{stone:'#dccaa4',wallMat:'plaster',spireCol:'#6a7078',roofCol:'#8a929c',clock:true}:{}));
         const RM=['slate','tile','shingle','slate','tile','shingle','slate'],RC={tile:['#dcb0a4','#d0a498','#e4bcac'],slate:['#8a929c','#9aa2ac','#7e868f'],shingle:['#b89a78','#c8a888']};
@@ -192,16 +196,44 @@ if(TIMBER.on)(()=>{try{
         if(TTLOOK2){/* the painting's market, welcome gate, fences and logs */
           K.stall(-2.2,-4.2,.1,{col:'#e8b830',goods:['#e86a3a','#6aa84a','#f2c230']});K.stall(2.6,-4.4,-.1,{col:'#5a9a5a',goods:['#c84a5a','#e8d8b0','#8a5a3a']});K.cart(8.6,2.6,-.6);
           K.gateSign('WELCOME TO|TIMBER TOWN',0,44.5,0);
-          K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[40,30]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
+          brook(R,C,BROOK,K);
+          K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[30,30.4]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
           K.logs(-8,38,{n:4,rows:3,len:3});K.logs(9.5,39,{n:3,rows:2,len:2.6,rot:.4});K.cart(-6.5,34,.9);K.logs(26,10,{n:3,rows:2,len:2.4,rot:1.2});
           [[-4.5,41],[4.5,41],[-14,30],[16,30]].forEach(([x,z])=>K.lantern(x,z));}
         K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},
-      tick:(dt,t,C)=>tickKit(C,dt),
+      tick:(dt,t,C)=>{tickKit(C,dt);if(C.BROOKU)C.BROOKU.t.value+=dt;},
       targets:(TT,C)=>{try{townTargets(TT,C);}catch(e){console.warn('timber targets',e);}}});
     TIMBER.maps.timber=C;C.yAt=yAt;reg({id:'timber',zone:'timber',kind:'town',parent:null,name:{en:'Timber Town',th:'ทิมเบอร์ทาวน์'},art:null,stories:['tmade']});
     EDGES.link('tlow','n','timber','s',{pa:[5707,-44],pb:[5870,44],la:'Timber Town',lb:'Mill Lake'});}
+  /* a flowing brook laid on the ground: one ribbon mesh (flow stripes, foam where it drops, soft edges), a darker bed under it, rocks on the banks,
+     an arched footbridge; Kip may wade it (no digging into the ground: EDGEMAP's IslandMap would turn a hollow into a deep pool) */
+  function brook(R,C,P,K){const pts=[];for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.ceil(L/.8));for(let k=0;k<n;k++){const t=k/n;pts.push([ax+(bx-ax)*t,az+(bz-az)*t]);}}pts.push(P[P.length-1]);
+    /* smooth the corners */for(let it=0;it<3;it++)for(let i=1;i<pts.length-1;i++)pts[i]=[(pts[i-1][0]+pts[i][0]*2+pts[i+1][0])/4,(pts[i-1][1]+pts[i][1]*2+pts[i+1][1])/4];
+    const pos=[],uv=[],bed=[],idx=[];let s=0;const hw=i=>.95+.35*Math.sin(i*.37)+(i>pts.length*.75?.35:0);
+    for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=-tz,nz=tx,[x,z]=pts[i];
+      if(i)s+=Math.hypot(x-pts[i-1][0],z-pts[i-1][1]);const w=hw(i);[-1,1].forEach(q=>{const X=x+nx*w*q,Z=z+nz*w*q,y=C.gH(X,Z);pos.push(X,y+.07,Z);uv.push((q+1)/2,s);const W2=w*1.35;bed.push(x+nx*W2*q,C.gH(x+nx*W2*q,z+nz*W2*q)+.03,z+nz*W2*q);});
+      if(i<pts.length-1){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3);}}
+    const mk=(arr,mat,ro)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));if(arr===pos)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.renderOrder=ro||0;m.receiveShadow=true;m.__pxSkip=1;m.__islKeep=1;R.add(m);return m;};
+    mk(bed,new THREE.MeshLambertMaterial({color:0x5a5440,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    /* slope per vertex row -> foam */const sl=new Float32Array(pos.length/3);for(let i=0;i<pts.length;i++){const y0=pos[(i*2)*3+1],y1=pos[(Math.min(pts.length-1,i+2)*2)*3+1];const f=Math.min(1,Math.max(0,(y0-y1)/.9));sl[i*2]=sl[i*2+1]=f;}
+    const U={t:{value:0}};C.BROOKU=U;const wm=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,
+      vertexShader:'attribute float fo;varying vec2 vU;varying float vF;void main(){vU=uv;vF=fo;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform float t;varying vec2 vU;varying float vF;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float e=abs(vU.x-.5)*2.;'+
+        'float r=sin(vU.y*3.1-t*5.2+sin(vU.x*9.+vU.y*.7)*1.6)*.5+.5,r2=sin(vU.y*7.3-t*8.+vU.x*5.)*.5+.5;'+
+        'vec3 deep=vec3(.20,.47,.52),sh=vec3(.48,.74,.72);vec3 c=mix(deep,sh,e*.8+r*.18);c+=vec3(.85)*smoothstep(.78,1.,r2)*(.25+vF*.6);'+
+        'float foam=smoothstep(.55,1.,e)*(.35+.4*r)+vF*smoothstep(.4,1.,r*r2+.3);c=mix(c,vec3(.95,.97,.96),clamp(foam,0.,1.)*.85);'+
+        'gl_FragColor=vec4(c,mix(.86,.0,smoothstep(.88,1.,e)));}'});
+    const wg=mk(pos,wm,2);wg.geometry.setAttribute('fo',new THREE.BufferAttribute(sl,1));wg.castShadow=false;
+    /* bank rocks: one instanced mesh */const N=Math.min(220,pts.length*2),rm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.28,0),new THREE.MeshLambertMaterial({color:0x8a8780}),N),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),r=rnd(907);let n=0;
+    for(let i=1;i<pts.length-1&&n<N;i++){if(r()<.25)continue;const a=pts[i-1],b=pts[i+1];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;const nx=-tz/l,nz=tx/l,qq=r()<.5?-1:1,w=hw(i)+.1+r()*.35,X=pts[i][0]+nx*w*qq,Z=pts[i][1]+nz*w*qq,sc=.5+r()*1.1;
+      e.set(r()*3,r()*3,r()*3);q.setFromEuler(e);M4.compose(new THREE.Vector3(X,C.gH(X,Z)+.05*sc,Z),q,new THREE.Vector3(sc,sc*.6,sc));rm.setMatrixAt(n++,M4);
+      const col=new THREE.Color().setHSL(.08,.05,.42+r()*.2);rm.setColorAt(n-1,col);}
+    rm.count=n;rm.castShadow=true;rm.receiveShadow=true;rm.__pxSkip=1;R.add(rm);
+    /* an arched footbridge over the brook by the east terraces */try{const i=pts.findIndex(p=>p[1]>3),a=pts[i-2],b=pts[i+2],tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz),nx=-tz/l*2.4,nz=tx/l*2.4,[x,z]=pts[i];
+      K.arch({x1:x-nx,z1:z-nz,x2:x+nx,z2:z+nz,y:Math.max(C.gH(x-nx,z-nz),C.gH(x+nx,z+nz)),h:.55,w:1.5});}catch(e){console.warn('brook bridge',e);}
+    C.BROOK=pts;}
   const W=(k,lx,lz)=>{const C=TIMBER.maps[k];return[C.CX+lx,C.CZ+lz];};
   const inZ=k=>{try{return zoneOf(player.x)===k;}catch(e){return false;}};
   const inTT=()=>{try{const z=zoneOf(player.x);return z==='timber'||z==='tlow'||z==='tgorge';}catch(e){return false;}};
