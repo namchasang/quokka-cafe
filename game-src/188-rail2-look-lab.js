@@ -275,7 +275,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   const freoTownOpen=()=>{try{return (typeof freoUnlocked!=='function'||freoUnlocked())&&(typeof hasPass!=='function'||hasPass());}catch(e){return true;}};
   RAIL2.townLock=k=>{const S0=ST[k];if(S0.lock)return S0.lock;if(S0.town==='freo'&&!freoTownOpen())return typeof hasPass==='function'&&!hasPass()?'Fremantle needs the Perth Pass':'Fremantle opens later in the story';return null;};
   function ferryToStation(){if(typeof rideLog==='function')rideLog('ferry','freo');toast('Ferry to Fremantle…',1.6);
-    fadeTo(ST.fre.x,1.1,'Fremantle Station',()=>{try{tripEnsure(ST.fre.z);}catch(e){}S.time+=HUBS.ferry.mins||35;});}
+    /* Paul, 13 Dec 2026: ferry arrivals land on the forecourt, outside the gates */fadeTo(ST.fre.x,4.2,'Fremantle Station · tap your card at the gates to go in',()=>{try{tripEnsure(ST.fre.z);}catch(e){}S.time+=HUBS.ferry.mins||35;});}
   {const _oh=openHub;openHub=function(mode,from){if(mode!=='ferry')return _oh.apply(this,arguments);const _ot=openTravel;
     openTravel=function(t,sub,opts,cta){opts=(opts||[]).map(o=>{if(!o||o.id!=='freo'||o.here)return o;/* Paul, 13 Dec 2026: the ferry to Fremantle always lands at Fremantle Station, never in the town map (the town is reached through the station gate) */
         return Object.assign({},o,{id:'r2freferry',name:'Fremantle Station · trains',lock:null,note:'About '+(HUBS.ferry.mins||35)+' min · trains to Brick Town and Perth; the town is through the station gate',ride:ferryToStation});});
