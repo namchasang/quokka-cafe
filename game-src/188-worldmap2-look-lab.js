@@ -16,14 +16,19 @@ if(WM2.on)(()=>{try{
   const AN={island:[150,430],outpost:[300,110],brk:[610,175],r2brk:[610,82],freo:[370,600],r2fre:[540,600],cbd:[720,420],r2cbd:[720,520],sp:[720,640],
     vp:[930,580],r2vp:[930,490],air:[1080,400],r2air:[1080,300],srp:[990,690]};
   const nm=m=>T(()=>WREG.name(m.id),m.name&&m.name.en||m.id);
+  WM2.all=false;
+  const isMain=m=>m&&(m.kind==='town'||m.kind==='stop')&&!m.parent;
+  const STN={fre:'freo'};
+  const up=id=>{const m=WREG.get(id);if(!m)return null;if(isMain(m))return id;if(m.kind==='station'){const t=STN[m.station]||m.station;return WREG.get(t)?t:null;}return m.parent&&WREG.get(m.parent)?up(m.parent):null;};
+  const AN2={island:[175,430],outpost:[330,130],brk:[660,170],freo:[430,620],cbd:[740,420],sp:[690,640],vp:[960,560],air:[1070,320],srp:[1020,740]};
   const SIDE={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]};
-  const SIZE=m=>{const big=m.kind==='town'&&!m.parent,b=m.kind==='station'?[104,44]:big?[134,62]:[112,50];const n=String(nm(m)).replace(/^.*· /,'').length;b[0]=Math.max(b[0],Math.round(n*(big?8.6:7.3)+(big?48:42)));return b;};
+  const SIZE=m=>{if(!WM2.all&&isMain(m))return[Math.max(190,Math.round(String(nm(m)).length*11+70)),84];const big=m.kind==='town'&&!m.parent,b=m.kind==='station'?[104,44]:big?[134,62]:[112,50];const n=String(nm(m)).replace(/^.*· /,'').length;b[0]=Math.max(b[0],Math.round(n*(big?8.6:7.3)+(big?48:42)));return b;};
   const ICON=m=>({island:'🏝️',farm:'🌱',srp:'⛺',brk:'🧱',outpost:'⚓',cbd:'🏙️',sp:'🌳',vp:'🏘️',air:'✈️',freo:'⛵'}[m.id])||(m.kind==='station'?'🚉':m.kind==='submap'?'🚪':'📍');
   const pass=()=>T(()=>typeof hasPass!=='function'||hasPass(),true);
   function stateOf(m){const lk=T(()=>WREG.lock(m.id),'?');if(!lk)return{k:'open',t:'Open',why:''};
     if(m.status!=='live')return{k:'soon',t:'Soon',why:lk};if(m.tier==='perth_pass'&&!pass())return{k:'lock',t:'🔒 Perth Pass',why:lk};return{k:'lock',t:'🔒 Quest',why:lk};}
   /* ---- layout ---- */
-  function layout(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&m.id);const P={},R={};
+  function layout(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&m.id&&(WM2.all||isMain(m)));if(!WM2.all){const P={};mods.forEach((m,i)=>{P[m.id]=(AN2[m.id]||[200+i*90,H-70]).slice();});return{P,mods,sideOf:{}};}const P={},R={};
     const box=(id)=>{const m=WREG.get(id);const [w,h]=SIZE(m);const p=P[id];return[p[0]-w/2-8,p[1]-h/2-8,p[0]+w/2+8,p[1]+h/2+8];};
     const hits=(id,p)=>{const m=WREG.get(id);const [w,h]=SIZE(m);const b=[p[0]-w/2-8,p[1]-h/2-8,p[0]+w/2+8,p[1]+h/2+8];
       if(b[0]<4||b[1]<52||b[2]>W-4||b[3]>H-4)return true;for(const k in P){if(k===id)continue;const c=box(k);if(b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])return true;}return false;};
@@ -39,13 +44,13 @@ if(WM2.on)(()=>{try{
         if(!done&&pass2===3){P[m.id]=[base[0]+40,base[1]+40];}});left=left.filter(m=>!P[m.id]);}
     return{P,mods,sideOf};}
   /* ---- links ---- */
-  function links(L){const out=[],seen={};const add=(a,b,k,lab)=>{if(!L.P[a]||!L.P[b]||a===b)return;const key=[a,b].sort().join('|')+k;if(seen[key])return;seen[key]=1;out.push({a,b,k,lab});};
+  function links(L){const out=[],seen={};const add=(a,b,k,lab)=>{if(!WM2.all){a=up(a);b=up(b);}if(!L.P[a]||!L.P[b]||a===b)return;const key=[a,b].sort().join('|')+k;if(seen[key])return;seen[key]=1;out.push({a,b,k,lab});};
     const R2=T(()=>window.__RAIL2,null),stn=k=>{const m=T(()=>WREG.station(k),null);return m&&m.id;};
     if(R2&&R2.LOOP){const ids=R2.LOOP.ids.map(stn);ids.forEach((id,i)=>add(id,ids[(i+1)%ids.length],'rail','Loop line'));}
     if(R2&&R2.BR){const ids=R2.BR.ids.map(stn);for(let i=0;i<ids.length-1;i++)add(ids[i],ids[i+1],'br','Brick Town line');}
     L.mods.forEach(m=>(m.gates||[]).forEach(g=>{let to=g.to;if(!WREG.get(to)){const z=WREG.byZone(to);to=z&&z.id;}if(!to)return;
-      const k=g.kind==='train'||g.kind==='gate'?'gate':g.kind==='edge'?'edge':g.kind;add(m.id,to,k,g.label);}));
-    L.mods.forEach(m=>{if(m.parent&&L.P[m.parent])add(m.parent,m.id,m.kind==='submap'?'door':'edge','');});
+      if(!WM2.all&&(g.kind==='edge'||g.kind==='door'||g.kind==='gate'))return;const k=g.kind==='train'||g.kind==='gate'?'gate':g.kind==='edge'?'edge':g.kind;add(m.id,to,k,g.label);}));
+    if(WM2.all)L.mods.forEach(m=>{if(m.parent&&L.P[m.parent])add(m.parent,m.id,m.kind==='submap'?'door':'edge','');});
     return out;}
   const STY={rail:{c:'#2f8a4a',w:6,d:''},br:{c:'#b8402a',w:6,d:''},ferry:{c:'#2f7fc0',w:3,d:'10 7'},shuttle:{c:'#e08a1e',w:4,d:'10 6'},road:{c:'#8a5a32',w:3,d:'3 6'},
     door:{c:'#8a7a5a',w:3,d:'2 5'},edge:{c:'#8a7a5a',w:3,d:'2 5'},gate:{c:'#7a8a96',w:3,d:''}};
@@ -64,7 +69,7 @@ if(WM2.on)(()=>{try{
     @keyframes wm2p{0%{r:20}100%{r:38;opacity:0}}#wm2Svg .ping{animation:wm2p 1.6s ease-out infinite}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const ov=document.createElement('div');ov.id='wm2Ov';ov.hidden=true;
-  ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2Local" type="button">‹ Local map</button><button id="wm2X" type="button">✕</button></div>'+
+  ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2All" type="button">Show all places</button><button id="wm2Local" type="button">‹ Local map</button><button id="wm2X" type="button">✕</button></div>'+
     '<svg id="wm2Svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"></svg>'+
     '<div id="wm2Leg"><div><i style="border-color:#2f8a4a"></i>Loop line</div><div><i style="border-color:#b8402a"></i>Brick Town line</div><div><i style="border-color:#2f7fc0;border-top-style:dashed"></i>Ferry</div>'+
     '<div><i style="border-color:#e08a1e;border-top-style:dashed"></i>Shuttle</div><div><i style="border-color:#8a5a32;border-top-style:dotted"></i>Road · walk</div>'+
@@ -89,19 +94,20 @@ if(WM2.on)(()=>{try{
       <text x="70" y="560" font-size="15" fill="#2f6f9a" opacity=".85" font-style="italic">Indian Ocean</text>
       <g transform="translate(${W-58},92)"><circle r="26" fill="#fffaf0" stroke="#8a5a32" stroke-width="3"/><path d="M0 -20 L6 0 L0 -4 L-6 0Z" fill="#c84a2e"/><text y="-28" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3a1e">N</text></g>`;}
   function curve(a,b,k){const dx=b[0]-a[0],dy=b[1]-a[1];if(k==='ferry'||k==='road'||k==='shuttle'){const mx=(a[0]+b[0])/2-dy*.18,my=(a[1]+b[1])/2+dx*.18;return`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`;}return`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;}
-  function draw(){const L=layout();WM2.L=L;const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!L.P[hid]&&here.parent)hid=here.parent;
+  function draw(){const L=layout();WM2.L=L;const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!L.P[hid])hid=WM2.all?here.parent:up(hid);
     let s=ground();
     const lk=links(L);WM2.links=lk;
     ['gate','door','edge','road','ferry','shuttle','rail','br'].forEach(k=>lk.filter(l=>l.k===k).forEach(l=>{const y=STY[k]||STY.edge,a=L.P[l.a],b=L.P[l.b];
       if(k==='rail'||k==='br')s+=`<path d="${curve(a,b,k)}" stroke="#fff" stroke-width="${y.w+5}" fill="none" stroke-linecap="round"/>`;
-      s+=`<path d="${curve(a,b,k)}" stroke="${y.c}" stroke-width="${y.w}" fill="none" stroke-linecap="round" stroke-dasharray="${y.d}"><title>${esc(l.lab||k)}</title></path>`;}));
+      s+=`<path d="${curve(a,b,k)}" stroke="${y.c}" stroke-width="${WM2.all?y.w:y.w*1.5}" fill="none" stroke-linecap="round" stroke-dasharray="${y.d}"><title>${esc(l.lab||k)}</title></path>`;}));
     const order=L.mods.slice().sort((a,b)=>(a.kind==='town'&&!a.parent?1:0)-(b.kind==='town'&&!b.parent?1:0));
     order.forEach(m=>{const p=L.P[m.id];if(!p)return;const [w,h]=SIZE(m),S2=stateOf(m),isH=m.id===hid;
-      const bg=S2.k==='open'?'#fffaf0':S2.k==='lock'?'#e6e9ee':'#e8e2d6',bd=isH?'#e8762a':S2.k==='open'?'#8a5a32':S2.k==='lock'?'#7a8a9a':'#b0a490',op=S2.k==='soon'?.72:1;
-      const big=m.kind==='town'&&!m.parent,fs=big?15:12.5,name=nm(m);const short=name.replace(/^.*· /,'');
+      const bg=S2.k==='open'?'#fffaf0':S2.k==='lock'?'#e6e9ee':'#e8e2d6',bd=isH?'#e8762a':S2.k==='open'?'#8a5a32':S2.k==='lock'?'#7a8a9a':'#b0a490',op=S2.k==='soon'&&WM2.all?.72:1;
+      const big=m.kind==='town'&&!m.parent,M=!WM2.all,fs=M?21:big?15:12.5,name=nm(m);const short=name.replace(/^.*· /,'');
       const chip=S2.k==='open'?'#3f9a4a':S2.k==='lock'?'#5a6a7a':'#a89a7a',chipT=S2.k==='open'?'Open':S2.k==='lock'?S2.t:'⏳ Soon';
       s+=`<g class="tile" data-id="${m.id}" transform="translate(${p[0]},${p[1]})" opacity="${op}" filter="url(#wm2sh)">`;
       if(isH)s+=`<circle class="ping" r="24" fill="none" stroke="#e8762a" stroke-width="4"/>`;
+      if(M){s+=`<rect class="bg" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="20" fill="${bg}" stroke="${bd}" stroke-width="${isH?5:3}"/><text x="${-w/2+14}" y="-2" font-size="32" dominant-baseline="middle">${ICON(m)}</text><text x="${-w/2+58}" y="-12" font-size="${fs}" font-weight="800" fill="#3a2a1e" dominant-baseline="middle">${esc(short)}</text><rect x="${-w/2+57}" y="6" width="${chipT.length*8+18}" height="22" rx="11" fill="${chip}"/><text x="${-w/2+66}" y="18" font-size="13.5" font-weight="700" fill="#fff" dominant-baseline="middle">${esc(chipT)}</text>`;if(isH)s+=`<g transform="translate(${w/2-8},${-h/2-6})"><rect x="-84" y="-14" width="96" height="26" rx="13" fill="#e8762a"/><text x="-36" y="0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff" dominant-baseline="middle">You are here</text></g>`;s+='</g>';return;}
       s+=`<rect class="bg" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${big?16:12}" fill="${bg}" stroke="${bd}" stroke-width="${isH?4:2.5}"/>`;
       s+=`<text x="${-w/2+10}" y="${big?-3:-2}" font-size="${big?22:17}" dominant-baseline="middle">${ICON(m)}</text>`;
       s+=`<text x="${-w/2+(big?38:32)}" y="${big?-8:-6}" font-size="${fs}" font-weight="700" fill="#3a2a1e" dominant-baseline="middle">${esc(short)}</text>`;
@@ -115,13 +121,15 @@ if(WM2.on)(()=>{try{
     const gs=T(()=>WREG.gates(id),[]).map(g=>{const t=WREG.get(g.to)||WREG.byZone(g.to);const ic={ferry:'⛴',train:'🚆',gate:'🚪',shuttle:'🚌',road:'🚐',door:'🚪',edge:'🥾'}[g.kind]||'•';
       return`<li>${ic} ${esc(g.label||'')}${t?' → '+esc(nm(t)):''}${t&&!T(()=>WREG.open(t.id),false)?' <span style="opacity:.6">(closed)</span>':''}</li>`;}).join('');
     inf.innerHTML=`<h4>${ICON(m)} ${esc(nm(m))}</h4>${th?`<div class="th">${esc(th)}</div>`:''}<div class="st" style="color:${S2.k==='open'?'#2f7a3a':S2.k==='lock'?'#4a5a6a':'#8a7a5a'}">${kind} · ${S2.k==='open'?'Open':esc(S2.why||S2.t)}</div>`+
-      (m.tier==='perth_pass'?'<div style="font-size:12px">🎟️ Part of the Perth Pass</div>':'')+(gs?`<ul>${gs}</ul>`:'');
+      (m.tier==='perth_pass'?'<div style="font-size:12px">🎟️ Part of the Perth Pass</div>':'')+(gs&&WM2.all?`<ul>${gs}</ul>`:'');
+    if(!WM2.all){const kids=T(()=>WREG.list(),[]).filter(c=>c.id!==id&&!isMain(c)&&up(c.id)===id);if(kids.length)inf.innerHTML+=`<div style="margin-top:6px;font-weight:700">Places here</div><ul>${kids.map(c=>{const k2=stateOf(c);return`<li>${ICON(c)} ${esc(String(nm(c)).replace(/^.*· /,''))} <span style="opacity:.65">${k2.k==='open'?'· open':k2.k==='lock'?'· 🔒':'· soon'}</span></li>`;}).join('')}</ul>`;}
     inf.hidden=false;WM2.sel=id;}
   /* ---- open / close; the big map's 'Perth map' button becomes 'World map' ---- */
   let prevOv=null;
   WM2.open=function(){if(!running)return;try{if(overlay==='map'||$w('mapOv')&&!$w('mapOv').hidden){WM2.fromMap=true;}}catch(e){}
     prevOv=overlay;overlay='wm2';ov.hidden=false;document.body.classList.add('wm2Open');$w('wm2Info').hidden=true;draw();};
   WM2.close=function(back){ov.hidden=true;document.body.classList.remove('wm2Open');if(overlay==='wm2')overlay=prevOv;prevOv=null;if(!back&&WM2.fromMap){try{$w('mapOv').hidden=true;if(overlay==='map')overlay=null;}catch(e){}}WM2.fromMap=false;};
+  $w('wm2All').onclick=()=>{WM2.all=!WM2.all;$w('wm2All').textContent=WM2.all?'Main towns only':'Show all places';$w('wm2Info').hidden=true;draw();};
   $w('wm2X').onclick=()=>WM2.close(false);$w('wm2Local').onclick=()=>WM2.close(true);
   ov.addEventListener('click',e=>{if(e.target===ov)WM2.close(true);});$w('wm2Svg').addEventListener('click',()=>{$w('wm2Info').hidden=true;});
   addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();WM2.close(true);}},true);
