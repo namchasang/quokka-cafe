@@ -29744,7 +29744,7 @@ if(QSHED.on)(()=>{try{
   /* HUD sub line and quest pin in the farm and the shed (Paul's screenshot, 13 Dec 2026: 'Your car waits in the car park' and
      'Ferry back to Rottnest · 88476 m'): the farm and the room get their own note, and the trip-map ferry fallback points at the way out */
   try{if(TRIPS.farm&&!TRIPS.farm.note)TRIPS.farm.note='Kip’s garden by the bay.';}catch(e){}
-  try{const _qt=questTarget;questTarget=function(){const t=_qt.apply(this,arguments);try{
+  try{const _qt=questTarget;questTarget=function(){try{if(document.body.classList.contains('qsEdOn'))return null;}catch(e){}const t=_qt.apply(this,arguments);try{
     if(t&&t.label==='Ferry back to Rottnest'){const z=zoneOf(player.x);
       if(z==='qshed')return{x:CX+2.4,z:CZ+RD-.5,label:'Back to the farm'};
       if(z==='farm')return{x:FARM.CX,z:FARM.CZ+9.4,label:'Back to Rottnest'};}}catch(e){}return t;};}catch(e){console.warn('qshed questTarget',e);}
@@ -29872,6 +29872,7 @@ if(QSHED.on)(()=>{try{
   function floorTo(e){setMv(e);if(rc.ray.intersectPlane(floor,hitP)&&ED.draft){ED.draft.d.x=snapQ(hitP.x-CX);ED.draft.d.z=snapQ(hitP.z-CZ);drawDraft();}}
   function pieceAt(e){setMv(e);const hits=rc.intersectObjects(PL.children,true);if(!hits.length)return null;let o=hits[0].object;while(o.parent&&o.parent!==PL)o=o.parent;return items.find(x=>x.g===o)||null;}
   function grab(it){it.g.visible=false;ED.draft={d:Object.assign({},it.d),orig:it};drawDraft();render();}
+  {const st=document.createElement('style');st.textContent='body.qsEdOn #h2quest,body.qsEdOn #h2track{display:none!important}';document.head.appendChild(st);}/* Paul, 13 Dec 2026: no quest card while decorating the shed */
   const DRG={on:false,hold:null,x:0,y:0,it:null,moved:false};
   renderer.domElement.addEventListener('pointerdown',e=>{if(!ED.on)return;try{DRG.x=e.clientX;DRG.y=e.clientY;DRG.moved=false;DRG.it=null;
     if(ED.draft){DRG.on=true;return;}const it=pieceAt(e);if(!it)return;DRG.it=it;clearTimeout(DRG.hold);DRG.hold=setTimeout(()=>{if(DRG.it&&!ED.draft){grab(DRG.it);DRG.on=true;DRG.held=true;floorTo(e);render();}},220);}catch(er){console.warn(er);}});
@@ -29882,8 +29883,8 @@ if(QSHED.on)(()=>{try{
     if(DRG.on){DRG.on=false;floorTo(e);const D=ED.draft;if(DRG.held&&D&&D.orig&&D.ok){commit();}else render();DRG.held=false;DRG.it=null;return;}
     if(DRG.it&&!ED.draft){grab(DRG.it);}DRG.it=null;}catch(er){console.warn(er);}});
   function openEd(){if(!running||VISIT)return;if(zoneOf(player.x)!==k){enter();setTimeout(()=>{try{openEd();}catch(e){}},1600);return;}if(overlay&&overlay!=='qshb')return;
-    ED.on=true;overlay='qshb';try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}bar.hidden=false;render();}
-  function closeEd(){if(!ED.on)return;cancel(true);ED.on=false;bar.hidden=true;if(overlay==='qshb')overlay=null;try{ui.hud.hidden=false;ui.act.hidden=false;updateActButton();}catch(e){}}/* the action (Space) button comes back */
+    ED.on=true;overlay='qshb';document.body.classList.add('qsEdOn');try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}bar.hidden=false;render();}
+  function closeEd(){if(!ED.on)return;cancel(true);ED.on=false;document.body.classList.remove('qsEdOn');bar.hidden=true;if(overlay==='qshb')overlay=null;try{ui.hud.hidden=false;ui.act.hidden=false;updateActButton();}catch(e){}}/* the action (Space) button comes back */
   QSHED.openEd=openEd;QSHED.closeEd=closeEd;QSHED.pick=pick;QSHED.commit=commit;QSHED.items=items;
   /* ---------- on the farm: the Quokka Shed building and Kupt the Botanist ---------- */
   let kupt=null,shedG=null,yardG=null,signM=null;const KP=[QSHED.HX+2.6,QSHED.HZ+2.2];
