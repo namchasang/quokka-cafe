@@ -38,7 +38,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 030-quokka-village-inland-bush-where-quokk.js | 2542-2608 | 11 | VILLAGE, VILLAGE_ELDER, elder, REG, eftFlash, NM_AW, MUSEUM, digMeshes, bottle, whale |
 | 031-caf-levels-and-styles.js | 2609-2681 | 12 | CAFE_STYLES, CAFE_LV, texWall, texAwn, texDeck, texCounter, STYLE_DECOR, UP, upRoofMat, upper |
 | 032-rest-of-rottnest-north-coast-oliver-hi.js | 2682-2739 | 9 | WEST, COACH |
-| 033-animated-waves-rolling-onto-beaches.js | 2740-2829 | 13 | makeWaveTex, waveTex, waveMat, waves, outlineCanvas, pineVariant, tussockCanvas, tussockMats, limeMat, outcrop |
+| 033-animated-waves-rolling-onto-beaches.js | 2740-2829 | 12 | makeWaveTex, waveTex, waveMat, waves, outlineCanvas, pineVariant, tussockCanvas, tussockMats, limeMat, outcrop |
 | 034-night-life-fairy-lights-glowing-plankt.js | 2830-2903 | 9 | NIGHT, fairy, nightLights, PLK, plkGeo, plankton, BFLY, butterflies, nightTick, MOTES |
 | 035-state.js | 2904-2956 | 6 | RDAY, RDOW, LEGACY_KEY, readSlot, fresh, S, save, loadSave, FERRY_ARR, transit |
 | 036-input.js | 2957-2996 | 5 | keys, STUDIO, studioTip, studioClock, ptrs, joyId, rotDrag, joyEnd, ptrUp, rotateCam |

@@ -5,7 +5,7 @@
 // counter opens the Café Builder's Deco Shop on its own (CAFEB.shopAlone: buy into storage, no builder, no Layouts tab); pieces bought here
 // are placed later from the Café Builder's 📦 Stored tab. It stands on free island ground 5-16 units from the Fresh Market stall (off roads,
 // paths and the beach), or 18-36 units from the café when the market is off.
-var DECOSHOP_LIVE=false;
+var DECOSHOP_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้: decoshop' */
 const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null};window.__DSHOP=DSHOP;
 if(DSHOP.on)(()=>{
   const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
