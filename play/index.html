@@ -23014,14 +23014,29 @@ function lamp(x,z,op){op=op||{};const st=op.style||'heritage',g=grp(x,op.y||0,z,
   else{CY(g,.06,.08,2.8,st==='tin'?'#4a3a2a':'#2f4a3a',0,0,0,8);CY(g,.12,.18,.12,'#2f4a3a',0,2.8,0,8);const l=CY(g,.16,.12,.34,glowM('#ffe6a0'),0,2.92,0,8);l.castShadow=false;CY(g,.02,.2,.16,'#2f4a3a',0,3.26,0,8);}return g;}
 function shelter(x,z,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);const w=op.w||3;B(g,w,.08,1.3,'#8a9096',0,2.3,0);[-1,1].forEach(s=>B(g,.08,2.3,.08,'#8a9096',s*w/2,0,-.55));
   const gl=B(g,w,1.9,.04,M('#bfe4f0',{transparent:true,opacity:.35}),0,.3,-.6);gl.castShadow=false;[-1,1].forEach(s=>{const q=B(g,.04,1.9,1.1,M('#bfe4f0',{transparent:true,opacity:.35}),s*w/2,.3,-.05);q.castShadow=false;});bench(0,-.25,{y:0}).position.set(x,op.y||0,z-.25);return g;}
+let PLT=null;function plateTex(){if(PLT)return PLT;const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#8a939b';g.fillRect(0,0,128,128);
+  for(let y=0;y<128;y+=10)for(let x=(y/10%2)*5;x<128;x+=10){g.save();g.translate(x+3,y+3);g.rotate((y/10%2?1:-1)*.7);g.fillStyle='#a9b1b8';g.fillRect(-3,-1,6,2);g.fillStyle='#6f7880';g.fillRect(-3,1,6,1);g.restore();}
+  g.fillStyle='#5d666e';g.fillRect(0,0,128,3);g.fillRect(0,0,3,128);g.fillStyle='#4e565d';for(const [x,y] of[[8,8],[120,8],[8,120],[120,120],[64,8],[8,64]]){g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=ENC();t.anisotropy=4;PLT=t;return t;}
 function footbridge(x,z1,z2,op){op=op||{};const h=op.h||4.6,y=op.y||0,g=grp(x,y,0);const L=z2-z1,cz=(z1+z2)/2;const c=op.color||'#5a7a8a',glass=M('#bfe4f0',{transparent:true,opacity:.35});
   /* the span: a steel deck with glass sides and a light roof, on slim columns */
-  B(g,1.9,.18,L+1.6,c,0,h,cz);[-1,1].forEach(s=>{const q=B(g,.04,1.1,L+1.6,glass,s*.93,h+.18,cz);q.castShadow=false;B(g,.08,.08,L+1.6,c,s*.93,h+1.3,cz);});
+  B(g,1.9,.18,L+1.6,c,0,h,cz);
+  /* steel deck detail (Paul, 13 Dec 2026): checker plate in panels with bolted seams, yellow edge lines; cross beams underneath */
+  {const dl=L+1.6,tx=plateTex();const pt=tx.clone();pt.needsUpdate=true;pt.repeat.set(1,dl/1.9);const q=mesh(new THREE.PlaneGeometry(1.86,dl),M('#ffffff',{map:pt}),0,h+.185,cz,g);q.rotation.x=-Math.PI/2;q.castShadow=false;
+    [-1,1].forEach(s=>{B(g,.06,.012,dl,'#e8c04a',s*.84,h+.18,cz).castShadow=false;B(g,.1,.22,dl,'#46606e',s*.95,h-.04,cz);});
+    for(let zz=z1-.8+.6;zz<z2+.8;zz+=1.2)B(g,1.86,.14,.12,'#46606e',0,h-.14,zz);}
+  [-1,1].forEach(s=>{const q=B(g,.04,1.1,L+1.6,glass,s*.93,h+.18,cz);q.castShadow=false;B(g,.08,.08,L+1.6,c,s*.93,h+1.3,cz);});
   if(!op.walk){B(g,2.1,.08,L+1.8,c,0,h+2.1,cz);for(let zz=z1-.8;zz<=z2+.81;zz+=(L+1.6)/4)[-1,1].forEach(s=>B(g,.07,2.1,.07,c,s*.95,h+.18,zz));}/* a walkable bridge has no roof: the camera must see Kip on it */
   /* each end: a stair flight down along the platform, with handrails, on four columns */
   [z1,z2].forEach(zz=>{[-.85,.85].forEach(s=>[-.6,.6].forEach(t=>B(g,.12,h,.12,c,s,0,zz+t)));
     const run=4.2,st=new THREE.Group();st.position.set(-1.0-run/2,h/2,zz);g.add(st);const ang=Math.atan2(h,run);
-    const fl=B(st,Math.hypot(h,run),.14,1.3,'#b9b4aa',0,-.07,0);fl.rotation.z=ang;[-1,1].forEach(s=>{const r=B(st,Math.hypot(h,run),.06,.06,c,0,.85,s*.66);r.rotation.z=ang;});
+    [-1,1].forEach(s=>{const sg=B(st,Math.hypot(h,run),.34,.08,'#46606e',0,-.3,s*.66);sg.rotation.z=ang;const r=B(st,Math.hypot(h,run),.06,.06,c,0,.85,s*.66);r.rotation.z=ang;});
+    /* real steps (Paul, 13 Dec 2026): treads with a yellow nosing and open risers, between two steel stringers */
+    {const N=Math.max(8,Math.round(h/.22)),dx=run/N,dy=h/N,foot=-1.0-run;const tg=new THREE.BoxGeometry(dx+.02,.06,1.24),rg=new THREE.BoxGeometry(.04,dy-.04,1.24),ng=new THREE.BoxGeometry(.07,.065,1.24);
+      const tm=new THREE.InstancedMesh(tg,M('#8e959c',{map:plateTex()}),N),rm=new THREE.InstancedMesh(rg,M('#6a737c'),N),nm=new THREE.InstancedMesh(ng,M('#e8c04a'),N),d=new THREE.Object3D();
+      for(let i=0;i<N;i++){const top=(i+1)*dy;d.position.set(foot+(i+.5)*dx,top-.03,zz);d.updateMatrix();tm.setMatrixAt(i,d.matrix);
+        d.position.set(foot+i*dx+.02,top-dy/2-.01,zz);d.updateMatrix();rm.setMatrixAt(i,d.matrix);d.position.set(foot+i*dx+.035,top-.028,zz);d.updateMatrix();nm.setMatrixAt(i,d.matrix);}
+      [tm,rm,nm].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m);});}
     for(let i=0;i<10;i++){const f=i/9;B(g,.08,1,.08,c,-1.0-run*(1-f),0,zz+.66);}
     if(!op.walk)solids.push([x,zz,1.1],[x-1.0-run*.5,zz,1.1]);});g.userData.walk={x,h,run:4.2,top:x-1.0,foot:x-1.0-4.2,z1,z2,d0:x-.95,d1:x+.95};return g;}
 function fence(x1,x2,z,op){op=op||{};const k=op.kind||'palisade',y=op.y||0,g=grp(0,y,z);const L=x2-x1;
@@ -25270,6 +25285,7 @@ if(BRICK.on&&typeof TRIPS!=='undefined'&&TRIP_ON)(()=>{try{
 // the new Mine Kit Engine (lib/engines/minekit, part 188-engine-minekit.js): the terraced open pit with its spiral haul road and
 // trucks, waste heaps raised into the ground, headframe, chimney, water tower, processing plant, brick kilns and brick stacks.
 // Part 188-bricktown builds this instead of the first version when the page has ?brick2 (and drops Kip there). Players keep v1.
+var BRICKRAIL_LIVE=false;/* Brick Town railway behind the station: Look Lab ?brickrail until Paul says it goes live */
 window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
   let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
@@ -25330,7 +25346,11 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const BB=new THREE.Box3();const foot=[];BODY.forEach(o=>{const q=Math.abs(Math.sin(o.rot||0))>.5,hw=(q?o.d:o.w)/2+.25,hd=(q?o.w:o.d)/2+.25;foot.push([o.x-hw,o.z-hd,o.x+hw,o.z+hd]);});/* the walls only: verandahs over the footpath stay walkable */
   foot.push([-24-7.2-1.35,-6.2-1-1.35,-24-7.2+1.35,-6.2-1+1.35]);/* the clock tower */
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
-  const busy=(x,z)=>MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
+  /* the railway behind the station (Paul, 13 Dec 2026, Look Lab ?brickrail): a track right across the map at z -36, a low platform behind the
+     station; a red train comes in from the left (west), stops at the platform and runs out to the right (east) to the map's edge */
+  const RAILON=(typeof BRICKRAIL_LIVE!=='undefined'&&BRICKRAIL_LIVE)||/[?&#]brickrail\b/.test(location.search+location.hash),RZ=-36,RY=.2,PL={x1:-40,x2:-20,z1:-34.9,z2:-29.5,top:.45};
+  const railBand=(x,z)=>RAILON&&z>-39&&z<PL.z2+.3&&(z<-33.6||(x>PL.x1-1&&x<PL.x2+1));
+  const busy=(x,z)=>railBand(x,z)||MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
     kindAt:(x,z)=>busy(x,z)?'none':'grass',keepOut:(x,z)=>busy(x,z),density:{tuft:.55,flower:.04,bush:.035,tree:0},treeKinds:['gum','saltbush','wattle'],radius:46},G0));/* treeKinds: the engine's odd chunk tree was a pine or pepper (the stray conifers) */
   try{['flowers','wildflowers','reeds','litter','fallingleaves'].forEach(n=>F.setLayer&&F.setLayer(n,false));}catch(e){}
@@ -25338,24 +25358,43 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
       paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+  // ---- the railway (Look Lab ?brickrail) ----
+  let RAIL=null;if(RAILON&&typeof STATIONKIT_ENGINE!=='undefined')try{const SK=STATIONKIT_ENGINE.create(Object.assign({heightAt:g2},G0));R0.add(SK.root);
+    const RG2=new THREE.Group();R0.add(RG2);const bm=new THREE.MeshLambertMaterial({color:0xa85a34});
+    {const sh=new THREE.Shape();sh.moveTo(-2.6,-1.2);sh.lineTo(2.6,-1.2);sh.lineTo(1.9,-.28);sh.lineTo(-1.9,-.28);sh.lineTo(-2.6,-1.2);const g=new THREE.ExtrudeGeometry(sh,{depth:140,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(-70,0,0);
+      const m=new THREE.Mesh(g,bm);m.position.set(0,RY,RZ);m.receiveShadow=true;RG2.add(m);}/* a red-earth bank under the ballast where the ground dips */
+    const tr=SK.track(-70,70,RZ,{y:RY});
+    const pf=SK.platform(PL.x1,PL.x2,PL.z1,PL.z2,{h:.75,top:PL.top,faces:[-1]});
+    try{SK.nameboard(-30,PL.z2-1.3,'BRICK TOWN',{y:PL.top});}catch(e){}
+    [-36,-24].forEach(x=>{try{SK.bench(x,PL.z2-1.6,{y:PL.top,ry:Math.PI});}catch(e){}});[-38.5,-21.5].forEach(x=>{try{SK.lamp(x,PL.z2-.7,{style:'heritage',y:PL.top});}catch(e){}});
+    try{SK.signal(-46,RZ+2.2);}catch(e){}try{SK.signal(-14,RZ-2.2);}catch(e){}
+    const VG=new THREE.Group();R0.add(VG);const V=VehicleEngine.create(Object.assign({scene:VG,heightAt:()=>tr.y},G0));
+    const v=V.add('suburban',0,RZ,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});const lens=v.cars.map(C=>C.userData.L||4.6),len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;
+    const place=x=>{let off=-len/2;v.cars.forEach((C,i)=>{const L0=lens[i],cx=x-(off+L0/2);C.position.set(cx,tr.y,RZ);C.rotation.y=0;C.visible=true;off+=L0+.25;});};
+    /* the timetable: 60 s round: in from the left (9 s, slowing), at the platform (14 s), out to the right (11 s, speeding up), then gone */
+    const CYC=60,TIN=9,DW=14,TOUT=11,STOP=-30,X0=-84,X1=86;
+    const at=t=>{const q=((t%CYC)+CYC)%CYC;if(q<TIN){const u=q/TIN;return{x:STOP-(STOP-X0)*(1-u)*(1-u),ph:'in'};}if(q<TIN+DW)return{x:STOP,ph:'dwell',q:q-TIN};
+      if(q<TIN+DW+TOUT){const u=(q-TIN-DW)/TOUT;return{x:STOP+(X1-STOP)*u*u,ph:'out'};}return null;};
+    RAIL={SK,V,v,place,at,tr,CYC,next:()=>{const q=((performance.now()/1000)%CYC+CYC)%CYC;return q<TIN?0:CYC-q;}};}catch(e){console.warn('brick rail',e);RAIL=null;}
   // ---- mist round the map, like the camp ----
   {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
     const HX=63.5,HZ=46.5,mist=new THREE.Group();G.add(mist);[[0,-1,HX*2],[0,1,HX*2],[1,0,HZ*2],[-1,0,HZ*2]].forEach(([dx,dz,w])=>{const m=mk(w+2);m.position.set(CX+dx*HX,(H0+H1)/2,CZ+dz*HZ);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);mist.add(m);});}
   R0.traverse(o=>{o.__pxSkip=1;});G.traverse(o=>{o.__pxSkip=1;});
   // ---- Kip: ground, walls ----
-  K.h=(x,z)=>g2(x-CX,z-CZ);
-  K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;
+  K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(RAIL&&lx>PL.x1&&lx<PL.x2&&lz>PL.z1+.5&&lz<PL.z2)return PL.top;return g2(lx,lz);};
+  K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;if(RAIL&&lz<PL.z1+.6&&lz>-39)return false;
     for(const s of MK.solids)if(Math.hypot(lx-s[0],lz-s[1])<s[2])return false;return true;};
   K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
   let tt=0;K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0;MK.tick(dt,nt);try{T.update(tt);}catch(e){}try{N.update&&N.update(tt,dt);}catch(e){}try{P.night=nt;P.update(tt);}catch(e){}
-    try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}};
+    try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}
+    if(RAIL)try{const r=RAIL.at(performance.now()/1000);if(r)RAIL.place(r.x);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
   const W=(lx,lz)=>[CX+lx,CZ+lz];
   K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};
+  window.__BRICK2={RAIL,MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};
 // ---------- Marlo's camper van and the fishing round (Paul, 23 Nov 2026) ----------
 // "ให้สร้างตัวละครใหม่เป็น NPC ที่ยืนอยู่ข้าง camper van ใน map rottnest เพื่อคุย ทำเควสตกปลารอบเกาะเควสนึงก็จะปลดล็อค camppark map"
 // Marlo, a travelling quokka (fictional), has parked her motorhome (the Camp Kit van) near Kip's café. Side quest "Fishing Round the
@@ -26358,6 +26397,11 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* trains: Vehicle Engine sets, placed by the clock every frame */
     const trains=S0.tracks.map(t=>{let v=null;try{v=t.line==='LOOP'?V.add('perthtrain',0,t.z,{cars:3}):V.add('suburban',0,t.z,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});}catch(e){console.warn('rail2 train',e);}
       if(!v)return{t,v:null};const lens=v.cars.map(C=>(C.userData.L||4.6));const len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;v.cars.forEach(C=>C.visible=false);return{t,v,lens,len};});
+    S0.trains=trains;
+    /* doors that open (ride scene, part 188-ride2): a dark doorway grows from the middle of each door, both sides of every car */
+    const doorFx=(o,d)=>{if(!o.df){o.df=[];const per=o.t.line==='LOOP'?[-4.6*.3,4.6*.18]:[-1.1,1.1],w=o.t.line==='LOOP'?.54:.5,zz=o.t.line==='LOOP'?.70:.68,hh=o.t.line==='LOOP'?1.12:.95,yy=o.t.line==='LOOP'?1.03:.95;
+        const mt=new THREE.MeshBasicMaterial({color:0x262c33});o.v.cars.forEach(C=>per.forEach(dx=>[-1,1].forEach(sd=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,.03),mt);m.position.set(dx,yy,sd*zz);m.visible=false;C.add(m);o.df.push(m);})));}
+      for(const m of o.df){m.visible=d>.02;m.scale.x=Math.max(.01,d);}};
     const placeTrain=(o,x,dir)=>{let off=-o.len/2;o.v.cars.forEach((C,i)=>{const L=o.lens[i];const cx=x-dir*(off+L/2);C.position.set(cx,rails[o.t.line],o.t.z);C.rotation.y=dir>0?0:Math.PI;C.visible=true;off+=L+.25;});};
     /* trees and tufts (Foliage + Tree Engines), kept off the tracks, platforms, street and buildings */
     const busy=(x,z)=>(z>farZ-3&&z<6.6&&x>-HW-1&&x<HW+1)||(z>6.4&&z<15)||(Math.abs(x-19)<5.5&&z>-1&&z<7)||(Math.abs(x+19)<3.6&&z>0&&z<6)||(z<bz+5&&z>bz-12&&Math.abs(x)<24&&LK.back!=='outback');
@@ -26381,13 +26425,16 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     K.arrive=[CX,1.1];SAFE_SPOTS[S0.z]=[K.arrive];
     const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
     S0.state=t=>{const L=RAIL2[t.line],i=L.ids.indexOf(k);const ov=RAIL2.ov[k+t.line];let r=lineAt(L,i,now());
-      if(ov){const e=now()-ov.t0;if(e<5)r={vis:{ph:'dwell',q:L.DW-5+e},eta:r.eta,DW:L.DW};else if(e<5+RAIL2.TOUT)r={vis:{ph:'out',u:(e-5)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
+      if(ov&&ov.board){/* ride scene (part 188-ride2): doors stay open while Kip steps on, close, then the train leaves */const e=now()-ov.t0,H=ov.hold;
+        if(e<H)r={vis:{ph:'dwell',q:e<H-1.4?5:L.DW-.4-(H-e)},eta:r.eta,DW:L.DW};else if(e<H+RAIL2.TOUT)r={vis:{ph:'out',u:(e-H)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
+      else if(ov){const e=now()-ov.t0;if(e<5)r={vis:{ph:'dwell',q:L.DW-5+e},eta:r.eta,DW:L.DW};else if(e<5+RAIL2.TOUT)r={vis:{ph:'out',u:(e-5)/RAIL2.TOUT},eta:r.eta,DW:L.DW};else delete RAIL2.ov[k+t.line];}
       return r;};
     let bt=0,tt=0;
     K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0,D=RAIL2.RUN;
       for(const o of trains){if(!o.v)continue;const r=S0.state(o.t),v=r.vis,[ad,dd]=dirs(o.t.line,k);
         if(!v){o.v.cars.forEach(C=>C.visible=false);continue;}let x=0;if(v.ph==='in')x=-ad*D*(1-v.u)*(1-v.u);else if(v.ph==='out')x=dd*D*v.u*v.u;
-        placeTrain(o,x,v.ph==='out'?dd:ad);}
+        placeTrain(o,x,v.ph==='out'?dd:ad);
+        if(RAIL2.doorFx)doorFx(o,v.ph==='dwell'?doorsOf(v.q,r.DW):0);}
       SK.cut(player.x-CX,player.z);SK.tick(dt,nt);try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
@@ -26444,11 +26491,11 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   /* for other parts (the world map): which line joins two stations, and a paid trip between them */
   function lineFor(a,b){for(const ln of['LOOP','BR'])if(RAIL2[ln].ids.includes(a)&&RAIL2[ln].ids.includes(b))return ln;return null;}
   function trip(a,b){const ln=lineFor(a,b);if(!ln||a===b)return false;const L=RAIL2[ln],n=L.ids.length,s=((L.ids.indexOf(b)-L.ids.indexOf(a))%n+n)%n;
-    if(!pay(HUBS.train.fare))return false;hideOverlays();ride(a,b,ln,s*L.mins);return true;}
+    if(!pay(HUBS.train.fare))return false;hideOverlays();RAIL2.ride(a,b,ln,s*L.mins);return true;}
   RAIL2.enter=function(k){const S0=ST[k];if(!S0)return;try{tripEnsure(S0.z);}catch(e){}fadeTo(S0.x,3.6,S0.title+' · tap the gate to go back out',()=>{try{tripEnsure(S0.z);}catch(e){}});};
   /* boarding: pick a stop on this line; Kip steps off at that platform beside the train */
   function boardMenu(k,line){const L=RAIL2[line],i=L.ids.indexOf(k),n=L.ids.length,H=HUBS.train;
-    const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>ride(k,d,line,s*L.mins)});}
+    const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>RAIL2.ride(k,d,line,s*L.mins)});}
     openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
     fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}
@@ -26557,6 +26604,202 @@ if(STPX.on&&typeof PXK!=='undefined')(()=>{
          side:{w:5,d:4.4,wall:'#d98f6a',kind:'brick',roof:'#b8bcc0',rk:'tin',shutter:'#3e7d5c',st:['#3e7d5c','#f2ead6'],sign:'RAILWAY STORE',signBg:'#3e7d5c',verandah:true},
          back:i=>({w:5,d:4.5,wall:['#e9c99a','#d98f6a'][i%2],kind:'board',roof:'#b8bcc0',rk:'tin',shutter:'#8a2a1e',verandah:true,st:['#c8402e','#f2ead6']}),
          roofPx:'#b8bcc0',rk:'tin',facePx:'#a8442a',st:['#c8402e','#f2ead6'],deck:'#dcc4a4'}};
+})();
+// ---------- Train ride scene (Look Lab ?ride2, Paul 13 Dec 2026: 'ทำเลย') ----------
+// Boarding a rail2 train plays a short scene instead of a plain fade:
+//  1. at the platform the train's doors open, Kip walks to the nearest door and steps on, the doors close and the train pulls out
+//     along the line (the station's own train on the shared clock, held at the platform while Kip boards);
+//  2. a fade to the inside of the carriage (zone r2car, x 2950-3010): Kip stands by a pole, a few passengers, LED board
+//     'Next: …', the world slides past the windows (tiles of suburbs, city towers, the airport, red outback built with Building Kit,
+//     Tree Engine and Vehicle Engine); every stop on the way the train slows into that station's platform, doors open and close and it
+//     goes on (Airport Central comes in through a tunnel); about 8 s a stop;
+//  3. at the last stop the doors open, fade, and Kip steps off beside the train at the platform like before.
+// '⏭ Skip' at the bottom jumps straight to step 3. Everything else (fares, story, time) stays in part 188-rail2.
+var RIDE2_LIVE=false;/* Look Lab until Paul says it goes live: open the game with ?ride2 */
+(()=>{const Q=location.search+location.hash;const ON=(RIDE2_LIVE&&!/[?&#]noride2\b/.test(Q))||/[?&#]ride2\b/.test(Q);
+if(!ON||typeof TRIPS==='undefined')return;
+(function hook(){const R2=window.__RAIL2;if(!R2||!R2.ride||!R2.on){if(!R2||!R2.on){if(document.readyState==='complete'&&R2&&!R2.on)return;}setTimeout(hook,500);return;}init(R2);})();
+function init(RAIL2){try{
+  const ST=RAIL2.STATIONS,CX=2980,Z='r2car',now=()=>performance.now()/1000,GY=-1.1;
+  RAIL2.doorFx=true;
+  /* ===== the carriage as its own little map ===== */
+  const T=TRIPS[Z]={x1:CX-30,x2:CX+30,z1:-30,z2:30,tour:null,name:'On the train',title:'On the train',bg:'#ece8df'};
+  const G=new THREE.Group();G.name='trip_'+Z;G.visible=false;scene.add(G);T.G=G;
+  const K={id:Z,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:[CX,0],van:[CX,0],targets:TT=>{TT.length=0;},tick:null,
+    zone:{rects:[[T.x1,T.z1,T.x2,T.z2,'#ece8df']],labels:[['On the train',CX,0,1]]}};T.K=K;T.built=false;
+  ZONE_DEF[Z]={B:{x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2},title:'On the train',eb:'Train',bg:'#ece8df',rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[Z]=[K.arrive];TOWN_NAME[Z]='On the train';
+  const Mc={};const M=(c,o)=>{const key=c+JSON.stringify(o||0);return Mc[key]||(Mc[key]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));};
+  const box=(p,w,h,d,c,x,y,z,sh)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c);m.position.set(x,y,z);if(sh!==false){m.castShadow=true;m.receiveShadow=true;}p.add(m);return m;};
+  const cyl=(p,r,h,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),M(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m;};
+  const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.__c=c;return t;};
+  let IN=null;/* the built interior */
+  function buildCar(G0){const R=new THREE.Group();R.position.x=CX;G0.add(R);const HL=13,HW=2.3,H=3.5;
+    const floorT=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#8a9097';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'#7c8289':'#979da4';g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+      g.fillStyle='#6d737a';g.fillRect(0,h*.42,w,h*.16);});floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping;floorT.repeat.set(4,1);
+    box(R,HL*2,.3,HW*2,new THREE.MeshLambertMaterial({map:floorT}),0,-.15,0);
+    /* the back wall: panels, a long window band, light strip on top */
+    box(R,HL*2,1.25,.14,'#d8dde2',0,.62,-HW);box(R,HL*2,.8,.14,'#e8ecef',0,3.1,-HW);box(R,HL*2,.08,.3,'#2a2e33',0,1.25,-HW+.05);
+    const glass=new THREE.MeshLambertMaterial({color:0xcfe8f4,transparent:true,opacity:.16,depthWrite:false});box(R,HL*2,1.45,.04,glass,0,1.97,-HW,false);
+    for(let x=-HL;x<=HL+.01;x+=3.25)box(R,.14,1.45,.18,'#3a3e44',x,1.97,-HW);
+    box(R,HL*2,.06,.16,new THREE.MeshBasicMaterial({color:0xfff6e0}),0,3.52,-HW+.1,false);
+    /* front (platform side): a low dado between two door openings; sliding leaves */
+    const DX=[-6.5,6.5],DW=2.0;
+    const seg=[[-HL,DX[0]-DW/2],[DX[0]+DW/2,DX[1]-DW/2],[DX[1]+DW/2,HL]];seg.forEach(([a,b])=>{box(R,b-a,.75,.14,'#d8dde2',(a+b)/2,.38,HW);box(R,b-a,.06,.22,'#2a2e33',(a+b)/2,.78,HW);});
+    const leaves=[];DX.forEach(dx=>{[-1,1].forEach(sd=>box(R,.16,3.3,.24,'#2a2e33',dx+sd*(DW/2+.08),1.65,HW));box(R,DW+.4,.2,.24,'#2a2e33',dx,3.35,HW);
+      [-1,1].forEach(sd=>{const L=new THREE.Group();L.position.set(dx+sd*DW/4,0,HW-.05);R.add(L);box(L,DW/2-.04,3.1,.06,'#c9cdd2',0,1.6,0);box(L,DW/2-.3,1.2,.07,glass,0,2.15,0,false);box(L,.05,3.1,.08,'#16191c',-sd*(DW/4-.03),1.6,0);
+        leaves.push({L,dx,sd});});
+      box(R,DW,.04,.5,'#f2c14e',dx,.01,HW-.3,false);});
+    /* ends with gangway doors */
+    [-1,1].forEach(e=>{box(R,.16,H,HW*2,'#d8dde2',e*HL,H/2,0);box(R,.18,2.6,1.3,'#3a3e44',e*HL,1.3,0);box(R,.2,.5,.9,glass,e*HL,2.0,0,false);});
+    /* seats along the back wall and a short bench on the front */
+    const IN0={R,leaves,DX,DW,HW};
+    const seatC=new THREE.MeshLambertMaterial({color:0x2f6f8a}),seatC2=new THREE.MeshLambertMaterial({color:0xa8402e});IN0.seatMats=[seatC,seatC2];IN0.seats=[];
+    const seatRun=(a,b,z,f)=>{const w=b-a;const s1=box(R,w,.16,.85,seatC,(a+b)/2,.55,z);const s2=box(R,w,.9,.14,seatC,(a+b)/2,1.05,z-f*.4);box(R,w,.47,.6,'#5a6068',(a+b)/2,.24,z+f*.05);
+      for(let x=a+1.6;x<b-.4;x+=1.6)box(R,.06,.22,.8,'#9aa0a6',x,.72,z);IN0.seats.push(s1,s2);};
+    seatRun(-12.6,-1.2,-1.75,1);seatRun(1.2,12.6,-1.75,1);seatRun(-4.6,-1.6,1.8,-1);seatRun(1.6,4.6,1.8,-1);seatRun(-12.6,-8.4,1.8,-1);seatRun(8.4,12.6,1.8,-1);
+    /* poles, overhead rails, swinging handles */
+    [[-1.2,.5],[1.4,-.4],[-6.5,1.2],[6.5,1.2],[-9.5,-.3],[9.5,-.3],[-4,-.6],[4,.6]].forEach(([x,z])=>cyl(R,.05,3.5,'#e0b84a',x,1.75,z));
+    [-1.4].forEach(z=>cyl(R,.04,26,'#c9cdd2',0,3.25,z).rotation.z=Math.PI/2);
+    const hands=[];for(let x=-12;x<=12.01;x+=1.2)[-1.4].forEach(z=>{const P=new THREE.Group();P.position.set(x,3.25,z);R.add(P);box(P,.05,.5,.05,'#e8e4dc',0,-.25,0);const r=new THREE.Mesh(new THREE.TorusGeometry(.11,.025,6,14),M('#f2f0ea'));r.position.y=-.6;P.add(r);hands.push(P);});
+    IN0.hands=hands;
+    /* LED boards on the back wall */
+    const leds=[];[-7,0,7].forEach(x=>{const t=canvasTex(512,64,()=>{});const m=new THREE.Mesh(new THREE.PlaneGeometry(4,.5),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,3.05,-HW+.09);R.add(m);box(R,4.12,.6,.06,'#16191c',x,3.05,-HW+.06,false);leds.push(t);});
+    IN0.leds=leds;IN0.led=(a,b)=>{leds.forEach(t=>{const c=t.__c,g=c.getContext('2d');g.fillStyle='#0c0e10';g.fillRect(0,0,512,64);g.font='bold 30px monospace';g.textBaseline='middle';
+      g.fillStyle='#ffb020';g.fillText(a,14,33);if(b){g.textAlign='right';g.fillStyle='#60e080';g.fillText(b,498,33);g.textAlign='left';}t.needsUpdate=true;});};
+    return IN0;}
+  /* ===== the world outside: tiles that slide past ===== */
+  const TL=48,NS=5,SPAN=TL*NS;
+  const groundTex={};function gtex(kind){if(groundTex[kind])return groundTex[kind];const P={green:['#6f8a3e','#7d9646','#8aa04e','#5f7a36'],dry:['#a8a46a','#b8b07a','#9c9862','#c2b886'],red:['#b8643a','#c8784c','#a85a34','#d08a5a']}[kind];
+    const t=canvasTex(512,768,(g,w,h)=>{/* 48 x 72 units: z -40 (top) .. 32 (bottom) */const zr=z=>(z+40)/72*h;g.fillStyle=P[0];g.fillRect(0,0,w,h);
+      for(let i=0;i<1400;i++){const x=Math.random()*w,y=Math.random()*h,r=2+Math.random()*7;g.fillStyle=P[1+(i%3)];g.globalAlpha=.35;for(const ox of[-w,0,w]){g.beginPath();g.arc(x+ox,y,r,0,7);g.fill();}}g.globalAlpha=1;
+      const bal=(z1,z2)=>{g.fillStyle=kind==='red'?'#8a6a58':'#8e8a84';g.fillRect(0,zr(z1),w,zr(z2)-zr(z1));for(let i=0;i<700;i++){g.fillStyle=Math.random()<.5?'#77736e':'#a5a099';g.fillRect(Math.random()*w,zr(z1)+Math.random()*(zr(z2)-zr(z1)),2,2);}};
+      bal(-2.8,2.8);bal(3.6,7.4);for(let x=0;x<w;x+=w/40){g.fillStyle='#5a4a3a';g.fillRect(x,zr(4.0),5,zr(7.0)-zr(4.0));}g.fillStyle='#b8bcc0';g.fillRect(0,zr(4.75),w,3);g.fillRect(0,zr(6.25),w,3);
+      if(kind!=='red'){g.fillStyle='#c9c2b2';g.fillRect(0,zr(10.5),w,zr(12)-zr(10.5));}});return groundTex[kind]=t;}
+  const builders={
+    suburb(g,B,tr){[[-16,-12,0],[-2,-12,1],[12,-12,2],[-9,-21,1],[6,-21,0],[20,-21,2]].forEach(([x,z,i])=>{try{B.build({x,z,rot:0,w:6,d:6,floors:1,style:i%2?'bungalow':'cottage',wall:['#e8d8c0','#c96b4c','#f0e6d0'][i],roof:'hip',roofColor:['#7a4a3a','#5a6a78','#b34a32'][i]});}catch(e){}});
+      [['pep',-22,-7],['pep',4,-7.5],['gum',-6,-18],['pep',17,-17],['bottle',11,-7],['bush',-12,-6.5],['bush',15,-6],['bush',-15,11],['bush',9,12.5],['pep',-4,15],['gum',20,15]].forEach(a=>tr(...a));
+      for(let x=-24;x<24;x+=2)box(g,.12,1,.12,'#8a6a4a',x,GY+.5,-5);box(g,48,.1,.06,'#8a6a4a',0,GY+.85,-5);box(g,48,.1,.06,'#8a6a4a',0,GY+.45,-5);},
+    city(g,B,tr){[[-16,-26,12,'spire'],[0,-30,16,'stepped'],[16,-25,10,'flat']].forEach(([x,z,f,c],i)=>{try{B.build({x,z,rot:0,w:8,d:8,floors:f,style:'tower',glass:true,crown:c});}catch(e){}});
+      [[-8,-13],[10,-13]].forEach(([x,z],i)=>{try{B.build({x,z,rot:0,w:9,d:6,floors:4,style:'slab',glass:true});}catch(e){}});
+      [['fig',-1,-7.5],['fig',21,-8],['pep',-20,-7.5],['fig',6,15]].forEach(a=>tr(...a));
+      box(g,48,1.2,.3,'#b8b4ac',0,GY+.6,-5);},
+    airport(g,B,tr,V){try{B.build({x:-8,z:-24,rot:0,w:20,d:12,floors:2,style:'bigbox',wall:'#e6ecf0'});}catch(e){}
+      try{if(V){const v=V.add('airliner',14,-15,{rot:0});}}catch(e){}
+      for(let x=-24;x<24;x+=3)box(g,.08,2,.08,'#9aa0a6',x,GY+1,-5.5);box(g,48,1.8,.02,new THREE.MeshLambertMaterial({color:0xb8bcc0,transparent:true,opacity:.35}),0,GY+1,-5.5,false);
+      [['bush',-18,10],['bush',12,13]].forEach(a=>tr(...a));},
+    outback(g,B,tr){[[-14,-30,7,3,5],[14,-34,10,4,6]].forEach(([x,z,w,h,d])=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),M('#b5573a'));m.scale.set(w,h,d);m.position.set(x,GY+h*.4,z);g.add(m);box(g,w*1.6,.6,d*1.2,'#a24c30',x,GY+h*.95,z);});
+      [['saltbush',-20,-7],['saltbush',-8,-9],['saltbush',3,-6.5],['saltbush',16,-8],['gum',-3,-16],['wattle',12,-14],['saltbush',-18,10],['saltbush',6,11],['gum',20,13],['saltbush',-6,14]].forEach(a=>tr(...a));
+      [-16,8].forEach(x=>{box(g,.18,5,.18,'#6a4a30',x,GY+2.5,-4.6);box(g,1.2,.1,.1,'#6a4a30',x,GY+4.6,-4.6);});box(g,48,.03,.03,'#2a2a2a',0,GY+4.5,-4.6,false);}};
+  const GRD={suburb:'green',city:'green',airport:'dry',outback:'red'};
+  const styleCache={},treeEngines=[];
+  function styleTile(st){if(styleCache[st])return styleCache[st];const g=new THREE.Group();
+    const gm=new THREE.Mesh(new THREE.PlaneGeometry(TL+.02,72),new THREE.MeshLambertMaterial({map:gtex(GRD[st])}));gm.rotation.x=-Math.PI/2;gm.position.set(0,GY,-4);gm.receiveShadow=true;g.add(gm);
+    let B=null;try{B=BuildingKit.create({scene:g,heightAt:()=>GY,gammaOut:true});}catch(e){}
+    let TE=null;try{TE=TreeEngine.create({gammaOut:true});}catch(e){}let seed=7;const tr=(kind,x,z)=>{try{TE&&TE.plant(kind,x,GY,z,seed++,1);}catch(e){}};
+    let V=null;if(st==='airport')try{V=VehicleEngine.create({scene:g,heightAt:()=>GY,gammaOut:true});}catch(e){}
+    try{builders[st](g,B,tr,V);}catch(e){console.warn('ride2 tile',st,e);}
+    if(TE)try{g.add(TE.build());treeEngines.push(TE);}catch(e){}
+    /* overhead wire poles every tile (not in the outback) */
+    if(st!=='outback'){box(g,.25,7,.25,'#7a8088',-8,GY+3.5,-3.3);box(g,.16,.16,5.2,'#7a8088',-8,GY+6.6,-1);}
+    g.traverse(o=>{o.__pxSkip=1;});return styleCache[st]=g;}
+  const slots=[];
+  function slotSet(sl,st){if(sl.st===st)return;if(sl.g)IN.world.remove(sl.g);sl.g=styleTile(st).clone();IN.world.add(sl.g);sl.st=st;}
+  /* ===== station platforms seen from the train (front side) ===== */
+  const platCache={};
+  function plat(k,mode){const key=k+mode;if(platCache[key])return platCache[key];const S0=ST[k],g=new THREE.Group(),UG=k==='air';
+    box(g,30,1.1,5.2,S0.floor||'#e2e2dc',0,-.55,4.95);box(g,30,.06,.35,'#e8e4dc',0,.03,2.55);box(g,30,.02,.14,'#f2c14e',0,.07,2.95);box(g,30,.02,.4,'#e8c04a',0,.06,3.35);
+    box(g,30,1.1,.1,k==='brk'?'#a8543a':'#b8b4ac',0,-.55,2.36);
+    const sign=canvasTex(512,96,(c,w,h)=>{c.fillStyle='#1d3a6a';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 46px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(S0.sign,w/2,h/2+2);});
+    [-7,7].forEach(x=>{[-1.3,1.3].forEach(d=>box(g,.1,2.8,.1,'#3a3e44',x+d,1.4,6.6));const m=new THREE.Mesh(new THREE.PlaneGeometry(3,.56),new THREE.MeshBasicMaterial({map:sign}));m.position.set(x,2.7,6.64);g.add(m);});
+    [-2.6,2.6,-11,11].forEach(x=>{box(g,1.6,.1,.5,'#7a5a3a',x,.5,6.9);box(g,1.6,.5,.08,'#7a5a3a',x,.8,7.15);[-.7,.7].forEach(d=>box(g,.08,.45,.4,'#3a3e44',x+d,.24,6.9));});
+    [-13.5,13.5].forEach(x=>{cyl(g,.07,4,'#3a3e44',x,2,7.2);box(g,.5,.12,.3,'#f6f0d8',x,3.95,7.1);});
+    if(UG){const sp=mode==='arr'?[-120,15]:[-15,120],w=sp[1]-sp[0],cx=(sp[0]+sp[1])/2;box(g,w,9,.6,'#2a2e34',cx,GY+4.5,-3.6);box(g,w,.3,11,'#3a3632',cx,GY+.05,2.4,false);
+      box(g,w,6,.6,'#3a3e44',cx,GY+3,8.4);box(g,w,.08,.08,new THREE.MeshBasicMaterial({color:0xfff0c8}),cx,GY+4.2,-3.25,false);box(g,w,.08,.08,new THREE.MeshBasicMaterial({color:0xfff0c8}),cx,GY+3.4,8.05,false);
+      box(g,30,5,.4,'#e2e6ea',0,1.5,8.1);for(let x=-14;x<=14;x+=2)box(g,.04,5,.42,'#c8ced4',x,1.5,8.1,false);}
+    g.traverse(o=>{o.__pxSkip=1;});IN.world.add(g);g.visible=false;return platCache[key]=g;}
+  /* ===== passengers (Anime Character Engine) ===== */
+  function folk(line){const out=[];if(typeof ANIME_CHARS==='undefined')return out;const C0=ANIME_CHARS.CAST;
+    const picks=line==='BR'?[['bob',-3.6,.7,.6],['skye',5.2,-.3,-2.4],['remy',9.6,.9,2.8]]:[['bob',-3.6,.7,.6],['nonna',5.2,-.3,-2.4],['hoot',9.6,.9,2.8]];
+    picks.forEach(([id,x,z,ry])=>{try{if(!C0[id])return;const sp=JSON.parse(JSON.stringify(C0[id]));if(line==='BR'){sp.acc=Object.assign({},sp.acc,{hivis:true});}
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.9/(sp.h||1.6));C.root.position.set(x,0,z);C.root.rotation.y=ry;IN.R.add(C.root);out.push(C);}catch(e){console.warn('ride2 folk',e);}});
+    return out;}
+  TRIP_BUILD[Z]=(G0,K0)=>{IN=buildCar(G0);IN.world=new THREE.Group();IN.world.position.x=CX;G0.add(IN.world);
+    for(let i=0;i<NS;i++)slots.push({base:i*TL,st:null,g:null,w:null});IN.folk={};};
+  /* ===== the ride ===== */
+  const V=16,TA=2,TD=2.6,TLEG=8,TC=TLEG-TA-TD,DL=V*(TA/2+TC+TD/2),TDW=3.2;
+  const sAt=t=>{if(t<TA)return V*t*t/(2*TA);let s=V*TA/2;if(t<TA+TC)return s+V*(t-TA);s+=V*TC;const u=Math.min(TD,t-TA-TC);return s+V*u-V*u*u/(2*TD);};
+  const styleFor=(line,to)=>line==='BR'?'outback':to==='cbd'?'city':to==='air'?'airport':'suburb';
+  let RD=null,raf=0,skipBtn=null;
+  const lock=()=>{transit=true;try{const y=groundY(player.x,player.z);player.mesh.position.set(player.x,y,player.z);player.mesh.scale.x=player.face;if(player.blob)player.blob.position.set(player.x,.03+y,player.z);}catch(e){}};
+  function skipUI(on){if(on&&!skipBtn){skipBtn=document.createElement('button');skipBtn.id='r2skip';skipBtn.textContent='⏭ Skip';
+      skipBtn.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;border:0;border-radius:14px;background:#7a5a3a;color:#fff8ea;font:700 16px system-ui,sans-serif;padding:10px 22px;box-shadow:0 3px 0 #4e3a26,0 6px 14px rgba(0,0,0,.25)';
+      skipBtn.onclick=e=>{e.stopPropagation();if(RD&&!RD.ending)arrive();};document.body.appendChild(skipBtn);}
+    if(!on&&skipBtn){skipBtn.remove();skipBtn=null;}}
+  function fade(fn,ms){fadeTarget=.95;setTimeout(()=>{try{fn();}catch(e){console.error('ride2',e);finish();}},ms||700);}
+  function start(from,to,line,mins){if(RD||transit||VISIT)return false;const L=RAIL2[line];if(!L||!ST[from]||!ST[to])return false;
+    const n=L.ids.length,i=L.ids.indexOf(from),j=L.ids.indexOf(to),steps=((j-i)%n+n)%n||n,stops=[];for(let s=1;s<=steps;s++)stops.push(L.ids[(i+s)%n]);
+    RD={from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
+    if(typeof rideLog==='function')try{rideLog('train',to);}catch(e){}skipUI(true);
+    /* step 1: at this station, if its train is at the platform */
+    const S0=ST[from],tr=S0.trains&&S0.trains.find(o=>o.t.line===line&&o.v),here=(()=>{try{return zoneOf(player.x)===S0.z;}catch(e){return false;}})();
+    let ok=false;if(here&&tr&&S0.state){const v=S0.state(tr.t).vis;ok=!!(v&&v.ph==='dwell');}
+    if(ok){RAIL2.ov[from+line]={t0:now(),board:true,hold:30};let best=null;
+      tr.v.cars.forEach(C=>{const per=line==='LOOP'?[-4.6*.3,4.6*.18]:[-1.1,1.1],f=Math.abs(C.rotation.y)>1?-1:1;per.forEach(dx=>{const x=S0.x+C.position.x+f*dx,d=Math.abs(x-player.x);if(!best||d<best.d)best={x,d};});});
+      RD.walk={x0:player.x,z0:player.z,x:best.x,zA:tr.t.pz-.2,zB:tr.t.pz-.75,tr,S0};RD.ph='walk';toast('Doors open · stepping on',1.6);}
+    else{RD.ph='toCar';fade(enterCar);}
+    if(!raf)raf=requestAnimationFrame(loop);return true;}
+  function enterCar(){tripEnsure(Z);const L=RAIL2[RD.line];
+    try{IN.seatMats[0].color.set(RD.line==='BR'?0xa8402e:0x2f6f8a);}catch(e){}
+    if(!IN.folk[RD.line]){IN.folk[RD.line]=folk(RD.line);}for(const k in IN.folk)IN.folk[k].forEach(C=>C.root.visible=k===RD.line);
+    /* the scenery tiles: the first leg's look everywhere; new looks slide in from the front */
+    const st=styleFor(RD.line,RD.stops[0]);slots.forEach((sl,i)=>{sl.w=Math.floor((sl.base-0)/SPAN);slotSet(sl,st);});
+    Object.values(platCache).forEach(p=>p.visible=false);RD.dep=plat(RD.from,'dep');RD.arr=plat(RD.stops[0],'arr');
+    player.x=CX;player.z=.1;if(player.mesh)player.mesh.visible=true;lock();RD.zm0=zm;zm=Math.max(zm,1.6);updateCamera(0,true);
+    RD.ph='go';RD.t=0;RD.s=0;RD.s0=0;RD.s1=DL;IN.led(L.name.toUpperCase(),'Next: '+ST[RD.stops[0]].sign);fadeTarget=0;
+    toast(L.name+' · next stop '+ST[RD.stops[0]].title,2.2);}
+  function arrive(){if(!RD||RD.ending)return;RD.ending=true;const D=ST[RD.to],t=D.tracks.find(t=>t.line===RD.line),R0=RD;
+    fade(()=>{try{tripEnsure(D.z);}catch(e){}S.time+=R0.mins;RAIL2.ov[R0.to+R0.line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;
+      if(RAIL2.ov[R0.from+R0.line]&&RAIL2.ov[R0.from+R0.line].board)delete RAIL2.ov[R0.from+R0.line];
+      player.x=D.x-2+Math.random()*4;player.z=t.pz+(t.p2?.6:.4);if(player.mesh)player.mesh.visible=true;updateCamera(0,true);hideOverlays();
+      finish();toast(D.title+' · mind the gap!',2.2);save();});}
+  function finish(){if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
+  function loop(){raf=0;if(!RD)return;const tn=now(),dt=Math.min(.25,tn-RD.last);RD.last=tn;try{step(dt);}catch(e){console.error('ride2',e);finish();return;}if(RD)raf=requestAnimationFrame(loop);}
+  function step(dt){if(RD.ending){lock();return;}lock();
+    if(RD.ph==='walk'){const W=RD.walk,sp=3.4*dt;const tz=RD.t<1?W.zA:W.zB;RD.t+=0;
+      const dx=W.x-player.x,dz=(Math.abs(W.x-player.x)<.15?W.zB:W.zA)-player.z,d=Math.hypot(dx,dz);
+      if(d<.12){if(Math.abs(W.x-player.x)<.15&&Math.abs(player.z-W.zB)<.15){if(player.mesh)player.mesh.visible=false;const o=RAIL2.ov[RD.from+RD.line];if(o){o.hold=(now()-o.t0)+1.4;}RD.ph='doors';RD.t=0;toast('Doors closing…',1.4);}
+        else{player.z=W.zB;}}
+      else{const k=Math.min(1,sp/d);player.x+=dx*k;player.z+=dz*k;if(Math.abs(dx)>.05)player.face=dx>0?1:-1;}lock();return;}
+    if(RD.ph==='doors'){RD.t+=dt;if(RD.t>4.2){RD.ph='toCar';fade(enterCar);}return;}
+    if(RD.ph==='toCar')return;
+    if(!IN)return;const pv=RD.s;
+    if(RD.ph==='go'){RD.t+=dt;RD.s=RD.s0+sAt(Math.min(RD.t,TLEG));
+      if(RD.t>TLEG-TD&&!RD.ann){RD.ann=1;IN.led('Arriving: '+ST[RD.stops[RD.leg]].sign,RD.leg===RD.stops.length-1?'This stop':'');}
+      if(RD.t>=TLEG){RD.s=RD.s1;RD.t=0;RD.ann=0;RD.ph=RD.leg===RD.stops.length-1?'final':'dwell';const k=RD.stops[RD.leg];IN.led(ST[k].sign,'Doors opening');
+        if(RD.ph==='dwell')toast(ST[k].title+' · stay on board',2);else toast(ST[k].title+' · this is your stop',1.8);}}
+    else if(RD.ph==='dwell'){RD.t+=dt;if(RD.t>TDW-.7&&!RD.cl){RD.cl=1;IN.led(ST[RD.stops[RD.leg]].sign,'Doors closing');}
+      if(RD.t>=TDW){RD.cl=0;RD.leg++;RD.ph='go';RD.t=0;RD.dep.visible=false;RD.dep=RD.arr;RD.s0=RD.s1;RD.s1=RD.s0+DL;
+        RD.arr=plat(RD.stops[RD.leg],'arr');if(RD.arr===RD.dep){RD.arr=plat(RD.stops[RD.leg],'arr2');}
+        IN.led(RAIL2[RD.line].name.toUpperCase(),'Next: '+ST[RD.stops[RD.leg]].sign);}}
+    else if(RD.ph==='final'){RD.t+=dt;if(RD.t>1.8)arrive();}
+    /* doors */
+    const dOpen=RD.ph==='dwell'?Math.max(0,Math.min(1,RD.t/.6,(TDW-RD.t)/.6)):RD.ph==='final'?Math.min(1,RD.t/.6):0;
+    IN.leaves.forEach(l=>{l.L.position.x=l.dx+l.sd*(IN.DW/4+dOpen*(IN.DW/2-.1));});
+    /* the world slides by */
+    const s=RD.s,v=(s-pv)/Math.max(dt,1e-3);RD.a=((v-(RD.v||0))/Math.max(dt,1e-3))*.15+(RD.a||0)*.85;RD.v=v;
+    const st=styleFor(RD.line,RD.stops[RD.leg]);
+    slots.forEach(sl=>{const raw=sl.base-s,w=Math.floor((raw+SPAN/2)/SPAN);if(w!==sl.w){sl.w=w;slotSet(sl,st);}if(sl.g)sl.g.position.x=raw-w*SPAN;});
+    const put=(g,x)=>{if(!g)return;g.position.x=x;g.visible=Math.abs(x)<140;};put(RD.dep,RD.s0-s);put(RD.arr,RD.s1-s);
+    /* hanging handles swing with the speed changes; a little shake while moving */
+    const tt=now();IN.hands.forEach((h,i)=>{h.rotation.x=Math.sin(tt*2.2+i)*.04*Math.min(1,v/V);h.rotation.z=Math.max(-.35,Math.min(.35,RD.a*.03));});
+    IN.R.position.y=Math.sin(tt*19)*.012*Math.min(1,v/V);
+    for(const k in IN.folk)IN.folk[k].forEach(C=>{try{C.update(dt,0);}catch(e){}});treeEngines.forEach(T=>{try{T.update(tt);}catch(e){}});}
+  const _ride=RAIL2.ride;RAIL2.ride=function(from,to,line,mins){if(start(from,to,line,mins))return;return _ride.apply(this,arguments);};
+  /* if anything goes wrong, Unstuck still frees Kip */
+  try{const _un=unstuck;unstuck=function(){if(RD){RD=null;skipUI(false);}return _un.apply(this,arguments);};}catch(e){}
+  window.__RIDE2={start,arrive,get rd(){return RD;},plat,styleTile,DL,TLEG};
+  console.log('ride2 lab on');
+}catch(e){console.warn('ride2',e);}}
 })();
 // ---------- Things to do at Serpentine Falls camp (Look Lab ?campfun, Paul 23 Nov 2026) ----------
 // Paul: "สิ่งที่ทำได้ในแคมป์: เล่นน้ำ · หาของที่พอสซั่มขโมยไป ของอยู่ในป่า · ย่างมาร์ชเมลโล่ · ตกปลาในลำธาร · กลางคืนดูดาว".
