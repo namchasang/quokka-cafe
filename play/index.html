@@ -19944,8 +19944,20 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
   const near=(a,r)=>Math.hypot(a.x-player.x,a.z-player.z)<r;
   const gy=(x,z)=>{try{return groundY(x,z);}catch(e){return 0;}};
   // little 3D pins
-  const PIN={};function pin(key,col,x,z,s){let g=PIN[key];if(!g){g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:col,emissive:new THREE.Color(col).multiplyScalar(.35)});
-      const c=new THREE.Mesh(new THREE.ConeGeometry(.28*(s||1),.6*(s||1),12),m);c.rotation.x=Math.PI;c.position.y=1.7*(s||1);g.add(c);const b=new THREE.Mesh(new THREE.SphereGeometry(.2*(s||1),12,8),m);b.position.y=2.1*(s||1);g.add(b);
+  /* map icons, not bare pins (Paul, 13 Dec 2026: 'ให้เปลี่ยนเป็นไอคอนที่ดูออกว่าเป็นอะไร'): a round badge with the activity's emoji
+     (🤿 dive spot, 🧹 beach clean-up, ☕ coffee delivery, 🐾 say hello, 🔭 lookout) in a coloured ring, bobbing a little. ?oldpins = old cone pins */
+  const OLDPINS=/[?&#]oldpins\b/.test(location.search+location.hash);const ICT={};
+  function iconTex(ic,col){const k=ic+col;if(ICT[k])return ICT[k];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(66,60,52,0,7);g.fill();
+    g.fillStyle=col;g.beginPath();g.moveTo(46,98);g.lineTo(64,124);g.lineTo(82,98);g.fill();
+    g.beginPath();g.arc(64,58,54,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.arc(64,58,44,0,7);g.fill();
+    g.font='52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic,64,62);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=4;ICT[k]=t;return t;}
+  const PIN={};function pin(key,col,x,z,s,ic){let g=PIN[key];if(!g){g=new THREE.Group();
+      if(OLDPINS||!ic){const m=new THREE.MeshLambertMaterial({color:col,emissive:new THREE.Color(col).multiplyScalar(.35)});
+      const c=new THREE.Mesh(new THREE.ConeGeometry(.28*(s||1),.6*(s||1),12),m);c.rotation.x=Math.PI;c.position.y=1.7*(s||1);g.add(c);const b=new THREE.Mesh(new THREE.SphereGeometry(.2*(s||1),12,8),m);b.position.y=2.1*(s||1);g.add(b);}
+      else{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:iconTex(ic,col),transparent:true,depthWrite:false}));const k=1.15*(s||1);sp.scale.set(k,k,1);sp.center.set(.5,.02);sp.position.y=1.2*(s||1);sp.renderOrder=5;
+        const y0=sp.position.y,ph=Math.random()*6;sp.onBeforeRender=()=>{sp.position.y=y0+Math.sin(performance.now()/450+ph)*.08;};g.add(sp);}
       g.__pxSkip=1;g.__islKeep=1;scene.add(g);PIN[key]=g;}g.position.set(x,gy(x,z),z);g.visible=true;return g;}
   const unpin=key=>{const g=PIN[key];if(g){scene.remove(g);delete PIN[key];}};
   function bob(t){Object.values(PIN).forEach((g,i)=>{if(g.children[0]){g.children[0].position.y=1.7+Math.sin(t*3+i)*.12;g.rotation.y=t*.8;}});}
@@ -19967,7 +19979,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
     S.ij={day:S.day,jobs:types.map(t=>{const j={t,done:false};if(t==='coffee'){const p=randLand(.2,1.4);if(p){j.x=p.x;j.z=p.z;}}if(t==='litter'){const p=randLand(.2,1.6);if(p){j.x=p.x;j.z=p.z;j.left=5;}}if(t==='lookout'){let best=null,bd=-1;for(let i=0;i<60;i++){const q=randLand(5,99);if(!q)continue;const h=gy(q.x,q.z);if(h>bd){bd=h;best=q;}}if(best){j.x=best.x;j.z=best.z;}}return j;})};
     try{save();}catch(e){}}
   function jobsTick(){if(!S)return;if(!S.ij||S.ij.day!==S.day){newJobs();if(onIsl())toast('📋 New island jobs today · Menu → Settings → Island jobs',4);litter.forEach(m=>scene.remove(m));litter=[];}
-    const J=S.ij.jobs;J.forEach((j,i)=>{const key='job'+i;if(j.done||j.x==null||!onIsl()){unpin(key);return;}pin(key,j.t==='coffee'?'#f2a640':j.t==='litter'?'#5fbf7a':'#6aa7ff',j.x,j.z);});
+    const J=S.ij.jobs;J.forEach((j,i)=>{const key='job'+i;if(j.done||j.x==null||!onIsl()){unpin(key);return;}pin(key,j.t==='coffee'?'#f2a640':j.t==='litter'?'#5fbf7a':'#6aa7ff',j.x,j.z,1,(JT[j.t]||{}).ic);});
     // litter pieces round the litter spot
     const L=J.find(j=>j.t==='litter'&&!j.done&&j.x!=null);if(L&&onIsl()&&!litter.length){for(let k=0;k<L.left;k++){const a=k/L.left*6.283+Math.random(),r=1.4+Math.random()*2.4,x=L.x+Math.cos(a)*r,z=L.z+Math.sin(a)*r;
         const m=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.3),new THREE.MeshLambertMaterial({color:['#d94b4b','#4b8bd9','#e8e2d0','#7cc06a'][k%4]}));m.position.set(x,gy(x,z)+.06,z);m.rotation.y=a;m.__pxSkip=1;scene.add(m);litter.push(m);}}
@@ -20015,7 +20027,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
     S.istars=(S.istars||0)+(p.rare>=2?1:0);try{save();}catch(e){}
     try{if(window.__onDive)window.__onDive(p);}catch(e){}/* new quests hook (188-newquests) */
     say([{who:'🤿 '+p.n,text:'Kip slips into the clear water… '+(p.k==='wreck'?'Old timbers lie in the sand, covered in weed and tiny fish.':p.k==='reef'?'Bright fish dart round the coral heads.':'Rays glide over the swaying seagrass.')},{who:'🧺 Finds',text:finds.join(', ')+'. Donate them at the museum (Sea wing).'}]);levelTick();}
-  let spotPins=false;function spotTick(){const L=onIsl()?diveSpots():[];if(onIsl()&&L.length&&!spotPins){L.forEach((p,i)=>pin('dive'+i,'#ff7a59',p.x,p.z,1.4));spotPins=true;}if(!onIsl()&&spotPins){L.forEach((p,i)=>unpin('dive'+i));diveSpots().forEach((p,i)=>unpin('dive'+i));spotPins=false;}}
+  let spotPins=false;function spotTick(){const L=onIsl()?diveSpots():[];if(onIsl()&&L.length&&!spotPins){L.forEach((p,i)=>pin('dive'+i,'#2f8fd0',p.x,p.z,1.4,'🤿'));spotPins=true;}if(!onIsl()&&spotPins){L.forEach((p,i)=>unpin('dive'+i));diveSpots().forEach((p,i)=>unpin('dive'+i));spotPins=false;}}
 
   // ---------------- tap targets ----------------
   const _bt=buildTargets;buildTargets=function(){const T=_bt();if(!onIsl()||!S||!S.ij)return T;
