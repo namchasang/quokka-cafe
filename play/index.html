@@ -31136,13 +31136,13 @@ if(WHARFGUS_LIVE&&typeof WHARF2!=='undefined'&&WHARF2.on&&!/[?&#]wharfgus0\b/.te
 // (IBMAP.docHooks, part 188-ibmap), and a holiday-island forecourt is laid between the road end and the wharf boardwalk: limestone
 // pavers with a compass mosaic, a carved timber welcome sign, flower boxes either side of the boardwalk, a bike rack, a surfboard rack, flower boxes and lantern posts (all Deco Kit pieces, like the Café Builder).
 // Kip walks on it (groundY gives the paving height); the big pieces block. It follows the wharf when the Wharf Builder moves it.
-var WHARFPLAZA_LIVE=false;
+var WHARFPLAZA_LIVE=true;/* live 13 Dec 2026 'ขึ้นเกมได้: wharfplaza' */
 const WPZ={treeR:11,grassD:4.4,on:(WHARFPLAZA_LIVE||/[?&#]wharfplaza\b/.test(location.search+location.hash))&&!/[?&#]nowharfplaza\b/.test(location.search+location.hash),g:null};window.__WPZ=WPZ;
 if(WPZ.on)(()=>{
   const toG=(xb,zb)=>[-38-xb/.855,-.5+zb/.855];
   try{(IBMAP.docHooks=IBMAP.docHooks||[]).push(doc=>{const J=JETTY,jz=(J.z1+J.z2)/2;WPZ.dropped=[];
     doc.culs=(doc.culs||[]).filter(q=>{const g=toG(q.x,q.z),far=Math.hypot(g[0]-J.x2,g[1]-jz)>16;if(!far)WPZ.dropped.push(q);return far;});
-    /* no trees on the forecourt (Paul, 13 Dec 2026: 'ลบ ... ต้นไม้ออก') */WPZ.droppedTrees=[];doc.trees=(doc.trees||[]).filter(q=>{const g=toG(q.x,q.z),far=Math.hypot(g[0]-J.x2,g[1]-jz)>WPZ.treeR;if(!far)WPZ.droppedTrees.push(q.k);return far;});});}catch(e){console.warn('wharfplaza hook',e);}
+    /* no trees on the forecourt (Paul, 13 Dec 2026: 'ลบ ... ต้นไม้ออก') */WPZ.droppedTrees=[];let C=null;try{C=JSON.parse(localStorage.getItem('qc-wpz-c')||'null');}catch(e){}doc.trees=(doc.trees||[]).filter(q=>{const g=toG(q.x,q.z),far=Math.hypot(g[0]-J.x2,g[1]-jz)>WPZ.treeR&&!(C&&Math.hypot(g[0]-C[0],g[1]-C[1])<C[2]);if(!far)WPZ.droppedTrees.push(q.k);return far;});});}catch(e){console.warn('wharfplaza hook',e);}
   /* limestone pavers in a running bond, a little warm variation, plus a compass-rose mosaic for the middle */
   function paverTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#cdbd9c';x.fillRect(0,0,256,256);
     const C=['#ece1c8','#e4d6b6','#efe6d2','#dccbaa','#e8dcc0'];let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -31179,18 +31179,24 @@ if(WPZ.on)(()=>{
     const put=(k,lx,lz,rot,col,sc,opt,solid)=>{let g;try{g=DK.build(k,col||(DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].def),opt);}catch(e){return null;}
       g.position.set(lx,0,lz);g.rotation.y=rot||0;if(sc)g.scale.setScalar(sc);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});G.add(g);
       if(solid){const w=L(lx,lz);const r=solid;const cbox={x1:w[0]-r,x2:w[0]+r,z1:w[1]-r,z2:w[1]+r};colliders.push(cbox);cols.push(cbox);}return g;};
-    /* the boardwalk comes in at lx -DEP/2, lz 0; no tables, umbrellas or palms (Paul, 13 Dec 2026) */
-    put('flowers',-DEP/2+.5,-1.7,Math.PI/2,'#e65a7a');put('flowers',-DEP/2+.5,1.7,Math.PI/2,'#f0a030');
+    /* the boardwalk comes in at lx -DEP/2, lz 0; no tables, umbrellas, palms or flower boxes (Paul, 13 Dec 2026) */
     /* welcome sign on the inland corner, facing the camera */
     const sg=put('signwood',DEP/2-.6,-WID/2+1.1,0,'#8a5a32',1.15,{text:'ROTTNEST ISLAND',sub:'Welcome · Main Jetty'},.35);if(sg){sg.rotation.y=-G.rotation.y+(WPZ.signRot||0);sg.scale.x*=-1;}/* the island scene is mirrored */
     [[-DEP/2+.35,-WID/2+.35],[-DEP/2+.35,WID/2-.35],[DEP/2-.35,-WID/2+.35],[DEP/2-.35,WID/2-.35]].forEach(q=>put('lantern',q[0],q[1],0,null,null,null,.18));
     put('bikes',.2,WID/2-.55,0,'#2e7d8c',null,null,.6);put('surf',.2,-WID/2+.55,Math.PI,null,null,null,.5);
     put('icebox',DEP/2-.6,WID/2-1.6,-Math.PI/2,'#3aa3a8');
     try{IBMAP.keepClear(c0[0],c0[1],Math.hypot(DEP,WID)/2+1.5);}catch(e){}
+    /* builder trees on the forecourt (Paul, 13 Dec 2026: 'ลบต้นไม้ในรูปออก'): remember where it is so the doc hook drops them, rebuild the island once if any stand there now */
+    try{const R=Math.hypot(DEP,WID)/2+2;localStorage.setItem('qc-wpz-c',JSON.stringify([c0[0],c0[1],R]));
+      const hit=(IBMAP.doc.trees||[]).some(q=>{const g=IBMAP.toGame(q.x,q.z);return Math.hypot(g[0]-c0[0],g[1]-c0[1])<R;});
+      if(hit&&!WPZ.reloaded&&IBMAP.reload){WPZ.reloaded=1;setTimeout(()=>{try{IBMAP.reload();}catch(e){}},300);}}catch(e){}
     WPZ.W=W;return true;}
   /* walk on the paving */
   const inSlab=(x,z)=>{if(!slab)return false;const dx=x-slab.c0[0],dz=z-slab.c0[1],lu=dx*slab.ux+dz*slab.uz,lv=dx*slab.vx+dz*slab.vz;return Math.abs(lu)<=slab.DEP/2&&Math.abs(lv)<=slab.WID/2;};
   const _gy=groundY;groundY=function(x,z){if(x<99.5&&inSlab(x,z)){const h=_gy(x,z);return Math.max(h,slab.top);}return _gy(x,z);};
+  /* only the forecourt's own pieces block on the paving: an invisible collider of the old hidden island scenery sat on the compass rose (Paul, 13 Dec 2026: 'เดินผ่านลายวงกลมบนพื้นได้ ตอนนี้เหมือนติดอะไรซักอย่าง') */
+  const hitCol=(x,z)=>{try{for(const o of cols)if(x>o.x1-.15&&x<o.x2+.15&&z>o.z1-.15&&z<o.z2+.15)return true;}catch(e){}return false;};
+  const _bl=blocked;blocked=function(x,z){if(x<99.5&&inSlab(x,z))return hitCol(x,z);return _bl(x,z);};
   (function wait(){try{if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&window.__WHARF2&&__WHARF2.W&&WPZ.W!==__WHARF2.W)build();}catch(e){console.warn('wharfplaza',e);}setTimeout(wait,1200);})();
   let lt=0;(function vis(){requestAnimationFrame(vis);if(!built)return;let on=true;try{on=zoneOf(camTarget.x)==='island';}catch(e){}built.visible=on;})();
 })();

@@ -316,20 +316,20 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-decoshop-look-lab.js | 30929-31008 | 9 | DECOSHOP_LIVE, DSHOP |
 | 188-wharf2-look-lab.js | 31009-31099 | 12 | WHARF2_LIVE, WHARF2 |
 | 188-wharf-gus.js | 31100-31132 | 3 | WHARFGUS_LIVE |
-| 188-wharfplaza-look-lab.js | 31133-31196 | 7 | WHARFPLAZA_LIVE, WPZ |
-| 188-hq-rottnest.js | 31197-31239 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 31240-31265 | 4 |  |
-| 188-map2.js | 31266-31462 | 26 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 31463-31489 | 3 |  |
-| 188-theme-intro.js | 31490-31536 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31537-31698 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31699-31796 | 10 | WREG |
-| 188-timber-flag.js | 31797-31804 | 1 |  |
-| 188-edges-look-lab.js | 31805-31964 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 31965-32016 | 6 | init |
-| 188-edgemaps-look-lab.js | 32017-32245 | 31 |  |
-| 188-cbd2-look-lab.js | 32246-32320 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32321-32540 | 35 |  |
-| 188-worldmap2-look-lab.js | 32541-32712 | 24 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32713-33160 | 63 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33161-33182 | 3 | SHOT |
+| 188-wharfplaza-look-lab.js | 31133-31202 | 9 | WHARFPLAZA_LIVE, WPZ |
+| 188-hq-rottnest.js | 31203-31245 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 31246-31271 | 4 |  |
+| 188-map2.js | 31272-31468 | 26 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 31469-31495 | 3 |  |
+| 188-theme-intro.js | 31496-31542 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31543-31704 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31705-31802 | 10 | WREG |
+| 188-timber-flag.js | 31803-31810 | 1 |  |
+| 188-edges-look-lab.js | 31811-31970 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 31971-32022 | 6 | init |
+| 188-edgemaps-look-lab.js | 32023-32251 | 31 |  |
+| 188-cbd2-look-lab.js | 32252-32326 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32327-32546 | 35 |  |
+| 188-worldmap2-look-lab.js | 32547-32718 | 24 | WORLDMAP2_LIVE, WM2 |
+| 188-timbertown-look-lab.js | 32719-33166 | 63 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33167-33188 | 3 | SHOT |
