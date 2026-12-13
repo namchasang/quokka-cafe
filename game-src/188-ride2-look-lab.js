@@ -8,7 +8,7 @@
 //     goes on (Airport Central comes in through a tunnel); about 8 s a stop;
 //  3. at the last stop the doors open, fade, and Kip steps off beside the train at the platform like before.
 // '⏭ Skip' at the bottom jumps straight to step 3. Everything else (fares, story, time) stays in part 188-rail2.
-var RIDE2_LIVE=false;/* Look Lab until Paul says it goes live: open the game with ?ride2 */
+var RIDE2_LIVE=true;/* live: Paul, 13 Dec 2026 "แก้เสร็จแล้วขึ้นเกมได้: ride2"; ?noride2 = the old plain fade */
 (()=>{const Q=location.search+location.hash;const ON=(RIDE2_LIVE&&!/[?&#]noride2\b/.test(Q))||/[?&#]ride2\b/.test(Q);
 if(!ON||typeof TRIPS==='undefined')return;
 (function hook(){const R2=window.__RAIL2;if(!R2||!R2.ride||!R2.on){if(!R2||!R2.on){if(document.readyState==='complete'&&R2&&!R2.on)return;}setTimeout(hook,500);return;}init(R2);})();

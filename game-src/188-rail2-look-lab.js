@@ -86,7 +86,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     if(!UG){SK.canopy(-8,P2?5:9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,5,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
-    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
+    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
@@ -174,6 +174,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     K.h=(x,z)=>{const h=fbH(x-CX,z);return h==null?0:h;};
     K.walk=(x,z)=>{const lx=x-CX;if(Math.abs(lx)>12.6)return false;
       if(FB){if(fbH(lx,z)!=null)return true;if(lx>FB.top-.4)return false;for(const zz of[FB.z1,FB.z2])if(lx>FB.foot+.5&&Math.abs(z-zz)<1.1)return false;}if(z>P1.z1+.85&&z<1.75){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}
+      if(z>2.35&&z<5.9&&Math.abs(lx)<13.4&&!(UG&&Math.abs(lx)>6.8)){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}/* the forecourt, outside the gate line (Paul, 13 Dec 2026: tap the gate to go in) */
       if(P2&&z>P2.z1+.85&&z<P2.z2-.85){for(const s of SK.solids)if(Math.hypot(lx-s[0],z-s[1])<s[2])return false;return true;}return false;};
     K.arrive=[CX,1.1];SAFE_SPOTS[S0.z]=[K.arrive];
     const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -188,11 +189,19 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
         if(!v){o.v.cars.forEach(C=>C.visible=false);continue;}let x=0;if(v.ph==='in')x=-ad*D*(1-v.u)*(1-v.u);else if(v.ph==='out')x=dd*D*v.u*v.u;
         placeTrain(o,x,v.ph==='out'?dd:ad);
         if(RAIL2.doorFx)doorFx(o,v.ph==='dwell'?doorsOf(v.q,r.DW):0);}
+      if(GW){GW.t=now()-GW.t0;const u=Math.min(1,GW.t/GW.T),op=Math.min(1,GW.t/.25,(GW.T+.35-GW.t)/.25);try{GT.userData.open(Math.max(0,op),GW.lane);}catch(e){}
+        if(GW.walk){const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;try{player.mesh.position.set(player.x,0,player.z);player.mesh.scale.x=player.face;}catch(e){}}
+        if(GW.t>=GW.T+.35){const f=GW.done,w=GW.walk;GW=null;try{GT.userData.open(0);}catch(e){}if(w)transit=false;if(f)f();}}
       SK.cut(player.x-CX,player.z);SK.tick(dt,nt);try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
           const st=v&&v.ph==='dwell'?['BOARDING NOW','#60e080']:v&&v.ph==='in'?['ARRIVING','#ffb020']:v&&v.ph==='out'?['DEPARTED','#ffb020']:['in '+fmt(r.eta),'#ffb020'];
           b.set([L.name.toUpperCase(),'Next stop: '+ST[L.ids[(i+1)%n]].sign,st]);}}};
+    /* the access gates (Paul, 13 Dec 2026: 'ตอนเดินจากในเมืองเข้าสถานีให้ต้องกดประตูตั๋วด้วย'): tap on from the forecourt and Kip walks
+       through the nearest lane while its flaps fold back; from the platform side the flaps open, then the way out to the town */
+    let GW=null;S0.gw=()=>GW;const gateThrough=(dir,done)=>{if(GW)return;const L0=GT.userData.lanes||[CX];let lane=0,bd=1e9;L0.forEach((lx,i)=>{const d=Math.abs(CX+lx-CX-(player.x-CX));if(d<bd){bd=d;lane=i;}});
+      const gx=CX+(L0[lane]||0);if(dir>0){GW={t:0,t0:now(),T:1.1,lane,walk:true,x0:player.x,z0:player.z,x1:gx,z1:.9,done:()=>{toast('Beep! Tapped on · '+S0.title,1.6);if(typeof save==='function')save();}};}
+      else GW={t:0,t0:now(),T:.45,lane,walk:false,done};};
     /* tap points: board, wait, stairs between platforms, the gate out */
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       for(const o of trains){const t=o.t,r=S0.state(t),v=r.vis,L=RAIL2[t.line];
@@ -200,7 +209,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}
         else TT.push({x:CX,z:t.pz+.4,r:9,disabled:true,label:v&&v.ph==='in'?'Train arriving · stand behind the yellow line':v&&v.ph==='out'?'Train leaving · next in '+fmt(r.eta):L.name+' · next train in '+fmt(r.eta),act:()=>{}});}
       TT.push({x:CX-5.3,z:1.0,r:1.3,label:'🗺 Train network map',act:()=>RAIL2.openNetMap(k)});
-      {const lk=RAIL2.townLock?RAIL2.townLock(k):S0.lock;TT.push({x:CX,z:1.45,r:1.7,label:lk?'Gate · '+lk:'Gate · out to '+S0.townName,act:()=>gateOut(k)});}
+      if(player.z>1.95){TT.push({x:CX,z:2.45,r:2.2,label:'🎫 Gate · tap on to the platforms',act:()=>gateThrough(1)});}
+      else{const lk=RAIL2.townLock?RAIL2.townLock(k):S0.lock;TT.push({x:CX,z:1.45,r:1.7,label:lk?'Gate · '+lk:'🎫 Gate · out to '+S0.townName,act:()=>{if(lk){gateOut(k);return;}gateThrough(-1,()=>gateOut(k));}});}
       if(k==='fre')TT.push({x:CX-6.2,z:1.3,r:1.6,label:'Ferry to Rottnest · '+HUBS.ferry.fare+'c',act:()=>{if(transit||VISIT)return;if(!pay(HUBS.ferry.fare))return;hubGo('ferry','island');}});};}
 
   /* ===== train network map: every line, which towns are open, and what is still to come ===== */
@@ -245,7 +255,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   function lineFor(a,b){for(const ln of['LOOP','BR'])if(RAIL2[ln].ids.includes(a)&&RAIL2[ln].ids.includes(b))return ln;return null;}
   function trip(a,b){const ln=lineFor(a,b);if(!ln||a===b)return false;const L=RAIL2[ln],n=L.ids.length,s=((L.ids.indexOf(b)-L.ids.indexOf(a))%n+n)%n;
     if(!pay(HUBS.train.fare))return false;hideOverlays();RAIL2.ride(a,b,ln,s*L.mins);return true;}
-  RAIL2.enter=function(k){const S0=ST[k];if(!S0)return;try{tripEnsure(S0.z);}catch(e){}fadeTo(S0.x,3.6,S0.title+' · tap the gate to go back out',()=>{try{tripEnsure(S0.z);}catch(e){}});};
+  RAIL2.enter=function(k){const S0=ST[k];if(!S0)return;try{tripEnsure(S0.z);}catch(e){}fadeTo(S0.x,4.2,S0.title+' · tap your card at the gates to go in',()=>{try{tripEnsure(S0.z);}catch(e){}});};
   /* boarding: pick a stop on this line; Kip steps off at that platform beside the train */
   function boardMenu(k,line){const L=RAIL2[line],i=L.ids.indexOf(k),n=L.ids.length,H=HUBS.train;
     const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>RAIL2.ride(k,d,line,s*L.mins)});}
