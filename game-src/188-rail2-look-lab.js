@@ -88,7 +88,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* the access gates and the forecourt */
     SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
-    SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});
+    SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,P2?1.4:-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});/* Fremantle: in front of the overpass stairs, by the fence (Paul, 13 Dec 2026) */
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
     if(P2){SK.nameboard(-4,-8,S0.sign,{sub:'Platform 2 · Brick Town line',w:3.4,bg:'#8a2a1e'});FB=SK.footbridge(11,-8,-.4,{h:4.4,walk:true}).userData.walk;SK.nameboard(13.4,-4,'BRICK TOWN LINE',{sub:'Platform 2 · over the bridge',w:3.2,bg:'#8a2a1e',ry:-Math.PI/2});}
     (P2?[-7.5,-3,3.5]:[-11,-3,3.5,11]).forEach((x,i)=>SK.bench(x,.85,{ry:Math.PI}));(P2?[-5.2,1.5]:[-7,7]).forEach(x=>SK.bin(x,.9));SK.clock(-1.2,-1.6,{ry:0});
