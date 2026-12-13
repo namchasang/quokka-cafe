@@ -31570,6 +31570,137 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
         TT.push({x:C.CX+27,z:-14,r:1.8,label:'🧺 Picnic on the lawn · 6 coins',act:()=>{if((S.coins||0)<6){toast('Not enough coins',1.5);return;}S.coins-=6;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+25);}catch(e){}save();say1('Kip','Sandwiches under a big gum tree, parrots squabbling overhead. Bliss.');}});}});
     reg({id:'ckp',zone:'ckp',region:'city',parent:'cbd',name:{en:'Perth · Kings Park',th:'คิงส์พาร์ก'}});EDGES.link('cbd2','w','ckp','e',{pb:[5276,0],la:'Kings Park',lb:'Perth CBD'});}
 }catch(e){console.error('edgemaps2',e);}})();
+// ---------- World map 2: the modular world map (Look Lab ?worldmap2; brief quokka-worldmap-modular-20261213) ----------
+// Paul, 13 Dec 2026: 'พอกด minimap แล้วแก้ปุ่ม perth map เป็น world map จากนั้นให้โชว์ภาพ world map ใหม่แบบ modular'.
+// Tap the minimap -> the big map -> its 'Perth map' button reads 'World map' and opens this map. Everything on it is read from the
+// world registry (part 188-world-registry, window.__WORLD): every module is a tile (towns, stations, sub-maps, edge maps, Brick Outpost),
+// edge maps sit on the side of their parent that their gate faces (EDGES.gates sides n/s/e/w), stations sit beside their town, and the
+// links are drawn from the modules' gates and the rail lines (RAIL2.LOOP, RAIL2.BR): train, Brick Town shuttle line, ferries, road,
+// doors and edge walks. Each tile shows Open / locked (Perth Pass or a quest) / Soon, and 'You are here' on Kip's map.
+// A flat, cosy 2D card map (SVG), so it costs nothing to draw and never touches the game's renderer. Tap a tile for its card.
+// Look Lab: WORLDMAP2_LIVE=false; ?worldmap2 turns it on (add &edges to see the edge maps). window.__WM2 (open, close, layout, pick).
+var WORLDMAP2_LIVE=false;
+const WM2={on:(WORLDMAP2_LIVE||/[?&#]worldmap2\b/.test(location.search+location.hash))&&typeof WREG!=='undefined'&&WREG.on};window.__WM2=WM2;
+if(WM2.on)(()=>{try{
+  const T=(f,d)=>{try{return f();}catch(e){return d;}};
+  const W=1260,H=860;
+  /* hand-placed anchors for the main modules (board units); everything else is placed from its parent or its gates */
+  const AN={island:[150,430],outpost:[300,110],brk:[610,175],r2brk:[610,82],freo:[370,600],r2fre:[540,600],cbd:[720,420],r2cbd:[720,520],sp:[720,640],
+    vp:[930,580],r2vp:[930,490],air:[1080,400],r2air:[1080,300],srp:[990,690]};
+  const nm=m=>T(()=>WREG.name(m.id),m.name&&m.name.en||m.id);
+  const SIDE={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]};
+  const SIZE=m=>{const big=m.kind==='town'&&!m.parent,b=m.kind==='station'?[104,44]:big?[134,62]:[112,50];const n=String(nm(m)).replace(/^.*· /,'').length;b[0]=Math.max(b[0],Math.round(n*(big?8.6:7.3)+(big?48:42)));return b;};
+  const ICON=m=>({island:'🏝️',farm:'🌱',srp:'⛺',brk:'🧱',outpost:'⚓',cbd:'🏙️',sp:'🌳',vp:'🏘️',air:'✈️',freo:'⛵'}[m.id])||(m.kind==='station'?'🚉':m.kind==='submap'?'🚪':'📍');
+  const pass=()=>T(()=>typeof hasPass!=='function'||hasPass(),true);
+  function stateOf(m){const lk=T(()=>WREG.lock(m.id),'?');if(!lk)return{k:'open',t:'Open',why:''};
+    if(m.status!=='live')return{k:'soon',t:'Soon',why:lk};if(m.tier==='perth_pass'&&!pass())return{k:'lock',t:'🔒 Perth Pass',why:lk};return{k:'lock',t:'🔒 Quest',why:lk};}
+  /* ---- layout ---- */
+  function layout(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&m.id);const P={},R={};
+    const box=(id)=>{const m=WREG.get(id);const [w,h]=SIZE(m);const p=P[id];return[p[0]-w/2-8,p[1]-h/2-8,p[0]+w/2+8,p[1]+h/2+8];};
+    const hits=(id,p)=>{const m=WREG.get(id);const [w,h]=SIZE(m);const b=[p[0]-w/2-8,p[1]-h/2-8,p[0]+w/2+8,p[1]+h/2+8];
+      if(b[0]<4||b[1]<52||b[2]>W-4||b[3]>H-4)return true;for(const k in P){if(k===id)continue;const c=box(k);if(b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])return true;}return false;};
+    mods.forEach(m=>{if(AN[m.id])P[m.id]=AN[m.id].slice();});
+    /* edge sides: from EDGES gates (they name zones) or the registry's edge gates */
+    const sideOf={};T(()=>__EDGES.gates.forEach(g=>{const a=WREG.byZone(g.k)||WREG.get(g.k),b=WREG.byZone(g.to)||WREG.get(g.to);if(a&&b&&b.parent===a.id)sideOf[b.id]=g.side;}),0);
+    mods.forEach(m=>(m.gates||[]).forEach(g=>{const c=WREG.get(g.to);if(g.kind==='edge'&&c&&c.parent===m.id&&!sideOf[c.id])sideOf[c.id]=g.side;}));
+    let left=mods.filter(m=>!P[m.id]);
+    for(let pass2=0;pass2<4&&left.length;pass2++){left.forEach(m=>{const par=m.parent&&P[m.parent]?m.parent:null;if(!par&&pass2<3)return;
+        const base=par?P[par]:[W/2,H-60];const sd=sideOf[m.id]||null;const all=[[0,-1],[1,0],[-1,0],[0,1]],dirs=sd&&SIDE[sd]?[SIDE[sd]].concat(pass2>1?all:[]):all;
+        let done=false;for(const dist of [118,150,190,240,300])for(const d of dirs)for(const sh of [0,60,-60,110,-110]){if(done)break;
+          const hx=par?Math.max(0,(SIZE(WREG.get(par))[0]+SIZE(m)[0])/2+26-118):0;const p=[base[0]+d[0]*(dist+hx)+(d[0]?0:sh),base[1]+d[1]*dist*.62+(d[1]?0:sh*.5)];if(!hits(m.id,p)){P[m.id]=p;R[m.id]=sd||'';done=true;}}
+        if(!done&&pass2===3){P[m.id]=[base[0]+40,base[1]+40];}});left=left.filter(m=>!P[m.id]);}
+    return{P,mods,sideOf};}
+  /* ---- links ---- */
+  function links(L){const out=[],seen={};const add=(a,b,k,lab)=>{if(!L.P[a]||!L.P[b]||a===b)return;const key=[a,b].sort().join('|')+k;if(seen[key])return;seen[key]=1;out.push({a,b,k,lab});};
+    const R2=T(()=>window.__RAIL2,null),stn=k=>{const m=T(()=>WREG.station(k),null);return m&&m.id;};
+    if(R2&&R2.LOOP){const ids=R2.LOOP.ids.map(stn);ids.forEach((id,i)=>add(id,ids[(i+1)%ids.length],'rail','Loop line'));}
+    if(R2&&R2.BR){const ids=R2.BR.ids.map(stn);for(let i=0;i<ids.length-1;i++)add(ids[i],ids[i+1],'br','Brick Town line');}
+    L.mods.forEach(m=>(m.gates||[]).forEach(g=>{let to=g.to;if(!WREG.get(to)){const z=WREG.byZone(to);to=z&&z.id;}if(!to)return;
+      const k=g.kind==='train'||g.kind==='gate'?'gate':g.kind==='edge'?'edge':g.kind;add(m.id,to,k,g.label);}));
+    L.mods.forEach(m=>{if(m.parent&&L.P[m.parent])add(m.parent,m.id,m.kind==='submap'?'door':'edge','');});
+    return out;}
+  const STY={rail:{c:'#2f8a4a',w:6,d:''},br:{c:'#b8402a',w:6,d:''},ferry:{c:'#2f7fc0',w:3,d:'10 7'},shuttle:{c:'#e08a1e',w:4,d:'10 6'},road:{c:'#8a5a32',w:3,d:'3 6'},
+    door:{c:'#8a7a5a',w:3,d:'2 5'},edge:{c:'#8a7a5a',w:3,d:'2 5'},gate:{c:'#7a8a96',w:3,d:''}};
+  /* ---- the board ---- */
+  const css=`#wm2Ov{position:fixed;inset:0;z-index:2147483000;background:rgba(30,22,14,.55);display:flex;align-items:center;justify-content:center;font-family:inherit}
+    #wm2Ov[hidden]{display:none}#wm2Card{position:relative;width:min(98vw,calc((96vh - 42px)*1.465));background:#f6ecd6;border:4px solid #8a5a32;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+    #wm2Top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#8a5a32;color:#fff3dc;font-weight:700}#wm2Top b{font-size:18px;flex:1}
+    #wm2Top button{background:#fff3dc;color:#5a3a1e;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}
+    #wm2Svg{display:block;width:100%;height:auto;touch-action:manipulation}#wm2Svg .tile{cursor:pointer}#wm2Svg .tile:hover rect.bg{stroke-width:4}
+    #wm2Info{position:absolute;right:12px;bottom:12px;max-width:min(360px,60%);background:#fffaf0;border:3px solid #8a5a32;border-radius:14px;padding:9px 12px;font-size:13px;color:#3a2a1e;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+    #wm2Info[hidden]{display:none}#wm2Info h4{margin:0 0 2px;font-size:16px}#wm2Info .th{opacity:.65;font-size:12px}#wm2Info ul{margin:5px 0 0;padding-left:16px}#wm2Info .st{font-weight:700;margin-top:3px}
+    #wm2Leg{position:absolute;left:10px;bottom:10px;background:rgba(255,250,240,.92);border:2px solid #c8a878;border-radius:12px;padding:6px 9px;font-size:11px;color:#3a2a1e;line-height:1.55}
+    #wm2Leg i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:4px}
+    @media (max-height:520px){#wm2Leg{font-size:9px;line-height:1.35;padding:3px 6px}#wm2Leg i{width:14px}#wm2Info{font-size:11px;max-height:70%;overflow:auto;padding:6px 9px}#wm2Info h4{font-size:13px}#wm2Top{padding:3px 8px}#wm2Top b{font-size:15px}}
+    body.wm2Open #dlg,body.wm2Open #toast,body.wm2Open .h2ban,body.wm2Open #rtipOv{visibility:hidden!important}
+    @keyframes wm2p{0%{r:20}100%{r:38;opacity:0}}#wm2Svg .ping{animation:wm2p 1.6s ease-out infinite}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const ov=document.createElement('div');ov.id='wm2Ov';ov.hidden=true;
+  ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2Local" type="button">‹ Local map</button><button id="wm2X" type="button">✕</button></div>'+
+    '<svg id="wm2Svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"></svg>'+
+    '<div id="wm2Leg"><div><i style="border-color:#2f8a4a"></i>Loop line</div><div><i style="border-color:#b8402a"></i>Brick Town line</div><div><i style="border-color:#2f7fc0;border-top-style:dashed"></i>Ferry</div>'+
+    '<div><i style="border-color:#e08a1e;border-top-style:dashed"></i>Shuttle</div><div><i style="border-color:#8a5a32;border-top-style:dotted"></i>Road · walk</div>'+
+    '<div>🟢 Open · 🔒 Locked · ⏳ Soon</div></div><div id="wm2Info" hidden></div></div>';
+  document.getElementById('app').appendChild(ov);
+  const $w=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function ground(){/* the land the map sits on: sea in the west, the coast, the river through the city, hills east, red country north */
+    return `<defs><linearGradient id="wm2sea" x1="0" x2="1"><stop offset="0" stop-color="#7cc6e6"/><stop offset="1" stop-color="#a8dcef"/></linearGradient>
+      <pattern id="wm2wave" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M2 9 q8 -6 16 0 t16 0" fill="none" stroke="#e6f6fc" stroke-width="2" opacity=".7"/></pattern>
+      <filter id="wm2sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity=".25"/></filter></defs>
+      <rect x="0" y="0" width="${W}" height="${H}" fill="url(#wm2sea)"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#wm2wave)" opacity=".55"/>
+      <path d="M300 0 C 330 120 360 200 330 300 C 300 400 300 470 330 560 C 360 650 320 760 360 ${H} L ${W} ${H} L ${W} 0 Z" fill="#f1e2bd" stroke="#fff6dc" stroke-width="10"/>
+      <path d="M300 0 C 330 120 360 200 330 300 C 300 400 300 470 330 560 C 360 650 320 760 360 ${H} L ${W} ${H} L ${W} 0 Z" fill="#cfe3a4"/>
+      <path d="M330 0 C 420 60 900 40 ${W} 0 L ${W} 300 C 980 280 760 300 560 270 C 450 250 380 230 350 160 Z" fill="#e0a070" opacity=".75"/>
+      <path d="M${W} 520 C 1080 560 980 640 960 ${H} L ${W} ${H} Z" fill="#8fc27a" opacity=".85"/>
+      <path d="M330 470 C 450 470 560 470 640 470 C 700 470 760 440 820 470 C 880 500 900 480 960 470" fill="none" stroke="#7cc6e6" stroke-width="26" stroke-linecap="round"/>
+      <path d="M330 470 C 450 470 560 470 640 470 C 700 470 760 440 820 470 C 880 500 900 480 960 470" fill="none" stroke="#a8dcef" stroke-width="14" stroke-linecap="round"/>
+      <ellipse cx="150" cy="430" rx="110" ry="58" fill="#f4e6c0" stroke="#fff6dc" stroke-width="8"/><ellipse cx="150" cy="430" rx="96" ry="46" fill="#bfe08c"/>
+      <text x="${W-18}" y="${H-150}" text-anchor="end" font-size="15" fill="#4a6a3a" opacity=".8" font-style="italic">the hills</text>
+      <text x="660" y="44" text-anchor="middle" font-size="15" fill="#8a4a2a" opacity=".85" font-style="italic">the red country</text>
+      <text x="70" y="560" font-size="15" fill="#2f6f9a" opacity=".85" font-style="italic">Indian Ocean</text>
+      <g transform="translate(${W-58},92)"><circle r="26" fill="#fffaf0" stroke="#8a5a32" stroke-width="3"/><path d="M0 -20 L6 0 L0 -4 L-6 0Z" fill="#c84a2e"/><text y="-28" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3a1e">N</text></g>`;}
+  function curve(a,b,k){const dx=b[0]-a[0],dy=b[1]-a[1];if(k==='ferry'||k==='road'||k==='shuttle'){const mx=(a[0]+b[0])/2-dy*.18,my=(a[1]+b[1])/2+dx*.18;return`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`;}return`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;}
+  function draw(){const L=layout();WM2.L=L;const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!L.P[hid]&&here.parent)hid=here.parent;
+    let s=ground();
+    const lk=links(L);WM2.links=lk;
+    ['gate','door','edge','road','ferry','shuttle','rail','br'].forEach(k=>lk.filter(l=>l.k===k).forEach(l=>{const y=STY[k]||STY.edge,a=L.P[l.a],b=L.P[l.b];
+      if(k==='rail'||k==='br')s+=`<path d="${curve(a,b,k)}" stroke="#fff" stroke-width="${y.w+5}" fill="none" stroke-linecap="round"/>`;
+      s+=`<path d="${curve(a,b,k)}" stroke="${y.c}" stroke-width="${y.w}" fill="none" stroke-linecap="round" stroke-dasharray="${y.d}"><title>${esc(l.lab||k)}</title></path>`;}));
+    const order=L.mods.slice().sort((a,b)=>(a.kind==='town'&&!a.parent?1:0)-(b.kind==='town'&&!b.parent?1:0));
+    order.forEach(m=>{const p=L.P[m.id];if(!p)return;const [w,h]=SIZE(m),S2=stateOf(m),isH=m.id===hid;
+      const bg=S2.k==='open'?'#fffaf0':S2.k==='lock'?'#e6e9ee':'#e8e2d6',bd=isH?'#e8762a':S2.k==='open'?'#8a5a32':S2.k==='lock'?'#7a8a9a':'#b0a490',op=S2.k==='soon'?.72:1;
+      const big=m.kind==='town'&&!m.parent,fs=big?15:12.5,name=nm(m);const short=name.replace(/^.*· /,'');
+      const chip=S2.k==='open'?'#3f9a4a':S2.k==='lock'?'#5a6a7a':'#a89a7a',chipT=S2.k==='open'?'Open':S2.k==='lock'?S2.t:'⏳ Soon';
+      s+=`<g class="tile" data-id="${m.id}" transform="translate(${p[0]},${p[1]})" opacity="${op}" filter="url(#wm2sh)">`;
+      if(isH)s+=`<circle class="ping" r="24" fill="none" stroke="#e8762a" stroke-width="4"/>`;
+      s+=`<rect class="bg" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${big?16:12}" fill="${bg}" stroke="${bd}" stroke-width="${isH?4:2.5}"/>`;
+      s+=`<text x="${-w/2+10}" y="${big?-3:-2}" font-size="${big?22:17}" dominant-baseline="middle">${ICON(m)}</text>`;
+      s+=`<text x="${-w/2+(big?38:32)}" y="${big?-8:-6}" font-size="${fs}" font-weight="700" fill="#3a2a1e" dominant-baseline="middle">${esc(short)}</text>`;
+      s+=`<rect x="${-w/2+(big?37:31)}" y="${big?5:4}" width="${Math.min(w-(big?44:38),chipT.length*6.6+12)}" height="${big?17:15}" rx="8" fill="${chip}"/>`;
+      s+=`<text x="${-w/2+(big?43:37)}" y="${big?14:12}" font-size="${big?11:10}" font-weight="700" fill="#fff" dominant-baseline="middle">${esc(chipT)}</text>`;
+      if(isH)s+=`<g transform="translate(${w/2-6},${-h/2-4})"><rect x="-58" y="-11" width="70" height="20" rx="10" fill="#e8762a"/><text x="-23" y="0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" dominant-baseline="middle">You are here</text></g>`;
+      s+='</g>';});
+    const svg=$w('wm2Svg');svg.innerHTML=s;svg.querySelectorAll('.tile').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.id);}));}
+  function pick(id){const m=WREG.get(id);if(!m)return;const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
+    const kind={town:'Town',station:'Train station',submap:'Inside',stop:'Place'}[m.kind]||'Place';
+    const gs=T(()=>WREG.gates(id),[]).map(g=>{const t=WREG.get(g.to)||WREG.byZone(g.to);const ic={ferry:'⛴',train:'🚆',gate:'🚪',shuttle:'🚌',road:'🚐',door:'🚪',edge:'🥾'}[g.kind]||'•';
+      return`<li>${ic} ${esc(g.label||'')}${t?' → '+esc(nm(t)):''}${t&&!T(()=>WREG.open(t.id),false)?' <span style="opacity:.6">(closed)</span>':''}</li>`;}).join('');
+    inf.innerHTML=`<h4>${ICON(m)} ${esc(nm(m))}</h4>${th?`<div class="th">${esc(th)}</div>`:''}<div class="st" style="color:${S2.k==='open'?'#2f7a3a':S2.k==='lock'?'#4a5a6a':'#8a7a5a'}">${kind} · ${S2.k==='open'?'Open':esc(S2.why||S2.t)}</div>`+
+      (m.tier==='perth_pass'?'<div style="font-size:12px">🎟️ Part of the Perth Pass</div>':'')+(gs?`<ul>${gs}</ul>`:'');
+    inf.hidden=false;WM2.sel=id;}
+  /* ---- open / close; the big map's 'Perth map' button becomes 'World map' ---- */
+  let prevOv=null;
+  WM2.open=function(){if(!running)return;try{if(overlay==='map'||$w('mapOv')&&!$w('mapOv').hidden){WM2.fromMap=true;}}catch(e){}
+    prevOv=overlay;overlay='wm2';ov.hidden=false;document.body.classList.add('wm2Open');$w('wm2Info').hidden=true;draw();};
+  WM2.close=function(back){ov.hidden=true;document.body.classList.remove('wm2Open');if(overlay==='wm2')overlay=prevOv;prevOv=null;if(!back&&WM2.fromMap){try{$w('mapOv').hidden=true;if(overlay==='map')overlay=null;}catch(e){}}WM2.fromMap=false;};
+  $w('wm2X').onclick=()=>WM2.close(false);$w('wm2Local').onclick=()=>WM2.close(true);
+  ov.addEventListener('click',e=>{if(e.target===ov)WM2.close(true);});$w('wm2Svg').addEventListener('click',()=>{$w('wm2Info').hidden=true;});
+  addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();WM2.close(true);}},true);
+  const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{const b=$w('mapPerth');if(b){b.textContent='World map';b.hidden=false;}}catch(e){}return r;};
+  (function hook(){const b=$w('mapPerth');if(!b){setTimeout(hook,600);return;}b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();WM2.open();},true);})();
+  Object.assign(WM2,{layout,links,draw,pick,stateOf});
+}catch(e){console.error('worldmap2',e);}})();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);
