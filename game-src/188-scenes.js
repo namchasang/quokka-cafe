@@ -4,14 +4,16 @@
 //    with the place name, then fades, so the heavy first frames happen behind it.
 // 2. First load: the island-building veil shows a painting instead of the plain blue.
 // 3. Quests panel: each quest's picture is the painting of the place it happens in (Rottnest quests keep the key art).
+// Rottnest paintings (Paul, 13 Dec 2026): Kip fishing off the jetty, Kip with an ice cream by the beach (arrival card, load veil,
+// fishing/boat quests and food/beach quests; the Guide pages take turns with the key art).
 // The airport painting is not used: it shows real airline liveries. ?noscenes = off.
 var SCENES_LIVE=true;
 const SCENES={on:SCENES_LIVE&&!/[?&#]noscenes\b/.test(location.search+location.hash),shown:0};window.__SCENES=SCENES;
 if(SCENES.on)(()=>{
   const P='art/scenes/';
-  const IMG={island:['home-art.webp'],freo:[P+'freo-street.webp',P+'freo-hill.webp'],r2fre:[P+'freo-station.webp'],cbd:[P+'perth-day.webp',P+'perth-sunset.webp'],
+  const IMG={island:['home-art.webp',P+'rottnest-jetty-fishing.webp',P+'rottnest-icecream.webp'],freo:[P+'freo-street.webp',P+'freo-hill.webp'],r2fre:[P+'freo-station.webp'],cbd:[P+'perth-day.webp',P+'perth-sunset.webp'],
     sp:[P+'perth-day.webp',P+'perth-sunset.webp'],hi:[P+'perth-day.webp'],r2cbd:[P+'perth-day.webp'],srp:[P+'serpentine.webp'],brk:[P+'brick-town.webp'],r2brk:[P+'brick-town.webp']};
-  const POOL=[P+'freo-hill.webp',P+'perth-day.webp',P+'serpentine.webp',P+'brick-town.webp',P+'esperance.webp',P+'freo-street.webp'];
+  const POOL=[P+'rottnest-jetty-fishing.webp',P+'rottnest-icecream.webp',P+'freo-hill.webp',P+'perth-day.webp',P+'serpentine.webp',P+'brick-town.webp',P+'esperance.webp',P+'freo-street.webp'];
   const NAME={island:'Rottnest Island',freo:'Fremantle',r2fre:'Fremantle Station',cbd:'Perth City',sp:'South Perth',hi:'Heirisson Island',r2cbd:'Perth Station',
     srp:'Serpentine Falls',brk:'Brick Town',r2brk:'Brick Town Station',vp:'Victoria Park',r2vp:'Victoria Park Station',air:'Perth Airport',r2air:'Airport Central'};
   const night=()=>{try{return S.time<360||S.time>1110;}catch(e){return false;}};
@@ -41,7 +43,7 @@ if(SCENES.on)(()=>{
   /* 3. quest pictures */
   const RULES=[[/serpentine|camp|falls|marlo|campfire|possum|marshmallow|weekend|meteor/i,P+'serpentine.webp'],[/brick/i,P+'brick-town.webp'],
     [/station|train|platform/i,P+'freo-station.webp'],[/fremantle|freo|b-shed|markets/i,P+'freo-street.webp'],[/perth city|\bcbd\b|south perth|mends|swan river|heirisson|elizabeth quay|kings park/i,P+'perth-day.webp'],
-    [/esperance/i,P+'esperance.webp']];
+    [/esperance/i,P+'esperance.webp'],[/\bfish|fishing|jetty|wreck|snorkel|boat|dive|trawler/i,P+'rottnest-jetty-fishing.webp'],[/ice.?cream|snack|eat out|food|picnic|beach|stroll|lighthouse/i,P+'rottnest-icecream.webp']];
   SCENES.questPic=q=>{if(!q)return null;const t=[q.title,q.giver,q.desc].concat((q.steps||[]).map(x=>x[0])).join(' ');for(const [re,u] of RULES)if(re.test(t))return u;return null;};
   if(typeof renderQuest==='function'){const _rq=renderQuest;renderQuest=function(){const r=_rq.apply(this,arguments);
     try{const pic=document.querySelector('#questOv .h2rp .pic');if(pic){const id=(document.querySelector('#questOv .row.on')||{}).dataset;const qid=id&&id.q;

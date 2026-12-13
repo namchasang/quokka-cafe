@@ -363,7 +363,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
       D.querySelector('.dh b').textContent=t?(t.childNodes[0]&&t.childNodes[0].textContent||''):'';const bg=D.querySelector('.dh .h2badge2');bg.hidden=!tag;if(tag)bg.textContent=tag.textContent;
       const p=c.querySelector(':scope>p');D.querySelector('.ds').textContent=p?p.textContent:'';
       const gx=D.querySelector('.gx');gx.innerHTML='';[...c.children].forEach(ch=>{if(ch===t||ch===p)return;gx.appendChild(ch);});
-      D.querySelector('.pic').style.backgroundPosition=['50% 40%','20% 60%','80% 50%','35% 80%','65% 25%','10% 30%','90% 70%'][(n+guideTab.length)%7];
+      {const GP=['home-art.webp','art/scenes/rottnest-jetty-fishing.webp','art/scenes/rottnest-icecream.webp'],gi=(n+guideTab.length)%GP.length,pc=D.querySelector('.pic');pc.style.backgroundImage='url('+GP[gi]+')';pc.style.backgroundPosition=gi?'50% 55%':['50% 40%','20% 60%','80% 50%'][n%3];}
       D.querySelector('.pg span').textContent=(n+1)+' / '+cards.length;D.querySelector('.pv').disabled=n<=0;D.querySelector('.nx').disabled=n>=cards.length-1;D.scrollTop=0;
       const row=L.querySelectorAll('.row')[n];if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});}
     D.querySelector('.pv').onclick=()=>{if(i>0)show(i-1);};D.querySelector('.nx').onclick=()=>{if(i<cards.length-1)show(i+1);};
