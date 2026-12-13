@@ -7,7 +7,7 @@
 // ?town3d turns it on (or ?sp3d / ?cbd3d for one town); ?town3d=off-style flags are not needed: without them nothing changes.
 var TOWN3D_LIVE=false;
 (()=>{const Q=location.search+location.hash,ALL=TOWN3D_LIVE||/[?&#]town3d\b/.test(Q);
-const ZS=['sp','cbd'].filter(z=>ALL||new RegExp('[?&#]'+z+'3d\\b').test(Q));
+const ZS=['sp','cbd','freo'].filter(z=>ALL||new RegExp('[?&#]'+z+'3d\\b').test(Q)||z==='freo'&&/[?&#]edges\b/.test(Q));/* Fremantle added 13 Dec 2026 (Paul: 'รีเมค Fremantle'); ?edges also shows it */
 if(!ZS.length||typeof IslandMap==='undefined')return;
 const TOWN3D={zones:{},on:true};window.__TOWN3D=TOWN3D;
 const WL=-.12,LAND=-.03,PAD=4;/* river surface; the new ground sits just under the old pavements and roads (they stay on top) */
@@ -72,7 +72,7 @@ function build(z){const B=ZONE_B(z),CX=Math.round((B.x1+B.x2)/2),CZ=Math.round((
   L.forEach(o=>{const k=look(o);if(k)hide(o,Z);});
   Z.ms=Math.round(performance.now()-t0);Z.done=true;
   console.log('TOWN3D '+z+': '+T.length+' trees, land '+h.filter(v=>v>0).length+'/'+h.length+' cells, hid '+Z.hidden.length+' old pieces, '+Z.ms+' ms');
-  try{toast('🧪 '+(z==='cbd'?'Perth CBD':'South Perth')+' 3D (Look Lab)',3);}catch(e){}}
+  try{toast('🧪 '+({cbd:'Perth CBD',sp:'South Perth',freo:'Fremantle'}[z]||z)+' 3D (Look Lab)',3);}catch(e){}}
 // the river: the old water layers hide while the camera is in the town, the engine's water draws in the game's sea pre-pass
 const OLDW=()=>[typeof water!=='undefined'?water:null,typeof sparkWater!=='undefined'?sparkWater:null,typeof shore!=='undefined'?shore:null,typeof foam!=='undefined'?foam:null,typeof waves!=='undefined'?waves:null,typeof SEA3!=='undefined'?SEA3.sea:null].filter(Boolean);
 const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();let cur=null;

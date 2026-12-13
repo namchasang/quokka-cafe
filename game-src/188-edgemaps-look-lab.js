@@ -138,4 +138,85 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     reg({id:'bdig',zone:'bdig',region:'outback',parent:'brk',name:{en:'Brick Town · Old Diggings',th:'เหมืองทองเก่า'},engines:['islandmap','terrain','foliage','trees','life','building','props','vehicle'],gates:[]});
     EDGES.link('brk','s','bdig','n',{pb:[3310,-42.5],la:'Old Diggings',lb:'Brick Town'});
     EDGES.bdig=C;}
+
+  /* ======================= Fremantle · Boat Harbour (south of Fremantle) ======================= */
+  {const shoreZ=lx=>4+2*Math.sin(lx*.05);/* land to the south (+z), the harbour basin to the north */
+    const PENS=[[-22,-6,-30],[-8,-6,-30],[6,-6,-30]],MKT={x:20,z:12},YARD={x:-26,z:14};
+    const C=EDGEMAP.make({id:'fharb',cx:3470,half:50,title:'Fremantle · Boat Harbour',eb:'Fishing boats, fish market and boatyard',bg:'#3a8aa8',sea:true,WL:-1.4,
+      palette:{g0:'#6e8a44',g1:'#7a924c',g2:'#86985a',g3:'#929e62',g4:'#9aa86a',dry:'#b8a878',path:'#c8bca4',pathE:'#a89a84',gravel:'#b0a894',rock:'#9a948a'},
+      arrive:[0,38],note:'Walk back up the signposted road to Fremantle.',
+      hAt:(lx,lz)=>{const d=lz-shoreZ(lx);if(d>0)return 2;if(d>-2.5)return .08+(d+2.5)*.7;return Math.max(-2.8,-.5+(d+2.5)*.12);},
+      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4}],
+      trees:[[-44,30],[-38,40],[44,30],[38,42],[-12,30],[12,30],[-44,16],[44,18]].map(([x,z],i)=>({k:i%2?'norfolk':'pep',x,z,s:.8+(i%3)*.15})),
+      fol:{tuft:.25,flower:.25,bush:.15,tree:0},life:{gull:10,pelican:3,dolphin:1,boat:0,flock:1},
+      build:(R,C)=>{/* the stone sea wall and quay along the shore, timber pens out into the basin */
+        for(let x=-48;x<48;x+=4){const z=shoreZ(x+2);C.bx(R,4.2,1.7,1.4,'#b8b2a4',x+2,-.75,z-.6);}
+        C.deck(-48,shoreZ(0)-1.4,48,shoreZ(0)+.4,.12);
+        PENS.forEach(([x,z1,z2])=>{const m=C.planks(2.2,Math.abs(z2-z1),'#b48a5a','#6e4e2e');C.bx(R,2.2,.22,Math.abs(z2-z1),m,x,.01,(z1+z2)/2);C.deck(x-1.1,z2,x+1.1,z1+1,.12);
+          for(let z=z2+.5;z<z1;z+=3)[x-1.05,x+1.05].forEach(px=>C.cy(R,.15,2.6,'#5e4430',px,-1.2,z));
+          C.veh('fishingboat',x+3.2,z2+8,{rot:Math.PI/2});C.veh(x>0?'speedboat':'fishingboat',x-3.2,z2+14,{rot:-Math.PI/2});});
+        C.veh('yacht',26,-24,{rot:.3});C.veh('houseboat',-36,-20,{rot:-.4});
+        C.bld({x:MKT.x,z:MKT.z+4,rot:0,w:10,d:6,floors:1,style:'heritage',wall:'#e8dcc4',roof:'gable',roofColor:'#2f6a8a',verandah:true,sign:'FISH MARKET'});
+        C.bld({x:YARD.x,z:YARD.z+4,rot:0,w:9,d:6,floors:1,style:'heritage',wall:'#c9c2b4',roof:'gable',roofColor:'#8f969b',sign:'BOATYARD'});
+        C.bld({x:2,z:24,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        /* a boat up on stands in the yard */
+        {const g=new THREE.Group();g.position.set(YARD.x+7,0,YARD.z-1);g.rotation.y=.2;R.add(g);[-2,0,2].forEach(x=>C.bx(g,.3,1.2,1.6,'#7a5a3a',x,.6,0));const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshLambertMaterial({color:'#e8e2d4'}));h.scale.set(3.6,.9,1.1);h.position.y=1.7;g.add(h);C.solid(YARD.x+3,YARD.z-2.6,YARD.x+11,YARD.z+.6);}
+        [[-6,8],[8,8],[-18,8],[18,8]].forEach(([x,z])=>C.prop('lamp',x,z));[[-12,8.6],[12,8.6]].forEach(([x,z])=>C.prop('bench',x,z,{rot:Math.PI}));
+        C.prop('sign',-4,40,{text:['FISHING BOAT','HARBOUR'],rot:.2});[[-28,-34],[28,-36]].forEach(([x,z])=>C.prop('buoy',x,z));},
+      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x,z:MKT.z+1,r:2,label:'🐟 Morning fish auction',act:auction});
+        TT.push({x:C.CX+YARD.x,z:YARD.z+1,r:2,label:'🔧 Help in the boatyard',act:yard});
+        TT.push({x:C.CX+2,z:22,r:1.6,label:'🍟 Fish and chips by the water',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
+        PENS.forEach(([x])=>TT.push({x:C.CX+x,z:-26,r:1.4,label:'🎣 Fish off the pen',act:()=>{try{startFishing({name:'the boat harbour',boat:false,x:C.CX+x,z:-26});}catch(e){}}}));}});
+    function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
+      if(S.harb.auc===d){say([{who:'Auctioneer',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
+      let pool=[];try{pool=FISH.filter(f=>!f.junk&&f.r>=3);}catch(e){}const f=pool.length?pool[d%pool.length]:null;if(!f){toast('No rare catch today',1.6);return;}const price=rw(40);
+      openTravel('🐟 Morning fish auction','Fremantle · Fish Market',[{id:'auc',name:f.name+(S.fdex&&S.fdex[f.id]?'':' · new for your fish book!'),note:'Today’s rare catch, straight off the boat',fare:price,btn:'Bid',
+        ride:()=>{S.harb.auc=d;S.fdex=S.fdex||{};S.fdex[f.id]=(S.fdex[f.id]||0)+1;S.inv=S.inv||{};S.inv.fish=(S.inv.fish||0)+1;save();say([{who:'Auctioneer',text:'Sold, to the quokka with the apron! One '+f.name+'.'}]);}}],'One crate a day.');}
+    function yard(){const d=RD();S.harb=S.harb||{};if(S.harb.yard===d){say([{who:'Shipwright',text:'Hull’s drying. Come back tomorrow, there’s always another boat.'}]);return;}
+      S.harb.yard=d;transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=45;fadeTarget=0;transit=false;say([{who:'Shipwright',text:'Sanded, primed and painted. You’ve got a steady paw! Here’s your pay.'}]);pay(rw(25),'boatyard job');},1200);}
+    reg({id:'fharb',zone:'fharb',region:'south',parent:'freo',tier:'perth_pass',name:{en:'Fremantle · Boat Harbour',th:'ท่าเรือประมงฟรีแมนเทิล'},engines:['islandmap','terrain','foliage','trees','life','sea','building','vehicle','props'],gates:[]});
+    EDGES.link('freo','s','fharb','n',{pa:[284,15.5],pb:[3470,-42.5],la:'Boat Harbour',lb:'Fremantle'});
+    /* the gate south of Fremantle stands at the north edge of the boat harbour map: put it on the road at the top instead (land side) */
+    EDGES.gates.forEach(g=>{if(g.id==='fharb>freo'){g.pos=[3470,44];g.side='s';}if(g.id==='freo>fharb')g.toSide='s';});
+    EDGES.fharb=C;}
+
+  /* ======================= Fremantle · Market hall (sub-map, door on the Cappuccino Strip) ======================= */
+  {const W=34,D=26,ROOM={x1:-W/2,x2:W/2,z1:-D/2,z2:D/2},STALLS=[];
+    const C=EDGEMAP.make({id:'fmkt',cx:3630,half:30,title:'Fremantle · Market hall',eb:'The old market hall',bg:'#c8a878',indoor:true,
+      arrive:[0,D/2-2],note:'Tap the door at the front to step back out to Fremantle.',hAt:()=>2,
+      walk:(lx,lz)=>lx>ROOM.x1+.6&&lx<ROOM.x2-.6&&lz>ROOM.z1+.6&&lz<ROOM.z2-.3,
+      build:(R,C)=>{const t=C.tex(256,256,(x)=>{x.fillStyle='#c89a6a';x.fillRect(0,0,256,256);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#b8865a':'#d4a878';x.fillRect(i*32+1,j*32+1,30,30);}},W/4,D/4);
+        C.plane(R,W,D,new THREE.MeshLambertMaterial({map:t}),0,.01,0);
+        /* the street outside the hall: cobbles all round (no empty sky past the walls) */
+        {const tc=C.tex(128,128,(x)=>{x.fillStyle='#8a8278';x.fillRect(0,0,128,128);for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=`hsl(30,8%,${40+Math.random()*12}%)`;x.fillRect(i*8+(j%2)*4,j*8,7,7);}},30,30);const m=new THREE.Mesh(new THREE.PlaneGeometry(130,130),new THREE.MeshLambertMaterial({map:tc}));m.rotation.x=-Math.PI/2;m.position.y=-.03;m.receiveShadow=true;R.add(m);}
+        /* low cut-away walls (brick), iron pillars, string lights, the doorway at the front */
+        const bw='#a8563a';C.bx(R,W,2,.5,bw,0,1,ROOM.z1);C.bx(R,.5,2,D,bw,ROOM.x1,1,0);C.bx(R,.5,2,D,bw,ROOM.x2,1,0);C.bx(R,W/2-2.5,.6,.5,bw,-W/4-1.25,.3,ROOM.z2);C.bx(R,W/2-2.5,.6,.5,bw,W/4+1.25,.3,ROOM.z2);
+        for(let x=-12;x<=12;x+=8)for(const z of [-6,4]){C.cy(R,.18,4.6,'#2f3a44',x,2.3,z);}
+        const lm=new THREE.MeshBasicMaterial({color:'#ffe6a0'});for(let x=-15;x<=15;x+=1.5)for(const z of [-6,4]){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,6,4),lm);b.position.set(x,4.2-Math.abs(Math.sin(x*.42))*.5,z);R.add(b);}
+        C.prop('sign',0,ROOM.z1+.8,{text:['FREMANTLE','MARKET HALL'],w:2.6});
+        /* stalls: counter, striped awning on posts, goods */
+        const stall=(x,z,col,name,goods,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;R.add(g);C.bx(g,3.2,1,1.2,'#8a5e36',0,.5,0);
+          [-1.5,1.5].forEach(px=>C.bx(g,.1,2.4,.1,'#6e4e2e',px,1.2,-.5));const st=C.tex(64,16,(c)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#f6efe2':col;c.fillRect(i*8,0,8,16);}});
+          const aw=new THREE.Mesh(new THREE.BoxGeometry(3.6,.08,1.6),new THREE.MeshLambertMaterial({map:st}));aw.position.set(0,2.4,0);aw.rotation.x=-.25;g.add(aw);
+          goods(g);const c=document.createElement('canvas');c.width=256;c.height=48;const x2=c.getContext('2d');x2.fillStyle=col;x2.fillRect(0,0,256,48);x2.fillStyle='#fff';x2.font='bold 26px sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText(name,128,25);
+          const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,2.75,.75);g.add(sg);
+          C.solid(x-1.8,z-.8,x+1.8,z+.8);STALLS.push({x,z,name});return g;};
+        const crates=(cols)=>g=>cols.forEach((c,i)=>{C.bx(g,.7,.3,.5,'#b48a5a',-1.1+i*.75,1.15,.15);for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshLambertMaterial({color:c}));b.position.set(-1.25+i*.75+(k%2)*.22,1.36,.05+(k>>1)*.2);g.add(b);}});
+        stall(-10,-8,'#3a8a3a','FRUIT & VEG',crates(['#e8402e','#f2c230','#5aa83a','#e8732a']));
+        stall(0,-8,'#c8344a','FLOWERS',crates(['#f08ab8','#f6efe2','#b48ae6','#f2c230']));
+        stall(10,-8,'#8a5a32','BAKERY',g=>{for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshLambertMaterial({color:'#c8893a'}));b.scale.set(1.6,.8,1);b.position.set(-1.2+i*.6,1.15,.1);g.add(b);}});
+        stall(-10,2,'#2f6a8a','VINTAGE',g=>{C.bx(g,.5,.8,.5,'#7a4a24',-.9,1.4,0);C.cy(g,.25,.5,'#d8c070',.6,1.25,0);C.bx(g,.6,.08,.4,'#3a2a1e',0,1.05,.2);});
+        stall(10,2,'#6e4a2a','WOODWORK',g=>{C.bx(g,.8,.45,.5,'#a8743e',-.8,1.22,0);C.bx(g,.5,.7,.5,'#8a5e36',.5,1.35,0);});
+        /* Kip's pop-up coffee cart in the middle */
+        {const g=new THREE.Group();g.position.set(0,0,4);R.add(g);C.bx(g,2.4,1,1.1,'#f2ede4',0,.5,0);C.bx(g,2.6,.08,1.3,'#5a3a22',0,1.04,0);C.cy(g,.18,.5,'#9aa0a6',.6,1.3,0);
+          const um=new THREE.Mesh(new THREE.ConeGeometry(1.6,.6,8),new THREE.MeshLambertMaterial({color:'#e8732a'}));um.position.set(0,2.6,0);g.add(um);C.cy(g,.04,1.6,'#555',0,1.8,0);C.solid(-1.3,3.4,1.3,4.6);}},
+      targets:(TT,C)=>{TT.push({x:C.CX,z:5.4,r:1.6,label:'☕ Run the pop-up coffee cart',act:popup});
+        TT.push({x:C.CX-10,z:3.3,r:1.6,label:'🛋 Vintage stall · café decor',act:()=>{try{if(window.CAFEB&&CAFEB.shopAlone){CAFEB.shopAlone();return;}}catch(e){}toast('The vintage stall opens soon',1.8);}});
+        TT.push({x:C.CX+10,z:3.3,r:1.6,label:'🪵 Woodwork stall',act:()=>say([{who:'Stallholder',text:'Every chair here was a jetty plank once. Your dad would love this stall, I reckon.'}])});
+        [[-10,-6.7,'Fresh fruit for the café',4],[10,-6.7,'A loaf for the morning',5]].forEach(([x,z,lab,c])=>TT.push({x:C.CX+x,z,r:1.4,label:'🛒 '+lab+' · '+c+' coins',act:()=>{if((S.coins||0)<c){toast('Not enough coins',1.5);return;}S.coins-=c;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+15);}catch(e){}save();toast('Yum. A little more energy.',1.8);}}));}});
+    function popup(){const d=RD();S.mkt=S.mkt||{};if(S.mkt.pop===d){say([{who:'Kip',text:'Sold out today! The market crowd drinks a lot of flat whites.'}]);return;}
+      S.mkt.pop=d;transit=true;fadeTarget=.95;toast('☕ Brewing for the market crowd…',2);setTimeout(()=>{S.time+=60;fadeTarget=0;transit=false;const n=10+Math.floor(Math.random()*8);say([{who:'Kip',text:n+' coffees for the market crowd! A few of them want to visit the island café now.'}]);pay(rw(30),'pop-up coffee');},1500);}
+    reg({id:'fmkt',zone:'fmkt',kind:'submap',region:'south',parent:'freo',tier:'perth_pass',name:{en:'Fremantle · Market hall',th:'ตลาดฟรีแมนเทิล'},engines:['building','props'],gates:[]});
+    C.K.door=[3630,D/2-.8];EDGES.door('freo',[305,1.5],'fmkt',{in:'🚪 Enter the Market hall',out:'🚪 Back out to Fremantle'});
+    EDGES.fmkt=C;}
 }catch(e){console.error('edgemaps',e);}})();

@@ -36,7 +36,7 @@ for (const k of maps) {
     if (back) { await ev(`__EDGES.gates.forEach(g=>g.armed=true)`); await tp(back[0], back[1]); await pg.waitForTimeout(6000); const z2 = await ev('zoneOf(player.x)'); info.gates.push(g.to + '>' + k + ' -> ' + z2 + (z2 === k ? ' ok' : ' FAIL')); }
     else info.gates.push(g.to + '>' + k + ': no spot'); }
   report[k] = info;
-  const SPOT = { srps: [[0, -4, 'bridge'], [26, 22, 'camp']], bsalt: [[0, -2, 'lake'], [-26, 22, 'club']], bdig: [[0, -6, 'hut'], [-16, -6, 'shaft']] }[k] || [];
+  const SPOT = { srps: [[0, -4, 'bridge'], [26, 22, 'camp']], bsalt: [[0, -2, 'lake'], [-26, 22, 'club']], bdig: [[0, -6, 'hut'], [-16, -6, 'shaft']], fharb: [[-8, 2, 'pens'], [20, 10, 'market']], fmkt: [[0, 4, 'cart'], [0, -4, 'stalls']] }[k] || [];
   for (const [x, z, n] of SPOT) { const cx = await ev(`TRIPS['${k}'].x1+(TRIPS['${k}'].x2-TRIPS['${k}'].x1)/2`); await tp(cx + x, z); await ev('zm=1.4'); await pg.waitForTimeout(3500); await shot(k + '_' + n); }
   await tp(ax, az); await ev('zm=1.8'); await pg.waitForTimeout(3000); await shot(k + '_wide'); await ev('zm=1');
 }

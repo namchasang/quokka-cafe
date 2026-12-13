@@ -50,7 +50,7 @@ if(EDGES.on)(()=>{try{
       const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:false,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
         trees:d.trees||[],fol:d.fol||{tuft:.4,flower:.2,bush:.3,tree:0},life:d.life||{gull:2,butterfly:3}};
       const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
-      try{C.I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:lo?28:40,gammaOut:GO(),heightMap:hm,terrain:Object.assign({detail:true},d.palette?{palette:d.palette}:{},d.terrain||{}),
+      if(d.indoor){C.I={heightAt:()=>0,update(){}};}else try{C.I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:lo?28:40,gammaOut:GO(),heightMap:hm,terrain:Object.assign({detail:true},d.palette?{palette:d.palette}:{},d.terrain||{}),
         fol:{mix:null,radius:lo?16:24,keepOut:(x,z)=>(d.keepOut&&d.keepOut(x,z))||deckAt(x,z)!=null},lifeScale:lo?.2:me?.35:.55,waterLevel:d.sea?WL:-40,searocks:false});}catch(e){console.error(k+' islandmap',e);}
       grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh)o.receiveShadow=true;});
       try{const F=C.I.E&&C.I.E.fol;if(F&&F.setLayer)['reeds','litter','fallingleaves'].forEach(n=>{try{F.setLayer(n,false);}catch(e){}});const Tr=C.I.E&&C.I.E.terr;if(Tr&&Tr.setLayer)try{Tr.setLayer('pebbles',false);}catch(e){}}catch(e){}
@@ -99,9 +99,10 @@ if(EDGES.on)(()=>{try{
     ga.peer=gb;gb.peer=ga;EDGES.gates.push(ga,gb);
     try{if(window.__WORLD){__WORLD.addGate(a,{id:'edge-'+sa,kind:'edge',side:sa,label:'Walk to '+ga.label,to:b});__WORLD.addGate(b,{id:'edge-'+sb,kind:'edge',side:sb,label:'Walk to '+gb.label,to:a});}}catch(e){}
     return ga;};
-  function place(g){if(g.at)return g.at;try{tripEnsure(g.k);}catch(e){}if(!TRIPS[g.k]||!TRIPS[g.k].built)return null;g.at=g.pos||findSpot(g.k,g.side);if(g.at)marker(g);return g.at;}
+  function place(g){if(g.at)return g.at;if(!TRIPS[g.k]){/* an old main map (Fremantle, Perth...): a fixed spot, snapped to free ground */if(!g.pos)return null;try{const f=freeNear(g.pos[0],g.pos[1]);g.at=[f[0],f[1]];}catch(e){g.at=g.pos.slice();}marker(g);return g.at;}
+    try{tripEnsure(g.k);}catch(e){}if(!TRIPS[g.k].built)return null;g.at=g.pos||findSpot(g.k,g.side);if(g.at)marker(g);return g.at;}
   /* the gate's look: a signpost with the next place's name and an arrow glowing on the ground, pointing out of the map */
-  function marker(g){const T=TRIPS[g.k];if(!T||!T.G||g.mk)return;const [dx,dz]=SIDE[g.side],[x,z]=g.at,y=T.K.h(x,z)||0;const M=new THREE.Group();M.name='edgeGate';M.position.set(x,y,z);M.__pxSkip=1;M.__islKeep=1;
+  function marker(g){const T=TRIPS[g.k]||{G:scene,K:{h:(x,z)=>{try{return groundY(x,z);}catch(e){return 0;}}}};if(g.mk)return;const [dx,dz]=SIDE[g.side],[x,z]=g.at,y=T.K.h(x,z)||0;const M=new THREE.Group();M.name='edgeGate';M.position.set(x,y,z);M.__pxSkip=1;M.__islKeep=1;
     const sh=new THREE.Shape();sh.moveTo(0,1.1);sh.lineTo(.8,.1);sh.lineTo(.3,.1);sh.lineTo(.3,-.9);sh.lineTo(-.3,-.9);sh.lineTo(-.3,.1);sh.lineTo(-.8,.1);sh.lineTo(0,1.1);
     const ar=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.75,depthWrite:false,fog:false}));ar.rotation.x=-Math.PI/2;ar.rotation.z=Math.atan2(dx,-dz)*-1;ar.position.y=.06;ar.renderOrder=3;M.add(ar);g.arrow=ar;
     const c=document.createElement('canvas');c.width=512;c.height=128;const x2=c.getContext('2d');x2.fillStyle='#6e4a2a';x2.fillRect(0,0,512,128);x2.fillStyle='#8a5e36';x2.fillRect(6,6,500,116);x2.fillStyle='#fff3d6';x2.font='bold 44px sans-serif';x2.textAlign='center';x2.textBaseline='middle';
@@ -112,7 +113,7 @@ if(EDGES.on)(()=>{try{
   /* walking onto a gate takes Kip through (armed only after he has stepped away from the gate he arrived at) */
   function go(g){const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
     transit=true;fadeTarget=.95;toast('→ '+g.label,1.6);
-    setTimeout(()=>{const [dx,dz]=SIDE[p.side];const sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
+    setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
       try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
   EDGES.go=go;
   setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
@@ -121,6 +122,16 @@ if(EDGES.on)(()=>{try{
   /* Take me there / map signs see the gates */
   const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:'🚶 Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
   EDGES.place=place;
+  /* doors (sub-maps): a tap point in map a at pos opens map b at its arrival spot; inside, a tap point at b's door spot leads back out */
+  EDGES.doors=[];
+  EDGES.door=function(a,pos,b,o){o=o||{};const D={a,pos,b,in:o.in||('🚪 Enter '+nameOf(b)),out:o.out||('🚪 Back out to '+nameOf(a)),bPos:o.bPos||null};EDGES.doors.push(D);
+    try{if(window.__WORLD){__WORLD.addGate(a,{id:'door-'+b,kind:'door',label:D.in,to:b});__WORLD.addGate(b,{id:'door-'+a,kind:'door',label:D.out,to:a});}}catch(e){}return D;};
+  function hop(x,z,msg,k){transit=true;fadeTarget=.95;setTimeout(()=>{try{if(k)tripEnsure(k);}catch(e){}let X=x,Z=z;if(!k||!TRIPS[k])try{const f=freeNear(x,z);X=f[0];Z=f[1];}catch(e){}
+      player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2);S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;try{save();}catch(e){}},700);}
+  EDGES.hop=hop;
+  {const _b2=buildTargets;buildTargets=function(){const TT=_b2.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.doors.forEach(D=>{
+      if(D.a===z&&Math.hypot(player.x-D.pos[0],player.z-D.pos[1])<8)TT.push({x:D.pos[0],z:D.pos[1],r:1.8,label:D.in,act:()=>{try{tripEnsure(D.b);}catch(e){}const T=TRIPS[D.b];const a=D.bPos||(T&&T.K&&T.K.arrive);if(a)hop(a[0],a[1],nameOf(D.b),D.b);}});
+      if(D.b===z){const T=TRIPS[D.b];const o=D.bPos||(T&&T.K&&T.K.door)||(T&&T.K&&T.K.arrive);if(o)TT.push({x:o[0],z:o[1]+1.2,r:1.8,label:D.out,act:()=>hop(D.pos[0],D.pos[1]+1.5,nameOf(D.a),null)});}});}catch(e){}return TT;};}
   (function drop(){if(!EDGES.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!EDGES.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){const k=EDGES.drop[1];if(TRIPS[k]){EDGES.went=1;try{tripEnsure(k);}catch(e){}
         transit=true;fadeTarget=.95;setTimeout(()=>{const a=TRIPS[k].K.arrive;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}updateCamera(0,true);fadeTarget=0;transit=false;toast(TRIPS[k].title,2.2);},700);return;}}}catch(e){}setTimeout(drop,800);})();
 }catch(e){console.error('edges',e);}})();
