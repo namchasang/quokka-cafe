@@ -26782,7 +26782,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   RAIL2.ferryToStation=ferryToStation;
   /* underground stations (Airport Central) are lit by warm lamps, not the sky (Paul, 13 Dec 2026: 'ทำไมสว่างจัง ... ทำให้เป็นแสง warm light') */
   {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{const z=zoneOf(player.x),k=z&&z.slice(0,2)==='r2'?z.slice(2):null;
-    if(!k||!LOOKS[k]||!LOOKS[k].under||RAIL2.ugOff)return;const U=RAIL2.UG||{sun:.18,hemi:.42};
+    if(!k||!LOOKS[k]||!LOOKS[k].under||RAIL2.ugOff)return;const U=RAIL2.UG||{sun:.3,hemi:.42};
     sun.intensity=Math.min(sun.intensity,1)*U.sun;sun.color.set(0xffcf9e);hemi.intensity*=U.hemi;hemi.color.set(0xffe4c4);hemi.groundColor.set(0x5a3c24);}catch(e){}};}
   /* ===== in the town maps: the old station door becomes the way into the station map ===== */
   {const _ct=cbdTargets;cbdTargets=function(T){_ct(T);let zq;try{zq=zoneOf(player.x);}catch(e){return;}
