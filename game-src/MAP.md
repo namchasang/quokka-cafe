@@ -324,10 +324,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-outpost-look-lab.js | 31503-31664 | 19 | OUTPOST_LIVE, OUTPOST |
 | 188-world-registry.js | 31665-31762 | 10 | WREG |
 | 188-timber-flag.js | 31763-31770 | 1 |  |
-| 188-edges-look-lab.js | 31771-31930 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edges-look-lab.js | 31771-31930 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
 | 188-edgemaps-look-lab.js | 31931-32159 | 31 |  |
 | 188-cbd2-look-lab.js | 32160-32234 | 9 | CBD2_LIVE, CBD2 |
 | 188-edgemaps2-look-lab.js | 32235-32454 | 35 |  |
 | 188-worldmap2-look-lab.js | 32455-32626 | 24 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32627-33057 | 60 | TIMBER_LIVE, TIMBER |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33058-33079 | 3 | SHOT |
+| 188-timbertown-look-lab.js | 32627-33061 | 61 | TIMBER_LIVE, TIMBER |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33062-33083 | 3 | SHOT |
