@@ -26,7 +26,7 @@ if(FARM.on)(()=>{try{
   /* ---- the farm layout (farm-local units; the yard is flat at y 0) ---- */
   const COLS=5,ROWS=4,SX=2.7,SZ=2.55,BX0=1.2,BZ0=1.4;/* beds grid centre */
   const BED=[];for(let i=0;i<COLS*ROWS;i++){const c=i%COLS,r=(i/COLS)|0;BED.push([BX0+(c-(COLS-1)/2)*SX,BZ0+(r-(ROWS-1)/2)*SZ]);}
-  const SHED={x:FARM2?-2.2:-4.0,z:-5.9,w:4.4,d:3.2},TANK={x:FARM2?2.7:.8,z:-6.7,r:.95},BENCH=[9.2,-6.6],LAMP=[11,-6.4],SIGN=[-9.6,7.4],BARROW=[-8.8,-1.6],SCARE=[10.6,3.6];
+  const SHED={x:FARM2?-2.2:-4.0,z:-5.9,w:4.4,d:3.2},TANK={x:FARM2?2.7:.8,z:-6.7,r:.95},BENCH=[9.2,-6.6],LAMP=[11,-6.4],SIGN=[-12.9,8.7],BARROW=[-8.8,-1.6],SCARE=[10.6,3.6];
   /* more beds when an old save has crops past bed 20 (a front row, never on the gate path) */
   const MORE=[[-4.2,7.7],[3.9,7.7],[6.6,7.7],[-6.9,7.7],[9.3,7.7],[-9.6,7.7]];
   const YARD={x1:-12.2,x2:11.8,z1:-7.6,z2:9.8};
@@ -116,9 +116,11 @@ if(FARM.on)(()=>{try{
     [-1.15,1.4,3.95,6.5].forEach((z,i)=>put('path',0,0,{pts:[[-5.6,z],[8.1,z]],w:i===3?.9:1.0,style:'plank',seed:20+i}));put('arch',5.3,-5.4,{w:1.7,h:2,flower:'#b48ae6'},Math.PI/2);
     /* bench, lamp, sign, tap from the Props Engine */
     try{const PG=new THREE.Group();Y.add(PG);P=PropsEngine.create({scene:PG,heightAt:()=>0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
-      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{text:['QUOKKA','FARM'],rot:.3});}catch(e){}
+      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}
       try{P.add('tap',TANK.x+1.0,TANK.z+.2);}catch(e){}try{P.add('rock',-11.2,8.6,{scale:1.4});}catch(e){}
       PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
+    /* the farm sign (Paul, 13 Dec 2026, from his farm-sign board: a cut-metal sign hanging from a timber post), left of the yard so it never hides the Quokka Shed */
+    try{const S2=DECOKIT.create({gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding}).build('signhang','#26262a',{text:'QUOKKA FARM',sub:'EST. 2026',top:'ROTTNEST ISLAND'});S2.position.set(SIGN[0],0,SIGN[1]);S2.rotation.y=.55;S2.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});Y.add(S2);FARM.sign=S2;}catch(e){console.warn('farm sign',e);}
     /* clouds in the sky over the bay (the painting) */
     {const CL=new THREE.Group();CL.name='farmClouds';G.add(CL);const n=gq()==='low'?3:5;for(let i=0;i<n;i++){const c=E.prop('cloud',{w:16+i*3,seed:i*11+2,ink:false});
         c.position.set(CX+10+i*30-(i%2)*14,10+(i%3)*4,CZ-165-(i%2)*25);c.rotation.y=-.45;c.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.__pxSkip=1;if(o.material){o.material=o.material.clone();o.material.fog=false;if(o.material.emissive)o.material.emissive.set('#5e6672');}});c.userData.v=.6+i*.15;CL.add(c);}

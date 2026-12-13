@@ -35,7 +35,10 @@ if(QSHED.on)(()=>{try{
     const L=c=>new THREE.MeshLambertMaterial({color:c});const bx=(w,h,d,c,x,y,z,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?L(c):c);m.position.set(x,y,z);m.receiveShadow=true;(par||R).add(m);return m;};
     const tex=(draw,rep)=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t;};
     /* the yard outside and the floor of timber boards */
-    {const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),L('#8fbf6a'));g.rotation.x=-Math.PI/2;g.position.y=-.02;R.add(g);}
+    /* Paul's painting of the sunny coastal meadow (13 Dec 2026: 'เอาภาพนี้ใส่ background ข้างใต้ shed') fills the view behind the room:
+       a camera-facing backdrop far behind it, sized to cover the screen every frame (no fog, drawn first) */
+    {const tx=new THREE.TextureLoader().load('art/scenes/quokka-shed-meadow.webp');tx.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:THREE.LinearEncoding;
+      const bd=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tx,depthWrite:false,depthTest:false,fog:false}));bd.renderOrder=-5;bd.frustumCulled=false;bd.visible=false;scene.add(bd);QSHED.backdrop=bd;}
     const fl=tex(x=>{for(let i=0;i<8;i++){x.fillStyle=['#b88a58','#a87a4a','#c4955f','#b0804e'][i%4];x.fillRect(0,i*16,128,16);x.fillStyle='rgba(60,30,10,.35)';x.fillRect(0,i*16+15,128,1);x.fillRect((i*37)%128,i*16,1,16);}},[3,2.4]);
     bx(RW*2,.1,RD*2,new THREE.MeshLambertMaterial({map:fl}),0,-.05,0);
     /* walls: timber wainscot under cream plaster; each wall hides when the camera is outside it (a cutaway room) */
@@ -75,12 +78,14 @@ if(QSHED.on)(()=>{try{
     setTimeout(()=>{player.x=FX+QSHED.HX-.1;player.z=FZ+QSHED.HZ+QSHED.HD/2+1.3;try{player.mesh.position.set(player.x,0,player.z);}catch(e){}try{if(QSHED.prevYaw!=null){yawT=yaw=QSHED.prevYaw;QSHED.prevYaw=null;}}catch(e){}FARM.ct=null;updateCamera(0,true);fadeTarget=0;transit=false;},700);}
   QSHED.enter=enter;QSHED.leave=leave;
   /* ---------- the room camera: a 3/4 view into the cutaway room, turned by ⟲ ⟳ like the farm ---------- */
-  const CAMR={off:new THREE.Vector3(0,8.2,9.2),look:new THREE.Vector3(0,.6,-.6)};QSHED.CAM=CAMR;const ct=new THREE.Vector3();
-  const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(z!==k||overlay==='title'||overlay==='slots')return;
+  const CAMR={off:new THREE.Vector3(0,10.6,12.2),look:new THREE.Vector3(0,.6,-.6)};QSHED.CAM=CAMR;const ct=new THREE.Vector3();
+  const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(QSHED.backdrop)QSHED.backdrop.visible=false;if(z!==k||overlay==='title'||overlay==='slots')return;
     const zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1))*(ED.on?1.12:1);ct.set(CX+(player.x-CX)*.25,0,CZ+(player.z-CZ)*.25);if(!QSHED.ct||snap)QSHED.ct=ct.clone();else QSHED.ct.lerp(ct,1-Math.exp(-(dt||.016)*4));
     const a=typeof yaw!=='undefined'?yaw:0,ca=Math.cos(a),sa=Math.sin(a),Rr=(x,z)=>[x*ca+z*sa,-x*sa+z*ca];const [ox,oz]=Rr(CAMR.off.x*zz,CAMR.off.z*zz),[lx,lz]=Rr(CAMR.look.x,CAMR.look.z);
     camera.position.set(QSHED.ct.x+ox,CAMR.off.y*zz,QSHED.ct.z+oz);camera.lookAt(QSHED.ct.x+lx,CAMR.look.y,QSHED.ct.z+lz);
-    try{gulls.forEach(g=>{g.m.position.y=-50;});}catch(e){}/* the sky gulls that circle Kip stay outside */
+    try{gulls.forEach(g=>{g.m.position.y=-50;});}catch(e){}
+    if(QSHED.backdrop){const bd=QSHED.backdrop,D=60,hh=2*D*Math.tan(camera.fov*Math.PI/360),ww=hh*camera.aspect,ia=1600/900,sc=ww/hh>ia?[ww,ww/ia]:[hh*ia,hh];
+      bd.visible=true;bd.position.copy(camera.position);bd.quaternion.copy(camera.quaternion);bd.translateZ(-D);bd.scale.set(sc[0]*1.04,sc[1]*1.04,1);try{if(camera.far<D+5){camera.far=D+20;camera.updateProjectionMatrix();}}catch(e){}}/* the sky gulls that circle Kip stay outside */
     /* cutaway: a wall hides while the camera is outside it */
     const px=camera.position.x-CX,pz=camera.position.z-CZ;if(WALLS.back){WALLS.back.visible=pz>-RD;WALLS.front.visible=pz<RD;WALLS.left.visible=px>-RW;WALLS.right.visible=px<RW;}};
   /* ---------- the decorator ---------- */
