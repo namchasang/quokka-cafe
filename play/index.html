@@ -25974,8 +25974,8 @@ var BRICKRAIL_LIVE=true;
 /* Gold-rush main street (Paul, 13 Dec 2026, Look Lab ?goldst, remembered on the device as qc-goldst until ?nogoldst): Building Kit goldfields /
    goldhotel / goldhall from Paul's reference photos. Off for players until he approves (GOLDST_LIVE). The overlap fixes (station lane, station,
    cottages, the shop that stood on the town hall's front) are live for both looks. */
-var GOLDST_LIVE=false;
-const GOLDST=(()=>{try{const q=location.search+location.hash;if(/[?&#]nogoldst\b/.test(q)){localStorage.removeItem('qc-goldst');return GOLDST_LIVE;}if(/[?&#]goldst\b/.test(q)){localStorage.setItem('qc-goldst','1');return true;}return GOLDST_LIVE||localStorage.getItem('qc-goldst')==='1';}catch(e){return GOLDST_LIVE;}})();/* Brick Town railway behind the station: live (Paul, 13 Dec 2026 'ทำข้อ 2 ทำเสร็จขึ้นเกมได้'); ?nobrickrail = off */
+var GOLDST_LIVE=true;/* live (Paul, 13 Dec 2026: 'ขึ้นเกมได้: goldst'); ?nogoldst = the old look */
+const GOLDST=(()=>{try{const q=location.search+location.hash;if(/[?&#]nogoldst\b/.test(q)){localStorage.removeItem('qc-goldst');return false;}if(/[?&#]goldst\b/.test(q)){localStorage.setItem('qc-goldst','1');return true;}return GOLDST_LIVE||localStorage.getItem('qc-goldst')==='1';}catch(e){return GOLDST_LIVE;}})();/* Brick Town railway behind the station: live (Paul, 13 Dec 2026 'ทำข้อ 2 ทำเสร็จขึ้นเกมได้'); ?nobrickrail = off */
 window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
   let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
@@ -26024,7 +26024,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   bld({x:-31,z:12.6,rot:Math.PI,w:8,d:6,floors:2,style:'pub',wall:'#e3c08c',roof:'hip',roofColor:'#b34a32',verandah:true,sign:'COMMERCIAL HOTEL'});
   }
   // town hall: Building Kit body + a clock tower made here
-  if(GOLDST)bld({x:-30.8,z:-6.2,rot:0,w:6.2,d:6,floors:2,style:'goldhall',sign:'TOWN HALL'});
+  if(GOLDST)bld({x:-30.4,z:-.9,rot:0,w:6.2,d:6,floors:2,style:'goldhall',sign:'TOWN HALL'});/* on the crossroads corner, in line with the shop fronts (Paul, 13 Dec 2026: 'ตึกtownhall นี้มาอยู่หัวมุมถนน') */
   else  {const hx=-24-7.2,hz=-6.2;bld({x:hx,z:hz,rot:0,w:7,d:6,floors:2,style:'heritage',wall:'#e8cf8e',roof:'hip',roofColor:'#c9573c',sign:'TOWN HALL'});
    const tw=new THREE.Group();tw.position.set(hx,g2(hx,hz-1),hz-1);R0.add(tw);const M=c=>new THREE.MeshLambertMaterial({color:c});
    const tb=new THREE.Mesh(new THREE.BoxGeometry(2.1,4.4,2.1),M('#edd69a'));tb.position.y=6.4+2.2;tw.add(tb);
@@ -29354,7 +29354,7 @@ if(BRICKQ.on)(()=>{
     steps:[{l:'Talk to Jodie by the haul road',tp:()=>npcAt('jodie')},{l:'Ride a haul truck down the pit with Jodie',tp:()=>npcAt('jodie')},{l:'Take a postcard photo of the pit from the lookout',tp:()=>W(2.2,4)}],
     outro:'Jodie pinned your postcard of the pit in the truck cab.'});
   /* the pit postcards (the photo button finds these; the truck ride gives its own) */
-  try{[['brkpit','Brick Town open pit','place',()=>[W(2.2,4)],4.5],['brkworks','Brick Town brickworks','place',()=>[W(-6.4,23.4)],4],['brkhall','Brick Town hall','place',()=>[W(-31.2,-2.6)],4],
+  try{[['brkpit','Brick Town open pit','place',()=>[W(2.2,4)],4.5],['brkworks','Brick Town brickworks','place',()=>[W(-6.4,23.4)],4],['brkhall','Brick Town hall','place',()=>[(()=>{let g=false;try{g=GOLDST;}catch(e){}return g?W(-30.4,3.4):W(-31.2,-2.6);})()],4],
       ['brkhaul','Haul truck ride','place',()=>[],1]].forEach(([id,name,cat,pos,r])=>PCS.push({id,name,zone:'brk',cat,pos,r}));PC_TOTAL=PCS.filter(p=>!isSpecial(p.cat)).length;
     if(typeof PC_HINTS!=='undefined')Object.assign(PC_HINTS,{brkpit:'Brick Town open pit · from the lookout at the end of the main street',brkworks:'Brick Town brickworks · the domed kilns',brkhall:'Brick Town hall · the clock tower',brkhaul:'Haul truck ride · ride with Jodie'});}catch(e){console.warn('brickq pc',e);}
   setInterval(()=>{try{if(step('bq_pit')===2&&S.pc&&S.pc.brkpit)adv('bq_pit',[{who:'Jodie',text:'That’s the shot! Every terrace, all the way down.'}]);}catch(e){}},1200);
@@ -30101,12 +30101,12 @@ if(BRICKQ2.on)(()=>{
     patch:both(recol({fur:'#7a6248',fur2:'#a88c6c'}),hiVis('#f08a2a',{k:'beanie',c:'#3a4a58',b:'#f08a2a'}))});
   npc('mabel',{name:'Mabel',cast:'skye',h:1.75,where:()=>spot('mabel',-26.1,12.6),/* the hotel's side verandah on the cross street (its front faces away from the camera) */
     patch:both(recol({fur:'#5a4636',fur2:'#7a6450',wingArms:'#4a3a2c',tailC:'#4a3a2c'}),hiVis('#e6e23a',{k:'sun',c:'#c8a060',b:'#8a5a32'}))});
-  npc('clem',{name:'Mayor Clementine',cast:'mina',h:1.45,where:()=>spot('clem',-31.2,-1.8),
+  npc('clem',{name:'Mayor Clementine',cast:'mina',h:1.45,where:()=>(()=>{let g=false;try{g=GOLDST;}catch(e){}return g?spot('clem',-31.6,3.1):spot('clem',-31.2,-1.8);})(),/* the gold-look hall stands on the corner (Paul, 13 Dec 2026) */
     patch:both(recol({fur:'#fafafa',fur2:'#fff6c8',wingArms:'#f0eee8',wings:'#f0eee8'}),hiVis('#f59a1c',{k:'captain',c:'#2a3a5a',b:'#f2c230'}))});
   npc('squeak',{name:'Squeak',cast:'mina',h:.75,where:()=>spot('squeak',-3.6,20.5),
     patch:both(recol({fur:'#f6d23a',fur2:'#ffe680',wingArms:'#e8c020',wings:'#e8c020'}),sp=>{sp.hat=null;sp.acc=Object.assign({},sp.acc,{scarf:null});})});
   const at=(k)=>{const n=NPC[k];return n.x!=null?[n.x,n.z]:n.where();};
-  const KILN=()=>spot('kiln2',-6.4,23.4),BRICKS=()=>spot('stack',-6,30),HALL=()=>spot('hall',-31.2,-2.6),CART=()=>spot('cart',-14,4.4);
+  const KILN=()=>spot('kiln2',-6.4,23.4),BRICKS=()=>spot('stack',-6,30),HALL=()=>{let g=false;try{g=GOLDST;}catch(e){}return g?spot('hall',-29.6,3.2):spot('hall',-31.2,-2.6);},CART=()=>spot('cart',-14,4.4);
   const PLANT=()=>spot('plant',40,22),LOOK=()=>{try{return at('dan');}catch(e){return spot('look',1.2,1.4);}};
   const FIX=[{id:'lamp',name:'the street lamp outside the bakery',p:()=>spot('fx1',-40,3.2),say:'The lamp’s been flickering since the last dust storm. A new globe and a tap on the side should do it.'},
     {id:'gate',name:'the gate at the water tower',p:()=>spot('fx2',-6,-11),say:'That gate’s been off one hinge since Christmas. Lift and pin, mate. Lift and pin.'},
@@ -32429,7 +32429,8 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       hAt:(lx,lz)=>{if(lx<DAMX-4)return 2+.3*Math.sin(lz*.1);if(lx<DAMX)return 2;const d=Math.hypot((lx-18)/1.1,lz/1.4)-30;return d<0?Math.max(-2.6,d*.2):Math.min(2.8,.15+d*.35);},
       paths:[{pts:[[-46,0],[DAMX-2,0]],w:1.6},{pts:[[-20,0],[DAMX-1,-16]],w:1.4}],
       trees:scatter(51,70,['gum','pep','wattle'],(x,z)=>x>DAMX-6&&Math.hypot((x-18)/1.1,z/1.4)<34||Math.abs(z)<4&&x<-10,.8),fol:{tuft:.4,flower:.2,bush:.3,tree:0},life:{gull:2,pelican:2,flock:2,kayak:2},
-      build:(R,C)=>{/* the dam wall: a long curved concrete face with a road on top */for(let z=-34;z<=34;z+=2){C.bx(R,4,3.4,2.1,'#c8c2b4',DAMX-2,-1.6,z);}C.deck(DAMX-4,-35,DAMX,35,.12);
+      build:(R,C)=>{/* fresh water: no floating kelp rafts or sea rocks from Water Life (Paul, 13 Dec 2026: 'แก้แผ่นน้ำตาลด้วย') */try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl&&wl.setLayer){wl.setLayer('kelp',false);wl.setLayer('searocks',false);}}catch(e){}
+        /* the dam wall: a long curved concrete face with a road on top */for(let z=-34;z<=34;z+=2){C.bx(R,4,3.4,2.1,'#c8c2b4',DAMX-2,-1.6,z);}C.deck(DAMX-4,-35,DAMX,35,.12);
         {const m=C.planks(6,4,'#a8804e','#6e4e2e');C.bx(R,6,.2,4,m,DAMX+1,.1,2);C.deck(DAMX,0,DAMX+4,4,.15);[DAMX-1.9,DAMX+3.9].forEach(x=>C.bx(R,.1,.9,4,'#6e4e2e',x,.55,2));}
         C.bld({x:-30,z:-12,rot:0,w:6,d:4,floors:1,style:'cottage',wall:'#d8ccb0',roof:'gable',roofColor:'#4d6a4a',sign:'KAYAK HIRE'});sign(C,-36,4,['SERPENTINE','DAM LOOKOUT'],.2);
         [[DAMX+6,-6],[DAMX+5,8]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,-1.25,z);g.rotation.y=.4+i;R.add(g);const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:i?'#f2c230':'#e8402e'}));m.scale.set(2,.28,.45);g.add(m);});},

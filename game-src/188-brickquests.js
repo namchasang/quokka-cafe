@@ -137,7 +137,7 @@ if(BRICKQ.on)(()=>{
     steps:[{l:'Talk to Jodie by the haul road',tp:()=>npcAt('jodie')},{l:'Ride a haul truck down the pit with Jodie',tp:()=>npcAt('jodie')},{l:'Take a postcard photo of the pit from the lookout',tp:()=>W(2.2,4)}],
     outro:'Jodie pinned your postcard of the pit in the truck cab.'});
   /* the pit postcards (the photo button finds these; the truck ride gives its own) */
-  try{[['brkpit','Brick Town open pit','place',()=>[W(2.2,4)],4.5],['brkworks','Brick Town brickworks','place',()=>[W(-6.4,23.4)],4],['brkhall','Brick Town hall','place',()=>[W(-31.2,-2.6)],4],
+  try{[['brkpit','Brick Town open pit','place',()=>[W(2.2,4)],4.5],['brkworks','Brick Town brickworks','place',()=>[W(-6.4,23.4)],4],['brkhall','Brick Town hall','place',()=>[(()=>{let g=false;try{g=GOLDST;}catch(e){}return g?W(-30.4,3.4):W(-31.2,-2.6);})()],4],
       ['brkhaul','Haul truck ride','place',()=>[],1]].forEach(([id,name,cat,pos,r])=>PCS.push({id,name,zone:'brk',cat,pos,r}));PC_TOTAL=PCS.filter(p=>!isSpecial(p.cat)).length;
     if(typeof PC_HINTS!=='undefined')Object.assign(PC_HINTS,{brkpit:'Brick Town open pit · from the lookout at the end of the main street',brkworks:'Brick Town brickworks · the domed kilns',brkhall:'Brick Town hall · the clock tower',brkhaul:'Haul truck ride · ride with Jodie'});}catch(e){console.warn('brickq pc',e);}
   setInterval(()=>{try{if(step('bq_pit')===2&&S.pc&&S.pc.brkpit)adv('bq_pit',[{who:'Jodie',text:'That’s the shot! Every terrace, all the way down.'}]);}catch(e){}},1200);

@@ -40,12 +40,12 @@ if(BRICKQ2.on)(()=>{
     patch:both(recol({fur:'#7a6248',fur2:'#a88c6c'}),hiVis('#f08a2a',{k:'beanie',c:'#3a4a58',b:'#f08a2a'}))});
   npc('mabel',{name:'Mabel',cast:'skye',h:1.75,where:()=>spot('mabel',-26.1,12.6),/* the hotel's side verandah on the cross street (its front faces away from the camera) */
     patch:both(recol({fur:'#5a4636',fur2:'#7a6450',wingArms:'#4a3a2c',tailC:'#4a3a2c'}),hiVis('#e6e23a',{k:'sun',c:'#c8a060',b:'#8a5a32'}))});
-  npc('clem',{name:'Mayor Clementine',cast:'mina',h:1.45,where:()=>spot('clem',-31.2,-1.8),
+  npc('clem',{name:'Mayor Clementine',cast:'mina',h:1.45,where:()=>(()=>{let g=false;try{g=GOLDST;}catch(e){}return g?spot('clem',-31.6,3.1):spot('clem',-31.2,-1.8);})(),/* the gold-look hall stands on the corner (Paul, 13 Dec 2026) */
     patch:both(recol({fur:'#fafafa',fur2:'#fff6c8',wingArms:'#f0eee8',wings:'#f0eee8'}),hiVis('#f59a1c',{k:'captain',c:'#2a3a5a',b:'#f2c230'}))});
   npc('squeak',{name:'Squeak',cast:'mina',h:.75,where:()=>spot('squeak',-3.6,20.5),
     patch:both(recol({fur:'#f6d23a',fur2:'#ffe680',wingArms:'#e8c020',wings:'#e8c020'}),sp=>{sp.hat=null;sp.acc=Object.assign({},sp.acc,{scarf:null});})});
   const at=(k)=>{const n=NPC[k];return n.x!=null?[n.x,n.z]:n.where();};
-  const KILN=()=>spot('kiln2',-6.4,23.4),BRICKS=()=>spot('stack',-6,30),HALL=()=>spot('hall',-31.2,-2.6),CART=()=>spot('cart',-14,4.4);
+  const KILN=()=>spot('kiln2',-6.4,23.4),BRICKS=()=>spot('stack',-6,30),HALL=()=>{let g=false;try{g=GOLDST;}catch(e){}return g?spot('hall',-29.6,3.2):spot('hall',-31.2,-2.6);},CART=()=>spot('cart',-14,4.4);
   const PLANT=()=>spot('plant',40,22),LOOK=()=>{try{return at('dan');}catch(e){return spot('look',1.2,1.4);}};
   const FIX=[{id:'lamp',name:'the street lamp outside the bakery',p:()=>spot('fx1',-40,3.2),say:'The lamp’s been flickering since the last dust storm. A new globe and a tap on the side should do it.'},
     {id:'gate',name:'the gate at the water tower',p:()=>spot('fx2',-6,-11),say:'That gate’s been off one hinge since Christmas. Lift and pin, mate. Lift and pin.'},

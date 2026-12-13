@@ -10,8 +10,8 @@ var BRICKRAIL_LIVE=true;
 /* Gold-rush main street (Paul, 13 Dec 2026, Look Lab ?goldst, remembered on the device as qc-goldst until ?nogoldst): Building Kit goldfields /
    goldhotel / goldhall from Paul's reference photos. Off for players until he approves (GOLDST_LIVE). The overlap fixes (station lane, station,
    cottages, the shop that stood on the town hall's front) are live for both looks. */
-var GOLDST_LIVE=false;
-const GOLDST=(()=>{try{const q=location.search+location.hash;if(/[?&#]nogoldst\b/.test(q)){localStorage.removeItem('qc-goldst');return GOLDST_LIVE;}if(/[?&#]goldst\b/.test(q)){localStorage.setItem('qc-goldst','1');return true;}return GOLDST_LIVE||localStorage.getItem('qc-goldst')==='1';}catch(e){return GOLDST_LIVE;}})();/* Brick Town railway behind the station: live (Paul, 13 Dec 2026 'ทำข้อ 2 ทำเสร็จขึ้นเกมได้'); ?nobrickrail = off */
+var GOLDST_LIVE=true;/* live (Paul, 13 Dec 2026: 'ขึ้นเกมได้: goldst'); ?nogoldst = the old look */
+const GOLDST=(()=>{try{const q=location.search+location.hash;if(/[?&#]nogoldst\b/.test(q)){localStorage.removeItem('qc-goldst');return false;}if(/[?&#]goldst\b/.test(q)){localStorage.setItem('qc-goldst','1');return true;}return GOLDST_LIVE||localStorage.getItem('qc-goldst')==='1';}catch(e){return GOLDST_LIVE;}})();/* Brick Town railway behind the station: live (Paul, 13 Dec 2026 'ทำข้อ 2 ทำเสร็จขึ้นเกมได้'); ?nobrickrail = off */
 window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
   let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
@@ -60,7 +60,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   bld({x:-31,z:12.6,rot:Math.PI,w:8,d:6,floors:2,style:'pub',wall:'#e3c08c',roof:'hip',roofColor:'#b34a32',verandah:true,sign:'COMMERCIAL HOTEL'});
   }
   // town hall: Building Kit body + a clock tower made here
-  if(GOLDST)bld({x:-30.8,z:-6.2,rot:0,w:6.2,d:6,floors:2,style:'goldhall',sign:'TOWN HALL'});
+  if(GOLDST)bld({x:-30.4,z:-.9,rot:0,w:6.2,d:6,floors:2,style:'goldhall',sign:'TOWN HALL'});/* on the crossroads corner, in line with the shop fronts (Paul, 13 Dec 2026: 'ตึกtownhall นี้มาอยู่หัวมุมถนน') */
   else  {const hx=-24-7.2,hz=-6.2;bld({x:hx,z:hz,rot:0,w:7,d:6,floors:2,style:'heritage',wall:'#e8cf8e',roof:'hip',roofColor:'#c9573c',sign:'TOWN HALL'});
    const tw=new THREE.Group();tw.position.set(hx,g2(hx,hz-1),hz-1);R0.add(tw);const M=c=>new THREE.MeshLambertMaterial({color:c});
    const tb=new THREE.Mesh(new THREE.BoxGeometry(2.1,4.4,2.1),M('#edd69a'));tb.position.y=6.4+2.2;tw.add(tb);

@@ -302,7 +302,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-farm-look-lab.js | 29501-29711 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
 | 188-shedroom-look-lab.js | 29712-29961 | 37 | SHEDROOM_LIVE, QSHED |
 | 188-haul-look-lab.js | 29962-30061 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 30062-30287 | 32 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-brickquests2.js | 30062-30287 | 33 | BRICKQ2_LIVE, BRICKQ2 |
 | 188-qlock.js | 30288-30308 | 2 |  |
 | 188-rod-from-gus.js | 30309-30323 | 2 |  |
 | 188-gofish-quest.js | 30324-30343 | 2 |  |
@@ -329,8 +329,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-outpost-quest.js | 31978-32029 | 6 | init |
 | 188-edgemaps-look-lab.js | 32030-32258 | 31 |  |
 | 188-cbd2-look-lab.js | 32259-32333 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32334-32553 | 35 |  |
-| 188-worldmap2-look-lab.js | 32554-32741 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 32742-32823 | 9 | POSTIE |
-| 188-timbertown-look-lab.js | 32824-33303 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33304-33325 | 3 | SHOT |
+| 188-edgemaps2-look-lab.js | 32334-32554 | 35 |  |
+| 188-worldmap2-look-lab.js | 32555-32742 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 32743-32824 | 9 | POSTIE |
+| 188-timbertown-look-lab.js | 32825-33304 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33305-33326 | 3 | SHOT |
