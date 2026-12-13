@@ -39,7 +39,8 @@ if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
     W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});if(WHARF2.W)scene.remove(WHARF2.W.root);scene.add(W.root);WHARF2.W=W;WHARF2.p=p;
     /* ferries tie up along the head: the berth side (away from the pontoon), the end face, then further out */
     try{const L=(lx,lz)=>[p.x+lx*Math.cos(p.a)-lz*Math.sin(p.a),p.z+lx*Math.sin(p.a)+lz*Math.cos(p.a)],r=-(c.da||0)*Math.PI/180;
-      const D=[[...L(len+HL/2,-(HW/2+1.7)),r],[...L(len+HL+3.6,0),r],[...L(len+HL*1.5,-(HW/2+2.1)),r],[...L(len+HL+8.6,3.4),r]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
+      const sea0=q=>{try{return IBMAP.landD(q[0],q[1])<.3;}catch(e){return true;}},pick=(a,b)=>{const q=L(a[0],a[1]);return sea0(q)?q:L(b[0],b[1]);};/* every berth hugs the wharf (Paul, 14 Dec 2026: each harbour level adds a boat kind): head berth side, approach berth side, head end, approach far side */
+      const D=[[...L(len+HL/2,-(HW/2+1.7)),r],[...pick([len-4.5,-(WID/2+1.5)],[len+HL+3.6,0]),r],[...L(len+HL+3.2,-2.6),r],[...pick([len-10,-(WID/2+1.5)],[len+HL+8.6,3.4]),r]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
     return true;}
   /* Kip on the wharf: its own walk height; posts, kiosk and shelter block, the rest is open */
   const onW=(x,z)=>WHARF2.W&&x<99.5?WHARF2.W.h(x,z):null;

@@ -2324,7 +2324,7 @@ let doc;try{doc=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}if(!do
 /* Baan Kip Thai is gone from the island (Paul, 13 Dec 2026: 'ลบ baan kip thai ออก'): drop it from the doc and give the money back */
 {const nT=(doc.biz||[]).filter(o=>o&&o.t==='thai').length;if(nT){doc.biz=doc.biz.filter(o=>!o||o.t!=='thai');if(typeof doc.money==='number')doc.money+=nT*16000;try{localStorage.setItem(SKEY,JSON.stringify(doc));}catch(e){}}}
 /* no riderless bikes on the island roads (Paul, 13 Dec 2026) */if(!TOWN&&doc.veh)doc.veh=doc.veh.filter(o=>!o||o.k!=='bike');
-/* game pieces: seed markers where the game last put them, keep them locked (move/turn only) */if(PLAYER&&!MASTER&&!TOWN){try{const GP=JSON.parse(localStorage.getItem('qc-gp')||'{}');doc.props=doc.props||[];Object.keys(GP).forEach(k=>{const v=GP[k];if(!v||!isFinite(v.x))return;let o=doc.props.find(q=>q&&q.k===k);if(!o){o={k,x:+(+v.x).toFixed(2),z:+(+v.z).toFixed(2),r:+(v.r||0)};doc.props.push(o);}o.q=({gp_postie:'Postie Ken',gp_marlo:'Marlo',gp_deco:'Deco Shop',gp_fresh:'Fresh Market'})[k];});}catch(e){}}
+/* game pieces: seed markers where the game last put them, keep them locked (move/turn only) */if(PLAYER&&!TOWN){try{const GP=JSON.parse(localStorage.getItem('qc-gp')||'{}');doc.props=doc.props||[];Object.keys(GP).forEach(k=>{const v=GP[k];if(!v||!isFinite(v.x))return;let o=doc.props.find(q=>q&&q.k===k);if(!o){o={k,x:+(+v.x).toFixed(2),z:+(+v.z).toFixed(2),r:+(v.r||0)};doc.props.push(o);}o.q=({gp_postie:'Postie Ken',gp_marlo:'Marlo',gp_deco:'Deco Shop',gp_fresh:'Fresh Market'})[k];});}catch(e){}}
 try{weldPaths(doc);}catch(e){}/* sand areas of a map: doc.desert (all land) or doc.sand [{x,z,r}] circles, edges broken up a little */
 const sandOf=doc=>doc.desert?()=>1:(doc.sand&&doc.sand.length)?(x,z)=>{let v=0;for(const c of doc.sand){const d=Math.hypot(x-c.x,z-c.z)/c.r+Math.sin(x*.7+z*.4)*.06;if(d<1)v=Math.max(v,Math.min(1,(1-d)*4));}return v;}:null;
 /* paths join up (Paul, 15 Nov 2026) */
@@ -2791,7 +2791,7 @@ const FIXNAME=(s,o)=>o.sign?o.sign:s.type==='props'?(DNAME[o.k]||o.k):(BNAME[o.s
    never removed, sold, bulldozed or copied with it. The Master Builder ignores it. */
 const QLOCK=(()=>{try{const a=JSON.parse(localStorage.getItem('qc-qlock')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}})();
 function qMark(){if(MASTER||!QLOCK.length||!doc)return;QLOCK.forEach(L=>{const arr=doc[L.type]||[];const o=arr.find(o=>o&&(o.k||o.t)===L.k&&Math.abs(o.x-L.x)<.35&&Math.abs(o.z-L.z)<.35);if(o&&!o.q)o.q=L.n||'quest';});}
-const isQ=o=>!MASTER&&!!(o&&o.q);
+const isQ=o=>!!(o&&((!MASTER&&o.q)||GPKS()[o.k]));/* game pieces stay locked in the Master Builder too */
 const QTXT=o=>'🔒 ใช้ในเควส '+(typeof o.q==='string'&&o.q!=='quest'?'“'+o.q+'” ':'')+'ย้ายและหมุนได้ แต่รื้อหรือขายไม่ได้';
 function askRemove(n){qMark();if(isQ(doc[n.type][n.i])){toast(QTXT(doc[n.type][n.i]));return;}if((doc[n.type][n.i]||{}).fixed){toast('📌 '+FIXNAME(n,doc[n.type][n.i])+' รื้อไม่ได้');return;}const pp=selPos(n),o=doc[n.type][n.i];selRing.visible=true;selRing.material.color.set(0xff5a4a);selRing.scale.setScalar(n.type==='bld'?6:n.type==='roads'||n.type==='paths'?3:1.6);selRing.position.set(pp.x,Math.max(Hg(pp.x,pp.z),doc.sea)+.2,pp.z);
   const refund=n.type==='biz'?Math.round(bizWorth(o)*.6):n.type==='bld'?Math.round((BPRICE[o.s]||2000)*.5):n.type==='props'?25:n.type==='veh'?Math.round(priceOf('veh',o.k)*.5):0;
