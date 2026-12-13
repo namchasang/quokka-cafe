@@ -310,5 +310,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-menu-words.js | 29134-29159 | 4 |  |
 | 188-map2.js | 29160-29355 | 26 | MAP2_LIVE, MAP2 |
 | 188-theme-intro.js | 29356-29402 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-world-registry.js | 29403-29496 | 9 | WREG |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29497-29518 | 3 | SHOT |
+| 188-outpost-look-lab.js | 29403-29563 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 29564-29658 | 10 | WREG |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29659-29680 | 3 | SHOT |
