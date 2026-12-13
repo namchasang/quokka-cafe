@@ -38,8 +38,9 @@ function build(){scene.remove(root);root=new THREE.Group();scene.add(root);beds=
       const lb=label(GARDEN_ENGINE.KINDS[k].n);lb.position.set(-SX*2.1,.6,(r-KEYS.length/2)*SZ);root.add(lb);});
     ['ต้นอ่อน','โต','พร้อมเก็บ'].forEach((t,i)=>{const lb=label(t);lb.position.set((i-1)*SX,2.2,(-KEYS.length/2-1)*SZ);root.add(lb);});plantAll();
     if(kip){kip.root.position.set(SX*2,0,(-KEYS.length/2)*SZ+1);kip.root.rotation.y=-.6;}look(0,0,-KEYS.length/2*SZ+3,16);}
-  else if(view==='props'){const P=GARDEN_ENGINE.PROPS;P.forEach((k,i)=>{const c=i%4,r=(i/4)|0;let o={};if(k==='fence'||k==='wall'||k==='flowers')o={len:3.6};if(k==='path')o={len:3.4,w:1.2};if(k==='patio')o={w:3.2,d:2.4};if(k==='shed')o={w:3.2,d:2.4,shelf:false};if(k==='cloud')o={w:3,ink:false};
+  else if(view==='props'){const P=GARDEN_ENGINE.PROPS;P.forEach((k,i)=>{const c=i%4,r=(i/4)|0;let o={};if(k==='fence'||k==='wall'||k==='flowers')o={len:3.6};if(k==='path')o={len:3.4,w:1.2,style:['stones','plank','brick'][(i/4|0)%3]};if(k==='patio')o={w:3.2,d:2.4};if(k==='shed')o={w:3.2,d:2.4,shelf:false};if(k==='cloud')o={w:3,ink:false};
       const g=E.prop(k,o);g.position.set((c-1.5)*5,0,(r-1.5)*5);root.add(g);const lb=label(k);lb.position.set((c-1.5)*5,3.2,(r-1.5)*5);root.add(lb);});
+    [['plank',13],['brick',16]].forEach(([st,x])=>{const g=E.prop('path',{pts:[[x,-4],[x,1],[x+2.5,4]],w:1.2,style:st});root.add(g);const lb=label('path '+st);lb.position.set(x,2.4,-4);root.add(lb);});
     const bd=E.bed(2.4,1.4);bd.position.set(9,0,0);root.add(bd);const lb=label('bed');lb.position.set(9,3,0);root.add(lb);if(kip){kip.root.position.set(8,0,3);kip.root.rotation.y=-.4;}look(0,0,0,26);}
   else{/* a small farm corner like Paul's painting */const shed=E.prop('shed',{});shed.position.set(-6,0,-4);root.add(shed);const t=E.prop('tank',{});t.position.set(-2.6,0,-5.4);root.add(t);
     const br=E.prop('barrow',{});br.position.set(-3.4,0,-2);br.rotation.y=.5;root.add(br);const f=E.prop('fence',{lines:[[-9,-7],[8,-7],[8,7]]});root.add(f);const w=E.prop('wall',{lines:[[-9,-7.8],[8,-7.8]]});root.add(w);

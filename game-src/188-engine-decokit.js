@@ -2,7 +2,7 @@
 /* Deco Kit Engine (Paul Perth Library, Dec 2026) — the Café Builder's decor pieces as real 3D, one source for every game and builder.
    Paul, 12 Dec 2026: 'ทำเลย' (make the decor pieces an engine with a lab, then the first pack).
    DECOKIT.KINDS   {key:{n,ic,p,def,col,seats,cat,src,pack}}  n name, ic icon, p coin price (0 for pack pieces), def colour before painting,
-                   col [w,d] solid box (none = walk-through), seats [[x,z]...] customer seats, cat seats|tables|shade|lights|decor,
+                   col [w,d] solid box (none = walk-through), seats [[x,z]...] customer seats, cat seats|tables|shade|lights|decor|paths,
                    src free (starter set) | coin (Deco Shop) | quest | pack, pack = pack id
    DECOKIT.PACKS   {id:{n,ic,price,desc,items:[keys]}}   themed sets sold together (cosmetic only: a pack seat counts like a free seat)
    const K=DECOKIT.create({gammaOut});  K.build(key,colour) -> THREE.Group (feet at y 0, front faces +z, units metres)
@@ -96,9 +96,17 @@ function make(){
     menu:{n:'Bamboo menu board',ic:'🎋',def:'#c83a32',pack:'thai',cat:'decor',build:(g,c)=>{[-.45,.45].forEach(x=>{cyl(g,.04,.045,1.7,'#c9b46a',x,.85,0,8);for(let k=1;k<4;k++)cyl(g,.05,.05,.03,'#a8944a',x,k*.42,0,8);});
       box(g,.86,.7,.04,c,0,1.25,0);for(let i=0;i<4;i++)box(g,.6-(i%2)*.15,.035,.05,'#f2c230',0,1.48-i*.14,0);box(g,1.0,.05,.06,'#c9b46a',0,1.62,0);}}});
 
+  /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): flat 2 x 1 m pieces that tile on the 0.5 grid, walk-through */
+  Object.assign(KINDS,{
+    walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
+      for(let i=0;i<10;i++){const b=box(g,1,.05,.18,shade(c,[1,.9,1.08,.95,.86][(i*7)%5]),0,.055,-.9+i*.2);b.rotation.z=((i*13)%5-2)*.004;b.castShadow=false;}}},
+    walkbrick:{n:'Brick path',ic:'🧱',p:12,def:'#c47a5e',cat:'paths',build:(g,c)=>{const base=box(g,1,.02,2,'#d8c8b0',0,.012,0);base.castShadow=false;
+      for(let j=0;j<10;j++){const z=-.9+j*.2,off=(j%2)*.19;for(let i=-1;i<3;i++){let lo=-.38+i*.38-off+.19,hi=lo+.38;lo=Math.max(lo,-.38);hi=Math.min(hi,.38);if(hi-lo<.06)continue;
+        const b=box(g,hi-lo-.025,.045,.175,shade(c,[1,.9,1.08,.94,.86][(i*3+j*7+9)%5]),(lo+hi)/2,.04,z);b.castShadow=false;}
+        [-.45,.45].forEach(x=>{const e=box(g,.1,.06,.18,shade(c,.78),x,.045,z);e.castShadow=false;});}}}});
   const CATS={seats:['sofa','stool','chairp','chairm','pouf','bean','icebox','hammock'],tables:['ctable','bistro','picnic'],shade:['umbw','umbn','pergola'],lights:['lights','lantern'],decor:['deck','fence','planter','palm','chalk','surf','bikes','flowers']};
   Object.keys(CATS).forEach(c=>CATS[c].forEach(k=>{if(KINDS[k]&&!KINDS[k].cat)KINDS[k].cat=c;}));
-  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
+  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
   Object.keys(KINDS).forEach(k=>{const K=KINDS[k];K.ring=RING[k]||1.1;K.src=K.pack?'pack':K.quest?'quest':K.shop?'coin':K.src||'free';if(K.pack)K.p=0;});
   return KINDS;}
 const META={};let BUILT=null;

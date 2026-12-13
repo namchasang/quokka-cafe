@@ -23059,7 +23059,7 @@ window.STATIONKIT_ENGINE={create};})();
 /* Deco Kit Engine (Paul Perth Library, Dec 2026) — the Café Builder's decor pieces as real 3D, one source for every game and builder.
    Paul, 12 Dec 2026: 'ทำเลย' (make the decor pieces an engine with a lab, then the first pack).
    DECOKIT.KINDS   {key:{n,ic,p,def,col,seats,cat,src,pack}}  n name, ic icon, p coin price (0 for pack pieces), def colour before painting,
-                   col [w,d] solid box (none = walk-through), seats [[x,z]...] customer seats, cat seats|tables|shade|lights|decor,
+                   col [w,d] solid box (none = walk-through), seats [[x,z]...] customer seats, cat seats|tables|shade|lights|decor|paths,
                    src free (starter set) | coin (Deco Shop) | quest | pack, pack = pack id
    DECOKIT.PACKS   {id:{n,ic,price,desc,items:[keys]}}   themed sets sold together (cosmetic only: a pack seat counts like a free seat)
    const K=DECOKIT.create({gammaOut});  K.build(key,colour) -> THREE.Group (feet at y 0, front faces +z, units metres)
@@ -23153,9 +23153,17 @@ function make(){
     menu:{n:'Bamboo menu board',ic:'🎋',def:'#c83a32',pack:'thai',cat:'decor',build:(g,c)=>{[-.45,.45].forEach(x=>{cyl(g,.04,.045,1.7,'#c9b46a',x,.85,0,8);for(let k=1;k<4;k++)cyl(g,.05,.05,.03,'#a8944a',x,k*.42,0,8);});
       box(g,.86,.7,.04,c,0,1.25,0);for(let i=0;i<4;i++)box(g,.6-(i%2)*.15,.035,.05,'#f2c230',0,1.48-i*.14,0);box(g,1.0,.05,.06,'#c9b46a',0,1.62,0);}}});
 
+  /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): flat 2 x 1 m pieces that tile on the 0.5 grid, walk-through */
+  Object.assign(KINDS,{
+    walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
+      for(let i=0;i<10;i++){const b=box(g,1,.05,.18,shade(c,[1,.9,1.08,.95,.86][(i*7)%5]),0,.055,-.9+i*.2);b.rotation.z=((i*13)%5-2)*.004;b.castShadow=false;}}},
+    walkbrick:{n:'Brick path',ic:'🧱',p:12,def:'#c47a5e',cat:'paths',build:(g,c)=>{const base=box(g,1,.02,2,'#d8c8b0',0,.012,0);base.castShadow=false;
+      for(let j=0;j<10;j++){const z=-.9+j*.2,off=(j%2)*.19;for(let i=-1;i<3;i++){let lo=-.38+i*.38-off+.19,hi=lo+.38;lo=Math.max(lo,-.38);hi=Math.min(hi,.38);if(hi-lo<.06)continue;
+        const b=box(g,hi-lo-.025,.045,.175,shade(c,[1,.9,1.08,.94,.86][(i*3+j*7+9)%5]),(lo+hi)/2,.04,z);b.castShadow=false;}
+        [-.45,.45].forEach(x=>{const e=box(g,.1,.06,.18,shade(c,.78),x,.045,z);e.castShadow=false;});}}}});
   const CATS={seats:['sofa','stool','chairp','chairm','pouf','bean','icebox','hammock'],tables:['ctable','bistro','picnic'],shade:['umbw','umbn','pergola'],lights:['lights','lantern'],decor:['deck','fence','planter','palm','chalk','surf','bikes','flowers']};
   Object.keys(CATS).forEach(c=>CATS[c].forEach(k=>{if(KINDS[k]&&!KINDS[k].cat)KINDS[k].cat=c;}));
-  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
+  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
   Object.keys(KINDS).forEach(k=>{const K=KINDS[k];K.ring=RING[k]||1.1;K.src=K.pack?'pack':K.quest?'quest':K.shop?'coin':K.src||'free';if(K.pack)K.p=0;});
   return KINDS;}
 const META={};let BUILT=null;
@@ -23171,7 +23179,7 @@ g.DECOKIT={create,KINDS:META,PACKS};})(typeof window!=='undefined'?window:this);
        opts {w,d} the bed's soil size (default 1.62 x 1.08), seed (layout), sparkle (default on at stage 2), grow (pop-in animation).
        Returns a THREE.Group (feet at y 0 = soil top, front faces +z). One merged mesh per crop (+ ink outline on High).
    - bed(w, d, opts)          raised wooden bed {h, wood}; .soilY (put crops there), .setWet(on) dark wet soil with glints (+ a splash).
-   - prop(kind, opts)         shed, tank, barrow, can, pot, shelf, fence, wall, flowers, scarecrow, path, patio, arch, trellis, crate, easel.
+   - prop(kind, opts)         path {pts,w,style:'stones'|'plank'|'brick'}, shed, tank, barrow, can, pot, shelf, fence, wall, flowers, scarecrow, path, patio, arch, trellis, crate, easel.
    - pop(group, done)         harvest bounce: squash, hop, shrink, leaf bits; removes the group and calls done.
    - tick(dt, {wind, night})  leaves sway in the wind (vertex shader, one uniform), ready sparkles twinkle, animations run.
    - setQuality('low'|'medium'|'high')  plants per bed, sphere detail, outlines, sparkles and splashes (tie it to the host's GFX level).
@@ -23417,7 +23425,16 @@ function create(o){o=o||{};const GAMMA=!!o.gammaOut;let Q=QL[o.quality]||QL.high
     [-1,1].forEach(s=>{for(let k=0;k<4;k++)b.blade('#e8c860',s*.52,1.2,0,.18,.02,s*Math.PI/2,1.2+k*.15,.6);for(let k=0;k<3;k++)b.blade('#e8c860',s*.12,.65,0,.16,.02,Math.PI,2.7,.4);});
     b.s(.2,'#e8d2a0',0,1.55,0,1,1.05,1,.5);b.s(.03,'#2a2a2a',-.07,1.58,.18,1,1,.5,.5);b.s(.03,'#2a2a2a',.07,1.58,.18,1,1,.5,.5);b.box(.1,.02,.02,'#8a3a2a',0,1.48,.19,0,.5);
     b.cyl(.36,.03,'#d8b860',0,1.68,0,0,0,.6);b.cone(.18,.28,'#d8b860',0,1.83,0,0,0,.6);b.cyl(.185,.05,'#c8403a',0,1.71,0,0,0,.6);};
-  PR.path=(b,p)=>{const L=p.pts||linesOf(p),w=p.w||1.1;along(L,Q.n<1?.75:.55,(x,z,a)=>{const n=w>1?2:1;for(let k=0;k<n;k++){const off=(k-(n-1)/2)*w*.45;
+  PR.path=(b,p)=>{/* style stones (stepping stones), plank (timber boardwalk across the way) or brick (running bond with a soldier edge) */
+    const L=p.pts||linesOf(p),w=p.w||1.1,st=p.style||'stones';
+    if(st==='plank'){const C=p.cols||['#b88a52','#a8743f','#c4955c','#9e6c3a'];along(L,.24,(x,z,a)=>{b.box(w,.05,.2,C[(b.rn()*C.length)|0],x,.035,z,a,0,0,(b.rn()-.5)*.02);
+        if(b.rn()<.5)b.box(.03,.012,.03,'#5a4a3a',x+Math.cos(a)*w*.38,.062,z-Math.sin(a)*w*.38,a,0);});
+      [-1,1].forEach(s=>along(L,.6,(x,z,a,k,n,seg)=>{if(k<n)b.box(.08,.03,seg,'#7a5232',x+Math.cos(a)*s*w*.36+Math.sin(a)*seg/2,.012,z-Math.sin(a)*s*w*.36+Math.cos(a)*seg/2,a,0);}));return;}
+    if(st==='brick'){const C=p.cols||['#c98e74','#b8806a','#d49a7c','#bf7462','#c2846a'],bw=.38,n=Math.max(1,Math.floor((w-.24)/bw));let row=0;
+      along(L,.2,(x,z,a)=>{const off=(row++%2)*bw/2;b.box(w,.02,.2,'#d8c8b0',x,.012,z,a,0);for(let i=0;i<n+1;i++){let t=-((n)*bw)/2+i*bw+off-bw/4;const lo=Math.max(t-bw/2,-(w-.24)/2),hi=Math.min(t+bw/2,(w-.24)/2);if(hi-lo<.06)continue;t=(lo+hi)/2;
+          b.box(hi-lo-.025,.045,.175,C[(b.rn()*C.length)|0],x+Math.cos(a)*t,.04,z-Math.sin(a)*t,a,0);}
+        [-1,1].forEach(s=>b.box(.1,.06,.18,'#a8604a',x+Math.cos(a)*s*(w/2-.06),.045,z-Math.sin(a)*s*(w/2-.06),a,0));});return;}
+    along(L,Q.n<1?.75:.55,(x,z,a)=>{const n=w>1?2:1;for(let k=0;k<n;k++){const off=(k-(n-1)/2)*w*.45;
     b.add(CYL(),['#c2b8a4','#b0a690','#cfc4ae'][(b.rn()*3)|0],x+Math.cos(a)*off+(b.rn()-.5)*.1,.025,z-Math.sin(a)*off+(b.rn()-.5)*.1,0,b.rn()*3,0,.2+b.rn()*.07,.05,.17+b.rn()*.06,0);}});};
   PR.patio=(b,p)=>{const w=p.w||4,d=p.d||3,bw=.42,bd=.2;b.box(w+.1,.04,d+.1,'#a87060',0,.02,0,0,0);for(let j=0;j<Math.floor(d/bd);j++){const off=(j%2)*bw/2;for(let x=-w/2+off;x<w/2-.05;x+=bw){const ww=Math.min(bw,w/2-x)-.03;if(ww<.08)continue;
     b.box(ww,.03,bd-.03,['#c98e74','#b8806a','#d49a7c','#bf8468'][(b.rn()*4)|0],x+ww/2,.05,-d/2+j*bd+bd/2,0,0);}}};
@@ -27225,7 +27242,7 @@ if(CAFEB.on){
     (CB2?'<div class="cats"></div>':'')+'<div class="row"></div>';
   const msg=bar.querySelector('.msg'),row=bar.querySelector('.row'),acts=bar.querySelector('.acts'),sws=bar.querySelector('.sws'),cats=bar.querySelector('.cats');
   SW.forEach(c=>{const e=document.createElement('span');e.className='sw';e.style.background=c;e.dataset.c=c;sws.appendChild(e);});
-  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',stored:'📦 Stored'};let cat='all';
+  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths',stored:'📦 Stored'};let cat='all';
   if(cats)cats.innerHTML=Object.keys(CATN).map(c=>'<button data-c="'+c+'">'+CATN[c]+'</button>').join('');
   function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
       const n=CB2?invN(k):0,e=document.createElement('div');e.className='it';e.dataset.k=k;e.innerHTML='<b>'+K.ic+'</b>'+K.n+(n?'<small class="st">📦 '+n+' stored</small>':(K.pack?'<small class="st">'+DECOKIT.PACKS[K.pack].ic+' pack</small>':'<small>'+K.p+' coins</small>'));row.appendChild(e);});
@@ -27299,7 +27316,7 @@ if(CAFEB.on){
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);
         h+='<h4>'+P.ic+' Pack · '+P.n+'</h4><div class="pk"><div class="pki">'+P.items.map(k=>'<span title="'+KINDS[k].n+'">'+KINDS[k].ic+'</span>').join('')+'</div><p>'+P.items.length+' pieces · '+P.desc+'</p>'+
           (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':'<b class="soon">'+P.price+' · coming soon</b>')+'</div>';});
-      ['seats','tables','shade','lights','decor'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});}
+      ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});}
     else{h+='<p class="note">Save your café look and switch back any time. Loading puts today\'s pieces into storage, then places the saved ones (pieces you no longer have are bought).</p>';
       for(let i=0;i<3;i++){const L=lays[i],P=L&&layPlan(i);h+='<div class="lay"><div class="ln"><b>'+(L?L.n:'Empty slot '+(i+1))+'</b><small>'+(L?layInfo(L):'—')+'</small></div>'+
         (L?'<button data-load="'+i+'"'+(P.cost>S.coins?' disabled':'')+'>'+(P.cost?'Load · buy 🪙 '+P.cost:'Load')+'</button>':'')+'<button class="sv" data-save="'+i+'">'+(L?'Save over':'Save here')+'</button>'+(L?'<button class="cl" data-clear="'+i+'">✕</button>':'')+'</div>';}
@@ -27723,9 +27740,9 @@ if(TIX.on)(()=>{
 // The camera in the farm looks over the beds to the sea (lower and further back than the island's 45 degrees).
 // On Rottnest the old garden becomes the farm gate: a small garden hut with three planted beds at the garden's place
 // ('🌱 Enter Quokka Farm'); arrows and Take me there that point at a bed lead to the hut while Kip is on the island.
-// Look Lab: FARM_LIVE=false, ?farm drops Kip in the farm, ?farmhut keeps him on the island (hut only). window.__FARM.
-var FARM_LIVE=false;
-const FARM={on:(FARM_LIVE||/[?&#]farm(hut)?\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,drop:/[?&#]farm\b/.test(location.search+location.hash),CX:2650,CZ:0};
+// Live since 13 Dec 2026 (FARM_LIVE=true, ?nofarm = old island garden); ?farm drops Kip in the farm, ?farmhut keeps him on the island (hut only). window.__FARM.
+var FARM_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้' */
+const FARM={on:((FARM_LIVE&&!/[?&#]nofarm\b/.test(location.search+location.hash))||/[?&#]farm(hut)?\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,drop:/[?&#]farm\b/.test(location.search+location.hash),CX:2650,CZ:0};
 window.__FARM=FARM;
 if(FARM.on)(()=>{try{
   const k='farm',CX=FARM.CX,CZ=FARM.CZ,T=TRIPS[k]={x1:CX-70,x2:CX+70,z1:-70,z2:70,tour:null,name:'Quokka Farm',title:'Quokka Farm',bg:'#8fbf6a'};
@@ -27819,7 +27836,9 @@ if(FARM.on)(()=>{try{
     put('flowers',0,0,{lines:[[-12.2,10.9],[-2.4,10.9]]});put('flowers',0,0,{lines:[[2.4,10.9],[12,10.9]],seed:4});
     put('flowers',0,0,{lines:[[-13.2,-6.6],[-13.2,9.8]],seed:7});put('flowers',0,0,{lines:[[12.9,-2.6],[12.9,9.8]],seed:8});
     put('patio',9,-5.6,{w:6.4,d:4.2});put('easel',6.8,-5.2,{},-.5);
-    put('path',0,0,{pts:[[0,10.7],[0,8.6]],w:1.2});put('arch',5.3,-5.4,{w:1.7,h:2,flower:'#b48ae6'},Math.PI/2);
+    /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): a brick path in from the gate and past the shed door, timber boardwalks between the bed rows */
+    put('path',0,0,{pts:[[0,10.7],[0,6.5]],w:1.2,style:'brick'});put('path',0,0,{pts:[[-9.4,-3.7],[5.2,-3.7]],w:.9,style:'brick',seed:3});
+    [-1.15,1.4,3.95,6.5].forEach((z,i)=>put('path',0,0,{pts:[[-5.6,z],[8.1,z]],w:i===3?.9:1.0,style:'plank',seed:20+i}));put('arch',5.3,-5.4,{w:1.7,h:2,flower:'#b48ae6'},Math.PI/2);
     /* bench, lamp, sign, tap from the Props Engine */
     try{const PG=new THREE.Group();Y.add(PG);P=PropsEngine.create({scene:PG,heightAt:()=>0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
       try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{lines:['QUOKKA','FARM'],rot:.3});}catch(e){}
@@ -27827,7 +27846,7 @@ if(FARM.on)(()=>{try{
       PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
     /* clouds in the sky over the bay (the painting) */
     {const CL=new THREE.Group();CL.name='farmClouds';G.add(CL);const n=gq()==='low'?3:5;for(let i=0;i<n;i++){const c=E.prop('cloud',{w:16+i*3,seed:i*11+2,ink:false});
-        c.position.set(CX+10+i*30-(i%2)*14,10+(i%3)*4,CZ-165-(i%2)*25);c.rotation.y=-.45;c.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.__pxSkip=1;if(o.material){o.material=o.material.clone();o.material.fog=false;}});c.userData.v=.6+i*.15;CL.add(c);}
+        c.position.set(CX+10+i*30-(i%2)*14,10+(i%3)*4,CZ-165-(i%2)*25);c.rotation.y=-.45;c.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.__pxSkip=1;if(o.material){o.material=o.material.clone();o.material.fog=false;if(o.material.emissive)o.material.emissive.set('#8a94a2');}});c.userData.v=.6+i*.15;CL.add(c);}
       FARM.clouds=CL;}
     Y.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});}
   /* ---- 3D crops in the farm beds (Garden Engine): every CROPS kind, 3 stages; the sprites hide here ---- */
