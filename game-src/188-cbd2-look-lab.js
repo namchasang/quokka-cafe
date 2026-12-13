@@ -16,7 +16,11 @@ window.__CBD2=CBD2;
 if(CBD2.on)(()=>{try{
   const DX=CBD2.DX,OB=typeof CBDB!=='undefined'?CBDB:{x1:598,x2:702,z1:-27,z2:24};
   const RIV=12,inlet=(lx,lz)=>lx>-10&&lx<10&&lz>6.4;/* the river south of Riverside Drive; Elizabeth Quay's inlet */
-  const STN=[30,-23.5];/* in front of Perth Station (old 680,-27.5) */
+  const STN=[30,-23.5];
+  /* car streets (centre line, carriageway half width 1.5 + kerb) and a test for 'stands on the carriageway' */
+  const ROADS=[{pts:[[-29,-3.2],[47.5,-3.2]],type:'street',hw:1.5},{pts:[[-29,-21.9],[20,-21.9]],type:'lane',hw:1.2}];/* the top one is a narrow lane between the shops and the station's lamps, ending before the station forecourt */
+  const onRoad=(x0,z0,x1,z1,m)=>ROADS.some(r=>{const [a,b]=r.pts;return x1>a[0]-.2&&x0<b[0]+.2&&z1>a[1]-r.hw-(m||0)&&z0<a[1]+r.hw+(m||0);});
+  CBD2.ROADS=ROADS;CBD2.onRoad=onRoad;/* in front of Perth Station (old 680,-27.5) */
   const effVis=o=>{for(let n=o;n&&n!==scene;n=n.parent){const v=n.__ioH?n.__io:n.__farHid?true:n.visible;if(!v)return false;}return true;};
   const BX=new THREE.Box3(),SZ=new THREE.Vector3(),TM=new THREE.Matrix4();
   let solidsN=0,clonedN=0;
@@ -34,10 +38,12 @@ if(CBD2.on)(()=>{try{
         const m=new THREE.Mesh(new THREE.PlaneGeometry(80,36),new THREE.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.set(11,.008,-8.5);m.receiveShadow=true;R.add(m);}
       /* streets (Road Engine) and traffic (Vehicle Engine) */
       try{const RG=new THREE.Group();R.add(RG);const N=RoadEngine.create({scene:RG,heightAt:()=>0,smooth:true,gammaOut:true});
-        N.road([[-29,4.8],[-12,4.8]],{type:'street',footpath:true});N.road([[12,4.8],[51,4.8]],{type:'street',footpath:true});/* Riverside Drive stops either side of Elizabeth Quay's plaza */N.road([[-29,-3.1],[51,-3.1]],{type:'arterial',footpath:true});N.road([[-29,-21.7],[51,-21.7]],{type:'street',footpath:true});
-        N.road([[17.3,-21.7],[17.3,4.8]],{type:'street',footpath:true});N.road([[-10.9,-21.7],[-10.9,4.8]],{type:'street',footpath:true});
+        /* Overlap check (Paul, 13 Dec 2026): the old city's own street plan wins. The old Hay St / Murray St links at x -10.9 and 17.3 are
+           pedestrian malls (bollards across both ends), the riverside has kiosks with pergola posts, the bell tower and the quay sculpture,
+           so only two car streets stay: the city street between the shopfronts and the quay (z -3.2) and a lane by the station (z -21.9). */
+        ROADS.forEach(r=>N.road(r.pts,{type:r.type,footpath:r.type==='street'}));
         N.build();C.N=N;RG.traverse(o=>{o.__pxSkip=1;});
-        ['sedan','taxi','hatch','ute','suv','citybus','van'].forEach((k,i)=>{const v=C.veh(k,0,0,{});try{if(v)C.V.drive(v,N,{road:i%5,t:i/7,speed:k==='citybus'?2.2:3});}catch(e){}});}catch(e){console.warn('cbd2 roads',e);}
+        ['sedan','taxi','ute','citybus','suv'].forEach((k,i)=>{const v=C.veh(k,0,0,{});try{if(v)C.V.drive(v,N,{road:i%ROADS.length,t:(i*.37)%1,dir:i%2?1:-1,speed:k==='citybus'?2.2:3});}catch(e){}});}catch(e){console.warn('cbd2 roads',e);}
       /* the Barrack St Jetty and a quay wall along the river */
       {const m=C.planks(2.6,9,'#b48a5a','#6e4e2e');C.bx(R,2.6,.2,9,m,19.5,.02,15.6);C.deck(18.2,RIV-.5,20.8,20.2,.12);
         for(let z=12.5;z<20;z+=1.5)[18.3,20.7].forEach(x=>C.cy(R,.1,1.6,'#5e4430',x,-.7,z));
@@ -53,14 +59,17 @@ if(CBD2.on)(()=>{try{
         if(cx<OB.x1||cx>OB.x2||cz<OB.z1||cz>OB.z2)return;BX.getSize(SZ);/* visibility is not read: the island-only and speed passes hide the whole old city while Kip is elsewhere */
         if(o.isSprite||BBS.has(o)){if(SZ.y>1.3&&SZ.y<14)trees.push([cx-650,cz,SZ.y]);return;}
         if(SZ.y<.25&&BX.max.y<.32)return;/* flat: ground paint, roads, pavements, lawns, river */if(SZ.y<.65&&SZ.x*SZ.z>80&&BX.max.y<.3)return;
-        const m=o.clone(false);m.matrixAutoUpdate=false;TM.makeTranslation(DX,0,0);m.matrix.copy(TM.multiply(o.matrixWorld));m.visible=true;if(!m.layers.mask)m.layers.set(0);/* the old city's pieces are switched off by layer while Kip is elsewhere */m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.__pxSkip=1;m.__islKeep=1;AG.add(m);clonedN++;
-        if(SZ.y>1&&SZ.x*SZ.z>2&&SZ.x*SZ.z<1200){C.solid(BX.min.x-650+.05,BX.min.z+.05,BX.max.x-650-.05,BX.max.z-.05);solidsN++;}});
+        if(Math.abs(cx-650)>49.5&&SZ.y<1.5&&Math.min(SZ.x,SZ.z)<.8&&Math.max(SZ.x,SZ.z)>4){CBD2.skipped=(CBD2.skipped||0)+1;return;}/* the old city's white boundary rails: the new map runs on past them */
+        let dz=0;if(o.geometry&&o.geometry.type==='TorusGeometry'&&Math.abs(cx-650)<3&&cz>-4&&cz<6)dz=3.2;/* the quay sculpture stood on the kerb of the city street */
+        else if(onRoad(BX.min.x-650,BX.min.z,BX.max.x-650,BX.max.z)&&SZ.y>.3){(CBD2.offRoad=CBD2.offRoad||[]).push([+(cx-650).toFixed(1),+cz.toFixed(1)]);return;}/* nothing else stands in the street */
+        const m=o.clone(false);m.matrixAutoUpdate=false;TM.makeTranslation(DX,0,dz);m.matrix.copy(TM.multiply(o.matrixWorld));m.visible=true;if(!m.layers.mask)m.layers.set(0);/* the old city's pieces are switched off by layer while Kip is elsewhere */m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.__pxSkip=1;m.__islKeep=1;AG.add(m);clonedN++;
+        if(SZ.y>1&&SZ.x*SZ.z>2&&SZ.x*SZ.z<1200){C.solid(BX.min.x-650+.05,BX.min.z+dz+.05,BX.max.x-650-.05,BX.max.z+dz-.05);solidsN++;}});
       scene.scale.x=sx;scene.updateMatrixWorld(true);
       /* one Tree Engine tree per old tree (canopy blobs of one tree merged) */
-      try{const T=[];trees.forEach(([x,z,h])=>{const n=T.find(t=>Math.hypot(t[0]-x,t[1]-z)<1);if(n){n[2]=Math.max(n[2],h);return;}T.push([x,z,h]);});
+      try{const T=[];trees.forEach(([x,z,h])=>{if(onRoad(x-.6,z-.6,x+.6,z+.6,.3))return;const n=T.find(t=>Math.hypot(t[0]-x,t[1]-z)<1);if(n){n[2]=Math.max(n[2],h);return;}T.push([x,z,h]);});
         if(typeof TreeEngine!=='undefined'){const E=TreeEngine.create({gammaOut:true});T.forEach(([x,z,h],i)=>{try{E.plant(['pep','gum','fig'][i%3],x,0,z,i+3,Math.max(.4,Math.min(1.5,h/7)));}catch(e){}});const g=E.build();g.traverse(o=>{o.__pxSkip=1;o.castShadow=true;});R.add(g);C.TE=E;}
         C.trees=T.length;}catch(e){console.warn('cbd2 trees',e);}
-      console.log('CBD2: cloned '+clonedN+' city pieces, '+solidsN+' solids, '+(C.trees||0)+' trees');},
+      console.log('CBD2: cloned '+clonedN+' city pieces, '+solidsN+' solids, '+(C.trees||0)+' trees, '+(CBD2.skipped||0)+' boundary rails skipped, '+((CBD2.offRoad||[]).length)+' road blockers left out '+JSON.stringify(CBD2.offRoad||[]));},
     tick:(dt,t,C)=>{try{C.TE&&C.TE.update(t);}catch(e){}},
     targets:(TT,C)=>{TT.push({x:C.CX+STN[0],z:STN[1]-1.6,r:1.8,label:'🚉 Perth Station · trains',act:()=>{try{RAIL2.enter('cbd');}catch(e){toast('Trains soon',1.5);}}});
       TT.push({x:C.CX+19.5,z:19.2,r:1.8,label:'⛴️ Ferry · Rottnest Island',act:()=>openTravel('⛴️ Barrack St Jetty','Perth CBD',[{id:'cbdisl',name:'Rottnest Island · Thomson Bay',note:'Down the river and out to sea',fare:(HUBS.ferry&&HUBS.ferry.fare)||8,btn:'Board',ride:()=>hubGo('ferry','island')}],'')});}});

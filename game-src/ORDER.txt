@@ -325,6 +325,7 @@
 188-cbd2-look-lab.js
 188-edgemaps2-look-lab.js
 188-freoedges-look-lab.js
+188-airport-look-lab.js
 188-worldmap2-look-lab.js
 188-postie.js
 188-hidehud.js

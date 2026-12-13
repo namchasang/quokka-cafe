@@ -72,7 +72,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
   WREG.modules=M;WREG.list=()=>M.slice();WREG.get=id=>BY[id]||null;
   /* later parts add their own modules (edge maps, sub-maps) and gates */
   WREG.add=m=>{if(!m||!m.id)return null;if(BY[m.id]){Object.assign(BY[m.id],m);return BY[m.id];}M.push(m);BY[m.id]=m;return m;};
-  WREG.addGate=(id,g)=>{const m=BY[id];if(!m)return;m.gates=m.gates||[];if(!m.gates.some(x=>x.id===g.id))m.gates.push(g);};
+  WREG.addGate=(id,g)=>{const m=BY[id]||WREG.byZone(id);if(!m)return;/* edge gates name zones (cbd2 is module 'cbd'): store the module id */const t=BY[g.to]||!WREG.byZone(g.to)?g.to:WREG.byZone(g.to).id;g=Object.assign({},g,{to:t});m.gates=m.gates||[];if(!m.gates.some(x=>x.id===g.id))m.gates.push(g);};
   WREG.byZone=z=>M.find(m=>m.zone===z)||null;
   WREG.station=k=>M.find(m=>m.station===k)||null;
   // why a module is closed right now (null = open). Order: status, then Perth Pass, then its own rule.

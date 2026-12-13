@@ -13,7 +13,7 @@ var EDGES_LIVE=false;
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
 const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
-const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash);
+const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2|airport)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
 window.__EDGES=EDGES;
@@ -66,6 +66,9 @@ if(EDGES.on)(()=>{try{
       const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
       if(d.indoor){C.I={heightAt:()=>0,update(){}};}else try{C.I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:lo?28:40,gammaOut:GO(),heightMap:hm,terrain:Object.assign({detail:true},d.palette?{palette:d.palette}:{},d.terrain||{}),
         fol:{mix:null,radius:lo?16:24,keepOut:(x,z)=>(d.keepOut&&d.keepOut(x,z))||deckAt(x,z)!=null},lifeScale:lo?.2:me?.35:.55,waterLevel:d.sea?WL:-40,searocks:false});}catch(e){console.error(k+' islandmap',e);}
+      /* no floating kelp rafts on these small maps (Paul, 13 Dec 2026: 'brown flat piece' on the Dam Lookout reservoir and the city river/cove);
+         no jellyfish in rivers, coves and reservoirs: only open-sea maps (d.surf) keep them. d.kelp:true brings the rafts back. */
+      try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl){if(!d.kelp)wl.setLayer('kelp',false);if(!d.surf)wl.setLayer('jellyfish',false);}}catch(e){}
       grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh)o.receiveShadow=true;});
       try{const F=C.I.E&&C.I.E.fol;if(F&&F.setLayer)['reeds','litter','fallingleaves'].forEach(n=>{try{F.setLayer(n,false);}catch(e){}});const Tr=C.I.E&&C.I.E.terr;if(Tr&&Tr.setLayer)try{Tr.setLayer('pebbles',false);}catch(e){}}catch(e){}
       if(d.sea)try{if(typeof WaterSea!=='undefined'&&C.I){C.SEA=WaterSea.create({renderer,scene,camera,heightAt:(x,z)=>C.I.heightAt(x-CX,z-CZ),bounds:{x0:CX-GN,z0:CZ-GN,w:GN*2,h:GN*2},heightRes:[384,384],ground:null,level:WL,run:d.run==null?.2:d.run,wetScale:.3,size:GN*2,meshSize:GN*6});

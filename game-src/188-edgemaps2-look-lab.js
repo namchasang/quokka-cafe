@@ -187,9 +187,10 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   /* ======================= Perth · East Perth Cove (east) ======================= */
   {const COVE={x:4,z:-4,rx:24,rz:18};const inCove=(x,z,m)=>((x-COVE.x)/(COVE.rx+(m||0)))**2+((z-COVE.z)/(COVE.rz+(m||0)))**2<1;
     const C=EDGEMAP.make({id:'cep',cx:5070,half:50,title:'Perth · East Perth Cove',eb:'A quiet marina cove on the river',bg:'#3a8aa8',palette:GREEN,sea:true,WL:-1.4,arrive:[-40,30],
-      hAt:(lx,lz)=>inCove(lx,lz)?-2.2:inCove(lx,lz,2)?.1:2,
+      /* a smooth bank all round the cove (Paul, 13 Dec 2026: the old 2-unit step left a groove along the shore and under the boardwalk ends) */
+      hAt:(lx,lz)=>{const e=Math.hypot((lx-COVE.x)/COVE.rx,(lz-COVE.z)/COVE.rz);return e<.86?-2.2:e<1?-2.2+(e-.86)/.14*2.4:e<1.12?.2+(e-1)/.12*1.8:2;},
       paths:[{pts:[[-46,30],[-20,22],[4,18],[30,20]],w:1.8}],trees:scatter(91,40,['pep','norfolk','palm'],(x,z)=>inCove(x,z,5),.7),fol:{tuft:.3,flower:.3,bush:.2,tree:0},life:{gull:6,pelican:3,flock:1,walker:4,jogger:3},
-      build:(R,C)=>{/* boardwalk round the cove's north shore, houseboats, apartment row */const m=C.planks(30,2.4,'#b48a5a','#6e4e2e');C.bx(R,30,.2,2.4,m,COVE.x,.1,COVE.z-COVE.rz-.6);C.deck(COVE.x-15,COVE.z-COVE.rz-1.8,COVE.x+15,COVE.z-COVE.rz+.6,.15);
+      build:(R,C)=>{/* boardwalk round the cove's north shore, houseboats, apartment row */const m=C.planks(30,2.4,'#b48a5a','#6e4e2e');C.bx(R,30,.2,2.4,m,COVE.x,.1,COVE.z-COVE.rz-1.6);C.deck(COVE.x-15,COVE.z-COVE.rz-2.8,COVE.x+15,COVE.z-COVE.rz-.4,.15);/* back edge on the land, front over the water */
         try{C.veh('houseboat',-6,-6,{rot:.2});C.veh('houseboat',12,0,{rot:-.4});C.veh('yacht',4,6,{rot:.6});}catch(e){}
         for(let x=-36;x<=36;x+=9)C.bld({x,z:-40,rot:0,w:7,d:6,floors:3,style:'terrace',wall:['#e8e2d4','#c8d8e0','#f2e2c8'][Math.abs(x/9|0)%3],roof:'flat'});
         C.bld({x:-30,z:14,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'PADDLE HIRE',awning:'#2f8ac8'});sign(C,-40,36,['EAST PERTH','COVE'],.2);},
