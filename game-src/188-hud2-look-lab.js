@@ -13,6 +13,7 @@ if(HUD2.on)(()=>{
   {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&display=swap';document.head.appendChild(l);}
   // ---- icons (drawn here, no outside art) ----
   const I={
+    shop:'<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="20" rx="2" fill="#fbf3e2" stroke="#8a5a35" stroke-width="2.5"/><path d="M6 20l4-10h28l4 10z" fill="#e8584a" stroke="#8a5a35" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 10l-2 10M24 10v10M32 10l2 10" stroke="#fbf3e2" stroke-width="3"/><rect x="14" y="26" width="9" height="14" fill="#3d8fc4" stroke="#8a5a35" stroke-width="2"/><path d="M33 25l3 4-3 4-3-4z" fill="#3fc7d6" stroke="#14707f" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     bag:'<svg viewBox="0 0 48 48"><path d="M17 13c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="#7a4a22" stroke-width="3.4"/><rect x="8" y="12" width="32" height="31" rx="9" fill="#c8793a"/><rect x="8" y="12" width="32" height="13" rx="7" fill="#e0954d"/><rect x="14" y="28" width="20" height="12" rx="4" fill="#a65e27"/><rect x="21" y="23" width="6" height="7" rx="2" fill="#f4c35a"/><path d="M14 33h20" stroke="#8a4c1e" stroke-width="2"/></svg>',
     map:'<svg viewBox="0 0 48 48"><path d="M5 11l12-4 14 4 12-4v30l-12 4-14-4-12 4z" fill="#f3e3b8"/><path d="M17 7v30M31 11v30" stroke="#d9c08a" stroke-width="2"/><path d="M5 11l12-4v30L5 41z" fill="#9ed3a2"/><path d="M31 11l12-4v30l-12 4z" fill="#8fd0e8"/><path d="M10 30c5-6 10 2 16-6s10-4 13-8" fill="none" stroke="#e2574c" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="37" cy="15" r="4.5" fill="#e2574c"/><circle cx="37" cy="15" r="1.8" fill="#fff"/></svg>',
     radio:'<svg viewBox="0 0 48 48"><path d="M14 14L34 6" stroke="#6b4a2a" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="14" width="38" height="27" rx="7" fill="#a8683a"/><rect x="5" y="14" width="38" height="8" rx="5" fill="#c4834e"/><circle cx="17" cy="30" r="8" fill="#5b3a20"/><circle cx="17" cy="30" r="5.5" fill="#7a5132"/><path d="M13 28h8M13 31h8M14 34h6" stroke="#3e2614" stroke-width="1.3"/><rect x="28" y="24" width="11" height="6" rx="2" fill="#f4d58a"/><circle cx="31" cy="35" r="2.6" fill="#f4c35a"/><circle cx="37" cy="35" r="2.6" fill="#f4c35a"/></svg>',
@@ -247,7 +248,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   const pad=document.getElementById('movePad');if(pad){const nub=pad.querySelector('.nub');if(nub)nub.innerHTML=I.foot;}
   // ring menu
   const W=document.createElement('div');W.id='h2wheel';const R=150;
-  const items=[['quests','Quests',-90],['bag','Bag',-30],['radio','Radio',30],['guide','Guide',90],['gear','Settings',150],['map','Map',210]];
+  const items=[['quests','Quests',-90],['bag','Bag',-30],['radio','Radio',30],['shop','Shop',90],['gear','Settings',150],['map','Map',210]];
   W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+I[k]+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
   document.body.appendChild(W);
   const click=id=>{const b=document.getElementById(id);if(b){b.click();return true;}return false;};
@@ -255,7 +256,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   // Settings sheet: a Back button on top returns to the ring menu (Paul 12 Dec 2026)
   {const sh=document.getElementById('menuSheet');if(sh&&!sh.querySelector('.h2back')){const b=document.createElement('button');b.type='button';b.className='h2back';b.textContent='‹ Back';
     b.addEventListener('click',e=>{e.stopPropagation();sh.classList.remove('on');const mb=document.getElementById('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');setTimeout(()=>wheel(true),0);});sh.insertBefore(b,sh.firstChild);}}
-  const DO={bag:()=>click('bagBtn'),map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),quests:()=>click('questBtn'),gear:()=>openSheet()};
+  const DO={bag:()=>click('bagBtn'),map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),shop:()=>{/* Paul, 13 Dec 2026: 'เปลี่ยนจากปุ่ม guide เป็น shop' (Guide stays in Settings → Play) */try{if(window.__GARAGE)window.__GARAGE.shopMenu();else{const c=window.__CAFEB;if(c&&c.shopAlone)c.shopAlone();}}catch(e){}},quests:()=>click('questBtn'),gear:()=>openSheet()};
   const wheel=on=>W.classList.toggle('on',on);
   W.addEventListener('click',e=>{const it=e.target.closest('.it');wheel(false);if(it&&DO[it.dataset.k])setTimeout(DO[it.dataset.k],0);});
   H.querySelector('#h2gear').addEventListener('click',()=>wheel(true));

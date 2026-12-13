@@ -10,7 +10,7 @@ const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const er
 pg.on('console', m => { const t = m.text(); if (/garage/i.test(t) || (m.type() === 'error' && !/Failed to load|net::|favicon|api\/config/.test(t))) errs.push(t.slice(0, 200)); });
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
 await pg.addInitScript(() => { try { localStorage.setItem('qc-gfx', 'medium'); localStorage.setItem('qc-radio-tip', '1'); } catch (e) { } });
-await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?garage`, { waitUntil: 'commit', timeout: 120000 });
+await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html`, { waitUntil: 'commit', timeout: 120000 });
 await pg.waitForFunction(() => window.__t && window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"), null, { timeout: 300000, polling: 2000 });
 await pg.evaluate(() => { const T = window.__t; T.ev("try{localStorage.removeItem('qc-slot1')}catch(e){}"); T.startGame({}); T.ev("dlgQ=[];dlgDone=null;ui.dlg.hidden=true;"); });
 await pg.waitForTimeout(6000);

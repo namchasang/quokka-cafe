@@ -11,8 +11,8 @@
 // gem look on trial for this session) replaces the bike under Kip on Rottnest (the 3D kipBike of part 188-critters).
 // Also while on: Kip's camper van costs 5,000 coins at the dealer (story chapter 11 price, Paul 13 Dec 2026), the Supporter
 // Pack gives 330 gems instead of 20,000 coins, and the three new decor sets join DECOKIT.PACKS (shown with ?decopack).
-var GARAGE_LIVE=false;
-if(GARAGE_LIVE||/[?&#]garage\b/.test(location.search+location.hash))(()=>{try{
+var GARAGE_LIVE=true;/* live: Paul, 13 Dec 2026 "ขึ้นเกมได้: garage" */
+if((GARAGE_LIVE&&!/[?&#]nogarage\b/.test(location.search+location.hash))||/[?&#]garage\b/.test(location.search+location.hash))(()=>{try{
 const GAR={open:false,trial:null,tab:'ride'};window.__GARAGE=GAR;
 const BASE='lib/models/shop/';
 // ---------- colours by material name ----------
@@ -105,28 +105,28 @@ const css=document.createElement('style');css.textContent=`
 #garOv .hd i{display:block;font-style:normal;font-weight:400;font-size:12px;opacity:.85}
 #garOv .bal{position:absolute;right:60px;top:12px;background:#fffaf0;border:2px solid #8a5a35;border-radius:999px;padding:4px 12px;font-weight:800}
 #garOv .x{position:absolute;right:10px;top:8px;width:42px;height:42px;border-radius:50%;border:2px solid #8a5a35;background:#fbf3e2;font-size:18px;font-weight:800;cursor:pointer}
-#garOv .pan{position:absolute;right:10px;top:62px;bottom:10px;width:min(420px,46vw);background:#fbf3e2;border:4px solid #8a5a35;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
-#garOv .tabs{display:flex;gap:4px;padding:8px 8px 0;background:#f1e1c3;overflow-x:auto}
-#garOv .tabs button{flex:1 0 auto;border:2px solid #e6d3b3;border-bottom:0;border-radius:10px 10px 0 0;background:#f7ead2;padding:6px 10px;min-height:40px;font:inherit;font-weight:600;cursor:pointer}
+#garOv .pan{position:absolute;right:10px;top:62px;bottom:10px;width:min(600px,50vw);background:#fbf3e2;border:4px solid #8a5a35;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+#garOv .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 8px 0;background:#f1e1c3}
+#garOv .tabs button{flex:1 1 auto;white-space:nowrap;border:2px solid #e6d3b3;border-bottom:0;border-radius:10px 10px 0 0;background:#f7ead2;padding:6px 10px;min-height:40px;font:inherit;font-weight:600;cursor:pointer}
 #garOv .tabs button.on{background:#fffaf0;border-color:#8a5a35}
-#garOv .grid{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;align-content:start;background:#fffaf0;border-top:2px solid #8a5a35}
+#garOv .grid{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;align-content:start;background:#fffaf0;border-top:2px solid #8a5a35}
 #garOv .it{background:#fff;border:2px solid #e6d3b3;border-radius:12px;padding:5px;cursor:pointer;text-align:left;font:inherit;display:flex;flex-direction:column;gap:2px}
 #garOv .it.on{border-color:#1aa6a0;box-shadow:0 0 0 3px #1aa6a033}
 #garOv .it img{width:100%;aspect-ratio:14/9;object-fit:contain;border-radius:8px;background:radial-gradient(circle at 50% 60%,#fffaf0,#f0dfc0)}
 #garOv .it b{font-weight:600;font-size:13px}#garOv .it s{text-decoration:none;font-weight:700;font-size:13px}
-#garOv .card{border-top:4px solid #8a5a35;background:#f6e6c8;padding:10px;display:grid;gap:6px}
-#garOv .card h3{margin:0;font-size:17px}#garOv .card p{margin:0;font-size:13px;color:#8b6b52}
+#garOv .gcard{border-top:4px solid #8a5a35;background:#f6e6c8;padding:10px;display:grid;gap:6px}
+#garOv .gcard h3{margin:0;font-size:17px}#garOv .gcard p{margin:0;font-size:13px;color:#8b6b52}
 #garOv .row{display:flex;gap:6px;flex-wrap:wrap}#garOv .row button{flex:1 1 auto;min-height:42px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer;background:#ef7a4e;color:#fff;box-shadow:0 3px 0 #b9532d}
 #garOv .row button.alt{background:#fffaf0;color:#4a2f1d;border:2px solid #8a5a35;box-shadow:none}#garOv .row button:disabled{background:#cdb89a;box-shadow:none;cursor:default}
 #garOv .chips{display:flex;gap:5px;flex-wrap:wrap}#garOv .chips button{border:2px solid #e6d3b3;background:#fff;border-radius:10px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}#garOv .chips button.on{border-color:#1aa6a0}
 #garOv .lab{position:absolute;left:12px;bottom:10px;background:#2b1b12;color:#fbe7c4;border-radius:8px;padding:3px 8px;font-size:12px}
 body.garOn>*:not(#garOv){visibility:hidden!important}body.garOn .garCv{visibility:visible!important;cursor:grab}
 @media (max-aspect-ratio:1/1){#garOv .pan{left:8px;right:8px;width:auto;top:auto;height:52vh}}
-#garBtn{position:fixed;right:10px;top:178px;z-index:30;font:inherit;font-weight:800;font-size:14px;padding:9px 12px;border-radius:14px;background:#fbf4e6;border:2px solid #1aa6a0;color:#5a3a22;box-shadow:0 3px 0 #b6dcd8;cursor:pointer}`;
+`;
 document.head.appendChild(css);
 const ov=document.createElement('div');ov.id='garOv';ov.hidden=true;
 ov.innerHTML='<div class="hd">Kip’s Garage & Shop<i>Rides · cars · boats · decor sets · gems</i></div><div class="bal"></div><button class="x" title="Close">✕</button>'+
- '<div class="pan"><div class="tabs"></div><div class="grid"></div><div class="card"></div></div><div class="lab">Look Lab · ?garage · gems coming soon</div>';
+ '<div class="pan"><div class="tabs"></div><div class="grid"></div><div class="gcard"></div></div>';
 document.body.appendChild(ov);const Q=s=>ov.querySelector(s);
 const GEMI='💎',COINI='🪙';
 const TABS=[['ride','🚲 Rides'],['car','🚐 Cars'],['boat','⛵ Boats'],['deco','🪴 Decor sets'],['gem','💎 Gems']];
@@ -135,7 +135,7 @@ let sel=null,inside=false;
 const price=it=>it.free?'Free':it.coin?COINI+' '+it.coin.toLocaleString():it.gem?GEMI+' '+it.gem:it.aud?'A$'+it.aud:'';
 function drawTabs(){Q('.tabs').innerHTML=TABS.map(([k,n])=>'<button data-t="'+k+'" class="'+(GAR.tab===k?'on':'')+'">'+n+'</button>').join('');}
 function drawGrid(){Q('.grid').innerHTML=LIST().map(it=>{const own=GAR.tab==='ride'&&ownsRide(it.id);return '<button class="it'+(sel===it?' on':'')+'" data-id="'+it.id+'"><img src="'+BASE+'thumbs/'+it.id+'.webp" alt=""><b>'+it.name+'</b><s>'+(own?'✓ Yours':price(it))+'</s></button>';}).join('');}
-function drawCard(){const it=sel;const C=Q('.card');if(!it){C.innerHTML='<p>Pick something to see it on the stand. Drag to turn it.</p>';return;}
+function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pick something to see it on the stand. Drag to turn it.</p>';return;}
   let h='<h3>'+it.name+'</h3><p>'+(it.d||it.note||'')+'</p>';const B=[];
   if(GAR.tab==='ride'){const own=ownsRide(it.id),cur=(G0().look||'bike')===it.id;
     if(it.free&&!S.ownBike)B.push('<button data-a="free">Get your free island bike</button>');
@@ -186,19 +186,30 @@ async function stage(){if(!SC)return;const n=++stageN;setBg(BG[GAR.tab]);if(ITEM
   if(n!==stageN)return;const bx=new THREE.Box3().setFromObject(ITEM),sz=new THREE.Vector3();bx.getSize(sz);fit=Math.max(sz.x,sz.z,sz.y*1.3,1.5);fitY=Math.max(.6,sz.y*.42);}
 function frame(now){if(!GAR.open)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,((now||0)-lastT)/1000)||.016;lastT=now||0;
   const R=renderer,cw=R.domElement.clientWidth||innerWidth,ch=R.domElement.clientHeight||innerHeight,port=cw<ch;
-  if(!drag)yaw+=dt*.3;STAND.rotation.y=yaw;if(KIP&&KIP.root.parent)KIP.update(dt,0);
+  if(!drag&&performance.now()-(GAR.lastDrag||0)>2500)yaw+=dt*.3;STAND.rotation.y=yaw;if(KIP&&KIP.root.parent)KIP.update(dt,0);
   CAM.aspect=cw/ch;const fx=port?.5:.33,fy=port?.27:.5;CAM.setViewOffset(cw,ch,(.5-fx)*cw,(.5-fy)*ch,cw,ch);CAM.fov=port?34:28;CAM.updateProjectionMatrix();
   const D=fit*(port?2.4:2.0)+2.5;CAM.position.set(0,fitY+D*.36,D);CAM.lookAt(0,fitY,0);
   const ac=R.autoClear;R.setRenderTarget(null);R.autoClear=true;R.render(SC,CAM);R.autoClear=ac;}
-ov.addEventListener('pointerdown',e=>{if(e.target!==ov)return;drag={x:e.clientX,y:yaw};});
-addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012;});addEventListener('pointerup',()=>drag=null);ov.style.touchAction='none';
+/* drag the model (on the 3D view, anywhere outside the panel) to turn it (Paul, 13 Dec 2026: 'ให้คลิ๊กรูปแล้วหมุนได้') */
+const grab=e=>{if(!GAR.open||(e.target.closest&&e.target.closest('.pan,.x,.hd,.bal')))return;drag={x:e.clientX,y:yaw,t:performance.now()};try{e.preventDefault();}catch(er){}};
+ov.addEventListener('pointerdown',grab);renderer.domElement.addEventListener('pointerdown',grab);
+addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012;});addEventListener('pointerup',()=>{if(drag)GAR.lastDrag=performance.now();drag=null;});ov.style.touchAction='none';
 function open(tab){if(typeof running!=='undefined'&&!running)return;try{hideOverlays();}catch(e){}if(!SC)build();if(tab)GAR.tab=tab;sel=LIST()[0];inside=false;
   GAR.open=true;overlay='gar';ov.hidden=false;renderer.domElement.classList.add('garCv');document.body.classList.add('garOn');drawAll();stage();lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 function close(){GAR.open=false;cancelAnimationFrame(raf);ov.hidden=true;document.body.classList.remove('garOn');renderer.domElement.classList.remove('garCv');if(overlay==='gar')overlay=null;}
 GAR.open_=open;GAR.qa=()=>({run:typeof running!=='undefined'&&running,ov:overlay,coins:S.coins,ownBike:S.ownBike,g:S.garage,dealer:typeof DEALER_STOCK!=='undefined'?DEALER_STOCK.map(r=>r.join(':')).join(' '):'',ride:(()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);return e?{look:e.__gar,vis:e.model.visible,kip:!!e.__kip,bike:!!player.bike}:null;}catch(er){return 'x';}})(),packs:typeof DECOKIT!=='undefined'?Object.keys(DECOKIT.PACKS).join(','):''});
 GAR.qaRide=id=>{try{const q=IW(0,7);player.x=q.x;player.z=q.z;}catch(e){}S.ownBike=S.ownBike||'cruiser';G0().look=id;GAR.trial=null;player.bike=true;overlay=null;};GAR.qaFree=()=>{overlay=null;};GAR.close=close;GAR.sel=id=>{sel=LIST().find(i=>i.id===id)||sel;drawAll();return stage();};GAR.inside=v=>{inside=!!v;return stage();};
 // ---------- ways in: a Garage button on the right (Look Lab), Café HQ's 'Decorate your café' box, #garage opens it once the game runs ----------
-const btn=document.createElement('button');btn.id='garBtn';btn.textContent='🚲 Garage';btn.onclick=()=>open();document.body.appendChild(btn);
-setInterval(()=>{const v=(typeof running==='undefined'||running)&&!overlay;btn.hidden=!v;const box=document.getElementById('cfDeco');if(box&&!box.querySelector('.garHq')){const b=document.createElement('button');b.className='garHq';b.textContent='🚲 Garage & Shop';b.onclick=()=>open();box.appendChild(b);}},400);
+// ---------- the Shop button in the ring menu (part 188-hud2) opens this chooser (Paul, 13 Dec 2026) ----------
+const sm=document.createElement('div');sm.id='garShop';sm.hidden=true;
+sm.innerHTML='<div class="c"><b>Shops</b><button data-s="deco">🛒<span>Deco Shop<i>Café pieces, floors, shed furniture</i></span></button><button data-s="ride">🚲<span>Garage<i>Bikes, scooter, quad · cars · boats</i></span></button><button data-s="sets">🪴<span>Decor sets<i>Themed sets for the Café Builder</i></span></button><button data-s="gem">💎<span>Gems<i>Gem packs</i></span></button><button class="x">Close</button></div>';
+document.body.appendChild(sm);
+const css2=document.createElement('style');css2.textContent='#garShop{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(40,24,12,.35);font:14px/1.3 Kanit,system-ui,sans-serif}#garShop[hidden]{display:none}#garShop .c{background:#fbf3e2;border:4px solid #8a5a35;border-radius:18px;padding:12px;width:min(360px,92vw);display:grid;gap:8px;box-shadow:0 6px 0 #6e4426}#garShop b{font-size:20px;color:#4a2f1d;text-align:center}#garShop button{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-size:26px;background:#fffaf0;border:2px solid #e6d3b3;border-radius:14px;padding:8px 12px;min-height:56px;cursor:pointer;color:#4a2f1d}#garShop button span{font-size:16px;font-weight:700;display:flex;flex-direction:column}#garShop button i{font-style:normal;font-weight:400;font-size:12px;color:#8b6b52}#garShop .x{justify-content:center;font-size:15px;font-weight:700;min-height:44px;background:#8a5a35;color:#fff4de;border:0}';
+document.head.appendChild(css2);
+sm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==sm)return;sm.hidden=true;if(!b)return;const k=b.dataset.s;
+  if(k==='deco'){try{const c=window.__CAFEB;if(c&&c.shopAlone&&!c.shopAlone())toast('The Deco Shop opens once the café is set up.',2.4);}catch(er){}}
+  else if(k==='ride')open('ride');else if(k==='sets')open('deco');else if(k==='gem')open('gem');});
+GAR.shopMenu=()=>{if(typeof running!=='undefined'&&!running)return;if(overlay)return;sm.hidden=false;};
+setInterval(()=>{const box=document.getElementById('cfDeco');if(box&&!box.querySelector('.garHq')){const b=document.createElement('button');b.className='garHq';b.textContent='🚲 Garage & Shop';b.onclick=()=>open();box.appendChild(b);}},400);
 if(/#garage\b/.test(location.hash)){const t=setInterval(()=>{if(typeof running!=='undefined'&&running&&!overlay){clearInterval(t);open();}},700);}
 }catch(err){console.warn('garage',err);}})();
