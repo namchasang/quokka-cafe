@@ -205,7 +205,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
 
   /* ===== train network map: every line, which towns are open, and what is still to come ===== */
   const NET={pos:{fre:[90,190],cbd:[270,70],vp:[450,120],air:[400,285],brk:[110,40]},
-    future:[{n:'Brick Outpost',sub:'port on the north coast · shuttle from Brick Town',p:[250,18],from:'brk',line:'BR'},
+    future:[{n:'Brick Outpost',sub:'the port · the Brick Town line runs on past Brick Town',p:[250,18],from:'brk',line:'BR'},
             {n:'New suburb station',sub:'between Victoria Park and the airport',p:[470,215],on:['vp','air'],line:'LOOP'}],
     col:{LOOP:'#1d8a8a',BR:'#c8402e'}};
   function netState(k){const lk=RAIL2.townLock?RAIL2.townLock(k):ST[k].lock;if(!lk)return['open','Town open','#3ab26a'];

@@ -6,7 +6,7 @@
 // the new Mine Kit Engine (lib/engines/minekit, part 188-engine-minekit.js): the terraced open pit with its spiral haul road and
 // trucks, waste heaps raised into the ground, headframe, chimney, water tower, processing plant, brick kilns and brick stacks.
 // Part 188-bricktown builds this instead of the first version when the page has ?brick2 (and drops Kip there). Players keep v1.
-var BRICKRAIL_LIVE=false;/* Brick Town railway behind the station: Look Lab ?brickrail until Paul says it goes live */
+var BRICKRAIL_LIVE=true;/* Brick Town railway behind the station: live (Paul, 13 Dec 2026 'ทำข้อ 2 ทำเสร็จขึ้นเกมได้'); ?nobrickrail = off */
 window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const R0=new THREE.Group();R0.name='brickTown2';R0.position.set(CX,0,CZ);G.add(R0);G.__pxSkip=1;
   let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
@@ -69,7 +69,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
   /* the railway behind the station (Paul, 13 Dec 2026, Look Lab ?brickrail): a track right across the map at z -36, a low platform behind the
      station; a red train comes in from the left (west), stops at the platform and runs out to the right (east) to the map's edge */
-  const RAILON=(typeof BRICKRAIL_LIVE!=='undefined'&&BRICKRAIL_LIVE)||/[?&#]brickrail\b/.test(location.search+location.hash),RZ=-36,RY=.2,PL={x1:-40,x2:-20,z1:-34.9,z2:-29.5,top:.45};
+  const RAILON=((typeof BRICKRAIL_LIVE!=='undefined'&&BRICKRAIL_LIVE)||/[?&#]brickrail\b/.test(location.search+location.hash))&&!/[?&#]nobrickrail\b/.test(location.search+location.hash),RZ=-36,RY=.2,PL={x1:-40,x2:-20,z1:-34.9,z2:-29.5,top:.45};
   const railBand=(x,z)=>RAILON&&z>-39&&z<PL.z2+.3&&(z<-33.6||(x>PL.x1-1&&x<PL.x2+1));
   const busy=(x,z)=>railBand(x,z)||MK.inPit(x,z)||nearRoad(x,z)||inFoot(x,z,1)||MK.solids.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+1.2);
   const F=FoliageEngine.create(Object.assign({treeEngine:typeof TreeEngine!=='undefined'?TreeEngine:null,scene:FG,bounds:[-62,-46,62,46],heightAt:g2,
@@ -91,12 +91,15 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     try{SK.signal(-46,RZ+2.2);}catch(e){}try{SK.signal(-14,RZ-2.2);}catch(e){}
     const VG=new THREE.Group();R0.add(VG);const V=VehicleEngine.create(Object.assign({scene:VG,heightAt:()=>tr.y},G0));
     const v=V.add('suburban',0,RZ,{cars:2,color:'#c8402e',accent:'#f2d27a',accent2:'#5a2614'});const lens=v.cars.map(C=>C.userData.L||4.6),len=lens.reduce((a,b)=>a+b,0)+(lens.length-1)*.25;
-    const place=x=>{let off=-len/2;v.cars.forEach((C,i)=>{const L0=lens[i],cx=x-(off+L0/2);C.position.set(cx,tr.y,RZ);C.rotation.y=0;C.visible=true;off+=L0+.25;});};
-    /* the timetable: 60 s round: in from the left (9 s, slowing), at the platform (14 s), out to the right (11 s, speeding up), then gone */
-    const CYC=60,TIN=9,DW=14,TOUT=11,STOP=-30,X0=-84,X1=86;
-    const at=t=>{const q=((t%CYC)+CYC)%CYC;if(q<TIN){const u=q/TIN;return{x:STOP-(STOP-X0)*(1-u)*(1-u),ph:'in'};}if(q<TIN+DW)return{x:STOP,ph:'dwell',q:q-TIN};
-      if(q<TIN+DW+TOUT){const u=(q-TIN-DW)/TOUT;return{x:STOP+(X1-STOP)*u*u,ph:'out'};}return null;};
-    RAIL={SK,V,v,place,at,tr,CYC,next:()=>{const q=((performance.now()/1000)%CYC+CYC)%CYC;return q<TIN?0:CYC-q;}};}catch(e){console.warn('brick rail',e);RAIL=null;}
+    const place=(x,d)=>{d=d||1;let off=-len/2;v.cars.forEach((C,i)=>{const L0=lens[i],cx=x-d*(off+L0/2);C.position.set(cx,tr.y,RZ);C.rotation.y=d>0?0:Math.PI;C.visible=true;off+=L0+.25;});};
+    /* the Brick Town line runs through (Paul, 13 Dec 2026, option 2): west is Fremantle, east is Brick Outpost. 120 s round on one clock:
+       a train from Fremantle comes in from the left (9 s, slowing), stands at the platform (14 s) and runs out to the right towards
+       Brick Outpost (11 s); half a round later one comes back from the Outpost: in from the right, stands, out to the left */
+    const CYC=120,TIN=9,DW=14,TOUT=11,STOP=-30,X0=-84,X1=86;
+    const run=(q,d)=>{const xa=d>0?X0:X1,xb=d>0?X1:X0;if(q<TIN){const u=q/TIN;return{x:STOP-(STOP-xa)*(1-u)*(1-u),ph:'in',d};}if(q<TIN+DW)return{x:STOP,ph:'dwell',q:q-TIN,d};
+      if(q<TIN+DW+TOUT){const u=(q-TIN-DW)/TOUT;return{x:STOP+(xb-STOP)*u*u,ph:'out',d};}return null;};
+    const at=t=>{const q=((t%CYC)+CYC)%CYC;return q<CYC/2?run(q,1):run(q-CYC/2,-1);};
+    RAIL={SK,V,v,place,at,tr,CYC};}catch(e){console.warn('brick rail',e);RAIL=null;}
   // ---- mist round the map, like the camp ----
   {const H0=-20,H1=140,mk=(w)=>{const g=new THREE.PlaneGeometry(w,H1-H0,1,8);const c=[],Pp=g.attributes.position;for(let i=0;i<Pp.count;i++){const t=(Pp.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xd9c2a8).lerp(new THREE.Color(0xf4ece2),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
@@ -109,7 +112,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
   let tt=0;K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0;MK.tick(dt,nt);try{T.update(tt);}catch(e){}try{N.update&&N.update(tt,dt);}catch(e){}try{P.night=nt;P.update(tt);}catch(e){}
     try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}
-    if(RAIL)try{const r=RAIL.at(performance.now()/1000);if(r)RAIL.place(r.x);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
+    if(RAIL)try{const r=RAIL.at(performance.now()/1000);if(r)RAIL.place(r.x,r.d);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
   const W=(lx,lz)=>[CX+lx,CZ+lz];
   K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
