@@ -16,7 +16,7 @@
       if(ok&&[[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2],[2.4,2],[-2.4,-2],[2.4,-2],[-2.4,2]].some(([dx,dz])=>offLand(x+dx,z+dz)))ok=false;/* never on a road, path or bike lane (Paul, 28 Nov 2026) */
       if(ok&&FISH_SPOTS.some(f=>Math.hypot(f.x-x,f.z-z)<6))ok=false;if(ok&&Math.hypot(JETTY.x1-x,JETTY.z1-z)<8)ok=false;if(ok)best={x,z};}
     return best;}
-  function build(){const sp=findSpot();if(!sp)return false;CF.spot=sp;
+  function build(){try{if(!IBMAP.done)return false;}catch(e){}let sp=null;{const q=IBMAP.gp&&IBMAP.gp('gp_marlo');if(q)sp={x:q.x,z:q.z,gp:1};}if(!sp)sp=findSpot();if(!sp)return false;CF.spot=sp;if(!sp.gp)try{IBMAP.gpSave('gp_marlo',sp.x,sp.z,0);}catch(e){}
     const CK=CAMPKIT_ENGINE.create({gammaOut:true});const van=CK.POINTS.van;CK.root.children.forEach(c=>{if(c!==van)c.visible=false;});
     /* the van sits at sp: the kit puts it at (-6.4,-3.6) from its centre */
     CK.root.scale.setScalar(S_);CK.root.position.set(sp.x+6.4*S_,groundY(sp.x,sp.z),sp.z+3.6*S_);CK.root.traverse(o=>{o.__pxSkip=1;});CK.root.__islKeep=1;/* the island map's old-scenery pass leaves it alone */scene.add(CK.root);CF.van=CK;
@@ -56,7 +56,7 @@
   /* park somewhere else: after the Island Builder changes the island, the van may stand on a new road */
   function moveTo(sp){const o=CF.spot;CF.spot=null;const dx=sp.x-o.x,dz=sp.z-o.z;CF.spot=sp;const R=CF.van.root;R.position.set(sp.x+6.4*S_,groundY(sp.x,sp.z),sp.z+3.6*S_);
     const n=CF.npc;n.x+=dx;n.z+=dz;n.m.position.set(n.x,groundY(n.x,n.z),n.z);if(CF.blob)CF.blob.position.set(n.x,groundY(n.x,n.z)+.03,n.z);if(CF.door){CF.door.x+=dx;CF.door.z+=dz;}}
-  CF.check=()=>{if(!CF.van||!CF.spot)return;const p=CF.spot;if(![[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2]].some(([dx,dz])=>offLand(p.x+dx,p.z+dz)))return;const o=CF.spot;CF.spot=null;const sp=findSpot();CF.spot=o;if(sp)moveTo(sp);};
+  CF.check=()=>{if(!CF.van||!CF.spot||CF.spot.gp)return;const p=CF.spot;if(![[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2]].some(([dx,dz])=>offLand(p.x+dx,p.z+dz)))return;const o=CF.spot;CF.spot=null;const sp=findSpot();CF.spot=o;if(sp)moveTo(sp);};
   setInterval(()=>{try{if(IBMAP.done)CF.check();if(CF.van&&!CF.van.root.visible)CF.van.root.visible=true;}catch(e){}},4000);
   (function wait(){let ok=false;try{ok=ISL.done&&(!IBMAP.on||IBMAP.done)&&!!S&&running;}catch(e){}if(!ok){setTimeout(wait,700);return;}
     try{if(!CF.van&&!build()){setTimeout(wait,3000);return;}if(!CF.q)makeQuest();}catch(e){console.error('campfish',e);}})();

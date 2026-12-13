@@ -25054,7 +25054,11 @@ window.__IBMAP=IBMAP;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;let t=null;try{t=localStorage.getItem('ppl-mapedit-master');}catch(e){}if(t&&t!==IBMAP.mtxt){teardown();try{build();toast('อัปเดตเกาะจาก Master Builder แล้ว');}catch(e){console.error('ibmap rebuild',e);}}});}
   /* speed (Paul, 14 Nov 2026: slow and laggy on the phone): plants only round the camera, as far as the view reaches; fewer on phones */
   const GQ=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),FOLR=GQ.startsWith('l')?16:GQ.startsWith('m')?22:28;
-  IBMAP.reload=()=>{teardown();build();};/* after the player edits the island in the Island Builder */
+  IBMAP.reload=()=>{teardown();build();};
+  /* game pieces moved in the Island Builder (Paul, 13 Dec 2026): Postie Ken, Marlo's van, Deco Shop, Fresh Market. gp(k) = the doc's spot in game
+     coords (rotation mirrored like x) or null; gpSave remembers where the game put a piece so the builder can show it (localStorage qc-gp) */
+  IBMAP.gp=k=>{try{const o=(IBMAP.doc&&IBMAP.doc.props||[]).find(q=>q&&q.k===k);if(!o)return null;const g=toGame(o.x,o.z);return{x:g[0],z:g[1],r:-(o.r||0)};}catch(e){return null;}};
+  IBMAP.gpSave=(k,x,z,r)=>{try{const m=toMap(x,z),A=JSON.parse(localStorage.getItem('qc-gp')||'{}');const v={x:+m[0].toFixed(2),z:+m[1].toFixed(2),r:+(-(r||0)).toFixed(3)};const o=A[k];if(o&&Math.abs(o.x-v.x)<.05&&Math.abs(o.z-v.z)<.05&&Math.abs(o.r-v.r)<.01)return;A[k]=v;localStorage.setItem('qc-gp',JSON.stringify(A));}catch(e){}};/* after the player edits the island in the Island Builder */
   function build(){const t0=performance.now();cafeZ=cafeZones();
     const grp=new THREE.Group();grp.name='ibmap';grp.position.set(CX,0,CZ);grp.scale.set(-1/K,1/K,1/K);scene.add(grp);IBMAP.grp=grp;grp.updateMatrixWorld(true);
     const doc=startDoc();IBMAP.doc=doc;/* Baan Kip Thai removed (Paul, 13 Dec 2026: 'ลบ baan kip thai ออก'); the builder refunds it */doc.biz=(doc.biz||[]).filter(o=>!o||o.t!=='thai');/* no riderless bikes on the roads (Paul, 13 Dec 2026: 'ลบจักรยานที่วิ่งไปมาไม่มีคนปั่นบนถนนออก'); Life cyclists keep riding the paths */doc.veh=(doc.veh||[]).filter(o=>!o||o.k!=='bike');(IBMAP.docHooks||[]).forEach(f=>{try{f(doc);}catch(e){console.warn('ibmap docHook',e);}});/* game-side edits to the builder map before it is built (part 188-wharfplaza...) */keep=keepSet();
@@ -25066,7 +25070,7 @@ window.__IBMAP=IBMAP;
           else if(i&&!inBay(P[i-1][0],P[i-1][1])){cur.push(edge(P[i-1],q));if(cur.length>1)out.push(cur);cur=[];}}if(cur.length>1)out.push(cur);return out;};
       const np=[];(doc.paths||[]).forEach(p=>clip(p.pts).forEach(pts=>np.push(Object.assign({},p,{pts}))));doc.paths=np;const nr=[];(doc.roads||[]).forEach(p=>clip(p.pts).forEach(pts=>nr.push(Object.assign({},p,{pts}))));doc.roads=nr;PL=null;/* the road by the café now ends on the shore */}catch(e){}
     const I=IslandMap.create({roadWorks:typeof ROADWORKS_LIVE!=='undefined'&&ROADWORKS_LIVE||/[?&#]roadworks\b/.test(location.search+location.hash)/* Look Lab ?roadworks: barricades at dead-end roads */,doc,parent:grp,cs:2,bscale:.75,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,landOnly:!(typeof BMLOOK!=='undefined'&&BMLOOK)/* ?bmlook: the builder's own beaches and seabed */,groundClamp:(xb,zb,h)=>{const c0=cafeZ[0];if(!c0)return h;const g=toGame(xb,zb),dx=Math.abs(g[0]-c0[0]),dz=Math.abs(g[1]-c0[1]);if(dx>=7.5||dz>=6)return h;const t=Math.max(0,Math.min(1,Math.max((dx-6)/1.5,(dz-4.6)/1.4))),lo=.08*K;return Math.min(h,lo+t*Math.max(0,h-lo));}/* the café deck shows: the ground under it stays just below the boards (Paul, 15 Nov 2026) */,heightMap:(h,xb,zb)=>{const g=toGame(xb,zb);let y=yOf(wetCut(h-(doc.sea||0),g[0],g[1],xb,zb));return y*K;}/* heights from the map's own sea level */,
-      skip:{cafe:1,jetty:1,fishingboat:1,yacht:1}/* the game's own café, jetty and boats stay for now */,
+      skip:{cafe:1,jetty:1,fishingboat:1,yacht:1,gp_postie:1,gp_marlo:1,gp_deco:1,gp_fresh:1}/* game pieces: markers only, the game builds them *//* the game's own café, jetty and boats stay for now */,
       /* ground and grass in the Foliage lab's own colours (Paul, 14 Nov 2026) */noGrow:(xb,zb)=>{const g=toGame(xb,zb);return inCafe(g[0],g[1]);},fol:{radius:FOLR},
       /* every engine on the island (Paul, 15 Nov 2026: straight to the live game): moving vehicles and Vehicle Engine boats, island folk
          and animals on the paths (Life Engine), sea life in the game's own sea (Water Life over the SEA4 seabed) */
@@ -26038,7 +26042,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
       if(ok&&[[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2],[2.4,2],[-2.4,-2],[2.4,-2],[-2.4,2]].some(([dx,dz])=>offLand(x+dx,z+dz)))ok=false;/* never on a road, path or bike lane (Paul, 28 Nov 2026) */
       if(ok&&FISH_SPOTS.some(f=>Math.hypot(f.x-x,f.z-z)<6))ok=false;if(ok&&Math.hypot(JETTY.x1-x,JETTY.z1-z)<8)ok=false;if(ok)best={x,z};}
     return best;}
-  function build(){const sp=findSpot();if(!sp)return false;CF.spot=sp;
+  function build(){try{if(!IBMAP.done)return false;}catch(e){}let sp=null;{const q=IBMAP.gp&&IBMAP.gp('gp_marlo');if(q)sp={x:q.x,z:q.z,gp:1};}if(!sp)sp=findSpot();if(!sp)return false;CF.spot=sp;if(!sp.gp)try{IBMAP.gpSave('gp_marlo',sp.x,sp.z,0);}catch(e){}
     const CK=CAMPKIT_ENGINE.create({gammaOut:true});const van=CK.POINTS.van;CK.root.children.forEach(c=>{if(c!==van)c.visible=false;});
     /* the van sits at sp: the kit puts it at (-6.4,-3.6) from its centre */
     CK.root.scale.setScalar(S_);CK.root.position.set(sp.x+6.4*S_,groundY(sp.x,sp.z),sp.z+3.6*S_);CK.root.traverse(o=>{o.__pxSkip=1;});CK.root.__islKeep=1;/* the island map's old-scenery pass leaves it alone */scene.add(CK.root);CF.van=CK;
@@ -26078,7 +26082,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   /* park somewhere else: after the Island Builder changes the island, the van may stand on a new road */
   function moveTo(sp){const o=CF.spot;CF.spot=null;const dx=sp.x-o.x,dz=sp.z-o.z;CF.spot=sp;const R=CF.van.root;R.position.set(sp.x+6.4*S_,groundY(sp.x,sp.z),sp.z+3.6*S_);
     const n=CF.npc;n.x+=dx;n.z+=dz;n.m.position.set(n.x,groundY(n.x,n.z),n.z);if(CF.blob)CF.blob.position.set(n.x,groundY(n.x,n.z)+.03,n.z);if(CF.door){CF.door.x+=dx;CF.door.z+=dz;}}
-  CF.check=()=>{if(!CF.van||!CF.spot)return;const p=CF.spot;if(![[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2]].some(([dx,dz])=>offLand(p.x+dx,p.z+dz)))return;const o=CF.spot;CF.spot=null;const sp=findSpot();CF.spot=o;if(sp)moveTo(sp);};
+  CF.check=()=>{if(!CF.van||!CF.spot||CF.spot.gp)return;const p=CF.spot;if(![[0,0],[2.4,0],[-2.4,0],[0,2],[0,-2]].some(([dx,dz])=>offLand(p.x+dx,p.z+dz)))return;const o=CF.spot;CF.spot=null;const sp=findSpot();CF.spot=o;if(sp)moveTo(sp);};
   setInterval(()=>{try{if(IBMAP.done)CF.check();if(CF.van&&!CF.van.root.visible)CF.van.root.visible=true;}catch(e){}},4000);
   (function wait(){let ok=false;try{ok=ISL.done&&(!IBMAP.on||IBMAP.done)&&!!S&&running;}catch(e){}if(!ok){setTimeout(wait,700);return;}
     try{if(!CF.van&&!build()){setTimeout(wait,3000);return;}if(!CF.q)makeQuest();}catch(e){console.error('campfish',e);}})();
@@ -28225,13 +28229,12 @@ GAR.qaRide=id=>{try{const q=IW(0,7);player.x=q.x;player.z=q.z;}catch(e){}S.ownBi
 // ---------- ways in: a Garage button on the right (Look Lab), Café HQ's 'Decorate your café' box, #garage opens it once the game runs ----------
 // ---------- the Shop button in the ring menu (part 188-hud2) opens this chooser (Paul, 13 Dec 2026) ----------
 const sm=document.createElement('div');sm.id='garShop';sm.hidden=true;
-sm.innerHTML='<div class="c"><b>Shops</b><button data-s="deco">🛒<span>Deco Shop<i>Café pieces, floors, shed furniture</i></span></button><button data-s="ride">🚲<span>Garage<i>Bikes, scooter, quad · cars · boats</i></span></button><button data-s="sets">🪴<span>Decor sets<i>Themed sets for the Café Builder</i></span></button><button data-s="gem">💎<span>Gems<i>Gem packs</i></span></button><button data-s="tip">♥<span>Tip the developer<i>Enjoying the café? A small tip helps Paul keep making it</i></span></button><button class="x">Close</button></div>';
+sm.innerHTML='<div class="c"><b>Shops</b><button data-s="deco">🛒<span>Deco Shop<i>Café pieces, floors, shed furniture</i></span></button><button data-s="ride">🚲<span>Garage<i>Bikes, scooter, quad · cars · boats</i></span></button><button data-s="sets">🪴<span>Decor sets<i>Themed sets for the Café Builder</i></span></button><button data-s="gem">💎<span>Gems<i>Gem packs</i></span></button><button class="x">Close</button></div>';
 document.body.appendChild(sm);
 const css2=document.createElement('style');css2.textContent='#garShop{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(40,24,12,.35);font:14px/1.3 Kanit,system-ui,sans-serif}#garShop[hidden]{display:none}#garShop .c{background:#fbf3e2;border:4px solid #8a5a35;border-radius:18px;padding:12px;width:min(360px,92vw);display:grid;gap:8px;box-shadow:0 6px 0 #6e4426}#garShop b{font-size:20px;color:#4a2f1d;text-align:center}#garShop button{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-size:26px;background:#fffaf0;border:2px solid #e6d3b3;border-radius:14px;padding:8px 12px;min-height:56px;cursor:pointer;color:#4a2f1d}#garShop button span{font-size:16px;font-weight:700;display:flex;flex-direction:column}#garShop button i{font-style:normal;font-weight:400;font-size:12px;color:#8b6b52}#garShop .x{justify-content:center;font-size:15px;font-weight:700;min-height:44px;background:#8a5a35;color:#fff4de;border:0}';
 document.head.appendChild(css2);
 sm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==sm)return;sm.hidden=true;if(!b)return;const k=b.dataset.s;
   if(k==='deco'){try{const c=window.__CAFEB;if(c&&c.shopAlone&&!c.shopAlone())toast('The Deco Shop opens once the café is set up.',2.4);}catch(er){}}
-  else if(k==='tip'){/* Paul, 13 Dec 2026: 'ในหน้าต่าง shop เพิ่มปุ่ม tip the developer' */try{const u=(typeof SHOP_LINKS!=='undefined'&&SHOP_LINKS.tip)||'';if(u){const w=window.open(u,'_blank');if(w)w.opener=null;}}catch(er){}}
   else if(k==='ride')open('ride');else if(k==='sets')open('deco');else if(k==='gem')open('gem');});
 GAR.shopMenu=()=>{if(typeof running!=='undefined'&&!running)return;if(overlay)return;sm.hidden=false;};
 setInterval(()=>{const box=document.getElementById('cfDeco');if(box&&!box.querySelector('.garHq')){const b=document.createElement('button');b.className='garHq';b.textContent='🚲 Garage & Shop';b.onclick=()=>open();box.appendChild(b);}},400);
@@ -30289,7 +30292,7 @@ if(FRESH.on)(()=>{
   const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.6);}catch(e){return false;}};
   const inland=(x,z)=>{try{return IBMAP.landD?IBMAP.landD(x,z)>4:landD(x,z)>4;}catch(e){return true;}};
   const okAt=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){const px=x+i*.9,pz=z+j*.9;if(blocked(px,pz)||onRoad(px,pz)||!inland(px,pz))return false;}return true;};
-  function spot(){const o=IW(0,0);for(let r=17;r<=34;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+.4,x=o.x+Math.cos(t)*r,z=o.z+Math.sin(t)*r;if(okAt(x,z))return[x,z];}return null;}
+  function spot(){{const q=IBMAP.gp&&IBMAP.gp('gp_fresh');if(q)return[q.x,q.z];}const o=IW(0,0);for(let r=17;r<=34;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+.4,x=o.x+Math.cos(t)*r,z=o.z+Math.sin(t)*r;if(okAt(x,z))return[x,z];}return null;}
   function sign(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#fdf6e6';x.fillRect(0,0,256,64);x.strokeStyle='#2f6f9a';x.lineWidth=6;x.strokeRect(3,3,250,58);
     x.fillStyle='#2f6f9a';x.font='bold 34px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);const t=new THREE.CanvasTexture(c);return t;}
   function build(){const P=spot();if(!P)return false;const [x,z]=P;const g=new THREE.Group();
@@ -30301,7 +30304,7 @@ if(FRESH.on)(()=>{
     [[-2.6,'#e04a3a'],[2.6,'#f2a23a']].forEach(([a,c])=>{box(g,.9,.5,.7,'#c89a5a',a,.25,.7);for(let k=0;k<5;k++){const v=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),M(c));v.position.set(a-.25+(k%3)*.25,.6,.55+(k>2?.25:0));g.add(v);}});
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:sign('FRESH MARKET')}));sg.position.set(0,2.95,1.27);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
     g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
-    const o=IW(0,0);g.rotation.y=Math.atan2(o.x-x,o.z-z);/* the counter faces the café */
+    const o=IW(0,0);g.rotation.y=Math.atan2(o.x-x,o.z-z);/* the counter faces the café */{const q=IBMAP.gp&&IBMAP.gp('gp_fresh');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_fresh',x,z,g.rotation.y);}catch(e){}}
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);FRESH.g=g;FRESH.x=x;FRESH.z=z;
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y);FRESH.front=[x+fx*1.9,z+fz*1.9];
     try{colliders.push({x1:x-2.1,x2:x+2.1,z1:z-1.3,z2:z+1.3});}catch(e){}
@@ -30342,7 +30345,7 @@ if(DSHOP.on)(()=>{
   /* the side the camera looks from (ground plane, scene units): the shop's open front faces it so players see inside */
   const camDir=()=>{try{const sx=scene.scale.x||1,sz=scene.scale.z||1,dx=camera.position.x/sx-camTarget.x,dz=camera.position.z/sz-camTarget.z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l];}catch(e){return[0,1];}};
   /* best spot: free ground with a road or path a few steps in front (camera side), so the front faces both the walkers and the camera */
-  function spot(){const F=window.__FRESH,c=camDir(),C=[];
+  function spot(){{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)return[q.x,q.z];}const F=window.__FRESH,c=camDir(),C=[];
     const add=(x,z)=>{if(!okAt(x,z))return;let p=0;for(let r=3;r<=9;r+=1)if(onRoad(x+c[0]*r,z+c[1]*r)){p=1;break;}C.push([x,z,p]);};
     if(F&&F.g)for(let r=5;r<=16;r+=1)for(let a=0;a<24;a++){const t=a/24*6.283;add(F.x+Math.cos(t)*r,F.z+Math.sin(t)*r);if(C.some(q=>q[2]))break;}
     if(!C.length){const o=IW(0,0);for(let r=18;r<=36;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+1.3;add(o.x+Math.cos(t)*r,o.z+Math.sin(t)*r);}}
@@ -30368,7 +30371,7 @@ if(DSHOP.on)(()=>{
     /* real Deco Kit pieces on show in the front yard */
     try{const DK=DECOKIT.create({gammaOut:true});[['umbw',-1.9,3.0,0,'#7fcfb8'],['bistro',-1.9,3.0,0],['chairp',-2.6,3.0,1.57],['chairm',-1.2,3.0,-1.57],['palm',2.1,2.3,0],['planter',1.2,3.2,0],['lantern',2.6,3.4,0]].forEach(([k,a,b,r,c])=>{
       const q=DK.build(k,c);if(!q)return;q.position.set(a,0,b);q.rotation.y=r||0;q.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(q);});}catch(e){console.warn('decoshop pieces',e);}
-    const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);/* the open front faces the camera side (and the path, when spot() found one there) */
+    const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_deco',x,z,g.rotation.y);}catch(e){}}/* the open front faces the camera side (and the path, when spot() found one there) */
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);DSHOP.g=g;DSHOP.x=x;DSHOP.z=z;
     try{IBMAP.keepClear(x,z,4.6);}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),px=Math.cos(g.rotation.y),pz=-Math.sin(g.rotation.y);
@@ -32553,16 +32556,16 @@ if(POSTIE.on){
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
-    if(z==='island'){/* on the wharf plaza by a lantern (Paul, 13 Dec 2026: 'ย้าย postie ken ไปยืนแถวๆ wharf plaza') */
+    if(z==='island'){{const q=IBMAP.gp&&IBMAP.gp('gp_postie');if(q)return[q.x,q.z];}/* on the wharf plaza by a lantern (Paul, 13 Dec 2026: 'ย้าย postie ken ไปยืนแถวๆ wharf plaza') */
       const W=window.__WPZ,sl=W&&W.slab;if(sl){/* the lantern corner at the top of the screen (smallest z), same column as the first spot (Paul, 13 Dec 2026: 'ย้าย ken ขึ้นไปข้างบนติดเสาไฟ') */
         const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
-        const cs=[[A,B],[-A,B],[A,-B],[-A,-B]].map(q=>at(q[0],q[1]));const col=cs.filter(c=>Math.abs(c[0]-first[0])<2.5);return (col.length?col:cs).sort((p,q)=>p[1]-q[1])[0];}
+        /* Paul, 13 Dec 2026 ('ย้าย postie ken กับตู้ไปรษณีย์ มาไว้ตรงที่ kip ยืนอยู่'): the seaward corner by the boardwalk, top of the screen (smallest z) */const sea=[[-A,B],[-A,-B]].map(q=>at(q[0],q[1]));return sea.sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
     const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}
   /* the koala and his red post box */
-  function build(z){if(POSTIE.built[z])return;const p=spotFor(z);if(!p)return;POSTIE.built[z]=1;const g=new THREE.Group();g.name='postie_'+z;
+  function build(z){if(POSTIE.built[z])return;const p=spotFor(z);if(!p)return;POSTIE.built[z]=1;const g=new THREE.Group();g.name='postie_'+z;if(z==='island')try{const q=IBMAP.gp('gp_postie');if(q)g.rotation.y=q.r;else IBMAP.gpSave('gp_postie',p[0],p[1],0);}catch(e){}
     const y=T(()=>groundY(p[0],p[1]),0);g.position.set(p[0],y,p[1]);scene.add(g);g.traverse(o=>{o.__islKeep=1;});
     const red=new THREE.MeshLambertMaterial({color:0xc8302a}),dk=new THREE.MeshLambertMaterial({color:0x2a2a2a}),wh=new THREE.MeshLambertMaterial({color:0xf4efe2});
     const box=new THREE.Mesh(new THREE.CylinderGeometry(.32,.34,1.05,14),red);box.position.set(.75,.52,-.2);box.castShadow=true;g.add(box);

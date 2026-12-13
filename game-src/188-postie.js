@@ -17,16 +17,16 @@ if(POSTIE.on){
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
-    if(z==='island'){/* on the wharf plaza by a lantern (Paul, 13 Dec 2026: 'ย้าย postie ken ไปยืนแถวๆ wharf plaza') */
+    if(z==='island'){{const q=IBMAP.gp&&IBMAP.gp('gp_postie');if(q)return[q.x,q.z];}/* on the wharf plaza by a lantern (Paul, 13 Dec 2026: 'ย้าย postie ken ไปยืนแถวๆ wharf plaza') */
       const W=window.__WPZ,sl=W&&W.slab;if(sl){/* the lantern corner at the top of the screen (smallest z), same column as the first spot (Paul, 13 Dec 2026: 'ย้าย ken ขึ้นไปข้างบนติดเสาไฟ') */
         const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
-        const cs=[[A,B],[-A,B],[A,-B],[-A,-B]].map(q=>at(q[0],q[1]));const col=cs.filter(c=>Math.abs(c[0]-first[0])<2.5);return (col.length?col:cs).sort((p,q)=>p[1]-q[1])[0];}
+        /* Paul, 13 Dec 2026 ('ย้าย postie ken กับตู้ไปรษณีย์ มาไว้ตรงที่ kip ยืนอยู่'): the seaward corner by the boardwalk, top of the screen (smallest z) */const sea=[[-A,B],[-A,-B]].map(q=>at(q[0],q[1]));return sea.sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
     const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}
   /* the koala and his red post box */
-  function build(z){if(POSTIE.built[z])return;const p=spotFor(z);if(!p)return;POSTIE.built[z]=1;const g=new THREE.Group();g.name='postie_'+z;
+  function build(z){if(POSTIE.built[z])return;const p=spotFor(z);if(!p)return;POSTIE.built[z]=1;const g=new THREE.Group();g.name='postie_'+z;if(z==='island')try{const q=IBMAP.gp('gp_postie');if(q)g.rotation.y=q.r;else IBMAP.gpSave('gp_postie',p[0],p[1],0);}catch(e){}
     const y=T(()=>groundY(p[0],p[1]),0);g.position.set(p[0],y,p[1]);scene.add(g);g.traverse(o=>{o.__islKeep=1;});
     const red=new THREE.MeshLambertMaterial({color:0xc8302a}),dk=new THREE.MeshLambertMaterial({color:0x2a2a2a}),wh=new THREE.MeshLambertMaterial({color:0xf4efe2});
     const box=new THREE.Mesh(new THREE.CylinderGeometry(.32,.34,1.05,14),red);box.position.set(.75,.52,-.2);box.castShadow=true;g.add(box);
