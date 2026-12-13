@@ -1,6 +1,6 @@
 // Brick Town layout check (Paul, 13 Dec 2026: 'เชคตึกที่ bricktown ไม่ให้ขวางถนน หรือวางซ้อนกัน'):
 //   python3 tools/qa-hooks.py && node tools/qa-brick-layout.mjs [outdir]
-// Builds Brick Town in __t.html?brick and checks every building (walls, and verandahs over the footpath) against the other buildings,
+// Q='&goldst' checks the gold-rush look. Builds Brick Town in __t.html?brick and checks every building (walls, and verandahs over the footpath) against the other buildings,
 // the street carriageways (verandah posts may stand on the footpath, never on the road), the lanes, and the Mine Kit pieces. Prints overlaps.
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');const out=process.argv[2]||'/tmp/bricklayout';fs.mkdirSync(out,{recursive:true});
@@ -10,7 +10,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
 await pg.addInitScript(() => { try { localStorage.setItem('qc-gfx', 'medium'); localStorage.setItem('qc-radio-tip', '1'); } catch (e) { } });
-await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?brick`, { waitUntil: 'commit', timeout: 120000 });
+await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?brick${process.env.Q||""}`, { waitUntil: 'commit', timeout: 120000 });
 await pg.waitForFunction(() => window.__t && window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"), null, { timeout: 300000, polling: 2000 });
 await pg.evaluate(() => { const T = window.__t; T.ev("try{localStorage.removeItem('qc-slot1')}catch(e){}"); T.startGame({}); T.ev("dlgQ=[];dlgDone=null;ui.dlg.hidden=true;"); });
 await pg.waitForTimeout(3000);
