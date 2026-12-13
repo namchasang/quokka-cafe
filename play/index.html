@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="../"><!-- the game lives at /play/ (Paul, 13 Dec 2026); every relative path still points at the repo root -->
+<base href="../"><script>window.__FASTLOAD=/[?&#]fastload\b/.test(location.search+location.hash);/* Look Lab: island without the old-island timers (Paul, 13 Dec 2026 load-speed check) */</script><!-- the game lives at /play/ (Paul, 13 Dec 2026); every relative path still points at the repo root -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0f1424">
 <meta name="description" content="Quokka Cafe and Friends: a cozy pixel-art café sim on Rottnest Island, Perth.">
@@ -19659,7 +19659,7 @@ if(vLW>.001){vec2 uv=vec2((vG3.x-uG3.x)/uG3.z,(uG3.y-vG3.y)/uG3.w);vec4 g3=textu
     GROUND3D.hidden=list;list.forEach(o=>{o.__g3=1;o.layers.set(31);});
     GROUND3D.ms=Math.round(performance.now()-t0);console.log('GROUND3D sheets '+list.length+' bake '+B.tex.image.width+'x'+B.tex.image.height+' '+GROUND3D.ms+' ms');return true;}
   // bake once the painted look has finished its passes (about 20 s after load) and the sea is up
-  (function wait(){if(typeof SEA4!=='undefined'&&SEA4.bed&&SEA4.tS&&performance.now()>22000&&scene.scale.x<0){let ok=false;try{ok=apply();}catch(e){console.error('ground3d',e);return;}if(ok||(GROUND3D.tries||0)>8)return;}setTimeout(wait,1500);})();
+  (function wait(){if(typeof SEA4!=='undefined'&&SEA4.bed&&SEA4.tS&&performance.now()>(window.__FASTLOAD?3000:22000)&&scene.scale.x<0){let ok=false;try{ok=apply();}catch(e){console.error('ground3d',e);return;}if(ok||(GROUND3D.tries||0)>8)return;}setTimeout(wait,1500);})();
   // show the old sheets again away from Rottnest, hide them back on the island
   (function loop(){try{if(GROUND3D.done){if((GROUND3D.sc=(GROUND3D.sc||0)+1)%4===0){/* ground pieces the streaming system builds later */sheets().forEach(o=>{if(!o.__g3){o.__g3=1;GROUND3D.hidden.push(o);}});}const on=scene.scale.x<0&&zoneOf(camTarget.x)==='island';GROUND3D.hidden.forEach(o=>{o.layers.set(on?31:0);});/* layer 31: the main camera never draws it, whatever other systems do with .visible */}}catch(e){}setTimeout(loop,300);})();
 })();
@@ -25107,7 +25107,7 @@ window.__IBMAP=IBMAP;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
     const nt=typeof NIGHT!=='undefined'?NIGHT:0;IBMAP.I.update(t,c[0],c[1],{push:p,reveal:[p[0],p[1],2.6*K],night:nt});skyTick(t,nt);
     if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(unstash);try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
-  (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
+  (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=(window.__FASTLOAD)||typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
     try{IBMAP.veilP&&IBMAP.veilP(12+(a?18:0)+(b?15:0)+(c?15:0));}catch(e){}
     if(a&&b&&c){/* as soon as the sea and ground are ready (Paul, 15 Nov 2026: New Game still showed the old island for the first seconds) */
       let est=6000;try{est=Math.max(1500,Math.min(60000,+localStorage.getItem('qc-ibmap-ms')||6000));}catch(e){}

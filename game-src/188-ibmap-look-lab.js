@@ -199,7 +199,7 @@ window.__IBMAP=IBMAP;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
     const nt=typeof NIGHT!=='undefined'?NIGHT:0;IBMAP.I.update(t,c[0],c[1],{push:p,reveal:[p[0],p[1],2.6*K],night:nt});skyTick(t,nt);
     if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(unstash);try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();
-  (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
+  (function wait(){const a=typeof SEA4!=='undefined'&&SEA4.built,b=(window.__FASTLOAD)||typeof GROUND3D!=='undefined'&&GROUND3D.done,c=typeof ISL!=='undefined'&&ISL.done;
     try{IBMAP.veilP&&IBMAP.veilP(12+(a?18:0)+(b?15:0)+(c?15:0));}catch(e){}
     if(a&&b&&c){/* as soon as the sea and ground are ready (Paul, 15 Nov 2026: New Game still showed the old island for the first seconds) */
       let est=6000;try{est=Math.max(1500,Math.min(60000,+localStorage.getItem('qc-ibmap-ms')||6000));}catch(e){}

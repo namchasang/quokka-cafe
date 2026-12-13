@@ -60,7 +60,7 @@ if(vLW>.001){vec2 uv=vec2((vG3.x-uG3.x)/uG3.z,(uG3.y-vG3.y)/uG3.w);vec4 g3=textu
     GROUND3D.hidden=list;list.forEach(o=>{o.__g3=1;o.layers.set(31);});
     GROUND3D.ms=Math.round(performance.now()-t0);console.log('GROUND3D sheets '+list.length+' bake '+B.tex.image.width+'x'+B.tex.image.height+' '+GROUND3D.ms+' ms');return true;}
   // bake once the painted look has finished its passes (about 20 s after load) and the sea is up
-  (function wait(){if(typeof SEA4!=='undefined'&&SEA4.bed&&SEA4.tS&&performance.now()>22000&&scene.scale.x<0){let ok=false;try{ok=apply();}catch(e){console.error('ground3d',e);return;}if(ok||(GROUND3D.tries||0)>8)return;}setTimeout(wait,1500);})();
+  (function wait(){if(typeof SEA4!=='undefined'&&SEA4.bed&&SEA4.tS&&performance.now()>(window.__FASTLOAD?3000:22000)&&scene.scale.x<0){let ok=false;try{ok=apply();}catch(e){console.error('ground3d',e);return;}if(ok||(GROUND3D.tries||0)>8)return;}setTimeout(wait,1500);})();
   // show the old sheets again away from Rottnest, hide them back on the island
   (function loop(){try{if(GROUND3D.done){if((GROUND3D.sc=(GROUND3D.sc||0)+1)%4===0){/* ground pieces the streaming system builds later */sheets().forEach(o=>{if(!o.__g3){o.__g3=1;GROUND3D.hidden.push(o);}});}const on=scene.scale.x<0&&zoneOf(camTarget.x)==='island';GROUND3D.hidden.forEach(o=>{o.layers.set(on?31:0);});/* layer 31: the main camera never draws it, whatever other systems do with .visible */}}catch(e){}setTimeout(loop,300);})();
 })();
