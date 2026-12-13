@@ -312,15 +312,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-freshmarket-look-lab.js | 30171-30214 | 6 | FRESH_LIVE, FRESH |
 | 188-decoshop-look-lab.js | 30215-30294 | 9 | DECOSHOP_LIVE, DSHOP |
 | 188-wharf2-look-lab.js | 30295-30385 | 12 | WHARF2_LIVE, WHARF2 |
-| 188-hq-rottnest.js | 30386-30428 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 30429-30454 | 4 |  |
-| 188-map2.js | 30455-30650 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 30651-30697 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 30698-30859 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 30860-30957 | 10 | WREG |
-| 188-edges-look-lab.js | 30958-31116 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31117-31344 | 31 |  |
-| 188-cbd2-look-lab.js | 31345-31419 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31420-31639 | 35 |  |
-| 188-worldmap2-look-lab.js | 31640-31778 | 18 | WORLDMAP2_LIVE, WM2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31779-31800 | 3 | SHOT |
+| 188-wharf-gus.js | 30386-30418 | 3 | WHARFGUS_LIVE |
+| 188-hq-rottnest.js | 30419-30461 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 30462-30487 | 4 |  |
+| 188-map2.js | 30488-30683 | 26 | MAP2_LIVE, MAP2 |
+| 188-theme-intro.js | 30684-30730 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 30731-30892 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 30893-30990 | 10 | WREG |
+| 188-edges-look-lab.js | 30991-31149 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31150-31377 | 31 |  |
+| 188-cbd2-look-lab.js | 31378-31452 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31453-31672 | 35 |  |
+| 188-worldmap2-look-lab.js | 31673-31811 | 18 | WORLDMAP2_LIVE, WM2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31812-31833 | 3 | SHOT |
