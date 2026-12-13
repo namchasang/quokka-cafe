@@ -35,7 +35,9 @@ let F={x:0,z:0,a:0};const wx=(lx,lz)=>F.x+lx*Math.cos(F.a)-lz*Math.sin(F.a),wz=(
 const toL=(x,z)=>{const dx=x-F.x,dz=z-F.z,c=Math.cos(F.a),s=Math.sin(F.a);return[dx*c+dz*s,-dx*s+dz*c];};
 const solids=[],berths=[],spots={fish:[]},lamps=[],gulls=[],boats=[],ropes=[],flags=[];let P=null,D=null,pont=null,gang=null,t=0;
 const api={root,solids,berths,spots,
-  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});P=op;F={x:op.x,z:op.z,a:op.ang||0};
+  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});
+    /* style (Wharf Builder): deck tone, roof / kiosk / flag colours; items: switch each decor piece on or off */
+    const ST=Object.assign({deck:'#b08a62',roof:'#3f7d8a',kiosk:'#c8443a',flag:'#2f6fb0',rail:'#9a8468'},op.style||{}),IT=Object.assign({shelter:1,kiosk:1,lamps:1,flag:1,fishTable:1,crabPots:1,crates:1,lifeRing:1,bunting:0,benches:0,planters:0,lights:0},op.items||{});if(!IT.pontoon&&op.items&&op.items.pontoon===0)op.pontoon=false;P=op;F={x:op.x,z:op.z,a:op.ang||0};
     const W=op.width,Lp=op.len,HL=op.head.len,HW=op.head.width,DY=SEA+op.deck,G=grp(op.x,0,op.z,-(op.ang||0));
     let y0=Math.max(SEA+.25,Math.min(DY,H0(op.x,op.z)));const RAMP=Math.min(6,Lp*.25);
     const deckY=lx=>lx>=RAMP?DY:y0+(DY-y0)*(lx/RAMP);
@@ -60,7 +62,7 @@ const api={root,solids,berths,spots,
     [-1,0,1].forEach(k=>{const s=new THREE.Mesh(new THREE.BoxGeometry(Lp,.16,.14),M('#5e4e3c'));s.position.set(Lp/2,(DY+y0)/2-.26,k*(W/2-.3));s.rotation.z=0;s.castShadow=true;G.add(s);});
     /* planks: one instanced mesh, each plank across the full width, tones vary, small gaps */
     const plank=(x1,x2,z1,z2,yAt,id)=>{const n=Math.floor((x2-x1)/.2),geo=new THREE.BoxGeometry(.18,.06,z2-z1),im=new THREE.InstancedMesh(geo,M('#ffffff'),n),m4=new THREE.Matrix4(),c=new THREE.Color();
-      for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(['#b08a62','#a07c58','#bb966c','#9a7854'][i%4]).multiplyScalar(k);im.setColorAt(i,L2(c.clone()));}
+      for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(ST.deck).multiplyScalar([1,.91,1.06,.88][i%4]*k);im.setColorAt(i,L2(c.clone()));}
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.name=id;G.add(im);return im;};
     plank(0,Lp,-W/2,W/2,deckY,'deck');
     /* the shore boardwalk: sleepers on short stumps (piles where it still crosses water), planks, low rope posts both sides */
@@ -76,7 +78,7 @@ const api={root,solids,berths,spots,
     [-1,1].forEach(s=>{for(let lx=0;lx<Lp;lx+=2){const ya=deckY(lx),yb=deckY(Math.min(Lp,lx+2)),mid=(ya+yb)/2,len=Math.min(2,Lp-lx);
         const k=new THREE.Mesh(new THREE.BoxGeometry(len,.12,.14),M('#6a5440'));k.position.set(lx+len/2,mid+.06,s*(W/2-.07));k.rotation.z=Math.atan2(yb-ya,len);k.castShadow=true;G.add(k);
         CY(G,.05,.05,1.0,'#8a7a62',lx,ya,s*(W/2-.07),6);
-        const r=new THREE.Mesh(new THREE.BoxGeometry(len,.08,.1),M('#9a8468'));r.position.set(lx+len/2,mid+1.0,s*(W/2-.07));r.rotation.z=Math.atan2(yb-ya,len);r.castShadow=true;G.add(r);
+        const r=new THREE.Mesh(new THREE.BoxGeometry(len,.08,.1),M(ST.rail));r.position.set(lx+len/2,mid+1.0,s*(W/2-.07));r.rotation.z=Math.atan2(yb-ya,len);r.castShadow=true;G.add(r);
         const r2=r.clone();r2.position.y=mid+.55;G.add(r2);}});
     /* the T-head: a wide platform on a grid of piles */
     const hx1=Lp,hx2=Lp+HL;for(let lx=hx1;lx<=hx2+.01;lx+=3)for(let lz=-HW/2+.15;lz<=HW/2-.14;lz+=HW/4-.075){pile(lx,lz,DY-.32);}
@@ -88,46 +90,58 @@ const api={root,solids,berths,spots,
     /* kerbs round the head, handrail on the shore-facing sides only (the end face and the pontoon side stay open for boarding) */
     B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,-HW/2+.07);B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,HW/2-.07);B(G,.14,.12,HW,'#6a5440',hx2-.07,DY,0);
     [-1,1].forEach(s=>{const z1=s*W/2,z2=s*HW/2;for(let lz=Math.min(z1,z2);lz<Math.max(z1,z2)-.01;lz+=1.5){CY(G,.05,.05,1,'#8a7a62',hx1+.07,DY,lz+.75,6);}
-      const r=B(G,.1,.08,Math.abs(z2-z1),'#9a8468',hx1+.07,DY+1,(z1+z2)/2);});
-    for(let lx=hx1;lx<hx2;lx+=1.5)CY(G,.05,.05,1,'#8a7a62',lx+.75,DY,-HW/2+.07,6);B(G,HL,.08,.1,'#9a8468',hx1+HL/2,DY+1,-HW/2+.07);
+      const r=B(G,.1,.08,Math.abs(z2-z1),ST.rail,hx1+.07,DY+1,(z1+z2)/2);});
+    for(let lx=hx1;lx<hx2;lx+=1.5)CY(G,.05,.05,1,'#8a7a62',lx+.75,DY,-HW/2+.07,6);B(G,HL,.08,.1,ST.rail,hx1+HL/2,DY+1,-HW/2+.07);
     /* bollards and tyre fenders on the berth face (the ferry ties up along x = hx2) */
     for(let lz=-HW/2+1.2;lz<HW/2-1;lz+=2.6){CY(G,.16,.2,.42,'#2e3236',hx2-.45,DY,lz,10,true);CY(G,.24,.24,.07,'#2e3236',hx2-.45,DY+.42,lz,10);
       const ty=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,6,12),M('#1e2022'));ty.position.set(hx2+.12,DY-.55,lz+1.3);ty.rotation.y=Math.PI/2;G.add(ty);}
     berths.push({x:wx(hx2+2.6,0),z:wz(hx2+2.6,0),ang:(op.ang||0)+Math.PI/2,kind:'ferry'});
     /* the shelter: posts, a pitched tin roof, benches, string lights */
-    const sx=hx1+HL*.55,sz=-HW/4-.4,S=grp(sx,DY,sz,0,G);[[-1.9,-1.3],[1.9,-1.3],[-1.9,1.3],[1.9,1.3]].forEach(([a,b])=>{CY(S,.07,.07,2.5,'#e8e2d4',a,0,b,8,true);solids.push([wx(sx+a,sz+b),wz(sx+a,sz+b),.2]);});
-    [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(4.4,.06,1.75),M('#3f7d8a'));r.position.set(0,2.75,k*.78);r.rotation.x=k*.32;r.castShadow=true;S.add(r);});
+    const sx=hx1+HL*.55,sz=-HW/4-.4;if(IT.shelter){const S=grp(sx,DY,sz,0,G);[[-1.9,-1.3],[1.9,-1.3],[-1.9,1.3],[1.9,1.3]].forEach(([a,b])=>{CY(S,.07,.07,2.5,'#e8e2d4',a,0,b,8,true);solids.push([wx(sx+a,sz+b),wz(sx+a,sz+b),.2]);});
+    [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(4.4,.06,1.75),M(ST.roof));r.position.set(0,2.75,k*.78);r.rotation.x=k*.32;r.castShadow=true;S.add(r);});
     B(S,4.5,.1,.1,'#e8e2d4',0,2.98,0);[-1,1].forEach(k=>{B(S,3.4,.08,.42,'#9a7854',0,.45,k*.95);B(S,3.4,.4,.06,'#9a7854',0,.53,k*1.17);[-1.5,1.5].forEach(a=>B(S,.06,.45,.4,'#5a4a3a',a,0,k*.95));});
-    const bulbs=[];for(let i=0;i<9;i++){const u=i/8,b=mesh(new THREE.SphereGeometry(.06,8,6),MG('#ffe2a0'),-1.9+u*3.8,2.45-Math.sin(u*Math.PI)*.18,0,S);bulbs.push(b);}lamps.push({bulbs,base:'#ffe2a0'});
+    const bulbs=[];for(let i=0;i<9;i++){const u=i/8,b=mesh(new THREE.SphereGeometry(.06,8,6),MG('#ffe2a0'),-1.9+u*3.8,2.45-Math.sin(u*Math.PI)*.18,0,S);bulbs.push(b);}lamps.push({bulbs,base:'#ffe2a0'});}
     spots.shelter=[wx(sx,sz),wz(sx,sz)];
     /* ticket kiosk where the approach meets the head */
-    const kx=hx1+1.1,kz=W/2+1.6,K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,'#c8443a',0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
+    const kx=hx1+1.1,kz=W/2+1.6;if(IT.kiosk){const K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,ST.kiosk,0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
     const sg=document.createElement('canvas');sg.width=256;sg.height=64;{const c=sg.getContext('2d');c.fillStyle='#1d3a6e';c.fillRect(0,0,256,64);c.fillStyle='#f6f2e8';c.font='bold 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('FERRY TICKETS',128,34);}
     const st=new THREE.CanvasTexture(sg);st.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:st}));sm.position.set(0,1.85,-.77);sm.rotation.y=Math.PI;if(o.mirror)sm.scale.x=-1;K.add(sm);
-    solids.push([wx(kx,kz),wz(kx,kz),1.1]);spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
+    solids.push([wx(kx,kz),wz(kx,kz),1.1]);}spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
     /* lamp posts along the approach (alternate sides) and on the head */
     const lamp=(lx,lz,y)=>{const Lg=grp(lx,y,lz,(Math.sign(lz)||1)*Math.PI/2,G);/* the arm leans in over the deck */CY(Lg,.05,.07,3.0,'#2e3a44',0,0,0,8,true);B(Lg,.5,.05,.05,'#2e3a44',.2,2.95,0);const hd=mesh(new THREE.BoxGeometry(.24,.3,.24),MG('#ffd890'),.42,2.7,0,Lg);
       B(Lg,.22,.06,.22,'#2e3a44',.42,2.88,0);
       /* a warm pool of light on the deck under the lamp, seen from the game's high camera at night */
       const pool=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:L2(new THREE.Color('#ffcf80')),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.set(.42,.03,0);pool.renderOrder=3;Lg.add(pool);
       lamps.push({bulbs:[hd],base:'#ffd890',pool});solids.push([wx(lx,lz),wz(lx,lz),.15]);};
-    for(let lx=5,k=0;lx<Lp-1;lx+=8,k++)lamp(lx,(k%2?1:-1)*(W/2-.2),deckY(lx));lamp(hx2-.6,-HW/2+.6,DY);lamp(hx2-.6,HW/2-.6,DY);
+    if(IT.lamps)for(let lx=5,k=0;lx<Lp-1;lx+=8,k++)lamp(lx,(k%2?1:-1)*(W/2-.2),deckY(lx));if(IT.lamps){lamp(hx2-.6,-HW/2+.6,DY);lamp(hx2-.6,HW/2-.6,DY);}
     /* flagpole with a moving flag */
-    {const fx=hx1+.6,fz=-HW/2+.7,Fg=grp(fx,DY,fz,0,G);CY(Fg,.05,.06,6,'#f2f0ea',0,0,0,8,true);CY(Fg,.09,.09,.08,'#d8b04a',0,6,0,8);
+    if(IT.flag){const fx=hx1+.6,fz=-HW/2+.7,Fg=grp(fx,DY,fz,0,G);CY(Fg,.05,.06,6,'#f2f0ea',0,0,0,8,true);CY(Fg,.09,.09,.08,'#d8b04a',0,6,0,8);
       const geo=new THREE.PlaneGeometry(1.6,1.0,12,4);geo.translate(.8,0,0);const cv=document.createElement('canvas');cv.width=128;cv.height=80;const c=cv.getContext('2d');
-      c.fillStyle='#2f6fb0';c.fillRect(0,0,128,80);c.fillStyle='#f6f2e8';c.fillRect(0,32,128,16);c.fillStyle='#f2c230';c.beginPath();c.arc(40,40,11,0,7);c.fill();
+      c.fillStyle=ST.flag;c.fillRect(0,0,128,80);c.fillStyle='#f6f2e8';c.fillRect(0,32,128,16);c.fillStyle='#f2c230';c.beginPath();c.arc(40,40,11,0,7);c.fill();
       const tx=new THREE.CanvasTexture(cv);tx.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const fm=new THREE.Mesh(geo,new THREE.MeshToonMaterial({map:tx,gradientMap:grad,side:THREE.DoubleSide}));fm.position.set(.05,5.4,0);Fg.add(fm);
       flags.push({m:fm,base:geo.attributes.position.array.slice()});solids.push([wx(fx,fz),wz(fx,fz),.15]);}
     /* life ring, fish-cleaning table with a tap, bins, crab pots, rope coils, crates */
-    {const lx=hx1+HL-1.6,lz=-HW/2+.5;CY(G,.04,.04,1.4,'#c8443a',lx,DY,lz,6);const r=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,16),M('#f07a2a'));r.position.set(lx,DY+1.05,lz+.1);G.add(r);
+    if(IT.lifeRing){const lx=hx1+HL-1.6,lz=-HW/2+.5;CY(G,.04,.04,1.4,'#c8443a',lx,DY,lz,6);const r=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,16),M('#f07a2a'));r.position.set(lx,DY+1.05,lz+.1);G.add(r);
       [0,1,2,3].forEach(k=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.06,.2,.12),M('#f6f2e8'));b.position.set(lx+Math.cos(k*1.57)*.34,DY+1.05+Math.sin(k*1.57)*.34,lz+.1);b.rotation.z=k*1.57;G.add(b);});}
-    {const tx=hx1+HL-2.2,tz=HW/2-.8,T=grp(tx,DY,tz,0,G);B(T,1.6,.08,.7,'#d8dcdf',0,.9,0,true);[[-.7,-.28],[.7,-.28],[-.7,.28],[.7,.28]].forEach(([a,b])=>B(T,.06,.9,.06,'#9aa0a6',a,0,b));
-      CY(T,.03,.03,.5,'#c8ccd0',.6,.98,.25,6);B(T,.25,.04,.04,'#c8ccd0',.48,1.46,.25);CY(T,.2,.18,.6,'#2f6a4a',-1.1,0,.1,10,true);solids.push([wx(tx,tz),wz(tx,tz),.9]);
+    {const tx=hx1+HL-2.2,tz=HW/2-.8;if(IT.fishTable){const T=grp(tx,DY,tz,0,G);B(T,1.6,.08,.7,'#d8dcdf',0,.9,0,true);[[-.7,-.28],[.7,-.28],[-.7,.28],[.7,.28]].forEach(([a,b])=>B(T,.06,.9,.06,'#9aa0a6',a,0,b));
+      CY(T,.03,.03,.5,'#c8ccd0',.6,.98,.25,6);B(T,.25,.04,.04,'#c8ccd0',.48,1.46,.25);CY(T,.2,.18,.6,'#2f6a4a',-1.1,0,.1,10,true);solids.push([wx(tx,tz),wz(tx,tz),.9]);}
       spots.fish.push([wx(hx1+HL-1,HW/2-.4),wz(hx1+HL-1,HW/2-.4),(op.ang||0)+Math.PI/2]);}
-    for(let i=0;i<3;i++){const px=hx1+1.6+i*.75,pz=-HW/2+1.3;const C=grp(px,DY,pz,rnd()*.5,G);CY(C,.32,.32,.5,'#2f5a6a',0,0,0,8,true);CY(C,.33,.33,.04,'#e8d070',0,.48,0,8);}
+    if(IT.crabPots)for(let i=0;i<3;i++){const px=hx1+1.6+i*.75,pz=-HW/2+1.3;const C=grp(px,DY,pz,rnd()*.5,G);CY(C,.32,.32,.5,'#2f5a6a',0,0,0,8,true);CY(C,.33,.33,.04,'#e8d070',0,.48,0,8);}
     for(let i=0;i<2;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,6,14),M('#d8c890'));c.rotation.x=-Math.PI/2;c.position.set(hx2-1.3,DY+.06+i*.07,HW/2-2.4-i*.04);G.add(c);}
-    B(G,.6,.45,.6,'#b07a4a',hx1+2.8,DY,HW/2-1.4,true);B(G,.6,.45,.6,'#a06a3a',hx1+3.4,DY,HW/2-1.2,true);B(G,.5,.4,.5,'#b07a4a',hx1+3.05,DY+.45,HW/2-1.3,true);
+    if(IT.crates){B(G,.6,.45,.6,'#b07a4a',hx1+2.8,DY,HW/2-1.4,true);B(G,.6,.45,.6,'#a06a3a',hx1+3.4,DY,HW/2-1.2,true);B(G,.5,.4,.5,'#b07a4a',hx1+3.05,DY+.45,HW/2-1.3,true);}
     spots.fish.push([wx(hx2-.6,-HW/4-1.2),wz(hx2-.6,-HW/4-1.2),op.ang||0],[wx(Lp*.6,-W/2+.4),wz(Lp*.6,-W/2+.4),(op.ang||0)-Math.PI/2]);
+    /* Wharf Builder decor: bunting along the approach rails, benches facing the water, big planters on the head, string lights */
+    if(IT.bunting)[-1,1].forEach(sd=>{const z=sd*(W/2-.07),cols=['#e8443a','#f2c230','#2f6fb0','#f6f2e8','#3aa06a'];for(let lx=.5,i=0;lx<Lp-1;lx+=.55,i++){const y=deckY(lx)+1.18+Math.sin((lx%4)/4*Math.PI)*-.12;
+      const t=new THREE.Mesh(new THREE.ConeGeometry(.12,.24,3),M(cols[i%5]));t.position.set(lx,y-.1,z);t.rotation.x=Math.PI;t.rotation.y=sd*Math.PI/2;G.add(t);}
+      for(let lx=0;lx<Lp-1;lx+=4){const a=new THREE.Vector3(lx,deckY(lx)+1.2,z),b=new THREE.Vector3(Math.min(Lp-1,lx+4),deckY(Math.min(Lp-1,lx+4))+1.2,z),m=a.clone().add(b).multiplyScalar(.5);m.y-=.12;
+        G.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,m,b),6,.012,4),M('#e8dcc0')));}});
+    if(IT.benches)for(let lx=Math.min(8,Lp*.35),k=0;lx<Lp-2&&k<3;lx+=Math.max(6,Lp*.3),k++){const sd=k%2?1:-1,Bg=grp(lx,deckY(lx),sd*(W/2-.45),sd>0?0:Math.PI,G);
+      B(Bg,1.5,.06,.4,'#9a7854',0,.42,0,true);B(Bg,1.5,.32,.05,'#9a7854',0,.5,.2);[-.65,.65].forEach(a=>B(Bg,.06,.42,.38,'#5a4a3a',a,0,0));solids.push([wx(lx,sd*(W/2-.45)),wz(lx,sd*(W/2-.45)),.35]);}
+    if(IT.planters)[[hx1+.9,-HW/2+2.2],[hx1+.9,HW/2-2.4],[hx2-1.6,0]].forEach(([a,b])=>{const Pg=grp(a,DY,b,0,G);CY(Pg,.42,.34,.55,'#b5603c',0,0,0,10,true);CY(Pg,.44,.44,.06,'#9a5032',0,.55,0,10);
+      for(let i=0;i<7;i++){const an=i/7*6.28,l=new THREE.Mesh(new THREE.ConeGeometry(.09,.9,4),M(['#3f8a4a','#5aa05a','#2f7a40'][i%3]));l.position.set(Math.cos(an)*.12,1.0,Math.sin(an)*.12);l.rotation.set(Math.sin(an)*.5,0,-Math.cos(an)*.5);Pg.add(l);}
+      for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.07,6,5),M(['#f07a9a','#f2c230','#f6f2e8','#e8443a'][i]),Math.cos(i*1.6)*.25,.68,Math.sin(i*1.6)*.25,Pg);solids.push([wx(a,b),wz(a,b),.5]);});
+    if(IT.lights){const bl=[];[-1,1].forEach(sd=>{for(let lx=1;lx<Lp;lx+=.9){const b=mesh(new THREE.SphereGeometry(.05,6,5),MG('#ffe2a0'),lx,deckY(lx)+1.32,sd*(W/2-.07),G);bl.push(b);}});
+      for(let lz=-HW/2+.5;lz<HW/2;lz+=.9)bl.push(mesh(new THREE.SphereGeometry(.05,6,5),MG('#ffe2a0'),hx1+.07,DY+1.32,lz,G));lamps.push({bulbs:bl,base:'#ffe2a0'});}
     /* the pontoon: off the head's +z side, a hinged gangway down to it; it rides the tide and swell */
     if(op.pontoon){const gl=4.2,pz1=HW/2+gl,pw=2.6,pl=7,px=hx1+HL/2;const Pg=grp(px,SEA+.3,pz1+pw/2,0,G);
       B(Pg,pl,.18,pw,'#9a7c5c',0,0,0,true);for(let i=0;i<Math.floor(pl/.2);i++)B(Pg,.17,.04,pw-.1,['#b08a62','#a07c58'][i%2],-pl/2+.1+i*.2,.18,0);

@@ -23669,7 +23669,9 @@ let F={x:0,z:0,a:0};const wx=(lx,lz)=>F.x+lx*Math.cos(F.a)-lz*Math.sin(F.a),wz=(
 const toL=(x,z)=>{const dx=x-F.x,dz=z-F.z,c=Math.cos(F.a),s=Math.sin(F.a);return[dx*c+dz*s,-dx*s+dz*c];};
 const solids=[],berths=[],spots={fish:[]},lamps=[],gulls=[],boats=[],ropes=[],flags=[];let P=null,D=null,pont=null,gang=null,t=0;
 const api={root,solids,berths,spots,
-  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});P=op;F={x:op.x,z:op.z,a:op.ang||0};
+  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});
+    /* style (Wharf Builder): deck tone, roof / kiosk / flag colours; items: switch each decor piece on or off */
+    const ST=Object.assign({deck:'#b08a62',roof:'#3f7d8a',kiosk:'#c8443a',flag:'#2f6fb0',rail:'#9a8468'},op.style||{}),IT=Object.assign({shelter:1,kiosk:1,lamps:1,flag:1,fishTable:1,crabPots:1,crates:1,lifeRing:1,bunting:0,benches:0,planters:0,lights:0},op.items||{});if(!IT.pontoon&&op.items&&op.items.pontoon===0)op.pontoon=false;P=op;F={x:op.x,z:op.z,a:op.ang||0};
     const W=op.width,Lp=op.len,HL=op.head.len,HW=op.head.width,DY=SEA+op.deck,G=grp(op.x,0,op.z,-(op.ang||0));
     let y0=Math.max(SEA+.25,Math.min(DY,H0(op.x,op.z)));const RAMP=Math.min(6,Lp*.25);
     const deckY=lx=>lx>=RAMP?DY:y0+(DY-y0)*(lx/RAMP);
@@ -23694,7 +23696,7 @@ const api={root,solids,berths,spots,
     [-1,0,1].forEach(k=>{const s=new THREE.Mesh(new THREE.BoxGeometry(Lp,.16,.14),M('#5e4e3c'));s.position.set(Lp/2,(DY+y0)/2-.26,k*(W/2-.3));s.rotation.z=0;s.castShadow=true;G.add(s);});
     /* planks: one instanced mesh, each plank across the full width, tones vary, small gaps */
     const plank=(x1,x2,z1,z2,yAt,id)=>{const n=Math.floor((x2-x1)/.2),geo=new THREE.BoxGeometry(.18,.06,z2-z1),im=new THREE.InstancedMesh(geo,M('#ffffff'),n),m4=new THREE.Matrix4(),c=new THREE.Color();
-      for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(['#b08a62','#a07c58','#bb966c','#9a7854'][i%4]).multiplyScalar(k);im.setColorAt(i,L2(c.clone()));}
+      for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(ST.deck).multiplyScalar([1,.91,1.06,.88][i%4]*k);im.setColorAt(i,L2(c.clone()));}
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.name=id;G.add(im);return im;};
     plank(0,Lp,-W/2,W/2,deckY,'deck');
     /* the shore boardwalk: sleepers on short stumps (piles where it still crosses water), planks, low rope posts both sides */
@@ -23710,7 +23712,7 @@ const api={root,solids,berths,spots,
     [-1,1].forEach(s=>{for(let lx=0;lx<Lp;lx+=2){const ya=deckY(lx),yb=deckY(Math.min(Lp,lx+2)),mid=(ya+yb)/2,len=Math.min(2,Lp-lx);
         const k=new THREE.Mesh(new THREE.BoxGeometry(len,.12,.14),M('#6a5440'));k.position.set(lx+len/2,mid+.06,s*(W/2-.07));k.rotation.z=Math.atan2(yb-ya,len);k.castShadow=true;G.add(k);
         CY(G,.05,.05,1.0,'#8a7a62',lx,ya,s*(W/2-.07),6);
-        const r=new THREE.Mesh(new THREE.BoxGeometry(len,.08,.1),M('#9a8468'));r.position.set(lx+len/2,mid+1.0,s*(W/2-.07));r.rotation.z=Math.atan2(yb-ya,len);r.castShadow=true;G.add(r);
+        const r=new THREE.Mesh(new THREE.BoxGeometry(len,.08,.1),M(ST.rail));r.position.set(lx+len/2,mid+1.0,s*(W/2-.07));r.rotation.z=Math.atan2(yb-ya,len);r.castShadow=true;G.add(r);
         const r2=r.clone();r2.position.y=mid+.55;G.add(r2);}});
     /* the T-head: a wide platform on a grid of piles */
     const hx1=Lp,hx2=Lp+HL;for(let lx=hx1;lx<=hx2+.01;lx+=3)for(let lz=-HW/2+.15;lz<=HW/2-.14;lz+=HW/4-.075){pile(lx,lz,DY-.32);}
@@ -23722,46 +23724,58 @@ const api={root,solids,berths,spots,
     /* kerbs round the head, handrail on the shore-facing sides only (the end face and the pontoon side stay open for boarding) */
     B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,-HW/2+.07);B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,HW/2-.07);B(G,.14,.12,HW,'#6a5440',hx2-.07,DY,0);
     [-1,1].forEach(s=>{const z1=s*W/2,z2=s*HW/2;for(let lz=Math.min(z1,z2);lz<Math.max(z1,z2)-.01;lz+=1.5){CY(G,.05,.05,1,'#8a7a62',hx1+.07,DY,lz+.75,6);}
-      const r=B(G,.1,.08,Math.abs(z2-z1),'#9a8468',hx1+.07,DY+1,(z1+z2)/2);});
-    for(let lx=hx1;lx<hx2;lx+=1.5)CY(G,.05,.05,1,'#8a7a62',lx+.75,DY,-HW/2+.07,6);B(G,HL,.08,.1,'#9a8468',hx1+HL/2,DY+1,-HW/2+.07);
+      const r=B(G,.1,.08,Math.abs(z2-z1),ST.rail,hx1+.07,DY+1,(z1+z2)/2);});
+    for(let lx=hx1;lx<hx2;lx+=1.5)CY(G,.05,.05,1,'#8a7a62',lx+.75,DY,-HW/2+.07,6);B(G,HL,.08,.1,ST.rail,hx1+HL/2,DY+1,-HW/2+.07);
     /* bollards and tyre fenders on the berth face (the ferry ties up along x = hx2) */
     for(let lz=-HW/2+1.2;lz<HW/2-1;lz+=2.6){CY(G,.16,.2,.42,'#2e3236',hx2-.45,DY,lz,10,true);CY(G,.24,.24,.07,'#2e3236',hx2-.45,DY+.42,lz,10);
       const ty=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,6,12),M('#1e2022'));ty.position.set(hx2+.12,DY-.55,lz+1.3);ty.rotation.y=Math.PI/2;G.add(ty);}
     berths.push({x:wx(hx2+2.6,0),z:wz(hx2+2.6,0),ang:(op.ang||0)+Math.PI/2,kind:'ferry'});
     /* the shelter: posts, a pitched tin roof, benches, string lights */
-    const sx=hx1+HL*.55,sz=-HW/4-.4,S=grp(sx,DY,sz,0,G);[[-1.9,-1.3],[1.9,-1.3],[-1.9,1.3],[1.9,1.3]].forEach(([a,b])=>{CY(S,.07,.07,2.5,'#e8e2d4',a,0,b,8,true);solids.push([wx(sx+a,sz+b),wz(sx+a,sz+b),.2]);});
-    [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(4.4,.06,1.75),M('#3f7d8a'));r.position.set(0,2.75,k*.78);r.rotation.x=k*.32;r.castShadow=true;S.add(r);});
+    const sx=hx1+HL*.55,sz=-HW/4-.4;if(IT.shelter){const S=grp(sx,DY,sz,0,G);[[-1.9,-1.3],[1.9,-1.3],[-1.9,1.3],[1.9,1.3]].forEach(([a,b])=>{CY(S,.07,.07,2.5,'#e8e2d4',a,0,b,8,true);solids.push([wx(sx+a,sz+b),wz(sx+a,sz+b),.2]);});
+    [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(4.4,.06,1.75),M(ST.roof));r.position.set(0,2.75,k*.78);r.rotation.x=k*.32;r.castShadow=true;S.add(r);});
     B(S,4.5,.1,.1,'#e8e2d4',0,2.98,0);[-1,1].forEach(k=>{B(S,3.4,.08,.42,'#9a7854',0,.45,k*.95);B(S,3.4,.4,.06,'#9a7854',0,.53,k*1.17);[-1.5,1.5].forEach(a=>B(S,.06,.45,.4,'#5a4a3a',a,0,k*.95));});
-    const bulbs=[];for(let i=0;i<9;i++){const u=i/8,b=mesh(new THREE.SphereGeometry(.06,8,6),MG('#ffe2a0'),-1.9+u*3.8,2.45-Math.sin(u*Math.PI)*.18,0,S);bulbs.push(b);}lamps.push({bulbs,base:'#ffe2a0'});
+    const bulbs=[];for(let i=0;i<9;i++){const u=i/8,b=mesh(new THREE.SphereGeometry(.06,8,6),MG('#ffe2a0'),-1.9+u*3.8,2.45-Math.sin(u*Math.PI)*.18,0,S);bulbs.push(b);}lamps.push({bulbs,base:'#ffe2a0'});}
     spots.shelter=[wx(sx,sz),wz(sx,sz)];
     /* ticket kiosk where the approach meets the head */
-    const kx=hx1+1.1,kz=W/2+1.6,K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,'#c8443a',0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
+    const kx=hx1+1.1,kz=W/2+1.6;if(IT.kiosk){const K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,ST.kiosk,0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
     const sg=document.createElement('canvas');sg.width=256;sg.height=64;{const c=sg.getContext('2d');c.fillStyle='#1d3a6e';c.fillRect(0,0,256,64);c.fillStyle='#f6f2e8';c.font='bold 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('FERRY TICKETS',128,34);}
     const st=new THREE.CanvasTexture(sg);st.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:st}));sm.position.set(0,1.85,-.77);sm.rotation.y=Math.PI;if(o.mirror)sm.scale.x=-1;K.add(sm);
-    solids.push([wx(kx,kz),wz(kx,kz),1.1]);spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
+    solids.push([wx(kx,kz),wz(kx,kz),1.1]);}spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
     /* lamp posts along the approach (alternate sides) and on the head */
     const lamp=(lx,lz,y)=>{const Lg=grp(lx,y,lz,(Math.sign(lz)||1)*Math.PI/2,G);/* the arm leans in over the deck */CY(Lg,.05,.07,3.0,'#2e3a44',0,0,0,8,true);B(Lg,.5,.05,.05,'#2e3a44',.2,2.95,0);const hd=mesh(new THREE.BoxGeometry(.24,.3,.24),MG('#ffd890'),.42,2.7,0,Lg);
       B(Lg,.22,.06,.22,'#2e3a44',.42,2.88,0);
       /* a warm pool of light on the deck under the lamp, seen from the game's high camera at night */
       const pool=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:L2(new THREE.Color('#ffcf80')),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.set(.42,.03,0);pool.renderOrder=3;Lg.add(pool);
       lamps.push({bulbs:[hd],base:'#ffd890',pool});solids.push([wx(lx,lz),wz(lx,lz),.15]);};
-    for(let lx=5,k=0;lx<Lp-1;lx+=8,k++)lamp(lx,(k%2?1:-1)*(W/2-.2),deckY(lx));lamp(hx2-.6,-HW/2+.6,DY);lamp(hx2-.6,HW/2-.6,DY);
+    if(IT.lamps)for(let lx=5,k=0;lx<Lp-1;lx+=8,k++)lamp(lx,(k%2?1:-1)*(W/2-.2),deckY(lx));if(IT.lamps){lamp(hx2-.6,-HW/2+.6,DY);lamp(hx2-.6,HW/2-.6,DY);}
     /* flagpole with a moving flag */
-    {const fx=hx1+.6,fz=-HW/2+.7,Fg=grp(fx,DY,fz,0,G);CY(Fg,.05,.06,6,'#f2f0ea',0,0,0,8,true);CY(Fg,.09,.09,.08,'#d8b04a',0,6,0,8);
+    if(IT.flag){const fx=hx1+.6,fz=-HW/2+.7,Fg=grp(fx,DY,fz,0,G);CY(Fg,.05,.06,6,'#f2f0ea',0,0,0,8,true);CY(Fg,.09,.09,.08,'#d8b04a',0,6,0,8);
       const geo=new THREE.PlaneGeometry(1.6,1.0,12,4);geo.translate(.8,0,0);const cv=document.createElement('canvas');cv.width=128;cv.height=80;const c=cv.getContext('2d');
-      c.fillStyle='#2f6fb0';c.fillRect(0,0,128,80);c.fillStyle='#f6f2e8';c.fillRect(0,32,128,16);c.fillStyle='#f2c230';c.beginPath();c.arc(40,40,11,0,7);c.fill();
+      c.fillStyle=ST.flag;c.fillRect(0,0,128,80);c.fillStyle='#f6f2e8';c.fillRect(0,32,128,16);c.fillStyle='#f2c230';c.beginPath();c.arc(40,40,11,0,7);c.fill();
       const tx=new THREE.CanvasTexture(cv);tx.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const fm=new THREE.Mesh(geo,new THREE.MeshToonMaterial({map:tx,gradientMap:grad,side:THREE.DoubleSide}));fm.position.set(.05,5.4,0);Fg.add(fm);
       flags.push({m:fm,base:geo.attributes.position.array.slice()});solids.push([wx(fx,fz),wz(fx,fz),.15]);}
     /* life ring, fish-cleaning table with a tap, bins, crab pots, rope coils, crates */
-    {const lx=hx1+HL-1.6,lz=-HW/2+.5;CY(G,.04,.04,1.4,'#c8443a',lx,DY,lz,6);const r=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,16),M('#f07a2a'));r.position.set(lx,DY+1.05,lz+.1);G.add(r);
+    if(IT.lifeRing){const lx=hx1+HL-1.6,lz=-HW/2+.5;CY(G,.04,.04,1.4,'#c8443a',lx,DY,lz,6);const r=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,16),M('#f07a2a'));r.position.set(lx,DY+1.05,lz+.1);G.add(r);
       [0,1,2,3].forEach(k=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.06,.2,.12),M('#f6f2e8'));b.position.set(lx+Math.cos(k*1.57)*.34,DY+1.05+Math.sin(k*1.57)*.34,lz+.1);b.rotation.z=k*1.57;G.add(b);});}
-    {const tx=hx1+HL-2.2,tz=HW/2-.8,T=grp(tx,DY,tz,0,G);B(T,1.6,.08,.7,'#d8dcdf',0,.9,0,true);[[-.7,-.28],[.7,-.28],[-.7,.28],[.7,.28]].forEach(([a,b])=>B(T,.06,.9,.06,'#9aa0a6',a,0,b));
-      CY(T,.03,.03,.5,'#c8ccd0',.6,.98,.25,6);B(T,.25,.04,.04,'#c8ccd0',.48,1.46,.25);CY(T,.2,.18,.6,'#2f6a4a',-1.1,0,.1,10,true);solids.push([wx(tx,tz),wz(tx,tz),.9]);
+    {const tx=hx1+HL-2.2,tz=HW/2-.8;if(IT.fishTable){const T=grp(tx,DY,tz,0,G);B(T,1.6,.08,.7,'#d8dcdf',0,.9,0,true);[[-.7,-.28],[.7,-.28],[-.7,.28],[.7,.28]].forEach(([a,b])=>B(T,.06,.9,.06,'#9aa0a6',a,0,b));
+      CY(T,.03,.03,.5,'#c8ccd0',.6,.98,.25,6);B(T,.25,.04,.04,'#c8ccd0',.48,1.46,.25);CY(T,.2,.18,.6,'#2f6a4a',-1.1,0,.1,10,true);solids.push([wx(tx,tz),wz(tx,tz),.9]);}
       spots.fish.push([wx(hx1+HL-1,HW/2-.4),wz(hx1+HL-1,HW/2-.4),(op.ang||0)+Math.PI/2]);}
-    for(let i=0;i<3;i++){const px=hx1+1.6+i*.75,pz=-HW/2+1.3;const C=grp(px,DY,pz,rnd()*.5,G);CY(C,.32,.32,.5,'#2f5a6a',0,0,0,8,true);CY(C,.33,.33,.04,'#e8d070',0,.48,0,8);}
+    if(IT.crabPots)for(let i=0;i<3;i++){const px=hx1+1.6+i*.75,pz=-HW/2+1.3;const C=grp(px,DY,pz,rnd()*.5,G);CY(C,.32,.32,.5,'#2f5a6a',0,0,0,8,true);CY(C,.33,.33,.04,'#e8d070',0,.48,0,8);}
     for(let i=0;i<2;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,6,14),M('#d8c890'));c.rotation.x=-Math.PI/2;c.position.set(hx2-1.3,DY+.06+i*.07,HW/2-2.4-i*.04);G.add(c);}
-    B(G,.6,.45,.6,'#b07a4a',hx1+2.8,DY,HW/2-1.4,true);B(G,.6,.45,.6,'#a06a3a',hx1+3.4,DY,HW/2-1.2,true);B(G,.5,.4,.5,'#b07a4a',hx1+3.05,DY+.45,HW/2-1.3,true);
+    if(IT.crates){B(G,.6,.45,.6,'#b07a4a',hx1+2.8,DY,HW/2-1.4,true);B(G,.6,.45,.6,'#a06a3a',hx1+3.4,DY,HW/2-1.2,true);B(G,.5,.4,.5,'#b07a4a',hx1+3.05,DY+.45,HW/2-1.3,true);}
     spots.fish.push([wx(hx2-.6,-HW/4-1.2),wz(hx2-.6,-HW/4-1.2),op.ang||0],[wx(Lp*.6,-W/2+.4),wz(Lp*.6,-W/2+.4),(op.ang||0)-Math.PI/2]);
+    /* Wharf Builder decor: bunting along the approach rails, benches facing the water, big planters on the head, string lights */
+    if(IT.bunting)[-1,1].forEach(sd=>{const z=sd*(W/2-.07),cols=['#e8443a','#f2c230','#2f6fb0','#f6f2e8','#3aa06a'];for(let lx=.5,i=0;lx<Lp-1;lx+=.55,i++){const y=deckY(lx)+1.18+Math.sin((lx%4)/4*Math.PI)*-.12;
+      const t=new THREE.Mesh(new THREE.ConeGeometry(.12,.24,3),M(cols[i%5]));t.position.set(lx,y-.1,z);t.rotation.x=Math.PI;t.rotation.y=sd*Math.PI/2;G.add(t);}
+      for(let lx=0;lx<Lp-1;lx+=4){const a=new THREE.Vector3(lx,deckY(lx)+1.2,z),b=new THREE.Vector3(Math.min(Lp-1,lx+4),deckY(Math.min(Lp-1,lx+4))+1.2,z),m=a.clone().add(b).multiplyScalar(.5);m.y-=.12;
+        G.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,m,b),6,.012,4),M('#e8dcc0')));}});
+    if(IT.benches)for(let lx=Math.min(8,Lp*.35),k=0;lx<Lp-2&&k<3;lx+=Math.max(6,Lp*.3),k++){const sd=k%2?1:-1,Bg=grp(lx,deckY(lx),sd*(W/2-.45),sd>0?0:Math.PI,G);
+      B(Bg,1.5,.06,.4,'#9a7854',0,.42,0,true);B(Bg,1.5,.32,.05,'#9a7854',0,.5,.2);[-.65,.65].forEach(a=>B(Bg,.06,.42,.38,'#5a4a3a',a,0,0));solids.push([wx(lx,sd*(W/2-.45)),wz(lx,sd*(W/2-.45)),.35]);}
+    if(IT.planters)[[hx1+.9,-HW/2+2.2],[hx1+.9,HW/2-2.4],[hx2-1.6,0]].forEach(([a,b])=>{const Pg=grp(a,DY,b,0,G);CY(Pg,.42,.34,.55,'#b5603c',0,0,0,10,true);CY(Pg,.44,.44,.06,'#9a5032',0,.55,0,10);
+      for(let i=0;i<7;i++){const an=i/7*6.28,l=new THREE.Mesh(new THREE.ConeGeometry(.09,.9,4),M(['#3f8a4a','#5aa05a','#2f7a40'][i%3]));l.position.set(Math.cos(an)*.12,1.0,Math.sin(an)*.12);l.rotation.set(Math.sin(an)*.5,0,-Math.cos(an)*.5);Pg.add(l);}
+      for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.07,6,5),M(['#f07a9a','#f2c230','#f6f2e8','#e8443a'][i]),Math.cos(i*1.6)*.25,.68,Math.sin(i*1.6)*.25,Pg);solids.push([wx(a,b),wz(a,b),.5]);});
+    if(IT.lights){const bl=[];[-1,1].forEach(sd=>{for(let lx=1;lx<Lp;lx+=.9){const b=mesh(new THREE.SphereGeometry(.05,6,5),MG('#ffe2a0'),lx,deckY(lx)+1.32,sd*(W/2-.07),G);bl.push(b);}});
+      for(let lz=-HW/2+.5;lz<HW/2;lz+=.9)bl.push(mesh(new THREE.SphereGeometry(.05,6,5),MG('#ffe2a0'),hx1+.07,DY+1.32,lz,G));lamps.push({bulbs:bl,base:'#ffe2a0'});}
     /* the pontoon: off the head's +z side, a hinged gangway down to it; it rides the tide and swell */
     if(op.pontoon){const gl=4.2,pz1=HW/2+gl,pw=2.6,pl=7,px=hx1+HL/2;const Pg=grp(px,SEA+.3,pz1+pw/2,0,G);
       B(Pg,pl,.18,pw,'#9a7c5c',0,0,0,true);for(let i=0;i<Math.floor(pl/.2);i++)B(Pg,.17,.04,pw-.1,['#b08a62','#a07c58'][i%2],-pl/2+.1+i*.2,.18,0);
@@ -29712,39 +29726,88 @@ if(DSHOP.on)(()=>{
 // ---------- Rottnest Main Jetty from the Wharf Engine (Paul, 13 Dec 2026: 'ทำ wharf engine สำหรับพัฒนาท่าเรือที่เกาะ rottnest ให้สมจริงและเดินเข้าออกได้จริง') ----------
 // Look Lab ?wharf2 (or #wharf2); WHARF2_LIVE turns it on for everyone. The old narrow jetty (part 017 deck + legs, part 023 harbour
 // add-ons) hides and the Wharf Engine (lib/engines/wharf/wharf.js, part 188-engine-wharf) builds a real one in its place: it starts at
-// the old jetty's shore end and runs out to sea the same way, the old jetty's whole length stays inside its approach (Gus, the boat
-// race board and fishing spots keep their spots), then a T-head with shelter, ticket kiosk, lamps, flag, fish table and a pontoon on the
-// tide. Kip walks on it for real: groundY gives the deck / ramp / gangway / pontoon height, blocked() lets him anywhere on it except the
-// posts, kiosk and shelter. The ferries tie up along the head (DOCKS move there). Night (NIGHT) lights the lamps, the weather wind
-// (wxC.wind) moves the flag. Only on Rottnest.
+// the old jetty's shore end and runs out to sea the same way, a shore boardwalk crosses the beach to the lawn (Paul: 'ให้ทางเดินไม้ยาว
+// เลยหาดทราย แล้วมาสุดตรงพื้นหญ้า'), then the approach on piles and a T-head with shelter, ticket kiosk, lamps, flag, fish table and a
+// pontoon on the tide. Kip walks on it for real: groundY gives the deck / ramp / gangway / pontoon height, blocked() lets him anywhere on
+// it except the posts, kiosk and shelter. The ferries tie up along the head (DOCKS move there). Night (NIGHT) lights the lamps, the
+// weather wind (wxC.wind) moves the flag. Only on Rottnest.
+// Wharf Builder (Paul, 13 Dec 2026: 'ให้ท่าเรือแก้ไขได้ใน wharf builder สามารถย้ายที่ได้ หมุนได้ ตกแต่งได้ แต่ลบไม่ได้เพราะเป็น quest item'):
+// '🛠️ Wharf Builder' at the shore end: move it along the coast, turn it, make it longer/shorter, colours (deck, roof, kiosk, flag), decor
+// on/off; there is no remove (quest item, 🔒). Saved in S.wharf {dx,da,dl,st,it}. A change that would put the approach or head on land is
+// refused. QA: __WHARF2.set({...}) applies a config (returns false if refused), __WHARF2.openB()/closeB().
 var WHARF2_LIVE=false;
 const WHARF2={on:(WHARF2_LIVE||/[?&#]wharf2\b/.test(location.search+location.hash))&&!/[?&#]nowharf2\b/.test(location.search+location.hash),W:null};window.__WHARF2=WHARF2;
 if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
   const LEN=11,HL=7,HW=11,WID=3;
-  function build(){const J=JETTY,sea=(typeof SEA4!=='undefined'&&SEA4.L!=null)?SEA4.L:-.09,z0=(J.z1+J.z2)/2,x0=J.x2+.6;
-    const H=(x,z)=>{try{return IBMAP.groundAt(x,z);}catch(e){return -2;}};
-    const stop=(x,z)=>{try{if(IBMAP.landD(x,z)>4.6)return true;const m=IBMAP.toMap(x,z);if(IBMAP.onPathMap(m[0],m[1],.1))return true;}catch(e){}try{return _bl(x,z);}catch(e){return false;}};
-    const W=WHARF_ENGINE.create({gammaOut:true,heightAt:H,seaLevel:sea,mirror:true,seed:7});
-    W.build({x:x0,z:z0,ang:Math.PI,len:Math.max(LEN,J.x2-J.x1+2),width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:true,boats:2,gulls:5});
-    W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});scene.add(W.root);WHARF2.W=W;
-    /* hide the old jetty: its plank deck, its legs and the harbour add-ons */
-    const bx1=Math.min(J.x1,J.x2)-1,bx2=Math.max(J.x1,J.x2)+1,hid=[];const wp=new THREE.Vector3();
+  const DEF=()=>({dx:0,da:0,dl:0,st:{},it:{}});
+  const cfg=()=>{if(!S.wharf||typeof S.wharf!=='object')S.wharf=DEF();const c=S.wharf;c.st=c.st||{};c.it=c.it||{};return c;};
+  const H=(x,z)=>{try{return IBMAP.groundAt(x,z);}catch(e){return -2;}};
+  const sea=()=>(typeof SEA4!=='undefined'&&SEA4.L!=null)?SEA4.L:-.09;
+  let hidOld=false,_bl0=null;
+  function hideOld(){if(hidOld)return;hidOld=true;const J=JETTY,bx1=Math.min(J.x1,J.x2)-1,bx2=Math.max(J.x1,J.x2)+1,hid=[];const wp=new THREE.Vector3();
     scene.traverse(o=>{if(!o.isMesh||o.parent!==scene)return;const g=o.geometry&&o.geometry.parameters;if(!g)return;o.getWorldPosition(wp);const x=wp.x/(scene.scale.x||1),z=wp.z;
       if(x<bx1||x>bx2||z<J.z1-1.2||z>J.z2+1.2)return;
       if((o.geometry.type==='BoxGeometry'&&Math.abs(g.height-.14)<.01&&g.width>J.x2-J.x1-.1)||(o.geometry.type==='CylinderGeometry'&&Math.abs(g.radiusTop-.1)<.01&&Math.abs(g.height-1)<.01)){o.visible=false;hid.push(o);}});
-    try{jettyParts.forEach(g=>{if(g){g.visible=false;hid.push(g);}});}catch(e){}WHARF2.hid=hid;
-    /* ferries tie up along the head: one each side of the berth face, then further out */
-    try{const L=W.spots,hx=x0-(Math.max(LEN,J.x2-J.x1+2)+HL/2),side=z0+HW/2+1.7,end=x0-(Math.max(LEN,J.x2-J.x1+2)+HL)-3.6;
-      const D=[[hx,side,0],[end,z0,0],[hx-HL,side+.4,0],[end-5,z0-3.4,0]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
+    try{jettyParts.forEach(g=>{if(g){g.visible=false;hid.push(g);}});}catch(e){}WHARF2.hid=hid;}
+  /* where the wharf starts for a config: the old jetty's shore end moved dx along the coast, turned da degrees, then slid along its own
+     axis to the waterline (0.6 landward like the original) */
+  function place(c){const J=JETTY,bx=J.x2+.6,bz=(J.z1+J.z2)/2,a=Math.PI+(c.da||0)*Math.PI/180,dxv=Math.cos(a),dzv=Math.sin(a),px=-dzv,pz=dxv,L=sea()+.05;
+    const x=bx+px*(c.dx||0),z=bz+pz*(c.dx||0);const wet=t=>H(x+dxv*t,z+dzv*t)<=L;let t=0;
+    if(!wet(0)){while(t<25&&!wet(t))t+=.25;}else{while(t>-25&&wet(t))t-=.25;t+=.25;}
+    return {x:x+dxv*(t-.6),z:z+dzv*(t-.6),a};}
+  function fits(p,len){const c=Math.cos(p.a),s=Math.sin(p.a),L=sea()-.02;let n=0,bad=0;const at=(lx,lz)=>{n++;if(H(p.x+lx*c-lz*s,p.z+lx*s+lz*c)>L)bad++;};
+    for(let lx=4;lx<=len;lx+=1.5)at(lx,0);for(let lx=len;lx<=len+HL;lx+=1.5)for(let lz=-HW/2;lz<=HW/2;lz+=HW/4)at(lx,lz);return bad<=Math.max(1,n*.06);}
+  function build(c){c=c||cfg();const p=place(c),len=Math.max(LEN,JETTY.x2-JETTY.x1+2)+(c.dl||0);if(!fits(p,len))return false;
+    const stop=(x,z)=>{try{if(IBMAP.landD(x,z)>4.6)return true;const m=IBMAP.toMap(x,z);if(IBMAP.onPathMap(m[0],m[1],.1))return true;}catch(e){}try{return _bl0?_bl0(x,z):false;}catch(e){return false;}};
+    const W=WHARF_ENGINE.create({gammaOut:true,heightAt:H,seaLevel:sea(),mirror:true,seed:7});
+    W.build({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,gulls:5,style:c.st,items:c.it});
+    W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});if(WHARF2.W)scene.remove(WHARF2.W.root);scene.add(W.root);WHARF2.W=W;WHARF2.p=p;
+    /* ferries tie up along the head: the berth side (away from the pontoon), the end face, then further out */
+    try{const L=(lx,lz)=>[p.x+lx*Math.cos(p.a)-lz*Math.sin(p.a),p.z+lx*Math.sin(p.a)+lz*Math.cos(p.a)],r=-(c.da||0)*Math.PI/180;
+      const D=[[...L(len+HL/2,-(HW/2+1.7)),r],[...L(len+HL+3.6,0),r],[...L(len+HL*1.5,-(HW/2+2.1)),r],[...L(len+HL+8.6,3.4),r]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
     return true;}
   /* Kip on the wharf: its own walk height; posts, kiosk and shelter block, the rest is open */
   const onW=(x,z)=>WHARF2.W&&x<99.5?WHARF2.W.h(x,z):null;
   const _gy=groundY;groundY=function(x,z){const h=onW(x,z);if(h!=null)return h;return _gy(x,z);};
-  const _bl=blocked;blocked=function(x,z){if(onW(x,z)!=null){for(const s of WHARF2.W.solids)if(Math.hypot(x-s[0],z-s[1])<s[2]+.2)return true;return false;}return _bl(x,z);};
-  (function wait(){try{if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!WHARF2.W){if(build())return;}}catch(e){console.warn('wharf2',e);}setTimeout(wait,1200);})();
+  const _bl=blocked;_bl0=_bl;blocked=function(x,z){if(onW(x,z)!=null){for(const s of WHARF2.W.solids)if(Math.hypot(x-s[0],z-s[1])<s[2]+.2)return true;return false;}return _bl(x,z);};
+  (function wait(){try{if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!WHARF2.W){hideOld();if(!build()){S.wharf=DEF();build();}if(WHARF2.W)return;}}catch(e){console.warn('wharf2',e);}setTimeout(wait,1200);})();
   let lt=performance.now();(function loop(){requestAnimationFrame(loop);const W=WHARF2.W;if(!W)return;const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;
     let on=true;try{on=zoneOf(camTarget.x)==='island';}catch(e){}W.root.visible=on;if(!on)return;
     try{W.tick(dt,{dark:typeof NIGHT==='number'?NIGHT:0,wind:typeof wxC!=='undefined'?Math.min(1,wxC.wind*1.6):.5});}catch(e){}})();
+
+  /* ---------- Wharf Builder ---------- */
+  const SW={deck:['#b08a62','#8a6a4a','#c9a47a','#9a9a92','#6e5a48'],roof:['#3f7d8a','#c8443a','#2f4a6e','#e8e2d4','#3a7a4a'],kiosk:['#c8443a','#2f6fb0','#f2c230','#3a7a4a','#24305a'],flag:['#2f6fb0','#c8443a','#3a9a6a','#f2c230','#6a4a9a']};
+  const ITN={shelter:'⛱️ Shelter',kiosk:'🎟️ Kiosk',lamps:'💡 Lamps',flag:'🚩 Flag',fishTable:'🐟 Fish table',crabPots:'🦀 Crab pots',crates:'📦 Crates',lifeRing:'🛟 Life ring',pontoon:'🛶 Pontoon',bunting:'🎏 Bunting',benches:'🪑 Benches',planters:'🪴 Planters',lights:'✨ String lights'};
+  const ITD={shelter:1,kiosk:1,lamps:1,flag:1,fishTable:1,crabPots:1,crates:1,lifeRing:1,pontoon:1,bunting:0,benches:0,planters:0,lights:0};
+  const css=document.createElement('style');css.textContent='#wbBar{position:fixed;left:8px;right:8px;bottom:8px;z-index:41;background:rgba(20,28,52,.95);border:2px solid #e2c27c;border-radius:14px;padding:8px 10px;color:#f6ecd6;font:600 13px system-ui,sans-serif;max-height:52vh;overflow-y:auto}'+
+    '#wbBar .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}#wbBar .hd b{font-size:15px}#wbBar .lk{font-size:12px;color:#e2c27c;background:#2a3558;border-radius:8px;padding:3px 7px}'+
+    '#wbBar .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:5px 0}#wbBar .row>span{min-width:58px;color:#c9d2ea}#wbBar button{border:0;border-radius:9px;padding:7px 10px;background:#2a3558;color:#f6ecd6;font:700 13px system-ui,sans-serif;cursor:pointer}'+
+    '#wbBar button.on{background:#e2c27c;color:#1b2440}#wbBar .sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #1b2440}#wbBar .sw.on{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d}#wbBar .done{background:#3aa06a;margin-left:auto}#wbBar .msg{color:#ffb4a8;font-size:12px;min-height:15px}';
+  document.head.appendChild(css);
+  const bar=document.createElement('div');bar.id='wbBar';bar.hidden=true;document.body.appendChild(bar);
+  let keepZ=1,msg='';
+  const isOn=k=>{const v=cfg().it[k];return v==null?!!ITD[k]:!!v;};
+  function render(){const c=cfg();let h='<div class="hd"><b>⚓ Wharf Builder</b><span class="lk">🔒 Quest item · move, turn and decorate (it can’t be removed)</span><button class="done" data-a="done">Done</button></div>';
+    h+='<div class="row"><span>Move</span><button data-a="mv-">◀ Along the shore</button><button data-a="mv+">Along the shore ▶</button><span style="min-width:0;margin-left:8px">Turn</span><button data-a="rt-">↺</button><button data-a="rt+">↻</button><span style="min-width:0;margin-left:8px">Length</span><button data-a="ln-">−</button><button data-a="ln+">+</button></div>';
+    Object.keys(SW).forEach(k=>{const cur=c.st[k]||SW[k][0];h+='<div class="row"><span>'+({deck:'Deck',roof:'Roof',kiosk:'Kiosk',flag:'Flag'})[k]+'</span>'+SW[k].map(v=>'<button class="sw'+(v===cur?' on':'')+'" style="background:'+v+'" data-a="st" data-k="'+k+'" data-v="'+v+'"></button>').join('')+'</div>';});
+    h+='<div class="row"><span>Decor</span>'+Object.keys(ITN).map(k=>'<button class="'+(isOn(k)?'on':'')+'" data-a="it" data-k="'+k+'">'+ITN[k]+'</button>').join('')+'</div>';
+    h+='<div class="row"><button data-a="reset">↩ Back to the first look</button><div class="msg">'+msg+'</div></div>';bar.innerHTML=h;}
+  function keepKip(){try{const s=WHARF2.W.spots.shore;player.x=s[0];player.z=s[1];}catch(e){}}
+  function apply(next){const prev=JSON.stringify(cfg());S.wharf=next;if(!build(next)){S.wharf=JSON.parse(prev);msg='Not there: the wharf has to run out over the water, not onto land.';build(S.wharf);}else msg='';render();try{save();}catch(e){}if(overlay==='wharfb')keepKip();}
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,c=JSON.parse(JSON.stringify(cfg()));
+    if(a==='done'){closeB();return;}
+    if(a==='mv-'||a==='mv+')c.dx=Math.max(-24,Math.min(24,(c.dx||0)+(a==='mv+'?2:-2)));
+    else if(a==='rt-'||a==='rt+')c.da=Math.max(-60,Math.min(60,(c.da||0)+(a==='rt+'?15:-15)));
+    else if(a==='ln-'||a==='ln+')c.dl=Math.max(-3,Math.min(14,(c.dl||0)+(a==='ln+'?2:-2)));
+    else if(a==='st')c.st[b.dataset.k]=b.dataset.v;
+    else if(a==='it'){const k=b.dataset.k;c.it[k]=isOn(k)?0:1;}
+    else if(a==='reset'){apply(DEF());return;}
+    apply(c);});
+  function openB(){if(!running||overlay||!WHARF2.W)return;overlay='wharfb';keepZ=zm;zm=Math.min(3,Math.max(zm,2.6));bar.hidden=false;try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}msg='';render();keepKip();}
+  function closeB(){bar.hidden=true;if(overlay==='wharfb')overlay=null;zm=keepZ;try{ui.hud.hidden=false;ui.act.hidden=false;}catch(e){}try{save();}catch(e){}}
+  WHARF2.openB=openB;WHARF2.closeB=closeB;WHARF2.set=c=>{apply(Object.assign(DEF(),c));return !msg;};
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{const W=WHARF2.W;if(W&&!VISIT&&zoneOf(player.x)==='island'){const s=W.spots.shore;
+    T.push({x:s[0],z:s[1],r:1.8,label:'🛠️ Wharf Builder · move, turn, decorate',act:openB});}}catch(e){}return T;};
 })();
 // ---------- Café HQ: Rottnest only, decorating in its own box (Paul, 13 Dec 2026: 'เอา cafe สาขาอื่นออก ให้เหลือแค่ rottnest
 // ส่วนปุ่ม cafe builder กับ deco shop แยกหมวดให้ชัดเจน') ----------
