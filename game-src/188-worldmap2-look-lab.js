@@ -68,7 +68,7 @@ if(WM2.on)(()=>{try{
     #wm2Ov[hidden]{display:none}#wm2Card{position:relative;width:min(98vw,calc((96vh - 42px)*1.465));background:#f6ecd6;border:4px solid #8a5a32;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
     #wm2Top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#8a5a32;color:#fff3dc;font-weight:700}#wm2Top b{font-size:18px;flex:1}
     #wm2Top button{background:#fff3dc;color:#5a3a1e;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}
-    #wm2Svg{display:block;width:100%;height:auto;touch-action:manipulation}#wm2Svg .tile{cursor:pointer}#wm2Svg .tile:hover rect.bg{stroke-width:4}
+    #wm2Card.paint{width:min(98vw,720px)}#wm2Scroll{max-height:calc(96vh - 46px);overflow:auto;-webkit-overflow-scrolling:touch}#wm2Card.paint #wm2Svg .tile:hover rect{stroke-width:inherit}#wm2Svg{display:block;width:100%;height:auto;touch-action:manipulation}#wm2Svg .tile{cursor:pointer}#wm2Svg .tile:hover rect.bg{stroke-width:4}
     #wm2Info{position:absolute;right:12px;bottom:12px;max-width:min(360px,60%);background:#fffaf0;border:3px solid #8a5a32;border-radius:14px;padding:9px 12px;font-size:13px;color:#3a2a1e;box-shadow:0 4px 12px rgba(0,0,0,.25)}
     #wm2Info[hidden]{display:none}#wm2Info h4{margin:0 0 2px;font-size:16px}#wm2Info .th{opacity:.65;font-size:12px}#wm2Info ul{margin:5px 0 0;padding-left:16px}#wm2Info .st{font-weight:700;margin-top:3px}
     #wm2Leg{position:absolute;left:10px;bottom:10px;background:rgba(255,250,240,.92);border:2px solid #c8a878;border-radius:12px;padding:6px 9px;font-size:11px;color:#3a2a1e;line-height:1.55}
@@ -79,7 +79,7 @@ if(WM2.on)(()=>{try{
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const ov=document.createElement('div');ov.id='wm2Ov';ov.hidden=true;
   ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2All" type="button">Show all places</button><button id="wm2Local" type="button">‹ Local map</button><button id="wm2X" type="button">✕</button></div>'+
-    '<svg id="wm2Svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"></svg>'+
+    '<div id="wm2Scroll"><svg id="wm2Svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
     '<div id="wm2Leg"><div><i style="border-color:#2f8a4a"></i>Loop line</div><div><i style="border-color:#b8402a"></i>Brick Town line</div><div><i style="border-color:#2f7fc0;border-top-style:dashed"></i>Ferry</div>'+
     '<div><i style="border-color:#e08a1e;border-top-style:dashed"></i>Shuttle</div><div><i style="border-color:#8a5a32;border-top-style:dotted"></i>Road · walk</div>'+
     '<div>🟢 Open · 🔒 Locked · ⏳ Soon</div></div><div id="wm2Info" hidden></div></div>';
@@ -103,7 +103,27 @@ if(WM2.on)(()=>{try{
       <text x="70" y="560" font-size="15" fill="#2f6f9a" opacity=".85" font-style="italic">Indian Ocean</text>
       <g transform="translate(${W-58},92)"><circle r="26" fill="#fffaf0" stroke="#8a5a32" stroke-width="3"/><path d="M0 -20 L6 0 L0 -4 L-6 0Z" fill="#c84a2e"/><text y="-28" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3a1e">N</text></g>`;}
   function curve(a,b,k){const dx=b[0]-a[0],dy=b[1]-a[1];if(k==='ferry'||k==='road'||k==='shuttle'){const mx=(a[0]+b[0])/2-dy*.18,my=(a[1]+b[1])/2+dx*.18;return`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`;}return`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;}
-  function draw(){const L=layout();WM2.L=L;const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!L.P[hid])hid=WM2.all?here.parent:up(hid);
+  /* Paul's painted world map (13 Dec 2026: 'ให้ gemini ทำภาพนี้ให้ สวยเลย ใช้แทนได้ไหม'): the main-towns view draws on art/scenes/world-map-painted.webp
+     (typo HARSOUR fixed, plane tails greyed); its own labels stay, the game adds a status chip under each label, tap areas and 'You are here'. */
+  WM2.paint=!/[?&#]wmcards\b/.test(location.search+location.hash);
+  const PW=1790,PH=2240,PIMG='art/scenes/world-map-painted.webp';
+  const PT={brk:{l:[901,504],p:[1122,644]},outpost:{l:[234,717],p:[436,852]},cbd:{l:[1127,992],p:[935,1091]},air:{l:[1590,992],p:[1559,821]},
+    island:{l:[239,1205],p:[343,1423]},timber:{l:[1600,1377],p:[1559,1247]},sp:{l:[878,1522],p:[956,1403]},vp:{l:[1366,1522],p:[1268,1580]},
+    srp:{l:[1595,1905],p:[1590,1662]},freo:{l:[909,2046],p:[935,1766]}};
+  function drawPaint(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&isMain(m)&&PT[m.id]);const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!PT[hid])hid=up(hid);
+    const P={};mods.forEach(m=>P[m.id]=PT[m.id].l);WM2.L={P,mods,paint:true};WM2.links=[];
+    let s=`<image href="${PIMG}" x="0" y="0" width="${PW}" height="${PH}"/>`;
+    mods.forEach(m=>{const q=PT[m.id],S2=stateOf(m),isH=m.id===hid;const chip=S2.k==='open'?'#3f9a4a':S2.k==='lock'?'#5a6a7a':'#a89a7a',t=S2.k==='open'?'Open':S2.k==='lock'?S2.t:'⏳ Soon',w=t.length*15+40;
+      s+=`<g class="tile" data-id="${m.id}"><circle cx="${q.p[0]}" cy="${q.p[1]}" r="120" fill="transparent"/><rect x="${q.l[0]-190}" y="${q.l[1]-55}" width="380" height="110" fill="transparent"/>`;
+      s+=`<g transform="translate(${q.l[0]},${q.l[1]+62})" filter="url(#wm2sh)"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="20" fill="${chip}" stroke="#fff" stroke-width="3"/><text y="1" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="800" fill="#fff">${esc(t)}</text></g>`;
+      if(isH)s+=`<g transform="translate(${q.p[0]},${q.p[1]})"><circle class="ping" r="40" fill="none" stroke="#e8762a" stroke-width="8"/><path d="M0 0 C-26 -40 -40 -58 -40 -80 A40 40 0 1 1 40 -80 C40 -58 26 -40 0 0Z" fill="#e8762a" stroke="#fff" stroke-width="5"/><circle cy="-80" r="15" fill="#fff"/><g transform="translate(0,36)"><rect x="-92" y="-22" width="184" height="44" rx="22" fill="#e8762a" stroke="#fff" stroke-width="3"/><text y="1" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="800" fill="#fff">You are here</text></g></g>`;
+      s+='</g>';});
+    const svg=$w('wm2Svg');svg.setAttribute('viewBox','0 0 '+PW+' '+PH);svg.innerHTML=`<defs><filter id="wm2sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".3"/></filter></defs>`+s;
+    svg.querySelectorAll('.tile').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.id);}));
+    const c=$w('wm2Card');c.classList.add('paint');$w('wm2Leg').hidden=true;
+    if(hid&&PT[hid])requestAnimationFrame(()=>{try{const sc=$w('wm2Scroll'),k=svg.getBoundingClientRect().height/PH;sc.scrollTop=Math.max(0,PT[hid].p[1]*k-sc.clientHeight/2);}catch(e){}});}
+  function draw(){if(!WM2.all&&WM2.paint)return drawPaint();try{$w('wm2Card').classList.remove('paint');$w('wm2Leg').hidden=false;$w('wm2Svg').setAttribute('viewBox','0 0 '+W+' '+H);}catch(e){}
+    const L=layout();WM2.L=L;const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!L.P[hid])hid=WM2.all?here.parent:up(hid);
     let s=ground();
     const lk=links(L);WM2.links=lk;
     ['gate','door','edge','road','ferry','shuttle','rail','br'].forEach(k=>lk.filter(l=>l.k===k).forEach(l=>{const y=STY[k]||STY.edge,a=L.P[l.a],b=L.P[l.b];
@@ -126,9 +146,9 @@ if(WM2.on)(()=>{try{
       s+='</g>';});
     const svg=$w('wm2Svg');svg.innerHTML=s;svg.querySelectorAll('.tile').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.id);}));}
   function pick(id){const m=WREG.get(id);if(!m)return;if(!WM2.all){/* Paul, 13 Dec 2026: 'หน้าต่างนี้ซ่อนไว้หน่อย' - main view: no info card, a short bubble over the tile */
-      const p=WM2.L&&WM2.L.P[id];if(!p)return;const S2=stateOf(m),t=nm(m)+' · '+(S2.k==='open'?'Open':S2.k==='lock'?S2.t.replace('🔒 ','🔒 '):'Soon'),w=t.length*8.2+26,svg=$w('wm2Svg');
-      const old=svg.querySelector('#wm2Bub');if(old)old.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wm2Bub';g.setAttribute('transform','translate('+p[0]+','+(p[1]-SIZE(m)[1]/2-22)+')');
-      g.innerHTML=`<rect x="${-w/2}" y="-15" width="${w}" height="28" rx="14" fill="#3a2a1e" opacity=".92"/><text y="0" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700" fill="#fff">${esc(t)}</text>`;
+      const p=WM2.L&&WM2.L.P[id];if(!p)return;const PM=!!WM2.L.paint,F=PM?2:1;const S2=stateOf(m),t=nm(m)+' · '+(S2.k==='open'?'Open':S2.k==='lock'?S2.t:'Soon'),w=(t.length*8.2+26)*F,svg=$w('wm2Svg');
+      const old=svg.querySelector('#wm2Bub');if(old)old.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wm2Bub';g.setAttribute('transform','translate('+p[0]+','+(PM?p[1]-80:p[1]-SIZE(m)[1]/2-22)+')');
+      g.innerHTML=`<rect x="${-w/2}" y="${-15*F}" width="${w}" height="${28*F}" rx="${14*F}" fill="#3a2a1e" opacity=".92"/><text y="0" text-anchor="middle" dominant-baseline="middle" font-size="${14*F}" font-weight="700" fill="#fff">${esc(t)}</text>`;
       svg.appendChild(g);clearTimeout(WM2.bt);WM2.bt=setTimeout(()=>{try{g.remove();}catch(e){}},2200);WM2.sel=id;return;}const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
     const kind={town:'Town',station:'Train station',submap:'Inside',stop:'Place'}[m.kind]||'Place';
     const gs=T(()=>WREG.gates(id),[]).map(g=>{const t=WREG.get(g.to)||WREG.byZone(g.to);const ic={ferry:'⛴',train:'🚆',gate:'🚪',shuttle:'🚌',road:'🚐',door:'🚪',edge:'🥾'}[g.kind]||'•';
