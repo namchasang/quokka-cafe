@@ -41,7 +41,7 @@ if(WPZ.on)(()=>{
     const sl=new THREE.Mesh(new THREE.BoxGeometry(DEP,1.2,WID),[M('#bfae8c'),M('#bfae8c'),new THREE.MeshLambertMaterial({map:tx}),M('#bfae8c'),M('#bfae8c'),M('#bfae8c')]);sl.position.y=-.6;sl.receiveShadow=true;G.add(sl);
     [-1,1].forEach(sd=>{const k=new THREE.Mesh(new THREE.BoxGeometry(DEP,.16,.28),M('#f0e8d6'));k.position.set(0,.04,sd*(WID/2-.14));k.receiveShadow=true;G.add(k);});
     const ro=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.5,DEP/2-.5),40),new THREE.MeshLambertMaterial({map:roseTex()}));ro.rotation.x=-Math.PI/2;ro.position.set(0,.012,0);ro.receiveShadow=true;G.add(ro);
-    slab={c0,ux,uz,vx,vz,DEP,WID,top};
+    slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;
     /* pieces from the Deco Kit (local frame: +x inland, z along the shore) */
     const DK=DECOKIT.create({gammaOut:true});
     const put=(k,lx,lz,rot,col,sc,opt,solid)=>{let g;try{g=DK.build(k,col||(DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].def),opt);}catch(e){return null;}
