@@ -73,261 +73,261 @@ Find code: `grep -n 'name' game-src/*`.
 | 063-caf-pantry.js | 5229-5345 | 20 | STOCK_INFO, RECIPE, addStock, canMake, useStock, missingFor, lowStock, GSTORE, strandRolled, spawnStranded |
 | 064-customers.js | 5346-5390 | 8 | spawnCustomer, STAFF_COL, syncStaff, dadAtTill, staffIcon, updateStaff, removeCustomer, leave, stepWalker, updateCustomers |
 | 065-movement.js | 5391-5450 | 9 | RAWDT, groundY, blocked, updatePlayer, updateWilds, C_MORN, T_MORN, tmpC, KEYS, NIGHT_FOG |
-| 066-overlays.js | 5451-5553 | 30 | showOverlay, hideOverlays, closeOverlays, openWish, hqTpSpot, hqTpTarget, hqTpButton, hqTeleport, jHas, RW_MULT |
-| 066-round-minimap.js | 5554-5567 | 2 | ROUNDMM_LIVE, ROUNDMM |
-| 067-maps-quest-guidance.js | 5568-5708 | 24 | mmC, MM, mmFW, MAP_LABELS, mapper, SPB, renderSPBase, spMini, renderMapBase, mmBase |
-| 068-island-scale-spread-island-out-runs-on.js | 5709-5751 | 4 | islandWarp, islandData |
-| 069-camera-render.js | 5752-5837 | 13 | camTarget, TITLE_SHOTS, MIR, updateMirror, updateCamera, ambient, last, errShown, reportErr, safeRun |
-| 070-island-scale-wave-a-settlement-heritag.js | 5838-5996 | 28 | WAV1, islGround, islGroundBlock, islAddGround, ISC, iscGrid, islOldLake, islSiteOK, islFindSite, islClear |
-| 071-island-scale-wave-b-north-coast-bays-s.js | 5997-6065 | 10 | WB, wbS, SPOT, spotOpen, spotPos, spotTick, spotXY, spotTap, spotClose, srand |
-| 072-inside-oliver-hill-tunnels-with-a-torc.js | 6066-6206 | 24 | tunnelDraw, tunnelTour, wbTargets, WB_SPOT, wbSmin, wbCoastZ, wbGrad, wbCarve, wbClearWet, wbUmbrella |
-| 073-island-scale-wave-c-salmon-bay-henriet.js | 6207-6252 | 8 | WC, wcS, binoWrap, seaView, WHALE_ART, lookoutWatch, SEAL_ART, sealView |
-| 074-snorkelling-out-to-old-wreck-at-henrie.js | 6253-6324 | 13 | WRECK_ART, wreckDive, wcTargets, WC_SPOT |
-| 075-island-scale-phase-6-six-island-lookou.js | 6325-6406 | 14 | LK, lkS, VISTA_ART, vistaDraw, LOOKOUTS, lkDone, lkView, lkTargets, lkTrail, lkPlatform |
-| 076-phase-8-east-cape-and-south-point-get.js | 6407-6466 | 10 | P8, p8S, BIRD_ART, birdHide, p8Targets, P8_SPOT |
-| 077-perth-cbd-city-across-river-from-south.js | 6467-6596 | 24 | CBDB, CBD, cbdWalk, cbdNPC, bellView, cbdTargets, ferryCross, cbdArrive, CBD_SPOT |
-| 078-city-detail-for-perth-cbd-a-look-lab-l.js | 6597-7020 | 52 | CITY_DETAIL_LIVE, CDET |
-| 079-part.js | 7021-7048 | 3 |  |
-| 080-perth-airport-look-lab-area-lab-or-air.js | 7049-7199 | 21 | AIR_LIVE, AIR, AIRB, airWalk |
-| 081-hooks-zone-travel-map-story.js | 7200-7436 | 34 | FREO_DETAIL_LIVE, FHOMES_LIVE, FDET |
-| 082-more-from-paul-s-perth-photos-same-loo.js | 7437-7505 | 8 |  |
-| 083-fremantle-map-closer-to-real-town-same.js | 7506-7581 | 11 | FREO_LAND |
-| 084-st-george-s-cathedral-on-st-georges-te.js | 7582-7629 | 5 |  |
-| 085-fremantle-from-paul-s-street-photos-sa.js | 7630-7770 | 20 | FREO2_LIVE |
-| 086-fremantle-town-plan-same-look-lab-laye.js | 7771-7892 | 15 |  |
-| 087-perth-cbd-fill-empty-corners-same-look.js | 7893-7950 | 7 |  |
-| 088-perth-cbd-busy-footpaths-same-look-lab.js | 7951-8032 | 10 |  |
-| 089-fremantle-opened-up-look-lab-lab-or-fr.js | 8033-8349 | 45 | FREO4_LIVE, FREO5_LIVE |
-| 090-island-loop-bus-a-19-stop-loop-bus-lik.js | 8350-8395 | 6 | XPL_STOPS, XPL, islInland, coachRide, coachMinutes |
-| 090-phase2-settlement-to-builder-cafe.js | 8396-8408 | 1 | PHASE2_LIVE, PHASE2, JETTYMOVE |
-| 091-tidy-island-after-it-grows-nothing-on.js | 8409-8518 | 13 | flipIslandSigns, hot |
-| 092-live-mode-live-1-kip-runs-caf-on-his-o.js | 8519-8593 | 8 | LIVEM |
-| 093-look-lab-landscape-layers-of-each-real.js | 8594-8779 | 25 | LAB |
-| 094-hd-plants-every-tree-bush-flower-and-g.js | 8780-8847 | 8 | PLANT_HD, plantHD, plantSway, plantHDApply |
-| 096-roo-road-rescue-cars-3d-shared-with-qu.js | 8848-9008 | 17 | RRR, stdM, glowTex, CARS, PLATES, makeCar3 |
-| 097-car-dealership-on-teddington-rd-victor.js | 9009-9087 | 10 | DEALER_LIVE, DEALER, DEALER_STOCK, CAR_SPR, carSel |
-| 098-world-map-engine-shared-with-mockup.js | 9088-9161 | 8 | wmBuild, W, rnd, mask, pM, dist, land, nearWater, base, P |
-| 099-sprites.js | 9162-9210 | 6 | spr, KP, KIP, IC, CP, CAR, BOAT, GULL, wmPath, kip |
-| 100-loop.js | 9211-9256 | 5 | last, frame, label, perth, aus |
-| 101-city-walls-and-world-map-look-lab-lab.js | 9257-9396 | 21 | WORLD_LIVE, OW3D_ON, TOWN_LINK, TOWN_NAME, linkTo, linkSignText, WORLD, SIGNS_LIVE, ROAD_Z, SIGN_DEF |
-| 102-3d-overworld-paul-approved-oct-2026-re.js | 9397-9413 | 7 | WORLD3D_LIVE, OW_LOOK2_LIVE, OW_GM_ENG, OWR2_LIVE, OW_SUB2, OW3D_CSS, OW3D_HTML, OW3DBuild, OPEN, $ |
-| 103-const-real-w-600-h-400-land-4aaab.js | 9414-9414 | 117 | embedded data, do not open |
-| 104-const-g-lon-lat-lon-115-73-25-wx-lat-3.js | 9415-9453 | 5 | G, LAND, ELEV, elevAt, landAt, EQB, DL, R, P, fade |
-| 105-const-owbk-lo-0-45-hi-1-2-main-w-300-h.js | 9454-9454 | 126 | embedded data, do not open |
-| 106-const-owbake-on-nobake-b-test-location.js | 9455-9469 | 2 | OWBAKE_ON, owBakeDec, BKM, bakeMain, OWBAKEV, OWBAKE2 |
-| 107-const-nd-nx0-40-cell-4-nw-120-nr-1108.js | 9470-9470 | 176 | embedded data, do not open |
-| 108-paul-nov-2026-country-drives-50-shorte.js | 9471-9525 | 7 | NC |
-| 109-south-extension-look-lab-ow2-paul-nov.js | 9526-9530 | 0 | SOUTH |
-| 110-const-sd0-cell-6-nt0-300-nt-70-nr-729.js | 9531-9531 | 68 | embedded data, do not open |
-| 111-const-k-5-sd0-cell-k-sd0-nt0-k-sd0-la.js | 9532-9589 | 9 | CBDP, ROADS, AIRST, RAIL, segDist, onRoad, deckH, OWG_HOOK, DRV_R, drvPaint |
-| 112-three-js.js | 9590-9659 | 11 | cv, PIX, scene, lin, skyC, hemi, DETAIL, wc, wT, water |
-| 113-low-poly-helpers.js | 9660-9701 | 7 | MC, box, cone, cyl, sprite, blobTree, TREES, TOWNS, ring, town |
-| 114-kip-pixel-sprite-and-little-retro-car.js | 9702-9746 | 9 | kipFrames, kipT, kip, shadow, CARBODY, ST, DRAWS, keys, stick, TOUCH |
-| 115-driving-buttons-gas-brake-steer.js | 9747-9791 | 7 | DRV, mm, drawMini, resize, last, frame |
-| 116-north-extension-ground-sea-roads-edge.js | 9792-9974 | 26 | NORTHbuild, NORTHpost |
-| 117-town-look-on-3d-overworld-look-lab-ow2.js | 9975-10057 | 10 | OWT, OWTOWN, O, mkc, TX, PP, RK, shc, rng, HSH |
-| 118-1-pixel-facades-16-px-per-unit-town-pa.js | 10058-10106 | 5 | face, roofC, MP, MB, KWP, mitchD, railD, clearAt |
-| 119-2-houses-one-atlas-of-facades-old-inst.js | 10107-10221 | 16 | HW, hAt, WALLS, hDayT, houseGeo, houseMat, roofT, roofMat, SRC, tvSrc |
-| 120-4-outback-red-desert-inland-of-both-ma.js | 10222-10263 | 5 | X1, isOB, obD, obEdge, dune, OBH, obRamp, obMat, obGrid, obA |
-| 121-5-landmarks-in-miniature-towns-keep-th.js | 10264-10398 | 17 | T, hideOld, add, flat, blockB, tileC, tinC, gableGeo, towerTex, tower |
-| 122-fremantle-limestone-streets-with-veran.js | 10399-10445 | 9 |  |
-| 123-a-lighthouse-island-across-water-west.js | 10446-10594 | 24 | CL_S, gate2, OWTHIN |
-| 124-9-suburbs-rebuilt-paul-nov-2026-fewer.js | 10595-10741 | 20 | OWSUB, TS0, hs, rnd, BK, addSeg, addPL, rdD, fwD, TAV |
-| 125-2-geometry-merged-per-chunk-base-far-n.js | 10742-10824 | 12 | GB, rq, rsub, FR, W3, box, all, hip, gableR, cyl |
-| 126-3-plan-arterial-grid-suburbs-cells-cen.js | 10825-10938 | 15 | CX, zLo, cbd, I0, cellOf, CELLS, isCell, ART, artOK, runs |
-| 127-5-coast-towns-north-and-south-a-main-s.js | 10939-10988 | 7 | COAST, coastTown, RIBX, footOn, ribNear, AJ |
-| 127b-fremantle-centre-look-lab.js | 10989-11021 | 5 |  |
-| 127c-kwinana-exits-look-lab.js | 11022-11053 | 5 |  |
-| 127d-tee-junctions-look-lab.js | 11054-11081 | 3 | TEE3 |
-| 127e-road-audit-fixes-look-lab.js | 11082-11105 | 4 |  |
-| 127f-fremantle-simple-roads-look-lab.js | 11106-11139 | 4 |  |
-| 128-street-ends-and-crossings-paul-nov-202.js | 11140-11286 | 19 | APR, AB, BULB, nH, HOUSES, markBlock, lotDetail |
-| 129-7-local-centres.js | 11287-11351 | 8 | F_ANG, signC, bldg, centre, centreDetail, coastCentre, parkDetail |
-| 130-8-freeway-extras-noise-walls-where-hou.js | 11352-11403 | 8 | RAMPS, tD, MAT, mk, built, buildDet, bG, LM, tick, bySt |
-| 131-6-ground-crisp-grain-near-kip-towns-ro.js | 11404-11462 | 9 | grainVS, GU, grainFS, addGrain |
-| 132-9-roads-that-join-connectors-from-ever.js | 11463-11656 | 35 |  |
-| 133-roads-as-one-system-paul-nov-2026-kit.js | 11657-11738 | 16 |  |
-| 133b-owroads2-one-network-look-lab.js | 11739-11740 | 0 |  |
-| 134-8-light-render-to-a-target-then-towns.js | 11741-11790 | 8 | rt, post, pScene, vs |
-| 134b-ow-3d-trees-look-lab-toon.js | 11791-11874 | 14 | OW3T, owTree3dScan, owTree3dTick, owTree3dInit, owToonCar |
-| 134c-ow-editor-look-lab.js | 11875-12148 | 55 |  |
-| 134d-owengine-look-lab.js | 12149-12346 | 39 | OWENGINE_LIVE |
-| 135-regional-towns-paul-nov-2026-every-coa.js | 12347-12541 | 24 | L2, L2hash, L2paint, L2objects |
-| 137-ref-look-lab-lab-or-ref-paul-s-photos.js | 12542-12679 | 20 | REF_LIVE |
-| 138-map-editor-look-lab-open-game-with-edi.js | 12680-12786 | 17 | EDIT_ON, mapEditorMake |
-| 139-stations-and-ports-paul-oct-2026-walk.js | 12787-12975 | 23 | HUBS, openHub, hubGo, MTR_LIVE, MTR, mtrPZ, mtrBuild |
-| 140-train-cycle-in-doors-open-wait-doors-s.js | 12976-13039 | 6 | mtrTrainTick, mtrDoorAt, mtrBoardMenu, mtrGo, mtrRideTick, mtrHop |
-| 141-see-through-roofs-and-walls-between-ca.js | 13040-13080 | 5 | _mtrRay, mtrSeeList, mtrSeeThrough, TOURS, TOUR_DESK |
-| 142-const-tour-page-u003c-doctype-html-u00.js | 13081-13081 | 51 | embedded data, do not open |
-| 143-function-opentours-opentravel-day-tour.js | 13082-13134 | 7 | openTours, TOUR, startTour, endTour, TRIP_BUILD, X1, R, cl, MC, put |
-| 144-desert-loop-one-way-sandy-and-desert-v.js | 13135-13197 | 6 | V3, LOOP, TRAIL, LOOPL, LP, dfield, DFL, fget, loopD, inR |
-| 145-spires-ten-shapes-sculpted-and-ao-bake.js | 13198-13198 | 0 |  |
-| 146-const-spd-spirea-p-jqjq-waa5gfq-oaiqfq.js | 13199-13199 | 24 | embedded data, do not open |
-| 147-const-b64-s-t-const-bin-atob-s-u-new-u.js | 13200-13257 | 6 | b64, stoneTile, STEX, SPM, SHAPES, KEEP, free, SGRID, spAdd, spHit |
-| 148-discovery-centre-limestone-blocks-a-sa.js | 13258-13345 | 12 | litMat, STONE, h0, boardTex, SIGNMATS, board, BOARDS, loopSpot |
-| 149-car-park-pale-bitumen-white-bays-timbe.js | 13346-13393 | 6 | PIC |
-| 150-coastal-heath-and-low-trees-pixel-shru.js | 13394-13478 | 11 | PL, HP, HEATH, LTREE, PSH, plantAt, vanSide, vanEnd, pxF, car |
-| 151-animals-emus-painted-like-kip-light-fr.js | 13479-13521 | 6 | emu32, tod, pinSave, reward, readBoard, SUN |
-| 152-life-sunset-glow-emus-at-dusk-kangaroo.js | 13522-13552 | 3 | EMU, _c |
-| 153-var-esp-d-x0-1260-z0-60-nx-201-nz-131.js | 13553-13553 | 68 | embedded data, do not open |
-| 154-v-p-aooan-se6og4uooa6uroo-ngfhc0xxyfyb.js | 13554-14162 | 88 | TRIP_BUILD |
-| 155-part.js | 14163-14164 | 0 | TRIP_BUILD |
-| 156-lancelin-sand-dunes-zone-lan-x-850-970.js | 14165-14168 | 0 |  |
-| 157-const-lan-data-x0-830-z0-75-nx-161-nz.js | 14169-14169 | 82 | embedded data, do not open |
-| 158-const-d-lan-data-x0-d-x0-z0-d-z0-nx-d.js | 14170-14738 | 73 |  |
-| 159-day-trip-busselton-jetty-zone-bus-x-11.js | 14739-15467 | 103 | TRIP_BUILD |
-| 160-day-trip-cervantes-zone-cer-x-1450-157.js | 15468-16036 | 80 | TRIP_BUILD |
-| 161-regional-towns-paul-nov-2026-one-small.js | 16037-16460 | 59 | RTOWN, TRIP_BUILD |
-| 162-part.js | 16461-16462 | 0 |  |
-| 163-day-trip-places-look-lab-trip-paul-nov.js | 16463-16513 | 6 | TRIP_LIVE, TRIPS, TRIP_BUILD, tripOf, tripWalk, tripH, OWTRIP, owTripEnter, owTripBack, tripEnsure |
-| 164-regional-towns-paul-nov-2026-outer-wor.js | 16514-16553 | 5 | PXPAL, PXSNAP, pxSnap, pxSnapCanvas, pxImgHash, pxRedrawn, pxSnapHex |
-| 165-a-pixel-face-for-a-plain-coloured-prop.js | 16554-16595 | 6 | pxFace, PXGLASS, pxGlassy, pxOneLook, pxPopTick |
-| 166-albany-highway-like-paul-s-photos-look.js | 16596-16773 | 22 | VP2_ON, vp2Build, BLD3_ON, pxbBuild_kingstown |
-| 167-perth-station-pixel-look-1890s-front-i.js | 16774-17180 | 44 | pxbBuild_perthstn, pxbBuild_freohotel |
-| 168-paul-perth-library-shared-with-every-p.js | 17181-17244 | 3 | P |
-| 169-light-from-above-inside-a-blob-of-foli.js | 17245-17286 | 2 | MC, T |
-| 170-render-mode-default-srgb-output-meshst.js | 17287-17343 | 6 | MODE, Mat, colr, PPM, cv, px, S, sh, tex, MAT |
-| 171-cut-out-card-leaves-lace-grass-alpha-t.js | 17344-17434 | 13 | card, sign, RAMPS, leafCanvas, crown, barkCanvas, trunk, grassCanvas, reg, light |
-| 172-island-cottage-limestone-or-board-plas.js | 17435-17481 | 7 |  |
-| 173-ppl-lib-end.js | 17482-17634 | 19 | cwWalk, cwBuild, CW |
-| 174-wellington-st-four-lanes-with-a-median.js | 17635-17696 | 8 | wel4Build, pxbLaneClear |
-| 175-skewed-roofs-paul-nov-2026-a-four-side.js | 17697-17798 | 15 | pxFixDiamonds, SEA2_LIVE, whale32, spout32, BOAT, sea2Build, sea2Place, seaBounds, sea2Water, sea2Tick |
-| 176-rottnest-declutter-paul-nov-2026-littl.js | 17799-17860 | 8 | pxDeclutter, SP2_LIVE, spBuild_sky |
-| 177-detail-2-look-lab-det2-paul-nov-2026-s.js | 17861-17916 | 9 | DET2_LIVE, det2Build |
-| 178-towns-with-room-to-breathe-look-lab-to.js | 17917-18098 | 23 | T2, t2Tex, t2Lit, T2M, t2Col, t2Zone, T2V, town2Mark |
-| 179-1-fewer-houses-south-perth-bungalows-a.js | 18099-18143 | 6 | town2Thin |
-| 180-a-rebuilt-fremantle-cottage-every-face.js | 18144-18213 | 11 | t2Cottage, t2Fence, t2Like, t2Garden |
-| 181-2-richer-roofs-doors-and-windows-on-to.js | 18214-18296 | 13 | town2Skin, town2Painter, town2QDetail, town2QRim, town2Quokka |
-| 182-perth-houses-from-roo-road-rescue-look.js | 18297-18353 | 5 | T3H |
-| 183-build-one-house-kind-brick-cottage-fed.js | 18354-18465 | 13 | t3House, t3Plant |
-| 184-south-perth-filler-houses-become-roo-r.js | 18466-18720 | 36 | town3Houses, mapfixBuild, mapfixSquareSP, mapfixFreoShops, pxbSig, pxbScene, PXB_DOORS, pxbSee, pxbDoorsTick |
-| 185-home3-look-lab-home2-paul-nov-2026-hom.js | 18721-18786 | 6 | H3, h3Away, h3Init, h3Trip, h3LanPaint, h3BoatIn, h3BoatPos, h3BoatTick, h3BoatOut, h3StnIn |
-| 186-home4-paul-nov-2026-home-screen-shows.js | 18787-18845 | 8 | H4, h4Busy, H4_BUILD, h4Step, h4Pass, h4Mark, t2Targets, pxbCatchUp, pxbTick, tex3Scene |
-| 187-account-cloud-save-ranking-shop.js | 18846-18862 | 2 | ACCT_LIVE, SHOP_LINKS, PACKS, AUTH, premList, premHas, premGrant |
-| 188-garden-meadow-look-lab-toon.js | 18863-18932 | 8 | GARDEN_MEADOW_LIVE, GARDEN_MEADOW |
-| 188-tree3d-leaf-card-trees-look-lab-tree3d.js | 18933-19086 | 20 | TREE3D_LIVE, NATIVE_LIVE, NATIVE_PAL, TREE3D |
-| 188-toon-characters-look-lab-toon.js | 19087-19178 | 11 | TOON_LIVE, TOON, FOLK3D_LIVE |
-| 188-paint-look-look-lab-toon.js | 19179-19234 | 5 | PAINT_LIVE, PAINT |
-| 188-sea-beach-look-lab-toon.js | 19235-19307 | 8 | SEA3_LIVE, SEA3 |
-| 188-sea-real-engine-look-lab-sea4.js | 19308-19490 | 25 | SEA4_LIVE, SEA4, C, SR, create |
-| 188-fast-look-lab.js | 19491-19521 | 3 | FAST_LIVE, FAST |
-| 188-speed-rottnest.js | 19522-19559 | 3 | SPEED_LIVE, SPEED |
-| 188-lite-look-lab.js | 19560-19596 | 3 | LITE_LIVE, LITE |
-| 188-ground3d-look-lab.js | 19597-19686 | 13 | GROUND3D_LIVE, GROUND3D |
-| 188-more3d-look-lab.js | 19687-19735 | 7 | MORE3D |
-| 188-island-tidy-and-gfx.js | 19736-19773 | 5 | ISLAND_STORE |
-| 188-menu-groups.js | 19774-19800 | 4 |  |
-| 188-prologue-newgame.js | 19801-19844 | 5 |  |
-| 188-ibup-look-lab.js | 19845-19862 | 2 | IBUP_LIVE, IBUP |
-| 188-qgate-look-lab.js | 19863-19890 | 2 | QGATE_LIVE, QGATE |
-| 188-rebuild-quests.js | 19891-19922 | 4 | REBUILD |
-| 188-island-fun.js | 19923-20035 | 16 | FUN, RIDE_LIVE |
-| 188-paths3d-look-lab.js | 20036-20066 | 3 | PATHS3D |
-| 188-engine-terrain.js | 20067-20186 | 18 | GAMMA, lin, DEF, create |
-| 188-engine-foliage.js | 20187-20332 | 24 | GAMMA, rnd, canvas, tuftTex, leafTex, WIND, swayMat, cards, crown, merge |
-| 188-engine-road.js | 20333-20625 | 46 | GAMMA, TY, lin, asphalt, RWM, rwTex, rwBarrier, create |
-| 188-engine-building.js | 20626-20891 | 43 | GAMMA, lin, box, GLASS, tiles, TC, signTex, windowPart, doorPart, LACE |
-| 188-engine-props.js | 20892-21084 | 33 | GAMMA, M, box, SHADOW_ONLY, poleShadow, cyl, sph, signTex, STYLE, woodTex |
-| 188-woodsign-look-lab.js | 21085-21089 | 0 | WOODSIGN_LIVE |
-| 188-engine-vehicle.js | 21090-21379 | 42 | GAMMA, lin, MC, GLASS, mesh, box, cyl, prof, tex, decal |
-| 188-engine-life.js | 21380-21530 | 28 | GAMMA, lin, msh, SPH, SKIN, FOLK, FOLK_ON, folkHead, HIVIS, person |
-| 188-engine-waterlife.js | 21531-21576 | 8 | GAMMA, lin, rnd, create |
-| 188-engine-sky.js | 21577-21650 | 11 | C, WX, create |
-| 188-engine-streams.js | 21651-21994 | 43 | create, ENC, root, rnd, hash, vn, fbm, N, scarpZ, baseH |
-| 188-engine-campkit.js | 21995-22227 | 26 | create, W, grad, MC, INK, mesh, ink, cnv, pick, hot |
-| 188-engine-anime.js | 22228-22527 | 42 | GAMMA, V, grad, RIM, cel, INK, cnv, part, SPH, lathe |
-| 188-anime-cast.js | 22528-22585 | 6 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
-| 188-engine-trees.js | 22586-22933 | 26 | create, V, rng, mk, randUnit, BX, INFO, U, windify, limb |
-| 188-engine-minekit.js | 22934-23061 | 15 | create, L2, grad, MC, VC, INK, mesh, ink, B, CY |
-| 188-engine-stationkit.js | 23062-23238 | 25 | create, L2, grad, MC, INK, mesh, B, CY, grp, seed |
-| 188-engine-decokit.js | 23239-23468 | 40 | GAMMA, make, META, create, PACKS |
-| 188-engine-garden.js | 23469-23814 | 46 | KINDS, PROPS, QL, create |
-| 188-engine-wharf.js | 23815-24013 | 25 | create, root, L2, grad, MC, GLOW, INK, seed, mesh, B |
-| 188-engine-timberkit.js | 24014-24383 | 53 | create, ENC, seed, V, grad, TS, cv, R0, TX, toon |
-| 188-engine-islandmap.js | 24384-24603 | 35 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
-| 188-lushisland-look-lab.js | 24604-24706 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
-| 188-groves-look-lab.js | 24707-24790 | 11 | GROVES_LIVE, GROVES |
-| 188-camlock.js | 24791-24814 | 2 | CAMLOCK_LIVE, CAMTILT |
-| 188-engmap-look-lab.js | 24815-24872 | 9 | ENGMAP_LIVE, ENGMAP |
-| 188-ibmap-look-lab.js | 24873-25082 | 108 | embedded data, do not open |
-| 188-bmlook-look-lab.js | 25083-25115 | 4 | GDETAIL_LIVE |
-| 188-open-sea-ships-and-captain-ned.js | 25116-25237 | 21 | SHIPS, OPENSEA |
-| 188-boat-shop-and-wandering-boats.js | 25238-25323 | 15 | BOATS |
-| 188-boat-race.js | 25324-25430 | 13 | RACE_LIVE, RACE |
-| 188-boat-home.js | 25431-25443 | 1 | BOATHOME_LIVE |
-| 188-island-transport-fix.js | 25444-25466 | 2 |  |
-| 188-cafe2-look-lab.js | 25467-25533 | 8 | CAFE2_LIVE, CAFE2 |
-| 188-cafebm-look-lab.js | 25534-25561 | 2 | CAFEBM_LIVE, CAFEBM |
-| 188-cafeglb-look-lab.js | 25562-25593 | 3 | CAFEGLB_LIVE, CAFEGLB |
-| 188-camppark-look-lab.js | 25594-25647 | 8 | CAMPPARK_LIVE, CAMPPARK |
-| 188-bricktown.js | 25648-25826 | 20 | BRICK_LIVE, BRICK |
-| 188-bricktown2-look-lab.js | 25827-25969 | 19 | BRICKRAIL_LIVE, GOLDST_LIVE, GOLDST |
-| 188-campfish-quest.js | 25970-26032 | 8 |  |
-| 188-fish2-look-lab.js | 26033-26088 | 7 | FISH2_LIVE, FISH2 |
-| 188-menu-unlocks.js | 26089-26098 | 1 |  |
-| 188-offroad.js | 26099-26116 | 2 |  |
-| 188-oldbits-off.js | 26117-26158 | 5 | OLDBITS_OFF |
-| 188-train-onrail.js | 26159-26183 | 2 | TRAINRAIL_LIVE |
-| 188-worldmap-look-lab.js | 26184-26484 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
-| 188-style-studio-look-lab.js | 26485-26728 | 30 | STYLE_LIVE, ST, CAT, BY, CATS, D, store, owns, specFor, dressGame |
-| 188-town3d-look-lab.js | 26729-26819 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
-| 188-rail2-look-lab.js | 26820-27112 | 39 | RAIL2_LIVE, RAIL2 |
-| 188-stationpx-look-lab.js | 27113-27194 | 11 | STATIONPX_LIVE, STPX |
-| 188-ride2-look-lab.js | 27195-27390 | 21 | RIDE2_LIVE, init |
-| 188-campfun-look-lab.js | 27391-27485 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-newquests-look-lab.js | 27486-27824 | 51 | NQ_LIVE, NQ |
-| 188-cafe-area-settle.js | 27825-27843 | 2 |  |
-| 188-camp-atv.js | 27844-27872 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 27873-27894 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 27895-27954 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 27955-28004 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 28005-28037 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 28038-28110 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 28111-28141 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 28142-28158 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 28159-28169 | 2 |  |
-| 188-auth.js | 28170-28253 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 28254-28289 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 28290-28333 | 7 | IB_LIVE |
-| 188-gusdesk.js | 28334-28370 | 4 | GUSDESK |
-| 188-bizfood.js | 28371-28404 | 4 | BIZFOOD |
-| 188-takeme.js | 28405-28462 | 6 | TAKEME |
-| 188-movepad.js | 28463-28497 | 3 | MOVEPAD |
-| 188-garage-look-lab.js | 28498-28739 | 33 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
-| 188-cafebuilder-look-lab.js | 28740-28960 | 31 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-howto-look-lab.js | 28961-29062 | 15 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 29063-29298 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-freo-ticketoffice.js | 29299-29345 | 5 | TIX_LIVE, TIX |
-| 188-farm-look-lab.js | 29346-29556 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
-| 188-shedroom-look-lab.js | 29557-29799 | 36 | SHEDROOM_LIVE, QSHED |
-| 188-haul-look-lab.js | 29800-29899 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 29900-30125 | 32 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 30126-30146 | 2 |  |
-| 188-rod-from-gus.js | 30147-30161 | 2 |  |
-| 188-gofish-quest.js | 30162-30181 | 2 |  |
-| 188-garden-quest.js | 30182-30216 | 4 |  |
-| 188-hud2-look-lab.js | 30217-30589 | 56 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 30590-30607 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 30608-30644 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 30645-30695 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 30696-30729 | 4 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 30730-30773 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 30774-30853 | 9 | DECOSHOP_LIVE, DSHOP |
-| 188-wharf2-look-lab.js | 30854-30944 | 12 | WHARF2_LIVE, WHARF2 |
-| 188-wharf-gus.js | 30945-30977 | 3 | WHARFGUS_LIVE |
-| 188-wharfplaza-look-lab.js | 30978-31047 | 8 | WHARFPLAZA_LIVE, WPZ |
-| 188-hq-rottnest.js | 31048-31090 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 31091-31116 | 4 |  |
-| 188-map2.js | 31117-31312 | 26 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 31313-31339 | 3 |  |
-| 188-theme-intro.js | 31340-31386 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31387-31548 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31549-31646 | 10 | WREG |
-| 188-timber-flag.js | 31647-31654 | 1 |  |
-| 188-edges-look-lab.js | 31655-31813 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31814-32041 | 31 |  |
-| 188-cbd2-look-lab.js | 32042-32116 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32117-32336 | 35 |  |
-| 188-worldmap2-look-lab.js | 32337-32479 | 19 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32480-32837 | 49 | TIMBER_LIVE, TIMBER |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32838-32859 | 3 | SHOT |
+| 066-overlays.js | 5451-5554 | 30 | showOverlay, hideOverlays, closeOverlays, openWish, hqTpSpot, hqTpTarget, hqTpButton, hqTeleport, jHas, RW_MULT |
+| 066-round-minimap.js | 5555-5568 | 2 | ROUNDMM_LIVE, ROUNDMM |
+| 067-maps-quest-guidance.js | 5569-5709 | 24 | mmC, MM, mmFW, MAP_LABELS, mapper, SPB, renderSPBase, spMini, renderMapBase, mmBase |
+| 068-island-scale-spread-island-out-runs-on.js | 5710-5752 | 4 | islandWarp, islandData |
+| 069-camera-render.js | 5753-5838 | 13 | camTarget, TITLE_SHOTS, MIR, updateMirror, updateCamera, ambient, last, errShown, reportErr, safeRun |
+| 070-island-scale-wave-a-settlement-heritag.js | 5839-5997 | 28 | WAV1, islGround, islGroundBlock, islAddGround, ISC, iscGrid, islOldLake, islSiteOK, islFindSite, islClear |
+| 071-island-scale-wave-b-north-coast-bays-s.js | 5998-6066 | 10 | WB, wbS, SPOT, spotOpen, spotPos, spotTick, spotXY, spotTap, spotClose, srand |
+| 072-inside-oliver-hill-tunnels-with-a-torc.js | 6067-6207 | 24 | tunnelDraw, tunnelTour, wbTargets, WB_SPOT, wbSmin, wbCoastZ, wbGrad, wbCarve, wbClearWet, wbUmbrella |
+| 073-island-scale-wave-c-salmon-bay-henriet.js | 6208-6253 | 8 | WC, wcS, binoWrap, seaView, WHALE_ART, lookoutWatch, SEAL_ART, sealView |
+| 074-snorkelling-out-to-old-wreck-at-henrie.js | 6254-6325 | 13 | WRECK_ART, wreckDive, wcTargets, WC_SPOT |
+| 075-island-scale-phase-6-six-island-lookou.js | 6326-6407 | 14 | LK, lkS, VISTA_ART, vistaDraw, LOOKOUTS, lkDone, lkView, lkTargets, lkTrail, lkPlatform |
+| 076-phase-8-east-cape-and-south-point-get.js | 6408-6467 | 10 | P8, p8S, BIRD_ART, birdHide, p8Targets, P8_SPOT |
+| 077-perth-cbd-city-across-river-from-south.js | 6468-6597 | 24 | CBDB, CBD, cbdWalk, cbdNPC, bellView, cbdTargets, ferryCross, cbdArrive, CBD_SPOT |
+| 078-city-detail-for-perth-cbd-a-look-lab-l.js | 6598-7021 | 52 | CITY_DETAIL_LIVE, CDET |
+| 079-part.js | 7022-7049 | 3 |  |
+| 080-perth-airport-look-lab-area-lab-or-air.js | 7050-7200 | 21 | AIR_LIVE, AIR, AIRB, airWalk |
+| 081-hooks-zone-travel-map-story.js | 7201-7437 | 34 | FREO_DETAIL_LIVE, FHOMES_LIVE, FDET |
+| 082-more-from-paul-s-perth-photos-same-loo.js | 7438-7506 | 8 |  |
+| 083-fremantle-map-closer-to-real-town-same.js | 7507-7582 | 11 | FREO_LAND |
+| 084-st-george-s-cathedral-on-st-georges-te.js | 7583-7630 | 5 |  |
+| 085-fremantle-from-paul-s-street-photos-sa.js | 7631-7771 | 20 | FREO2_LIVE |
+| 086-fremantle-town-plan-same-look-lab-laye.js | 7772-7893 | 15 |  |
+| 087-perth-cbd-fill-empty-corners-same-look.js | 7894-7951 | 7 |  |
+| 088-perth-cbd-busy-footpaths-same-look-lab.js | 7952-8033 | 10 |  |
+| 089-fremantle-opened-up-look-lab-lab-or-fr.js | 8034-8350 | 45 | FREO4_LIVE, FREO5_LIVE |
+| 090-island-loop-bus-a-19-stop-loop-bus-lik.js | 8351-8396 | 6 | XPL_STOPS, XPL, islInland, coachRide, coachMinutes |
+| 090-phase2-settlement-to-builder-cafe.js | 8397-8409 | 1 | PHASE2_LIVE, PHASE2, JETTYMOVE |
+| 091-tidy-island-after-it-grows-nothing-on.js | 8410-8519 | 13 | flipIslandSigns, hot |
+| 092-live-mode-live-1-kip-runs-caf-on-his-o.js | 8520-8594 | 8 | LIVEM |
+| 093-look-lab-landscape-layers-of-each-real.js | 8595-8780 | 25 | LAB |
+| 094-hd-plants-every-tree-bush-flower-and-g.js | 8781-8848 | 8 | PLANT_HD, plantHD, plantSway, plantHDApply |
+| 096-roo-road-rescue-cars-3d-shared-with-qu.js | 8849-9009 | 17 | RRR, stdM, glowTex, CARS, PLATES, makeCar3 |
+| 097-car-dealership-on-teddington-rd-victor.js | 9010-9088 | 10 | DEALER_LIVE, DEALER, DEALER_STOCK, CAR_SPR, carSel |
+| 098-world-map-engine-shared-with-mockup.js | 9089-9162 | 8 | wmBuild, W, rnd, mask, pM, dist, land, nearWater, base, P |
+| 099-sprites.js | 9163-9211 | 6 | spr, KP, KIP, IC, CP, CAR, BOAT, GULL, wmPath, kip |
+| 100-loop.js | 9212-9257 | 5 | last, frame, label, perth, aus |
+| 101-city-walls-and-world-map-look-lab-lab.js | 9258-9397 | 21 | WORLD_LIVE, OW3D_ON, TOWN_LINK, TOWN_NAME, linkTo, linkSignText, WORLD, SIGNS_LIVE, ROAD_Z, SIGN_DEF |
+| 102-3d-overworld-paul-approved-oct-2026-re.js | 9398-9414 | 7 | WORLD3D_LIVE, OW_LOOK2_LIVE, OW_GM_ENG, OWR2_LIVE, OW_SUB2, OW3D_CSS, OW3D_HTML, OW3DBuild, OPEN, $ |
+| 103-const-real-w-600-h-400-land-4aaab.js | 9415-9415 | 117 | embedded data, do not open |
+| 104-const-g-lon-lat-lon-115-73-25-wx-lat-3.js | 9416-9454 | 5 | G, LAND, ELEV, elevAt, landAt, EQB, DL, R, P, fade |
+| 105-const-owbk-lo-0-45-hi-1-2-main-w-300-h.js | 9455-9455 | 126 | embedded data, do not open |
+| 106-const-owbake-on-nobake-b-test-location.js | 9456-9470 | 2 | OWBAKE_ON, owBakeDec, BKM, bakeMain, OWBAKEV, OWBAKE2 |
+| 107-const-nd-nx0-40-cell-4-nw-120-nr-1108.js | 9471-9471 | 176 | embedded data, do not open |
+| 108-paul-nov-2026-country-drives-50-shorte.js | 9472-9526 | 7 | NC |
+| 109-south-extension-look-lab-ow2-paul-nov.js | 9527-9531 | 0 | SOUTH |
+| 110-const-sd0-cell-6-nt0-300-nt-70-nr-729.js | 9532-9532 | 68 | embedded data, do not open |
+| 111-const-k-5-sd0-cell-k-sd0-nt0-k-sd0-la.js | 9533-9590 | 9 | CBDP, ROADS, AIRST, RAIL, segDist, onRoad, deckH, OWG_HOOK, DRV_R, drvPaint |
+| 112-three-js.js | 9591-9660 | 11 | cv, PIX, scene, lin, skyC, hemi, DETAIL, wc, wT, water |
+| 113-low-poly-helpers.js | 9661-9702 | 7 | MC, box, cone, cyl, sprite, blobTree, TREES, TOWNS, ring, town |
+| 114-kip-pixel-sprite-and-little-retro-car.js | 9703-9747 | 9 | kipFrames, kipT, kip, shadow, CARBODY, ST, DRAWS, keys, stick, TOUCH |
+| 115-driving-buttons-gas-brake-steer.js | 9748-9792 | 7 | DRV, mm, drawMini, resize, last, frame |
+| 116-north-extension-ground-sea-roads-edge.js | 9793-9975 | 26 | NORTHbuild, NORTHpost |
+| 117-town-look-on-3d-overworld-look-lab-ow2.js | 9976-10058 | 10 | OWT, OWTOWN, O, mkc, TX, PP, RK, shc, rng, HSH |
+| 118-1-pixel-facades-16-px-per-unit-town-pa.js | 10059-10107 | 5 | face, roofC, MP, MB, KWP, mitchD, railD, clearAt |
+| 119-2-houses-one-atlas-of-facades-old-inst.js | 10108-10222 | 16 | HW, hAt, WALLS, hDayT, houseGeo, houseMat, roofT, roofMat, SRC, tvSrc |
+| 120-4-outback-red-desert-inland-of-both-ma.js | 10223-10264 | 5 | X1, isOB, obD, obEdge, dune, OBH, obRamp, obMat, obGrid, obA |
+| 121-5-landmarks-in-miniature-towns-keep-th.js | 10265-10399 | 17 | T, hideOld, add, flat, blockB, tileC, tinC, gableGeo, towerTex, tower |
+| 122-fremantle-limestone-streets-with-veran.js | 10400-10446 | 9 |  |
+| 123-a-lighthouse-island-across-water-west.js | 10447-10595 | 24 | CL_S, gate2, OWTHIN |
+| 124-9-suburbs-rebuilt-paul-nov-2026-fewer.js | 10596-10742 | 20 | OWSUB, TS0, hs, rnd, BK, addSeg, addPL, rdD, fwD, TAV |
+| 125-2-geometry-merged-per-chunk-base-far-n.js | 10743-10825 | 12 | GB, rq, rsub, FR, W3, box, all, hip, gableR, cyl |
+| 126-3-plan-arterial-grid-suburbs-cells-cen.js | 10826-10939 | 15 | CX, zLo, cbd, I0, cellOf, CELLS, isCell, ART, artOK, runs |
+| 127-5-coast-towns-north-and-south-a-main-s.js | 10940-10989 | 7 | COAST, coastTown, RIBX, footOn, ribNear, AJ |
+| 127b-fremantle-centre-look-lab.js | 10990-11022 | 5 |  |
+| 127c-kwinana-exits-look-lab.js | 11023-11054 | 5 |  |
+| 127d-tee-junctions-look-lab.js | 11055-11082 | 3 | TEE3 |
+| 127e-road-audit-fixes-look-lab.js | 11083-11106 | 4 |  |
+| 127f-fremantle-simple-roads-look-lab.js | 11107-11140 | 4 |  |
+| 128-street-ends-and-crossings-paul-nov-202.js | 11141-11287 | 19 | APR, AB, BULB, nH, HOUSES, markBlock, lotDetail |
+| 129-7-local-centres.js | 11288-11352 | 8 | F_ANG, signC, bldg, centre, centreDetail, coastCentre, parkDetail |
+| 130-8-freeway-extras-noise-walls-where-hou.js | 11353-11404 | 8 | RAMPS, tD, MAT, mk, built, buildDet, bG, LM, tick, bySt |
+| 131-6-ground-crisp-grain-near-kip-towns-ro.js | 11405-11463 | 9 | grainVS, GU, grainFS, addGrain |
+| 132-9-roads-that-join-connectors-from-ever.js | 11464-11657 | 35 |  |
+| 133-roads-as-one-system-paul-nov-2026-kit.js | 11658-11739 | 16 |  |
+| 133b-owroads2-one-network-look-lab.js | 11740-11741 | 0 |  |
+| 134-8-light-render-to-a-target-then-towns.js | 11742-11791 | 8 | rt, post, pScene, vs |
+| 134b-ow-3d-trees-look-lab-toon.js | 11792-11875 | 14 | OW3T, owTree3dScan, owTree3dTick, owTree3dInit, owToonCar |
+| 134c-ow-editor-look-lab.js | 11876-12149 | 55 |  |
+| 134d-owengine-look-lab.js | 12150-12347 | 39 | OWENGINE_LIVE |
+| 135-regional-towns-paul-nov-2026-every-coa.js | 12348-12542 | 24 | L2, L2hash, L2paint, L2objects |
+| 137-ref-look-lab-lab-or-ref-paul-s-photos.js | 12543-12680 | 20 | REF_LIVE |
+| 138-map-editor-look-lab-open-game-with-edi.js | 12681-12787 | 17 | EDIT_ON, mapEditorMake |
+| 139-stations-and-ports-paul-oct-2026-walk.js | 12788-12976 | 23 | HUBS, openHub, hubGo, MTR_LIVE, MTR, mtrPZ, mtrBuild |
+| 140-train-cycle-in-doors-open-wait-doors-s.js | 12977-13040 | 6 | mtrTrainTick, mtrDoorAt, mtrBoardMenu, mtrGo, mtrRideTick, mtrHop |
+| 141-see-through-roofs-and-walls-between-ca.js | 13041-13081 | 5 | _mtrRay, mtrSeeList, mtrSeeThrough, TOURS, TOUR_DESK |
+| 142-const-tour-page-u003c-doctype-html-u00.js | 13082-13082 | 51 | embedded data, do not open |
+| 143-function-opentours-opentravel-day-tour.js | 13083-13135 | 7 | openTours, TOUR, startTour, endTour, TRIP_BUILD, X1, R, cl, MC, put |
+| 144-desert-loop-one-way-sandy-and-desert-v.js | 13136-13198 | 6 | V3, LOOP, TRAIL, LOOPL, LP, dfield, DFL, fget, loopD, inR |
+| 145-spires-ten-shapes-sculpted-and-ao-bake.js | 13199-13199 | 0 |  |
+| 146-const-spd-spirea-p-jqjq-waa5gfq-oaiqfq.js | 13200-13200 | 24 | embedded data, do not open |
+| 147-const-b64-s-t-const-bin-atob-s-u-new-u.js | 13201-13258 | 6 | b64, stoneTile, STEX, SPM, SHAPES, KEEP, free, SGRID, spAdd, spHit |
+| 148-discovery-centre-limestone-blocks-a-sa.js | 13259-13346 | 12 | litMat, STONE, h0, boardTex, SIGNMATS, board, BOARDS, loopSpot |
+| 149-car-park-pale-bitumen-white-bays-timbe.js | 13347-13394 | 6 | PIC |
+| 150-coastal-heath-and-low-trees-pixel-shru.js | 13395-13479 | 11 | PL, HP, HEATH, LTREE, PSH, plantAt, vanSide, vanEnd, pxF, car |
+| 151-animals-emus-painted-like-kip-light-fr.js | 13480-13522 | 6 | emu32, tod, pinSave, reward, readBoard, SUN |
+| 152-life-sunset-glow-emus-at-dusk-kangaroo.js | 13523-13553 | 3 | EMU, _c |
+| 153-var-esp-d-x0-1260-z0-60-nx-201-nz-131.js | 13554-13554 | 68 | embedded data, do not open |
+| 154-v-p-aooan-se6og4uooa6uroo-ngfhc0xxyfyb.js | 13555-14163 | 88 | TRIP_BUILD |
+| 155-part.js | 14164-14165 | 0 | TRIP_BUILD |
+| 156-lancelin-sand-dunes-zone-lan-x-850-970.js | 14166-14169 | 0 |  |
+| 157-const-lan-data-x0-830-z0-75-nx-161-nz.js | 14170-14170 | 82 | embedded data, do not open |
+| 158-const-d-lan-data-x0-d-x0-z0-d-z0-nx-d.js | 14171-14739 | 73 |  |
+| 159-day-trip-busselton-jetty-zone-bus-x-11.js | 14740-15468 | 103 | TRIP_BUILD |
+| 160-day-trip-cervantes-zone-cer-x-1450-157.js | 15469-16037 | 80 | TRIP_BUILD |
+| 161-regional-towns-paul-nov-2026-one-small.js | 16038-16461 | 59 | RTOWN, TRIP_BUILD |
+| 162-part.js | 16462-16463 | 0 |  |
+| 163-day-trip-places-look-lab-trip-paul-nov.js | 16464-16514 | 6 | TRIP_LIVE, TRIPS, TRIP_BUILD, tripOf, tripWalk, tripH, OWTRIP, owTripEnter, owTripBack, tripEnsure |
+| 164-regional-towns-paul-nov-2026-outer-wor.js | 16515-16554 | 5 | PXPAL, PXSNAP, pxSnap, pxSnapCanvas, pxImgHash, pxRedrawn, pxSnapHex |
+| 165-a-pixel-face-for-a-plain-coloured-prop.js | 16555-16596 | 6 | pxFace, PXGLASS, pxGlassy, pxOneLook, pxPopTick |
+| 166-albany-highway-like-paul-s-photos-look.js | 16597-16774 | 22 | VP2_ON, vp2Build, BLD3_ON, pxbBuild_kingstown |
+| 167-perth-station-pixel-look-1890s-front-i.js | 16775-17181 | 44 | pxbBuild_perthstn, pxbBuild_freohotel |
+| 168-paul-perth-library-shared-with-every-p.js | 17182-17245 | 3 | P |
+| 169-light-from-above-inside-a-blob-of-foli.js | 17246-17287 | 2 | MC, T |
+| 170-render-mode-default-srgb-output-meshst.js | 17288-17344 | 6 | MODE, Mat, colr, PPM, cv, px, S, sh, tex, MAT |
+| 171-cut-out-card-leaves-lace-grass-alpha-t.js | 17345-17435 | 13 | card, sign, RAMPS, leafCanvas, crown, barkCanvas, trunk, grassCanvas, reg, light |
+| 172-island-cottage-limestone-or-board-plas.js | 17436-17482 | 7 |  |
+| 173-ppl-lib-end.js | 17483-17635 | 19 | cwWalk, cwBuild, CW |
+| 174-wellington-st-four-lanes-with-a-median.js | 17636-17697 | 8 | wel4Build, pxbLaneClear |
+| 175-skewed-roofs-paul-nov-2026-a-four-side.js | 17698-17799 | 15 | pxFixDiamonds, SEA2_LIVE, whale32, spout32, BOAT, sea2Build, sea2Place, seaBounds, sea2Water, sea2Tick |
+| 176-rottnest-declutter-paul-nov-2026-littl.js | 17800-17861 | 8 | pxDeclutter, SP2_LIVE, spBuild_sky |
+| 177-detail-2-look-lab-det2-paul-nov-2026-s.js | 17862-17917 | 9 | DET2_LIVE, det2Build |
+| 178-towns-with-room-to-breathe-look-lab-to.js | 17918-18099 | 23 | T2, t2Tex, t2Lit, T2M, t2Col, t2Zone, T2V, town2Mark |
+| 179-1-fewer-houses-south-perth-bungalows-a.js | 18100-18144 | 6 | town2Thin |
+| 180-a-rebuilt-fremantle-cottage-every-face.js | 18145-18214 | 11 | t2Cottage, t2Fence, t2Like, t2Garden |
+| 181-2-richer-roofs-doors-and-windows-on-to.js | 18215-18297 | 13 | town2Skin, town2Painter, town2QDetail, town2QRim, town2Quokka |
+| 182-perth-houses-from-roo-road-rescue-look.js | 18298-18354 | 5 | T3H |
+| 183-build-one-house-kind-brick-cottage-fed.js | 18355-18466 | 13 | t3House, t3Plant |
+| 184-south-perth-filler-houses-become-roo-r.js | 18467-18721 | 36 | town3Houses, mapfixBuild, mapfixSquareSP, mapfixFreoShops, pxbSig, pxbScene, PXB_DOORS, pxbSee, pxbDoorsTick |
+| 185-home3-look-lab-home2-paul-nov-2026-hom.js | 18722-18787 | 6 | H3, h3Away, h3Init, h3Trip, h3LanPaint, h3BoatIn, h3BoatPos, h3BoatTick, h3BoatOut, h3StnIn |
+| 186-home4-paul-nov-2026-home-screen-shows.js | 18788-18846 | 8 | H4, h4Busy, H4_BUILD, h4Step, h4Pass, h4Mark, t2Targets, pxbCatchUp, pxbTick, tex3Scene |
+| 187-account-cloud-save-ranking-shop.js | 18847-18863 | 2 | ACCT_LIVE, SHOP_LINKS, PACKS, AUTH, premList, premHas, premGrant |
+| 188-garden-meadow-look-lab-toon.js | 18864-18933 | 8 | GARDEN_MEADOW_LIVE, GARDEN_MEADOW |
+| 188-tree3d-leaf-card-trees-look-lab-tree3d.js | 18934-19087 | 20 | TREE3D_LIVE, NATIVE_LIVE, NATIVE_PAL, TREE3D |
+| 188-toon-characters-look-lab-toon.js | 19088-19179 | 11 | TOON_LIVE, TOON, FOLK3D_LIVE |
+| 188-paint-look-look-lab-toon.js | 19180-19235 | 5 | PAINT_LIVE, PAINT |
+| 188-sea-beach-look-lab-toon.js | 19236-19308 | 8 | SEA3_LIVE, SEA3 |
+| 188-sea-real-engine-look-lab-sea4.js | 19309-19491 | 25 | SEA4_LIVE, SEA4, C, SR, create |
+| 188-fast-look-lab.js | 19492-19522 | 3 | FAST_LIVE, FAST |
+| 188-speed-rottnest.js | 19523-19560 | 3 | SPEED_LIVE, SPEED |
+| 188-lite-look-lab.js | 19561-19597 | 3 | LITE_LIVE, LITE |
+| 188-ground3d-look-lab.js | 19598-19687 | 13 | GROUND3D_LIVE, GROUND3D |
+| 188-more3d-look-lab.js | 19688-19736 | 7 | MORE3D |
+| 188-island-tidy-and-gfx.js | 19737-19774 | 5 | ISLAND_STORE |
+| 188-menu-groups.js | 19775-19801 | 4 |  |
+| 188-prologue-newgame.js | 19802-19845 | 5 |  |
+| 188-ibup-look-lab.js | 19846-19863 | 2 | IBUP_LIVE, IBUP |
+| 188-qgate-look-lab.js | 19864-19891 | 2 | QGATE_LIVE, QGATE |
+| 188-rebuild-quests.js | 19892-19923 | 4 | REBUILD |
+| 188-island-fun.js | 19924-20036 | 16 | FUN, RIDE_LIVE |
+| 188-paths3d-look-lab.js | 20037-20067 | 3 | PATHS3D |
+| 188-engine-terrain.js | 20068-20187 | 18 | GAMMA, lin, DEF, create |
+| 188-engine-foliage.js | 20188-20333 | 24 | GAMMA, rnd, canvas, tuftTex, leafTex, WIND, swayMat, cards, crown, merge |
+| 188-engine-road.js | 20334-20626 | 46 | GAMMA, TY, lin, asphalt, RWM, rwTex, rwBarrier, create |
+| 188-engine-building.js | 20627-20892 | 43 | GAMMA, lin, box, GLASS, tiles, TC, signTex, windowPart, doorPart, LACE |
+| 188-engine-props.js | 20893-21085 | 33 | GAMMA, M, box, SHADOW_ONLY, poleShadow, cyl, sph, signTex, STYLE, woodTex |
+| 188-woodsign-look-lab.js | 21086-21090 | 0 | WOODSIGN_LIVE |
+| 188-engine-vehicle.js | 21091-21380 | 42 | GAMMA, lin, MC, GLASS, mesh, box, cyl, prof, tex, decal |
+| 188-engine-life.js | 21381-21531 | 28 | GAMMA, lin, msh, SPH, SKIN, FOLK, FOLK_ON, folkHead, HIVIS, person |
+| 188-engine-waterlife.js | 21532-21577 | 8 | GAMMA, lin, rnd, create |
+| 188-engine-sky.js | 21578-21651 | 11 | C, WX, create |
+| 188-engine-streams.js | 21652-21995 | 43 | create, ENC, root, rnd, hash, vn, fbm, N, scarpZ, baseH |
+| 188-engine-campkit.js | 21996-22228 | 26 | create, W, grad, MC, INK, mesh, ink, cnv, pick, hot |
+| 188-engine-anime.js | 22229-22528 | 42 | GAMMA, V, grad, RIM, cel, INK, cnv, part, SPH, lathe |
+| 188-anime-cast.js | 22529-22586 | 6 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
+| 188-engine-trees.js | 22587-22934 | 26 | create, V, rng, mk, randUnit, BX, INFO, U, windify, limb |
+| 188-engine-minekit.js | 22935-23062 | 15 | create, L2, grad, MC, VC, INK, mesh, ink, B, CY |
+| 188-engine-stationkit.js | 23063-23239 | 25 | create, L2, grad, MC, INK, mesh, B, CY, grp, seed |
+| 188-engine-decokit.js | 23240-23469 | 40 | GAMMA, make, META, create, PACKS |
+| 188-engine-garden.js | 23470-23815 | 46 | KINDS, PROPS, QL, create |
+| 188-engine-wharf.js | 23816-24014 | 25 | create, root, L2, grad, MC, GLOW, INK, seed, mesh, B |
+| 188-engine-timberkit.js | 24015-24384 | 53 | create, ENC, seed, V, grad, TS, cv, R0, TX, toon |
+| 188-engine-islandmap.js | 24385-24604 | 35 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
+| 188-lushisland-look-lab.js | 24605-24707 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
+| 188-groves-look-lab.js | 24708-24791 | 11 | GROVES_LIVE, GROVES |
+| 188-camlock.js | 24792-24815 | 2 | CAMLOCK_LIVE, CAMTILT |
+| 188-engmap-look-lab.js | 24816-24873 | 9 | ENGMAP_LIVE, ENGMAP |
+| 188-ibmap-look-lab.js | 24874-25083 | 108 | embedded data, do not open |
+| 188-bmlook-look-lab.js | 25084-25116 | 4 | GDETAIL_LIVE |
+| 188-open-sea-ships-and-captain-ned.js | 25117-25238 | 21 | SHIPS, OPENSEA |
+| 188-boat-shop-and-wandering-boats.js | 25239-25324 | 15 | BOATS |
+| 188-boat-race.js | 25325-25431 | 13 | RACE_LIVE, RACE |
+| 188-boat-home.js | 25432-25444 | 1 | BOATHOME_LIVE |
+| 188-island-transport-fix.js | 25445-25467 | 2 |  |
+| 188-cafe2-look-lab.js | 25468-25534 | 8 | CAFE2_LIVE, CAFE2 |
+| 188-cafebm-look-lab.js | 25535-25562 | 2 | CAFEBM_LIVE, CAFEBM |
+| 188-cafeglb-look-lab.js | 25563-25594 | 3 | CAFEGLB_LIVE, CAFEGLB |
+| 188-camppark-look-lab.js | 25595-25648 | 8 | CAMPPARK_LIVE, CAMPPARK |
+| 188-bricktown.js | 25649-25827 | 20 | BRICK_LIVE, BRICK |
+| 188-bricktown2-look-lab.js | 25828-25970 | 19 | BRICKRAIL_LIVE, GOLDST_LIVE, GOLDST |
+| 188-campfish-quest.js | 25971-26033 | 8 |  |
+| 188-fish2-look-lab.js | 26034-26089 | 7 | FISH2_LIVE, FISH2 |
+| 188-menu-unlocks.js | 26090-26099 | 1 |  |
+| 188-offroad.js | 26100-26117 | 2 |  |
+| 188-oldbits-off.js | 26118-26159 | 5 | OLDBITS_OFF |
+| 188-train-onrail.js | 26160-26184 | 2 | TRAINRAIL_LIVE |
+| 188-worldmap-look-lab.js | 26185-26485 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
+| 188-style-studio-look-lab.js | 26486-26729 | 30 | STYLE_LIVE, ST, CAT, BY, CATS, D, store, owns, specFor, dressGame |
+| 188-town3d-look-lab.js | 26730-26820 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
+| 188-rail2-look-lab.js | 26821-27113 | 39 | RAIL2_LIVE, RAIL2 |
+| 188-stationpx-look-lab.js | 27114-27195 | 11 | STATIONPX_LIVE, STPX |
+| 188-ride2-look-lab.js | 27196-27391 | 21 | RIDE2_LIVE, init |
+| 188-campfun-look-lab.js | 27392-27486 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-newquests-look-lab.js | 27487-27825 | 51 | NQ_LIVE, NQ |
+| 188-cafe-area-settle.js | 27826-27844 | 2 |  |
+| 188-camp-atv.js | 27845-27873 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 27874-27895 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 27896-27955 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 27956-28005 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 28006-28038 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 28039-28111 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 28112-28142 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 28143-28159 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 28160-28170 | 2 |  |
+| 188-auth.js | 28171-28254 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 28255-28290 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 28291-28334 | 7 | IB_LIVE |
+| 188-gusdesk.js | 28335-28371 | 4 | GUSDESK |
+| 188-bizfood.js | 28372-28405 | 4 | BIZFOOD |
+| 188-takeme.js | 28406-28463 | 6 | TAKEME |
+| 188-movepad.js | 28464-28498 | 3 | MOVEPAD |
+| 188-garage-look-lab.js | 28499-28740 | 33 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
+| 188-cafebuilder-look-lab.js | 28741-28961 | 31 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 28962-29063 | 15 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 29064-29299 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-freo-ticketoffice.js | 29300-29346 | 5 | TIX_LIVE, TIX |
+| 188-farm-look-lab.js | 29347-29557 | 26 | FARM_LIVE, FARM2_LIVE, FARM |
+| 188-shedroom-look-lab.js | 29558-29800 | 36 | SHEDROOM_LIVE, QSHED |
+| 188-haul-look-lab.js | 29801-29900 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 29901-30126 | 32 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 30127-30147 | 2 |  |
+| 188-rod-from-gus.js | 30148-30162 | 2 |  |
+| 188-gofish-quest.js | 30163-30182 | 2 |  |
+| 188-garden-quest.js | 30183-30217 | 4 |  |
+| 188-hud2-look-lab.js | 30218-30590 | 56 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 30591-30608 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 30609-30645 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 30646-30696 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 30697-30730 | 4 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 30731-30774 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 30775-30854 | 9 | DECOSHOP_LIVE, DSHOP |
+| 188-wharf2-look-lab.js | 30855-30945 | 12 | WHARF2_LIVE, WHARF2 |
+| 188-wharf-gus.js | 30946-30978 | 3 | WHARFGUS_LIVE |
+| 188-wharfplaza-look-lab.js | 30979-31048 | 8 | WHARFPLAZA_LIVE, WPZ |
+| 188-hq-rottnest.js | 31049-31091 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 31092-31117 | 4 |  |
+| 188-map2.js | 31118-31313 | 26 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 31314-31340 | 3 |  |
+| 188-theme-intro.js | 31341-31387 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31388-31549 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31550-31647 | 10 | WREG |
+| 188-timber-flag.js | 31648-31655 | 1 |  |
+| 188-edges-look-lab.js | 31656-31814 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31815-32042 | 31 |  |
+| 188-cbd2-look-lab.js | 32043-32117 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32118-32337 | 35 |  |
+| 188-worldmap2-look-lab.js | 32338-32480 | 19 | WORLDMAP2_LIVE, WM2 |
+| 188-timbertown-look-lab.js | 32481-32838 | 49 | TIMBER_LIVE, TIMBER |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32839-32860 | 3 | SHOT |

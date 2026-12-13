@@ -34,12 +34,13 @@ function cbdSq(id){const q=SIDEQ.find(x=>x.id===id);return!!q&&sqStep(q)>=q.step
 function journeyState(){const ch=JOURNEY.map(c=>{const g=c.goals.map(x=>jHas(x[1]));return{c,g,n:g.filter(Boolean).length};});const tot=ch.reduce((a,x)=>a+x.c.goals.length,0),done=ch.reduce((a,x)=>a+x.n,0);let cur=ch.findIndex(x=>x.n<x.c.goals.length);if(cur<0)cur=ch.length-1;return{ch,tot,done,cur};}
 function renderJourney(L){const J=journeyState();const box=document.createElement('div');box.className='kj';
   const head=document.createElement('div');head.className='kjHead';const r=J_RANK[Math.min(J_RANK.length-1,J.cur)];head.innerHTML='<b></b><span></span><i><em></em></i>';head.querySelector('b').textContent='Kip’s rank: '+r;head.querySelector('span').textContent=J.done+' / '+J.tot+' journey goals';head.querySelector('em').style.width=Math.round(J.done/J.tot*100)+'%';box.appendChild(head);
-  J.ch.forEach((x,i)=>{const d=document.createElement('details');d.className='kjCh'+(x.n===x.c.goals.length?' done':i===J.cur?' cur':i>J.cur?' later':'');if(i===J.cur)d.open=true;
+  const later=J.ch.length-1-J.cur;J.ch.forEach((x,i)=>{if(i>J.cur&&x.n<x.c.goals.length)return;const d=document.createElement('details');d.className='kjCh'+(x.n===x.c.goals.length?' done':i===J.cur?' cur':i>J.cur?' later':'');if(i===J.cur)d.open=true;
     const s=document.createElement('summary');s.innerHTML='<b></b><span></span>';s.querySelector('b').textContent=(x.n===x.c.goals.length?'✓ ':i>J.cur?'\u{1F512} ':'')+x.c.t;s.querySelector('span').textContent=x.c.z+' · '+x.n+'/'+x.c.goals.length;d.appendChild(s);
     const lo=document.createElement('p');lo.className='kjLore';lo.textContent=x.c.lore;d.appendChild(lo);
     const ul=document.createElement('ul');x.c.goals.forEach((g,k)=>{const li=document.createElement('li');li.className=x.g[k]?'ok':'';const ck=document.createElement('i');ck.textContent=x.g[k]?'✓':'';const tx=document.createElement('span');tx.innerHTML='<b></b><small></small>';tx.querySelector('b').textContent=g[0];tx.querySelector('small').textContent=g[2];li.append(ck,tx);
       if(g[3]&&!x.g[k]&&QUESTS().some(q=>q.id===g[3]&&q.open)){const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='Quest';b.setAttribute('aria-label','Open quest for '+g[0]);b.onclick=()=>{hideOverlays();openQuest(g[3]);};li.appendChild(b);}
       ul.appendChild(li);});d.appendChild(ul);box.appendChild(d);});
+  if(later>0){const m=document.createElement('p');m.className='kjLore';m.style.textAlign='center';m.textContent='\u{1F512} More chapters open as Kip\u2019s story goes on.';box.appendChild(m);}
   L.appendChild(box);
   S.jdone=S.jdone||{};J.ch.forEach((x,i)=>{if(x.n===x.c.goals.length&&!S.jdone[i]){S.jdone[i]=1;const bonus=[50,100,200,400,800,2000][i]||100;S.coins+=bonus;save();setTimeout(()=>toast('★ '+x.c.t+' complete! +'+bonus+' coins',3.4),300);}});}
 function renderWish(){const L=$('#wishList');L.innerHTML='';
