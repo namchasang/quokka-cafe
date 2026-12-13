@@ -13,7 +13,7 @@ if(FRESH.on)(()=>{
   const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.6);}catch(e){return false;}};
   const inland=(x,z)=>{try{return IBMAP.landD?IBMAP.landD(x,z)>4:landD(x,z)>4;}catch(e){return true;}};
   const okAt=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){const px=x+i*.9,pz=z+j*.9;if(blocked(px,pz)||onRoad(px,pz)||!inland(px,pz))return false;}return true;};
-  function spot(){const o=IW(0,0);for(let r=17;r<=34;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+.4,x=o.x+Math.cos(t)*r,z=o.z+Math.sin(t)*r;if(okAt(x,z))return[x,z];}return null;}
+  function spot(){{const q=IBMAP.gp&&IBMAP.gp('gp_fresh');if(q)return[q.x,q.z];}const o=IW(0,0);for(let r=17;r<=34;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+.4,x=o.x+Math.cos(t)*r,z=o.z+Math.sin(t)*r;if(okAt(x,z))return[x,z];}return null;}
   function sign(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#fdf6e6';x.fillRect(0,0,256,64);x.strokeStyle='#2f6f9a';x.lineWidth=6;x.strokeRect(3,3,250,58);
     x.fillStyle='#2f6f9a';x.font='bold 34px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);const t=new THREE.CanvasTexture(c);return t;}
   function build(){const P=spot();if(!P)return false;const [x,z]=P;const g=new THREE.Group();
@@ -25,7 +25,7 @@ if(FRESH.on)(()=>{
     [[-2.6,'#e04a3a'],[2.6,'#f2a23a']].forEach(([a,c])=>{box(g,.9,.5,.7,'#c89a5a',a,.25,.7);for(let k=0;k<5;k++){const v=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),M(c));v.position.set(a-.25+(k%3)*.25,.6,.55+(k>2?.25:0));g.add(v);}});
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:sign('FRESH MARKET')}));sg.position.set(0,2.95,1.27);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
     g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
-    const o=IW(0,0);g.rotation.y=Math.atan2(o.x-x,o.z-z);/* the counter faces the café */
+    const o=IW(0,0);g.rotation.y=Math.atan2(o.x-x,o.z-z);/* the counter faces the café */{const q=IBMAP.gp&&IBMAP.gp('gp_fresh');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_fresh',x,z,g.rotation.y);}catch(e){}}
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);FRESH.g=g;FRESH.x=x;FRESH.z=z;
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y);FRESH.front=[x+fx*1.9,z+fz*1.9];
     try{colliders.push({x1:x-2.1,x2:x+2.1,z1:z-1.3,z2:z+1.3});}catch(e){}

@@ -22,7 +22,7 @@ if(DSHOP.on)(()=>{
   /* the side the camera looks from (ground plane, scene units): the shop's open front faces it so players see inside */
   const camDir=()=>{try{const sx=scene.scale.x||1,sz=scene.scale.z||1,dx=camera.position.x/sx-camTarget.x,dz=camera.position.z/sz-camTarget.z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l];}catch(e){return[0,1];}};
   /* best spot: free ground with a road or path a few steps in front (camera side), so the front faces both the walkers and the camera */
-  function spot(){const F=window.__FRESH,c=camDir(),C=[];
+  function spot(){{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)return[q.x,q.z];}const F=window.__FRESH,c=camDir(),C=[];
     const add=(x,z)=>{if(!okAt(x,z))return;let p=0;for(let r=3;r<=9;r+=1)if(onRoad(x+c[0]*r,z+c[1]*r)){p=1;break;}C.push([x,z,p]);};
     if(F&&F.g)for(let r=5;r<=16;r+=1)for(let a=0;a<24;a++){const t=a/24*6.283;add(F.x+Math.cos(t)*r,F.z+Math.sin(t)*r);if(C.some(q=>q[2]))break;}
     if(!C.length){const o=IW(0,0);for(let r=18;r<=36;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+1.3;add(o.x+Math.cos(t)*r,o.z+Math.sin(t)*r);}}
@@ -48,7 +48,7 @@ if(DSHOP.on)(()=>{
     /* real Deco Kit pieces on show in the front yard */
     try{const DK=DECOKIT.create({gammaOut:true});[['umbw',-1.9,3.0,0,'#7fcfb8'],['bistro',-1.9,3.0,0],['chairp',-2.6,3.0,1.57],['chairm',-1.2,3.0,-1.57],['palm',2.1,2.3,0],['planter',1.2,3.2,0],['lantern',2.6,3.4,0]].forEach(([k,a,b,r,c])=>{
       const q=DK.build(k,c);if(!q)return;q.position.set(a,0,b);q.rotation.y=r||0;q.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(q);});}catch(e){console.warn('decoshop pieces',e);}
-    const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);/* the open front faces the camera side (and the path, when spot() found one there) */
+    const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_deco',x,z,g.rotation.y);}catch(e){}}/* the open front faces the camera side (and the path, when spot() found one there) */
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);DSHOP.g=g;DSHOP.x=x;DSHOP.z=z;
     try{IBMAP.keepClear(x,z,4.6);}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),px=Math.cos(g.rotation.y),pz=-Math.sin(g.rotation.y);
