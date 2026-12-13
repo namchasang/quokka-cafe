@@ -294,15 +294,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-haul-look-lab.js | 27630-27729 | 12 | HAUL_LIVE, HAUL |
 | 188-brickquests2.js | 27730-27955 | 32 | BRICKQ2_LIVE, BRICKQ2 |
 | 188-qlock.js | 27956-27976 | 2 |  |
-| 188-hud2-look-lab.js | 27977-28348 | 55 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 28349-28366 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 28367-28403 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 28404-28454 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 28455-28478 | 3 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 28479-28522 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 28523-28591 | 8 | DECOSHOP_LIVE, DSHOP |
-| 188-hq-rottnest.js | 28592-28630 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 28631-28656 | 4 |  |
-| 188-map2.js | 28657-28852 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 28853-28899 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28900-28921 | 3 | SHOT |
+| 188-rod-from-gus.js | 27977-27991 | 2 |  |
+| 188-hud2-look-lab.js | 27992-28363 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 28364-28381 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 28382-28418 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 28419-28469 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 28470-28493 | 3 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 28494-28537 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 28538-28606 | 8 | DECOSHOP_LIVE, DSHOP |
+| 188-hq-rottnest.js | 28607-28645 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 28646-28671 | 4 |  |
+| 188-map2.js | 28672-28867 | 26 | MAP2_LIVE, MAP2 |
+| 188-theme-intro.js | 28868-28914 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28915-28936 | 3 | SHOT |
