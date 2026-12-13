@@ -31404,6 +31404,13 @@ if(MAP2.on)(()=>{
 #mapOv .card:not(.m2on)>.m2{display:none!important}
 #mapOv .card.m2on{width:min(1180px,96vw)!important;max-width:none!important;padding-top:calc(var(--h2u,1px)*54)!important}
 #mapOv .card.m2on .h2tab{display:none!important}
+/* a window in the middle of the screen, only as tall as the map; the legend never scrolls (Paul, 13 Dec 2026) */
+#mapOv:has(.card.m2on){place-items:center!important;padding:30px 12px 12px!important;overflow:auto!important}
+#mapOv .card.m2on{height:auto!important;overflow:visible!important;border-radius:20px!important;margin:auto!important;padding-bottom:12px!important}
+#mapOv .card.m2on .btns{margin-top:8px!important}
+#mapOv .card.m2on .m2side{max-height:none!important;overflow:visible!important;gap:4px!important}
+#mapOv .card.m2on .m2lg{padding:3px 8px!important;font-size:13px!important}
+#mapOv .card.m2on .m2lg i{width:22px!important;height:22px!important;font-size:12px!important}
 .m2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;font-family:Fredoka,Mitr,sans-serif;color:#4a3020}
 @media (max-width:820px),(max-height:520px){.m2{grid-template-columns:1fr}.m2 .m2side{display:none}}
 .m2 .m2tab{position:absolute;left:18px;top:calc(var(--h2u,1px)*-26);display:flex;align-items:baseline;gap:10px;padding:7px 26px 8px 16px;border-radius:14px 28px 28px 14px;background:linear-gradient(#b7814b,#8e5a2c);color:#fff7e0;text-shadow:0 2px 0 #5a3414;font:700 calc(var(--h2u,1px)*26)/1 Fredoka,Mitr,sans-serif;box-shadow:0 4px 0 #5a3414,0 6px 12px rgba(0,0,0,.25);z-index:3}
@@ -31506,7 +31513,7 @@ if(MAP2.on)(()=>{
   {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(overlay==='map'){const z=zoneOf(player.x);const card=document.querySelector('#mapOv .card');
       if(supported(z))show(z);else if(card)card.classList.remove('m2on');}}catch(e){console.error(e);}return r;};}
   /* other modes of the old map page (Perth / world map, fast travel) show the old page */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo'){card.classList.remove('m2on');/* back to the island view (Perth map pressed twice): new map again, never the old one (Paul, 13 Dec 2026) */setTimeout(()=>{try{if(overlay==='map'&&mapMode==='zone'){const z=zoneOf(player.x);if(supported(z))show(z);}}catch(e){}},0);}}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo'&&!(b.id==='mapPerth'&&window.__WM2&&__WM2.on)/* the World map opens over its own page: never fall back to the old island picture (Paul, 13 Dec 2026: 'หน้าเนี่ย ไม่ได้ใช้แล้ว เอาออก') */){card.classList.remove('m2on');/* back to the island view (Perth map pressed twice): new map again, never the old one (Paul, 13 Dec 2026) */setTimeout(()=>{try{if(overlay==='map'&&mapMode==='zone'){const z=zoneOf(player.x);if(supported(z))show(z);}}catch(e){}},0);}}},true);
   /* ---- make each zone's picture once Kip is there and the game is calm ---- */
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||MAP2.busy)return;const z=zoneOf(player.x);if(!bounds(z)||MAP2.pic[z])return;
       if(z==='island'){let ok=false;try{ok=IBMAP.done;}catch(e){}if(!ok)return;}
@@ -33059,10 +33066,10 @@ if(WM2.on)(()=>{try{
   const STY={rail:{c:'#2f8a4a',w:6,d:''},br:{c:'#b8402a',w:6,d:''},ferry:{c:'#2f7fc0',w:3,d:'10 7'},shuttle:{c:'#e08a1e',w:4,d:'10 6'},road:{c:'#8a5a32',w:3,d:'3 6'},
     door:{c:'#8a7a5a',w:3,d:'2 5'},edge:{c:'#8a7a5a',w:3,d:'2 5'},gate:{c:'#7a8a96',w:3,d:''}};
   /* ---- the board ---- */
-  const css=`#wm2Ov{position:fixed;inset:0;z-index:2147483000;background:rgba(30,22,14,.55);display:flex;align-items:center;justify-content:center;font-family:inherit}
+  const css=`#wm2Ov{position:fixed;inset:0;z-index:2147483000;background:#3b2a1a;display:flex;align-items:center;justify-content:center;font-family:inherit}
     #wm2Ov[hidden]{display:none}#wm2Card{position:relative;width:min(98vw,calc((96vh - 42px)*1.465));background:#f6ecd6;border:4px solid #8a5a32;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
     #wm2Top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#8a5a32;color:#fff3dc;font-weight:700}#wm2Top b{font-size:18px;flex:1}
-    #wm2Top button{background:#fff3dc;color:#5a3a1e;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}
+    #wm2Top button[hidden]{display:none}#wm2Top button{background:#fff3dc;color:#5a3a1e;border:0;border-radius:10px;padding:5px 12px;font-weight:700;cursor:pointer}
     #wm2Card.paint{width:min(98vw,720px)}#wm2Scroll{max-height:calc(96vh - 46px);overflow:auto;-webkit-overflow-scrolling:touch}#wm2Card.paint #wm2Svg .tile:hover rect{stroke-width:inherit}#wm2Svg{display:block;width:100%;height:auto;touch-action:manipulation}#wm2Svg .tile{cursor:pointer}#wm2Svg .tile:hover rect.bg{stroke-width:4}
     #wm2Info{position:absolute;right:12px;bottom:12px;max-width:min(360px,60%);background:#fffaf0;border:3px solid #8a5a32;border-radius:14px;padding:9px 12px;font-size:13px;color:#3a2a1e;box-shadow:0 4px 12px rgba(0,0,0,.25)}
     #wm2Info[hidden]{display:none}#wm2Info h4{margin:0 0 2px;font-size:16px}#wm2Info .th{opacity:.65;font-size:12px}#wm2Info ul{margin:5px 0 0;padding-left:16px}#wm2Info .st{font-weight:700;margin-top:3px}
@@ -33073,7 +33080,7 @@ if(WM2.on)(()=>{try{
     @keyframes wm2p{0%{r:20}100%{r:38;opacity:0}}#wm2Svg .ping{animation:wm2p 1.6s ease-out infinite}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const ov=document.createElement('div');ov.id='wm2Ov';ov.hidden=true;
-  ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2All" type="button">Show all places</button><button id="wm2Local" type="button">‹ Local map</button><button id="wm2X" type="button">✕</button></div>'+
+  ov.innerHTML='<div id="wm2Card"><div id="wm2Top"><span>🗺️</span><b>World map</b><button id="wm2All" type="button" hidden>Show all places</button><button id="wm2Local" type="button" hidden>‹ Local map</button><button id="wm2X" type="button">‹ Back</button></div>'+
     '<div id="wm2Scroll"><svg id="wm2Svg" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
     '<div id="wm2Leg"><div><i style="border-color:#2f8a4a"></i>Loop line</div><div><i style="border-color:#b8402a"></i>Brick Town line</div><div><i style="border-color:#2f7fc0;border-top-style:dashed"></i>Ferry</div>'+
     '<div><i style="border-color:#e08a1e;border-top-style:dashed"></i>Shuttle</div><div><i style="border-color:#8a5a32;border-top-style:dotted"></i>Road · walk</div>'+
@@ -33169,12 +33176,13 @@ if(WM2.on)(()=>{try{
   /* ---- open / close; the big map's 'Perth map' button becomes 'World map' ---- */
   let prevOv=null;
   WM2.open=function(){if(!running)return;try{if(overlay==='map'||$w('mapOv')&&!$w('mapOv').hidden){WM2.fromMap=true;}}catch(e){}
-    prevOv=overlay;overlay='wm2';ov.hidden=false;document.body.classList.add('wm2Open');$w('wm2Info').hidden=true;draw();};
+    prevOv=overlay;overlay='wm2';ov.hidden=false;if(WM2.fromMap){try{$w('mapOv').hidden=true;}catch(e){}}document.body.classList.add('wm2Open');$w('wm2Info').hidden=true;draw();};
   WM2.close=function(back){ov.hidden=true;document.body.classList.remove('wm2Open');if(overlay==='wm2')overlay=prevOv;prevOv=null;if(!back&&WM2.fromMap){try{$w('mapOv').hidden=true;if(overlay==='map')overlay=null;}catch(e){}}WM2.fromMap=false;};
+  /* Paul, 13 Dec 2026: only a Back button (no Show all places / Local map), and no island map showing behind the painting */
   $w('wm2All').onclick=()=>{WM2.all=!WM2.all;$w('wm2All').textContent=WM2.all?'Main towns only':'Show all places';$w('wm2Info').hidden=true;draw();};
   $w('wm2X').onclick=()=>WM2.close(false);$w('wm2Local').onclick=()=>WM2.close(true);
-  ov.addEventListener('click',e=>{if(e.target===ov)WM2.close(true);});$w('wm2Svg').addEventListener('click',()=>{$w('wm2Info').hidden=true;});
-  addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();WM2.close(true);}},true);
+  ov.addEventListener('click',e=>{if(e.target===ov)WM2.close(false);});$w('wm2Svg').addEventListener('click',()=>{$w('wm2Info').hidden=true;});
+  addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();WM2.close(false);}},true);
   const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{const b=$w('mapPerth');if(b){b.textContent='World map';b.hidden=false;}}catch(e){}return r;};
   (function hook(){const b=$w('mapPerth');if(!b){setTimeout(hook,600);return;}b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();WM2.open();},true);})();
   Object.assign(WM2,{layout,links,draw,pick,stateOf});

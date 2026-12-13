@@ -83,6 +83,13 @@ if(MAP2.on)(()=>{
 #mapOv .card:not(.m2on)>.m2{display:none!important}
 #mapOv .card.m2on{width:min(1180px,96vw)!important;max-width:none!important;padding-top:calc(var(--h2u,1px)*54)!important}
 #mapOv .card.m2on .h2tab{display:none!important}
+/* a window in the middle of the screen, only as tall as the map; the legend never scrolls (Paul, 13 Dec 2026) */
+#mapOv:has(.card.m2on){place-items:center!important;padding:30px 12px 12px!important;overflow:auto!important}
+#mapOv .card.m2on{height:auto!important;overflow:visible!important;border-radius:20px!important;margin:auto!important;padding-bottom:12px!important}
+#mapOv .card.m2on .btns{margin-top:8px!important}
+#mapOv .card.m2on .m2side{max-height:none!important;overflow:visible!important;gap:4px!important}
+#mapOv .card.m2on .m2lg{padding:3px 8px!important;font-size:13px!important}
+#mapOv .card.m2on .m2lg i{width:22px!important;height:22px!important;font-size:12px!important}
 .m2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;font-family:Fredoka,Mitr,sans-serif;color:#4a3020}
 @media (max-width:820px),(max-height:520px){.m2{grid-template-columns:1fr}.m2 .m2side{display:none}}
 .m2 .m2tab{position:absolute;left:18px;top:calc(var(--h2u,1px)*-26);display:flex;align-items:baseline;gap:10px;padding:7px 26px 8px 16px;border-radius:14px 28px 28px 14px;background:linear-gradient(#b7814b,#8e5a2c);color:#fff7e0;text-shadow:0 2px 0 #5a3414;font:700 calc(var(--h2u,1px)*26)/1 Fredoka,Mitr,sans-serif;box-shadow:0 4px 0 #5a3414,0 6px 12px rgba(0,0,0,.25);z-index:3}
@@ -185,7 +192,7 @@ if(MAP2.on)(()=>{
   {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(overlay==='map'){const z=zoneOf(player.x);const card=document.querySelector('#mapOv .card');
       if(supported(z))show(z);else if(card)card.classList.remove('m2on');}}catch(e){console.error(e);}return r;};}
   /* other modes of the old map page (Perth / world map, fast travel) show the old page */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo'){card.classList.remove('m2on');/* back to the island view (Perth map pressed twice): new map again, never the old one (Paul, 13 Dec 2026) */setTimeout(()=>{try{if(overlay==='map'&&mapMode==='zone'){const z=zoneOf(player.x);if(supported(z))show(z);}}catch(e){}},0);}}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mapOv .btns button');if(b&&!/mapBack/.test(b.id||'')){const card=document.querySelector('#mapOv .card');if(card&&b.id!=='ftGo'&&!(b.id==='mapPerth'&&window.__WM2&&__WM2.on)/* the World map opens over its own page: never fall back to the old island picture (Paul, 13 Dec 2026: 'หน้าเนี่ย ไม่ได้ใช้แล้ว เอาออก') */){card.classList.remove('m2on');/* back to the island view (Perth map pressed twice): new map again, never the old one (Paul, 13 Dec 2026) */setTimeout(()=>{try{if(overlay==='map'&&mapMode==='zone'){const z=zoneOf(player.x);if(supported(z))show(z);}}catch(e){}},0);}}},true);
   /* ---- make each zone's picture once Kip is there and the game is calm ---- */
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||MAP2.busy)return;const z=zoneOf(player.x);if(!bounds(z)||MAP2.pic[z])return;
       if(z==='island'){let ok=false;try{ok=IBMAP.done;}catch(e){}if(!ok)return;}
