@@ -312,22 +312,23 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 30535-30609 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 30610-30652 | 4 | HQROT_LIVE |
 | 188-menu-words.js | 30653-30678 | 4 |  |
-| 188-map2.js | 30679-30882 | 27 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 30883-30909 | 3 |  |
-| 188-theme-intro.js | 30910-30956 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 30957-31118 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31119-31216 | 10 | WREG |
-| 188-timber-flag.js | 31217-31224 | 1 |  |
-| 188-edges-look-lab.js | 31225-31391 | 23 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 31392-31443 | 6 | init |
-| 188-edgemaps-look-lab.js | 31444-31680 | 32 |  |
-| 188-cbd2-look-lab.js | 31681-31764 | 10 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31765-31986 | 35 |  |
-| 188-freoedges-look-lab.js | 31987-32152 | 21 |  |
-| 188-airport-look-lab.js | 32153-32357 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-perthdense-look-lab.js | 32358-32432 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 32433-32621 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 32622-32705 | 10 | POSTIE |
-| 188-hidehud.js | 32706-32737 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 32738-33217 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33218-33239 | 3 | SHOT |
+| 188-i18n-more.js | 30679-30680 | 13 |  |
+| 188-map2.js | 30681-30884 | 27 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 30885-30911 | 3 |  |
+| 188-theme-intro.js | 30912-30958 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 30959-31120 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31121-31218 | 10 | WREG |
+| 188-timber-flag.js | 31219-31226 | 1 |  |
+| 188-edges-look-lab.js | 31227-31393 | 23 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 31394-31445 | 6 | init |
+| 188-edgemaps-look-lab.js | 31446-31682 | 32 |  |
+| 188-cbd2-look-lab.js | 31683-31766 | 10 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31767-31988 | 35 |  |
+| 188-freoedges-look-lab.js | 31989-32154 | 21 |  |
+| 188-airport-look-lab.js | 32155-32359 | 28 | AIRPORT_LIVE, AIRPORT |
+| 188-perthdense-look-lab.js | 32360-32434 | 9 | PERTHDENSE_LIVE, PDENSE |
+| 188-worldmap2-look-lab.js | 32435-32623 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 32624-32707 | 10 | POSTIE |
+| 188-hidehud.js | 32708-32739 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 32740-33219 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33220-33241 | 3 | SHOT |
