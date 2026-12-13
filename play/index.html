@@ -23098,6 +23098,12 @@ const TX={};
 const pavers=()=>TX.pav||(TX.pav=cvTex(128,128,(x)=>{x.fillStyle='#b8b6b2';x.fillRect(0,0,128,128);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const ox=(j%2)*16;x.fillStyle=['#c9c7c2','#c3c1bc','#cccac5','#c6c4bf'][(i+j*3)%4];x.fillRect(i*32+ox+1,j*16+1,30,14);}
   x.fillStyle='rgba(0,0,0,.05)';for(let n=0;n<220;n++)x.fillRect(Math.random()*128|0,Math.random()*128|0,1,1);}));
 const ballast=()=>TX.bal||(TX.bal=cvTex(128,128,(x)=>{x.fillStyle='#8c857a';x.fillRect(0,0,128,128);for(let n=0;n<1400;n++){x.fillStyle=['#7a7368','#9d968a','#6c655c','#aaa396','#857e72','#b3ab9e'][n%6];const s=1+(n%3);x.fillRect(Math.random()*128|0,Math.random()*128|0,s+1,s);}}));
+/* red brick paving in a herringbone (Paul, 13 Dec 2026: Fremantle Station 'แก้ให้พื้นเป็นสีลายอิฐแดง'); platform({pave:'redbrick'}) */
+const redPavers=()=>TX.rpav||(TX.rpav=cvTex(128,128,(x)=>{x.fillStyle='#8e4a36';x.fillRect(0,0,128,128);const C=['#b5563c','#a84c34','#bf6246','#9c4430','#b85a3e','#ac5038'];let n=0;
+  for(let j=-2;j<10;j++)for(let i=-2;i<10;i++){const bx=i*16+j*16,by=j*16-i*16;/* two bricks of 16x8 per cell, one lying, one standing */
+    for(const [dx,dy,w,h] of [[0,0,16,8],[0,8,8,16]]){const X=((bx+dx)%128+128)%128,Y=((by+dy)%128+128)%128;x.fillStyle=C[(n++*7+i*3+j)%C.length];
+      for(const ox of[0,-128])for(const oy of[0,-128])x.fillRect(X+ox+1,Y+oy+1,w-2,h-2);}}
+  x.globalAlpha=.10;for(let k=0;k<260;k++){x.fillStyle=k%2?'#000':'#fff';x.fillRect(Math.random()*128,Math.random()*128,1.5,1.5);}x.globalAlpha=1;}));
 const brick=()=>TX.brk||(TX.brk=cvTex(64,64,(x)=>{x.fillStyle='#d8c8b0';x.fillRect(0,0,64,64);for(let j=0;j<16;j++)for(let i=-1;i<5;i++){const o=j%2?8:0;x.fillStyle=['#a8523a','#b45e42','#9c4a34','#bc6a48'][(i*3+j*5+12)%4];x.fillRect(i*16+o+1,j*4+1,15,3);}}));
 const tin=c=>TX['t'+c]||(TX['t'+c]=cvTex(64,16,(x)=>{x.fillStyle=c;x.fillRect(0,0,64,16);for(let i=0;i<64;i+=4){x.fillStyle='rgba(255,255,255,.2)';x.fillRect(i,0,1,16);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(i+2,0,1,16);}}));
 const tactile=()=>TX.tac||(TX.tac=cvTex(32,32,(x)=>{x.fillStyle='#e8b81c';x.fillRect(0,0,32,32);x.fillStyle='#f6d052';for(let j=0;j<4;j++)for(let i=0;i<4;i++){x.beginPath();x.arc(i*8+4,j*8+4,2.4,0,7);x.fill();}}));
@@ -23122,7 +23128,7 @@ function track(x1,x2,z,op){op=op||{};const y=op.y==null?H0((x1+x2)/2,z):op.y,L=x
   return{y:y+.36,g};}
 /* ---------- platform ---------- */
 function platform(x1,x2,z1,z2,op){op=op||{};const h=op.h==null?.82:op.h,top=op.top==null?0:op.top,w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2,g=grp(cx,top,cz);
-  const pt=pavers();const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.userData.role='deck';deck.userData.size=[w,d];deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/2.4,d/2.4);return t;})()});
+  const pt=op.pave==='redbrick'?redPavers():pavers();const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.userData.role='deck';deck.userData.size=[w,d];deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/(op.pave==='redbrick'?2:2.4),d/(op.pave==='redbrick'?2:2.4));return t;})()});
   const faceM=op.face==='concrete'?M('#b9b4aa'):M('#ffffff',{map:(()=>{const t=brick().clone();t.needsUpdate=true;t.repeat.set(w/3,h/1.2);return t;})()});
   const fc=B(g,w,h,d-.2,faceM,0,-h-.12,0);fc.userData.role='face';fc.userData.size=[w,h];
   (op.faces||[-1]).forEach(s=>{const ez=s*(d/2);B(g,w,.1,.42,'#e6e1d6',0,-.06,ez-s*.18);/* coping */B(g,w,.012,.1,'#f2c230',0,.0,ez-s*.46);/* yellow line */
@@ -26988,7 +26994,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
      Vehicle Engine trains (metro set on the loop, a repainted red railcar on the Brick Town line) and parked cars, Props on the street,
      Foliage + Tree Engine trees and tufts, Life Engine townsfolk on the footpath and passengers on the platform. */
   const LOOKS={
-    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
+    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',pave:'redbrick',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
       side:{style:'cafe',wall:'#e8d8b8',roof:'flat',awning:'#3e7d5c',sign:'PLATFORM CAFE',verandah:true},back:'heritage',trees:['norfolk','pep','pep'],
       pal:{g0:'#6f8a3e',g1:'#7d9646',g2:'#8aa04e',g3:'#97aa58',g4:'#a3b262',dry:'#b8b070',path:'#cfc6b4',pathE:'#b8ae9a',gravel:'#a49c8e'}},
     cbd:{canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'heritage',wall:'#e9dcc4',roof:'hip',roofColor:'#5a6a78',trim:'#ffffff',floors:2},
@@ -27017,12 +27023,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* tracks, platforms, canopies, wires */
     const P1={x1:-13,x2:13,z1:-3.05,z2:1.4},P2=two?{x1:-13,x2:13,z1:-10.4,z2:-5.6}:null;const rails={};
     S0.tracks.forEach(t=>{const tr=SK.track(-HW,HW,t.z,{y:TRK,buffer:t.end?1:0});rails[t.line]=tr.y;});
-    SK.platform(P1.x1,P1.x2,P1.z1,P1.z2,{faces:[-1],face:LK.face,h:.82});if(P2)SK.platform(P2.x1,P2.x2,P2.z1,P2.z2,{faces:[-1,1],face:LK.face,h:.82});
+    SK.platform(P1.x1,P1.x2,P1.z1,P1.z2,{faces:[-1],face:LK.face,h:.82,pave:LK.pave});if(P2)SK.platform(P2.x1,P2.x2,P2.z1,P2.z2,{faces:[-1,1],face:LK.face,h:.82,pave:LK.pave});
     /* canopies end clear of the departures board (x -9.5) and, at Fremantle, of the overpass stairs (x 5.8+) (overlap check, 13 Dec 2026) */
     if(!UG){SK.canopy(-8,P2?5:9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,5,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
-    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});
+    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82,pave:LK.pave});const GT=SK.gates(0,1.95,{n:4});
     /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
        so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
     const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
@@ -31941,6 +31947,58 @@ if(EDGES.on)(()=>{try{
   (function drop(){if(!EDGES.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!EDGES.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){const k=EDGES.drop[1];if(TRIPS[k]){EDGES.went=1;try{tripEnsure(k);}catch(e){}
         transit=true;fadeTarget=.95;setTimeout(()=>{const a=TRIPS[k].K.arrive;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}updateCamera(0,true);fadeTarget=0;transit=false;toast(TRIPS[k].title,2.2);},700);return;}}}catch(e){}setTimeout(drop,800);})();
 }catch(e){console.error('edges',e);}})();
+// ---------- Ted's errand opens Brick Outpost (Paul, 13 Dec 2026: 'Ted ฝากเอาอิฐไปส่งที่ท่าเรือแล้วเปิดทางให้ เอาแบบนี้') ----------
+// Side quest 'sq_outpost' (Brick Town): Stationmaster Ted asks Kip to take 10 bricks to Harbour Master Hattie at Brick Outpost.
+// Kip hands Ted the bricks, Ted lets him on the Outpost shuttle (EDGES.open('outpost'), the shuttle at the station front unlocks),
+// Kip rides out and gives the bricks to Hattie at the brick wharf: coins, and the Outpost stays open for good.
+// Ted's step only starts once Kip has his hi-vis vest (met Ted) and has met Foreman Ruby. ?nooutpostq = off.
+(()=>{if(/[?&#]nooutpostq\b/.test(location.search+location.hash))return;
+(function wait(){if(!window.__BRICKQ||typeof SIDEQ==='undefined'||!window.__OUTPOST){setTimeout(wait,600);return;}init();})();
+function init(){try{
+  const BQ=window.__BRICKQ,ID='sq_outpost',NEED=10,OCX=2830,HAT=[OCX+7.2,5.4];
+  const H=()=>BQ.H(),st=()=>(S.sq&&S.sq[ID])||0,set=i=>{S.sq=S.sq||{};S.sq[ID]=i;};
+  const ok=()=>{try{return !!(H().vest&&localStorage.getItem('qc-brick-on'));}catch(e){return false;}};
+  const open=()=>{try{if(typeof EDGES!=='undefined'&&EDGES.open)EDGES.open('outpost');else{S.edgeOpen=S.edgeOpen||{};S.edgeOpen.outpost=1;}}catch(e){S.edgeOpen=S.edgeOpen||{};S.edgeOpen.outpost=1;}};
+  try{if(typeof EDGES!=='undefined'&&EDGES.lockMsg)EDGES.lockMsg.outpost='🔒 The Brick Outpost shuttle is for freight runs. Talk to Stationmaster Ted by Brick Town Station.';}catch(e){}
+  const tedAt=()=>{try{return BQ.NPC.ted.x!=null?[BQ.NPC.ted.x,BQ.NPC.ted.z]:BQ.NPC.ted.where();}catch(e){return [1942.4,-21.4];}};
+  const Q={id:ID,title:'Bricks for the Outpost',giver:'Stationmaster Ted',zone:'brk',mood:'heart',coins:120,
+    desc:'The harbour at Brick Outpost is building a new wharf and Ted has promised them a load of Brick Town bricks. He can’t leave the station, so he asks Kip to take 10 bricks out on the freight shuttle.',
+    steps:[{l:'Talk to Stationmaster Ted at Brick Town Station',zone:'brk',tp:()=>tedAt(),chk:()=>false},
+      {get l(){const n=BQ.brickGet();return 'Bring Ted 10 bricks ('+Math.min(NEED,n)+'/'+NEED+' 🧱 · make them at the kilns)';},zone:'brk',tp:()=>tedAt(),chk:()=>false},
+      {l:'Ride the shuttle to Brick Outpost and give the bricks to Harbour Master Hattie',zone:'outpost',tp:()=>{try{return zoneOf(player.x)==='outpost'?HAT:[1949.5,-21.9];}catch(e){return HAT;}},chk:()=>false}],
+    outro:'Brick Outpost is open: the shuttle runs from the front of Brick Town Station, and the ferry at the Outpost goes home to Rottnest.'};
+  SIDEQ.push(Q);
+  const done=()=>{const pay=rw(Q.coins);S.coins+=pay;S.earned=(S.earned||0)+pay;set(Q.steps.length);if(S.track==='sq_'+ID||S.track===ID)S.track=null;try{save();}catch(e){}return pay;};
+  function talkTed(){const i=st();
+    if(i===0){set(1);try{save();}catch(e){}
+      say([{who:'Stationmaster Ted',text:'Kip! Just the quokka. The harbour master out at Brick Outpost is building a new wharf, and I promised her a load of our bricks.'},
+        {who:'Stationmaster Ted',text:'Trouble is, I can’t leave the station. Bring me 10 bricks and I’ll put you on the freight shuttle with them. Ruby’s kilns will sort you out.'}]);return;}
+    if(i===1){const n=BQ.brickGet();if(n<NEED){say([{who:'Stationmaster Ted',text:'Got '+n+' so far? Need '+NEED+' for the harbour. The kilns down the main street will get you there.'}]);return;}
+      BQ.addBricks(-NEED);try{H().made=(H().made||0)+NEED;}catch(e){}/* handing them over doesn't undo bricks Kip made */
+      set(2);open();try{save();}catch(e){}
+      say([{who:'Stationmaster Ted',text:'Ten good ones. I’ll load them in the shuttle’s goods van. Here’s your pass: the Outpost shuttle leaves from right here at the station front.'},
+        {who:'Stationmaster Ted',text:'Ask for Hattie at the brick wharf. Tell her Ted says the next load is on the 5:15.'}]);return;}
+    say([{who:'Stationmaster Ted',text:i===2?'The Outpost shuttle is at the station front. Hattie’s waiting at the brick wharf.':'Hattie sent a postcard: the new wharf is going up a treat. Thanks again, Kip.'}]);}
+  function talkHattie(){const i=st();
+    if(i===2){const pay=done();open();
+      say([{who:'Harbour Master Hattie',text:'Bricks from Ted! You’re a lifesaver, love. That’s the last row of the new wharf sorted.'},
+        {who:'Harbour Master Hattie',text:'Come and go as you like now: the shuttle runs back to Brick Town, and our ferry sails home to Rottnest.'},
+        {who:'\u{1F49B} Side quest complete',text:Q.title+' · +'+pay+' coins. '+Q.outro}]);return;}
+    say([{who:'Harbour Master Hattie',text:R(['Mind the crane, love. It swings wider than you’d think.','Barge goes out with the tide. Bricks to half the coast, these days.','Ted still running that station like a Swiss watch? Thought so.'])}]);}
+  /* Hattie on the brick wharf (Anime owl in a navy cap and hi-vis), drawn while Kip is at the Outpost */
+  let HC=null,lt=performance.now();
+  function makeHattie(){if(HC||typeof ANIME_CHARS==='undefined')return;try{const C0=ANIME_CHARS.CAST;const sp=JSON.parse(JSON.stringify(C0.hoot||C0.nonna||C0.bob));sp.name='Hattie';
+      sp.acc=Object.assign({},sp.acc,{hivis:true,hat:{k:'captain',c:'#2a3a5a',b:'#f2c230'}});
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
+      let y=0;try{y=groundY(HAT[0],HAT[1]);}catch(e){}C.root.position.set(HAT[0],y,HAT[1]);C.root.rotation.y=.3;scene.add(C.root);HC=C;}catch(e){console.warn('hattie',e);}}
+  setInterval(()=>{try{const here=zoneOf(player.x)==='outpost';if(here&&!HC&&TRIPS.outpost&&TRIPS.outpost.built)makeHattie();
+    if(HC){HC.root.visible=here;if(here){const nw=performance.now();HC.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;try{HC.root.position.y=groundY(HAT[0],HAT[1]);}catch(e){}}}}catch(e){}},100);
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(VISIT)return T;const z=zoneOf(player.x);
+    if(z==='brk'&&ok()){const t=T.find(t=>t&&t.label==='Talk to Stationmaster Ted');if(t&&st()<3){t.label=st()<2?'Talk to Stationmaster Ted · ❗ an errand':'Talk to Stationmaster Ted';const old=t.act;t.act=()=>{if(st()<3&&(st()>0||ok()))talkTed();else old();};}}
+    if(z==='outpost')T.push({x:HAT[0],z:HAT[1],r:2.4,label:st()===2?'🧱 Give Hattie the bricks':'Talk to Harbour Master Hattie',act:talkHattie});}catch(e){}return T;};
+  window.__OUTPOSTQ={st,set,talkTed,talkHattie,Q};
+}catch(e){console.warn('outpost quest',e);}}
+})();
 // ---------- Edge maps (Look Lab ?edges; Paul, 13 Dec 2026, plan claude/quokka-cafe-map-expansion-plan.md) ----------
 // Small engine-built maps joined to the main maps by edge gates (part 188-edges-look-lab):
 //   srps  Serpentine · Park Entrance (south of the falls camp): creek with a footbridge and stepping stones, car park, ranger station,
