@@ -3074,8 +3074,8 @@ function doAction(){if(!running||overlay||transit)return;if(dlgOpen()){nextLine(
 function startBrew(k){if(!canMake(k)){toast('Out of '+missingFor(k)+'! '+(STOCK_INFO[Object.keys(RECIPE[k]).find(i=>i!=='fish')]||{buy:'Catch or buy fish first'}).buy,3.4);return;}useStock(k);const it=ITEMS[k];const b=it.brew*(S.wish.machine?.5:1);if(b<=0){player.carry=k;popText(it.name,{x:player.x,y:1.8,z:player.z});return;}player.brewing=b;player.brewMax=b;player.brewKey=k;player.carry=null;}
 function serve(c,st){evOnServe(c);const it=ITEMS[c.order];const tip=Math.round(4*c.patience/c.max);const pay=(cafeLv()>=2?1:0)+(cafeLv()>=3?1:0)+Math.round((it.price+tip)*(S.bundles&&S.bundles.museum?1.1:1))+(S.bundles&&S.bundles.cafe?1:0)+(S.apronDay===S.day?1:0)+(c.order==='lam'&&S.buffs&&S.buffs.spice>0?2:0)+(c.order==='flat'&&S.buffs&&S.buffs.beans>0?2:0)+(c.order==='smo'&&S.buffs&&S.buffs.mango>0?3:0);S.coins+=pay;S.earned+=pay;S.served++;S.servedTotal=(S.servedTotal||0)+1;if(!st)player.carry=null;
   popText('+'+pay,{x:c.x,y:2.1,z:c.z});c.state='happy';c.happyT=1.1;c.bubble.visible=false;c.heart.visible=true;}
-function talkGus(){if(!S.metGus){S.metGus=true;save();say(['Gus: Ahoy, Kip! First week on Rottnest?','Gus: The ferry from Fremantle brings tourists every morning. Keep ’em fed and they’ll keep coming.','Kip: I’m saving up so Mum and Dad can move here too.','Gus: Then you’ll want a spare room and two ferry tickets. Write it on your wishlist, lad.','Gus: And a tip. Grow fruit in that garden beside your café. My ferry can take it up the Swan River to South Perth, and Mei at the grocer pays well.'],()=>openQuest('garden',true));return;}
-  const tips=['Gus: Upgrade the jetty on the harbour board and more ferries can dock at once. Max it out and even the big cruise ferry will call in.','Gus: Your staff head down to my jetty to fish once the café shuts. Mei buys fish too.','Gus: Grow fruit in the garden beside the café, then ride my ferry to South Perth and sell it to Mei.','Gus: Tourists get grumpy if they wait too long. Fast service means better tips.','Gus: Smoothies sell for the most, but the blender takes its time.','Gus: Nana Wren by the lighthouse knows every corner of this island.','Gus: The ferry’s always on time. Mostly. Sometimes.'];say([pick(tips)]);}
+function talkGus(){if(!S.metGus){S.metGus=true;save();say(['Gus: Ahoy, Kip! First week on Rottnest?','Gus: The ferry from Fremantle brings tourists every morning. Keep ’em fed and they’ll keep coming.','Kip: I’m saving up so Mum and Dad can move here too.','Gus: Then you’ll want a spare room and two ferry tickets. Write it on your wishlist, lad.','Gus: And a tip. Marlo’s van by the café runs up to Serpentine Falls: chop wood there for building, and the island grows with it.']);return;}/* Paul, 13 Dec 2026: no more garden / South Perth tip (both closed for now) */
+  const tips=['Gus: Upgrade the jetty on the harbour board and more ferries can dock at once. Max it out and even the big cruise ferry will call in.','Gus: Your staff head down to my jetty to fish once the café shuts. Mei buys fish too.','Gus: Fish sells at the Fresh Market. Sandy pays fair, and the gulls don’t argue with her.','Gus: Tourists get grumpy if they wait too long. Fast service means better tips.','Gus: Smoothies sell for the most, but the blender takes its time.','Gus: Nana Wren by the lighthouse knows every corner of this island.','Gus: The ferry’s always on time. Mostly. Sometimes.'];say([pick(tips)]);}
 function talkWren(){
   if(S.quest===0){if(phase()==='cafe'){say(['Nana Wren: Oh, you’re the café quokka! Come back after the café closes at 4pm, dear. I could use some help.']);return;}
     S.quest=1;save();shellVis();say(['Nana Wren: Oh, thank goodness, a helpful face.','Nana Wren: The tide took my shell collection this morning. Three of them washed up on the east beach.','Nana Wren: Could you fetch them back? My old wings aren’t what they were.'],()=>{S.track='shells';save();openQuest('shells',true);});return;}
@@ -27390,7 +27390,7 @@ if(HOWTO.on){
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops from your garden and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, decorating, fish and boats. The island is yours to build, Kip. Off you go!',
+    outro:'That’s the lot! Café, wood, decorating, fish, boats and the map. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
@@ -27398,7 +27398,9 @@ if(HOWTO.on){
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
-      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'})]};
+      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'}),
+      /* Paul, 13 Dec 2026: teach the map (where Kip can go, what is still locked) */
+      ['Open the map and see where you can travel (Map in the ring menu)',{check:()=>!!H().mapSeen,at:()=>null}]]};
   function nearTreeAny(){try{const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let b=null,bd=1e9;E.trees.forEach(t=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd&&d>1){bd=d;b={x,z};}});return b;}catch(e){return null;}}
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.howto)D.howto={name:'Island life',short:'Island life',chapters:[CH]};return D;};
   STORY_ORDER.splice(1,0,'howto');
@@ -27415,6 +27417,15 @@ if(HOWTO.on){
       {who:'Gus',text:'Open Café HQ, the board by your café: on its Wish list you can hire café staff, 50 coins each and up to 3. They make orders and serve tourists for you, and after closing they fish and garden.'},
       {who:'Gus',text:'Café HQ is also where you upgrade the café: more tables, more customers, more coins. And when you’re ready, pick a new style for the shop.'}],
       ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
+  /* ---------- the map lesson (Paul, 13 Dec 2026) ---------- */
+  const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
+  let mapTold=false;
+  {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(curIs(/^Open the map/)&&!H().mapSeen){H().mapSeen=1;mapTold=true;save();}}catch(e){}return r;};}
+  setInterval(()=>{try{if(!mapTold||!running||overlay||transit||dlgOpen())return;mapTold=false;
+    say([{who:'Gus',text:'That’s your island map. Your quest pin and the 🧭 Take me there button always show the way.'},
+      {who:'Gus',text:'Where you can go right now: Rottnest, of course. Serpentine Falls with Marlo’s van, any time. Brick Town, by ferry to Fremantle Station and the train from Platform 2: Ruby’s brickworks are your next job.'},
+      {who:'Gus',text:'Still locked: Fremantle town needs the Perth Pass, and Perth City, Victoria Park and the airport open later. Station gates tell you when a town is closed.'},
+      {who:'Gus',text:'Main story quests move you along; side quests come from folk you meet. Check Quests in the ring menu any time.'}]);}catch(e){}},1200);
   window.__HOWTO=HOWTO;
 }
 // ---------- Brick Town quests (Paul, 12 Dec 2026: 'ทำข้อ 1,2 เพราะเป็น quest หลัก จากนั้นทำ 3-5 เป็น side quest หลังจากนั้น ขึ้นเกมได้') ----------
@@ -28255,7 +28266,7 @@ if(BRICKQ2.on)(()=>{
   const LINES=[{who:'Gus',text:'Before I forget, Kip: here’s my old fishing rod. I never use it. Cast off the side of the jetty, or anywhere the water’s deep enough.'},
     {who:'🎣 Fishing open',text:'Tap “Fish here” at a fishing spot. Wait for the float to go under, then tap!'}];
   function give(then){S.rodGus=1;try{save();}catch(e){}say(LINES,then);}
-  const _tg=talkGus;talkGus=function(){if(S&&!S.rodGus){const self=this,a=arguments;S.metGus=true;give(()=>_tg.apply(self,a));return;}return _tg.apply(this,arguments);};
+  const _tg=talkGus;talkGus=function(){if(S&&!S.rodGus){const self=this,a=arguments;give(()=>_tg.apply(self,a));return;}/* metGus stays for talkGus, so his first-meeting lines still play */return _tg.apply(this,arguments);};
   try{if(typeof GUSDESK!=='undefined'&&GUSDESK.on){const _o=GUSDESK.open;GUSDESK.open=function(){if(S&&!S.rodGus){S.metGus=true;give(()=>_o());return;}return _o.apply(this,arguments);};}}catch(e){}
   /* Marlo: the van is open to everyone; no 'get a rod first' line */
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{for(const t of T){if(t&&t.label==='Talk to Marlo'&&!unlocked('fishing')){t.act=()=>say([{who:'Marlo',text:'G’day, Kip! Hop in the van whenever you like: I’ll drive you up to Serpentine Falls. Chop some wood, have a swim, toast a marshmallow.'},{who:'Marlo',text:'And once Gus lends you a rod, I’ve got a fishing job for you round the island.'}]);}}}catch(e){}return T;};

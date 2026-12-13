@@ -47,7 +47,7 @@ if(HOWTO.on){
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops from your garden and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, decorating, fish and boats. The island is yours to build, Kip. Off you go!',
+    outro:'That’s the lot! Café, wood, decorating, fish, boats and the map. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
@@ -55,7 +55,9 @@ if(HOWTO.on){
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
-      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'})]};
+      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'}),
+      /* Paul, 13 Dec 2026: teach the map (where Kip can go, what is still locked) */
+      ['Open the map and see where you can travel (Map in the ring menu)',{check:()=>!!H().mapSeen,at:()=>null}]]};
   function nearTreeAny(){try{const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let b=null,bd=1e9;E.trees.forEach(t=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd&&d>1){bd=d;b={x,z};}});return b;}catch(e){return null;}}
   const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.howto)D.howto={name:'Island life',short:'Island life',chapters:[CH]};return D;};
   STORY_ORDER.splice(1,0,'howto');
@@ -72,5 +74,14 @@ if(HOWTO.on){
       {who:'Gus',text:'Open Café HQ, the board by your café: on its Wish list you can hire café staff, 50 coins each and up to 3. They make orders and serve tourists for you, and after closing they fish and garden.'},
       {who:'Gus',text:'Café HQ is also where you upgrade the café: more tables, more customers, more coins. And when you’re ready, pick a new style for the shop.'}],
       ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
+  /* ---------- the map lesson (Paul, 13 Dec 2026) ---------- */
+  const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
+  let mapTold=false;
+  {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(curIs(/^Open the map/)&&!H().mapSeen){H().mapSeen=1;mapTold=true;save();}}catch(e){}return r;};}
+  setInterval(()=>{try{if(!mapTold||!running||overlay||transit||dlgOpen())return;mapTold=false;
+    say([{who:'Gus',text:'That’s your island map. Your quest pin and the 🧭 Take me there button always show the way.'},
+      {who:'Gus',text:'Where you can go right now: Rottnest, of course. Serpentine Falls with Marlo’s van, any time. Brick Town, by ferry to Fremantle Station and the train from Platform 2: Ruby’s brickworks are your next job.'},
+      {who:'Gus',text:'Still locked: Fremantle town needs the Perth Pass, and Perth City, Victoria Park and the airport open later. Station gates tell you when a town is closed.'},
+      {who:'Gus',text:'Main story quests move you along; side quests come from folk you meet. Check Quests in the ring menu any time.'}]);}catch(e){}},1200);
   window.__HOWTO=HOWTO;
 }
