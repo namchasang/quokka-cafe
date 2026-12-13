@@ -15,7 +15,7 @@ if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
     '#cfDeco button i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ffe9b8}'+
     '#cfDeco button.shop i{background:#dff3e4}#cfDeco button small{display:block;font:500 12px Fredoka,Mitr,sans-serif;color:#8a6a4a;margin-top:2px}'+
     '#cfDeco button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9c39a}'+
-    '@media (max-width:420px){#cfDeco{grid-template-columns:1fr}}';
+    '@media (max-width:420px){#cfDeco{grid-template-columns:1fr}}'+'#cafeOv .card{box-sizing:border-box!important;max-height:calc(100dvh - 24px)!important;display:flex!important;flex-direction:column;overflow:hidden!important}'+'#cafeOv .card>*{flex:0 0 auto}'+'#cafeOv .card>.gdBody{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow-y:auto!important;scrollbar-width:none}'+'#cafeOv .card>.gdBody::-webkit-scrollbar{display:none}'+'@media (max-height:760px){#cfDeco{padding:8px;gap:6px;margin:4px 0 8px}#cfDeco button{padding:6px 10px}#cfDeco button i{width:34px;height:34px;font-size:20px}#cfDeco button small{display:none}}';
   document.head.appendChild(css);
   const tr=s=>typeof trS==='function'?trS(s):s;
   const _rt=renderHQTabs;renderHQTabs=function(){try{if(hqTab!=='main'&&hqTab!=='wish'&&!(brState(hqTab)||{}).own)hqTab='main';}catch(e){hqTab='main';}const r=_rt.apply(this,arguments);

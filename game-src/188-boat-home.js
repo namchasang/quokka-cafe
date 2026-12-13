@@ -11,3 +11,10 @@ if(BOATHOME_LIVE&&!/[?&#]boatjetty\b/.test(location.search+location.hash)){
   setInterval(()=>{try{if(typeof BOAT==='undefined'||!running)return;const on=!!BOAT.on;if(was&&!on&&!transit)home();was=on;}catch(e){}},120);
   window.__BOATHOME={home};
 }
+
+/* Ferry home lands at the café front (Paul, 13 Dec 2026: 'ซื้อตั๋ว ferry จาก freemantle station แล้วพามาลงน้ำเลย แก้ให้มาลงหน้าร้านคาเฟ่ก็ได้'):
+   the ferry stop on Rottnest still points at the old jetty spot, which is sea since the new wharf. ?boatjetty = old. */
+(()=>{if(/[?&]boatjetty/.test(location.search))return;const w=()=>{if(typeof hubGo!=='function'){setTimeout(w,500);return;}
+  const _hg=hubGo;hubGo=function(mode,z){const go=mode==='ferry'&&z==='island'&&!transit&&!VISIT;const r=_hg.apply(this,arguments);
+    if(go)setTimeout(()=>{try{player.x=IWx(0,2.9);player.z=IWz(0,2.9);try{const f=freeNear(player.x,player.z);player.x=f[0];player.z=f[1];}catch(e){}
+      player.mesh&&player.mesh.position.set(player.x,0,player.z);updateCamera(0,true);save();}catch(e){}},960);return r;};};w();})();

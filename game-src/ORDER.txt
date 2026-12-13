@@ -286,6 +286,7 @@
 188-freo-ticketoffice.js
 188-farm-look-lab.js
 188-shedroom-look-lab.js
+188-farmpaint-look-lab.js
 188-haul-look-lab.js
 188-brickquests2.js
 188-qlock.js
@@ -302,6 +303,7 @@
 188-decoshop-look-lab.js
 188-wharf2-look-lab.js
 188-wharf-gus.js
+188-harbour-boats.js
 188-wharfplaza-look-lab.js
 188-hq-rottnest.js
 188-menu-words.js

@@ -18,7 +18,7 @@ function init(RAIL2){try{
   /* ===== the carriage as its own little map ===== */
   const T=TRIPS[Z]={x1:CX-30,x2:CX+30,z1:-30,z2:30,tour:null,name:'On the train',title:'On the train',bg:'#ece8df'};
   const G=new THREE.Group();G.name='trip_'+Z;G.visible=false;scene.add(G);T.G=G;
-  const K={id:Z,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:[CX,0],van:[CX,0],targets:TT=>{TT.length=0;},tick:null,
+  const K={id:Z,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:(x,z)=>RIDEWALK(x,z),h:(x,z)=>RIDEH(x,z),arrive:[CX,0],van:[CX,0],targets:TT=>{TT.length=0;RIDET(TT);},tick:null,
     zone:{rects:[[T.x1,T.z1,T.x2,T.z2,'#ece8df']],labels:[['On the train',CX,0,1]]}};T.K=K;T.built=false;
   ZONE_DEF[Z]={B:{x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2},title:'On the train',eb:'Train',bg:'#ece8df',rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[Z]=[K.arrive];TOWN_NAME[Z]='On the train';
   const Mc={};const M=(c,o)=>{const key=c+JSON.stringify(o||0);return Mc[key]||(Mc[key]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));};
@@ -118,6 +118,28 @@ function init(RAIL2){try{
     return out;}
   TRIP_BUILD[Z]=(G0,K0)=>{IN=buildCar(G0);IN.world=new THREE.Group();IN.world.position.x=CX;G0.add(IN.world);
     for(let i=0;i<NS;i++)slots.push({base:i*TL,st:null,g:null,w:null});IN.folk={};};
+  /* ===== walk about and sit down while riding (Paul, 13 Dec 2026: 'เพิ่มให้เดินได้ และนั่งบนรถไฟได้') =====
+     During the legs, dwells and the last stop Kip is free in the carriage (transit off): the aisle between the seat rows and the
+     door bays are walkable; near a seat '🪑 Sit down' sits him on it (Anime Character Engine root.userData.sit pose, facing out
+     from the seat); walking or '🚶 Stand up' stands him up. ?noridewalk = the old fixed spot. */
+  const RIDEFREE=!/[?&#]noridewalk\b/.test(Q);let SEATS=null,SIT=null;
+  const seatList=()=>{if(SEATS)return SEATS;SEATS=[];const run=(a,b,z,yaw)=>{for(let x=a+.55;x<b-.3;x+=.8)SEATS.push({x:CX+x,z:z+(z<0?.35:-.35),sz:z,yaw});};
+    run(-12.6,-1.2,-1.75,Math.PI);run(1.2,12.6,-1.75,Math.PI);run(-4.6,-1.6,1.8,0);run(1.6,4.6,1.8,0);run(-12.6,-8.4,1.8,0);run(8.4,12.6,1.8,0);return SEATS;};
+  const riding=()=>!!(RD&&!RD.ending&&(RD.ph==='go'||RD.ph==='dwell'||RD.ph==='final'));
+  function RIDEWALK(x,z){if(!riding())return false;const lx=x-CX;if(Math.abs(lx)>12.3)return false;if(z>-1.15&&z<1.25)return true;
+    if(Math.abs(Math.abs(lx)-6.5)<.9&&z>-1.15&&z<2.05)return true;return false;}
+  function kipA(){try{return ANIME.list.find(a=>a.id==='kip');}catch(e){return null;}}
+  const SEATTOP=.63;
+  function RIDEH(x,z){if(!SIT)return 0;const a=kipA();let hip=.25;try{hip=a.C.hipY*.52*a.C.root.scale.y;}catch(e){}return Math.max(0,SEATTOP-hip+.02);}
+  function sitDown(st){SIT=st;player.x=st.x;player.z=st.z;player.moving=false;const a=kipA();if(a)a.C.root.userData.sit=true;toast('Kip takes a seat',1.2);}
+  function standUp(){if(!SIT)return;const st=SIT;SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;player.z=st.sz>0?1.0:-.9;}
+  function RIDET(TT){if(!RIDEFREE||!riding())return;if(SIT){TT.push({x:player.x,z:player.z,r:9,label:'🚶 Stand up',act:standUp});return;}
+    let best=null,bd=1.9;for(const st of seatList()){const d=Math.hypot(st.x-player.x,st.z-player.z);if(d<bd){bd=d;best=st;}}
+    if(best)TT.push({x:best.x,z:best.z,r:2,label:'🪑 Sit down',act:()=>sitDown(best)});}
+  function freeTick(){/* while sitting: stay on the seat, face out; moving the stick stands Kip up */
+    if(!SIT)return;let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
+    if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a){a.C.root.userData.sit=true;const e=player.mesh.__toon;if(e){e.yaw=e.yawT=SIT.yaw;}a.C.root.rotation.y=SIT.yaw;}}
+  function unsit(){if(SIT){SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;}}
   /* ===== the ride ===== */
   const V=16,TA=2,TD=2.6,TLEG=8,TC=TLEG-TA-TD,DL=V*(TA/2+TC+TD/2),TDW=3.2;
   const sAt=t=>{if(t<TA)return V*t*t/(2*TA);let s=V*TA/2;if(t<TA+TC)return s+V*(t-TA);s+=V*TC;const u=Math.min(TD,t-TA-TC);return s+V*u-V*u*u/(2*TD);};
@@ -155,9 +177,10 @@ function init(RAIL2){try{
       if(RAIL2.ov[R0.from+R0.line]&&RAIL2.ov[R0.from+R0.line].board)delete RAIL2.ov[R0.from+R0.line];
       player.x=D.x-2+Math.random()*4;player.z=t.pz+(t.p2?.6:.4);if(player.mesh)player.mesh.visible=true;updateCamera(0,true);hideOverlays();
       finish();toast(D.title+' · mind the gap!',2.2);save();});}
-  function finish(){if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
+  function finish(){unsit();if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
   function loop(){raf=0;if(!RD)return;const tn=now(),dt=Math.min(.25,tn-RD.last);RD.last=tn;try{step(dt);}catch(e){console.error('ride2',e);finish();return;}if(RD)raf=requestAnimationFrame(loop);}
-  function step(dt){if(RD.ending){lock();return;}lock();
+  function step(dt){if(RD.ending){unsit();lock();return;}
+    if(RIDEFREE&&riding()){transit=false;freeTick();}else lock();
     if(RD.ph==='walk'){const W=RD.walk,sp=3.4*dt;const tz=RD.t<1?W.zA:W.zB;RD.t+=0;
       const dx=W.x-player.x,dz=(Math.abs(W.x-player.x)<.15?W.zB:W.zA)-player.z,d=Math.hypot(dx,dz);
       if(d<.12){if(Math.abs(W.x-player.x)<.15&&Math.abs(player.z-W.zB)<.15){if(player.mesh)player.mesh.visible=false;const o=RAIL2.ov[RD.from+RD.line];if(o){o.hold=(now()-o.t0)+1.4;}RD.ph='doors';RD.t=0;toast('Doors closing…',1.4);}

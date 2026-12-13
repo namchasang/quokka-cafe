@@ -58,7 +58,7 @@ window.__IBMAP=IBMAP;
   function keepSet(){const S=new Set();try{TOON.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}try{CRIT3.list.forEach(e=>e.model&&S.add(e.model));}catch(e){}try{MORE3D.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}
     try{[WEST.train,WEST.car2].forEach(o=>o&&S.add(o));(WEST.boats||[]).forEach(o=>o&&S.add(o.g||o));}catch(e){}try{S.add(player.g||player.mesh||player.sprite);}catch(e){}S.add(IBMAP.grp);if(skyG)S.add(skyG);if(window.__ENGMAP&&__ENGMAP.grp)S.add(__ENGMAP.grp);scene.children.forEach(o=>{if(o.__islKeep)S.add(o);});/* things the game places on the new island later (Marlo's van, bought businesses) */return S;}
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
-  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
+  const inKeep=(x,z)=>(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r),inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||inKeep(x,z)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
   /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
      each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */
@@ -120,7 +120,7 @@ window.__IBMAP=IBMAP;
       /* phones (Paul, 15 Nov 2026: iPhone 12 lagged): still meshes merged into a few draws, fewer folk, a coarser ground on Medium/Low */merge:true,terrain:GQ.startsWith('l')?{res:2.1}:GQ.startsWith('m')?{res:1.5}:undefined,lifeScale:GQ.startsWith('l')?.1:GQ.startsWith('m')?.18:.45,lifeNear:(GQ.startsWith('h')?60:38)*K,seaBed:(xb,zb)=>{const g=toGame(xb,zb);try{return SEA4.bedL(g[0],g[1])*K;}catch(e){return (L()-2)*K;}},waterLevel:L()*K});
     sinkOldLand(I);
     IBMAP.I=I;try{if(I.E.fol.setQuality)I.E.fol.setQuality(GQ.startsWith('l')?0:GQ.startsWith('m')?1:2);}catch(e){}grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.receiveShadow=true;}});
-    IBMAP.nHid=hideOld();gmButton();oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);IBMAP.done=true;spotsReach();
+    IBMAP.nHid=hideOld();gmButton();oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);if(IBMAP.colN==null)IBMAP.colN=colliders.length;IBMAP.done=true;spotsReach();
     veilOff();console.log('IBMAP built ('+IBMAP.src+'): '+doc.bld.length+' buildings, '+doc.roads.length+' roads, '+doc.paths.length+' paths, hid '+IBMAP.nHid+' old pieces, '+IBMAP.ms+' ms (engines '+I.ms+' ms)');}
   /* the old ambient walkers followed the old island's paths: on the new island the Life Engine's folk walk the map's own paths */
   function oldWalkersOff(){try{walkers.forEach(w=>{if(w.zone==='island'){w.zone='island-old';w.m.visible=false;w.sh.visible=false;}});}catch(e){}}
@@ -197,7 +197,12 @@ window.__IBMAP=IBMAP;
   IBMAP.groundAt=(x,z)=>{const m=toMap(x,z);return IBMAP.I.heightAt(m[0],m[1])/K;};
   const _gy=groundY;groundY=function(x,z){if(onNew(x,z))return Math.max(0,IBMAP.groundAt(x,z));if(cafePath(x,z))return Math.max(_gy(x,z),IBMAP.groundAt(x,z),0);
     /* QA 23 Nov 2026 (Paul: people and bikes sunk into the road by the café): the café area off the deck follows the visible ground too */if(onIsl(x,z)&&inCafe(x,z)&&!(x>DECK.x1&&x<DECK.x2&&z>DECK.z1&&z<DECK.z2))return Math.max(_gy(x,z),IBMAP.groundAt(x,z),0);return _gy(x,z);};
-  const _bl=blocked;blocked=function(x,z){if(!onNew(x,z)&&!cafePath(x,z))return _bl(x,z);const m=toMap(x,z),I=IBMAP.I;const onP=onPathMap(m[0],m[1],.3*K);if(I.heightAt(m[0],m[1])/K<L()+(onP?-.25:.02))return true/* the new island's sea (a path through the shallows is fine) */;return I.solidAt(m[0],m[1],.25*K);};
+  const _bl=blocked;blocked=function(x,z){
+    /* round a game building placed on the new island later (Deco Shop, keepClear): the new island's ground plus the colliders added after
+       the island was built; the hidden old island's colliders no longer block there (Paul, 14 Dec 2026: Kip stuck in front of the Deco Shop) */
+    if(onIsl(x,z)&&inKeep(x,z)&&!cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)){const m=toMap(x,z),I=IBMAP.I;if(I.heightAt(m[0],m[1])/K<L()+.02&&!onPathMap(m[0],m[1],.3*K))return true;if(I.solidAt(m[0],m[1],.25*K))return true;
+      for(let i=IBMAP.colN||0;i<colliders.length;i++){const c=colliders[i];if(c.x1!=null){if(x>c.x1&&x<c.x2&&z>c.z1&&z<c.z2)return true;}else if(c.r!=null&&Math.hypot(x-c.x,z-c.z)<c.r)return true;}return false;}
+    if(!onNew(x,z)&&!cafePath(x,z))return _bl(x,z);const m=toMap(x,z),I=IBMAP.I;const onP=onPathMap(m[0],m[1],.3*K);if(I.heightAt(m[0],m[1])/K<L()+(onP?-.25:.02))return true/* the new island's sea (a path through the shallows is fine) */;return I.solidAt(m[0],m[1],.25*K);};
   let tStart=performance.now();
   (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn)IBMAP.gmBtn.style.display=on&&!document.body.classList.contains('studio')?'':'none';if(!on)return;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;

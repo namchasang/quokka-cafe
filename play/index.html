@@ -1070,17 +1070,18 @@ const CW_ON=WEL4_ON&&CW_LIVE,CW_RD=CW_ON?-1.4:0,CW_DN=CW_ON?-3.6:0;// CBD footpa
 var PXB_LIVE=true;const PXB_ON=PXB_LIVE||/[?&#]pxb\b/.test(location.search+location.hash);// Look Lab: pixel buildings (3d shapes, pixel skins), Rottnest first
 if(CINE_ON||PXB_ON){rt.depthTexture=new THREE.DepthTexture(2,2);rt.depthTexture.type=THREE.UnsignedIntType;}
 const post=new THREE.ShaderMaterial({
-  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
+  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0},paint:{value:0}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:[
-  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;varying vec2 vUv;',
+  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;uniform float paint;varying vec2 vUv;',
   'vec3 box4(vec2 uv,float o){vec2 t=o/res;return(texture2D(tDiffuse,uv+vec2(t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(-t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(t.x,-t.y)).rgb+texture2D(tDiffuse,uv-t).rgb)*.25;}',
   'vec3 disc(vec2 uv,float r){vec3 a=vec3(0.);for(int i=0;i<14;i++){float fi=float(i);float ang=fi*2.39996;float rr=sqrt((fi+.5)/14.)*r;a+=texture2D(tDiffuse,uv+vec2(cos(ang),sin(ang))*rr/res).rgb;}return a/14.;}',
   'void main(){vec3 base=texture2D(tDiffuse,vUv).rgb;'+(PXB_ON?'if(outl>.5&&toon<.5){vec2 o=1./res;float z=pxZ(vUv);float e=max(max(pxZ(vUv+vec2(o.x,0.)),pxZ(vUv-vec2(o.x,0.))),max(pxZ(vUv+vec2(0.,o.y)),pxZ(vUv-vec2(0.,o.y))))-z;base=mix(base,base*vec3(.34,.3,.4),smoothstep(.05+z*.05,.1+z*.1,e)*.85);}':'')+'vec3 bl0=box4(vUv,1.5);base=base+(base-bl0)*.3*(1.-toon);float d=abs(vUv.y-focus);float b=smoothstep(.2,.68,d)*blurK;vec3 col=base;',
   'b*=1.-toon;if(b>.01){col=mix(base,disc(vUv,b*6.*px),b);}',
   'vec3 wide=disc(vUv,15.*px);col+=max(wide-vec3(.62),0.)*1.05*bloomK;',
   'col*=tint;'+(true?'{float L0=dot(col,vec3(.299,.587,.114));col*=mix(vec3(1.),mix(vec3(.96,.99,1.03),vec3(1.04,1.01,.95),smoothstep(.25,.7,L0)),1.-toon);}':'')+'float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.1-.14*toon);col=(col-.5)*1.08+.5;col=mix(col*vec3(.92,.97,1.08),col,smoothstep(.15,.6,l));',
-  'vec2 q=vUv-.5;col*=1.-dot(q,q)*(.9-.5*toon);col=mix(col,vec3(.05,.06,.12),fade);gl_FragColor=vec4(col,1.);}'].join('\n'),
+  'if(paint>.001){float pl=dot(col,vec3(.299,.587,.114));vec3 pg=col*.92+vec3(.04,.035,.05)*(1.-pl);pg=mix(vec3(pl),pg,1.15);pg*=mix(vec3(.97,.99,1.05),vec3(1.05,1.01,.95),smoothstep(.3,.85,pl));col=mix(col,pg,paint);}'+/* storybook grade (Look Lab ?farmpaint): lifted shadows, richer colour, warm highlights */
+  'vec2 q=vUv-.5;col*=1.-dot(q,q)*(.9-.5*toon)*(1.-.65*paint);col=mix(col,vec3(.05,.06,.12),fade);gl_FragColor=vec4(col,1.);}'].join('\n'),
   depthTest:false,depthWrite:false});
 const postScene=new THREE.Scene();const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
@@ -4960,7 +4961,7 @@ const PCS=[
  ['eastbeach','East Beach','island','place',at(40,9),5],['lore1','Island stone','island','place',at(11,-5.6),2.5],['lore2','Rotte nest stone','island','place',at(21,6.4),2.5],['lore3','Pink lakes stone','island','place',at(41.4,-5.2),2.5],
  ['ship','Spirit of the Island','island','place',()=>ship.visible?[[ship.position.x,ship.position.z-2]]:[],9],['ferry','Morning ferry','island','place',()=>ferries.filter(f=>f.visible).map(f=>[f.position.x,f.position.z]),6],
  ['sunset','Sunset over the jetty','island','place',()=>S.time>=1110&&S.time<=1170?[[IWx(-16,5),IWz(-16,5)]]:[],6],
- ['quokka','Wild quokka','island','animal',()=>wilds.map(w=>[w.x,w.z]),2.6],['gull','Seagull','island','animal',()=>gulls.map(g=>[g.m.position.x,g.m.position.z]),4],['butterfly','Butterfly','island','animal',()=>butterflies.filter(b=>b.m.visible).map(b=>[b.m.position.x,b.m.position.z]),2.5],
+ ['quokka','Wild quokka','island','animal',()=>wilds.filter(w=>!w.m||w.m.visible!==false).map(w=>[w.x,w.z]).concat(lifeQuokkas()),2.6],['gull','Seagull','island','animal',()=>gulls.map(g=>[g.m.position.x,g.m.position.z]),4],['butterfly','Butterfly','island','animal',()=>butterflies.filter(b=>b.m.visible).map(b=>[b.m.position.x,b.m.position.z]),2.5],
  ['wren','Nana Wren the fairy-wren','island','animal',()=>[[wren.x,wren.z]],2.5],['plankton','Glowing plankton','island','animal',()=>NIGHT>.5&&landD(player.x,player.z)<2.5?[[player.x,player.z]]:[],1],['fireflies','Fireflies at night','island','animal',()=>NIGHT>.7?[[player.x,player.z]]:[],1],
  ['gus','Gus the ferry master','island','people',()=>[[gus.x,gus.z]],2.5],['mum','Mum','island','people',()=>staff.filter(s=>s.fam).slice(0,1).map(s=>[s.x,s.z]),2.5],['dad','Dad','island','people',()=>staff.filter(s=>s.fam).slice(1,2).map(s=>[s.x,s.z]),2.5],
  ['cyclist','Island cyclist','island','people',()=>walkers.filter(w=>w.bike&&w.m.visible).map(w=>[w.x,w.z]).concat(riders.map(r=>[r.x,r.z])),3],
@@ -4986,7 +4987,8 @@ const pcThumbKey=()=>'quokka-cafe-pc-'+SLOT;let pcThumbs={};
 function loadThumbs(){try{pcThumbs=JSON.parse(localStorage.getItem(pcThumbKey())||'{}');}catch(e){pcThumbs={};}}
 function nearestPostcard(){const z=zoneOf(player.x);let best=null,bd=1e9;PCS.forEach(p=>{if(p.zone!==z||(S.pc&&S.pc[p.id]))return;let list;try{list=p.pos();}catch(e){list=[];}list.forEach(([x,y])=>{if(p.r<=1)return;const d=Math.hypot(x-player.x,y-player.z);if(d<bd){bd=d;best={x,z:y,label:'Postcard: '+p.name};}});});return best;}
 function pcCandidate(){const z=zoneOf(player.x);let best=null,bd=1e9;PCS.forEach(p=>{if(p.zone!==z||(S.pc&&S.pc[p.id]))return;let list;try{list=p.pos();}catch(e){list=[];}list.forEach(([x,y])=>{const d=Math.hypot(x-player.x,y-player.z);if(d<=p.r&&d<bd){bd=d;best=p;}});});return best;}
-
+/* Island Builder island: the wild quokkas are Life Engine animals (Paul, 14 Dec 2026: photo of a wild quokka never ticked) */
+function lifeQuokkas(){try{const L=IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.life;if(!L||!L.agents)return[];const v=new THREE.Vector3(),out=[];for(const a of L.agents){if(a.kind!=='quokka'||!a.G||a.G.visible===false)continue;a.G.getWorldPosition(v);scene.worldToLocal(v);out.push([v.x,v.z]);}return out;}catch(e){return[];}}
 // ---------- Area stories: chapters per area that lead Kip to places, people, activities and postcards ----------
 // step = [label, postcard id] or [label, {check:()=>bool, at:()=>({x,z}) }]
 let _story=null;
@@ -22515,8 +22517,10 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
     body.position.y=hipY+bounce+Math.sin(t*2)*Ht*.004*(1-a);body.rotation.x=(hop?.12:0)+.05*a+.18*run;body.rotation.z=Math.sin(ph)*(kind==='bird'?.08:.04)*a;
     if(body.userData.tail)body.userData.tail.rotation.y=Math.sin(t*(3+4*a))*.25;
     H.rotation.x=-.05*a-.1*run+Math.sin(t*1.3)*.02;H.rotation.y=Math.sin(t*.7)*.15*(1-a);H.rotation.z=Math.sin(t*.9)*.05*(1-a);
-    blinkT-=dt;if(blinkT<0&&!(sp.face&&sp.face.smile)){fpM.map=closed;if(blinkT<-.12){fpM.map=face;blinkT=2+Math.random()*4;}}}
-  return{root,update,spec:sp,head:H,body,hivis:hv};}
+    blinkT-=dt;if(blinkT<0&&!(sp.face&&sp.face.smile)){fpM.map=closed;if(blinkT<-.12){fpM.map=face;blinkT=2+Math.random()*4;}}
+    /* sitting (root.userData.sit): thighs forward, shins down, hips at half height (seats on the train, benches) */
+    if(root.userData.sit){legs.forEach(L=>{L.a.rotation.x=-1.45;L.b.rotation.x=1.45;});body.position.y=hipY*.52;body.rotation.x=0;body.rotation.z=0;}}
+  return{root,update,spec:sp,head:H,body,hivis:hv,hipY};}
 /* the cast (fictional, from the story bible): Kip and his family are quokkas, Captain Gus a pelican, Bob a koala, Mina a gull,
    Old Hoot an owl, Skye an osprey, Remy a possum, Nonna Shell a sea turtle */
 const CAST={
@@ -25022,7 +25026,7 @@ window.__IBMAP=IBMAP;
   function keepSet(){const S=new Set();try{TOON.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}try{CRIT3.list.forEach(e=>e.model&&S.add(e.model));}catch(e){}try{MORE3D.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}
     try{[WEST.train,WEST.car2].forEach(o=>o&&S.add(o));(WEST.boats||[]).forEach(o=>o&&S.add(o.g||o));}catch(e){}try{S.add(player.g||player.mesh||player.sprite);}catch(e){}S.add(IBMAP.grp);if(skyG)S.add(skyG);if(window.__ENGMAP&&__ENGMAP.grp)S.add(__ENGMAP.grp);scene.children.forEach(o=>{if(o.__islKeep)S.add(o);});/* things the game places on the new island later (Marlo's van, bought businesses) */return S;}
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
-  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
+  const inKeep=(x,z)=>(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r),inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||inKeep(x,z)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
   /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
      each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */
@@ -25084,7 +25088,7 @@ window.__IBMAP=IBMAP;
       /* phones (Paul, 15 Nov 2026: iPhone 12 lagged): still meshes merged into a few draws, fewer folk, a coarser ground on Medium/Low */merge:true,terrain:GQ.startsWith('l')?{res:2.1}:GQ.startsWith('m')?{res:1.5}:undefined,lifeScale:GQ.startsWith('l')?.1:GQ.startsWith('m')?.18:.45,lifeNear:(GQ.startsWith('h')?60:38)*K,seaBed:(xb,zb)=>{const g=toGame(xb,zb);try{return SEA4.bedL(g[0],g[1])*K;}catch(e){return (L()-2)*K;}},waterLevel:L()*K});
     sinkOldLand(I);
     IBMAP.I=I;try{if(I.E.fol.setQuality)I.E.fol.setQuality(GQ.startsWith('l')?0:GQ.startsWith('m')?1:2);}catch(e){}grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.receiveShadow=true;}});
-    IBMAP.nHid=hideOld();gmButton();oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);IBMAP.done=true;spotsReach();
+    IBMAP.nHid=hideOld();gmButton();oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);if(IBMAP.colN==null)IBMAP.colN=colliders.length;IBMAP.done=true;spotsReach();
     veilOff();console.log('IBMAP built ('+IBMAP.src+'): '+doc.bld.length+' buildings, '+doc.roads.length+' roads, '+doc.paths.length+' paths, hid '+IBMAP.nHid+' old pieces, '+IBMAP.ms+' ms (engines '+I.ms+' ms)');}
   /* the old ambient walkers followed the old island's paths: on the new island the Life Engine's folk walk the map's own paths */
   function oldWalkersOff(){try{walkers.forEach(w=>{if(w.zone==='island'){w.zone='island-old';w.m.visible=false;w.sh.visible=false;}});}catch(e){}}
@@ -25161,7 +25165,12 @@ window.__IBMAP=IBMAP;
   IBMAP.groundAt=(x,z)=>{const m=toMap(x,z);return IBMAP.I.heightAt(m[0],m[1])/K;};
   const _gy=groundY;groundY=function(x,z){if(onNew(x,z))return Math.max(0,IBMAP.groundAt(x,z));if(cafePath(x,z))return Math.max(_gy(x,z),IBMAP.groundAt(x,z),0);
     /* QA 23 Nov 2026 (Paul: people and bikes sunk into the road by the café): the café area off the deck follows the visible ground too */if(onIsl(x,z)&&inCafe(x,z)&&!(x>DECK.x1&&x<DECK.x2&&z>DECK.z1&&z<DECK.z2))return Math.max(_gy(x,z),IBMAP.groundAt(x,z),0);return _gy(x,z);};
-  const _bl=blocked;blocked=function(x,z){if(!onNew(x,z)&&!cafePath(x,z))return _bl(x,z);const m=toMap(x,z),I=IBMAP.I;const onP=onPathMap(m[0],m[1],.3*K);if(I.heightAt(m[0],m[1])/K<L()+(onP?-.25:.02))return true/* the new island's sea (a path through the shallows is fine) */;return I.solidAt(m[0],m[1],.25*K);};
+  const _bl=blocked;blocked=function(x,z){
+    /* round a game building placed on the new island later (Deco Shop, keepClear): the new island's ground plus the colliders added after
+       the island was built; the hidden old island's colliders no longer block there (Paul, 14 Dec 2026: Kip stuck in front of the Deco Shop) */
+    if(onIsl(x,z)&&inKeep(x,z)&&!cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)){const m=toMap(x,z),I=IBMAP.I;if(I.heightAt(m[0],m[1])/K<L()+.02&&!onPathMap(m[0],m[1],.3*K))return true;if(I.solidAt(m[0],m[1],.25*K))return true;
+      for(let i=IBMAP.colN||0;i<colliders.length;i++){const c=colliders[i];if(c.x1!=null){if(x>c.x1&&x<c.x2&&z>c.z1&&z<c.z2)return true;}else if(c.r!=null&&Math.hypot(x-c.x,z-c.z)<c.r)return true;}return false;}
+    if(!onNew(x,z)&&!cafePath(x,z))return _bl(x,z);const m=toMap(x,z),I=IBMAP.I;const onP=onPathMap(m[0],m[1],.3*K);if(I.heightAt(m[0],m[1])/K<L()+(onP?-.25:.02))return true/* the new island's sea (a path through the shallows is fine) */;return I.solidAt(m[0],m[1],.25*K);};
   let tStart=performance.now();
   (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn)IBMAP.gmBtn.style.display=on&&!document.body.classList.contains('studio')?'':'none';if(!on)return;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
@@ -25537,6 +25546,13 @@ if(BOATHOME_LIVE&&!/[?&#]boatjetty\b/.test(location.search+location.hash)){
   setInterval(()=>{try{if(typeof BOAT==='undefined'||!running)return;const on=!!BOAT.on;if(was&&!on&&!transit)home();was=on;}catch(e){}},120);
   window.__BOATHOME={home};
 }
+
+/* Ferry home lands at the café front (Paul, 13 Dec 2026: 'ซื้อตั๋ว ferry จาก freemantle station แล้วพามาลงน้ำเลย แก้ให้มาลงหน้าร้านคาเฟ่ก็ได้'):
+   the ferry stop on Rottnest still points at the old jetty spot, which is sea since the new wharf. ?boatjetty = old. */
+(()=>{if(/[?&]boatjetty/.test(location.search))return;const w=()=>{if(typeof hubGo!=='function'){setTimeout(w,500);return;}
+  const _hg=hubGo;hubGo=function(mode,z){const go=mode==='ferry'&&z==='island'&&!transit&&!VISIT;const r=_hg.apply(this,arguments);
+    if(go)setTimeout(()=>{try{player.x=IWx(0,2.9);player.z=IWz(0,2.9);try{const f=freeNear(player.x,player.z);player.x=f[0];player.z=f[1];}catch(e){}
+      player.mesh&&player.mesh.position.set(player.x,0,player.z);updateCamera(0,true);save();}catch(e){}},960);return r;};};w();})();
 // ---------- Bus stops and stations on the engine-built Rottnest (Paul, 22 Nov 2026: "สถานีรถไฟกับบัสที่ rottnest ขึ้นไม่ได้") ----------
 // Since the island is the Island Builder map, the old BUS signs are hidden with the old scenery and players only see the builder's
 // own bus stops and station huts. The ride points still sat at the old spots (up to ~18 units away), so nothing happened at the stops
@@ -26581,8 +26597,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
        so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
     const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
-      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(0xffe2b0,0,15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
-      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#fff4dc',.45);SK.pool(x,0,4.2,2.6,'#fff4dc',.35);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
+      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(UG?0xffc488:0xffe2b0,0,UG?18:15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
+      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#ffd090',.36);SK.pool(x,0,4.2,2.6,'#ffd090',.3);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,P2?1.4:-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});/* Fremantle: in front of the overpass stairs, by the fence (Paul, 13 Dec 2026) */
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
@@ -26688,7 +26704,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       if(GW){GW.t=now()-GW.t0;const u=Math.min(1,GW.t/GW.T),op=Math.min(1,GW.t/.25,(GW.T+.35-GW.t)/.25);try{GT.userData.open(Math.max(0,op),GW.lane);}catch(e){}
         if(GW.walk){const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;try{player.mesh.position.set(player.x,0,player.z);player.mesh.scale.x=player.face;}catch(e){}}
         if(GW.t>=GW.T+.35){const f=GW.done,w=GW.walk;GW=null;try{GT.userData.open(0);}catch(e){}if(w)transit=false;if(f)f();}}
-      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.35:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
+      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.4:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
           const st=v&&v.ph==='dwell'?['BOARDING NOW','#60e080']:v&&v.ph==='in'?['ARRIVING','#ffb020']:v&&v.ph==='out'?['DEPARTED','#ffb020']:['in '+fmt(r.eta),'#ffb020'];
@@ -26773,6 +26789,10 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       return _ot.call(this,t,sub,opts,cta);};
     try{return _oh.apply(this,arguments);}finally{openTravel=_ot;}};}
   RAIL2.ferryToStation=ferryToStation;
+  /* underground stations (Airport Central) are lit by warm lamps, not the sky (Paul, 13 Dec 2026: 'ทำไมสว่างจัง ... ทำให้เป็นแสง warm light') */
+  {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{const z=zoneOf(player.x),k=z&&z.slice(0,2)==='r2'?z.slice(2):null;
+    if(!k||!LOOKS[k]||!LOOKS[k].under||RAIL2.ugOff)return;const U=RAIL2.UG||{sun:.3,hemi:.42};
+    sun.intensity=Math.min(sun.intensity,1)*U.sun;sun.color.set(0xffcf9e);hemi.intensity*=U.hemi;hemi.color.set(0xffe4c4);hemi.groundColor.set(0x5a3c24);}catch(e){}};}
   /* ===== in the town maps: the old station door becomes the way into the station map ===== */
   {const _ct=cbdTargets;cbdTargets=function(T){_ct(T);let zq;try{zq=zoneOf(player.x);}catch(e){return;}
     for(let i=T.length-1;i>=0;i--){const l=T[i]&&T[i].label;if(typeof l==='string'&&(l.indexOf(HUBS.train.many+' · ')===0||l.indexOf('Train to the Airport')===0||l.indexOf('Train to Perth Station')===0))T.splice(i,1);}
@@ -26802,7 +26822,7 @@ function init(RAIL2){try{
   /* ===== the carriage as its own little map ===== */
   const T=TRIPS[Z]={x1:CX-30,x2:CX+30,z1:-30,z2:30,tour:null,name:'On the train',title:'On the train',bg:'#ece8df'};
   const G=new THREE.Group();G.name='trip_'+Z;G.visible=false;scene.add(G);T.G=G;
-  const K={id:Z,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:[CX,0],van:[CX,0],targets:TT=>{TT.length=0;},tick:null,
+  const K={id:Z,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:(x,z)=>RIDEWALK(x,z),h:(x,z)=>RIDEH(x,z),arrive:[CX,0],van:[CX,0],targets:TT=>{TT.length=0;RIDET(TT);},tick:null,
     zone:{rects:[[T.x1,T.z1,T.x2,T.z2,'#ece8df']],labels:[['On the train',CX,0,1]]}};T.K=K;T.built=false;
   ZONE_DEF[Z]={B:{x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2},title:'On the train',eb:'Train',bg:'#ece8df',rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[Z]=[K.arrive];TOWN_NAME[Z]='On the train';
   const Mc={};const M=(c,o)=>{const key=c+JSON.stringify(o||0);return Mc[key]||(Mc[key]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));};
@@ -26902,6 +26922,28 @@ function init(RAIL2){try{
     return out;}
   TRIP_BUILD[Z]=(G0,K0)=>{IN=buildCar(G0);IN.world=new THREE.Group();IN.world.position.x=CX;G0.add(IN.world);
     for(let i=0;i<NS;i++)slots.push({base:i*TL,st:null,g:null,w:null});IN.folk={};};
+  /* ===== walk about and sit down while riding (Paul, 13 Dec 2026: 'เพิ่มให้เดินได้ และนั่งบนรถไฟได้') =====
+     During the legs, dwells and the last stop Kip is free in the carriage (transit off): the aisle between the seat rows and the
+     door bays are walkable; near a seat '🪑 Sit down' sits him on it (Anime Character Engine root.userData.sit pose, facing out
+     from the seat); walking or '🚶 Stand up' stands him up. ?noridewalk = the old fixed spot. */
+  const RIDEFREE=!/[?&#]noridewalk\b/.test(Q);let SEATS=null,SIT=null;
+  const seatList=()=>{if(SEATS)return SEATS;SEATS=[];const run=(a,b,z,yaw)=>{for(let x=a+.55;x<b-.3;x+=.8)SEATS.push({x:CX+x,z:z+(z<0?.35:-.35),sz:z,yaw});};
+    run(-12.6,-1.2,-1.75,Math.PI);run(1.2,12.6,-1.75,Math.PI);run(-4.6,-1.6,1.8,0);run(1.6,4.6,1.8,0);run(-12.6,-8.4,1.8,0);run(8.4,12.6,1.8,0);return SEATS;};
+  const riding=()=>!!(RD&&!RD.ending&&(RD.ph==='go'||RD.ph==='dwell'||RD.ph==='final'));
+  function RIDEWALK(x,z){if(!riding())return false;const lx=x-CX;if(Math.abs(lx)>12.3)return false;if(z>-1.15&&z<1.25)return true;
+    if(Math.abs(Math.abs(lx)-6.5)<.9&&z>-1.15&&z<2.05)return true;return false;}
+  function kipA(){try{return ANIME.list.find(a=>a.id==='kip');}catch(e){return null;}}
+  const SEATTOP=.63;
+  function RIDEH(x,z){if(!SIT)return 0;const a=kipA();let hip=.25;try{hip=a.C.hipY*.52*a.C.root.scale.y;}catch(e){}return Math.max(0,SEATTOP-hip+.02);}
+  function sitDown(st){SIT=st;player.x=st.x;player.z=st.z;player.moving=false;const a=kipA();if(a)a.C.root.userData.sit=true;toast('Kip takes a seat',1.2);}
+  function standUp(){if(!SIT)return;const st=SIT;SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;player.z=st.sz>0?1.0:-.9;}
+  function RIDET(TT){if(!RIDEFREE||!riding())return;if(SIT){TT.push({x:player.x,z:player.z,r:9,label:'🚶 Stand up',act:standUp});return;}
+    let best=null,bd=1.9;for(const st of seatList()){const d=Math.hypot(st.x-player.x,st.z-player.z);if(d<bd){bd=d;best=st;}}
+    if(best)TT.push({x:best.x,z:best.z,r:2,label:'🪑 Sit down',act:()=>sitDown(best)});}
+  function freeTick(){/* while sitting: stay on the seat, face out; moving the stick stands Kip up */
+    if(!SIT)return;let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
+    if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a){a.C.root.userData.sit=true;const e=player.mesh.__toon;if(e){e.yaw=e.yawT=SIT.yaw;}a.C.root.rotation.y=SIT.yaw;}}
+  function unsit(){if(SIT){SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;}}
   /* ===== the ride ===== */
   const V=16,TA=2,TD=2.6,TLEG=8,TC=TLEG-TA-TD,DL=V*(TA/2+TC+TD/2),TDW=3.2;
   const sAt=t=>{if(t<TA)return V*t*t/(2*TA);let s=V*TA/2;if(t<TA+TC)return s+V*(t-TA);s+=V*TC;const u=Math.min(TD,t-TA-TC);return s+V*u-V*u*u/(2*TD);};
@@ -26939,9 +26981,10 @@ function init(RAIL2){try{
       if(RAIL2.ov[R0.from+R0.line]&&RAIL2.ov[R0.from+R0.line].board)delete RAIL2.ov[R0.from+R0.line];
       player.x=D.x-2+Math.random()*4;player.z=t.pz+(t.p2?.6:.4);if(player.mesh)player.mesh.visible=true;updateCamera(0,true);hideOverlays();
       finish();toast(D.title+' · mind the gap!',2.2);save();});}
-  function finish(){if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
+  function finish(){unsit();if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
   function loop(){raf=0;if(!RD)return;const tn=now(),dt=Math.min(.25,tn-RD.last);RD.last=tn;try{step(dt);}catch(e){console.error('ride2',e);finish();return;}if(RD)raf=requestAnimationFrame(loop);}
-  function step(dt){if(RD.ending){lock();return;}lock();
+  function step(dt){if(RD.ending){unsit();lock();return;}
+    if(RIDEFREE&&riding()){transit=false;freeTick();}else lock();
     if(RD.ph==='walk'){const W=RD.walk,sp=3.4*dt;const tz=RD.t<1?W.zA:W.zB;RD.t+=0;
       const dx=W.x-player.x,dz=(Math.abs(W.x-player.x)<.15?W.zB:W.zA)-player.z,d=Math.hypot(dx,dz);
       if(d<.12){if(Math.abs(W.x-player.x)<.15&&Math.abs(player.z-W.zB)<.15){if(player.mesh)player.mesh.visible=false;const o=RAIL2.ov[RD.from+RD.line];if(o){o.hold=(now()-o.t0)+1.4;}RD.ph='doors';RD.t=0;toast('Doors closing…',1.4);}
@@ -28052,7 +28095,7 @@ function readGLB(buf,car){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0
   (json.scenes[json.scene||0].nodes||[]).forEach(n=>node(n,root));root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});return root;}
 const CACHE={},CARS_GLASS={van:1,vanshell:1,conv:1,fourwd:1};
 function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if(!r.ok)throw new Error(id+' '+r.status);return r.arrayBuffer();}).then(b=>readGLB(b,CARS_GLASS[id])));}
-function inst(id,skin){return load(id).then(g=>{const c=g.clone(true);if(skin)c.traverse(o=>{if(o.userData&&o.userData.body)o.material=TM(skin);});return c;});}
+function inst(id,skin,skin2){return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
 // ---------- what is for sale ----------
 const RIDES=[
@@ -28067,6 +28110,24 @@ const CARSL=[
  {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
  {id:'conv',name:'Vintage convertible',col:'#45b0c2',gem:800,d:'Top down, chrome trim and little tail fins. Drives like the Wren City Hatch.'},
  {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'}];
+/* Camper van paint (Paul, 13 Dec 2026: 'ทำเป็น Look Lab ให้ดูก่อนได้ เช่น ชุดสีครีม ฟ้ามินต์ เหลือง ชมพูพาสเทล และแบบทูโทน ให้มีทั้งสีที่ใช้ coin ซื้อ และใช้เพชรซื้อ').
+   Look Lab ?vanpaint / #vanpaint (VANPAINT_LIVE=false): a Paint row on the van card. Plain pastels (body and roof one colour) buy with coins, two-tones (body + roof in a second colour) with gems; Classic cream keeps the factory white roof.
+   Saved S.garage.paint (chosen) and S.garage.paints (owned). Shows on the showroom van; the van in the world picks it up once Kip's van drives there. */
+const VANPAINT_LIVE=false,VPON=VANPAINT_LIVE||/[?&#]vanpaint\b/.test(location.search+location.hash);
+const PAINT=[
+ {id:'p_cream',name:'Classic cream',c:'#e3c27e',free:1},
+ {id:'p_mint',name:'Mint blue',c:'#7fcdbf',coin:800},
+ {id:'p_sun',name:'Sunny yellow',c:'#f2c63c',coin:800},
+ {id:'p_pink',name:'Pastel pink',c:'#f0a2b8',coin:800},
+ {id:'p_lilac',name:'Lilac',c:'#b9a0e2',coin:1200},
+ {id:'t_mint',name:'Mint & white',c:'#6fc6b6',c2:'#fbf7ee',gem:120},
+ {id:'t_coral',name:'Coral & cream',c:'#ee7a68',c2:'#f6ecd6',gem:120},
+ {id:'t_sky',name:'Sky & sand',c:'#76b6e6',c2:'#efdcb0',gem:120},
+ {id:'t_lemon',name:'Lemon & mint',c:'#a8dccf',c2:'#f6dc6e',gem:120},
+ {id:'t_sunset',name:'Sunset (pink & peach)',c:'#f29ab4',c2:'#fbd3a8',gem:150}];
+GAR.PAINT=PAINT;GAR.vpon=VPON;
+const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PAINT[0];};
+const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
 const BOATSL=[
  {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
@@ -28174,7 +28235,9 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
     else if(it.coin&&!own)B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');
     if(own)B.push('<button data-a="use" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Riding this one':'Ride this one')+'</button>');
     if(it.gem&&!own){B.push('<button data-a="try" class="alt">'+(GAR.trial===it.id?'Stop the test ride':'Test ride today')+'</button>');B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}}
-  else if(GAR.tab==='car'&&it.id==='van'){h+='<div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
+  else if(GAR.tab==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+' · '+(p.free?'free':paintOwn(p)?'✓':p.coin?COINI+' '+p.coin:GEMI+' '+p.gem)+'</button>').join('')+'</div>';
+      if(!paintOwn(P))B.push(P.coin?'<button data-a="pbuy"'+((S.coins||0)<P.coin?' disabled':'')+'>Paint it · '+COINI+' '+P.coin+'</button>':'<button disabled>'+GEMI+' '+P.gem+' · gems coming soon</button>');}
+    h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
     B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else B.push('<button disabled>In the story · chapter 11</button>');}
   else if(GAR.tab==='deco'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(GAR.tab==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
@@ -28187,6 +28250,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t){GAR.tab=b.dataset.t;sel=LIST()[0];inside=false;drawAll();stage();return;}
   if(b.dataset.id){sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
   if(b.dataset.int){G0().int=b.dataset.int;inside=true;drawCard();stage();return;}
+  if(b.dataset.paint){G0().paint=b.dataset.paint;inside=false;drawCard();stage();return;}
+  if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
   if(a==='free'){S.ownBike='cruiser';G0().look='bike';toast('Your island bike is ready. Press B or the ride button to hop on.',3);}
   if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}toast('Bought the '+sel.name+'!',2.4);}
@@ -28209,7 +28274,7 @@ let stageN=0;
 async function stage(){if(!SC)return;const n=++stageN;setBg(BG[GAR.tab]);if(ITEM){STAND.remove(ITEM);}ITEM=new THREE.Group();STAND.add(ITEM);const it=sel;if(!it)return;const add=m=>{if(n===stageN)ITEM.add(m);return m;};
   try{const K=kipModel();
     if(GAR.tab==='ride'){const m=add(await inst(it.id,it.col));m.scale.setScalar(DSCALE);if(K){K.root.position.set(.2,0,1.25);K.root.rotation.y=-.3;add(K.root);}}
-    else if(GAR.tab==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const m=add(await inst(id,it.col));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
+    else if(GAR.tab==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const P=(VPON&&it.id==='van'&&(id==='van'||id==='vanshell'))?paintOf():null;const m=add(await inst(id,P?P.c:it.col,P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:null));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
     else if(GAR.tab==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const m=add(await inst(it.id,it.col));m.scale.setScalar(DSCALE);m.position.y=.45;}
     else if(GAR.tab==='deco'){const P=[[-1.2,-.6,.7],[1.2,-.6,-.7],[-1,.8,1.2],[1.1,.8,-1.2]];
       if(it.parts){for(let i=0;i<it.parts.length;i++){const m=add(await inst(it.parts[i][0]));m.scale.setScalar(DSCALE);m.position.set(P[i][0],0,P[i][1]);m.rotation.y=P[i][2];}}
@@ -28270,7 +28335,7 @@ if(CAFEB.on){
   const ringS=k=>(KINDS[k]&&KINDS[k].ring)||1.1;
   /* packs (Paul, 12 Dec 2026): themed sets sold together, cosmetic only. Owned packs in S.cafePacks {id:1}; real-money checkout is not built
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
-  var DECOPACK_LIVE=false;/* the pack section in the Deco Shop shows only in the Look Lab until Paul approves */
+  var DECOPACK_LIVE=true;/* live 13 Dec 2026 (Paul: 'ชุดตกแต่ง Thai Night Market ขึ้นเกมได้'); bought with gems in the Garage's Decor sets tab */
   const PACK_PREVIEW=/[?&#]decopack\b/.test(location.search+location.hash);
   const packOwned=id=>PACK_PREVIEW||!!(S.cafePacks&&S.cafePacks[id]);
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48'];
@@ -28429,7 +28494,7 @@ if(CAFEB.on){
       /* packs: a themed set in one go, cosmetic only (a pack seat counts like any free seat) */
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);
         h+='<h4>'+P.ic+' Pack · '+P.n+'</h4><div class="pk"><div class="pki">'+P.items.map(k=>'<span title="'+KINDS[k].n+'">'+KINDS[k].ic+'</span>').join('')+'</div><p>'+P.items.length+' pieces · '+P.desc+'</p>'+
-          (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':'<b class="soon">'+P.price+' · coming soon</b>')+'</div>';});
+          (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':(typeof __GARAGE!=='undefined'&&__GARAGE.open_?'<button data-gpack="'+id+'" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;background:linear-gradient(#ffe28a,#f5b93c);color:#5a3414;cursor:pointer">💎 Get it in the Garage · Decor sets</button>':'<b class="soon">'+P.price+' · coming soon</b>'))+'</div>';});
       ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});{const hm=ks.filter(k=>KINDS[k].room&&owned(k)&&!KINDS[k].pack);if(hm.length)h+='<h4>🏠 Quokka Shed furniture</h4><p class="note">For the room inside your Quokka Shed at the farm: talk to Kupt or open the shed door to decorate.</p><div class="grid">'+hm.map(k=>card(k,KINDS[k].p)).join('')+'</div>';}
       /* tip the developer (Paul, 13 Dec 2026: 'ในหน้าต่าง shop เพิ่มปุ่ม tip the developer อธิบายว่า Enjoy the game? please support our dev') */
       try{if(typeof SHOP_LINKS!=='undefined'&&SHOP_LINKS.tip)h+='<div style="margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#fff4dc;border:2px solid #f0c770;text-align:center"><b style="display:block;font-size:16px;margin-bottom:4px">Enjoy the game?</b><p class="note" style="margin:0 0 8px">Please support our dev ♥</p><button data-tip="1" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 18px;background:linear-gradient(#ff9fb3,#f0607e);color:#fff;cursor:pointer">♥ Tip the developer</button></div>';}catch(e){}}
@@ -28438,6 +28503,7 @@ if(CAFEB.on){
         (L?'<button data-load="'+i+'"'+(P.cost>S.coins?' disabled':'')+'>'+(P.cost?'Load · buy 🪙 '+P.cost:'Load')+'</button>':'')+'<button class="sv" data-save="'+i+'">'+(L?'Save over':'Save here')+'</button>'+(L?'<button class="cl" data-clear="'+i+'">✕</button>':'')+'</div>';}
       h+='<div class="lay"><div class="ln"><b>📦 Put everything away</b><small>Clears the café front; every piece goes into storage, nothing is lost.</small></div><button class="cl" data-all="1"'+(CAFEB.objs.length?'':' disabled')+'>Put all away</button></div>';}
     panEl.innerHTML=h+'</div>';}
+  panEl.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gpack]');if(b){e.stopPropagation();try{if(CAFEB.edit&&CAFEB.close)CAFEB.close();}catch(_){}try{__GARAGE.open_('deco');}catch(_){}}},true);
   panEl.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){e.stopPropagation();try{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;}catch(_){}}},true);
   function openPan(t){if(CAFEB.draft)cancel();CAFEB.sel=null;ui2();panTab=t||panTab;pan=1;panEl.hidden=false;hit.hidden=true;renderPan();}
   let alone=false;/* the shop opened on its own (the Deco Shop building on the island, part 188-decoshop): no builder, no Layouts tab */
@@ -29337,6 +29403,73 @@ if(QSHED.on)(()=>{try{
   QSHED.openExt=openExt;QSHED.closeExt=closeExt;QSHED.setLook=setLook;
   (function go(){if(!QSHED.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!QSHED.went){QSHED.went=1;try{tripEnsure('farm');}catch(e){}enter();return;}}catch(e){}setTimeout(go,900);})();
 }catch(e){console.error('qshed',e);}})();
+/* ===== Quokka Farm, storybook look (Paul, 14 Dec 2026: 'มุมนี้สามารถทำให้สวยกว่าเดิม ภาพสไตล์เดียวกับในหน้า the shed ได้ไม๊') =====
+   Look Lab: ?farmpaint (remembered on the device as qc-farmpaint until ?nofarmpaint). Only while the camera is in the Quokka Farm:
+   - a painted sky behind everything (soft gradient + low-poly cartoon clouds, like the painting behind the Quokka Shed room): day, golden hour, night with stars and a moon;
+   - storybook light: a warm sun and a bright sky light by day, a soft blue moonlit night that still reads (not black), warm lamp light over the beds after dark;
+   - fog in the painting's horizon colour, so the far sea and hills melt into the sky like a painting;
+   - post grade `paint` (part 010): lifted shadows, richer colour, warm highlights, a lighter vignette. window.__FPAINT */
+var FARMPAINT_LIVE=false;
+const FPAINT=(function(){const q=location.search+location.hash;
+  try{if(/[?&#]nofarmpaint\b/.test(q))localStorage.removeItem('qc-farmpaint');else if(/[?&#]farmpaint\b/.test(q))localStorage.setItem('qc-farmpaint','1');}catch(e){}
+  let lab=false;try{lab=localStorage.getItem('qc-farmpaint')==='1';}catch(e){}
+  return{on:(FARMPAINT_LIVE&&!/[?&#]nofarmpaint\b/.test(q))||lab};})();
+window.__FPAINT=FPAINT;
+if(FPAINT.on&&typeof FARM!=='undefined'&&FARM.on)(function(){
+  const k='farm';
+  /* ---- the painted sky: three canvases, picked by the hour ---- */
+  const LOOK={
+    day:{top:'#6fb3e6',mid:'#a9d6f2',hor:'#eaf3ee',cloud:['#ffffff','#e7eef6','#c9d6e6'],fog:'#d9ebee',sun:'#fff3dc',sunI:.9,sky:'#d6ecff',gnd:'#8f9a5e',hemiI:.62,lamp:0},
+    gold:{top:'#7a8fc8',mid:'#e8b49a',hor:'#ffe2b0',cloud:['#fff1dd','#f6c9a6','#d99a8c'],fog:'#f3cfa8',sun:'#ffc48a',sunI:.75,sky:'#ffd9b8',gnd:'#7a6450',hemiI:.6,lamp:.35},
+    night:{top:'#1b2a5a',mid:'#2f4a86',hor:'#5f7fb0',cloud:['#8ea4cf','#6f86b6','#52679a'],fog:'#4a6596',sun:'#9fb4ff',sunI:.28,sky:'#6f88c8',gnd:'#2c3550',hemiI:.5,lamp:1}};
+  function paint(L,night){const W=1600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,L.top);gr.addColorStop(.55,L.mid);gr.addColorStop(.92,L.hor);gr.addColorStop(1,L.hor);g.fillStyle=gr;g.fillRect(0,0,W,H);
+    let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+    if(night){for(let i=0;i<260;i++){const x=rnd()*W,y=rnd()*H*.62,r=rnd()<.08?1.8:rnd()*1.1+.3;g.globalAlpha=.35+rnd()*.6;g.fillStyle='#fffbe8';g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+      g.globalAlpha=1;const mx=W*.78,my=H*.2,mg=g.createRadialGradient(mx,my,10,mx,my,170);mg.addColorStop(0,'rgba(255,248,220,.55)');mg.addColorStop(1,'rgba(255,248,220,0)');g.fillStyle=mg;g.fillRect(mx-180,my-180,360,360);
+      g.fillStyle='#fff6d8';g.beginPath();g.arc(mx,my,34,0,7);g.fill();g.fillStyle=L.mid;g.globalAlpha=.9;g.beginPath();g.arc(mx+14,my-8,30,0,7);g.fill();g.globalAlpha=1;}
+    else{const sx=W*.8,sy=H*(L===LOOK.gold?.62:.18),sg=g.createRadialGradient(sx,sy,8,sx,sy,260);sg.addColorStop(0,'rgba(255,250,225,.75)');sg.addColorStop(1,'rgba(255,250,225,0)');g.fillStyle=sg;g.fillRect(sx-270,sy-270,540,540);}
+    /* low-poly cartoon clouds: clusters of faceted blobs, light tops, shaded bottoms (like the painting behind the shed) */
+    const blob=(x,y,r)=>{const n=9;g.beginPath();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r*(.86+rnd()*.2);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.82);}g.closePath();};
+    const cloud=(cx,cy,w)=>{const parts=[];const n=5+Math.floor(rnd()*4);for(let i=0;i<n;i++){const t=i/(n-1)-.5;parts.push([cx+t*w,cy-Math.cos(t*Math.PI)*w*.16-rnd()*w*.06,w*(.16+rnd()*.12)*(1-Math.abs(t)*.6)]);}
+      g.fillStyle=L.cloud[2];parts.forEach(p=>{blob(p[0],p[1]+p[2]*.28,p[2]);g.fill();});
+      g.fillStyle=L.cloud[1];parts.forEach(p=>{blob(p[0],p[1]+p[2]*.1,p[2]*.96);g.fill();});
+      g.fillStyle=L.cloud[0];parts.forEach(p=>{blob(p[0]-p[2]*.12,p[1]-p[2]*.1,p[2]*.78);g.fill();});
+      g.fillStyle=L.cloud[2];g.globalAlpha=.5;g.fillRect(cx-w*.62,cy+w*.08,w*1.24,w*.05);g.globalAlpha=1;};
+    [[.14,.2,330],[.46,.12,250],[.66,.3,200],[.9,.16,300],[.3,.42,170],[.06,.5,150]].forEach(c0=>cloud(c0[0]*W,c0[1]*H,c0[2]*(night?.9:1)));
+    const t=new THREE.CanvasTexture(c);t.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:THREE.LinearEncoding;return t;}
+  const TX={day:paint(LOOK.day,0),gold:paint(LOOK.gold,0),night:paint(LOOK.night,1)};
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:TX.day,depthWrite:false,depthTest:false,fog:false,side:THREE.DoubleSide}));
+  bd.renderOrder=-5;bd.frustumCulled=false;bd.visible=false;bd.__pxSkip=1;bd.__islKeep=1;scene.add(bd);FPAINT.sky=bd;
+  /* warm lamp light over the beds after dark */
+  const lamp=new THREE.PointLight(0xffc98a,0,26,1.6);lamp.position.set(FARM.CX+1,5.5,FARM.CZ+1);scene.add(lamp);FPAINT.lamp=lamp;
+  const C=x=>new THREE.Color(x),mixC=(a,b,t)=>C(a).lerp(C(b),t);
+  /* which look by the hour: night 20:30-5:00, golden hour 5-7:30 and 17-20:30 blended, day in between */
+  function look(){const h=((S&&S.time)||600)/60;let a,b,t;
+    if(h<5||h>=20.5)return[LOOK.night,LOOK.night,0,'night'];
+    if(h<6){a=LOOK.night;b=LOOK.gold;t=h-5;}else if(h<7.5){a=LOOK.gold;b=LOOK.day;t=(h-6)/1.5;}
+    else if(h<17){return[LOOK.day,LOOK.day,0,'day'];}else if(h<18.5){a=LOOK.day;b=LOOK.gold;t=(h-17)/1.5;}else{a=LOOK.gold;b=LOOK.night;t=(h-18.5)/2;}
+    return[a,b,t,t<.5?(a===LOOK.day?'day':a===LOOK.gold?'gold':'night'):(b===LOOK.day?'day':b===LOOK.gold?'gold':'night')];}
+  let was=false,sky0=null;const wv=new THREE.Vector3(),wp=new THREE.Vector3();
+  function pre(){let on=false;try{on=zoneOf(camTarget.x)===k&&overlay!=='title'&&overlay!=='slots';}catch(e){}
+    if(!on){if(was){bd.visible=false;lamp.intensity=0;try{post.uniforms.paint.value=0;}catch(e){}try{if(IBMAP&&IBMAP.sky&&sky0!==null){/* sky dome back */}}catch(e){}was=false;}return;}
+    was=true;const [A,B,t,name]=look();
+    /* the sky */
+    const D=150,hh=2*D*Math.tan(camera.fov*Math.PI/360),ww=hh*camera.aspect,ia=1600/900,sc=ww/hh>ia?[ww,ww/ia]:[hh*ia,hh];
+    if(bd.material.map!==TX[name]){bd.material.map=TX[name];bd.material.needsUpdate=true;}
+    bd.visible=true;/* the scene is mirrored (scale.x -1): place it in world space, then into the scene's space */
+    camera.getWorldDirection(wv);wp.copy(camera.position).addScaledVector(wv,D);scene.updateMatrixWorld();bd.position.copy(scene.worldToLocal(wp));bd.up.set(0,1,0);bd.lookAt(camera.position);bd.scale.set(sc[0]*1.04,sc[1]*1.04,1);
+    try{if(camera.far<D+20){camera.far=D+40;camera.updateProjectionMatrix();}}catch(e){}
+    /* light (a floor under the game's day cycle, never darker than it) */
+    try{const wx=typeof wxC!=='undefined'?1-.45*(wxC.rain||0):1;
+      sun.color.copy(mixC(A.sun,B.sun,t));sun.intensity=(A.sunI+(B.sunI-A.sunI)*t)*wx;
+      hemi.color.copy(mixC(A.sky,B.sky,t));hemi.groundColor.copy(mixC(A.gnd,B.gnd,t));hemi.intensity=(A.hemiI+(B.hemiI-A.hemiI)*t)*wx;
+      const f=mixC(A.fog,B.fog,t);scene.fog.color.copy(f);scene.background.copy(f);}catch(e){}
+    lamp.intensity=(A.lamp+(B.lamp-A.lamp)*t)*(FPAINT.lampK||.6);
+    try{post.uniforms.paint.value=FPAINT.k==null?1:FPAINT.k;}catch(e){}}
+  (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){console.warn('farmpaint',e);}};})();
+  FPAINT.LOOK=LOOK;FPAINT.look=look;
+})();
 // ---------- Brick Town haul job (Paul, 12 Dec 2026: 'mining town เพิ่ม mini game เช่น ขับรถ dump truck ขนดินไปส่งที่โรงงาน หรือขับรถตักดินใส่ในกระบะของรถ truck') ----------
 // Look Lab ?haul (HAUL_LIVE=false until Paul approves; ?brick&haul drops Kip in Brick Town). One job in two parts, driven with the normal
 // walk stick / WASD like the camp quad bike:
@@ -30336,7 +30469,9 @@ if(FRESH.on)(()=>{
 // are placed later from the Café Builder's 📦 Stored tab. It stands on free island ground 5-16 units from the Fresh Market stall (off roads,
 // paths and the beach), or 18-36 units from the café when the market is off.
 var DECOSHOP_LIVE=true;/* live: Paul, 13 Dec 2026 'ขึ้นเกมได้: decoshop' */
-const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null};window.__DSHOP=DSHOP;
+const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null,treeR:6};window.__DSHOP=DSHOP;
+/* builder trees never stand on the Deco Shop's spot (map coords from the doc's gp_deco piece or where the game last put the shop, qc-gp) */
+if(DSHOP.on)try{(IBMAP.docHooks=IBMAP.docHooks||[]).push(doc=>{let c=(doc.props||[]).find(q=>q&&q.k==='gp_deco');if(!c)try{c=JSON.parse(localStorage.getItem('qc-gp')||'{}').gp_deco;}catch(e){}if(!c)c=DSHOP.mapAt&&{x:DSHOP.mapAt[0],z:DSHOP.mapAt[1]};if(!c)return;DSHOP.dropped=[];doc.trees=(doc.trees||[]).filter(q=>{const far=Math.hypot(q.x-c.x,q.z-c.z)>=DSHOP.treeR;if(!far)DSHOP.dropped.push(q.k);return far;});});}catch(e){console.warn('decoshop hook',e);}
 if(DSHOP.on)(()=>{
   const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
   const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
@@ -30375,19 +30510,19 @@ if(DSHOP.on)(()=>{
         else box(g,.26,.2,.2,c,-1.6+i*.64,h+.13,-1.15);}});
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:sign('DECO SHOP')}));sg.position.set(0,2.95,1.57);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
     g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
-    /* real Deco Kit pieces on show in the front yard */
-    try{const DK=DECOKIT.create({gammaOut:true});[['umbw',-1.9,3.0,0,'#7fcfb8'],['bistro',-1.9,3.0,0],['chairp',-2.6,3.0,1.57],['chairm',-1.2,3.0,-1.57],['palm',2.1,2.3,0],['planter',1.2,3.2,0],['lantern',2.6,3.4,0]].forEach(([k,a,b,r,c])=>{
-      const q=DK.build(k,c);if(!q)return;q.position.set(a,0,b);q.rotation.y=r||0;q.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(q);});}catch(e){console.warn('decoshop pieces',e);}
+    /* no display pieces out front (Paul, 13 Dec 2026: 'เอาต้นไม้กับวัตถุหน้า deco shop ออกหน่อย') */
     const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);{const q=IBMAP.gp&&IBMAP.gp('gp_deco');if(q)g.rotation.y=q.r;else try{IBMAP.gpSave('gp_deco',x,z,g.rotation.y);}catch(e){}}/* the open front faces the camera side (and the path, when spot() found one there) */
     g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);DSHOP.g=g;DSHOP.x=x;DSHOP.z=z;
-    try{IBMAP.keepClear(x,z,4.6);}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
+    try{IBMAP.keepClear(x,z,6.5);}catch(e){}
+    /* builder trees on the shop's spot go too: the doc hook below drops them; if some stand here now, rebuild the island once */
+    try{const m=IBMAP.toMap(x,z),hit=(IBMAP.doc.trees||[]).some(q=>Math.hypot(q.x-m[0],q.z-m[1])<DSHOP.treeR);if(hit&&!DSHOP.reloaded&&IBMAP.reload){DSHOP.reloaded=1;DSHOP.mapAt=m;setTimeout(()=>{try{IBMAP.reload();}catch(e){}},400);}}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
     const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),px=Math.cos(g.rotation.y),pz=-Math.sin(g.rotation.y);
-    DSHOP.front=[x+fx*1.9+px*.4,z+fz*1.9+pz*.4];
+    DSHOP.front=[x+fx*2.6,z+fz*2.6];/* Posy stands out front (Paul, 13 Dec 2026: 'ย้าย npc มาไว้หน้าร้านไว้คุยเพื่อเข้า deco shop ง่ายๆ') */
     /* walls are solid; the front yard stays walkable */
     try{const c=Math.abs(fx)>Math.abs(fz);colliders.push(c?{x1:x-1.6,x2:x+1.6,z1:z-2.3,z2:z+2.3}:{x1:x-2.3,x2:x+2.3,z1:z-1.6,z2:z+1.6});}catch(e){}
     try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.remy));sp.name='Posy';sp.cloth=Object.assign({},sp.cloth,{shirt:'#d0607a',apron:'#7fcfb8'});sp.acc=Object.assign({},sp.acc,{scarf:'#f4f0e6'});
       const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
-      C.root.position.set(x+px*.4-fx*.05,groundY(x,z),z+pz*.4-fz*.05);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
+      C.root.position.set(x+fx*2.4,groundY(x+fx*2.4,z+fz*2.4),z+fz*2.4);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
     return true;}
   /* Posy talks first (Paul, 13 Dec 2026: 'ให้ posy พูด'): a longer hello on the first visit, then one short line that changes each
      real day, then the shop opens */
@@ -30449,7 +30584,8 @@ if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
     W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});if(WHARF2.W)scene.remove(WHARF2.W.root);scene.add(W.root);WHARF2.W=W;WHARF2.p=p;
     /* ferries tie up along the head: the berth side (away from the pontoon), the end face, then further out */
     try{const L=(lx,lz)=>[p.x+lx*Math.cos(p.a)-lz*Math.sin(p.a),p.z+lx*Math.sin(p.a)+lz*Math.cos(p.a)],r=-(c.da||0)*Math.PI/180;
-      const D=[[...L(len+HL/2,-(HW/2+1.7)),r],[...L(len+HL+3.6,0),r],[...L(len+HL*1.5,-(HW/2+2.1)),r],[...L(len+HL+8.6,3.4),r]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
+      const sea0=q=>{try{return IBMAP.landD(q[0],q[1])<.3;}catch(e){return true;}},pick=(a,b)=>{const q=L(a[0],a[1]);return sea0(q)?q:L(b[0],b[1]);};/* every berth hugs the wharf (Paul, 14 Dec 2026: each harbour level adds a boat kind): head berth side, approach berth side, head end, approach far side */
+      const D=[[...L(len+HL/2,-(HW/2+1.7)),r],[...pick([len-4.5,-(WID/2+1.5)],[len+HL+3.6,0]),r],[...L(len+HL+3.2,-2.6),r],[...pick([len-10,-(WID/2+1.5)],[len+HL+8.6,3.4]),r]];DOCKS.forEach((d,i)=>{if(D[i]){d[0]=D[i][0];d[1]=D[i][1];d[2]=D[i][2];}});}catch(e){console.warn('wharf2 docks',e);}
     return true;}
   /* Kip on the wharf: its own walk height; posts, kiosk and shelter block, the rest is open */
   const onW=(x,z)=>WHARF2.W&&x<99.5?WHARF2.W.h(x,z):null;
@@ -30532,6 +30668,30 @@ if(WHARFGUS_LIVE&&typeof WHARF2!=='undefined'&&WHARF2.on&&!/[?&#]wharfgus0\b/.te
     for(const m of DIR4){if(m===player.mesh)continue;const on=m.parent&&W.h(m.position.x,m.position.z)!=null;
       if(on&&!hid.has(m)){m.layers.set(31);hid.add(m);}else if(!on&&hid.has(m)){m.layers.set(0);hid.delete(m);}}}catch(e){}},200);
 })();
+// ---------- harbour upgrades add boats, not jetty pieces (Paul, 14 Dec 2026: 'harbour upgrade ไม่ต้องเปลี่ยนหน้าตา wharf แค่เพิ่มประเภทเรือ') ----------
+// The Main Jetty is the Wharf Engine's (part 188-wharf2) and its look belongs to the Wharf Builder. Buying a jetty level no longer
+// adds the old T-head / shelter / cruise-berth boxes (applyJetty's jettyParts stay hidden); each level brings a new kind of boat to
+// the berths instead: berth 2 a fast catamaran, berth 3 an island tour boat, berth 4 a harbour ferry (Vehicle Engine models at the
+// old ferry's size, bow +x like it), level 4 the cruise ferry (the old `ship`). Coins, levels and tourist multipliers are unchanged.
+// ?harbourold = old behaviour. window.__HBOATS
+(()=>{if(/[?&]harbourold\b/.test(location.search))return;const HB2=window.__HBOATS={on:1,swapped:[]};
+  const KINDS=[null,['catamaran',{},10.5],['partyboat',{},11],['ferry',{c:'#f6f2e8'},11.5]];let VE=null;
+  function model(i){const K=KINDS[i];if(!K||!window.VehicleEngine)return null;try{VE=VE||VehicleEngine.create({scene,gammaOut:true});const v=VE.add(K[0],0,0,K[1]);
+      v.g.parent&&v.g.parent.remove(v.g);v.g.position.set(0,0,0);v.g.rotation.set(0,0,0);const w=new THREE.Group();w.add(v.g);w.position.y=.15;w.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(v.g);w.scale.setScalar(K[2]/Math.max(1,bx.max.x-bx.min.x));v.g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return w;}catch(e){console.warn('hboats',e);return null;}}
+  function swap(){for(let i=1;i<ferries.length&&i<KINDS.length;i++){if(HB2.swapped[i])continue;const g=model(i);if(!g)continue;const f=ferries[i];
+      f.children.slice().forEach(c=>{c.visible=false;});f.add(g);HB2.swapped[i]=g;}}
+  function hideParts(){try{jettyParts.forEach(g=>{if(g)g.visible=false;});}catch(e){}}
+  const _aj=applyJetty;applyJetty=function(){const r=_aj.apply(this,arguments);if(window.__WHARF2&&__WHARF2.on!==false)hideParts();swap();return r;};
+  thLoad({'Each upgrade brings a new kind of boat to the Main Jetty, and every boat brings more tourists to your café.':'ทุกการอัปเกรดจะมีเรือแบบใหม่มาเทียบท่า Main Jetty และเรือทุกลำพานักท่องเที่ยวมาที่คาเฟ่มากขึ้น',
+    'Level 1 · Fast catamaran':'เลเวล 1 · เรือคาตามารันความเร็วสูง','A fast catamaran joins the island ferry. About 50% more tourists each wave.':'เรือคาตามารันลำเร็วมาเทียบท่าคู่กับเรือเฟอร์รี่ นักท่องเที่ยวเพิ่มขึ้นราว 50% ต่อรอบ',
+    'Level 2 · Island tour boat':'เลเวล 2 · เรือทัวร์รอบเกาะ','A big tour boat brings sightseers too. About 90% more tourists.':'เรือทัวร์ลำใหญ่พานักท่องเที่ยวมาด้วย นักท่องเที่ยวเพิ่มขึ้นราว 90%',
+    'Level 3 · Harbour ferry':'เลเวล 3 · เรือเฟอร์รี่ลำที่สอง','A second big ferry joins the run: more than double the tourists (2.3×), and Kip’s ferry to Fremantle can dock.':'เรือเฟอร์รี่ลำใหญ่ลำที่สองมาวิ่งด้วย นักท่องเที่ยวมากกว่าเดิมเท่าตัว (2.3×) และเรือของ Kip ไป Fremantle เทียบท่าได้',
+    'Level 4 · Cruise ferry':'เลเวล 4 · เรือสำราญ'});
+  try{const U=SHOPS.jetty;U.desc='Each upgrade brings a new kind of boat to the Main Jetty, and every boat brings more tourists to your café.';
+    const N={j1:['Level 1 · Fast catamaran','A fast catamaran joins the island ferry. About 50% more tourists each wave.'],j2:['Level 2 · Island tour boat','A big tour boat brings sightseers too. About 90% more tourists.'],
+      j3:['Level 3 · Harbour ferry','A second big ferry joins the run: more than double the tourists (2.3×), and Kip’s ferry to Fremantle can dock.'],j4:['Level 4 · Cruise ferry',null]};
+    U.items.forEach(it=>{const n=N[it.id];if(n){it.name=n[0];if(n[1])it.desc=n[1];}});}catch(e){console.warn('hboats text',e);}
+  let tries=0;(function wait(){if(typeof running!=='undefined'&&running){try{applyJetty();}catch(e){}return;}if(++tries<600)setTimeout(wait,500);})();})();
 // ---------- Wharf forecourt (Paul, 13 Dec 2026: 'ลองลบ roundabout ออก แล้วตกแต่งพื้นที่หน้าท่าเรือให้สวยแนวเกาะท่องเที่ยว ขอดู looklab') ----------
 // Look Lab ?wharfplaza (or #wharfplaza); WHARFPLAZA_LIVE turns it on for everyone; ?nowharfplaza = off.
 // The Island Builder map's turning circle in front of the wharf (doc.culs, the 'roundabout') is dropped before the island is built
@@ -30624,7 +30784,7 @@ if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
     '#cfDeco button i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ffe9b8}'+
     '#cfDeco button.shop i{background:#dff3e4}#cfDeco button small{display:block;font:500 12px Fredoka,Mitr,sans-serif;color:#8a6a4a;margin-top:2px}'+
     '#cfDeco button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9c39a}'+
-    '@media (max-width:420px){#cfDeco{grid-template-columns:1fr}}';
+    '@media (max-width:420px){#cfDeco{grid-template-columns:1fr}}'+'#cafeOv .card{box-sizing:border-box!important;max-height:calc(100dvh - 24px)!important;display:flex!important;flex-direction:column;overflow:hidden!important}'+'#cafeOv .card>*{flex:0 0 auto}'+'#cafeOv .card>.gdBody{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow-y:auto!important;scrollbar-width:none}'+'#cafeOv .card>.gdBody::-webkit-scrollbar{display:none}'+'@media (max-height:760px){#cfDeco{padding:8px;gap:6px;margin:4px 0 8px}#cfDeco button{padding:6px 10px}#cfDeco button i{width:34px;height:34px;font-size:20px}#cfDeco button small{display:none}}';
   document.head.appendChild(css);
   const tr=s=>typeof trS==='function'?trS(s):s;
   const _rt=renderHQTabs;renderHQTabs=function(){try{if(hqTab!=='main'&&hqTab!=='wish'&&!(brState(hqTab)||{}).own)hqTab='main';}catch(e){hqTab='main';}const r=_rt.apply(this,arguments);
@@ -31428,7 +31588,7 @@ function init(){try{
       say([{who:'Harbour Master Hattie',text:'Bricks from Ted! You’re a lifesaver, love. That’s the last row of the new wharf sorted.'},
         {who:'Harbour Master Hattie',text:'Come and go as you like now: the shuttle runs back to Brick Town, and our ferry sails home to Rottnest.'},
         {who:'\u{1F49B} Side quest complete',text:Q.title+' · +'+pay+' coins. '+Q.outro}]);return;}
-    say([{who:'Harbour Master Hattie',text:R(['Mind the crane, love. It swings wider than you’d think.','Barge goes out with the tide. Bricks to half the coast, these days.','Ted still running that station like a Swiss watch? Thought so.'])}]);}
+    say([{who:'Harbour Master Hattie',text:(a=>a[Math.random()*a.length|0])(['Mind the crane, love. It swings wider than you’d think.','Barge goes out with the tide. Bricks to half the coast, these days.','Ted still running that station like a Swiss watch? Thought so.'])}]);}
   /* Hattie on the brick wharf (Anime owl in a navy cap and hi-vis), drawn while Kip is at the Outpost */
   let HC=null,lt=performance.now();
   function makeHattie(){if(HC||typeof ANIME_CHARS==='undefined')return;try{const C0=ANIME_CHARS.CAST;const sp=JSON.parse(JSON.stringify(C0.hoot||C0.nonna||C0.bob));sp.name='Hattie';
@@ -32441,7 +32601,7 @@ if(PDENSE.on)(()=>{try{
 // doors and edge walks. Each tile shows Open / locked (Perth Pass or a quest) / Soon, and 'You are here' on Kip's map.
 // A flat, cosy 2D card map (SVG), so it costs nothing to draw and never touches the game's renderer. Tap a tile for its card.
 // Look Lab: WORLDMAP2_LIVE=false; ?worldmap2 turns it on (add &edges to see the edge maps). window.__WM2 (open, close, layout, pick).
-var WORLDMAP2_LIVE=false;
+var WORLDMAP2_LIVE=true;/* live 13 Dec 2026, Paul: "ขึ้นเกมได้: World map แบบภาพวาด สำหรับผู้เล่นทั่วไป" */
 /* GM accounts always get World map 2 and can jump anywhere from it (Paul, 13 Dec 2026: 'ของ account GM ให้กดที่ world map นี้แล้วไปที่เมืองไหนใน map ก็ได้') */
 const WM2_GM=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};
 const WM2={on:(WORLDMAP2_LIVE||WM2_GM()||/[?&#]worldmap2\b/.test(location.search+location.hash))&&typeof WREG!=='undefined'&&WREG.on};window.__WM2=WM2;
@@ -32461,7 +32621,11 @@ if(WM2.on)(()=>{try{
   const SIZE=m=>{if(!WM2.all&&isMain(m))return[Math.max(190,Math.round(String(nm(m)).length*11+70)),84];const big=m.kind==='town'&&!m.parent,b=m.kind==='station'?[104,44]:big?[134,62]:[112,50];const n=String(nm(m)).replace(/^.*· /,'').length;b[0]=Math.max(b[0],Math.round(n*(big?8.6:7.3)+(big?48:42)));return b;};
   const ICON=m=>({island:'🏝️',farm:'🌱',srp:'⛺',brk:'🧱',outpost:'⚓',cbd:'🏙️',sp:'🌳',vp:'🏘️',air:'✈️',freo:'⛵'}[m.id])||(m.kind==='station'?'🚉':m.kind==='submap'?'🚪':'📍');
   const pass=()=>T(()=>typeof hasPass!=='function'||hasPass(),true);
-  function stateOf(m){const lk=T(()=>WREG.lock(m.id),'?');if(!lk)return{k:'open',t:'Open',why:''};
+  function stateOf(m){let lk=T(()=>WREG.lock(m.id),'?');
+    /* towns still shut by their opening quest (Brick Outpost: Ted's errand; Timber Town: Kupt's 'Made by hand'), now that players see this map */
+    if(!lk)lk=T(()=>{const E=window.__EDGES,O=window.__OUTPOST;if(m.id==='outpost'&&O&&O.locked&&O.locked())return(E&&E.lockMsg&&E.lockMsg.outpost)||'Opens with a quest';
+      if(m.id==='timber'&&E&&E.opened&&!E.opened('timber'))return(E.lockMsg&&E.lockMsg.timber)||'Opens with a quest';return null;},null);
+    if(!lk)return{k:'open',t:'Open',why:''};
     if(m.status!=='live')return{k:'soon',t:'Soon',why:lk};if(m.tier==='perth_pass'&&!pass())return{k:'lock',t:'🔒 Perth Pass',why:lk};return{k:'lock',t:'🔒 Quest',why:lk};}
   /* ---- layout ---- */
   function layout(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&m.id&&(WM2.all||isMain(m)));if(!WM2.all){const P={};const bx=(id,p)=>{const [w,h]=SIZE(WREG.get(id));return[p[0]-w/2-10,p[1]-h/2-10,p[0]+w/2+10,p[1]+h/2+10];};
