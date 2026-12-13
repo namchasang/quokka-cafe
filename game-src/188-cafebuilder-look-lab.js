@@ -42,8 +42,13 @@ if(CAFEB.on){
   /* ---------- the draft: a piece being placed, moved, turned or painted, with a ring under it ---------- */
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.0,1.18,40),new THREE.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;ring.renderOrder=5;ring.__islKeep=1;scene.add(ring);
   const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.4);}catch(e){return false;}};
-  const okSpot=(x,z)=>{const o=O();return Math.hypot(x-o.x,z-o.z)<=CAFEB.R&&!onRoad(x,z)&&!blocked(x,z);};
-  function drawDraft(){const D=CAFEB.draft;if(!D)return;if(D.g)scene.remove(D.g);D.g=mesh(D.d);const x=D.g.position.x,z=D.g.position.z,ok=okSpot(x,z);D.ok=ok;
+  /* flat pieces (floors, tiles, walkways, rugs, the round deck; DECOKIT flat:1) go under seats, tables and chairs (Paul, 13 Dec 2026:
+     'แก้ให้ทุกชิ้นวางใต้ที่นั่ง โต๊ะ เก้าอี้ได้'): the Café Builder's own pieces don't block them, and they never block anything */
+  const isFlat=k=>!!(KINDS[k]&&KINDS[k].flat);
+  const okSpot=(x,z,k)=>{const o=O();if(Math.hypot(x-o.x,z-o.z)>CAFEB.R||onRoad(x,z))return false;if(!isFlat(k))return !blocked(x,z);
+    const mine=CAFEB.objs.map(it=>it.col).filter(Boolean),keep=mine.map(c=>{const i=colliders.indexOf(c);if(i>=0)colliders.splice(i,1);return c;});
+    try{return !blocked(x,z);}finally{keep.forEach(c=>colliders.push(c));}};
+  function drawDraft(){const D=CAFEB.draft;if(!D)return;if(D.g)scene.remove(D.g);D.g=mesh(D.d);const x=D.g.position.x,z=D.g.position.z,ok=okSpot(x,z,D.d.k);D.ok=ok;
     ring.visible=true;ring.position.set(x,D.g.position.y+.06,z);ring.material.color.set(ok?'#ffd34d':'#e8443a');ring.scale.setScalar(ringS(D.d.k));}
   function startDraft(d,orig){CAFEB.draft={d,g:null,ok:true};CAFEB.orig=orig||null;drawDraft();ui2();}
   function endDraft(){const D=CAFEB.draft;if(D&&D.g)scene.remove(D.g);CAFEB.draft=null;CAFEB.orig=null;CAFEB.pre=null;ring.visible=false;}
@@ -97,7 +102,7 @@ if(CAFEB.on){
     (CB2?'<div class="cats"></div>':'')+'<div class="row"></div>';
   const msg=bar.querySelector('.msg'),row=bar.querySelector('.row'),acts=bar.querySelector('.acts'),sws=bar.querySelector('.sws'),cats=bar.querySelector('.cats');
   SW.forEach(c=>{const e=document.createElement('span');e.className='sw';e.style.background=c;e.dataset.c=c;sws.appendChild(e);});
-  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths',stored:'📦 Stored'};let cat='all';
+  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths &amp; floors',stored:'📦 Stored'};let cat='all';
   if(cats)cats.innerHTML=Object.keys(CATN).map(c=>'<button data-c="'+c+'">'+CATN[c]+'</button>').join('');
   function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if(K.room)return;/* Quokka Shed furniture is placed in the shed room, not at the café */if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
       const n=CB2?invN(k):0,e=document.createElement('div');e.className='it';e.dataset.k=k;e.innerHTML='<b>'+K.ic+'</b>'+K.n+(n?'<small class="st">📦 '+n+' stored</small>':(K.pack?'<small class="st">'+DECOKIT.PACKS[K.pack].ic+' pack</small>':'<small>'+K.p+' coins</small>'));row.appendChild(e);});
@@ -191,6 +196,7 @@ if(CAFEB.on){
       toast('💾 Layout '+(+D.load+1)+' loaded'+(P.cost?' (-'+P.cost+' coins)':''),1.8);closePan();return;}
     if(D.all){const pre=here();CAFEB.objs.slice().forEach(it=>{inv()[it.d.k]=invN(it.d.k)+1;delObj(it);});save2();record(pre);renderPan();return;}});
   CAFEB.shop=()=>openPan('shop');
+  CAFEB.qaDraft=(k,x,z)=>{startDraft({k,x:x||0,z:z||0,r:0});return CAFEB.draft.ok;};/* QA handle: start placing a piece at a café-local spot */
   CAFEB.qaMove=(x,z)=>{if(!CAFEB.draft)return null;const o=O();moveDraft({x:o.x+x,z:o.z+z});ui2();return CAFEB.draft.ok;};/* QA handle: café-local spot */
   const rc=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hv=new THREE.Vector3(),nv=new THREE.Vector2();
   function ground(e){nv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(nv,camera);if(!rc.ray.intersectPlane(pl,hv))return null;return{x:hv.x/scene.scale.x,z:hv.z/scene.scale.z};}
@@ -198,7 +204,7 @@ if(CAFEB.on){
   const moveDraft=p=>{const D=CAFEB.draft,o=O();let x=p.x-o.x,z=p.z-o.z;if(CB2&&snapOn){x=Math.round(x*2)/2;z=Math.round(z*2)/2;}D.d.x=+x.toFixed(2);D.d.z=+z.toFixed(2);drawDraft();};
   hit.addEventListener('pointerdown',e=>{e.preventDefault();const p=ground(e);if(!p)return;
     if(CAFEB.draft){moveDraft(p);drag={id:e.pointerId};try{hit.setPointerCapture(e.pointerId);}catch(_){}ui2();return;}
-    if(CAFEB.mode==='hand'||CB2){let best=null,bd=1.3;CAFEB.objs.forEach(it=>{const d=Math.hypot(it.g.position.x-p.x,it.g.position.z-p.z);if(d<bd){bd=d;best=it;}});if(CAFEB.mode==='hand'||best){CAFEB.sel=best;ui2();}return;}});
+    if(CAFEB.mode==='hand'||CB2){let best=null,bd=1e9;CAFEB.objs.forEach(it=>{const f=isFlat(it.d.k),d=Math.hypot(it.g.position.x-p.x,it.g.position.z-p.z);if(d>(f?1.5:1.3))return;const sc=d+(f?2:0);if(sc<bd){bd=sc;best=it;}});if(CAFEB.mode==='hand'||best){CAFEB.sel=best;ui2();}return;}});
   hit.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!CAFEB.draft)return;const p=ground(e);if(p)moveDraft(p);});
   hit.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){drag=null;ui2();}});
   /* the camera looks down on the café while building */

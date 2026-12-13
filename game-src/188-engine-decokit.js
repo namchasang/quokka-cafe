@@ -38,7 +38,7 @@ function make(){
         if(i<12){const x2=-2.4+(i+1)/12*4.8,y2=2.75-Math.sin((i+1)/12*Math.PI)*.5,w=Math.hypot(x2-x,y2-y);const cb=new THREE.Mesh(new THREE.BoxGeometry(w,.015,.015),mat('#2a2a2a'));cb.position.set((x+x2)/2,(y+y2)/2+.05,0);cb.rotation.z=Math.atan2(y2-y,x2-x);g.add(cb);}}}},
     pergola:{n:'Slatted pergola',ic:'🏖️',p:120,def:'#c8a878',build:(g,c)=>{[[-1.6,-1.2],[1.6,-1.2],[-1.6,1.2],[1.6,1.2]].forEach(([x,z])=>cyl(g,.07,.07,2.6,'#e8e4dc',x,1.3,z,8));box(g,3.5,.1,.12,'#e8e4dc',0,2.62,-1.2);box(g,3.5,.1,.12,'#e8e4dc',0,2.62,1.2);
       for(let i=0;i<13;i++)box(g,.12,.05,2.7,c,-1.6+i*3.2/12,2.7,0);}},
-    deck:{n:'Round timber deck',ic:'🟤',p:80,def:'#9a6a42',build:(g,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.14,28),new THREE.MeshLambertMaterial({map:plankTex(c)}));m.position.y=.07;m.receiveShadow=true;g.add(m);cyl(g,2.62,2.62,.1,shade(c,.8),0,.03,0,28);}},
+    deck:{n:'Round timber deck',ic:'🟤',p:80,def:'#9a6a42',cat:'paths',flat:1,build:(g,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.14,28),new THREE.MeshLambertMaterial({map:plankTex(c)}));m.position.y=.07;m.receiveShadow=true;g.add(m);cyl(g,2.62,2.62,.1,shade(c,.8),0,.03,0,28);}},
     fence:{n:'Picket fence',ic:'🤍',p:15,def:'#fbfaf6',col:[2,.2],build:(g,c)=>{box(g,2,.06,.05,c,0,.55,0);box(g,2,.06,.05,c,0,.25,0);for(let i=0;i<9;i++)box(g,.12,.8,.04,c,-.92+i*.23,.4,.04);}},
     pouf:{n:'Pouf on a rope rug',ic:'🧺',p:20,def:'#efe8da',build:(g,c)=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.03,24),mat('#c8a878'));r.position.y=.02;r.receiveShadow=true;g.add(r);cyl(g,.32,.36,.4,c,.4,.22,.1,12);cyl(g,.36,.36,.06,shade(c,.88),.4,.03,.1,12);}},
     planter:{n:'Beach planter',ic:'🌿',p:25,def:'#d8cfc0',col:[.8,.8],build:(g,c)=>{cyl(g,.38,.32,.5,c,0,.25,0,12);for(let i=0;i<7;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.28+(i%3)*.06,8,6),mat(i%2?'#7a9a5a':'#8aaa6a'));s.position.set(Math.cos(i)*.22,.65+(i%3)*.1,Math.sin(i)*.22);s.castShadow=true;g.add(s);}}}};
@@ -96,51 +96,11 @@ function make(){
     menu:{n:'Bamboo menu board',ic:'🎋',def:'#c83a32',pack:'thai',cat:'decor',build:(g,c)=>{[-.45,.45].forEach(x=>{cyl(g,.04,.045,1.7,'#c9b46a',x,.85,0,8);for(let k=1;k<4;k++)cyl(g,.05,.05,.03,'#a8944a',x,k*.42,0,8);});
       box(g,.86,.7,.04,c,0,1.25,0);for(let i=0;i<4;i++)box(g,.6-(i%2)*.15,.035,.05,'#f2c230',0,1.48-i*.14,0);box(g,1.0,.05,.06,'#c9b46a',0,1.62,0);}}});
 
-  /* farm signs (Paul, 13 Dec 2026: Pinterest farm-sign board 'แก้ป้าย farm sign เป็นแนวนี้' + 'ตัวอย่างป้ายสามารถทำเป็น item ขายได้ใน deco shop'):
-     a hanging cut-metal sign on a timber gallows post, a carved timber sign on two posts, a vintage tin sign and a yellow 'quokkas ahead' sign.
-     build(k, colour, {text, sub}) changes the words (the farm uses QUOKKA FARM). Words are drawn once into a canvas; cut-outs use alpha. */
-  const signTex=(w,h,draw)=>{const c=mk(w,h),x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;t.anisotropy=4;return t;};
-  const signMesh=(g,tex,w,h,x,y,z,ry,cut)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,alphaTest:cut?.5:0,transparent:false}));m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=true;g.add(m);return m;};
-  const fitText=(x,txt,font,maxW,px)=>{let s=px;do{x.font=font.replace('#',s);s-=2;}while(x.measureText(txt).width>maxW&&s>10);};
-  function quokka(x,cx,cy,s){x.beginPath();x.ellipse(cx,cy,s*.55,s*.42,0,0,7);x.fill();x.beginPath();x.arc(cx+s*.42,cy-s*.42,s*.3,0,7);x.fill();[[.3,-.72],[.6,-.68]].forEach(([a,b])=>{x.beginPath();x.arc(cx+s*a,cy+s*b,s*.12,0,7);x.fill();});
-    x.beginPath();x.moveTo(cx-s*.5,cy+s*.1);x.quadraticCurveTo(cx-s*1.0,cy+s*.25,cx-s*.95,cy+s*.45);x.lineTo(cx-s*.8,cy+s*.42);x.quadraticCurveTo(cx-s*.8,cy+s*.25,cx-s*.45,cy+s*.25);x.fill();
-    x.fillRect(cx-s*.25,cy+s*.3,s*.14,s*.28);x.fillRect(cx+s*.15,cy+s*.3,s*.14,s*.28);}
-  function metalOval(c,o){return signTex(640,440,(x,W,H)=>{x.fillStyle=c;x.beginPath();x.ellipse(W/2,H/2,W/2-6,H/2-6,0,0,7);x.fill();
-    x.globalCompositeOperation='destination-out';x.beginPath();x.ellipse(W/2,H/2,W/2-34,H/2-34,0,0,7);x.fill();x.globalCompositeOperation='source-over';x.fillStyle=c;
-    /* hills, the farm shed, a gum tree, a windmill and two quokkas inside the ring */
-    x.beginPath();x.moveTo(30,H*.66);x.quadraticCurveTo(W*.3,H*.5,W*.55,H*.62);x.quadraticCurveTo(W*.8,H*.72,W-30,H*.58);x.lineTo(W-30,H*.8);x.lineTo(30,H*.8);x.fill();
-    x.fillRect(W*.2,H*.4,90,70);x.beginPath();x.moveTo(W*.2-12,H*.4);x.lineTo(W*.2+45,H*.29);x.lineTo(W*.2+102,H*.4);x.fill();
-    x.globalCompositeOperation='destination-out';x.fillRect(W*.2+32,H*.47,24,34);x.fillRect(W*.2+8,H*.44,16,14);x.globalCompositeOperation='source-over';
-    x.fillRect(W*.72,H*.3,8,H*.32);x.beginPath();x.arc(W*.72+4,H*.26,34,0,7);x.arc(W*.72-22,H*.32,26,0,7);x.arc(W*.72+30,H*.33,24,0,7);x.fill();
-    x.fillRect(W*.86,H*.36,5,H*.26);for(let i=0;i<6;i++){x.save();x.translate(W*.86+2,H*.34);x.rotate(i*1.047);x.fillRect(-3,0,6,26);x.restore();}
-    quokka(x,W*.5,H*.55,46);quokka(x,W*.6,H*.6,30);
-    /* the name banner across the bottom with cut-out letters */
-    x.beginPath();x.roundRect?x.roundRect(48,H*.68,W-96,H*.25,16):x.rect(48,H*.68,W-96,H*.25);x.fill();x.globalCompositeOperation='destination-out';x.textAlign='center';x.textBaseline='middle';
-    const t=(o.text||'QUOKKA CAFE').toUpperCase();fitText(x,t,'900 #px Georgia, serif',W-150,62);x.fillText(t,W/2,H*.775);x.font='700 26px Georgia, serif';x.fillText((o.sub||'EST. 2026').toUpperCase(),W/2,H*.885);x.globalCompositeOperation='source-over';
-    /* the arch words on the ring */const top=(o.top||'ROTTNEST ISLAND').toUpperCase();x.font='800 24px Georgia, serif';x.fillStyle='#f4ead0';const n=top.length;for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.075;x.save();x.translate(W/2+Math.cos(a)*(W/2-20),H/2+Math.sin(a)*(H/2-20));x.rotate(a+Math.PI/2);x.fillText(top[i],0,0);x.restore();}});}
-  function woodBoard(c,o){return signTex(640,200,(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H);for(let i=0;i<40;i++){x.strokeStyle='rgba(60,30,10,'+(.08+.08*(i%3))+')';x.lineWidth=1+(i%2);x.beginPath();const y=(i*37)%H;x.moveTo(0,y);x.bezierCurveTo(W*.3,y+8,W*.6,y-8,W,y+4);x.stroke();}
-    const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,18,6,.75)');x.fillStyle=g;x.fillRect(0,0,W,H);/* burnt edges */
-    x.fillStyle='#2a1608';x.textAlign='center';x.textBaseline='middle';const t=(o.text||'QUOKKA CAFE').toUpperCase();fitText(x,t,'900 #px Georgia, serif',W-180,88);x.fillText(t,W/2+40,H*.42);
-    x.font='italic 700 32px Georgia, serif';x.fillText(o.sub||'Rottnest Island',W/2+40,H*.78);quokka(x,92,H*.55,58);});}
-  function tinSign(c,o){return signTex(360,460,(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H);x.strokeStyle='#f4ead0';x.lineWidth=10;x.strokeRect(16,16,W-32,H-32);x.fillStyle='#f4ead0';x.textAlign='center';x.textBaseline='middle';
-    const L=(o.text||'FRESH EGGS|SOLD HERE').toUpperCase().split('|');L.forEach((l,i)=>{fitText(x,l,'900 #px Impact, Arial Narrow, sans-serif',W-70,96);x.fillText(l,W/2,H*(.26+i*.48));});
-    x.fillStyle='#f2c230';x.beginPath();x.ellipse(W/2,H*.5,54,40,0,0,7);x.fill();x.fillStyle='#c8342c';x.beginPath();x.arc(W/2+36,H*.42,18,0,7);x.fill();
-    for(let i=0;i<60;i++){x.fillStyle='rgba(120,60,20,'+(.05+.1*Math.random())+')';x.beginPath();x.arc(Math.random()*W,Math.random()*H,2+Math.random()*7,0,7);x.fill();}});}
-  function aheadSign(c,o){return signTex(400,400,(x,W,H)=>{x.save();x.translate(W/2,H/2);x.rotate(Math.PI/4);x.fillStyle='#1e1e22';x.fillRect(-138,-138,276,276);x.fillStyle=c;x.fillRect(-128,-128,256,256);x.restore();
-    x.fillStyle='#1e1e22';quokka(x,W*.47,H*.42,70);x.textAlign='center';x.textBaseline='middle';fitText(x,(o.text||'AHEAD').toUpperCase(),'900 #px Impact, Arial Narrow, sans-serif',150,60);x.fillText((o.text||'AHEAD').toUpperCase(),W/2,H*.68);});}
-  Object.assign(KINDS,{
-    signhang:{n:'Hanging farm sign',ic:'🪧',p:90,def:'#26262a',col:[.4,.4],shop:1,cat:'decor',build:(g,c,o)=>{const P='#8a5a36';box(g,.18,2.6,.18,P,-.95,1.3,0);box(g,2.15,.16,.16,P,.02,2.52,0);const br=box(g,.1,.85,.1,P,-.64,2.15,0);br.rotation.z=-.8;
-      for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.16+(i%2)*.06,0),mat(['#b8ae9a','#a89e8a','#c4baa6'][i%3]));r.position.set(-.95+Math.cos(i*1.3)*.22,.1,Math.sin(i*1.3)*.22);r.scale.y=.6;g.add(r);}
-      [-.42,.48].forEach(x=>{cyl(g,.012,.012,.32,'#3a3a3e',x,2.29,0,4);});signMesh(g,metalOval(c,o||{}),1.6,1.1,.03,1.62,0,0,true);}},
-    signwood:{n:'Carved timber sign',ic:'🪵',p:60,def:'#c8905a',col:[2.2,.3],shop:1,cat:'decor',build:(g,c,o)=>{[-.95,.95].forEach(x=>{box(g,.14,1.5,.14,'#7a5a3a',x,.75,0);box(g,.18,.06,.18,'#9a7a5a',x,1.52,0);});
-      box(g,2.2,.7,.08,shade(c,.8),0,1.05,-.01);signMesh(g,woodBoard(c,o||{}),2.14,.66,0,1.05,.035);}},
-    signtin:{n:'Vintage tin sign',ic:'🥚',p:35,def:'#c8342c',col:[.5,.3],shop:1,cat:'decor',build:(g,c,o)=>{box(g,.1,1.6,.1,'#8a6a4a',0,.8,-.05);signMesh(g,tinSign(c,o||{}),.78,1.0,0,1.2,.01);box(g,.82,1.04,.02,'#5a3a26',0,1.2,-.005);}},
-    signahead:{n:'Quokkas ahead sign',ic:'⚠️',p:30,def:'#f2c230',col:[.3,.3],shop:1,cat:'decor',build:(g,c,o)=>{cyl(g,.035,.035,1.9,'#9aa2a8',0,.95,-.03,8);signMesh(g,aheadSign(c,o||{}),.9,.9,0,1.55,.01,0,true);}}});
   /* Quokka Shed furniture (Paul, 13 Dec 2026: 'ตกแต่งห้องในบ้านได้ ของแต่งซื้อจาก decoshop หรือทำเควสสร้างเฟอนิเจอร์ที่เมืองชื่อ Timber Town'):
      room:1 = indoor pieces for the shed room only (the café front never lists them); tt:1 = made by quests in Timber Town (quest pieces) */
   const lamp=(g,x,y,z,c)=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:COL(c||'#ffe6a0')}));l.position.set(x,y,z);g.add(l);};
   Object.assign(KINDS,{
-    rug:{n:'Rag rug',ic:'🟠',p:15,def:'#c8604a',cat:'home',room:1,build:(g,c)=>{[[1.1,c],[.85,'#e8c890'],[.6,shade(c,.8)],[.35,'#7fa0c0']].forEach(([r,cc],i)=>{const m=cyl(g,r,r,.02,cc,0,.012+i*.003,0,28);m.castShadow=false;});}},
+    rug:{n:'Rag rug',ic:'🟠',p:15,def:'#c8604a',cat:'home',flat:1,room:1,build:(g,c)=>{[[1.1,c],[.85,'#e8c890'],[.6,shade(c,.8)],[.35,'#7fa0c0']].forEach(([r,cc],i)=>{const m=cyl(g,r,r,.02,cc,0,.012+i*.003,0,28);m.castShadow=false;});}},
     potshelf:{n:'Pot shelf',ic:'🪴',p:20,def:'#a87444',col:[1.2,.4],cat:'home',room:1,build:(g,c)=>{[.35,.8].forEach(y=>box(g,1.2,.05,.36,c,0,y,0));[-.56,.56].forEach(x=>box(g,.06,.95,.36,shade(c,.8),x,.47,0));
       [-.35,0,.35].forEach((x,i)=>{cyl(g,.1,.08,.16,'#c8603a',x,.92,0,10);const m=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat(['#4f8f40','#6aa84a','#3f7a35'][i]));m.position.set(x,1.06,0);g.add(m);cyl(g,.09,.07,.14,'#d8a070',x,.45,0,10);});}},
     armchair:{n:'Cosy armchair',ic:'🛋️',p:60,def:'#7a9a6a',col:[.95,.9],seats:[[0,.05]],shop:1,cat:'home',room:1,build:(g,c)=>{box(g,.9,.3,.85,c,0,.3,0);box(g,.9,.6,.2,c,0,.7,-.35);[-.4,.4].forEach(x=>box(g,.16,.42,.85,shade(c,.9),x,.5,0));
@@ -167,20 +127,64 @@ function make(){
       for(let i=0;i<3;i++)box(g,.8,.05,.4,['#c84a3a','#f2c230','#5a8ac0'][i],0,.56+i*.05,0);}}});
   /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): flat 2 x 1 m pieces that tile on the 0.5 grid, walk-through */
   Object.assign(KINDS,{
-    walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
+    walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',flat:1,build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
       for(let i=0;i<10;i++){const b=box(g,1,.05,.18,shade(c,[1,.9,1.08,.95,.86][(i*7)%5]),0,.055,-.9+i*.2);b.rotation.z=((i*13)%5-2)*.004;b.castShadow=false;}}},
-    walkbrick:{n:'Brick path',ic:'🧱',p:12,def:'#c47a5e',cat:'paths',build:(g,c)=>{const base=box(g,1,.02,2,'#d8c8b0',0,.012,0);base.castShadow=false;
+    walkbrick:{n:'Brick path',ic:'🧱',p:12,def:'#c47a5e',cat:'paths',flat:1,build:(g,c)=>{const base=box(g,1,.02,2,'#d8c8b0',0,.012,0);base.castShadow=false;
       for(let j=0;j<10;j++){const z=-.9+j*.2,off=(j%2)*.19;for(let i=-1;i<3;i++){let lo=-.38+i*.38-off+.19,hi=lo+.38;lo=Math.max(lo,-.38);hi=Math.min(hi,.38);if(hi-lo<.06)continue;
         const b=box(g,hi-lo-.025,.045,.175,shade(c,[1,.9,1.08,.94,.86][(i*3+j*7+9)%5]),(lo+hi)/2,.04,z);b.castShadow=false;}
         [-.45,.45].forEach(x=>{const e=box(g,.1,.06,.18,shade(c,.78),x,.045,z);e.castShadow=false;});}}}});
+  /* floor tiles (Paul, 13 Dec 2026: Spanish floor and wall tiles + island-café floors from his photo boards): flat 2 x 2 m slabs, 8 x 8
+     tiles each, pixel-drawn on a 256 px canvas (32 px a tile), walk-through and placed under seats and tables like the walkways.
+     The painted colour is each design's main colour. */
+  const TILE={},TN=8,TP=32;
+  const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647);
+  function tileCanvas(kind,c,w,h){const key=kind+c+(w||'');if(TILE[key])return TILE[key];const W=w||TN,H=h||TN,cv=mk(W*TP,H*TP),x=cv.getContext('2d'),rnd=R(7+kind.length*31);
+    const sq=(i,j,col)=>{x.fillStyle=col;x.fillRect(i*TP,j*TP,TP,TP);};
+    const grout=(col,wd)=>{x.fillStyle=col;for(let i=0;i<=W;i++)x.fillRect(i*TP-(wd>>1),0,wd,H*TP);for(let j=0;j<=H;j++)x.fillRect(0,j*TP-(wd>>1),W*TP,wd);};
+    const speck=(n,cols)=>{for(let k=0;k<n;k++){x.fillStyle=cols[Math.floor(rnd()*cols.length)];x.fillRect(Math.floor(rnd()*W*TP),Math.floor(rnd()*H*TP),1+Math.floor(rnd()*2),1+Math.floor(rnd()*2));}};
+    const circ=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();};
+    const talav=(i,j,cols,bg)=>{const ox=i*TP,oy=j*TP,m=TP/2;x.fillStyle=bg;x.fillRect(ox,oy,TP,TP);
+      [[0,0],[TP,0],[0,TP],[TP,TP]].forEach(([a,b])=>circ(ox+a,oy+b,9,cols[1]));[[0,0],[TP,0],[0,TP],[TP,TP]].forEach(([a,b])=>circ(ox+a,oy+b,5,bg));
+      for(let k=0;k<4;k++){const an=k*Math.PI/2+Math.PI/4;circ(ox+m+Math.cos(an)*7,oy+m+Math.sin(an)*7,4.5,cols[0]);}
+      for(let k=0;k<4;k++){const an=k*Math.PI/2;circ(ox+m+Math.cos(an)*8,oy+m+Math.sin(an)*8,2.5,cols[2]);}
+      circ(ox+m,oy+m,4,cols[3]);circ(ox+m,oy+m,1.8,bg);
+      x.fillStyle=cols[0];[[m,2],[m,TP-3],[2,m],[TP-3,m]].forEach(([a,b])=>x.fillRect(ox+a-1,oy+b-1,2,2));};
+    if(kind==='terra'){for(let i=0;i<W;i++)for(let j=0;j<H;j++)sq(i,j,shade(c,.82+rnd()*.3));speck(W*H*6,[shade(c,.7),shade(c,1.15)]);grout('#e2cdb0',2);}
+    else if(kind==='check'){const lt='#f2ede2';for(let i=0;i<W;i++)for(let j=0;j<H;j++)sq(i,j,(i+j)%2?shade(c,.9+rnd()*.2):shade(lt,.94+rnd()*.08));speck(W*H*3,['rgba(120,110,100,.35)']);grout('#cfc8bb',1);}
+    else if(kind==='talav'){const bg='#f4efe2';for(let i=0;i<W;i++)for(let j=0;j<H;j++)talav(i,j,[c,shade(c,.8),'#e0a52a',shade(c,.65)],bg);grout('#d9d1c2',1);}
+    else if(kind==='talcol'){const sets=[[c,'#e8a12a','#2f8a5a','#c8462a'],['#e8a12a',c,'#c8462a','#2f8a5a'],['#2f8a5a','#e8a12a',c,'#c8462a'],['#c8462a',c,'#e8a12a',shade(c,.7)]];
+      for(let i=0;i<W;i++)for(let j=0;j<H;j++)talav(i,j,sets[(i*3+j*5+((i*j)%3))%4],(i+j)%3?'#f6efdc':'#f9e7b8');grout('#d8cdb8',1);}
+    else if(kind==='terrazzo'){x.fillStyle=shade(c,1);x.fillRect(0,0,W*TP,H*TP);speck(W*H*55,['#b9b2a6','#8e877c','#d8a890','#6f8f9a','#ffffff','#c9c0b0','#a2b48c']);x.fillStyle='rgba(150,140,125,.5)';for(let k=1;k<4;k++){x.fillRect(k*W*TP/4,0,1,H*TP);x.fillRect(0,k*H*TP/4,W*TP,1);}}
+    else if(kind==='mint'){const wt='#f4f2ea';for(let i=0;i<W;i++)for(let j=0;j<H;j++){const ox=i*TP,oy=j*TP;x.fillStyle=wt;x.fillRect(ox,oy,TP,TP);x.fillStyle=shade(c,.92+rnd()*.14);x.beginPath();
+        const r=(i+j)%2;if(((i>>1)+(j>>1))%2){x.moveTo(ox,oy);x.lineTo(ox+TP,oy+TP);x.lineTo(r?ox+TP:ox,r?oy:oy+TP);}else{x.moveTo(ox+TP,oy);x.lineTo(ox,oy+TP);x.lineTo(r?ox:ox+TP,r?oy:oy+TP);}x.fill();}grout('#dcd8cc',1);}
+    else if(kind==='oak'){const bw=TP*W/3;for(let b=0;b<3;b++){let y=-Math.floor(rnd()*TP*2);while(y<H*TP){const L=TP*(2+Math.floor(rnd()*3));x.fillStyle=shade(c,.86+rnd()*.24);x.fillRect(b*bw,y,bw,L);
+          x.fillStyle='rgba(60,35,15,.18)';for(let g=0;g<5;g++)x.fillRect(b*bw+4+Math.floor(rnd()*(bw-8)),y+2,1,L-4);x.fillStyle='rgba(40,22,10,.45)';x.fillRect(b*bw,y+L-1,bw,1);y+=L;}
+        x.fillStyle='rgba(40,22,10,.5)';x.fillRect(b*bw,0,1,H*TP);}}
+    else if(kind==='palm'){const bg='#f1efe6';for(let i=0;i<W;i++)for(let j=0;j<H;j++){const ox=i*TP,oy=j*TP;x.fillStyle=bg;x.fillRect(ox,oy,TP,TP);x.save();x.translate(ox+TP/2,oy+TP/2);x.rotate(((i+j)%4)*Math.PI/2);
+        x.strokeStyle=c;x.lineWidth=1.6;x.beginPath();x.moveTo(-13,13);x.quadraticCurveTo(-2,2,12,-12);x.stroke();for(let k=1;k<6;k++){const t=k/6,px=-13+25*t,py=13-25*t;x.beginPath();x.moveTo(px,py);x.lineTo(px+5,py+3);x.moveTo(px,py);x.lineTo(px-3,py-5);x.stroke();}x.restore();}grout('#d6d2c6',1);}
+    return TILE[key]=cv;}
+  const tileTex=(kind,c,w,h)=>{const key='tt'+kind+c+(w||'');if(TX[key])return TX[key];return TX[key]=ctex(tileCanvas(kind,c,w,h));};
+  function floorTiles(g,kind,c,edge){const top=new THREE.MeshLambertMaterial({map:tileTex(kind,c)}),side=mat(edge||shade(c,.7));
+    const m=new THREE.Mesh(new THREE.BoxGeometry(2,.035,2),[side,side,top,side,side,side]);m.position.y=.018;m.receiveShadow=true;g.add(m);return m;}
+  Object.assign(KINDS,{
+    tterra:{n:'Terracotta tiles',ic:'🟧',p:14,def:'#c0643e',cat:'paths',flat:1,shop:1,set:'spanish',build:(g,c)=>floorTiles(g,'terra',c,'#d8c4a8')},
+    tcheck:{n:'Checkerboard tiles',ic:'🏁',p:14,def:'#24282e',cat:'paths',flat:1,shop:1,set:'spanish',build:(g,c)=>floorTiles(g,'check',c,'#cfc8bb')},
+    ttalav:{n:'Blue Talavera tiles',ic:'🔷',p:18,def:'#2a4f9a',cat:'paths',flat:1,shop:1,set:'spanish',build:(g,c)=>floorTiles(g,'talav',c,'#d9d1c2')},
+    ttalcol:{n:'Painted Talavera tiles',ic:'🌼',p:18,def:'#2a5aa8',cat:'paths',flat:1,shop:1,set:'spanish',build:(g,c)=>floorTiles(g,'talcol',c,'#d8cdb8')},
+    tterrazzo:{n:'Terrazzo floor',ic:'⬜',p:16,def:'#ebe4d6',cat:'paths',flat:1,shop:1,set:'island',build:(g,c)=>floorTiles(g,'terrazzo',c,'#cfc6b6')},
+    tmint:{n:'Mint geometric tiles',ic:'🟩',p:16,def:'#4fa48a',cat:'paths',flat:1,shop:1,set:'island',build:(g,c)=>floorTiles(g,'mint',c,'#dcd8cc')},
+    toak:{n:'Oak floorboards',ic:'🟫',p:14,def:'#b07c4c',cat:'paths',flat:1,shop:1,set:'island',build:(g,c)=>floorTiles(g,'oak',c,'#7a5232')},
+    tpalm:{n:'Palm-leaf cement tiles',ic:'🌴',p:16,def:'#6f9a78',cat:'paths',flat:1,shop:1,set:'island',build:(g,c)=>floorTiles(g,'palm',c,'#d6d2c6')},
+    twall:{n:'Talavera tile wall',ic:'🧱',p:45,def:'#2a4f9a',col:[2,.3],cat:'decor',shop:1,set:'spanish',build:(g,c)=>{const tex=ctex(tileCanvas('talav',c,8,4)),face=new THREE.MeshLambertMaterial({map:tex}),pl=mat('#efe6d4');
+      const w=new THREE.Mesh(new THREE.BoxGeometry(2,1,.24),[pl,pl,pl,pl,face,face]);w.position.y=.5;w.castShadow=w.receiveShadow=true;g.add(w);box(g,2.12,.08,.34,'#b5603c',0,1.04,0);box(g,2.08,.06,.3,'#9a5032',0,.03,0);}}});
   const CATS={seats:['sofa','stool','chairp','chairm','pouf','bean','icebox','hammock'],tables:['ctable','bistro','picnic'],shade:['umbw','umbn','pergola'],lights:['lights','lantern'],decor:['deck','fence','planter','palm','chalk','surf','bikes','flowers']};
   Object.keys(CATS).forEach(c=>CATS[c].forEach(k=>{if(KINDS[k]&&!KINDS[k].cat)KINDS[k].cat=c;}));
-  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={signhang:1.4,signwood:1.4,rug:1.4,ttbed:1.6,tttable:1.4,bookcase:1.3,walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
+  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={tterra:1.6,tcheck:1.6,ttalav:1.6,ttalcol:1.6,tterrazzo:1.6,tmint:1.6,toak:1.6,tpalm:1.6,twall:1.4,rug:1.4,ttbed:1.6,tttable:1.4,bookcase:1.3,walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
   Object.keys(KINDS).forEach(k=>{const K=KINDS[k];K.ring=RING[k]||1.1;K.src=K.pack?'pack':K.quest?'quest':K.shop?'coin':K.src||'free';if(K.pack)K.p=0;});
   return KINDS;}
 const META={};let BUILT=null;
 function create(o){GAMMA=!!(o&&o.gammaOut);const KD=make();/* materials and textures belong to this kit (its gamma) */
-  return{kinds:KD,build(k,c,o){const K=KD[k];if(!K)return null;const G=new THREE.Group();G.name='deco-'+k;K.build(G,c||K.def,o||{});return G;}};}
+  return{kinds:KD,build(k,c){const K=KD[k];if(!K)return null;const G=new THREE.Group();G.name='deco-'+k;K.build(G,c||K.def);return G;}};}
 {const KD=make();Object.keys(KD).forEach(k=>{const K=Object.assign({},KD[k]);delete K.build;META[k]=K;});}
 const PACKS={thai:{n:'Thai Night Market',ic:'🏮',price:'A$2.99',desc:'Paper lanterns, a night market stall, street-food tables, low cushion tables, a lotus water jar, paper parasols, a tuk-tuk, flag bunting and a bamboo menu board.',items:Object.keys(META).filter(k=>META[k].pack==='thai')}};
 g.DECOKIT={create,KINDS:META,PACKS};})(typeof window!=='undefined'?window:this);
