@@ -30908,7 +30908,12 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
 // Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
-const EDGES={live:EDGES_LIVE,on:(EDGES_LIVE||/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
+/* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
+   only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
+/* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
+const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:[];
+const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash);
+const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
 window.__EDGES=EDGES;
 const EDGEMAP={};window.__EDGEMAP=EDGEMAP;
@@ -30918,7 +30923,9 @@ if(EDGES.on)(()=>{try{
   const gql=()=>String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();
   const L=c=>new THREE.MeshLambertMaterial({color:c});
   /* ================= the small-map builder ================= */
-  EDGEMAP.make=function(d){const k=d.id,CX=d.cx,CZ=0,H=d.half||50,WL=d.sea?(d.WL==null?-1.4:d.WL):-40;
+  /* a map that is not live (and no Look Lab): a do-nothing stand-in, so the blocks after it run unchanged */
+  const STUB=new Proxy(function(){},{get:(t,p)=>p==='CX'?0:p===Symbol.toPrimitive?(()=>0):STUB,apply:()=>STUB,set:()=>true});
+  EDGEMAP.make=function(d){if(!EDGES.ok(d.id)){EDGES.off[d.id]=1;return STUB;}const k=d.id,CX=d.cx,CZ=0,H=d.half||50,WL=d.sea?(d.WL==null?-1.4:d.WL):-40;
     const T=TRIPS[k]={x1:CX-H,x2:CX+H,z1:-H,z2:H,tour:null,name:d.title,title:d.title,bg:d.bg||'#7a8a5a',note:d.note||'Follow the signposts to walk on to the next place.'};
     const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
     const ARR=[CX+(d.arrive||[0,0])[0],CZ+(d.arrive||[0,0])[1]];
@@ -30943,7 +30950,13 @@ if(EDGES.on)(()=>{try{
     C.bld=o=>{try{const g=C.BK.build(o);if(!o.walkThrough)C.solid(o.x-o.w/2-.1,o.z-o.d/2-.1,o.x+o.w/2+.1,o.z+o.d/2+.1);return g;}catch(e){console.warn(k+' bld',e);}};
     C.prop=(kind,x,z,o)=>{try{return C.P.add(kind,x,z,o||{});}catch(e){}};
     C.veh=(kind,x,z,o)=>{try{return C.V.add(kind,x,z,o||{});}catch(e){console.warn(k+' veh',kind,e);}};
-    C.npc=(o)=>{/* a standing Anime Character Engine villager (animals in clothes) */try{if(typeof ANIME==='undefined'&&typeof AnimeCharacter==='undefined'&&typeof ANIME_ENGINE==='undefined')return null;}catch(e){return null;}return null;};
+    /* a standing Anime Character Engine villager (animals in clothes): C.npc(parent, base cast key, {name, cloth:{...}, acc:{...}, hat}, lx, lz, turn) */
+    C.npcs=[];C.npc=(par,base,over,x,z,ry)=>{try{if(typeof ANIME_CHARS==='undefined')return null;const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[base]));over=over||{};
+        Object.keys(over).forEach(k=>{sp[k]=(over[k]&&typeof over[k]==='object'&&!Array.isArray(over[k]))?Object.assign({},sp[k]||{},over[k]):over[k];});
+        const A=ANIME_CHARS.create(sp,{gammaOut:true});A.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});A.root.scale.setScalar(1.4*.95/(sp.h||1.6));
+        A.root.position.set(x,C.gH(x,z),z);A.root.rotation.y=ry||0;par.add(A.root);C.npcs.push(A);
+        if(!C.npcT){let lt=performance.now();C.npcT=setInterval(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;try{if(zoneOf(camTarget.x)!==k)return;}catch(e){}C.npcs.forEach(a=>{try{a.update(dt,0);}catch(e){}});},50);}
+        return A;}catch(e){console.warn(k+' npc',e);return null;}};
     TRIP_BUILD[k]=function(G,K){const q=gql(),lo=q.startsWith('l'),me=q.startsWith('m');const GN=60,N=121;/* IslandMap docs are always 121 x 121 cells (cs 1): the ground runs 10 past the playable edge, under the mist */
       const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+d.hAt(i-GN,j-GN).toFixed(3));
       const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:true/* lakes and coves inside a map stay water */,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
@@ -30994,7 +31007,7 @@ if(EDGES.on)(()=>{try{
       const x=cx+dx*(ext-inn)+(dx?0:off),z=cz+dz*(ext-inn)+(dz?0:off);
       if(K.walk(x,z)&&K.walk(x-dx*1.5,z-dz*1.5)&&K.walk(x-dx*3,z-dz*3))return[x,z];}
     return null;}
-  EDGES.link=function(a,sa,b,sb,o){o=o||{};const ga={id:a+'>'+b,k:a,side:sa,to:b,toSide:sb,pos:o.pa||null,label:o.la||nameOf(b)},gb={id:b+'>'+a,k:b,side:sb,to:a,toSide:sa,pos:o.pb||null,label:o.lb||nameOf(a)};
+  EDGES.link=function(a,sa,b,sb,o){o=o||{};if(EDGES.off[a]||EDGES.off[b])return null;const ga={id:a+'>'+b,k:a,side:sa,to:b,toSide:sb,pos:o.pa||null,label:o.la||nameOf(b)},gb={id:b+'>'+a,k:b,side:sb,to:a,toSide:sa,pos:o.pb||null,label:o.lb||nameOf(a)};
     ga.peer=gb;gb.peer=ga;EDGES.gates.push(ga,gb);
     try{if(window.__WORLD){__WORLD.addGate(a,{id:'edge-'+sa,kind:'edge',side:sa,label:'Walk to '+ga.label,to:b});__WORLD.addGate(b,{id:'edge-'+sb,kind:'edge',side:sb,label:'Walk to '+gb.label,to:a});}}catch(e){}
     return ga;};
@@ -31010,7 +31023,7 @@ if(EDGES.on)(()=>{try{
     const post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.2,.12),L('#5e4430'));post.position.set(-1.05,1.1,-.02);post.castShadow=true;M.add(post);const p2=post.clone();p2.position.x=1.05;M.add(p2);
     const side=Math.abs(dx)>0?(dx>0?1:-1):0;M.position.x+=side*0;T.G.add(M);g.mk=M;}
   /* walking onto a gate takes Kip through (armed only after he has stepped away from the gate he arrived at) */
-  function go(g){const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
+  function go(g){if(EDGES.lockFn){let m=null;try{m=EDGES.lockFn(g);}catch(e){}if(m){toast(m,3);g.armed=false;return;}}const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
     transit=true;fadeTarget=.95;toast('→ '+g.label,1.6);
     setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
       try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
@@ -31023,7 +31036,7 @@ if(EDGES.on)(()=>{try{
   EDGES.place=place;
   /* doors (sub-maps): a tap point in map a at pos opens map b at its arrival spot; inside, a tap point at b's door spot leads back out */
   EDGES.doors=[];
-  EDGES.door=function(a,pos,b,o){o=o||{};const D={a,pos,b,in:o.in||('🚪 Enter '+nameOf(b)),out:o.out||('🚪 Back out to '+nameOf(a)),bPos:o.bPos||null};EDGES.doors.push(D);
+  EDGES.door=function(a,pos,b,o){o=o||{};if(EDGES.off[a]||EDGES.off[b])return null;const D={a,pos,b,in:o.in||('🚪 Enter '+nameOf(b)),out:o.out||('🚪 Back out to '+nameOf(a)),bPos:o.bPos||null};EDGES.doors.push(D);
     try{if(window.__WORLD){__WORLD.addGate(a,{id:'door-'+b,kind:'door',label:D.in,to:b});__WORLD.addGate(b,{id:'door-'+a,kind:'door',label:D.out,to:a});}}catch(e){}return D;};
   function hop(x,z,msg,k){transit=true;fadeTarget=.95;setTimeout(()=>{try{if(k)tripEnsure(k);}catch(e){}let X=x,Z=z;if(!k||!TRIPS[k])try{const f=freeNear(x,z);X=f[0];Z=f[1];}catch(e){}
       player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2);S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;try{save();}catch(e){}},700);}
@@ -31046,7 +31059,7 @@ if(EDGES.on)(()=>{try{
 if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const pay=(n,why)=>{S.coins=(S.coins||0)+n;try{save();}catch(e){}toast('+'+n+' coins · '+why,2.6);};
-  const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:EDGES.live?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always'},m));}catch(e){}};
+  const reg=(m)=>{if(EDGES.off[m.id])return;try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:(EDGES.live||EDGES.liveIds.includes(m.id))?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always'},m));}catch(e){}};
   const near=(C,lx,lz,r)=>Math.hypot(player.x-C.CX-lx,player.z-lz)<(r||2);
 
   /* ======================= Serpentine · Park Entrance ======================= */
@@ -31182,7 +31195,8 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       palette:{g0:'#6e8a44',g1:'#7a924c',g2:'#86985a',g3:'#929e62',g4:'#9aa86a',dry:'#b8a878',path:'#c8bca4',pathE:'#a89a84',gravel:'#b0a894',rock:'#9a948a'},
       arrive:[0,38],note:'Walk back up the signposted road to Fremantle.',
       hAt:(lx,lz)=>{const d=lz-shoreZ(lx);if(d>0)return 2;if(d>-2.5)return .08+(d+2.5)*.7;return Math.max(-2.8,-.5+(d+2.5)*.12);},
-      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4}],
+      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4},{pts:[[-27,22.8],[21,22.8]],w:1.8}],
+      keepOut:(x,z)=>(x>13&&x<27&&z>11&&z<24.5)||(x>-32&&x<-20&&z>11&&z<24.5)||(x>4.5&&x<11.5&&z>25&&z<32.5),
       trees:[[-44,30],[-38,40],[44,30],[38,42],[-12,30],[12,30],[-44,16],[44,18]].map(([x,z],i)=>({k:i%2?'norfolk':'pep',x,z,s:.8+(i%3)*.15})),
       fol:{tuft:.25,flower:.25,bush:.15,tree:0},life:{gull:10,pelican:3,dolphin:1,boat:0,flock:1},
       build:(R,C)=>{/* the stone sea wall and quay along the shore, timber pens out into the basin */
@@ -31194,22 +31208,27 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
         C.veh('yacht',26,-24,{rot:.3});C.veh('houseboat',-36,-20,{rot:-.4});
         C.bld({x:MKT.x,z:MKT.z+4,rot:0,w:10,d:6,floors:1,style:'heritage',wall:'#e8dcc4',roof:'gable',roofColor:'#2f6a8a',verandah:true,sign:'FISH MARKET'});
         C.bld({x:YARD.x,z:YARD.z+4,rot:0,w:9,d:6,floors:1,style:'heritage',wall:'#c9c2b4',roof:'gable',roofColor:'#8f969b',sign:'BOATYARD'});
-        C.bld({x:2,z:24,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        C.bld({x:8,z:28,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        /* the harbour folk stand at their shop fronts (Paul, 13 Dec 2026: 'mapนี้จะไปหา npc ที่ท่าเรือยังไง'), with a signpost at the road */
+        C.npc(R,'mina',{name:'Auctioneer Marge',cloth:{shirt:'#2f6a8a',apron:'#f4f0e6'},hat:{k:'cap',c:'#2f6a8a',b:'#1e4a64'}},MKT.x-3,MKT.z+7.6,0);
+        C.npc(R,'bob',{name:'Shipwright Wes',cloth:{shirt:'#c86a2a',pants:'#3a4a6a',apron:'#8a6a4a',shorts:false}},YARD.x+3,YARD.z+7.6,0);
+        C.npc(R,'remy',{name:'Chippy Lou',cloth:{shirt:'#f4f0e6',apron:'#2f8ac8'}},10.2,30.7,-.3);
+        C.prop('arrowpost',2.4,23.6,{arrows:['FISH MARKET','BOATYARD','CHIPPY']});
         /* a boat up on stands in the yard */
         {const g=new THREE.Group();g.position.set(YARD.x+7,0,YARD.z-1);g.rotation.y=.2;R.add(g);[-2,0,2].forEach(x=>C.bx(g,.3,1.2,1.6,'#7a5a3a',x,.6,0));const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshLambertMaterial({color:'#e8e2d4'}));h.scale.set(3.6,.9,1.1);h.position.y=1.7;g.add(h);C.solid(YARD.x+3,YARD.z-2.6,YARD.x+11,YARD.z+.6);}
         [[-6,8],[8,8],[-18,8],[18,8]].forEach(([x,z])=>C.prop('lamp',x,z));[[-12,8.6],[12,8.6]].forEach(([x,z])=>C.prop('bench',x,z,{rot:Math.PI}));
         C.prop('sign',-4,40,{text:['FISHING BOAT','HARBOUR'],rot:.2});[[-28,-34],[28,-36]].forEach(([x,z])=>C.prop('buoy',x,z));},
-      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x,z:MKT.z+1,r:2,label:'🐟 Morning fish auction',act:auction});
-        TT.push({x:C.CX+YARD.x,z:YARD.z+1,r:2,label:'🔧 Help in the boatyard',act:yard});
-        TT.push({x:C.CX+2,z:22,r:1.6,label:'🍟 Fish and chips by the water',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
+      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x-3,z:MKT.z+8.6,r:2,label:'🐟 Talk to Auctioneer Marge · morning fish auction',act:auction});
+        TT.push({x:C.CX+YARD.x+3,z:YARD.z+8.6,r:2,label:'🔧 Talk to Shipwright Wes · help in the boatyard',act:yard});
+        TT.push({x:C.CX+10.2,z:31.6,r:1.8,label:'🍟 Chippy Lou · fish and chips',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
         PENS.forEach(([x])=>TT.push({x:C.CX+x,z:-26,r:1.4,label:'🎣 Fish off the pen',act:()=>{try{startFishing({name:'the boat harbour',boat:false,x:C.CX+x,z:-26});}catch(e){}}}));}});
-    function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
-      if(S.harb.auc===d){say([{who:'Auctioneer',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
+    function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer Marge',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
+      if(S.harb.auc===d){say([{who:'Auctioneer Marge',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
       let pool=[];try{pool=FISH.filter(f=>!f.junk&&f.r>=3);}catch(e){}const f=pool.length?pool[d%pool.length]:null;if(!f){toast('No rare catch today',1.6);return;}const price=rw(40);
       openTravel('🐟 Morning fish auction','Fremantle · Fish Market',[{id:'auc',name:f.name+(S.fdex&&S.fdex[f.id]?'':' · new for your fish book!'),note:'Today’s rare catch, straight off the boat',fare:price,btn:'Bid',
-        ride:()=>{S.harb.auc=d;S.fdex=S.fdex||{};S.fdex[f.id]=(S.fdex[f.id]||0)+1;S.inv=S.inv||{};S.inv.fish=(S.inv.fish||0)+1;save();say([{who:'Auctioneer',text:'Sold, to the quokka with the apron! One '+f.name+'.'}]);}}],'One crate a day.');}
-    function yard(){const d=RD();S.harb=S.harb||{};if(S.harb.yard===d){say([{who:'Shipwright',text:'Hull’s drying. Come back tomorrow, there’s always another boat.'}]);return;}
-      S.harb.yard=d;transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=45;fadeTarget=0;transit=false;say([{who:'Shipwright',text:'Sanded, primed and painted. You’ve got a steady paw! Here’s your pay.'}]);pay(rw(25),'boatyard job');},1200);}
+        ride:()=>{S.harb.auc=d;S.fdex=S.fdex||{};S.fdex[f.id]=(S.fdex[f.id]||0)+1;S.inv=S.inv||{};S.inv.fish=(S.inv.fish||0)+1;save();say([{who:'Auctioneer Marge',text:'Sold, to the quokka with the apron! One '+f.name+'.'}]);}}],'One crate a day.');}
+    function yard(){const d=RD();S.harb=S.harb||{};if(S.harb.yard===d){say([{who:'Shipwright Wes',text:'Hull’s drying. Come back tomorrow, there’s always another boat.'}]);return;}
+      S.harb.yard=d;transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=45;fadeTarget=0;transit=false;say([{who:'Shipwright Wes',text:'Sanded, primed and painted. You’ve got a steady paw! Here’s your pay.'}]);pay(rw(25),'boatyard job');},1200);}
     reg({id:'fharb',zone:'fharb',region:'south',parent:'freo',tier:'perth_pass',name:{en:'Fremantle · Boat Harbour',th:'ท่าเรือประมงฟรีแมนเทิล'},engines:['islandmap','terrain','foliage','trees','life','sea','building','vehicle','props'],gates:[]});
     EDGES.link('freo','s','fharb','n',{pa:[284,15.5],pb:[3470,-42.5],la:'Boat Harbour',lb:'Fremantle'});
     /* the gate south of Fremantle stands at the north edge of the boat harbour map: put it on the road at the top instead (land side) */
@@ -31347,7 +31366,7 @@ if(CBD2.on)(()=>{try{
 if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const pay=(n,why)=>{S.coins=(S.coins||0)+n;try{save();}catch(e){}toast('+'+n+' coins · '+why,2.6);};
-  const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:EDGES.live?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always',gates:[]},m));}catch(e){}};
+  const reg=(m)=>{if(EDGES.off[m.id])return;try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:(EDGES.live||EDGES.liveIds.includes(m.id))?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always',gates:[]},m));}catch(e){}};
   const say1=(who,text)=>say([{who,text}]);const nt=()=>typeof NIGHT!=='undefined'?NIGHT:0;
   /* a daily activity: n times a real day, a fade, then a result */
   const daily=(key,n,busy,fn)=>()=>{S.e2=S.e2||{};const d=RD(),k=S.e2[key]||(S.e2[key]={d:-1,c:0});if(k.d!==d){k.d=d;k.c=0;}if(k.c>=n){say1('Kip',busy);return;}k.c++;transit=true;fadeTarget=.95;setTimeout(()=>{fadeTarget=0;transit=false;try{fn();}catch(e){}save();},1400);};

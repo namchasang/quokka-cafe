@@ -14,7 +14,7 @@
 if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const pay=(n,why)=>{S.coins=(S.coins||0)+n;try{save();}catch(e){}toast('+'+n+' coins · '+why,2.6);};
-  const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:EDGES.live?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always',gates:[]},m));}catch(e){}};
+  const reg=(m)=>{if(EDGES.off[m.id])return;try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:(EDGES.live||EDGES.liveIds.includes(m.id))?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always',gates:[]},m));}catch(e){}};
   const say1=(who,text)=>say([{who,text}]);const nt=()=>typeof NIGHT!=='undefined'?NIGHT:0;
   /* a daily activity: n times a real day, a fade, then a result */
   const daily=(key,n,busy,fn)=>()=>{S.e2=S.e2||{};const d=RD(),k=S.e2[key]||(S.e2[key]={d:-1,c:0});if(k.d!==d){k.d=d;k.c=0;}if(k.c>=n){say1('Kip',busy);return;}k.c++;transit=true;fadeTarget=.95;setTimeout(()=>{fadeTarget=0;transit=false;try{fn();}catch(e){}save();},1400);};

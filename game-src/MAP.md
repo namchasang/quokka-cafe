@@ -318,8 +318,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-theme-intro.js | 30594-30640 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
 | 188-outpost-look-lab.js | 30641-30801 | 19 | OUTPOST_LIVE, OUTPOST |
 | 188-world-registry.js | 30802-30899 | 10 | WREG |
-| 188-edges-look-lab.js | 30900-31036 | 18 | EDGES_LIVE, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31037-31258 | 30 |  |
-| 188-cbd2-look-lab.js | 31259-31333 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31334-31553 | 35 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31554-31575 | 3 | SHOT |
+| 188-edges-look-lab.js | 30900-31049 | 20 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31050-31277 | 31 |  |
+| 188-cbd2-look-lab.js | 31278-31352 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31353-31572 | 35 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31573-31594 | 3 | SHOT |

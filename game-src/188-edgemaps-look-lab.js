@@ -10,7 +10,7 @@
 if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const pay=(n,why)=>{S.coins=(S.coins||0)+n;try{save();}catch(e){}toast('+'+n+' coins · '+why,2.6);};
-  const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:EDGES.live?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always'},m));}catch(e){}};
+  const reg=(m)=>{if(EDGES.off[m.id])return;try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:(EDGES.live||EDGES.liveIds.includes(m.id))?'live':'lab',lab:'?edge='+m.id,soon:m.name.en+' opens soon',unlock:'always'},m));}catch(e){}};
   const near=(C,lx,lz,r)=>Math.hypot(player.x-C.CX-lx,player.z-lz)<(r||2);
 
   /* ======================= Serpentine · Park Entrance ======================= */
@@ -146,7 +146,8 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       palette:{g0:'#6e8a44',g1:'#7a924c',g2:'#86985a',g3:'#929e62',g4:'#9aa86a',dry:'#b8a878',path:'#c8bca4',pathE:'#a89a84',gravel:'#b0a894',rock:'#9a948a'},
       arrive:[0,38],note:'Walk back up the signposted road to Fremantle.',
       hAt:(lx,lz)=>{const d=lz-shoreZ(lx);if(d>0)return 2;if(d>-2.5)return .08+(d+2.5)*.7;return Math.max(-2.8,-.5+(d+2.5)*.12);},
-      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4}],
+      paths:[{pts:[[0,46],[0,24],[0,10]],w:3,kind:'gravel'},{pts:[[-30,10],[30,10]],w:2.4},{pts:[[-27,22.8],[21,22.8]],w:1.8}],
+      keepOut:(x,z)=>(x>13&&x<27&&z>11&&z<24.5)||(x>-32&&x<-20&&z>11&&z<24.5)||(x>4.5&&x<11.5&&z>25&&z<32.5),
       trees:[[-44,30],[-38,40],[44,30],[38,42],[-12,30],[12,30],[-44,16],[44,18]].map(([x,z],i)=>({k:i%2?'norfolk':'pep',x,z,s:.8+(i%3)*.15})),
       fol:{tuft:.25,flower:.25,bush:.15,tree:0},life:{gull:10,pelican:3,dolphin:1,boat:0,flock:1},
       build:(R,C)=>{/* the stone sea wall and quay along the shore, timber pens out into the basin */
@@ -158,22 +159,27 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
         C.veh('yacht',26,-24,{rot:.3});C.veh('houseboat',-36,-20,{rot:-.4});
         C.bld({x:MKT.x,z:MKT.z+4,rot:0,w:10,d:6,floors:1,style:'heritage',wall:'#e8dcc4',roof:'gable',roofColor:'#2f6a8a',verandah:true,sign:'FISH MARKET'});
         C.bld({x:YARD.x,z:YARD.z+4,rot:0,w:9,d:6,floors:1,style:'heritage',wall:'#c9c2b4',roof:'gable',roofColor:'#8f969b',sign:'BOATYARD'});
-        C.bld({x:2,z:24,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        C.bld({x:8,z:28,rot:0,w:5,d:4,floors:1,style:'kiosk',sign:'HARBOUR CHIPPY',awning:'#2f8ac8'});
+        /* the harbour folk stand at their shop fronts (Paul, 13 Dec 2026: 'mapนี้จะไปหา npc ที่ท่าเรือยังไง'), with a signpost at the road */
+        C.npc(R,'mina',{name:'Auctioneer Marge',cloth:{shirt:'#2f6a8a',apron:'#f4f0e6'},hat:{k:'cap',c:'#2f6a8a',b:'#1e4a64'}},MKT.x-3,MKT.z+7.6,0);
+        C.npc(R,'bob',{name:'Shipwright Wes',cloth:{shirt:'#c86a2a',pants:'#3a4a6a',apron:'#8a6a4a',shorts:false}},YARD.x+3,YARD.z+7.6,0);
+        C.npc(R,'remy',{name:'Chippy Lou',cloth:{shirt:'#f4f0e6',apron:'#2f8ac8'}},10.2,30.7,-.3);
+        C.prop('arrowpost',2.4,23.6,{arrows:['FISH MARKET','BOATYARD','CHIPPY']});
         /* a boat up on stands in the yard */
         {const g=new THREE.Group();g.position.set(YARD.x+7,0,YARD.z-1);g.rotation.y=.2;R.add(g);[-2,0,2].forEach(x=>C.bx(g,.3,1.2,1.6,'#7a5a3a',x,.6,0));const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshLambertMaterial({color:'#e8e2d4'}));h.scale.set(3.6,.9,1.1);h.position.y=1.7;g.add(h);C.solid(YARD.x+3,YARD.z-2.6,YARD.x+11,YARD.z+.6);}
         [[-6,8],[8,8],[-18,8],[18,8]].forEach(([x,z])=>C.prop('lamp',x,z));[[-12,8.6],[12,8.6]].forEach(([x,z])=>C.prop('bench',x,z,{rot:Math.PI}));
         C.prop('sign',-4,40,{text:['FISHING BOAT','HARBOUR'],rot:.2});[[-28,-34],[28,-36]].forEach(([x,z])=>C.prop('buoy',x,z));},
-      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x,z:MKT.z+1,r:2,label:'🐟 Morning fish auction',act:auction});
-        TT.push({x:C.CX+YARD.x,z:YARD.z+1,r:2,label:'🔧 Help in the boatyard',act:yard});
-        TT.push({x:C.CX+2,z:22,r:1.6,label:'🍟 Fish and chips by the water',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
+      targets:(TT,C)=>{TT.push({x:C.CX+MKT.x-3,z:MKT.z+8.6,r:2,label:'🐟 Talk to Auctioneer Marge · morning fish auction',act:auction});
+        TT.push({x:C.CX+YARD.x+3,z:YARD.z+8.6,r:2,label:'🔧 Talk to Shipwright Wes · help in the boatyard',act:yard});
+        TT.push({x:C.CX+10.2,z:31.6,r:1.8,label:'🍟 Chippy Lou · fish and chips',act:()=>{if((S.coins||0)<8){toast('Not enough coins',1.6);return;}S.coins-=8;try{if(typeof S.stamina==='number')S.stamina=Math.min(100,S.stamina+30);}catch(e){}save();say([{who:'Kip',text:'Hot chips, a gull watching every bite, boats knocking against the pens. Perfect.'}]);}});
         PENS.forEach(([x])=>TT.push({x:C.CX+x,z:-26,r:1.4,label:'🎣 Fish off the pen',act:()=>{try{startFishing({name:'the boat harbour',boat:false,x:C.CX+x,z:-26});}catch(e){}}}));}});
-    function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
-      if(S.harb.auc===d){say([{who:'Auctioneer',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
+    function auction(){const d=RD();S.harb=S.harb||{};const open=(S.time||0)<600;if(!open){say([{who:'Auctioneer Marge',text:'Auction’s done for today, mate. Boats come in at dawn: be here before ten.'}]);return;}
+      if(S.harb.auc===d){say([{who:'Auctioneer Marge',text:'You’ve had your crate today. Same time tomorrow!'}]);return;}
       let pool=[];try{pool=FISH.filter(f=>!f.junk&&f.r>=3);}catch(e){}const f=pool.length?pool[d%pool.length]:null;if(!f){toast('No rare catch today',1.6);return;}const price=rw(40);
       openTravel('🐟 Morning fish auction','Fremantle · Fish Market',[{id:'auc',name:f.name+(S.fdex&&S.fdex[f.id]?'':' · new for your fish book!'),note:'Today’s rare catch, straight off the boat',fare:price,btn:'Bid',
-        ride:()=>{S.harb.auc=d;S.fdex=S.fdex||{};S.fdex[f.id]=(S.fdex[f.id]||0)+1;S.inv=S.inv||{};S.inv.fish=(S.inv.fish||0)+1;save();say([{who:'Auctioneer',text:'Sold, to the quokka with the apron! One '+f.name+'.'}]);}}],'One crate a day.');}
-    function yard(){const d=RD();S.harb=S.harb||{};if(S.harb.yard===d){say([{who:'Shipwright',text:'Hull’s drying. Come back tomorrow, there’s always another boat.'}]);return;}
-      S.harb.yard=d;transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=45;fadeTarget=0;transit=false;say([{who:'Shipwright',text:'Sanded, primed and painted. You’ve got a steady paw! Here’s your pay.'}]);pay(rw(25),'boatyard job');},1200);}
+        ride:()=>{S.harb.auc=d;S.fdex=S.fdex||{};S.fdex[f.id]=(S.fdex[f.id]||0)+1;S.inv=S.inv||{};S.inv.fish=(S.inv.fish||0)+1;save();say([{who:'Auctioneer Marge',text:'Sold, to the quokka with the apron! One '+f.name+'.'}]);}}],'One crate a day.');}
+    function yard(){const d=RD();S.harb=S.harb||{};if(S.harb.yard===d){say([{who:'Shipwright Wes',text:'Hull’s drying. Come back tomorrow, there’s always another boat.'}]);return;}
+      S.harb.yard=d;transit=true;fadeTarget=.95;setTimeout(()=>{S.time+=45;fadeTarget=0;transit=false;say([{who:'Shipwright Wes',text:'Sanded, primed and painted. You’ve got a steady paw! Here’s your pay.'}]);pay(rw(25),'boatyard job');},1200);}
     reg({id:'fharb',zone:'fharb',region:'south',parent:'freo',tier:'perth_pass',name:{en:'Fremantle · Boat Harbour',th:'ท่าเรือประมงฟรีแมนเทิล'},engines:['islandmap','terrain','foliage','trees','life','sea','building','vehicle','props'],gates:[]});
     EDGES.link('freo','s','fharb','n',{pa:[284,15.5],pb:[3470,-42.5],la:'Boat Harbour',lb:'Fremantle'});
     /* the gate south of Fremantle stands at the north edge of the boat harbour map: put it on the road at the top instead (land side) */
