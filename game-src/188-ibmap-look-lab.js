@@ -129,7 +129,7 @@ window.__IBMAP=IBMAP;
   /* the old island never shows (Paul, 15 Nov 2026): a sea-coloured veil covers the game, under the home screen and dialogs,
      until the new island is built, then fades away */
   const veil=document.createElement('div');veil.id='ibVeil';veil.style.cssText='position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#8fd6d8,#3f9fb8 75%);display:grid;place-items:center;transition:opacity .8s;font:700 15px "Pixelify Sans",monospace;color:#f5ecd8;text-shadow:0 2px 0 rgba(15,20,38,.6)';
-  veil.innerHTML='<div style="text-align:center;width:min(280px,70vw)"><div style="font-size:34px;margin-bottom:8px">🏝️</div>Rottnest Island…'+
+  window.__VEILUP=!/[?&#]veilrender\b/.test(location.search+location.hash);veil.innerHTML='<div style="text-align:center;width:min(280px,70vw)"><div style="font-size:34px;margin-bottom:8px">🏝️</div>Rottnest Island…'+
     '<div style="margin:14px auto 6px;height:12px;border-radius:999px;background:rgba(15,20,38,.35);box-shadow:inset 0 2px 0 rgba(0,0,0,.25);overflow:hidden"><div id="ibVeilBar" style="height:100%;width:100%;border-radius:999px;background:linear-gradient(#ffe6a8,#f2b632);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s ease-out"></div></div>'+
     '<div id="ibVeilPct" style="font-size:13px;opacity:.95">0%</div></div>';document.body.appendChild(veil);
   /* loading bar 0-100% (Paul, 19 Nov 2026): real steps (game ready, sea, ground, old island data) and then the island build itself.
@@ -139,7 +139,7 @@ window.__IBMAP=IBMAP;
   const veilP=(p,ms)=>{p=Math.max(vP,Math.min(100,p));vP=p;vBar.style.transition='transform '+((ms||400)/1000)+'s '+(ms>1000?'linear':'ease-out');vBar.style.transform='scaleX('+(p/100)+')';};
   const pctTick=setInterval(()=>{try{const m=getComputedStyle(vBar).transform.match(/matrix\(([-\d.e]+)/);const v=m?Math.round(parseFloat(m[1])*100):0;vPct.textContent=Math.min(100,Math.max(0,v))+'%';if(!document.body.contains(veil))clearInterval(pctTick);}catch(e){}},120);
   IBMAP.veilP=veilP;veilP(5);
-  function veilOff(){veilP(100,250);vPct.textContent='100%';setTimeout(()=>{veil.style.opacity='0';setTimeout(()=>veil.remove(),900);},300);}setTimeout(()=>{if(document.body.contains(veil))veilOff();},30000);
+  function veilOff(){window.__VEILUP=false;veilP(100,250);vPct.textContent='100%';setTimeout(()=>{veil.style.opacity='0';setTimeout(()=>veil.remove(),900);},300);}setTimeout(()=>{if(document.body.contains(veil))veilOff();},30000);
   /* the minimap and the big map draw the new island (Paul, 15 Nov 2026, phase 2): land, beaches and the sea from the island's
      shore field, the map's roads, paths, rail and buildings, then the usual place names */
   const SIMPLE=typeof ROUNDMM!=='undefined'&&ROUNDMM.on;let MMR=null;function mmRaster(){if(MMR)return MMR;const S=2,W=Math.ceil((TB.x2-TB.x1)*S),H=Math.ceil((TB.z2-TB.z1)*S),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),A=im.data;

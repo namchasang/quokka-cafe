@@ -58,7 +58,9 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
       if(aPiv.w!=0.0){float a=uSw*aPiv.w,c=cos(a),sn=sin(a);vec3 q=transformed-aPiv.xyz;transformed=aPiv.xyz+vec3(q.x,q.y*c-q.z*sn,q.y*sn+q.z*c);}
       transformed+=normal*uOut;`);};mat.customProgramCacheKey=()=>'toonQ';return mat;}
   const OUT0={value:0};
-  function model(info,h){const u={uSw:{value:0}},isQ=info.k==='quokka',R=isQ?quokka(info):human(info.v||{}),geo=R.B.build();
+  /* one shared geometry per look (Paul, 13 Dec 2026 load speed: 290 people each had their own 7.5k-vertex copy) */
+  const GEO=new Map();
+  function model(info,h){const u={uSw:{value:0}},isQ=info.k==='quokka';let ck;try{ck=JSON.stringify(info);}catch(e){ck=null;}let R=ck&&GEO.get(ck);if(!R){const r=isQ?quokka(info):human(info.v||{});R={geo:r.B.build(),top:r.top};if(ck)GEO.set(ck,R);}const geo=R.geo;
     const body=new THREE.Mesh(geo,inject(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad}),u,OUT0));
     const ink=new THREE.Mesh(geo,inject(new THREE.MeshBasicMaterial({color:'#2b1d14',side:THREE.BackSide}),u,{value:.016}));
     body.castShadow=true;body.receiveShadow=true;body.customDepthMaterial=inject(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),u,OUT0);
@@ -71,14 +73,20 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
   /* no 2D people anywhere (Paul, 13 Dec 2026: 'ลบคน 2D ออกจากเกมส์'): every sprite character is its 3D toon model on every map; ?toonisland = old Rottnest-only rule */
   const TOON_ALL=!/[?&#]toonisland\b/.test(location.search+location.hash);
   const isl=e=>{if(TOON_ALL)return true;try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
+  /* lazy (Paul, 13 Dec 2026 'ทำข้อ 2'): a person gets its 3D model only once Kip is within 70 units and visible (models show within 60);
+     until then the flat sprite stays hidden, as before. ?toonfull = every model built at load like before */
+  const LAZY=TOON_ALL&&!/[?&#]toonfull\b/.test(location.search+location.hash),NEAR=70,LP=new THREE.Vector3();
+  function nearKip(o){if(o===player.mesh)return true;if(typeof running!=='undefined'&&!running)return false;/* title screen: Kip has not reached the café yet */for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;/* hidden (pooled customers, parked towns): wait */if(!o.parent)return false;let p=o.position;if(o.parent!==scene){o.getWorldPosition(LP);LP.x/=scene.scale.x||1;p=LP;}return Math.abs(p.x-player.x)+Math.abs(p.z-player.z)<NEAR;}
+  function waitHide(o){const F=o.userData.frames;if(o.__t3wait===F)return;o.__t3wait=F;(F||[]).forEach(f=>{f.__t3h=true;if(f.m)f.m.visible=false;if(f.d)f.d.visible=false;});}
   function adopt(o){const t=infoOf(o);if(!t||o.__toon)return;const gp=o.geometry&&o.geometry.parameters;if(!gp)return;
+    if(LAZY&&!nearKip(o)){waitHide(o);return;}
     const m=model(t,gp.height*Math.abs(o.scale.y));const e={src:o,frames:o.userData.frames,key:keyOf(t),g:m.g,u:m.u,q:m.isQ,on:false,px:o.position.x,pz:o.position.z,yaw:0,yawT:0,amp:0,ph:Math.random()*6,zt:0};
     o.__toon=e;TOON.list.push(e);if(o.parent)o.parent.add(e.g);e.g.position.copy(o.position);setOn(e,isl(e));}
   function scan(){(typeof DIR4!=='undefined'?DIR4:[]).forEach(adopt);if(player&&player.mesh)adopt(player.mesh);}
   scan();
   const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d;};
   let last=performance.now(),scanT=0;
-  (function TK(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;scanT-=dt;if(scanT<=0){scanT=1.5;scan();}
+  (function TK(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;scanT-=dt;if(scanT<=0){scanT=LAZY?.5:1.5;scan();}
     for(const e of TOON.list){const s=e.src;e.zt-=dt;if(e.zt<=0){e.zt=1;const w=!!s.parent&&isl(e);if(w!==e.on)setOn(e,w);}
       if(s.userData.frames!==e.frames){e.frames=s.userData.frames;const t=infoOf(s);if(t&&keyOf(t)!==e.key){const par=e.g.parent;if(par)par.remove(e.g);const m=model(t,s.geometry.parameters.height*Math.abs(s.scale.y));e.g=m.g;e.u=m.u;e.q=m.isQ;e.key=keyOf(t);}setOn(e,e.on);}
       if(!e.on)continue;if(s.parent&&e.g.parent!==s.parent)s.parent.add(e.g);e.g.visible=s.visible&&!!s.parent&&(s===player.mesh||Math.abs(s.position.x-player.x)+Math.abs(s.position.z-player.z)<60);
@@ -90,5 +98,5 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
     requestAnimationFrame(TK);})();
   TOON.human=(v,h)=>model({k:'human',v},h);TOON.quokka=(apron,h)=>model({k:'quokka',apron},h);// for riders on bikes (188-critters)
   window.__TOON=TOON;
-  try{console.log('T3D toon '+TOON.list.length+' on '+TOON.list.filter(e=>e.on).length);}catch(e){}
+  TOON.geoCount=()=>GEO.size;try{console.log('T3D toon '+TOON.list.length+' on '+TOON.list.filter(e=>e.on).length+' looks '+GEO.size);}catch(e){}
 })();

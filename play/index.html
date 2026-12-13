@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="../"><script>window.__FASTLOAD=/[?&#]fastload\b/.test(location.search+location.hash);/* Look Lab: island without the old-island timers (Paul, 13 Dec 2026 load-speed check) */</script><!-- the game lives at /play/ (Paul, 13 Dec 2026); every relative path still points at the repo root -->
+<base href="../"><script>window.__FASTLOAD=!/[?&#]slowload\b/.test(location.search+location.hash);/* live (Paul, 13 Dec 2026 'ทำข้อ 2 แล้วตามด้วย 1'): the island no longer waits for the old-island timers; ?slowload = old wait */</script><!-- the game lives at /play/ (Paul, 13 Dec 2026); every relative path still points at the repo root -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0f1424">
 <meta name="description" content="Quokka Cafe and Friends: a cozy pixel-art café sim on Rottnest Island, Perth.">
@@ -5835,7 +5835,7 @@ function loop(now){requestAnimationFrame(loop);if(overlay==='wm'||overlay==='wx'
   safeRun('world',()=>{applyTime();updateWilds(dt,t);if(!overlay||overlay==='title')updateWalkers(dt);});
   if(!running||overlay){player.mesh.position.set(player.x,groundY(player.x,player.z),player.z);player.blob.position.set(player.x,.03+groundY(player.x,player.z),player.z);}
   safeRun('ambient',()=>ambient(dt,t));safeRun('camera',()=>updateCamera(dt));safeRun('hud',()=>{updateHud();updateQuestUI(dt,t);updateTrackBar(dt);updateActButton();});
-  safeRun('engine',()=>engTick(dt));safeRun('ground',gtTick);try{if(TEX3_ON&&!tex3Scene.done&&running)safeRun('tex3',tex3Scene);if(PXB_ON&&running){if(!pxbScene.done)safeRun('pxb',pxbScene);else if(typeof H4!=='undefined'&&H4&&H4.need)safeRun('pxb2',pxbCatchUp);pxbTick();}else if(PXB_ON&&(overlay==='title'||overlay==='slots')&&typeof H4!=='undefined'&&H4){if(!pxbScene.done&&H4.ready)h4Pass();if(pxbScene.done)safeRun('pxbT',pxbTick);}if(typeof SEA4!=='undefined'&&SEA4.pre)safeRun('sea4',SEA4.pre);if(TOONR&&!TOONR_POST){renderer.setRenderTarget(null);renderer.render(scene,camera);}else{renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);}captureThumb();}catch(e){reportErr('render',e);}}
+  safeRun('engine',()=>engTick(dt));safeRun('ground',gtTick);try{if(TEX3_ON&&!tex3Scene.done&&running)safeRun('tex3',tex3Scene);if(PXB_ON&&running){if(!pxbScene.done)safeRun('pxb',pxbScene);else if(typeof H4!=='undefined'&&H4&&H4.need)safeRun('pxb2',pxbCatchUp);pxbTick();}else if(PXB_ON&&(overlay==='title'||overlay==='slots')&&typeof H4!=='undefined'&&H4){if(!pxbScene.done&&H4.ready)h4Pass();if(pxbScene.done)safeRun('pxbT',pxbTick);}/* while the first-load island veil covers the screen, draw one frame a second, not every frame (Paul, 13 Dec 2026 load speed; ?veilrender = every frame) */if(!(window.__VEILUP&&now-(window.__vrT||0)<1000)){window.__vrT=now;if(typeof SEA4!=='undefined'&&SEA4.pre)safeRun('sea4',SEA4.pre);if(TOONR&&!TOONR_POST){renderer.setRenderTarget(null);renderer.render(scene,camera);}else{renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);}captureThumb();}}catch(e){reportErr('render',e);}}
 // ---------- Island Scale Wave A: Settlement heritage, Kingstown and Army Jetty, four more salt lakes, golf course and airstrip ----------
 // Built straight onto the bigger island. Spots were planned on the first bigger island (v1) and WAV1() moves them onto the real-shaped one;
 // the salt lakes sit where the real lakes are. Each place looks for a clear patch near its planned spot.
@@ -19146,7 +19146,9 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
       if(aPiv.w!=0.0){float a=uSw*aPiv.w,c=cos(a),sn=sin(a);vec3 q=transformed-aPiv.xyz;transformed=aPiv.xyz+vec3(q.x,q.y*c-q.z*sn,q.y*sn+q.z*c);}
       transformed+=normal*uOut;`);};mat.customProgramCacheKey=()=>'toonQ';return mat;}
   const OUT0={value:0};
-  function model(info,h){const u={uSw:{value:0}},isQ=info.k==='quokka',R=isQ?quokka(info):human(info.v||{}),geo=R.B.build();
+  /* one shared geometry per look (Paul, 13 Dec 2026 load speed: 290 people each had their own 7.5k-vertex copy) */
+  const GEO=new Map();
+  function model(info,h){const u={uSw:{value:0}},isQ=info.k==='quokka';let ck;try{ck=JSON.stringify(info);}catch(e){ck=null;}let R=ck&&GEO.get(ck);if(!R){const r=isQ?quokka(info):human(info.v||{});R={geo:r.B.build(),top:r.top};if(ck)GEO.set(ck,R);}const geo=R.geo;
     const body=new THREE.Mesh(geo,inject(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad}),u,OUT0));
     const ink=new THREE.Mesh(geo,inject(new THREE.MeshBasicMaterial({color:'#2b1d14',side:THREE.BackSide}),u,{value:.016}));
     body.castShadow=true;body.receiveShadow=true;body.customDepthMaterial=inject(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),u,OUT0);
@@ -19159,14 +19161,20 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
   /* no 2D people anywhere (Paul, 13 Dec 2026: 'ลบคน 2D ออกจากเกมส์'): every sprite character is its 3D toon model on every map; ?toonisland = old Rottnest-only rule */
   const TOON_ALL=!/[?&#]toonisland\b/.test(location.search+location.hash);
   const isl=e=>{if(TOON_ALL)return true;try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
+  /* lazy (Paul, 13 Dec 2026 'ทำข้อ 2'): a person gets its 3D model only once Kip is within 70 units and visible (models show within 60);
+     until then the flat sprite stays hidden, as before. ?toonfull = every model built at load like before */
+  const LAZY=TOON_ALL&&!/[?&#]toonfull\b/.test(location.search+location.hash),NEAR=70,LP=new THREE.Vector3();
+  function nearKip(o){if(o===player.mesh)return true;if(typeof running!=='undefined'&&!running)return false;/* title screen: Kip has not reached the café yet */for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;/* hidden (pooled customers, parked towns): wait */if(!o.parent)return false;let p=o.position;if(o.parent!==scene){o.getWorldPosition(LP);LP.x/=scene.scale.x||1;p=LP;}return Math.abs(p.x-player.x)+Math.abs(p.z-player.z)<NEAR;}
+  function waitHide(o){const F=o.userData.frames;if(o.__t3wait===F)return;o.__t3wait=F;(F||[]).forEach(f=>{f.__t3h=true;if(f.m)f.m.visible=false;if(f.d)f.d.visible=false;});}
   function adopt(o){const t=infoOf(o);if(!t||o.__toon)return;const gp=o.geometry&&o.geometry.parameters;if(!gp)return;
+    if(LAZY&&!nearKip(o)){waitHide(o);return;}
     const m=model(t,gp.height*Math.abs(o.scale.y));const e={src:o,frames:o.userData.frames,key:keyOf(t),g:m.g,u:m.u,q:m.isQ,on:false,px:o.position.x,pz:o.position.z,yaw:0,yawT:0,amp:0,ph:Math.random()*6,zt:0};
     o.__toon=e;TOON.list.push(e);if(o.parent)o.parent.add(e.g);e.g.position.copy(o.position);setOn(e,isl(e));}
   function scan(){(typeof DIR4!=='undefined'?DIR4:[]).forEach(adopt);if(player&&player.mesh)adopt(player.mesh);}
   scan();
   const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d;};
   let last=performance.now(),scanT=0;
-  (function TK(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;scanT-=dt;if(scanT<=0){scanT=1.5;scan();}
+  (function TK(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;scanT-=dt;if(scanT<=0){scanT=LAZY?.5:1.5;scan();}
     for(const e of TOON.list){const s=e.src;e.zt-=dt;if(e.zt<=0){e.zt=1;const w=!!s.parent&&isl(e);if(w!==e.on)setOn(e,w);}
       if(s.userData.frames!==e.frames){e.frames=s.userData.frames;const t=infoOf(s);if(t&&keyOf(t)!==e.key){const par=e.g.parent;if(par)par.remove(e.g);const m=model(t,s.geometry.parameters.height*Math.abs(s.scale.y));e.g=m.g;e.u=m.u;e.q=m.isQ;e.key=keyOf(t);}setOn(e,e.on);}
       if(!e.on)continue;if(s.parent&&e.g.parent!==s.parent)s.parent.add(e.g);e.g.visible=s.visible&&!!s.parent&&(s===player.mesh||Math.abs(s.position.x-player.x)+Math.abs(s.position.z-player.z)<60);
@@ -19178,7 +19186,7 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
     requestAnimationFrame(TK);})();
   TOON.human=(v,h)=>model({k:'human',v},h);TOON.quokka=(apron,h)=>model({k:'quokka',apron},h);// for riders on bikes (188-critters)
   window.__TOON=TOON;
-  try{console.log('T3D toon '+TOON.list.length+' on '+TOON.list.filter(e=>e.on).length);}catch(e){}
+  TOON.geoCount=()=>GEO.size;try{console.log('T3D toon '+TOON.list.length+' on '+TOON.list.filter(e=>e.on).length+' looks '+GEO.size);}catch(e){}
 })();
 // ---------- Painted look for the whole of Rottnest (Look Lab: ?toon until PAINT_LIVE is true) ----------
 // Paul (Nov 2026): the map and every object should match the 3D tree lab, not only the plants and people.
@@ -25151,7 +25159,7 @@ window.__IBMAP=IBMAP;
   /* the old island never shows (Paul, 15 Nov 2026): a sea-coloured veil covers the game, under the home screen and dialogs,
      until the new island is built, then fades away */
   const veil=document.createElement('div');veil.id='ibVeil';veil.style.cssText='position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#8fd6d8,#3f9fb8 75%);display:grid;place-items:center;transition:opacity .8s;font:700 15px "Pixelify Sans",monospace;color:#f5ecd8;text-shadow:0 2px 0 rgba(15,20,38,.6)';
-  veil.innerHTML='<div style="text-align:center;width:min(280px,70vw)"><div style="font-size:34px;margin-bottom:8px">🏝️</div>Rottnest Island…'+
+  window.__VEILUP=!/[?&#]veilrender\b/.test(location.search+location.hash);veil.innerHTML='<div style="text-align:center;width:min(280px,70vw)"><div style="font-size:34px;margin-bottom:8px">🏝️</div>Rottnest Island…'+
     '<div style="margin:14px auto 6px;height:12px;border-radius:999px;background:rgba(15,20,38,.35);box-shadow:inset 0 2px 0 rgba(0,0,0,.25);overflow:hidden"><div id="ibVeilBar" style="height:100%;width:100%;border-radius:999px;background:linear-gradient(#ffe6a8,#f2b632);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s ease-out"></div></div>'+
     '<div id="ibVeilPct" style="font-size:13px;opacity:.95">0%</div></div>';document.body.appendChild(veil);
   /* loading bar 0-100% (Paul, 19 Nov 2026): real steps (game ready, sea, ground, old island data) and then the island build itself.
@@ -25161,7 +25169,7 @@ window.__IBMAP=IBMAP;
   const veilP=(p,ms)=>{p=Math.max(vP,Math.min(100,p));vP=p;vBar.style.transition='transform '+((ms||400)/1000)+'s '+(ms>1000?'linear':'ease-out');vBar.style.transform='scaleX('+(p/100)+')';};
   const pctTick=setInterval(()=>{try{const m=getComputedStyle(vBar).transform.match(/matrix\(([-\d.e]+)/);const v=m?Math.round(parseFloat(m[1])*100):0;vPct.textContent=Math.min(100,Math.max(0,v))+'%';if(!document.body.contains(veil))clearInterval(pctTick);}catch(e){}},120);
   IBMAP.veilP=veilP;veilP(5);
-  function veilOff(){veilP(100,250);vPct.textContent='100%';setTimeout(()=>{veil.style.opacity='0';setTimeout(()=>veil.remove(),900);},300);}setTimeout(()=>{if(document.body.contains(veil))veilOff();},30000);
+  function veilOff(){window.__VEILUP=false;veilP(100,250);vPct.textContent='100%';setTimeout(()=>{veil.style.opacity='0';setTimeout(()=>veil.remove(),900);},300);}setTimeout(()=>{if(document.body.contains(veil))veilOff();},30000);
   /* the minimap and the big map draw the new island (Paul, 15 Nov 2026, phase 2): land, beaches and the sea from the island's
      shore field, the map's roads, paths, rail and buildings, then the usual place names */
   const SIMPLE=typeof ROUNDMM!=='undefined'&&ROUNDMM.on;let MMR=null;function mmRaster(){if(MMR)return MMR;const S=2,W=Math.ceil((TB.x2-TB.x1)*S),H=Math.ceil((TB.z2-TB.z1)*S),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),A=im.data;
@@ -28876,12 +28884,13 @@ GAR.qaRide=id=>{try{const q=IW(0,7);player.x=q.x;player.z=q.z;}catch(e){}S.ownBi
 // ---------- ways in: a Garage button on the right (Look Lab), Café HQ's 'Decorate your café' box, #garage opens it once the game runs ----------
 // ---------- the Shop button in the ring menu (part 188-hud2) opens this chooser (Paul, 13 Dec 2026) ----------
 const sm=document.createElement('div');sm.id='garShop';sm.hidden=true;
-sm.innerHTML='<div class="c"><b>Shops</b><button data-s="deco">🛒<span>Deco Shop<i>Café pieces, floors, shed furniture</i></span></button><button data-s="ride">🚲<span>Garage<i>Bikes, scooter, quad · cars · boats</i></span></button><button data-s="sets">🪴<span>Decor sets<i>Themed sets for the Café Builder</i></span></button><button data-s="gem">💎<span>Gems<i>Gem packs</i></span></button><button class="x">Close</button></div>';
+sm.innerHTML='<div class="c"><b>Shops</b><button data-s="deco">🛒<span>Deco Shop<i>Café pieces, floors, shed furniture</i></span></button><button data-s="ride">🚲<span>Garage<i>Bikes, scooter, quad · cars · boats</i></span></button><button data-s="sets">🪴<span>Decor sets<i>Themed sets for the Café Builder</i></span></button><button data-s="gem">💎<span>Gems<i>Gem packs</i></span></button><button data-s="tip">♥<span>Tip the developer<i>Enjoying the café? A small tip helps Paul keep making it</i></span></button><button class="x">Close</button></div>';
 document.body.appendChild(sm);
 const css2=document.createElement('style');css2.textContent='#garShop{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(40,24,12,.35);font:14px/1.3 Kanit,system-ui,sans-serif}#garShop[hidden]{display:none}#garShop .c{background:#fbf3e2;border:4px solid #8a5a35;border-radius:18px;padding:12px;width:min(360px,92vw);display:grid;gap:8px;box-shadow:0 6px 0 #6e4426}#garShop b{font-size:20px;color:#4a2f1d;text-align:center}#garShop button{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-size:26px;background:#fffaf0;border:2px solid #e6d3b3;border-radius:14px;padding:8px 12px;min-height:56px;cursor:pointer;color:#4a2f1d}#garShop button span{font-size:16px;font-weight:700;display:flex;flex-direction:column}#garShop button i{font-style:normal;font-weight:400;font-size:12px;color:#8b6b52}#garShop .x{justify-content:center;font-size:15px;font-weight:700;min-height:44px;background:#8a5a35;color:#fff4de;border:0}';
 document.head.appendChild(css2);
 sm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==sm)return;sm.hidden=true;if(!b)return;const k=b.dataset.s;
   if(k==='deco'){try{const c=window.__CAFEB;if(c&&c.shopAlone&&!c.shopAlone())toast('The Deco Shop opens once the café is set up.',2.4);}catch(er){}}
+  else if(k==='tip'){/* Paul, 13 Dec 2026: 'ในหน้าต่าง shop เพิ่มปุ่ม tip the developer' */try{const u=(typeof SHOP_LINKS!=='undefined'&&SHOP_LINKS.tip)||'';if(u){const w=window.open(u,'_blank');if(w)w.opener=null;}}catch(er){}}
   else if(k==='ride')open('ride');else if(k==='sets')open('deco');else if(k==='gem')open('gem');});
 GAR.shopMenu=()=>{if(typeof running!=='undefined'&&!running)return;if(overlay)return;sm.hidden=false;};
 setInterval(()=>{const box=document.getElementById('cfDeco');if(box&&!box.querySelector('.garHq')){const b=document.createElement('button');b.className='garHq';b.textContent='🚲 Garage & Shop';b.onclick=()=>open();box.appendChild(b);}},400);
