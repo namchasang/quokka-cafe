@@ -30774,7 +30774,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
 // Look Lab ?fixcam (remembered on the device as qc-fixcam, ?nofixcam clears): the camera keeps its home view and can turn
 // one 45-degree step left or right of it (⟲ ⟳ buttons, Q/R keys, drag), never further. GM accounts (isGM()) turn freely.
 // Only while walking about (no panel open); the Quokka Shed room keeps its own free turn for decorating.
-var FIXCAM_LIVE=false;
+var FIXCAM_LIVE=!/[?&#]nofixcam\b/.test(location.search+location.hash);
 (()=>{const Q=location.search+location.hash;try{if(/[?&#]nofixcam\b/.test(Q))localStorage.removeItem('qc-fixcam');else if(/[?&#]fixcam\b/.test(Q))localStorage.setItem('qc-fixcam','1');}catch(e){}
   let on=FIXCAM_LIVE;try{on=on||localStorage.getItem('qc-fixcam')==='1';}catch(e){}if(!on)return;
   const STEP=Math.PI/4,LIM=STEP+1e-3,FC={on:true,STEP};window.__FIXCAM=FC;
