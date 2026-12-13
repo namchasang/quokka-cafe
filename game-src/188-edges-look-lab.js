@@ -6,7 +6,7 @@
 //                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
 //   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
 //                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
-// Edge maps sit in their own strip of x from 2930 on (srps 2990, bsalt 3150, bdig 3310, fharb 3470).
+// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
 const EDGES={live:EDGES_LIVE,on:(EDGES_LIVE||/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,

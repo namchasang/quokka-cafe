@@ -17,7 +17,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   {const cz=lx=>-10+3*Math.sin(lx*.06);/* the creek's line */
     const CAR={x1:-32,x2:-8,z1:8,z2:26},CAMP={x:27,z:26},RANGER={x:13,z:6};
     const inCar=(x,z)=>x>CAR.x1-1&&x<CAR.x2+1&&z>CAR.z1-1&&z<CAR.z2+1;
-    const C=EDGEMAP.make({id:'srps',cx:2990,half:50,title:'Serpentine · Park Entrance',eb:'National park entrance · creek and camp park',bg:'#5e7a3a',sea:true,WL:-1.4,
+    const C=EDGEMAP.make({id:'srps',cx:5390,half:50,title:'Serpentine · Park Entrance',eb:'National park entrance · creek and camp park',bg:'#5e7a3a',sea:true,WL:-1.4,
       palette:{g0:'#5f7a3a',g1:'#6e8a44',g2:'#7a924c',g3:'#8a9a56',g4:'#96a25e',dry:'#a89a62',dirt:'#7a5a3a',rock:'#8a8378',path:'#b49a72',pathE:'#9a805a',gravel:'#a89a84'},
       arrive:[-14,20],
       hAt:(lx,lz)=>{const d=Math.abs(lz-cz(lx));let h=2+.5*Math.sin(lx*.07)*Math.cos(lz*.05)+(lz<-20?(-20-lz)*.06:0);
@@ -68,7 +68,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     /* the falls stamp: being in the falls camp with the card */
     setInterval(()=>{try{if(running&&zoneOf(player.x)==='srp')stamp('falls');}catch(e){}},1500);
     reg({id:'srps',zone:'srps',region:'hills',parent:'srp',name:{en:'Serpentine · Park Entrance',th:'ทางเข้าอุทยานเซอร์เพนไทน์'},engines:['islandmap','terrain','foliage','trees','life','sea','building','campkit','vehicle','props'],gates:[]});
-    EDGES.link('srp','s','srps','n',{pb:[2990,-42.5],la:'Park Entrance',lb:'Serpentine Falls'});
+    EDGES.link('srp','s','srps','n',{pb:[5390,-42.5],la:'Park Entrance',lb:'Serpentine Falls'});
     EDGES.srps=C;}
 
   /* ======================= Brick Town · Salt Lake ======================= */

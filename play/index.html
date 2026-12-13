@@ -30901,7 +30901,7 @@ const WREG={on:!/[?&#]noworldreg\b/.test(location.search+location.hash)};window.
 //                                              [x,z] in world units (else the gate is found by scanning the map's walkable ground).
 //   EDGEMAP.make(def)                          builds a small engine map module (IslandMap doc ground + trees + life, Water Sea
 //                                              Engine where it has water, Building Kit, Props, Vehicle Engine, mist walls) from a short def.
-// Edge maps sit in their own strip of x from 2930 on (srps 2990, bsalt 3150, bdig 3310, fharb 3470).
+// Edge maps sit in their own strip of x from 3090 on (srps 5390: 2990 overlapped the train carriage r2car and the Quokka Shed qshed; bsalt 3150, bdig 3310, fharb 3470).
 // Look Lab: EDGES_LIVE=false; ?edges turns every edge map and gate on (GM accounts see them too); ?edge=<id> also drops Kip there.
 var EDGES_LIVE=false;
 const EDGES={live:EDGES_LIVE,on:(EDGES_LIVE||/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
@@ -31049,7 +31049,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   {const cz=lx=>-10+3*Math.sin(lx*.06);/* the creek's line */
     const CAR={x1:-32,x2:-8,z1:8,z2:26},CAMP={x:27,z:26},RANGER={x:13,z:6};
     const inCar=(x,z)=>x>CAR.x1-1&&x<CAR.x2+1&&z>CAR.z1-1&&z<CAR.z2+1;
-    const C=EDGEMAP.make({id:'srps',cx:2990,half:50,title:'Serpentine · Park Entrance',eb:'National park entrance · creek and camp park',bg:'#5e7a3a',sea:true,WL:-1.4,
+    const C=EDGEMAP.make({id:'srps',cx:5390,half:50,title:'Serpentine · Park Entrance',eb:'National park entrance · creek and camp park',bg:'#5e7a3a',sea:true,WL:-1.4,
       palette:{g0:'#5f7a3a',g1:'#6e8a44',g2:'#7a924c',g3:'#8a9a56',g4:'#96a25e',dry:'#a89a62',dirt:'#7a5a3a',rock:'#8a8378',path:'#b49a72',pathE:'#9a805a',gravel:'#a89a84'},
       arrive:[-14,20],
       hAt:(lx,lz)=>{const d=Math.abs(lz-cz(lx));let h=2+.5*Math.sin(lx*.07)*Math.cos(lz*.05)+(lz<-20?(-20-lz)*.06:0);
@@ -31100,7 +31100,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     /* the falls stamp: being in the falls camp with the card */
     setInterval(()=>{try{if(running&&zoneOf(player.x)==='srp')stamp('falls');}catch(e){}},1500);
     reg({id:'srps',zone:'srps',region:'hills',parent:'srp',name:{en:'Serpentine · Park Entrance',th:'ทางเข้าอุทยานเซอร์เพนไทน์'},engines:['islandmap','terrain','foliage','trees','life','sea','building','campkit','vehicle','props'],gates:[]});
-    EDGES.link('srp','s','srps','n',{pb:[2990,-42.5],la:'Park Entrance',lb:'Serpentine Falls'});
+    EDGES.link('srp','s','srps','n',{pb:[5390,-42.5],la:'Park Entrance',lb:'Serpentine Falls'});
     EDGES.srps=C;}
 
   /* ======================= Brick Town · Salt Lake ======================= */
@@ -31361,16 +31361,61 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   /* ======================= Serpentine · Jarrah Forest (north) ======================= */
   {const BIRDS=[[-20,-10,'Red-tailed black cockatoo'],[16,-24,'Splendid fairy-wren'],[-30,18,'Western yellow robin'],[28,10,'Laughing kookaburra'],[2,-36,'New Holland honeyeater']];
     const creek=lx=>-2+4*Math.sin(lx*.05);
+    /* Walk the log (Paul, 13 Dec 2026: 'มีมินิเกม ให้เดินบนขอนไม้'): a fallen jarrah log over the creek beside the track. Kip walks across on his own;
+       the player keeps him balanced with ◀ ▶ (A/D, arrows) while the log wobbles more towards the middle. |lean|>1 = splash into the creek, back to the start.
+       Stars by wobbles (lean past .6): 0 = 3, 1-2 = 2, else 1. Three paid crossings a real day (S.e2.log), rw(8+6*stars); best stars kept (S.e2.logBest). */
+    const LOG={x:11,len:9,r:.42};LOG.zc=creek(LOG.x);LOG.z0=LOG.zc+LOG.len/2-.4;LOG.z1=LOG.zc-LOG.len/2+.4;
+    const LOGLEFT=()=>{const k=(S.e2||{}).log;return k&&k.d===RD()?Math.max(0,3-k.c):3;};
+    function LOGB(R,C){const yA=C.gH(LOG.x,LOG.zc+LOG.len/2),yB=C.gH(LOG.x,LOG.zc-LOG.len/2);LOG.yA=yA+LOG.r*.8;LOG.yB=yB+LOG.r*.8;
+      const g=new THREE.Group();g.position.set(LOG.x,(LOG.yA+LOG.yB)/2,LOG.zc);g.rotation.x=Math.atan2(LOG.yA-LOG.yB,LOG.len);R.add(g);
+      LOG.C=C;const lg=C.cy(g,LOG.r,LOG.len,'#6a4c32',0,0,0,LOG.r*1.06);lg.rotation.x=Math.PI/2;
+      [LOG.len/2,-LOG.len/2].forEach((z,i)=>{const e=new THREE.Mesh(new THREE.CircleGeometry(LOG.r*.98,14),new THREE.MeshLambertMaterial({color:'#c8a070'}));e.position.set(0,0,z+(i?-.005:.005));if(i)e.rotation.y=Math.PI;g.add(e);
+        const ring=new THREE.Mesh(new THREE.RingGeometry(LOG.r*.4,LOG.r*.46,14),new THREE.MeshLambertMaterial({color:'#8a6440'}));ring.position.copy(e.position);ring.position.z+=(i?-.004:.004);ring.rotation.copy(e.rotation);g.add(ring);});
+      for(let i=0;i<9;i++){const t=(i/8-.5)*LOG.len*.9,a=(i*2.3)%6.28;const m=new THREE.Mesh(new THREE.SphereGeometry(.16+(i%3)*.05,8,6),new THREE.MeshLambertMaterial({color:i%2?'#5f8a3a':'#7a9a44'}));m.position.set(Math.cos(a)*LOG.r*.95,Math.sin(a)*LOG.r*.95,t);m.scale.set(1,.45,1.6);m.lookAt(0,0,t);g.add(m);}
+      [[-.25,1.6,.9],[.3,-2.2,-1]].forEach(([x,z,s])=>{const st=C.cy(g,.09,.7,'#5e4430',x*LOG.r*2.4,-.05,z,.12);st.rotation.z=s*1.1;});
+      /* creek water ribbon */const P=[],I=[];let n=0;for(let x=-50;x<=50;x+=2){const zc=creek(x),y=Math.max(C.gH(x,zc-1.7),C.gH(x,zc),C.gH(x,zc+1.7))+.05;P.push(x,y,zc-1.7,x,y,zc+1.7);if(n)I.push(2*n-2,2*n-1,2*n,2*n-1,2*n+1,2*n);n++;}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();
+      const w=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#4f8ea4',transparent:true,opacity:.82,side:THREE.DoubleSide}));w.renderOrder=2;R.add(w);LOG.wY=x=>C.gH(x,creek(x))+.05;
+      for(let i=0;i<14;i++){const x=-46+i*7+(i%3),zc=creek(x)+(i%2?1.9:-1.9);const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+(i%3)*.12,0),new THREE.MeshLambertMaterial({color:['#8a8478','#9a9282','#7a746a'][i%3]}));r.position.set(x,C.gH(x,zc)+.1,zc);r.scale.y=.6;R.add(r);}}
+    const LG={el:null};
+    function logOpen(C){if(LG.el)return;const left=LOGLEFT();
+      if(!document.getElementById('lgCss')){const st=document.createElement('style');st.id='lgCss';st.textContent=`#lgOv{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;width:min(520px,94vw);background:#fbf4e4;border:3px solid #7a5232;border-radius:18px;padding:10px 14px 12px;font:600 14px system-ui,sans-serif;color:#3a2614;box-shadow:0 6px 18px #0005;text-align:center}
+#lgOv h3{margin:0 0 4px;font-size:16px}#lgOv .bar{position:relative;height:22px;border-radius:11px;margin:8px 4px;background:linear-gradient(90deg,#d8553a 0 12%,#f2c230 12% 30%,#7cc06a 30% 70%,#f2c230 70% 88%,#d8553a 88%)}#lgOv .nd{position:absolute;top:-6px;width:6px;height:34px;margin-left:-3px;background:#2a1608;border-radius:3px;left:50%}
+#lgOv .pg{height:8px;border-radius:4px;background:#e4d6b8;overflow:hidden;margin:4px 4px 8px}#lgOv .pg i{display:block;height:100%;width:0;background:#8a5a36}#lgOv .row{display:flex;gap:10px;justify-content:center}#lgOv button{font:700 20px system-ui;border:0;border-radius:14px;padding:12px 0;width:42%;background:#8a5a36;color:#fff;touch-action:none}#lgOv button.x{width:auto;padding:6px 12px;font-size:13px;background:#b8a07a;margin-top:8px}`;document.head.appendChild(st);}
+      const el=document.createElement('div');el.id='lgOv';el.innerHTML=`<h3>🪵 Walk the log</h3><div class="msg">Keep Kip in the green with ◀ ▶ (or A / D)${left?'':' · just for fun today (3 paid crossings done)'}</div><div class="bar"><div class="nd"></div></div><div class="pg"><i></i></div><div class="row"><button data-d="-1">◀</button><button data-d="1">▶</button></div><button class="x">Step off</button>`;document.body.appendChild(el);LG.el=el;
+      const g={a:(Math.random()-.5)*.1,v:0,t:0,wob:0,inW:false,push:0,p:0,done:false,y0:player.mesh.position.y};
+      const push=d=>{g.v+=d*.55;};el.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();push(+b.dataset.d);}));
+      const key=e=>{const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft'){push(-1);e.preventDefault();e.stopPropagation();}else if(k==='d'||k==='arrowright'){push(1);e.preventDefault();e.stopPropagation();}else if(k==='escape')end('quit');};addEventListener('keydown',key,true);
+      el.querySelector('.x').onclick=()=>end('quit');transit=true;
+      const X=C.CX+LOG.x,yAt=p=>LOG.yA+(LOG.yB-LOG.yA)*p+LOG.r*.95,zAt=p=>LOG.z0+(LOG.z1-LOG.z0)*p;
+      const pose=()=>{player.x=X;player.z=zAt(g.p);try{player.mesh.position.set(X,yAt(g.p)+Math.abs(Math.sin(g.t*9))*.04,player.z);player.mesh.rotation.z=-g.a*.55;if(player.blob)player.blob.position.set(X,yAt(g.p),player.z);}catch(e){}};
+      let last=performance.now();const loop=now=>{if(!LG.el||g.done)return;const dt=Math.min(.05,(now-last)/1000);last=now;g.t+=dt;
+        const mid=1-Math.abs(g.p-.5)*1.4,gust=Math.sin(g.t*1.7)*.35+Math.sin(g.t*3.1+1)*.25;g.v+=(g.a*(1.6+mid*1.6)+gust*(.5+mid*.7))*dt;g.v*=Math.pow(.6,dt);g.a+=g.v*dt*1.6;
+        g.p=Math.min(1,g.p+dt/7.5);const o=Math.abs(g.a)>.6;if(o&&!g.inW)g.wob++;g.inW=o;
+        el.querySelector('.nd').style.left=(50+Math.max(-1,Math.min(1,g.a))*48)+'%';el.querySelector('.pg i').style.width=(g.p*100)+'%';pose();
+        if(Math.abs(g.a)>1)return end('fall');if(g.p>=1)return end('win');requestAnimationFrame(loop);};
+      pose();toast('🪵 Steady now…',1.4);setTimeout(()=>requestAnimationFrame(t=>{last=t;loop(t);}),500);
+      function end(why){if(g.done&&why!=='quit')return;g.done=true;removeEventListener('keydown',key,true);try{player.mesh.rotation.z=0;}catch(e){}
+        const close=()=>{if(LG.el){LG.el.remove();LG.el=null;}};
+        if(why==='quit'){close();player.z=LOG.z0+1;transit=false;return;}
+        if(why==='fall'){const sx=X+(g.a>0?.9:-.9);try{player.mesh.position.set(sx,LOG.wY?LOG.wY(LOG.x)-.2:g.y0,player.mesh.position.z);}catch(e){}el.querySelector('.msg').textContent='💦 Splash! Kip is soaked.';
+          setTimeout(()=>{fadeTarget=.95;setTimeout(()=>{close();player.x=X;player.z=LOG.z0+1;fadeTarget=0;transit=false;say1('Kip','Brr. The creek is colder than it looks. One more go?');},700);},700);return;}
+        const st=g.wob===0?3:g.wob<=2?2:1;S.e2=S.e2||{};const k=S.e2.log&&S.e2.log.d===RD()?S.e2.log:(S.e2.log={d:RD(),c:0});const best=S.e2.logBest||0;if(st>best)S.e2.logBest=st;
+        el.querySelector('.msg').textContent='Across! '+'★'.repeat(st)+'☆'.repeat(3-st)+(g.wob?' · '+g.wob+' wobble'+(g.wob>1?'s':''):' · not a single wobble');
+        setTimeout(()=>{close();player.x=X;player.z=LOG.z1-1.2;transit=false;if(k.c<3){k.c++;pay(rw(8+6*st),'log walk '+'★'.repeat(st));}else toast('Across '+'★'.repeat(st)+' · paid crossings done for today',2.4);
+          if(st===3&&best<3)setTimeout(()=>say1('Kip','Three stars! Light as a leaf. Mum would be proud. Dad would have fallen in.'),900);save();},1400);}}
+    window.__LOG={LOG,open:()=>logOpen(LOG.C),g:LG};
     const C=EDGEMAP.make({id:'sjar',cx:3950,half:50,title:'Serpentine · Jarrah Forest',eb:'Tall forest north of the falls',bg:'#3e5a2a',palette:GREEN,arrive:[0,40],
-      hAt:(lx,lz)=>2+.6*Math.sin(lx*.08)*Math.cos(lz*.07)+(lz<-20?(-20-lz)*.05:0)-(Math.abs(lz-creek(lx))<2?.5:0),
+      hAt:(lx,lz)=>2+.6*Math.sin(lx*.08)*Math.cos(lz*.07)+(lz<-20?(-20-lz)*.05:0)/* no dip at the creek: IslandMap turns a hollow into a deep pool; the creek is drawn as a shallow stream ribbon on the ground */,
       paths:[{pts:[[0,46],[-4,20],[6,0],[0,-20],[-10,-44]],w:1.4}],
-      trees:scatter(41,150,['gum','gum','pep','wattle'],(x,z)=>Math.abs(x-(z>0?-4+(46-z)*.0:6))<4&&false||Math.hypot(x,z-creek(x))<2.5,1),
+      trees:scatter(41,150,['gum','gum','pep','wattle'],(x,z)=>Math.abs(x-(z>0?-4+(46-z)*.0:6))<4&&false||Math.hypot(x,z-creek(x))<2.5||(Math.abs(x-11)<3&&Math.abs(z-creek(11))<7),1),
       fol:{tuft:.6,flower:.25,bush:.6,tree:0},life:{flock:4,butterfly:4,kangaroo:1},
-      keepOut:(x,z)=>{const P=[[0,46],[-4,20],[6,0],[0,-20],[-10,-44]];for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)));if(Math.hypot(x-ax-vx*t,z-az-vz*t)<3)return true;}return BIRDS.some(b=>Math.hypot(x-b[0],z-b[1])<3);},
-      build:(R,C)=>{/* a fallen-log bridge over the creek, a hollow tree hide, nest boxes */const lg=C.cy(R,.45,7,'#6e5236',6,.3,creek(6));lg.rotation.x=Math.PI/2;lg.rotation.z=.15;
+      keepOut:(x,z)=>{const P=[[0,46],[-4,20],[6,0],[0,-20],[-10,-44]];for(let i=0;i<P.length-1;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)));if(Math.hypot(x-ax-vx*t,z-az-vz*t)<3)return true;}if(Math.abs(x-11)<2.5&&Math.abs(z-creek(11))<6.5)return true;return BIRDS.some(b=>Math.hypot(x-b[0],z-b[1])<3);},
+      build:(R,C)=>{/* a creek with water, a fallen log over it (balance game), a hollow tree hide, nest boxes */LOGB(R,C);
         {const g=new THREE.Group();g.position.set(-14,0,-4);R.add(g);C.cy(g,1.4,4,'#5e4430',0,2,0,1.7);const hole=new THREE.Mesh(new THREE.CircleGeometry(.5,12),new THREE.MeshBasicMaterial({color:'#1a120c'}));hole.position.set(0,1.2,1.42);g.add(hole);C.solid(-15.6,-5.6,-12.4,-2.4);}
         BIRDS.forEach(([x,z])=>{C.bx(R,.1,2.2,.1,'#6e4e2e',x,1.1,z);C.bx(R,.5,.6,.5,'#8a5e36',x,2.4,z);});sign(C,3,42,['JARRAH','FOREST TRACK'],.2);},
       targets:(TT,C)=>{photoSet('birds',BIRDS,'bird card',50).forEach(p=>TT.push({x:C.CX+p.x,z:p.z+1.4,r:1.6,label:'📷 Watch for the '+p.name,act:p.act}));
+        TT.push({x:C.CX+LOG.x,z:LOG.z0+1,r:1.8,label:'🪵 Walk the log · balance game'+(LOGLEFT()<3?' · '+LOGLEFT()+' paid today':''),act:()=>logOpen(C)});
         TT.push({x:C.CX-14,z:-1.6,r:1.6,label:'🌳 Peek into the hollow tree',act:()=>say1('Kip',nt()>.5?'Two shiny eyes. A possum, guarding a stolen biscuit. Very familiar.':'Empty, smells of eucalyptus. Somebody sleeps here at night.')});}});
     reg({id:'sjar',zone:'sjar',region:'hills',parent:'srp',name:{en:'Serpentine · Jarrah Forest',th:'ป่าจาร์ราห์'}});EDGES.link('srp','n','sjar','s',{pb:[3950,44],la:'Jarrah Forest',lb:'Serpentine Falls'});}
 
