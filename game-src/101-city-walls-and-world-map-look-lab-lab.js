@@ -1,16 +1,13 @@
-// ---------- City walls and the world map (Look Lab: ?lab or ?world until WORLD_LIVE is true) ----------
-// Every area except Rottnest gets a limestone city wall round its edge, with a gate on the west (left) and east (right).
-// Walking out through a gate opens the world map: Kip drives his little two-tone retro car between the towns, the car
-// rides the ferries across the water, and driving into a town enters it by the gate on the side he arrives from.
-// Rottnest has no wall: drive to the jetty on the map and ride into Thomson Bay. The old ferries and buses still work.
+// ---------- City walls and town links ----------
+// Every area except Rottnest gets a fence round its edge with a freeway sign on the west (left) and east (right) road out.
+// The sign's gate drives Kip straight to the next town (TOWN_LINK). The outer world and the drivable world map were removed (Paul, 14 Dec 2026: 'ลบ outerworld ทั้งหมด').
 var WORLD_LIVE=true;
-// ---------- town links (Paul, Oct 2026): the 3D overworld stays in the Look Lab; out on the road, each sign leads to the next town ----------
+// ---------- town links (Paul, Oct 2026): each sign leads to the next town ----------
 // CBD east -> Heirisson Island -> Victoria Park -> the airport; CBD west -> Fremantle; Fremantle west -> South Perth (Canning Hwy) -> Victoria Park.
-var OW3D_ON=/[?&#](lab|ow3d|ow2|owgo)\b/.test(location.search+location.hash)||(()=>{try{return localStorage.getItem('qc-gm')==='1';}catch(e){return false;}})();// a Game Master account can always open the outer world (Paul, Nov 2026)
 var TOWN_LINK={cbd:{w:'freo',e:'hi'},hi:{w:'cbd',e:'vp'},vp:{w:'hi',e:'air'},air:{w:'vp',e:null},freo:{w:'sp',e:'cbd'},sp:{w:'freo',e:'vp'}};
 var TOWN_NAME={sp:'South Perth',freo:'Fremantle',hi:'Heirisson Island',vp:'Victoria Park',cbd:'Perth CBD',air:'Perth Airport',island:'Rottnest Island'};
 function linkTo(zone,side){const L=TOWN_LINK[zone];return L?L[side]:null;}
-function linkSignText(zone,side){if(OW3D_ON)return 'WORLD MAP';const d=linkTo(zone,side);return d?TOWN_NAME[d].toUpperCase():'FLIGHTS EAST · SOON';}
+function linkSignText(zone,side){const d=linkTo(zone,side);return d?TOWN_NAME[d].toUpperCase():'FLIGHTS EAST · SOON';}
 const WORLD={on:WORLD_LIVE||/[?&#](lab|world)\b/.test(location.search+location.hash),walls:{},g:null};
 // freeway signs instead of gate towers (Look Lab ?lab or ?signs until SIGNS_LIVE): the way out is where the main road leaves town
 var SIGNS_LIVE=true;var FENCE_LIVE=true;const FENCE_ON=FENCE_LIVE||/[?&#](lab|fence)\b/.test(location.search+location.hash);const SIGNS_ON=SIGNS_LIVE||/[?&#](lab|signs)\b/.test(location.search+location.hash);
@@ -21,23 +18,6 @@ const SIGN_DEF={spw:{route:'5',road:'MILL POINT RD',to:[['Fremantle',18],['Rottn
   vpw:{route:'30',road:'ALBANY HWY',to:[['Perth CBD',5],['South Perth',5],['Fremantle',22]]},vpe:{route:'30',road:'ALBANY HWY',to:[['Perth Airport',10],['Armadale',26],['Albany',405]]},
   cbdw:{route:'5',road:'MOUNTS BAY RD',to:[['Kings Park',1],['Fremantle',19],['Rottnest Ferry',19]]},cbde:{route:'94',road:'ST GEORGES TCE',to:[['Victoria Park',5],['Perth Airport',12],['Kalgoorlie',595]]},
   airw:{route:'94',road:'AIRPORT DR',to:[['Perth CBD',12],['Victoria Park',10],['Fremantle',30]]},aire:{route:'4',road:'AIRPORT DR',to:[['Midland',8],['Swan Valley',18],['Sydney',3930]]}};
-// the overlay exists in every build (hideOverlays looks for it); it only opens when the world layer is on
-(()=>{const ov=document.createElement('div');ov.id='wmOv';ov.className='overlay';ov.hidden=true;
-  ov.innerHTML='<div id="wmBox"><div id="wmTop"><b id="wmTitle">World map</b><span id="wmTabs"><button type="button" id="wmTabP" aria-pressed="true">Perth</button><button type="button" id="wmTabA" aria-pressed="false">Australia</button></span><button type="button" id="wmBack">Back to town</button></div>'+
-    '<canvas id="wmCv" width="320" height="200"></canvas><div id="wmHud"><div><p id="wmName">On the road</p><p id="wmNote"></p></div><button type="button" id="wmAct">Enter</button></div>'+
-    '<p id="wmHelp">Drive with the arrow keys or WASD, or tap where to go · Space or the button to enter a town</p></div>';
-  document.body.appendChild(ov);
-  const st=document.createElement('style');st.textContent='#wmOv{position:fixed;inset:0;z-index:60;background:#0d1426;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}'+
-    '#wmBox{width:min(100%,calc((100vh - 150px)*1.6),980px);display:flex;flex-direction:column;gap:8px;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:#f5ecd8}'+
-    '#wmTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#wmTitle{font-family:"Pixelify Sans",monospace;color:#ffd34d;font-size:20px;margin-right:auto}'+
-    '#wmTabs{display:flex;gap:4px}#wmOv button{font-family:"Pixelify Sans",monospace;font-size:15px;background:#1d2540;color:#a9b3cf;border:2px solid #2c3658;border-radius:4px;padding:6px 10px;cursor:pointer}'+
-    '#wmOv button[aria-pressed="true"],#wmAct{background:#ffd34d!important;color:#141a2e!important;border-color:#ffd34d!important}#wmAct[disabled]{opacity:.4}'+
-    '#wmCv{width:100%;aspect-ratio:16/10;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #2c3658;border-radius:6px;touch-action:none;background:#0d1a2c}'+
-    '#wmHud{display:flex;gap:10px;align-items:center;background:#1d2540;border:2px solid #2c3658;border-radius:6px;padding:8px 10px}#wmHud>div{flex:1;min-width:0}'+
-    '#wmName{font-family:"Pixelify Sans",monospace;font-size:18px;margin:0}#wmNote{margin:0;font-size:12px;color:#a9b3cf}#wmHelp{margin:0;font-size:11px;color:#7f89a8;text-align:center}';
-  document.head.appendChild(st);})();
-const _wmHide=hideOverlays;hideOverlays=function(){_wmHide();const e=$('#wmOv');if(e)e.hidden=true;if(WORLD.map)WORLD.map.stop();};
-const _wmClose=closeOverlays;closeOverlays=function(){if(overlay==='wm'){hideOverlays();return;}_wmClose();};
 if(WORLD.on)(()=>{
   const G=new THREE.Group();G.name='cityWalls';scene.add(G);WORLD.g=G;
   const r=mulberry32(1829);
@@ -121,20 +101,13 @@ if(WORLD.on)(()=>{
   // ---- gate actions and the trip ----
   const ZN={sp:'South Perth',freo:'Fremantle',hi:'Heirisson Island',vp:'Victoria Park',cbd:'Perth CBD',air:'Perth Airport',island:'Rottnest Island'};
   const _t=cbdTargets;cbdTargets=function(T){_t(T);const z=zoneOf(player.x),W=WORLD.walls[z];if(!W)return;
-    ['w','e'].forEach(sd=>{const g=W[sd];if(!g)return;const ix=sd==='w'?g.x+1.15:g.x-1.15;const to=OW3D_ON?null:linkTo(z,sd);T.push({x:ix,z:g.z,r:1.5,label:OW3D_ON?(sd==='w'?'West':'East')+' gate · out to the world map':to?'Drive to '+TOWN_NAME[to]:'Flights east · coming soon',disabled:!OW3D_ON&&!to,act:()=>{if(OW3D_ON&&!owUnlocked()){say([{who:'Highway sign',text:'The open road can wait, Kip. Finish your Perth story first (South Perth, Heirisson Island, Fremantle, Victoria Park and the CBD), then the whole of WA opens up.'}]);return;}if(OW3D_ON)openWorld(z,sd);else if(to)WORLD.enter(to,sd==='e'?'w':'e');}});});
+    ['w','e'].forEach(sd=>{const g=W[sd];if(!g)return;const ix=sd==='w'?g.x+1.15:g.x-1.15;const to=linkTo(z,sd);T.push({x:ix,z:g.z,r:1.5,label:to?'Drive to '+TOWN_NAME[to]:'Flights east · coming soon',disabled:!to,act:()=>{if(to)WORLD.enter(to,sd==='e'?'w':'e');}});});
     if(z==='island')return;};
-  // Rottnest has no wall: the jetty takes you out to the map
-  const _t2=cbdTargets;cbdTargets=function(T){_t2(T);if(zoneOf(player.x)!=='island'||!OW3D_ON)return;const J=IW(-16,4.4),L=[J.x+1.7,J.z];const ok=typeof freoUnlocked!=='function'||freoUnlocked();T.push({x:L[0],z:L[1],r:1.1,label:ok?'World map · drive off the ferry':'World map: locked (see Quests)',disabled:!ok,act:()=>{if(ok)openWorld('island','e');}});};
-  window.openWorld=function(from,side){if(transit||VISIT||(overlay&&overlay!=='wm'))return;transit=true;fadeTarget=.95;
-    setTimeout(()=>{transit=false;fadeTarget=0;overlay='wm';ui.hud.hidden=true;ui.act.hidden=true;$('#wmOv').hidden=false;WORLD.map.start(from,side);},500);};
   WORLD.enter=(id,side)=>enter(id,side);
   function enter(id,side){if(id!=='island'&&id!=='sp'&&id!=='hi'){if(needPass(id==='air'?'cbd':id))return;}
-    WORLD.map.stop();$('#wmOv').hidden=true;overlay=null;transit=true;fadeTarget=.95;toast('Driving into '+ZN[id]+'…',1.6);
+    overlay=null;transit=true;fadeTarget=.95;toast('Driving into '+ZN[id]+'…',1.6);
     setTimeout(()=>{S.time+=15;player.bike=false;player.carry=null;const W=WORLD.walls[id];let x,z;
       if(id==='island'){const J=IW(-16,4.4);x=J.x+1.7;z=J.z+.8;}else if(W&&W[side]){const g=W[side];x=side==='w'?g.x+1.4:g.x-1.4;z=g.z;}else{[x,z]=SAFE_SPOTS[id][0];}
       player.x=x;player.z=z;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[id]=1;if(id==='cbd'&&typeof cbdArrive==='function')cbdArrive('cbd');save();},700);}
-  WORLD.map=wmBuild($('#wmCv'),{carSprite:()=>{const c=typeof carSel==='function'&&carSel();return c&&typeof CAR_SPR!=='undefined'?CAR_SPR[c]:null;},carSpeed:()=>{const c=typeof carSel==='function'&&carSel();const d=c&&typeof DEALER_STOCK!=='undefined'&&DEALER_STOCK.find(q=>q[0]===c);return d?d[2]:38;},air:typeof AIR!=='undefined'&&AIR.on,el:{name:$('#wmName'),note:$('#wmNote'),act:$('#wmAct'),tabP:$('#wmTabP'),tabA:$('#wmTabA')},
-    side:(id,pref)=>{if(id==='island')return 'w';const W=WORLD.walls[id];if(!W)return pref;return W[pref]?pref:(W.w?'w':'e');},enter});
-  $('#wmBack').onclick=()=>hideOverlays();
 })();
 

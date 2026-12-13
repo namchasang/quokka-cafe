@@ -530,8 +530,7 @@ var TRIP_BUILD=TRIP_BUILD||{};TRIP_BUILD.cer=function(G,K){
     T.push({x:1564.2,z:14.9,r:1.4,label:'Read the sign to the Pinnacles',act:()=>say(['THE PINNACLES 19 km · Nambung National Park.','Kip: Thousands of stone spires in yellow sand. Nok says sunset is best. The car is in the car park.'])});
     T.push({x:1513,z:shoreZ(1513)+1.8,r:1.4,label:'Say hello to the pelicans',act:()=>say(['The pelicans eye Kip, then the co-op. They know where the scraps come from.'])});
     {const px=player.x,pz=player.z;if(pz<shoreZ(px)-.8&&!band(px,pz))T.push({x:px,z:pz,r:1.2,label:'Float in the turquoise water',act:()=>say(['Kip floats on his back. The water is clear as glass, and a cray boat putters home past the reef.'])});}
-    // the car (framework target): when Kip came some other way (e.g. a loaded save), the car still drives back to Victoria Park
-    if(!OWTRIP&&!TOUR)for(const t of T)if(/^Tour van/.test(t.label||'')){t.label='Kip’s hire car · drive back';t.act=()=>{if(typeof openWorld==='function'){OWTRIP='cer';owTripBack();}else{toast('Drive back from the outer world map',2);}};}};
+  };
 
   // ===== the map =====
   K.zone={rects:[[1450,-45,1570,45,'#2490c0'],[1450,-30,1570,-8,'#3ab8cc'],[1450,-14,1570,-10,'#a2e6d6'],[1450,-11,1570,-1,'#f4eedc'],[1450,-1,1570,8.85,'#6aa648'],[1486,-1,1499,7.6,'#c8c2b4'],[1526.6,-1,1558,7.6,'#c8c2b4'],[1559.4,-.9,1565.8,3.3,'#7fb3ad'],[1558.2,4.4,1566.6,7.4,'#b08a5a'],[1450,8.85,1570,13.15,'#4a4d55'],[1450,7.6,1570,8.85,'#d8ccae'],[1450,13.15,1570,14.6,'#d8ccae'],
