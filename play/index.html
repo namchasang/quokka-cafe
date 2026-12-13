@@ -19155,7 +19155,9 @@ const FOLK3D_LIVE=false,FOLK3D_ON=FOLK3D_LIVE||/[?&#]folk\b/.test(location.searc
   function setOn(e,on){e.on=on;(e.src.userData.frames||[]).forEach(f=>{f.__t3h=on;if(f.m)f.m.visible=!on;if(f.d)f.d.visible=!on;});e.g.visible=on;}
   const infoOf=o=>{const F=o.userData&&o.userData.frames;const c=F&&F[0]&&F[0].c;return c&&c.__toon;};
   const keyOf=t=>t.k+'|'+(t.apron||'')+'|'+(t.tint||'')+'|'+(t.v?JSON.stringify(t.v):'');
-  const isl=e=>{try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
+  /* no 2D people anywhere (Paul, 13 Dec 2026: 'ลบคน 2D ออกจากเกมส์'): every sprite character is its 3D toon model on every map; ?toonisland = old Rottnest-only rule */
+  const TOON_ALL=!/[?&#]toonisland\b/.test(location.search+location.hash);
+  const isl=e=>{if(TOON_ALL)return true;try{if(e.src===player.mesh)return !/[?&#]kipisland\b/.test(location.search+location.hash)||zoneOf(player.x)==='island';/* Kip is the 3D cartoon on every map (Paul, 12 Dec 2026 'ทุก map ให้ตัวละคร kip เป็น 3d cartoon'); ?kipisland = island only */const p=e.src.parent===scene?e.src.position:e.src.getWorldPosition(new THREE.Vector3());return zoneOf(p.x)==='island';}catch(x){return false;}};
   function adopt(o){const t=infoOf(o);if(!t||o.__toon)return;const gp=o.geometry&&o.geometry.parameters;if(!gp)return;
     const m=model(t,gp.height*Math.abs(o.scale.y));const e={src:o,frames:o.userData.frames,key:keyOf(t),g:m.g,u:m.u,q:m.isQ,on:false,px:o.position.x,pz:o.position.z,yaw:0,yawT:0,amp:0,ph:Math.random()*6,zt:0};
     o.__toon=e;TOON.list.push(e);if(o.parent)o.parent.add(e.g);e.g.position.copy(o.position);setOn(e,isl(e));}
@@ -28095,7 +28097,7 @@ const CRIT3={on:CRIT3_LIVE||TOON_ON,list:[]};
     const t=performance.now()/1000;
     for(let k=CRIT3.list.length-1;k>=0;k--){const e=CRIT3.list[k],s=e.src,M=e.model;
       if(!s.parent){scene.remove(M);CRIT3.list.splice(k,1);continue;}
-      const isl=s.visible&&zoneOf(s.position.x)==='island';if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
+      const isl=s.visible&&(e.kind==='r'||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
       const x=s.position.x,z=s.position.z;if(e.lx!==null){const dx=x-e.lx,dz=z-e.lz;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.head;d=Math.atan2(Math.sin(d),Math.cos(d));e.head+=d*.2;}}e.lx=x;e.lz=z;
       M.position.set(x,s.position.y,z);M.rotation.y=e.head;
       if(e.kind==='b'&&typeof TREE3D!=='undefined'&&TREE3D.pos.length){// Paul: butterflies live round the trees, they don't follow Kip
@@ -28244,7 +28246,7 @@ function renderAcct(){const T=$('#acTabs'),B=$('#acBody');T.innerHTML='';B.inner
       if(!j||!j.ok){acMsg(j&&j.reason==='limit'?'This code is already used on 3 devices.':'That code isn’t valid. Check it matches your email.',true);return;}
       if(j.kind==='pass'){premGrant('pass');S.pass=true;try{localStorage.setItem('qc-perth-pass','1');}catch(e){}save();acMsg('Perth Pass unlocked! Fremantle and Victoria Park are open.');return;}
       premGrant(j.item);acMsg('★ '+((PACKS[j.item]||{}).name||'Pack')+' unlocked! Wear it from Bag → Outfit.');renderAcct();}catch(e){acMsg('Can’t reach the shop right now. Check your internet and try again.',true);}}));B.appendChild(r);
-  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoying the café? A small tip helps Paul keep making Quokka Café and Friends.'));
+  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoy the game? Please support our dev. A small tip helps keep Quokka Café and Friends growing.'));
   B.appendChild(acBtn('♥ Tip the developer',()=>{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;},true));}
 acBuild();// the panel must exist before showOverlay/hideOverlays touch it
 /* the website's 'Sign in to save' button opens play/?signin: open the account panel once the game runs (Paul, 13 Dec 2026) */
@@ -28916,12 +28918,15 @@ if(CAFEB.on){
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);
         h+='<h4>'+P.ic+' Pack · '+P.n+'</h4><div class="pk"><div class="pki">'+P.items.map(k=>'<span title="'+KINDS[k].n+'">'+KINDS[k].ic+'</span>').join('')+'</div><p>'+P.items.length+' pieces · '+P.desc+'</p>'+
           (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':'<b class="soon">'+P.price+' · coming soon</b>')+'</div>';});
-      ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});{const hm=ks.filter(k=>KINDS[k].room&&owned(k)&&!KINDS[k].pack);if(hm.length)h+='<h4>🏠 Quokka Shed furniture</h4><p class="note">For the room inside your Quokka Shed at the farm: talk to Kupt or open the shed door to decorate.</p><div class="grid">'+hm.map(k=>card(k,KINDS[k].p)).join('')+'</div>';}}
+      ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});{const hm=ks.filter(k=>KINDS[k].room&&owned(k)&&!KINDS[k].pack);if(hm.length)h+='<h4>🏠 Quokka Shed furniture</h4><p class="note">For the room inside your Quokka Shed at the farm: talk to Kupt or open the shed door to decorate.</p><div class="grid">'+hm.map(k=>card(k,KINDS[k].p)).join('')+'</div>';}
+      /* tip the developer (Paul, 13 Dec 2026: 'ในหน้าต่าง shop เพิ่มปุ่ม tip the developer อธิบายว่า Enjoy the game? please support our dev') */
+      try{if(typeof SHOP_LINKS!=='undefined'&&SHOP_LINKS.tip)h+='<div style="margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#fff4dc;border:2px solid #f0c770;text-align:center"><b style="display:block;font-size:16px;margin-bottom:4px">Enjoy the game?</b><p class="note" style="margin:0 0 8px">Please support our dev ♥</p><button data-tip="1" style="font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 18px;background:linear-gradient(#ff9fb3,#f0607e);color:#fff;cursor:pointer">♥ Tip the developer</button></div>';}catch(e){}}
     else{h+='<p class="note">Save your café look and switch back any time. Loading puts today\'s pieces into storage, then places the saved ones (pieces you no longer have are bought).</p>';
       for(let i=0;i<3;i++){const L=lays[i],P=L&&layPlan(i);h+='<div class="lay"><div class="ln"><b>'+(L?L.n:'Empty slot '+(i+1))+'</b><small>'+(L?layInfo(L):'—')+'</small></div>'+
         (L?'<button data-load="'+i+'"'+(P.cost>S.coins?' disabled':'')+'>'+(P.cost?'Load · buy 🪙 '+P.cost:'Load')+'</button>':'')+'<button class="sv" data-save="'+i+'">'+(L?'Save over':'Save here')+'</button>'+(L?'<button class="cl" data-clear="'+i+'">✕</button>':'')+'</div>';}
       h+='<div class="lay"><div class="ln"><b>📦 Put everything away</b><small>Clears the café front; every piece goes into storage, nothing is lost.</small></div><button class="cl" data-all="1"'+(CAFEB.objs.length?'':' disabled')+'>Put all away</button></div>';}
     panEl.innerHTML=h+'</div>';}
+  panEl.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tip]')){e.stopPropagation();try{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;}catch(_){}}},true);
   function openPan(t){if(CAFEB.draft)cancel();CAFEB.sel=null;ui2();panTab=t||panTab;pan=1;panEl.hidden=false;hit.hidden=true;renderPan();}
   let alone=false;/* the shop opened on its own (the Deco Shop building on the island, part 188-decoshop): no builder, no Layouts tab */
   function closePan(){pan=null;panEl.hidden=true;if(CAFEB.edit)hit.hidden=false;ui2();if(alone){alone=false;panEl.classList.remove('alone');overlay=null;try{ui.hud.hidden=false;}catch(e){}}}
