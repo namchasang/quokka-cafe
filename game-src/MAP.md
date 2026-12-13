@@ -238,76 +238,77 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-anime-cast.js | 22392-22449 | 6 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
 | 188-engine-trees.js | 22450-22783 | 24 | create, V, rng, mk, randUnit, BX, INFO, U, windify, limb |
 | 188-engine-minekit.js | 22784-22911 | 15 | create, L2, grad, MC, VC, INK, mesh, ink, B, CY |
-| 188-engine-stationkit.js | 22912-23057 | 20 | create, L2, grad, MC, INK, mesh, B, CY, grp, seed |
-| 188-engine-decokit.js | 23058-23174 | 20 | GAMMA, make, META, create, PACKS |
-| 188-engine-garden.js | 23175-23468 | 38 | KINDS, PROPS, QL, create |
-| 188-engine-islandmap.js | 23469-23669 | 31 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
-| 188-lushisland-look-lab.js | 23670-23772 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
-| 188-groves-look-lab.js | 23773-23856 | 11 | GROVES_LIVE, GROVES |
-| 188-camlock.js | 23857-23880 | 2 | CAMLOCK_LIVE, CAMTILT |
-| 188-engmap-look-lab.js | 23881-23938 | 9 | ENGMAP_LIVE, ENGMAP |
-| 188-ibmap-look-lab.js | 23939-24148 | 108 | embedded data, do not open |
-| 188-bmlook-look-lab.js | 24149-24181 | 4 | GDETAIL_LIVE |
-| 188-open-sea-ships-and-captain-ned.js | 24182-24303 | 21 | SHIPS, OPENSEA |
-| 188-boat-shop-and-wandering-boats.js | 24304-24389 | 15 | BOATS |
-| 188-boat-race.js | 24390-24496 | 13 | RACE_LIVE, RACE |
-| 188-boat-home.js | 24497-24509 | 1 | BOATHOME_LIVE |
-| 188-island-transport-fix.js | 24510-24532 | 2 |  |
-| 188-cafe2-look-lab.js | 24533-24599 | 8 | CAFE2_LIVE, CAFE2 |
-| 188-cafebm-look-lab.js | 24600-24627 | 2 | CAFEBM_LIVE, CAFEBM |
-| 188-cafeglb-look-lab.js | 24628-24659 | 3 | CAFEGLB_LIVE, CAFEGLB |
-| 188-camppark-look-lab.js | 24660-24713 | 8 | CAMPPARK_LIVE, CAMPPARK |
-| 188-bricktown.js | 24714-24892 | 20 | BRICK_LIVE, BRICK |
-| 188-bricktown2-look-lab.js | 24893-24986 | 12 |  |
-| 188-campfish-quest.js | 24987-25049 | 8 |  |
-| 188-fish2-look-lab.js | 25050-25105 | 7 | FISH2_LIVE, FISH2 |
-| 188-menu-unlocks.js | 25106-25115 | 1 |  |
-| 188-offroad.js | 25116-25133 | 2 |  |
-| 188-oldbits-off.js | 25134-25175 | 5 | OLDBITS_OFF |
-| 188-train-onrail.js | 25176-25200 | 2 | TRAINRAIL_LIVE |
-| 188-worldmap-look-lab.js | 25201-25501 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
-| 188-style-studio-look-lab.js | 25502-25745 | 30 | STYLE_LIVE, ST, CAT, BY, CATS, D, store, owns, specFor, dressGame |
-| 188-town3d-look-lab.js | 25746-25836 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
-| 188-rail2-look-lab.js | 25837-26056 | 27 | RAIL2_LIVE, RAIL2 |
-| 188-campfun-look-lab.js | 26057-26151 | 14 | CAMPFUN_LIVE, CAMPFUN |
-| 188-newquests-look-lab.js | 26152-26490 | 51 | NQ_LIVE, NQ |
-| 188-cafe-area-settle.js | 26491-26509 | 2 |  |
-| 188-camp-atv.js | 26510-26538 | 3 |  |
-| 188-bay-boats-look-lab-toon.js | 26539-26560 | 3 |  |
-| 188-build-smooth-look-lab-toon.js | 26561-26620 | 7 | BSMOOTH_LIVE, BSMOOTH |
-| 188-meadow-tufts-look-lab-toon.js | 26621-26670 | 7 | MEADOW_LIVE, MEADOW |
-| 188-rocks-look-lab-toon.js | 26671-26703 | 4 | ROCK3_LIVE, ROCK3 |
-| 188-critters-look-lab-toon.js | 26704-26776 | 10 | CRIT3_LIVE, CRIT3 |
-| 188-basin-lookout-look-lab-toon.js | 26777-26807 | 2 | BASIN_LIVE, BASIN |
-| 188-rail-clear-look-lab-toon.js | 26808-26824 | 2 | RAILCLR |
-| 188-island-only-look-lab-toon.js | 26825-26835 | 2 |  |
-| 188-auth.js | 26836-26919 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
-| 188-ibcloud-look-lab.js | 26920-26955 | 3 | IBCLOUD_LIVE, IBCLOUD |
-| 189b-island-builder.js | 26956-26999 | 7 | IB_LIVE |
-| 188-gusdesk.js | 27000-27034 | 4 | GUSDESK |
-| 188-bizfood.js | 27035-27068 | 4 | BIZFOOD |
-| 188-takeme.js | 27069-27126 | 6 | TAKEME |
-| 188-movepad.js | 27127-27161 | 3 | MOVEPAD |
-| 188-cafebuilder-look-lab.js | 27162-27376 | 30 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-howto-look-lab.js | 27377-27469 | 13 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 27470-27705 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-freo-ticketoffice.js | 27706-27752 | 5 | TIX_LIVE, TIX |
-| 188-farm-look-lab.js | 27753-27952 | 24 | FARM_LIVE, FARM |
-| 188-haul-look-lab.js | 27953-28052 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 28053-28278 | 32 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 28279-28299 | 2 |  |
-| 188-rod-from-gus.js | 28300-28314 | 2 |  |
-| 188-garden-quest.js | 28315-28348 | 4 |  |
-| 188-hud2-look-lab.js | 28349-28720 | 55 | HUD2_LIVE, HUD2 |
-| 188-passlock.js | 28721-28738 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 28739-28775 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 28776-28826 | 5 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 28827-28850 | 3 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 28851-28894 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 28895-28963 | 8 | DECOSHOP_LIVE, DSHOP |
-| 188-hq-rottnest.js | 28964-29006 | 4 | HQROT_LIVE |
-| 188-menu-words.js | 29007-29032 | 4 |  |
-| 188-map2.js | 29033-29228 | 26 | MAP2_LIVE, MAP2 |
-| 188-theme-intro.js | 29229-29275 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-world-registry.js | 29276-29369 | 9 | WREG |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29370-29391 | 3 | SHOT |
+| 188-engine-stationkit.js | 22912-23058 | 20 | create, L2, grad, MC, INK, mesh, B, CY, grp, seed |
+| 188-engine-decokit.js | 23059-23175 | 20 | GAMMA, make, META, create, PACKS |
+| 188-engine-garden.js | 23176-23469 | 38 | KINDS, PROPS, QL, create |
+| 188-engine-islandmap.js | 23470-23670 | 31 | N, segD, mergeStatic, sandOf, weldPaths, RNDC, RNDT, lineD, RW, coastFix |
+| 188-lushisland-look-lab.js | 23671-23773 | 15 | BMLOOK_LIVE, LUSH_LIVE, LUSH |
+| 188-groves-look-lab.js | 23774-23857 | 11 | GROVES_LIVE, GROVES |
+| 188-camlock.js | 23858-23881 | 2 | CAMLOCK_LIVE, CAMTILT |
+| 188-engmap-look-lab.js | 23882-23939 | 9 | ENGMAP_LIVE, ENGMAP |
+| 188-ibmap-look-lab.js | 23940-24149 | 108 | embedded data, do not open |
+| 188-bmlook-look-lab.js | 24150-24182 | 4 | GDETAIL_LIVE |
+| 188-open-sea-ships-and-captain-ned.js | 24183-24304 | 21 | SHIPS, OPENSEA |
+| 188-boat-shop-and-wandering-boats.js | 24305-24390 | 15 | BOATS |
+| 188-boat-race.js | 24391-24497 | 13 | RACE_LIVE, RACE |
+| 188-boat-home.js | 24498-24510 | 1 | BOATHOME_LIVE |
+| 188-island-transport-fix.js | 24511-24533 | 2 |  |
+| 188-cafe2-look-lab.js | 24534-24600 | 8 | CAFE2_LIVE, CAFE2 |
+| 188-cafebm-look-lab.js | 24601-24628 | 2 | CAFEBM_LIVE, CAFEBM |
+| 188-cafeglb-look-lab.js | 24629-24660 | 3 | CAFEGLB_LIVE, CAFEGLB |
+| 188-camppark-look-lab.js | 24661-24714 | 8 | CAMPPARK_LIVE, CAMPPARK |
+| 188-bricktown.js | 24715-24893 | 20 | BRICK_LIVE, BRICK |
+| 188-bricktown2-look-lab.js | 24894-24987 | 12 |  |
+| 188-campfish-quest.js | 24988-25050 | 8 |  |
+| 188-fish2-look-lab.js | 25051-25106 | 7 | FISH2_LIVE, FISH2 |
+| 188-menu-unlocks.js | 25107-25116 | 1 |  |
+| 188-offroad.js | 25117-25134 | 2 |  |
+| 188-oldbits-off.js | 25135-25176 | 5 | OLDBITS_OFF |
+| 188-train-onrail.js | 25177-25201 | 2 | TRAINRAIL_LIVE |
+| 188-worldmap-look-lab.js | 25202-25502 | 31 | WORLDMAP_LIVE, WM, SPOT, STOP, SOON, NAMES, ov, st, $w, build |
+| 188-style-studio-look-lab.js | 25503-25746 | 30 | STYLE_LIVE, ST, CAT, BY, CATS, D, store, owns, specFor, dressGame |
+| 188-town3d-look-lab.js | 25747-25837 | 10 | TOWN3D_LIVE, ZS, TOWN3D, WL, hm, BX, TAVG, avgTex, PK, BBS |
+| 188-rail2-look-lab.js | 25838-26101 | 34 | RAIL2_LIVE, RAIL2 |
+| 188-stationpx-look-lab.js | 26102-26183 | 11 | STATIONPX_LIVE, STPX |
+| 188-campfun-look-lab.js | 26184-26278 | 14 | CAMPFUN_LIVE, CAMPFUN |
+| 188-newquests-look-lab.js | 26279-26617 | 51 | NQ_LIVE, NQ |
+| 188-cafe-area-settle.js | 26618-26636 | 2 |  |
+| 188-camp-atv.js | 26637-26665 | 3 |  |
+| 188-bay-boats-look-lab-toon.js | 26666-26687 | 3 |  |
+| 188-build-smooth-look-lab-toon.js | 26688-26747 | 7 | BSMOOTH_LIVE, BSMOOTH |
+| 188-meadow-tufts-look-lab-toon.js | 26748-26797 | 7 | MEADOW_LIVE, MEADOW |
+| 188-rocks-look-lab-toon.js | 26798-26830 | 4 | ROCK3_LIVE, ROCK3 |
+| 188-critters-look-lab-toon.js | 26831-26903 | 10 | CRIT3_LIVE, CRIT3 |
+| 188-basin-lookout-look-lab-toon.js | 26904-26934 | 2 | BASIN_LIVE, BASIN |
+| 188-rail-clear-look-lab-toon.js | 26935-26951 | 2 | RAILCLR |
+| 188-island-only-look-lab-toon.js | 26952-26962 | 2 |  |
+| 188-auth.js | 26963-27046 | 12 | authLoad, authKeep, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg, acBuild |
+| 188-ibcloud-look-lab.js | 27047-27082 | 3 | IBCLOUD_LIVE, IBCLOUD |
+| 189b-island-builder.js | 27083-27126 | 7 | IB_LIVE |
+| 188-gusdesk.js | 27127-27161 | 4 | GUSDESK |
+| 188-bizfood.js | 27162-27195 | 4 | BIZFOOD |
+| 188-takeme.js | 27196-27253 | 6 | TAKEME |
+| 188-movepad.js | 27254-27288 | 3 | MOVEPAD |
+| 188-cafebuilder-look-lab.js | 27289-27503 | 30 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-howto-look-lab.js | 27504-27596 | 13 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 27597-27832 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-freo-ticketoffice.js | 27833-27879 | 5 | TIX_LIVE, TIX |
+| 188-farm-look-lab.js | 27880-28079 | 24 | FARM_LIVE, FARM |
+| 188-haul-look-lab.js | 28080-28179 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 28180-28405 | 32 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 28406-28426 | 2 |  |
+| 188-rod-from-gus.js | 28427-28441 | 2 |  |
+| 188-garden-quest.js | 28442-28475 | 4 |  |
+| 188-hud2-look-lab.js | 28476-28847 | 55 | HUD2_LIVE, HUD2 |
+| 188-passlock.js | 28848-28865 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 28866-28902 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 28903-28953 | 5 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 28954-28977 | 3 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 28978-29021 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 29022-29090 | 8 | DECOSHOP_LIVE, DSHOP |
+| 188-hq-rottnest.js | 29091-29133 | 4 | HQROT_LIVE |
+| 188-menu-words.js | 29134-29159 | 4 |  |
+| 188-map2.js | 29160-29355 | 26 | MAP2_LIVE, MAP2 |
+| 188-theme-intro.js | 29356-29402 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-world-registry.js | 29403-29496 | 9 | WREG |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29497-29518 | 3 | SHOT |
