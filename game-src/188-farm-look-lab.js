@@ -23,7 +23,9 @@ if(FARM.on)(()=>{try{
   /* ---- the farm layout (farm-local units; the yard is flat at y 0) ---- */
   const COLS=5,ROWS=4,SX=2.7,SZ=2.55,BX0=1.2,BZ0=1.4;/* beds grid centre */
   const BED=[];for(let i=0;i<COLS*ROWS;i++){const c=i%COLS,r=(i/COLS)|0;BED.push([BX0+(c-(COLS-1)/2)*SX,BZ0+(r-(ROWS-1)/2)*SZ]);}
-  const SHED={x:-9.2,z:-4.6,w:4.4,d:3.2},TANK={x:-5.6,z:-6.2,r:.95},BENCH=[9.2,-6.6],LAMP=[11,-6.4],SIGN=[-9.6,7.4];
+  const SHED={x:-4.0,z:-5.9,w:4.4,d:3.2},TANK={x:.8,z:-6.7,r:.95},BENCH=[9.2,-6.6],LAMP=[11,-6.4],SIGN=[-9.6,7.4],BARROW=[-8.8,-1.6],SCARE=[10.6,3.6];
+  /* more beds when an old save has crops past bed 20 (a front row, never on the gate path) */
+  const MORE=[[-4.2,7.7],[3.9,7.7],[6.6,7.7],[-6.9,7.7],[9.3,7.7],[-9.6,7.7]];
   const YARD={x1:-12.2,x2:11.8,z1:-7.6,z2:9.8};
   const solids=[];const box2=(x1,z1,x2,z2)=>solids.push([x1,z1,x2,z2]);
   BED.forEach(([x,z])=>box2(x-.98,z-.72,x+.98,z+.72));box2(SHED.x-SHED.w/2-.1,SHED.z-SHED.d/2-.1,SHED.x+SHED.w/2+.1,SHED.z+SHED.d/2+.1);
@@ -71,87 +73,63 @@ if(FARM.on)(()=>{try{
     /* the lighthouse on the headland (Building Kit) */
     try{const LG=new THREE.Group();G.add(LG);const BK=BuildingKit.create({scene:LG,heightAt:(x,z)=>I?I.heightAt(x-CX,z-CZ):0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
       BK.build({x:CX+46,z:CZ-56,rot:.4,style:'lighthouse',w:2.2,d:2.2,floors:3});BK.build({x:CX+49.5,z:CZ-53,rot:.4,w:3.4,d:3,floors:1,style:'cottage',wall:'#f8f6f0',roof:'gable',roofColor:'#c8344a'});LG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm lighthouse',e);}
-    K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;try{I&&I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
+    K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;
+      try{E0&&E0.tick(dt,{wind:.5+(typeof wxC!=='undefined'?wxC.wind:.3)*1.5});}catch(e){}
+      try{if(FARM.clouds)FARM.clouds.children.forEach(c=>{c.position.x+=c.userData.v*(dt||.016);if(c.position.x>CX+110)c.position.x=CX-70;});}catch(e){}try{I&&I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
       try{P&&(P.night=nt,P.update(t));}catch(e){}};
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       TT.push({x:CX,z:CZ+9.4,r:1.6,label:'🚪 Back to Rottnest',act:()=>FARM.leave()});
       TT.push({x:CX+BENCH[0],z:CZ+BENCH[1]+.9,r:1.3,label:'🪑 Sit and enjoy the view',act:()=>{say([{who:'Kip',text:'The sea, the lighthouse, my own little farm. Not bad for a café quokka.'}]);}});};
     FARM.I=I;FARM.SEA=SEA;console.log('FARM built');};
-  /* ---- the yard: beds, shed, tank, fence, bench, lamp, sign ---- */
-  let P=null;
-  function buildYard(G){const Y=new THREE.Group();Y.position.set(CX,0,CZ);G.add(Y);
-    const L=c=>new THREE.MeshLambertMaterial({color:c});const bx=(w,h,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?L(c):c);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=m.receiveShadow=true;Y.add(m);return m;};
-    const cy=(rt,rb,h,c,x,y,z,seg)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16),L(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;Y.add(m);return m;};
-    /* sandy yard ground and paths between the beds */
+  /* ---- the yard: beds, shed, tank, fence, bench, lamp, sign — every garden piece from the Garden Engine ---- */
+  let P=null,Y=null;const BEDG=[];let E0=null;
+  const gq=()=>{const l=String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();return l.startsWith('l')?'low':l.startsWith('m')?'medium':'high';};
+  function GE(){if(!E0){E0=GARDEN_ENGINE.create({gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,quality:gq()});FARM.E=E0;}return E0;}
+  function ensureBeds(){if(!Y)return;const E=GE();BED.forEach(([x,z],i)=>{if(BEDG[i])return;const b=E.bed(1.9,1.36,{seed:i+1,quiet:true});b.position.set(x,0,z);b.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});Y.add(b);BEDG[i]=b;});}
+  function buildYard(G){Y=new THREE.Group();Y.position.set(CX,0,CZ);G.add(Y);const E=GE();
+    const L=c=>new THREE.MeshLambertMaterial({color:c});
+    const put=(kind,x,z,o,ry)=>{try{const g=E.prop(kind,o||{});g.position.set(x,0,z);if(ry)g.rotation.y=ry;Y.add(g);return g;}catch(e){console.warn('farm '+kind,e);}};
+    /* sandy yard ground (the yard sits in a green lawn) */
     {const m=new THREE.Mesh(new THREE.PlaneGeometry(YARD.x2-YARD.x1+.8,YARD.z2-YARD.z1+.8),L('#e2c48e'));m.rotation.x=-Math.PI/2;m.position.set((YARD.x1+YARD.x2)/2,.015,(YARD.z1+YARD.z2)/2);m.receiveShadow=true;
-      m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-2;Y.add(m);}
-    /* raised beds: four planks and corner posts round each soil patch (the soil and crops are the garden's own, see relocate) */
-    const W='#a8743f',W2='#8a5a2e';BED.forEach(([x,z])=>{const w=1.9,d=1.36,hh=.3;bx(w,hh,.12,W,x,hh/2,z-d/2);bx(w,hh,.12,W,x,hh/2,z+d/2);bx(.12,hh,d,W,x-w/2,hh/2,z);bx(.12,hh,d,W,x+w/2,hh/2,z);
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(.15,.36,.15,W2,x+a*w/2,.18,z+b*d/2));
-      const s=new THREE.Mesh(new THREE.PlaneGeometry(w-.14,d-.14),L('#5a3a22'));s.rotation.x=-Math.PI/2;s.position.set(x,.24,z);s.receiveShadow=true;Y.add(s);});
-    /* tomato trellis behind the back-right bed */
-    {const [x,z]=BED[COLS-1];[-.8,0,.8].forEach(o=>bx(.07,1.5,.07,W2,x+o,.75,z-1.0));bx(1.75,.06,.06,W2,x,1.48,z-1.0);bx(1.75,.05,.05,W2,x,.95,z-1.0);
-      for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),L(i%3?'#d8402e':'#e85a3a'));m.position.set(x-.8+i*.2,.6+((i*37)%7)/10,z-.98);Y.add(m);}
-      for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),L(i%2?'#4f8f40':'#3f7a35'));m.position.set(x-.75+i*.25,.5+((i*53)%9)/10,z-1.0);m.scale.set(1,1.2,.5);Y.add(m);}}
-    /* the farm shed: timber walls, open double door, tin gable roof, a shelf of pots, a little quokka plaque */
-    {const {x,z,w,d}=SHED,hh=2.3;const sw=L('#c8935a');bx(w,hh,.14,sw,x,hh/2,z-d/2);bx(.14,hh,d,sw,x-w/2,hh/2,z);bx(.14,hh,d,sw,x+w/2,hh/2,z);
-      bx(1.3,hh,.14,sw,x-w/2+.65,hh/2,z+d/2);bx(1.1,hh,.14,sw,x+w/2-.55,hh/2,z+d/2);bx(w-2.4,.5,.14,sw,x+.1,hh-.25,z+d/2);
-      for(let i=0;i<9;i++)bx(.03,hh,.02,'#a87444',x-w/2+.25+i*.5,hh/2,z+d/2+.08);
-      const r1=bx(w+.5,.08,d/2+.5,'#9aa3a8',x,hh+.42,z-d/4-.05);r1.rotation.x=.52;const r2=bx(w+.5,.08,d/2+.5,'#8f989d',x,hh+.42,z+d/4+.05);r2.rotation.x=-.52;
-      [-1,1].forEach(s=>{const sh=new THREE.Shape();sh.moveTo(-d/2,0);sh.lineTo(d/2,0);sh.lineTo(0,.78);sh.lineTo(-d/2,0);const g=new THREE.Mesh(new THREE.ShapeGeometry(sh),sw);g.material.side=THREE.DoubleSide;g.rotation.y=Math.PI/2;g.position.set(x+s*(w/2-.02),hh,z);Y.add(g);});
-      bx(w-.4,.05,d-.4,'#7a5a3a',x,.03,z);bx(1.6,.8,.5,'#9a6a3a',x-.6,.4,z-d/2+.4);/* bench inside */
-      const plq=bx(.7,.55,.06,'#e9cf9a',x,hh-.25,z+d/2+.1);
-      /* pot shelf on the right wall outside */bx(.4,1.4,1.6,'#a87444',x+w/2+.25,.7,z+.2);[0,1,2].forEach(i=>[0,1].forEach(j=>cy(.11,.08,.18,'#c8603a',x+w/2+.3,.55+j*.5,z-.35+i*.5)));
-      bx(.06,1,.06,'#6a6e74',x+w/2+.08,1.3,z+1.2);/* tools on the wall */bx(.06,.9,.06,'#6a6e74',x+w/2+.08,1.25,z+.95);}
-    /* green rainwater tank */cy(TANK.r,TANK.r,2.1,'#3f7a66',TANK.x,1.05,TANK.z,22);cy(TANK.r*.25,TANK.r,.22,'#356a58',TANK.x,2.2,TANK.z,22);for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(TANK.r+.005,.025,5,24),L('#356a58'));r.rotation.x=Math.PI/2;r.position.set(TANK.x,.3+i*.4,TANK.z);Y.add(r);}
-    /* wheelbarrow and a crate of carrots by the shed */
-    {const x=-6.2,z=-2.4;bx(1,.35,.7,'#3a7ab0',x,.45,z,.5);const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.1,14),L('#333'));w.rotation.x=Math.PI/2;w.rotation.z=.5;w.position.set(x+.45,.22,z+.25);Y.add(w);
-      bx(.06,.06,1,'#6a6e74',x-.45,.45,z-.25,.5);bx(.7,.4,.5,'#a87444',-11.4,.2,-2.2);for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.06,.3,6),L('#f08a2a'));c.rotation.z=Math.PI/2;c.position.set(-11.6+i*.08,.45,-2.2+((i*13)%5-2)*.06);Y.add(c);}}
-    /* rustic fence: back and right sides, with a gap at the front for the way home */
-    try{const PG=new THREE.Group();Y.add(PG);P=PropsEngine.create({scene:PG,heightAt:()=>0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
-      try{P.add('fence',0,0,{lines:[[-12.6,-7.9],[12.4,-7.9],[12.4,10.2],[1.8,10.2]]});}catch(e){}try{P.add('fence',0,0,{lines:[[-1.8,10.2],[-12.6,10.2]]});}catch(e){}
-      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{lines:['QUOKKA','FARM'],rot:.3});}catch(e){}
-      try{P.add('tap',-4.4,-6.4);}catch(e){}try{P.add('planter',7,-7);}catch(e){}try{P.add('planter',-2,-7.2);}catch(e){}try{P.add('rock',-11.2,8.6,{scale:1.4});}catch(e){}
-      PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
-    /* a low dry-stone wall behind the back fence, flower borders, the brick patio with an easel, grass edges (the painting) */
-    {let r=7;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647;};
-      for(let x=-12.8;x<12.6;x+=.55){const w=.5+rn()*.25,h=.45+rn()*.35;const m=bx(w,h,.5,['#c9c2b4','#b8b0a2','#d6d0c4'][(rn()*3)|0],x,h/2,-8.55);m.rotation.y=(rn()-.5)*.2;}
-      const FL=['#9a7ad8','#b48ae6','#f2d040','#fff6e8','#f29ab8','#e8763a'],leaf=L('#5f9a45'),leaf2=L('#4a8a3a');
-      const clump=(x,z,n)=>{const g=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),rn()<.5?leaf:leaf2);g.position.set(x,.22,z);g.scale.set(1.2,.6,1);g.castShadow=true;Y.add(g);
-        const c=FL[(rn()*FL.length)|0];for(let i=0;i<(n||6);i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07+rn()*.04,6,4),L(c));f.position.set(x+(rn()-.5)*.8,.38+rn()*.28,z+(rn()-.5)*.6);Y.add(f);}
-        if(rn()<.35){for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.05,.55,5),L(FL[i%2]));sp.position.set(x+(rn()-.5)*.6,.5,z+(rn()-.5)*.5);Y.add(sp);}}};
-      for(let x=-12.2;x<-2;x+=1.05)clump(x,10.9+rn()*.4,7);for(let x=2.2;x<12;x+=1.1)clump(x,10.9+rn()*.4,7);/* front border */
-      for(let z=-6.6;z<10;z+=1.15)clump(-13.1-rn()*.4,z,6);/* left border */for(let z=-2.6;z<10;z+=1.2)clump(12.9+rn()*.3,z,6);/* right border */
-      [[-6.4,-4.2],[-7.4,-2.9],[-11.7,-6.7],[-3.6,-7.3],[-12.4,-1.6]].forEach(([x,z])=>clump(x,z,8));/* round the shed */
-      /* brick patio, back right */const c=document.createElement('canvas');c.width=c.height=64;const x2=c.getContext('2d');x2.fillStyle='#b8806a';x2.fillRect(0,0,64,64);x2.fillStyle='#c98e74';
-      for(let j=0;j<8;j++)for(let i=0;i<4;i++){x2.fillRect(i*16+(j%2)*8+1,j*8+1,14,6);}const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(3,2);
-      const pm=new THREE.MeshLambertMaterial({map:tx});pm.polygonOffset=true;pm.polygonOffsetFactor=-3;pm.polygonOffsetUnits=-3;const pt=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4.2),pm);pt.rotation.x=-Math.PI/2;pt.position.set(9,.03,-5.6);pt.receiveShadow=true;Y.add(pt);
-      /* the easel with a little painting of the bay */const ex=6.8,ez=-5.2;[[-.25,.1],[.25,.1],[0,-.25]].forEach(([a,b])=>{const l=bx(.05,1.4,.05,'#8a5a2e',ex+a,.68,ez+b);l.rotation.x=b<0?-.2:.12;});
-      const pc=document.createElement('canvas');pc.width=64;pc.height=48;const p2=pc.getContext('2d');p2.fillStyle='#9fd4f0';p2.fillRect(0,0,64,24);p2.fillStyle='#2fa8c8';p2.fillRect(0,22,64,12);p2.fillStyle='#f4e6c0';p2.fillRect(0,32,64,6);p2.fillStyle='#5f9a45';p2.fillRect(0,38,64,10);p2.fillStyle='#fff';p2.fillRect(46,8,4,14);p2.fillStyle='#c8344a';p2.fillRect(45,6,6,3);
-      const pn=new THREE.Mesh(new THREE.BoxGeometry(.9,.66,.04),[L('#f8f2e2'),L('#f8f2e2'),L('#f8f2e2'),L('#f8f2e2'),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(pc)}),L('#f8f2e2')]);pn.position.set(ex,1.15,ez+.12);pn.rotation.x=-.14;pn.rotation.y=-.5;Y.add(pn);
-      /* grass edging round the yard (the sand yard sits in a green lawn) */const gm=L('#7fb85a');gm.polygonOffset=true;gm.polygonOffsetFactor=-1;gm.polygonOffsetUnits=-1;
+      m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-2;Y.add(m);
+      const gm=L('#7fb85a');gm.polygonOffset=true;gm.polygonOffsetFactor=-1;gm.polygonOffsetUnits=-1;
       [[0,10.75,26,1.3],[-13.2,1.1,1.5,18],[13,3,1.5,15]].forEach(([x,z,w,d])=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gm);g.rotation.x=-Math.PI/2;g.position.set(x,.018,z);g.receiveShadow=true;Y.add(g);});}
+    ensureBeds();
+    {const [x,z]=BED[COLS-1];put('trellis',x,z-1.0,{w:1.8,h:1.5});}/* tomato trellis behind the back-right bed */
+    put('shed',SHED.x,SHED.z,{w:SHED.w,d:SHED.d});put('tank',TANK.x,TANK.z,{r:TANK.r});put('can',TANK.x+1.25,TANK.z+.9,{},-.6);
+    put('barrow',BARROW[0],BARROW[1],{},.5);put('crate',SHED.x-3.3,SHED.z+1.2,{fill:'carrot'},.2);
+    [[-.6,1.9],[.2,2.1],[1.0,1.95]].forEach(([a,c],i)=>put('pot',SHED.x+SHED.w/2+a-.4,SHED.z+c,{seed:i*5+1,size:1.2}));
+    put('scarecrow',SCARE[0],SCARE[1],{},-.4);
+    put('fence',0,0,{lines:[[-12.6,-7.9],[12.4,-7.9],[12.4,10.2],[1.8,10.2]]});put('fence',0,0,{lines:[[-1.8,10.2],[-12.6,10.2]],seed:9});
+    put('wall',0,0,{lines:[[-12.8,-8.6],[12.6,-8.6]]});
+    put('flowers',0,0,{lines:[[-12.2,10.9],[-2.4,10.9]]});put('flowers',0,0,{lines:[[2.4,10.9],[12,10.9]],seed:4});
+    put('flowers',0,0,{lines:[[-13.2,-6.6],[-13.2,9.8]],seed:7});put('flowers',0,0,{lines:[[12.9,-2.6],[12.9,9.8]],seed:8});
+    put('patio',9,-5.6,{w:6.4,d:4.2});put('easel',6.8,-5.2,{},-.5);
+    put('path',0,0,{pts:[[0,10.7],[0,8.6]],w:1.2});put('arch',5.3,-5.4,{w:1.7,h:2,flower:'#b48ae6'},Math.PI/2);
+    /* bench, lamp, sign, tap from the Props Engine */
+    try{const PG=new THREE.Group();Y.add(PG);P=PropsEngine.create({scene:PG,heightAt:()=>0,gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding});
+      try{P.add('bench',BENCH[0],BENCH[1],{rot:0});}catch(e){}try{P.add('lamp',LAMP[0],LAMP[1]);}catch(e){}try{P.add('sign',SIGN[0],SIGN[1],{lines:['QUOKKA','FARM'],rot:.3});}catch(e){}
+      try{P.add('tap',TANK.x+1.0,TANK.z+.2);}catch(e){}try{P.add('rock',-11.2,8.6,{scale:1.4});}catch(e){}
+      PG.traverse(o=>{o.__pxSkip=1;});}catch(e){console.warn('farm props',e);}
+    /* clouds in the sky over the bay (the painting) */
+    {const CL=new THREE.Group();CL.name='farmClouds';G.add(CL);const n=gq()==='low'?3:5;for(let i=0;i<n;i++){const c=E.prop('cloud',{w:16+i*3,seed:i*11+2,ink:false});
+        c.position.set(CX+10+i*30-(i%2)*14,10+(i%3)*4,CZ-165-(i%2)*25);c.rotation.y=-.45;c.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.__pxSkip=1;if(o.material){o.material=o.material.clone();o.material.fog=false;}});c.userData.v=.6+i*.15;CL.add(c);}
+      FARM.clouds=CL;}
     Y.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});}
-  /* ---- 3D crops in the farm beds: lettuces, carrots, pumpkins, tomatoes, fruit trees from the plot state (the sprites hide here) ---- */
-  const C3={};const cm={};const M3=c=>cm[c]||(cm[c]=new THREE.MeshLambertMaterial({color:c}));
-  function crop3d(i){const p=PLOTS[i];if(!p)return;const st=S.plots&&S.plots[i];const C=st&&CROPS[st.k];const ready=st&&st.g>=C.days;const stage=!st?-1:ready?2:st.g===0?0:1;const key=st?st.k+stage:'';
-    if(p.sprite3dKey===key&&C3[i])return;p.sprite3dKey=key;if(C3[i]){scene.remove(C3[i]);C3[i]=null;}if(!st)return;
-    const g=new THREE.Group();g.position.set(p.x,.24,p.z);g.__pxSkip=1;const add=(geo,c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(geo,M3(c));m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m;};
-    const SP=new THREE.SphereGeometry(.2,8,6),CN=new THREE.ConeGeometry(.05,.35,5);let r=i*97+3;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647;};
-    const cols=3,rows=2,spot=(a,b)=>[(a-(cols-1)/2)*.52+(rn()-.5)*.08,(b-(rows-1)/2)*.5+(rn()-.5)*.08];
-    const tree=!!C.tree,col=C.col||'#d8402e';
-    if(stage===0){for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);add(CN,'#6aa84a',x,.12,z,.8,.6,.8);add(CN,'#7fb85a',x+.06,.1,z,.6,.5,.6).rotation.z=.6;}}
-    else if(tree){add(new THREE.CylinderGeometry(.06,.08,.8,6),'#6b4428',0,.4,0);add(SP,'#4f8f40',0,1.0,0,2.6,2.2,2.4);if(stage===2)for(let k=0;k<9;k++)add(new THREE.SphereGeometry(.07,6,4),col,(rn()-.5)*.8,.8+rn()*.5,(rn()-.5)*.7+.2);}
-    else if(st.k==='pump'){for(let k=0;k<3;k++)add(SP,k%2?'#4f8f40':'#3f7a35',(k-1)*.55,.12,0,1.6,.6,1.4);if(stage===2){add(SP,col,-.3,.2,.12,1.3,1,1.3);add(SP,col,.4,.18,-.1,1.1,.85,1.1);}}
-    else if(st.k==='tom'||st.k==='chili'||st.k==='straw'||st.k==='dragon'){for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);add(SP,a%2?'#4f8f40':'#5fa048',x,stage===2?.22:.14,z,stage===2?1:.7,stage===2?1.25:.8,stage===2?1:.7);
-        if(stage===2)for(let k=0;k<3;k++)add(new THREE.SphereGeometry(st.k==='chili'?.04:.07,6,4),col,x+(rn()-.5)*.3,.2+rn()*.25,z+.12+rn()*.08);}}
-    else if(st.k==='carrot'||st.k==='beet'||st.k==='radish'){for(let a=0;a<cols+1;a++)for(let b=0;b<rows;b++){const x=(a-cols/2)*.42,z=(b-.5)*.5;for(let k=0;k<3;k++){const l=add(CN,'#5fa048',x+(k-1)*.05,.2,z,.7,1,.7);l.rotation.z=(k-1)*.35;}if(stage===2){const c=add(new THREE.ConeGeometry(.07,.28,6),col,x,.03,z+.08);c.rotation.x=Math.PI;}}}
-    else{/* leafy greens: round heads of lettuce-like leaves */for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const [x,z]=spot(a,b);const sc=stage===2?1:.65;add(SP,a%2?'#8fd06a':'#7cc25a',x,.13*sc+.02,z,1.25*sc,.85*sc,1.25*sc);add(SP,'#a8e07a',x,.2*sc+.04,z,.7*sc,.5*sc,.7*sc);
-        if(stage===2&&col&&!/^#?[4-9a]/.test('x'))add(new THREE.SphereGeometry(.06,6,4),col,x+.12,.25,z+.1);}}
-    scene.add(g);C3[i]=g;}
-  function crops3d(){if(!moved)return;for(let i=0;i<PLOTS.length;i++){try{crop3d(i);const p=PLOTS[i];if(p.plant)p.plant.visible=false;}catch(e){}}}
+  /* ---- 3D crops in the farm beds (Garden Engine): every CROPS kind, 3 stages; the sprites hide here ---- */
+  const C3={};let loaded=false;
+  function crop3d(i){const p=PLOTS[i];if(!p)return;const st=S.plots&&S.plots[i];const C=st&&CROPS[st.k];if(st&&!C)return;const ready=st&&st.g>=C.days;const stage=!st?-1:ready?2:st.g===0?0:1;
+    const E=GE();const key=st?st.k+stage+'|'+E.quality:'';const bed=BEDG[i];
+    if(bed&&bed.setWet){const spr=S.unlock&&S.unlock.sprinkler;bed.setWet(!!(st&&(st.w||ready||spr)));}
+    if(p.sprite3dKey===key&&(C3[i]||!st))return;const was=p.sprite3dKey;p.sprite3dKey=key;if(C3[i]){scene.remove(C3[i]);C3[i]=null;}if(!st)return;
+    const grow=loaded&&was!==undefined&&String(was).split('|')[0]!==key.split('|')[0];
+    const g=E.crop(st.k,stage,{seed:i*97+3,tree:!!C.tree,col:C.col,grow});g.position.set(p.x,bed?bed.soilY:.27,p.z);g.traverse(o=>{o.__pxSkip=1;});scene.add(g);C3[i]=g;}
+  function crops3d(){if(!moved)return;if(E0&&E0.quality!==gq())E0.setQuality(gq());ensureBeds();
+    for(let i=0;i<PLOTS.length;i++){try{const p=PLOTS[i];if(i<BED.length){crop3d(i);if(p.plant)p.plant.visible=false;if(p.spark)p.spark.visible=false;if(p.soil)p.soil.visible=false;}}catch(e){console.warn('farm crop',i,e);}}loaded=true;}
   {const _rp=refreshPlots;refreshPlots=function(){const r=_rp.apply(this,arguments);try{crops3d();}catch(e){}return r;};}
-  FARM.crops3d=crops3d;
+  /* harvest: the crop bounces out of the bed before the plot empties */
+  {const _h=harvest;harvest=function(i){try{if(moved&&C3[i]&&E0){const g=C3[i];C3[i]=null;PLOTS[i].sprite3dKey='';E0.pop(g);}}catch(e){}return _h.apply(this,arguments);};}
+  FARM.crops3d=crops3d;FARM.C3=C3;FARM.BEDG=BEDG;
   /* ---- the sea pre-pass (like the town maps): the old water layers hide while the camera is in the farm ---- */
   const OLDW=()=>[typeof water!=='undefined'?water:null,typeof sparkWater!=='undefined'?sparkWater:null,typeof shore!=='undefined'?shore:null,typeof foam!=='undefined'?foam:null,typeof waves!=='undefined'?waves:null,typeof SEA3!=='undefined'?SEA3.sea:null].filter(Boolean);
   const sd=new THREE.Vector3(),sc=new THREE.Color(),sk=new THREE.Color();let seaOn=false;
@@ -162,9 +140,9 @@ if(FARM.on)(()=>{try{
     SEA.mesh.position.set(Math.round(camTarget.x),0,Math.round(camTarget.z));SEA.pre(performance.now()/1000);}
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- the farm camera: over the beds to the bay (Paul's painting) ---- */
-  const CAM={off:new THREE.Vector3(-7.4,8.8,14.2),look:new THREE.Vector3(4.6,1.7,-8.6)};FARM.CAM=CAM;const ct=new THREE.Vector3();
+  const CAM={off:new THREE.Vector3(-4,9.5,17),look:new THREE.Vector3(1.5,3.6,-9.5),tz:6};FARM.CAM=CAM;const ct=new THREE.Vector3();
   const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(z!==k||overlay==='title'||overlay==='slots')return;
-    const tx=CX+(player.x-CX)*.6,tz=CZ+2+(player.z-CZ-2)*.8,zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1));
+    const tx=CX+(player.x-CX)*.6,tz=CZ+2+(player.z-CZ-2)*.8+(CAM.tz||0),zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1));
     ct.set(tx,0,tz);if(!FARM.ct||snap)FARM.ct=ct.clone();else FARM.ct.lerp(ct,1-Math.exp(-(dt||.016)*4));
     camera.position.set(FARM.ct.x+CAM.off.x*zz,CAM.off.y*zz,FARM.ct.z+CAM.off.z*zz);camera.lookAt(FARM.ct.x+CAM.look.x,CAM.look.y,FARM.ct.z+CAM.look.z);};
   /* ---- the garden moves in: the same plots by index, now on the farm beds ---- */
@@ -177,23 +155,32 @@ if(FARM.on)(()=>{try{
     if(g){const inG=(x,z)=>x>g.x1-.3&&x<g.x2+.3&&z>g.z1-.3&&z<g.z2+.3;
       scene.children.forEach(o=>{if(!o.isMesh||!inG(o.position.x,o.position.z))return;if(o.material===bedMat||PLOTS.some(p=>p.soil===o||p.spark===o)){if(PLOTS.some(p=>p.soil===o||p.spark===o))return;o.visible=false;o.__farmHid=1;}});
       for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(c.x1>1e7)continue;if(c.x2-c.x1<1.3&&c.z2-c.z1<1.3&&inG((c.x1+c.x2)/2,(c.z1+c.z2)/2))colliders.splice(i,1);}}
-    PLOTS.forEach((p,i)=>{const b=BED[i%BED.length];const x=CX+b[0],z=CZ+b[1];p.x=x;p.z=z;if(p.soil){p.soil.position.set(x,.25,z);p.soil.scale.set(1.9,1.3,1);}if(p.spark)p.spark.position.set(x,1.75,z+.1);
-      ['plant','drop'].forEach(q=>{if(p[q]){scene.remove(p[q]);const bi=BB.indexOf(p[q]);if(bi>=0)BB.splice(bi,1);p[q]=null;}});p.key=undefined;});
-    while(PLOTS.length<BED.length){const b=BED[PLOTS.length];const p={x:CX+b[0],z:CZ+b[1]};
-      const s=new THREE.Mesh(new THREE.PlaneGeometry(.88,.98),soilDry);s.rotation.x=-Math.PI/2;s.position.set(p.x,.25,p.z);s.scale.set(1.9,1.3,1);s.receiveShadow=true;scene.add(s);p.soil=s;
+    PLOTS.forEach(p=>{['plant','drop'].forEach(q=>{if(p[q]){scene.remove(p[q]);const bi=BB.indexOf(p[q]);if(bi>=0)BB.splice(bi,1);p[q]=null;}});p.key=undefined;});
+    while(PLOTS.length<BED.length){const p={x:0,z:0};const s=new THREE.Mesh(new THREE.PlaneGeometry(.88,.98),soilDry);s.rotation.x=-Math.PI/2;s.receiveShadow=true;scene.add(s);p.soil=s;
       p.spark=spriteMesh([iconCanvas('spark')],.4,.4,{basic:true,shadow:false});p.spark.visible=false;scene.add(p.spark);PLOTS.push(p);}
-    try{if(S&&Array.isArray(S.plots))while(S.plots.length<PLOTS.length)S.plots.push(null);}catch(e){}
+    moved=true;migrate();
     if(g)try{GARDEN.x1=CX+YARD.x1;GARDEN.x2=CX+YARD.x2;GARDEN.z1=CZ+YARD.z1;GARDEN.z2=CZ+YARD.z2;}catch(e){}
-    moved=true;try{refreshPlots();}catch(e){}buildHut(g);console.log('FARM: garden moved in, '+PLOTS.length+' beds');return true;}
+    try{refreshPlots();}catch(e){}buildHut(g);console.log('FARM: garden moved in, '+PLOTS.length+' beds');return true;}
+  /* every crop in the save keeps its bed: plots past the farm's beds move into free beds (or a new front-row bed); nothing is dropped */
+  function place(){PLOTS.forEach((p,i)=>{if(i<BED.length){const b=BED[i];p.x=CX+b[0];p.z=CZ+b[1];if(p.soil){p.soil.position.set(p.x,.25,p.z);p.soil.scale.set(1.9,1.3,1);}if(p.spark)p.spark.position.set(p.x,1.75,p.z+.1);}
+      else{p.x=p.z=1e5;if(p.soil)p.soil.visible=false;if(p.spark)p.spark.visible=false;}});}
+  function migrate(){if(!moved)return;try{if(S&&Array.isArray(S.plots)){for(let i=BED.length;i<S.plots.length;i++){const st=S.plots[i];if(!st)continue;let j=-1;for(let q=0;q<BED.length;q++)if(!S.plots[q]){j=q;break;}
+        if(j<0&&MORE.length){const m=MORE.shift();BED.push(m);solids.push([m[0]-.98,m[1]-.72,m[0]+.98,m[1]+.72]);j=BED.length-1;if(j===i)continue;}
+        if(j<0)continue;/* no room: the crop stays in the save untouched */S.plots[j]=st;S.plots[i]=null;FARM.migrated=(FARM.migrated||0)+1;}
+      while(S.plots.length<Math.max(PLOTS.length,BED.length))S.plots.push(null);}}catch(e){console.warn('farm migrate',e);}
+    while(PLOTS.length<BED.length){const p={x:0,z:0};const s=new THREE.Mesh(new THREE.PlaneGeometry(.88,.98),soilDry);s.rotation.x=-Math.PI/2;scene.add(s);p.soil=s;p.spark=spriteMesh([iconCanvas('spark')],.4,.4,{basic:true,shadow:false});p.spark.visible=false;scene.add(p.spark);PLOTS.push(p);}
+    place();ensureBeds();}
+  FARM.migrate=migrate;
+  {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{migrate();refreshPlots();}catch(e){}return r;};}
   (function wait(){if(!relocate())setTimeout(wait,700);})();
   /* ---- on Rottnest: the garden hut at the old garden, with three small planted beds ---- */
   function buildHut(g){if(!g)return;const hx=(g.x1+g.x2)/2,hz=(g.z1+g.z2)/2;FARM.HUT={x:hx,z:hz+1.6};
     const H=new THREE.Group();H.position.set(hx,0,hz-.6);H.__islKeep=1;scene.add(H);
     const L=c=>new THREE.MeshLambertMaterial({color:c});const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;H.add(m);return m;};
-    bx(3,2.1,2.2,'#c8935a',0,1.05,0);bx(1,1.6,.05,'#5a3a22',0,.8,1.11);const r1=bx(3.5,.08,1.5,'#9aa3a8',0,2.45,-.55);r1.rotation.x=.55;const r2=bx(3.5,.08,1.5,'#8f989d',0,2.45,.55);r2.rotation.x=-.55;
+    try{const E=GE();const sh=E.prop('shed',{w:3,d:2.2,h:2.1,door:1.1,shelf:false});H.add(sh);[-2.6,2.6].forEach((ox,i)=>{const b=E.bed(1.4,1,{seed:30+i,quiet:true});b.position.set(ox,0,.6);H.add(b);const c=E.crop(i?'tom':'lettuce',2,{w:1.1,d:.7,sparkle:false,seed:i+4});c.position.set(ox,b.soilY,.6);H.add(c);});}
+    catch(e){console.warn('farm hut',e);bx(3,2.1,2.2,'#c8935a',0,1.05,0);}
     const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#7a4a24';x.fillRect(0,0,256,64);x.fillStyle='#fff3d6';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('QUOKKA FARM',128,34);
-    const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,1.85,1.13);H.add(sg);
-    [-2.6,2.6].forEach((ox,i)=>{bx(1.4,.3,1,'#a8743f',ox,.15,.6);for(let j=0;j<5;j++){const m=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),L(j%2?'#4f8f40':'#6aa84a'));m.position.set(ox-.5+j*.25,.38,.6+((j*7)%3-1)*.2);H.add(m);}});
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(0,2.0,1.2);H.add(sg);
     H.traverse(o=>{o.__pxSkip=1;});try{col(hx-1.6,hz-.6-1.15,hx+1.6,hz-.6+1.15);}catch(e){}FARM.hut=H;
     try{if(MIR)sg.scale.x=-1;}catch(e){}}
   /* ---- in and out ---- */

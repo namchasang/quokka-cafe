@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Garden Engine Lab · Quokka Farm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#cfe8f2;font:600 13px system-ui,"Noto Sans Thai",sans-serif;color:#3a2a1a}
+#ui{position:fixed;left:10px;top:10px;width:min(320px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:#fbf4e4;border:3px solid #8a5a36;border-radius:16px;box-shadow:0 6px 0 #5e3c22}
+#ui .hd{background:#8a5a36;color:#fbf4e4;padding:9px 12px;font-size:15px}#ui .hd small{display:block;font-weight:500;opacity:.85;font-size:11.5px}
+#ui .bd{padding:10px 12px}#ui h4{margin:10px 0 6px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:#8a5a36}
+.row{display:flex;gap:5px;flex-wrap:wrap}.row button{border:0;border-radius:14px;padding:6px 10px;background:#e8d8b8;color:#5e3c22;font:700 12px system-ui;cursor:pointer}.row button.on{background:#3aa860;color:#fff}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:5px}.list div{background:#fff;border:2px solid #e8d8b8;border-radius:10px;padding:5px;text-align:center;cursor:pointer;font-size:11px}.list div.on{border-color:#3aa860;background:#eefaf0}
+input[type=range]{width:100%}#hint{position:fixed;right:10px;bottom:10px;background:rgba(58,42,26,.8);color:#fbf4e4;padding:6px 10px;border-radius:10px;font-size:12px}
+</style></head><body>
+<div id="ui"><div class="hd">🌱 Garden Engine Lab<small>ผักทุกชนิด 3 ขั้น (ต้นอ่อน · โต · พร้อมเก็บ) และชิ้นสวน · Kip สูงเท่าในเกม</small></div><div class="bd">
+<h4>ดู</h4><div class="row" id="views"><button data-v="crops" class="on">ผักทุกชนิด</button><button data-v="props">ชิ้นสวน</button><button data-v="farm">ฉากฟาร์ม</button></div>
+<h4>ผัก (แตะเพื่อดูใกล้)</h4><div class="list" id="list"></div>
+<h4>ลม</h4><input type="range" id="wind" min="0" max="3" step=".1" value="1">
+<h4>ลอง</h4><div class="row"><button id="bWater">💧 รดน้ำทุกแปลง</button><button id="bHarv">🧺 เก็บเกี่ยวแถวพร้อมเก็บ</button><button id="bReset">↺ ปลูกใหม่</button><button id="bNight">🌙</button></div>
+<h4>Graphics</h4><div class="row" id="gfx"><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high" class="on">High</button></div>
+<div id="stat" style="margin-top:8px;font-weight:500;font-size:11.5px;color:#6a5a4a"></div>
+</div></div><div id="hint">ลากเพื่อหมุนกล้อง · หมุนล้อเพื่อซูม</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../characters/anime.js"></script>
+<script src="garden.js"></script>
+<script>
+(()=>{
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();const DAY=new THREE.Color('#cfe8f2'),NIGHT=new THREE.Color('#1c2440');scene.background=DAY.clone();
+const cam=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,400);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;
+const hemi=new THREE.HemisphereLight(0xdff2ff,0xa89070,.7),sun=new THREE.DirectionalLight(0xfff0d8,1.0);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:120});scene.add(hemi,sun,sun.target);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:new THREE.Color('#e2c48e').convertSRGBToLinear()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let Q=(location.search.match(/q=(low|medium|high)/)||[])[1]||'high';let E=GARDEN_ENGINE.create({gammaOut:false,quality:Q});
+const KEYS=Object.keys(GARDEN_ENGINE.KINDS),SX=2.6,SZ=2.3;let root=new THREE.Group();scene.add(root);let beds=[],sel=null,view=(location.search.match(/v=(\w+)/)||[])[1]||'crops';
+function label(t){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.fillStyle='rgba(251,244,228,.95)';x.fillRect(4,6,248,44);x.fillStyle='#3a2a1a';x.font='700 24px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,29);
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.scale.set(2.2,.48,1);s.renderOrder=9;return s;}
+let kip=null;try{kip=ANIME_CHARS.create(ANIME_CHARS.CAST.kip,{});kip.root.scale.setScalar(2.3/1.55);kip.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(kip.root);}catch(e){console.warn('kip',e);}
+function plantAll(){beds.forEach(B=>{if(B.crop)B.g.remove(B.crop);B.crop=E.crop(B.k,B.st,{grow:true});B.crop.position.y=B.g.soilY;B.g.add(B.crop);B.g.setWet(false);});}
+function build(){scene.remove(root);root=new THREE.Group();scene.add(root);beds=[];
+  if(view==='crops'){KEYS.forEach((k,r)=>{for(let st=0;st<3;st++){const g=E.bed(1.9,1.36,{quiet:true});g.position.set((st-1)*SX,0,(r-KEYS.length/2)*SZ);root.add(g);beds.push({g,k,st});}
+      const lb=label(GARDEN_ENGINE.KINDS[k].n);lb.position.set(-SX*2.1,.6,(r-KEYS.length/2)*SZ);root.add(lb);});
+    ['ต้นอ่อน','โต','พร้อมเก็บ'].forEach((t,i)=>{const lb=label(t);lb.position.set((i-1)*SX,2.2,(-KEYS.length/2-1)*SZ);root.add(lb);});plantAll();
+    if(kip){kip.root.position.set(SX*2,0,(-KEYS.length/2)*SZ+1);kip.root.rotation.y=-.6;}look(0,0,-KEYS.length/2*SZ+3,16);}
+  else if(view==='props'){const P=GARDEN_ENGINE.PROPS;P.forEach((k,i)=>{const c=i%4,r=(i/4)|0;let o={};if(k==='fence'||k==='wall'||k==='flowers')o={len:3.6};if(k==='path')o={len:3.4,w:1.2};if(k==='patio')o={w:3.2,d:2.4};if(k==='shed')o={w:3.2,d:2.4,shelf:false};if(k==='cloud')o={w:3,ink:false};
+      const g=E.prop(k,o);g.position.set((c-1.5)*5,0,(r-1.5)*5);root.add(g);const lb=label(k);lb.position.set((c-1.5)*5,3.2,(r-1.5)*5);root.add(lb);});
+    const bd=E.bed(2.4,1.4);bd.position.set(9,0,0);root.add(bd);const lb=label('bed');lb.position.set(9,3,0);root.add(lb);if(kip){kip.root.position.set(8,0,3);kip.root.rotation.y=-.4;}look(0,0,0,26);}
+  else{/* a small farm corner like Paul's painting */const shed=E.prop('shed',{});shed.position.set(-6,0,-4);root.add(shed);const t=E.prop('tank',{});t.position.set(-2.6,0,-5.4);root.add(t);
+    const br=E.prop('barrow',{});br.position.set(-3.4,0,-2);br.rotation.y=.5;root.add(br);const f=E.prop('fence',{lines:[[-9,-7],[8,-7],[8,7]]});root.add(f);const w=E.prop('wall',{lines:[[-9,-7.8],[8,-7.8]]});root.add(w);
+    const fl=E.prop('flowers',{lines:[[-9,7.6],[6,7.6]]});root.add(fl);const sc=E.prop('scarecrow',{});sc.position.set(6,0,-4.5);root.add(sc);const ar=E.prop('arch',{});ar.position.set(0,0,6.8);root.add(ar);
+    const pa=E.prop('path',{pts:[[0,7.5],[0,-6]],w:1.2});root.add(pa);const ca=E.prop('can',{});ca.position.set(-1,0,3.4);root.add(ca);
+    const pick=['tom','pump','straw','lemon','bokchoy','chili','basil','apple'];pick.forEach((k,i)=>{const c=i%4,r=(i/4)|0;const g=E.bed(1.9,1.36,{quiet:true});g.position.set((c<2?-1:1)*(Math.abs(c-1.5)*2.8+.8),0,r*2.6-2);root.add(g);beds.push({g,k,st:2});});plantAll();
+    if(kip){kip.root.position.set(-1.2,0,2.5);kip.root.rotation.y=.4;}look(0,0,0,18);}
+  stat();}
+function look(x,y,z,d){ctl.target.set(x,y+.5,z);cam.position.set(x+d*.55,d*.62,z+d*.8);}
+function stat(){let tri=0,dc=0;scene.traverse(o=>{if(o.isMesh&&o.geometry){dc++;tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;}});document.getElementById('stat').textContent='Graphics '+Q+' · '+dc+' meshes · '+Math.round(tri/1000)+'k triangles';}
+const L=document.getElementById('list');KEYS.forEach((k,i)=>{const d=document.createElement('div');d.textContent=GARDEN_ENGINE.KINDS[k].n;d.onclick=()=>{if(view!=='crops'){view='crops';build();views();}sel=k;
+  L.querySelectorAll('div').forEach(x=>x.classList.toggle('on',x===d));look(0,0,(i-KEYS.length/2)*SZ,5.5);if(kip){kip.root.position.set(SX*1.9,0,(i-KEYS.length/2)*SZ+.6);}};L.appendChild(d);});
+function views(){document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{view=b.dataset.v;views();build();});views();
+document.querySelectorAll('#gfx button').forEach(b=>{b.classList.toggle('on',b.dataset.q===Q);b.onclick=()=>{Q=b.dataset.q;E=GARDEN_ENGINE.create({gammaOut:false,quality:Q});document.querySelectorAll('#gfx button').forEach(x=>x.classList.toggle('on',x===b));build();};});
+let wind=1;document.getElementById('wind').oninput=e=>wind=+e.target.value;
+document.getElementById('bWater').onclick=()=>beds.forEach(B=>B.g.setWet(true));
+document.getElementById('bHarv').onclick=()=>beds.forEach(B=>{if(B.st===2&&B.crop){const c=B.crop;B.crop=null;E.pop(c);}});
+document.getElementById('bReset').onclick=plantAll;
+let night=false;document.getElementById('bNight').onclick=()=>{night=!night;scene.background.copy(night?NIGHT:DAY);hemi.intensity=night?.25:.7;sun.intensity=night?.25:1;};
+build();window.__GLAB={E:()=>E,beds:()=>beds,look,build,set:(v)=>{view=v;views();build();}};
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+let last=performance.now();(function loop(){requestAnimationFrame(loop);const t=performance.now(),dt=(t-last)/1000;last=t;ctl.update();E.tick(dt,{wind});if(kip&&kip.update)try{kip.update(dt,{});}catch(e){}R.render(scene,cam);})();
+})();
+</script></body></html>
