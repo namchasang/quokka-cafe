@@ -90,8 +90,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
        so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
     const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
-      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(0xffe2b0,0,15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
-      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#fff4dc',.45);SK.pool(x,0,4.2,2.6,'#fff4dc',.35);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
+      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(UG?0xffc488:0xffe2b0,0,UG?18:15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
+      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#ffd090',.36);SK.pool(x,0,4.2,2.6,'#ffd090',.3);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,P2?1.4:-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});/* Fremantle: in front of the overpass stairs, by the fence (Paul, 13 Dec 2026) */
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
@@ -197,7 +197,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       if(GW){GW.t=now()-GW.t0;const u=Math.min(1,GW.t/GW.T),op=Math.min(1,GW.t/.25,(GW.T+.35-GW.t)/.25);try{GT.userData.open(Math.max(0,op),GW.lane);}catch(e){}
         if(GW.walk){const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;try{player.mesh.position.set(player.x,0,player.z);player.mesh.scale.x=player.face;}catch(e){}}
         if(GW.t>=GW.T+.35){const f=GW.done,w=GW.walk;GW=null;try{GT.userData.open(0);}catch(e){}if(w)transit=false;if(f)f();}}
-      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.35:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
+      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.4:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
           const st=v&&v.ph==='dwell'?['BOARDING NOW','#60e080']:v&&v.ph==='in'?['ARRIVING','#ffb020']:v&&v.ph==='out'?['DEPARTED','#ffb020']:['in '+fmt(r.eta),'#ffb020'];
@@ -282,6 +282,10 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       return _ot.call(this,t,sub,opts,cta);};
     try{return _oh.apply(this,arguments);}finally{openTravel=_ot;}};}
   RAIL2.ferryToStation=ferryToStation;
+  /* underground stations (Airport Central) are lit by warm lamps, not the sky (Paul, 13 Dec 2026: 'ทำไมสว่างจัง ... ทำให้เป็นแสง warm light') */
+  {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{const z=zoneOf(player.x),k=z&&z.slice(0,2)==='r2'?z.slice(2):null;
+    if(!k||!LOOKS[k]||!LOOKS[k].under||RAIL2.ugOff)return;const U=RAIL2.UG||{sun:.18,hemi:.42};
+    sun.intensity=Math.min(sun.intensity,1)*U.sun;sun.color.set(0xffcf9e);hemi.intensity*=U.hemi;hemi.color.set(0xffe4c4);hemi.groundColor.set(0x5a3c24);}catch(e){}};}
   /* ===== in the town maps: the old station door becomes the way into the station map ===== */
   {const _ct=cbdTargets;cbdTargets=function(T){_ct(T);let zq;try{zq=zoneOf(player.x);}catch(e){return;}
     for(let i=T.length-1;i>=0;i--){const l=T[i]&&T[i].label;if(typeof l==='string'&&(l.indexOf(HUBS.train.many+' · ')===0||l.indexOf('Train to the Airport')===0||l.indexOf('Train to Perth Station')===0))T.splice(i,1);}
