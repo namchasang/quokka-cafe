@@ -316,11 +316,11 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-menu-words.js | 30384-30409 | 4 |  |
 | 188-map2.js | 30410-30605 | 26 | MAP2_LIVE, MAP2 |
 | 188-theme-intro.js | 30606-30652 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 30653-30813 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 30814-30911 | 10 | WREG |
-| 188-edges-look-lab.js | 30912-31061 | 20 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31062-31289 | 31 |  |
-| 188-cbd2-look-lab.js | 31290-31364 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 31365-31584 | 35 |  |
-| 188-worldmap2-look-lab.js | 31585-31715 | 16 | WORLDMAP2_LIVE, WM2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31716-31737 | 3 | SHOT |
+| 188-outpost-look-lab.js | 30653-30814 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 30815-30912 | 10 | WREG |
+| 188-edges-look-lab.js | 30913-31070 | 21 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31071-31298 | 31 |  |
+| 188-cbd2-look-lab.js | 31299-31373 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 31374-31593 | 35 |  |
+| 188-worldmap2-look-lab.js | 31594-31724 | 16 | WORLDMAP2_LIVE, WM2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31725-31746 | 3 | SHOT |

@@ -12,7 +12,7 @@ var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
-const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:[];
+const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow'];
 const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
@@ -129,11 +129,19 @@ if(EDGES.on)(()=>{try{
     setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
       try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
   EDGES.go=go;
+  /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
+     until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
+     Quest chats: set EDGES.lockMsg[id] for a hint and call EDGES.open(id) when the quest opens the way. */
+  EDGES.lockMsg={};EDGES.opened=id=>EDGES_LAB||!!(S.edgeOpen&&S.edgeOpen[id]);
+  EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
+  const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town'};
+  if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!EDGES.liveIds.includes(g.to)||EDGES.liveIds.includes(g.k)||EDGES.opened(g.to))return null;
+    return EDGES.lockMsg[g.to]||('🔒 '+g.label+' is closed for now. Ask '+(PAR_HINT[g.k]||'around town')+' (coming soon).');};
   setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
       EDGES.gates.forEach(g=>{if(g.k!==z)return;if(!place(g))return;if(g.arrow)g.arrow.material.opacity=.45+Math.sin(t*3)*.3;
         const d=Math.hypot(player.x-g.at[0],player.z-g.at[1]);if(g.armed===false){if(d>2.6)g.armed=true;return;}if(d<1.25)go(g);});}catch(e){}},120);
   /* Take me there / map signs see the gates */
-  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:'🚶 Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:(EDGES.lockFn&&EDGES.lockFn(g)?'🔒 ':'🚶 ')+'Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
   EDGES.place=place;
   /* doors (sub-maps): a tap point in map a at pos opens map b at its arrival spot; inside, a tap point at b's door spot leads back out */
   EDGES.doors=[];

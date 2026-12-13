@@ -8,7 +8,7 @@
 // Ways in and out: the shuttle (Brick Town station front <-> Outpost halt, fare 3) and the ferry from the jetty to Rottnest
 // (HUBS.ferry fare). Rottnest -> Outpost ferry is not added yet (Paul decides with the go-live).
 // Look Lab: OUTPOST_LIVE=false; ?outpost turns it on and drops Kip at the halt. window.__OUTPOST.
-var OUTPOST_LIVE=false;
+var OUTPOST_LIVE=true;/* live 13 Dec 2026, locked until Stationmaster Ted's quest opens it (EDGES.open('outpost')) */
 const OUTPOST={live:OUTPOST_LIVE,on:(OUTPOST_LIVE||/[?&#]outpost\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:/[?&#]outpost\b/.test(location.search+location.hash),CX:2830,CZ:0,FARE:3};
 window.__OUTPOST=OUTPOST;
@@ -147,6 +147,7 @@ if(OUTPOST.on)(()=>{try{
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- in and out ---- */
   function land(x,z,msg){player.bike=false;player.carry=null;player.lying=false;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2.4);}
+  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
   OUTPOST.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Shuttle to Brick Outpost…',1.8);
     setTimeout(()=>{land(ARR[0],ARR[1],'⚓ Brick Outpost');S.seenZ=S.seenZ||{};S.seenZ[k]=1;try{save();}catch(e){}},800);};
   OUTPOST.shuttle=function(){const fare=OUTPOST.FARE;openTravel('🚃 Brick Town shuttle','Brick Outpost halt',[{id:'opbrk',name:'Brick Town · Brick Town Station',note:'About 10 min · the red shuttle up the hill',fare,btn:'Ride',
@@ -156,6 +157,6 @@ if(OUTPOST.on)(()=>{try{
   /* Brick Town: the shuttle leaves from beside the station front */
   const BRK=[1949.5,-21.9];
   const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{if(zoneOf(player.x)==='brk'&&Math.hypot(player.x-BRK[0],player.z-BRK[1])<7)
-    TT.push({x:BRK[0],z:BRK[1],r:1.6,label:'🚃 Shuttle · Brick Outpost',act:()=>openTravel('🚃 Brick Town shuttle','Brick Town Station',[{id:'brkop',name:'Brick Outpost · the port',note:'About 10 min · down to the sea',fare:OUTPOST.FARE,btn:'Ride',ride:()=>OUTPOST.enter()}],'One short line between the town and the port.')});}catch(e){}return TT;};
+    TT.push({x:BRK[0],z:BRK[1],r:1.6,label:(outLocked()?'🔒 ':'🚃 ')+'Shuttle · Brick Outpost',act:()=>outLocked()?toast((typeof EDGES!=='undefined'&&EDGES.lockMsg&&EDGES.lockMsg.outpost)||'🔒 The Brick Outpost shuttle is not running for you yet. Ask Stationmaster Ted (coming soon).',3):openTravel('🚃 Brick Town shuttle','Brick Town Station',[{id:'brkop',name:'Brick Outpost · the port',note:'About 10 min · down to the sea',fare:OUTPOST.FARE,btn:'Ride',ride:()=>OUTPOST.enter()}],'One short line between the town and the port.')});}catch(e){}return TT;};
   (function go(){if(!OUTPOST.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!OUTPOST.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){OUTPOST.went=1;OUTPOST.enter();return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('outpost',e);}})();

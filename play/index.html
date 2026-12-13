@@ -30660,7 +30660,7 @@ console.log('THEME intro on');
 // Ways in and out: the shuttle (Brick Town station front <-> Outpost halt, fare 3) and the ferry from the jetty to Rottnest
 // (HUBS.ferry fare). Rottnest -> Outpost ferry is not added yet (Paul decides with the go-live).
 // Look Lab: OUTPOST_LIVE=false; ?outpost turns it on and drops Kip at the halt. window.__OUTPOST.
-var OUTPOST_LIVE=false;
+var OUTPOST_LIVE=true;/* live 13 Dec 2026, locked until Stationmaster Ted's quest opens it (EDGES.open('outpost')) */
 const OUTPOST={live:OUTPOST_LIVE,on:(OUTPOST_LIVE||/[?&#]outpost\b/.test(location.search+location.hash))&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:/[?&#]outpost\b/.test(location.search+location.hash),CX:2830,CZ:0,FARE:3};
 window.__OUTPOST=OUTPOST;
@@ -30799,6 +30799,7 @@ if(OUTPOST.on)(()=>{try{
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- in and out ---- */
   function land(x,z,msg){player.bike=false;player.carry=null;player.lying=false;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2.4);}
+  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
   OUTPOST.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Shuttle to Brick Outpost…',1.8);
     setTimeout(()=>{land(ARR[0],ARR[1],'⚓ Brick Outpost');S.seenZ=S.seenZ||{};S.seenZ[k]=1;try{save();}catch(e){}},800);};
   OUTPOST.shuttle=function(){const fare=OUTPOST.FARE;openTravel('🚃 Brick Town shuttle','Brick Outpost halt',[{id:'opbrk',name:'Brick Town · Brick Town Station',note:'About 10 min · the red shuttle up the hill',fare,btn:'Ride',
@@ -30808,7 +30809,7 @@ if(OUTPOST.on)(()=>{try{
   /* Brick Town: the shuttle leaves from beside the station front */
   const BRK=[1949.5,-21.9];
   const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{if(zoneOf(player.x)==='brk'&&Math.hypot(player.x-BRK[0],player.z-BRK[1])<7)
-    TT.push({x:BRK[0],z:BRK[1],r:1.6,label:'🚃 Shuttle · Brick Outpost',act:()=>openTravel('🚃 Brick Town shuttle','Brick Town Station',[{id:'brkop',name:'Brick Outpost · the port',note:'About 10 min · down to the sea',fare:OUTPOST.FARE,btn:'Ride',ride:()=>OUTPOST.enter()}],'One short line between the town and the port.')});}catch(e){}return TT;};
+    TT.push({x:BRK[0],z:BRK[1],r:1.6,label:(outLocked()?'🔒 ':'🚃 ')+'Shuttle · Brick Outpost',act:()=>outLocked()?toast((typeof EDGES!=='undefined'&&EDGES.lockMsg&&EDGES.lockMsg.outpost)||'🔒 The Brick Outpost shuttle is not running for you yet. Ask Stationmaster Ted (coming soon).',3):openTravel('🚃 Brick Town shuttle','Brick Town Station',[{id:'brkop',name:'Brick Outpost · the port',note:'About 10 min · down to the sea',fare:OUTPOST.FARE,btn:'Ride',ride:()=>OUTPOST.enter()}],'One short line between the town and the port.')});}catch(e){}return TT;};
   (function go(){if(!OUTPOST.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!OUTPOST.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){OUTPOST.went=1;OUTPOST.enter();return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('outpost',e);}})();
 // ---------- World registry (Paul, 13 Dec 2026: 'เขียน manifest และ world-registry'): one list of every map module ----------
@@ -30923,7 +30924,7 @@ var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
-const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:[];
+const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow'];
 const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
@@ -31040,11 +31041,19 @@ if(EDGES.on)(()=>{try{
     setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
       try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
   EDGES.go=go;
+  /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
+     until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
+     Quest chats: set EDGES.lockMsg[id] for a hint and call EDGES.open(id) when the quest opens the way. */
+  EDGES.lockMsg={};EDGES.opened=id=>EDGES_LAB||!!(S.edgeOpen&&S.edgeOpen[id]);
+  EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
+  const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town'};
+  if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!EDGES.liveIds.includes(g.to)||EDGES.liveIds.includes(g.k)||EDGES.opened(g.to))return null;
+    return EDGES.lockMsg[g.to]||('🔒 '+g.label+' is closed for now. Ask '+(PAR_HINT[g.k]||'around town')+' (coming soon).');};
   setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
       EDGES.gates.forEach(g=>{if(g.k!==z)return;if(!place(g))return;if(g.arrow)g.arrow.material.opacity=.45+Math.sin(t*3)*.3;
         const d=Math.hypot(player.x-g.at[0],player.z-g.at[1]);if(g.armed===false){if(d>2.6)g.armed=true;return;}if(d<1.25)go(g);});}catch(e){}},120);
   /* Take me there / map signs see the gates */
-  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:'🚶 Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:(EDGES.lockFn&&EDGES.lockFn(g)?'🔒 ':'🚶 ')+'Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
   EDGES.place=place;
   /* doors (sub-maps): a tap point in map a at pos opens map b at its arrival spot; inside, a tap point at b's door spot leads back out */
   EDGES.doors=[];
