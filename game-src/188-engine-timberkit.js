@@ -62,6 +62,11 @@ const TX={
   door:cv((g,W,H)=>{const r=R0(67);for(let i=0;i<5;i++){g.fillStyle=['#6a4228','#5e3a22','#724830'][i%3];g.fillRect(i*W/5,0,W/5,H);g.fillStyle='rgba(20,10,5,.6)';g.fillRect(i*W/5,0,2,H);}
     g.fillStyle='#2a2420';[.2,.75].forEach(y=>{g.fillRect(0,H*y,W*.8,H*.04);for(let k=0;k<5;k++){g.beginPath();g.arc(W*(.1+k*.15),H*(y+.02),3,0,6.3);g.fill();}});
     g.fillStyle='#c8a040';g.beginPath();g.arc(W*.82,H*.52,W*.04,0,6.3);g.fill();for(let i=0;i<200;i++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(r()*W,r()*H,1,6);}},128,256),
+  cobble:cv((g,W,H)=>{/* Conques lanes (Paul's photo, 13 Dec 2026: 'ทางเดินในเมืองจะเป็นขึ้นลงเนิน เป็นพื้นหินปู'): irregular grey flagstones and setts, dark joints */
+    const r=R0(71);g.fillStyle='#4a4844';g.fillRect(0,0,W,H);let y=0;while(y<H){const rh=H*(.09+r()*.06);let x=-r()*W*.12;while(x<W){const sw=W*(.08+r()*.14),c=(r()*5)|0;
+      g.fillStyle=['#8a8780','#7a7872','#9a968c','#6e6c68','#a29e92'][c];g.beginPath();const j=()=>(r()-.5)*4;g.moveTo(x+2+j(),y+2+j());g.lineTo(x+sw-2+j(),y+2+j());g.lineTo(x+sw-2+j(),y+rh-2+j());g.lineTo(x+2+j(),y+rh-2+j());g.closePath();g.fill();
+      g.fillStyle='rgba(255,255,255,.10)';g.fillRect(x+4,y+3,sw-9,2);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+3,y+rh-5,sw-7,2);x+=sw;}y+=rh;}
+    for(let i=0;i<300;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.07)':'rgba(255,255,255,.05)';g.fillRect(r()*W,r()*H,2,2);}}),
   puff:cv((g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);},64,64),
   pool:cv((g,W,H)=>{const gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);gr.addColorStop(0,'rgba(255,200,120,.9)');gr.addColorStop(.6,'rgba(255,170,90,.25)');gr.addColorStop(1,'rgba(255,160,80,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);},64,64)
 };
@@ -70,7 +75,7 @@ TX.winGlow.wrapS=TX.winGlow.wrapT=TX.win.wrapS=TX.win.wrapT=THREE.ClampToEdgeWra
 /* every kit material is double sided: the shader flips each face's normal to the side seen, so winding never matters */
 const toon=(map,extra)=>new THREE.MeshToonMaterial(Object.assign({map,gradientMap:grad,vertexColors:true,side:THREE.DoubleSide},extra||{}));
 const MAT={stone:toon(TX.stone),plaster:toon(TX.plaster),wood:toon(TX.wood),planks:toon(TX.planks),log:toon(TX.log),ring:toon(TX.ring),slate:toon(TX.slate,{side:THREE.DoubleSide}),shingle:toon(TX.shingle,{side:THREE.DoubleSide}),
-  win:toon(TX.win,{emissive:new THREE.Color(1,.72,.4),emissiveMap:TX.winGlow,emissiveIntensity:0}),door:toon(TX.door),
+  cobble:toon(TX.cobble),win:toon(TX.win,{emissive:new THREE.Color(1,.72,.4),emissiveMap:TX.winGlow,emissiveIntensity:0}),door:toon(TX.door),
   paint:new THREE.MeshToonMaterial({gradientMap:grad,vertexColors:true,side:THREE.DoubleSide}),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,color:0x8a7050}),
   pool:new THREE.MeshBasicMaterial({map:TX.pool,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})};
@@ -113,8 +118,8 @@ function cyl(B,x,y0,z,r1,r2,h,seg,tint,s,ax,caps){seg=seg||10;s=s||2;const P=(a,
 /* ---------------- state ---------------- */
 const solids=[],walks=[],smokes=[],lamps=[],spin=[],signs=[],named={};
 const root=new THREE.Group();root.name='timberKit';
-const C={stone:['#e8d6b0','#d8c8a8','#f0dcb4','#cfc4b0','#e4cfa0'],plaster:['#f4ead2','#efe0c0','#f2e4cc','#ecd2b0','#f6eee0','#e8d8c4'],beam:['#5a3a22','#4e3220','#6a4428','#3e2c20'],
-  slate:['#c8ccd2','#b8bcc4','#d4d6da','#aab0b8'],shingle:['#c8b8a0','#b8a488','#d2c2a8'],shutter:['#5a7a8a','#7a8a5a','#8a4a3a','#4a6a7a','#9a7a4a','#6a5a7a']};
+const C={stone:['#e8d6b0','#d8c8a8','#f0dcb4','#cfc4b0','#e4cfa0'],plaster:['#f4ead2','#efe0c0','#f2e4cc','#ecd2b0','#f6eee0','#e8d8c4','#e8c4b8','#ecd0c4'],beam:['#5a3a22','#4e3220','#6a4428','#3e2c20'],
+  slate:['#c8ccd2','#b8bcc4','#d4d6da','#aab0b8'],shingle:['#c8b8a0','#b8a488','#d2c2a8'],shutter:['#5a7a8a','#7a8a5a','#8a3a2e','#4a6a7a','#9a7a4a','#7a2e26','#8a3a2e']};
 const footMin=(x,z,w,d,rot)=>{const c=Math.cos(rot||0),s=Math.sin(rot||0);let lo=1e9,hi=-1e9;for(const [a,b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,0],[0,.5],[0,-.5],[.5,0],[-.5,0]]){const lx=a*w,lz=b*d,X=x+lx*c+lz*s,Z=z-lx*s+lz*c;const h=HA(X,Z);lo=Math.min(lo,h);hi=Math.max(hi,h);}return[lo,hi];};
 function addSolid(x,z,w,d,rot,m){m=m==null?.1:m;const c=Math.abs(Math.cos(rot||0)),s=Math.abs(Math.sin(rot||0)),W=w*c+d*s,D=w*s+d*c;solids.push([x-W/2-m,z-D/2-m,x+W/2+m,z+D/2+m]);}
 /* ---------------- small modules ---------------- */
@@ -249,12 +254,20 @@ function hall(op){/* an abbey-like hall: nave + aisles + transept + crossing tow
   /* apse: half round at the back */const az=-nl/2;for(let k=0;k<(Q>0?10:6);k++){const n=Q>0?10:6,a0=Math.PI+k/n*Math.PI,a1=Math.PI+(k+1)/n*Math.PI,r=nw*.42;
     quad(S,V(Math.cos(a0)*r,0,az+Math.sin(a0)*r),V(Math.cos(a1)*r,0,az+Math.sin(a1)*r),V(Math.cos(a1)*r,nh*.7,az+Math.sin(a1)*r),V(Math.cos(a0)*r,nh*.7,az+Math.sin(a0)*r),T,1.6);
     tri(bt('roofs','slate'),V(Math.cos(a1)*(r+.3),nh*.7,az+Math.sin(a1)*(r+.3)),V(Math.cos(a0)*(r+.3),nh*.7,az+Math.sin(a0)*(r+.3)),V(0,nh*.95,az),TINT(sl,.04),2);}
-  /* the front: two square towers with spires, a great arched door, a round window */const fz=nl/2,tws=2.8,th=nh+4.4;
+  /* the front (Conques, Paul's photo): two tall square towers with stone pyramid spires and paired round-arched belfry openings, the nave
+     gable between them with a round window, a great arched portal */const fz=nl/2,tws=2.8,th=nh+6.2;
   [-1,1].forEach(sg=>{const tx=sg*(nw/2-.2);box(S,tx,0,fz-tws/2+.6,tws,th,tws,T,1.6,'t');const R=bt('roofs','slate'),rc=TINT(sl,.04),c=V(tx,th,fz-tws/2+.6),h=4.8,hw=tws/2+.15;
-    const p=[V(tx-hw,th,c.z+hw),V(tx+hw,th,c.z+hw),V(tx+hw,th,c.z-hw),V(tx-hw,th,c.z-hw)],ap=V(tx,th+h,c.z);for(let k=0;k<4;k++)tri(R,p[k],p[(k+1)%4],ap,rc,1.8);
-    box(bt('props','paint'),tx,th+h-.1,c.z,.06,.8,.06,col('#3a3a3a'),1);
+    const p=[V(tx-hw,th,c.z+hw),V(tx+hw,th,c.z+hw),V(tx+hw,th,c.z-hw),V(tx-hw,th,c.z-hw)],ap=V(tx,th+h*1.15,c.z),sc=TINT(op.spireCol||'#a09888',.04);for(let k=0;k<4;k++)tri(R,p[k],p[(k+1)%4],ap,sc,1.8);
+    box(S,tx,th-.3,c.z,tws+.3,.3,tws+.3,TINT(st,.04).multiplyScalar(.92),1.2);/* corbel table under the spire */
+    [[0,1,'f'],[1,0,'r'],[-1,0,'l']].forEach(([fx,fz2,fc])=>{[-1,1].forEach(q=>{const ox=fx?0:q*.42,oz=fx?q*.42:0;arched('walls',tx+fx*(tws/2)+ox,th-2.5,c.z+fz2*(tws/2)+oz,.46,1.0,fc,st);arched('walls',tx+fx*(tws/2)+ox,th-5.2,c.z+fz2*(tws/2)+oz,.42,.9,fc,st);});});
+    box(bt('props','paint'),tx,th+h*1.15-.1,c.z,.06,.6,.06,col('#3a3a3a'),1);
     for(let k=0;k<3;k++)window1('windows',tx,2.4+k*3.4,fz+.6+.01,.45,1.1,'f',{lit:.4,stone:st});window1('windows',tx+sg*tws/2,th-1.4,c.z,.5,1.2,sg>0?'r':'l',{lit:.4,stone:st});});
-  door1('walls',0,fz,'f',{w:2.2,h:3.0,arch:st,door:'#ffffff'});window1('windows',0,nh-1.6,fz+.02,1.2,1.2,'f',{lit:.2,stone:st});
+  door1('walls',0,fz,'f',{w:2.4,h:3.2,arch:st,door:'#ffffff'});
+  /* tympanum: a carved stone half-moon over the portal, a deep outer arch round it */{const D=bt('walls','stone'),tc=TINT('#c8b48a',.04),n=Q>0?10:6,c0=V(0,3.2,fz+.06);for(let k=0;k<n;k++){const a0=k/n*Math.PI,a1=(k+1)/n*Math.PI,i=D.v;vert(D,c0,V(0,0,1),.5,.5,tc);vert(D,c0.clone().add(V(Math.cos(a0)*1.2,Math.sin(a0)*1.2,0)),V(0,0,1),0,0,tc);vert(D,c0.clone().add(V(Math.cos(a1)*1.2,Math.sin(a1)*1.2,0)),V(0,0,1),1,1,tc);D.i.push(i,i+1,i+2);
+      bar(D,c0.clone().add(V(Math.cos(a0)*1.75,Math.sin(a0)*1.75,.02)),c0.clone().add(V(Math.cos(a1)*1.75,Math.sin(a1)*1.75,.02)),.42,.22,V(0,0,1),TINT(st,.05),1);}
+    [-1,1].forEach(q=>box(D,q*1.75,0,fz+.13,.42,3.2,.26,TINT(st,.05),1.2));}
+  /* the round window in the gable */{const c0=V(0,nh+1.2,fz+.04),D=bt('walls','paint'),n=Q>0?16:10;for(let k=0;k<n;k++){const a0=k/n*6.2832,a1=(k+1)/n*6.2832,i=D.v,dk=col('#2a2622');vert(D,c0,V(0,0,1),0,0,dk);vert(D,c0.clone().add(V(Math.cos(a0)*.55,Math.sin(a0)*.55,0)),V(0,0,1),0,0,dk);vert(D,c0.clone().add(V(Math.cos(a1)*.55,Math.sin(a1)*.55,0)),V(0,0,1),0,0,dk);D.i.push(i,i+1,i+2);
+      bar(bt('walls','stone'),c0.clone().add(V(Math.cos(a0)*.7,Math.sin(a0)*.7,.01)),c0.clone().add(V(Math.cos(a1)*.7,Math.sin(a1)*.7,.01)),.26,.1,V(0,0,1),TINT(st,.05),1);}}
   if(op.name)named[op.name]={x,z,rot,y,w:nw,d:nl,door:[x+Math.sin(rot)*(fz+1.4),z+Math.cos(rot)*(fz+1.4)]};
   if(op.sign)sign(op.sign,0,nh-3.6,fz+.08,{w:4.4,h:.7,local:true});
   return{x,z,y,door:[x+Math.sin(rot)*(fz+1.4),z+Math.cos(rot)*(fz+1.4)]};}
@@ -347,6 +360,26 @@ function sign(text,x,y,z,op){op=op||{};/* a carved timber board with dark letter
   const p=V(x,y,z);if(op.local)p.applyMatrix4(XF);m.position.copy(p);const q=new THREE.Quaternion().setFromRotationMatrix(op.local?XF:new THREE.Matrix4().makeRotationY(op.rot||0));m.quaternion.copy(q);if(op.local)m.translateZ(.02);
   if(op.mirror)m.scale.x=-1;m.castShadow=true;signs.push(m);root.add(m);return m;}
 function signpost(text,x,z,rot){const y=HA(x,z);frame(x,y,z,rot||0);const W=bt('props','wood'),t=TINT('#5e4430',.05);[-1,1].forEach(s=>box(W,s*1.05,0,0,.12,2.2,.12,t,1));sign(text,0,1.85,.08,{w:2.4,h:.6,local:true});solids.push([x-1.2,z-.2,x+1.2,z+.2]);}
+/* a paved lane (setts and flagstones) laid on the ground along pts, kerb stones at its edges, and a low stone wall on any side where the
+   ground falls away (Conques lanes). o: {w, wall:true|false, step:.6} */
+function lane(pts,op){op=op||{};frame(0,0,0,0);const w=op.w||2,hw=w/2,stp=op.step||.6,B=bt('walls','cobble'),S=bt('walls','stone'),Wl=bt('walls','stone'),kt=TINT('#b8ae9a',.04),pt=TINT('#ffffff',.03),wt=TINT('#d6c8a6',.06);
+  const P=[];for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/stp));for(let k=0;k<n;k++)P.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n]);}P.push(pts[pts.length-1].slice());
+  let v=0,prev=null;const rows=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L;
+    if(prev)v+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;const L0=[p[0]+nx*hw,p[1]+nz*hw],R0=[p[0]-nx*hw,p[1]-nz*hw];
+    const yl=HA(L0[0],L0[1])+.05,yr=HA(R0[0],R0[1])+.05,yc=HA(p[0],p[1])+.05;const lo=(x,z)=>HA(x,z);
+    return{L:V(L0[0],Math.max(yl,yc-.15),L0[1]),R:V(R0[0],Math.max(yr,yc-.15),R0[1]),v,nx,nz,p,dropL:yc-lo(p[0]+nx*(hw+1.2),p[1]+nz*(hw+1.2)),dropR:yc-lo(p[0]-nx*(hw+1.2),p[1]-nz*(hw+1.2)),yc};});
+  for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];quad(B,a.R,a.L,b.L,b.R,pt,1,[0,a.v/2,w/2,b.v/2]);
+    [[a.L,b.L,1],[a.R,b.R,-1]].forEach(([p0,p1,sg])=>{const n=V(a.nx*sg,0,a.nz*sg);bar(S,p0.clone().add(V(0,-.04,0)),p1.clone().add(V(0,-.04,0)),.22,.09,V(0,1,0),kt,1);});
+    if(op.wall!==false)[['dropL',a.L,b.L,1],['dropR',a.R,b.R,-1]].forEach(([k,p0,p1,sg])=>{if(Math.min(a[k],b[k])<(op.drop||.55))return;const o=V(a.nx*sg*.22,0,a.nz*sg*.22),h=V(0,.62,0);
+      const q0=p0.clone().add(o),q1=p1.clone().add(o),dn=V(0,-.9,0);quad(Wl,q0.clone().add(dn),q1.clone().add(dn),q1.clone().add(h),q0.clone().add(h),wt,1.4);
+      const q2=q0.clone().add(o),q3=q1.clone().add(o);quad(Wl,q2.clone().add(h),q3.clone().add(h),q3.clone().add(dn),q2.clone().add(dn),wt,1.4);quad(Wl,q0.clone().add(h),q1.clone().add(h),q3.clone().add(h),q2.clone().add(h),wt.clone().multiplyScalar(.92),1.4);
+      if(op.block!==false){const m=q0.clone().add(q1).multiplyScalar(.5);solids.push([m.x-.3,m.z-.3,m.x+.3,m.z+.3]);}});}
+}
+/* an arched opening (belfry pair, arcades): dark recess with a round head and stone voussoirs; face 'f'|'k'|'r'|'l' */
+function arched(L,x,y,z,w,h,face,stoneC){const nrm={f:V(0,0,1),k:V(0,0,-1),r:V(1,0,0),l:V(-1,0,0)}[face],al={f:V(1,0,0),k:V(-1,0,0),r:V(0,0,-1),l:V(0,0,1)}[face];const c=V(x,y,z).addScaledVector(nrm,.03),hw=al.clone().multiplyScalar(w/2);
+  const D=bt(L,'paint'),dk=col('#1e1a16');quad(D,c.clone().sub(hw),c.clone().add(hw),c.clone().add(hw).add(V(0,h,0)),c.clone().sub(hw).add(V(0,h,0)),dk,1);
+  const top=c.clone().add(V(0,h,0)),n=Q>0?8:5;for(let k=0;k<n;k++){const a0=k/n*Math.PI,a1=(k+1)/n*Math.PI,i=D.v;vert(D,top,nrm,0,0,dk);vert(D,top.clone().addScaledVector(al,Math.cos(a0)*w/2).add(V(0,Math.sin(a0)*w/2,0)),nrm,0,0,dk);vert(D,top.clone().addScaledVector(al,Math.cos(a1)*w/2).add(V(0,Math.sin(a1)*w/2,0)),nrm,0,0,dk);D.i.push(i,i+1,i+2);
+    bar(bt(L,'stone'),top.clone().addScaledVector(al,Math.cos(a0)*(w/2+.1)).add(V(0,Math.sin(a0)*(w/2+.1),0)),top.clone().addScaledVector(al,Math.cos(a1)*(w/2+.1)).add(V(0,Math.sin(a1)*(w/2+.1),0)),.2,.08,nrm,TINT(stoneC||'#d8c49c',.05),1);}}
 /* ---------------- smoke ---------------- */
 let SM=null;function buildSmoke(){if(!smokes.length||Q===0&&smokes.length>30)return;const per=Q>1?7:Q>0?5:3,N=smokes.length*per;const g=new THREE.PlaneGeometry(1,1);const ig=new THREE.InstancedBufferGeometry();ig.index=g.index;ig.attributes.position=g.attributes.position;ig.attributes.uv=g.attributes.uv;
   const A=new Float32Array(N),O=new Float32Array(N*3);ig.setAttribute('aA',new THREE.InstancedBufferAttribute(A,1));ig.setAttribute('aO',new THREE.InstancedBufferAttribute(O,3));ig.instanceCount=N;
@@ -364,7 +397,7 @@ function finish(){for(const k in BT){const [layer,m]=k.split('|');const B=BT[k];
 let T=0;function tick(dt,op){op=op||{};T+=dt;const dk=Math.max(0,Math.min(1,op.dark||0));MAT.win.emissiveIntensity=dk*1.25;MAT.glow.color.setRGB(.55+dk*.5,.42+dk*.4,.28+dk*.2);MAT.pool.opacity=dk*.55;
   for(const s of spin){s.o.rotation[s.ax]+=s.v*dt;}if(LAYERS.smoke)tickSmoke(dt,op.wind==null?.4:op.wind,T);if(SM)SM.m.material.uniforms.uCol.value.setRGB(.95-dk*.55,.95-dk*.55,.97-dk*.5);}
 function setLayer(n,on){LAYERS[n]=!!on;(MESH[n]||[]).forEach(m=>m.visible=!!on);if(n==='smoke'&&SM)SM.m.visible=!!on;if(n==='props'){spin.forEach(s=>s.o.visible=!!on);signs.forEach(s=>s.visible=!!on);}}
-return{root,house,cabin,hall,mill,trestle,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
+return{root,lane,arched,house,cabin,hall,mill,trestle,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
   solids,walks,smokes,lamps,named,walkAt:(x,z)=>{let b=null;for(const f of walks){const y=f(x,z);if(y!=null&&(b==null||y>b))b=y;}return b;},
   blocked:(x,z)=>solids.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]),mats:MAT};}
 window.TIMBERKIT={create};})();

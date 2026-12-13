@@ -50,7 +50,7 @@ if(TIMBER.on)(()=>{try{
       m.position.set(C.CX+Math.cos(a)*R,h/2-h*.22+(o.lift||0),C.CZ+Math.sin(a)*R);m.rotation.y=r()*6;m.__pxSkip=1;m.renderOrder=-2;M.add(m);}};
     mk(9,100,120,50,74,'#6a8296','#9fb0c0',true,.62);mk(11,70,84,18,30,'#36544c','#557466',false,.8);
     /* the fir wall: instanced firs (Foliage Engine 'firwall') in a band past the playable edge, three deep, skipping the camera side */
-    try{const F=C.I&&C.I.E&&C.I.E.fol;if(F&&F.addTrees){const L=[],n=[90,150,220][gq()];for(let i=0;i<n;i++){const s=r()*3|0,t=r()*2-1,d=H-2.5+r()*9;let x,z;
+    try{const F=C.I&&C.I.E&&C.I.E.fol;if(F&&F.addTrees){const L=[],n=[160,260,360][gq()];for(let i=0;i<n;i++){const s=r()*3|0,t=r()*2-1,d=H-2.5+r()*13;let x,z;
         if(s===0){x=t*(H+6);z=-d;}else if(s===1){x=d;z=t*H;}else{x=-d;z=t*H;}if(o.gap&&o.gap(x,z))continue;L.push([x,z,.95+r()*.6]);}F.addTrees('firwall',L);}}catch(e){console.warn('firwall',e);}
     return M;}
   /* camera and fog for the timber maps (mountains far out) */
@@ -155,7 +155,14 @@ if(TIMBER.on)(()=>{try{
     const C=EDGEMAP.make({id:'timber',cx:5870,half:50,title:'Timber Town',eb:'A timber village on the mountainside',bg:'#6a7a5a',palette:GREEN,arrive:[0,40],
       hm:h=>h,hAt:(lx,lz)=>yAt(lx,lz),
       paths:[{pts:[[-7.5,-.5],[7.5,-.5]],w:11,kind:'gravel'}/* the paved square */,{pts:LANE,w:2,kind:'gravel'},{pts:LW,w:1.6,kind:'gravel'},{pts:LE,w:1.6,kind:'gravel'},{pts:LS,w:1.4,kind:'gravel'},{pts:LS2,w:1.4,kind:'gravel'}],
-      trees:firs(97,[45,75,105][gq()],(x,z)=>(Math.abs(x)<33&&z>-36)||ALLP.some(P=>segD(x,z,P)<4)||z>40,['fir','fir','fir','pep']),
+      /* a thick fir forest all round the village (Paul, 13 Dec 2026: 'ต้นสนรอบเมืองให้แน่นๆ เป็นป่าเลย'): a jittered grid, closer on High,
+         kept off the lanes, the house terraces, the hall and the square; the camera side (south) stays open past the lane so Kip is seen */
+      trees:(()=>{const r=rnd(131),t=[],sp=[4.4,3.5,2.9][gq()],K=['fir','fir','fir','fir','pine','fir','pep'];
+        for(let x=-48;x<=48;x+=sp)for(let z=-48;z<=46;z+=sp){const X=x+(r()-.5)*sp*.8,Z=z+(r()-.5)*sp*.8;
+          if(ALLP.some(P=>segD(X,Z,P)<3.2))continue;if(PADS.some(p=>Math.abs(X-p.x)<p.w/2+2.2&&Math.abs(Z-p.z)<p.d/2+2.2))continue;
+          if(Z>30&&Math.abs(X)<14)continue;if(Z>38&&Math.abs(X)<30&&r()<.6)continue;
+          const edge=Math.abs(X)>33||Z<-36;if(!edge&&r()<.35)continue;t.push({k:K[t.length%K.length],x:X,z:Z,s:(edge?.95:.8)+r()*.45});}
+        return t;})(),
       fol:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:4},
       keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
@@ -171,6 +178,9 @@ if(TIMBER.on)(()=>{try{
         [[-6,8],[6,8]].forEach(([x,z])=>K.bench(x,z,0));K.cart(-10,24,.5);K.barrel(-17.5,4.6);K.barrel(19.4,3.4);
         /* terrace walls along the contours, with gaps for the lanes */
         [[[-30,8],[-8.5,8]],[[4.5,8],[30,8]],[[-30,-9.5],[-12.5,-9.5]],[[12.5,-9.5],[30,-9.5]],[[-30,24],[-9,24]],[[2,22],[30,22]]].forEach(p=>K.wall(p,{up:.4}));
+        /* stone-paved lanes up and down the hill, low stone walls where the ground falls away, a paved square (Paul, 13 Dec 2026, Conques photo:
+           'ทางเดินในเมืองจะเป็นขึ้นลงเนิน เป็นพื้นหินปูแบบนี้') */
+        K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},
       tick:(dt,t,C)=>tickKit(C,dt),

@@ -53,7 +53,8 @@ const Q = await ev(`(()=>{const T=__TIMBER,A=T.QA,log=[];T.autoWin=true;const cl
   A.talk('bramble');clr();buildTargets();A.bench();clr();A.talk('bramble');clr();log.push('table '+st('tt_table'));
   go('tlow');A.talk('fennick');clr();buildTargets();const end=buildTargets().find(t=>/Soak/.test(t.label));if(end)end.act();
   return JSON.stringify(log);})()`);
-await pg.waitForTimeout(1500);
+/* the soak fade ends on a timer: wait for it (slow frames on software WebGL can hold it back) */
+await pg.waitForFunction(() => window.__t.ev("__TIMBER.step('tt_rocker')") !== 2, null, { timeout: 20000, polling: 500 }).catch(() => {});
 const Q2 = await ev(`(()=>{const T=__TIMBER,A=T.QA,log=[];const clr=()=>{dlgQ=[];dlgDone=null;ui.dlg.hidden=true;};const st=id=>T.step(id);log.push('rocker '+st('tt_rocker'));
   A.to('timber');A.steam();clr();A.bench();clr();A.to('tlow');A.talk('fennick');clr();log.push('rocker '+st('tt_rocker'));
   A.to('timber');A.talk('nell');clr();const P=buildTargets().filter(t=>/Nell’s plates/.test(t.label));P.forEach(p=>p.act());clr();buildTargets();A.bench();clr();A.talk('nell');clr();log.push('dresser '+st('tt_dresser'));
