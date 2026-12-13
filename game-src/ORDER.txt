@@ -221,6 +221,7 @@
 188-engine-road.js
 188-engine-building.js
 188-engine-props.js
+188-woodsign-look-lab.js
 188-engine-vehicle.js
 188-engine-life.js
 188-engine-waterlife.js

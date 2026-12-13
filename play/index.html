@@ -20814,6 +20814,15 @@ const sph=(G,r,c,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeomet
 function signTex(lines,bg,fg){const S=4,W=128*S,Hh=Math.max(1,lines.length)*26*S+10*S,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,W,Hh);
   x.strokeStyle=fg;x.lineWidth=3*S;x.strokeRect(4*S,4*S,W-8*S,Hh-8*S);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>{x.font=`bold ${16*S}px system-ui,sans-serif`;let fs=16*S;while(x.measureText(l).width>W-20*S&&fs>8*S){fs-=S;x.font=`bold ${fs}px system-ui,sans-serif`;}x.fillText(l,W/2,5*S+13*S+i*26*S);});
   const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=8;return{t,a:W/Hh};}
+const STYLE={sign:'board'};
+function woodTex(lines,base){const W=640,LH=104,H=Math.max(1,lines.length)*LH+56,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=base||'#c8905a';x.fillRect(0,0,W,H);for(let i=0;i<46;i++){x.strokeStyle='rgba(70,34,10,'+(.07+.07*(i%3))+')';x.lineWidth=1+(i%2);x.beginPath();const y=(i*29)%H;x.moveTo(0,y);x.bezierCurveTo(W*.3,y+7,W*.6,y-7,W,y+3);x.stroke();}
+  x.strokeStyle='rgba(60,28,8,.35)';x.lineWidth=2;for(let k=1;k<Math.round(H/70);k++){x.beginPath();x.moveTo(0,k*H/Math.round(H/70));x.lineTo(W,k*H/Math.round(H/70));x.stroke();}
+  const g=x.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,W*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(50,22,6,.25)');g.addColorStop(1,'rgba(36,14,4,.85)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>{const t=l.toUpperCase();let fs=i?58:80;const F=f=>(i?'italic 700 ':'900 ')+f+'px Georgia, serif';x.font=F(fs);while(x.measureText(t).width>W-150&&fs>28){fs-=2;x.font=F(fs);}
+    const y=28+LH/2+i*LH+4;x.fillStyle='rgba(255,230,190,.45)';x.fillText(t,W/2+2,y+3);x.fillStyle='#2a1608';x.fillText(t,W/2,y);});
+  for(let i=0;i<8;i++){x.fillStyle='rgba(40,20,6,.55)';x.beginPath();x.arc(i<4?14:W-14,i%4<2?14:H-14,5,0,7);x.fill();}
+  const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=8;return{t,a:W/H};}
 const K={
   /* park and street sets (Paul, 14 Nov 2026: players asked for them) */
   playground(G,o){box(G,3.2,.04,2.6,'#e8d9a8',0,.02,0);/* sand pit */
@@ -20844,7 +20853,12 @@ const K={
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xfff1c0}));bulb.position.set(.44,2.66,0);G.add(bulb);const L=new THREE.PointLight(0xffd59a,0,9,2);L.position.set(.44,2.5,0);G.add(L);G.userData.lamp={bulb,L};G.userData.foot=[-.2,-.2,.2,.2];},
   bench(G,o){const wood=o.color||'#a8744a';for(let i=0;i<3;i++)box(G,1.6,.05,.12,wood,0,.45,-.18+i*.16);for(let i=0;i<2;i++)box(G,1.6,.12,.04,wood,0,.66+i*.16,-.27);[-.68,.68].forEach(x=>{box(G,.06,.45,.5,'#2f3438',x,.22,-.05);box(G,.06,.4,.06,'#2f3438',x,.65,-.28);});G.userData.foot=[-.85,-.35,.85,.3];},
   bin(G){cyl(G,.24,.21,.8,o2(G,'#3e7d5c'),0,.4,0,12);cyl(G,.26,.26,.06,'#2a5a40',0,.83,0,12);G.userData.foot=[-.25,-.25,.25,.25];},
-  sign(G,o){const lines=o.text||[o.name||'WELCOME'],st=signTex(lines,o.bg||'#2f5a3a',o.fg||'#f5ecd8'),w=o.w||1.4,h=w/st.a;cyl(G,.05,.05,1.6+h,'#5a4030',-w/2+.08,(1.6+h)/2,-.03,6);cyl(G,.05,.05,1.6+h,'#5a4030',w/2-.08,(1.6+h)/2,-.03,6);
+  /* carved timber sign (Paul, 13 Dec 2026: the wooden sign from his farm-sign reference board, like Deco Kit signwood) */
+  signwood(G,o){const lines=(o.text||[o.name||'WELCOME']).map(String),st=woodTex(lines,o.wood),w=o.w||1.6,h=w/st.a,top=1.25+h;
+    [-w/2+.1,w/2-.1].forEach(x=>{box(G,.13,top+.08,.13,'#6e4e32',x,(top+.08)/2,-.11);box(G,.17,.05,.17,'#8e6c4c',x,top+.1,-.11);});
+    box(G,w+.04,h+.04,.07,'#6a4426',0,1.2+h/2,0);const mat=new THREE.MeshLambertMaterial({map:st.t});
+    [.036,-.036].forEach((z,i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);p.position.set(0,1.2+h/2,z);if(i)p.rotation.y=Math.PI;G.add(p);});G.userData.foot=[-w/2,-.1,w/2,.1];},
+  sign(G,o){if((o.style||STYLE.sign)==='wood')return K.signwood(G,o);const lines=o.text||[o.name||'WELCOME'],st=signTex(lines,o.bg||'#2f5a3a',o.fg||'#f5ecd8'),w=o.w||1.4,h=w/st.a;cyl(G,.05,.05,1.6+h,'#5a4030',-w/2+.08,(1.6+h)/2,-.03,6);cyl(G,.05,.05,1.6+h,'#5a4030',w/2-.08,(1.6+h)/2,-.03,6);
     const b=box(G,w,h,.06,'#3a2a20',0,1.5+h/2,0);const mat=new THREE.MeshLambertMaterial({map:st.t});[.031,-.031].forEach((z,i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w-.04,h-.04),mat);p.position.set(0,1.5+h/2,z);if(i)p.rotation.y=Math.PI;G.add(p);});G.userData.foot=[-w/2,-.1,w/2,.1];},
   busstop(G,o){box(G,2.6,.08,1.2,'#e8e2d0',0,2.3,-.1);[-1.2,1.2].forEach(x=>cyl(G,.05,.05,2.3,'#2f3a44',x,1.15,.4,6));box(G,2.5,1.6,.04,'#cfe6f0',0,1.2,-.62).material=new THREE.MeshLambertMaterial({color:0xcfe6f0,transparent:true,opacity:.45});
     box(G,1.6,.06,.36,'#a8744a',0,.48,-.4);const s=signTex(o.text||['BUS STOP'],'#1f5fae','#ffffff');const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9/s.a),new THREE.MeshLambertMaterial({map:s.t}));p.position.set(1.3,2.0,.42);G.add(p);cyl(G,.04,.04,2.4,'#2f3a44',1.3,1.2,.4,6);G.userData.foot=[-1.3,-.7,1.4,.5];},
@@ -20967,7 +20981,12 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
   along(kind,pts,sp,op){op=op||{};let carry=sp/2;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=carry;
       while(d<L){const t=d/L,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,off=op.offset||0;api.add(kind,a[0]+(b[0]-a[0])*t+nx*off,a[1]+(b[1]-a[1])*t+nz*off,Object.assign({},op,{rot:-ang+(op.turn||0)}));d+=sp;}carry=d-L;}},
   update(t){list.forEach((G,i)=>{if(G.userData.flows)G.userData.flows.forEach(f=>f.t.offset.y=t*f.spd);if(G.userData.foam)G.userData.foam.scale.setScalar(1+Math.sin(t*4+i)*.07);if(G.userData.cab)G.userData.cab.forEach(C=>{const q=(t*.03+C.userData.p)%1,u=q<.5?q*2:2-q*2,A=C.userData.a;C.position.set(A[0]+(A[2]-A[0])*u,A[1]+(A[3]-A[1])*u,C.userData.p?-.6:.6);});if(G.userData.fire){const f=G.userData.fire;f.scale.set(1+Math.sin(t*13+i)*.12,1+Math.sin(t*9+i)*.2,1);}const f=G.userData.flag;if(f){const p=f.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(x*3-t*5)*.12*x/1.5);}p.needsUpdate=true;}const l=G.userData.lamp;if(l){l.L.intensity=api.night*1.4;l.bulb.material.color.setRGB(.6+.4*api.night,.55+.4*api.night,.4+.35*api.night);}if(G.userData.bob){G.position.y=Math.sin(t*1.4+i)*.06-.05;G.rotation.z=Math.sin(t+i)*.08;}});}};return api;}
-g.PropsEngine={create,kinds:Object.keys(K)};})(typeof window!=='undefined'?window:this);
+g.PropsEngine={create,kinds:Object.keys(K),STYLE};})(typeof window!=='undefined'?window:this);
+/* Wooden signs (Paul, 13 Dec 2026: 'ป้าย sign ปรับให้เป็น wooden sign ที่ผมเคยส่ง reference ให้'): Look Lab ?woodsign.
+   Every Props Engine 'sign' (island builder signs, Brick Town welcome, edge maps...) becomes a carved timber board on two square posts
+   (burnt edges, grain, dark carved Georgia letters), like the Deco Kit 'signwood' from Paul's farm-sign board. WOODSIGN_LIVE turns it on for everyone. */
+const WOODSIGN_LIVE=false;
+try{if((WOODSIGN_LIVE&&!/[?&]nowoodsign/.test(location.search))||/[?&]woodsign\b/.test(location.search))PropsEngine.STYLE.sign='wood';}catch(e){}
 // ---------- Vehicle Engine (Paul Perth Library, lib/engines/vehicle/vehicle.js), embedded for the engine-built maps. Re-embed after engine changes. ----------
 /* Vehicle Engine (Paul Perth Library, Nov 2026) — every vehicle in the games as real low-poly toon 3D for three.js r128.
    const V=VehicleEngine.create({scene,heightAt,waterLevel:0});
