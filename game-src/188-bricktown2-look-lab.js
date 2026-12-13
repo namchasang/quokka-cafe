@@ -22,6 +22,8 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
   N.road([[-24,-24],[-38,-24]],{type:'lane',color:'#b88a5e'});
   N.build();const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
+  /* road works at Brick Town's unfinished road ends only (Paul, 13 Dec 2026: 'ขึ้นเกมได้: roadworks เฉพาะ brick town map'); the haul lane into the pit is a real end */
+  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
   // ---- ground ----
   const T=TerrainEngine.create(Object.assign({size:[134,100],center:[0,0],res:.5,heightAt:g2,seaLevel:-40,noBeach:true,detail:true,
     sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3+Math.sin(x*.05+z*.13)*.4;return Math.max(0,Math.min(1,.8+n*.5));},

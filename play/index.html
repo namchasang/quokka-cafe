@@ -23996,7 +23996,8 @@ function create(o){
     for(let i=0;i<I.length;i+=3)if(up(I[i])||up(I[i+1])||up(I[i+2]))keep.push(I[i],I[i+1],I[i+2]);gm.setIndex(keep);}
   G.terr.add(E.terr.mesh);
   /* houses and businesses: walls fit a 4 x 5 box, like the builder (Paul, 5 Dec 2026) */
-  const fit45=g=>{const f=g&&g.userData&&g.userData.foot;if(!f)return BS;const w=f[2]-f[0],d=f[3]-f[1];return w>0&&d>0?Math.min(4/w,5/d):BS;};
+  /* one scale for every house and business (Paul, 13 Dec 2026: 'ขนาดบ้านและตึก ... ให้ใช้สเกลเดียวกันทั้งหมดประมาณ 75–80%'): 78% of real size; the old 4 x 5 fit squeezed them from 29% to 134% */
+  const UNI_BS=o.uniScale||.78,fit45=g=>UNI_BS;
   /* props (the jetty is fixed; bus stops are pinned: movable, never removed) */
   E.props=PropsEngine.create(Object.assign({scene:G.props,heightAt:Hg},G0));
   doc.props.forEach(p=>{if(skip[p.k])return;const q={rot:p.k==='fence'||p.k==='jetty'?0:p.r||0};if(p.k==='fence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0);q.lines=[[p.x-c*2,p.z+s*2],[p.x+c*2,p.z-s*2]];}
@@ -25303,6 +25304,8 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
   N.road([[-24,-24],[-38,-24]],{type:'lane',color:'#b88a5e'});
   N.build();const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
+  /* road works at Brick Town's unfinished road ends only (Paul, 13 Dec 2026: 'ขึ้นเกมได้: roadworks เฉพาะ brick town map'); the haul lane into the pit is a real end */
+  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
   // ---- ground ----
   const T=TerrainEngine.create(Object.assign({size:[134,100],center:[0,0],res:.5,heightAt:g2,seaLevel:-40,noBeach:true,detail:true,
     sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3+Math.sin(x*.05+z*.13)*.4;return Math.max(0,Math.min(1,.8+n*.5));},
@@ -29974,13 +29977,24 @@ if(DSHOP.on)(()=>{
       const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
       C.root.position.set(x+px*.4-fx*.05,groundY(x,z),z+pz*.4-fz*.05);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
     return true;}
+  /* Posy talks first (Paul, 13 Dec 2026: 'ให้ posy พูด'): a longer hello on the first visit, then one short line that changes each
+     real day, then the shop opens */
+  const HELLO=[['Morning, Kip! Three pieces are on special today, 20% off. Have a squiz at the top row.'],
+    ['Back again? Tiles just came in: terracotta, Talavera, terrazzo. They go right under your tables.'],
+    ['G’day! Bought pieces wait in your café storage. Place them free any time with the Café Builder.'],
+    ['Oh, Kip! Customers love a bit of shade. Umbrellas and pergolas are over by the window.'],
+    ['Hello, love. Paths and floors are in their own tab now, timber boards to painted tiles.']];
+  function greet(){const first=!S.posyMet;S.posyMet=1;try{save();}catch(e){}
+    const L=first?[{who:'Posy',text:'Oh! You must be Kip from the café by the jetty. I’m Posy, welcome to the Deco Shop!'},{who:'Posy',text:'Umbrellas, seats, lights, floor tiles… whatever you buy here goes into your café storage.'},{who:'Posy',text:'Then open the Café Builder and pop it out front. Have a look around!'}]
+      :[{who:'Posy',text:HELLO[((typeof RDAY==='function'?RDAY():0)%HELLO.length+HELLO.length)%HELLO.length][0]}];
+    say(L,open);}
   function open(){if(window.__CAFEB&&__CAFEB.shopAlone&&__CAFEB.shopAlone())return;
     say([{who:'Posy',text:'G’day, Kip! Everything here goes in your café storage. Pop it out front any time with the Café Builder.'}]);}
-  DSHOP.open=open;
+  DSHOP.open=open;DSHOP.greet=greet;
   /* wait for the island and the Fresh Market (it picks its spot first), then build */
   let tries=0;(function wait(){try{const F=window.__FRESH;if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!DSHOP.g&&(!F||!F.on||F.g||tries>20)){if(build())return;}}catch(e){console.warn('decoshop',e);}tries++;setTimeout(wait,1500);})();
   let lt=performance.now();setInterval(()=>{try{const vis=zoneOf(camTarget.x)==='island';if(DSHOP.g)DSHOP.g.visible=vis;if(DSHOP.C){DSHOP.C.root.visible=vis;const nw=performance.now();DSHOP.C.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;}}catch(e){}},100);
-  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(DSHOP.g&&!VISIT&&zoneOf(player.x)==='island')T.push({x:DSHOP.front[0],z:DSHOP.front[1],r:2,label:'🛒 Deco Shop · decor for the café',act:open});}catch(e){}return T;};
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(DSHOP.g&&!VISIT&&zoneOf(player.x)==='island')T.push({x:DSHOP.front[0],z:DSHOP.front[1],r:2,label:'🛒 Deco Shop · talk to Posy',act:greet});}catch(e){}return T;};
 })();
 // ---------- Rottnest Main Jetty from the Wharf Engine (Paul, 13 Dec 2026: 'ทำ wharf engine สำหรับพัฒนาท่าเรือที่เกาะ rottnest ให้สมจริงและเดินเข้าออกได้จริง') ----------
 // Look Lab ?wharf2 (or #wharf2); WHARF2_LIVE turns it on for everyone. The old narrow jetty (part 017 deck + legs, part 023 harbour

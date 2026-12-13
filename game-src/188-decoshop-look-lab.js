@@ -59,11 +59,22 @@ if(DSHOP.on)(()=>{
       const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
       C.root.position.set(x+px*.4-fx*.05,groundY(x,z),z+pz*.4-fz*.05);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
     return true;}
+  /* Posy talks first (Paul, 13 Dec 2026: 'ให้ posy พูด'): a longer hello on the first visit, then one short line that changes each
+     real day, then the shop opens */
+  const HELLO=[['Morning, Kip! Three pieces are on special today, 20% off. Have a squiz at the top row.'],
+    ['Back again? Tiles just came in: terracotta, Talavera, terrazzo. They go right under your tables.'],
+    ['G’day! Bought pieces wait in your café storage. Place them free any time with the Café Builder.'],
+    ['Oh, Kip! Customers love a bit of shade. Umbrellas and pergolas are over by the window.'],
+    ['Hello, love. Paths and floors are in their own tab now, timber boards to painted tiles.']];
+  function greet(){const first=!S.posyMet;S.posyMet=1;try{save();}catch(e){}
+    const L=first?[{who:'Posy',text:'Oh! You must be Kip from the café by the jetty. I’m Posy, welcome to the Deco Shop!'},{who:'Posy',text:'Umbrellas, seats, lights, floor tiles… whatever you buy here goes into your café storage.'},{who:'Posy',text:'Then open the Café Builder and pop it out front. Have a look around!'}]
+      :[{who:'Posy',text:HELLO[((typeof RDAY==='function'?RDAY():0)%HELLO.length+HELLO.length)%HELLO.length][0]}];
+    say(L,open);}
   function open(){if(window.__CAFEB&&__CAFEB.shopAlone&&__CAFEB.shopAlone())return;
     say([{who:'Posy',text:'G’day, Kip! Everything here goes in your café storage. Pop it out front any time with the Café Builder.'}]);}
-  DSHOP.open=open;
+  DSHOP.open=open;DSHOP.greet=greet;
   /* wait for the island and the Fresh Market (it picks its spot first), then build */
   let tries=0;(function wait(){try{const F=window.__FRESH;if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!DSHOP.g&&(!F||!F.on||F.g||tries>20)){if(build())return;}}catch(e){console.warn('decoshop',e);}tries++;setTimeout(wait,1500);})();
   let lt=performance.now();setInterval(()=>{try{const vis=zoneOf(camTarget.x)==='island';if(DSHOP.g)DSHOP.g.visible=vis;if(DSHOP.C){DSHOP.C.root.visible=vis;const nw=performance.now();DSHOP.C.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;}}catch(e){}},100);
-  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(DSHOP.g&&!VISIT&&zoneOf(player.x)==='island')T.push({x:DSHOP.front[0],z:DSHOP.front[1],r:2,label:'🛒 Deco Shop · decor for the café',act:open});}catch(e){}return T;};
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(DSHOP.g&&!VISIT&&zoneOf(player.x)==='island')T.push({x:DSHOP.front[0],z:DSHOP.front[1],r:2,label:'🛒 Deco Shop · talk to Posy',act:greet});}catch(e){}return T;};
 })();
