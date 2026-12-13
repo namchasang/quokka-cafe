@@ -32,6 +32,6 @@ if(GUSDESK.on){
       scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const p=o.geometry.parameters;if(Math.hypot(o.position.x-HB.x,o.position.z-HB.z)>1.2)return;
         if((o.geometry.type==='PlaneGeometry'&&Math.abs(p.width-1.4)<.01&&Math.abs(p.height-.75)<.01)||(o.geometry.type==='BoxGeometry'&&Math.abs(p.width-.12)<.01&&Math.abs(p.height-1.6)<.01))o.visible=false;});
       for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(Math.abs((c.x1+c.x2)/2-HB.x)<.3&&Math.abs((c.z1+c.z2)/2-HB.z)<.3&&Math.abs(c.x2-c.x1-1.5)<.05)colliders.splice(i,1);}}
-    if(gus&&gus.mesh&&typeof IBMAP!=='undefined'&&IBMAP.done){const p=gus.mesh.position;gus.gy=Math.max(0,IBMAP.groundAt(p.x,p.z));}
+    if(gus&&gus.mesh&&typeof IBMAP!=='undefined'&&IBMAP.done){const p=gus.mesh.position;let wh=null;try{wh=WHARF2.W&&WHARF2.W.h(p.x,p.z);}catch(e){}gus.gy=wh!=null?wh:Math.max(0,IBMAP.groundAt(p.x,p.z));/* on the wharf deck: never drop to the sea floor (Paul, 13 Dec 2026) */}
   }catch(e){}},500);
 }
