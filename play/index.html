@@ -32769,7 +32769,9 @@ if(POSTIE.on){
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
     if(z==='island'){/* on the wharf plaza by a lantern (Paul, 13 Dec 2026: 'ย้าย postie ken ไปยืนแถวๆ wharf plaza') */
-      const W=window.__WPZ,sl=W&&W.slab;if(sl){const du=sl.DEP/2-1.15,dv=sl.WID/2-1.5;return[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv];}
+      const W=window.__WPZ,sl=W&&W.slab;if(sl){/* the lantern corner at the top of the screen (smallest z), same column as the first spot (Paul, 13 Dec 2026: 'ย้าย ken ขึ้นไปข้างบนติดเสาไฟ') */
+        const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
+        const cs=[[A,B],[-A,B],[A,-B],[-A,-B]].map(q=>at(q[0],q[1]));const col=cs.filter(c=>Math.abs(c[0]-first[0])<2.5);return (col.length?col:cs).sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}

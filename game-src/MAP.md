@@ -331,6 +331,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cbd2-look-lab.js | 32269-32343 | 9 | CBD2_LIVE, CBD2 |
 | 188-edgemaps2-look-lab.js | 32344-32563 | 35 |  |
 | 188-worldmap2-look-lab.js | 32564-32751 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 32752-32833 | 9 | POSTIE |
-| 188-timbertown-look-lab.js | 32834-33313 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33314-33335 | 3 | SHOT |
+| 188-postie.js | 32752-32835 | 9 | POSTIE |
+| 188-timbertown-look-lab.js | 32836-33315 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33316-33337 | 3 | SHOT |
