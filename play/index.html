@@ -26090,10 +26090,10 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   const freoTownOpen=()=>{try{return (typeof freoUnlocked!=='function'||freoUnlocked())&&(typeof hasPass!=='function'||hasPass());}catch(e){return true;}};
   RAIL2.townLock=k=>{const S0=ST[k];if(S0.lock)return S0.lock;if(S0.town==='freo'&&!freoTownOpen())return typeof hasPass==='function'&&!hasPass()?'Fremantle needs the Perth Pass':'Fremantle opens later in the story';return null;};
   function ferryToStation(){if(typeof rideLog==='function')rideLog('ferry','freo');toast('Ferry to Fremantle…',1.6);
-    fadeTo(ST.fre.x,1.1,'Fremantle Station · trains only for now',()=>{try{tripEnsure(ST.fre.z);}catch(e){}S.time+=HUBS.ferry.mins||35;});}
+    fadeTo(ST.fre.x,1.1,'Fremantle Station',()=>{try{tripEnsure(ST.fre.z);}catch(e){}S.time+=HUBS.ferry.mins||35;});}
   {const _oh=openHub;openHub=function(mode,from){if(mode!=='ferry')return _oh.apply(this,arguments);const _ot=openTravel;
-    openTravel=function(t,sub,opts,cta){opts=(opts||[]).map(o=>{if(!o||o.id!=='freo'||o.here)return o;if(freoTownOpen())return o;if(o.lock&&!brickOn())return o;
-        return Object.assign({},o,{id:'r2freferry',name:'Fremantle Station · trains',lock:null,note:'About '+(HUBS.ferry.mins||35)+' min · for the trains (the town is still locked)',ride:ferryToStation});});
+    openTravel=function(t,sub,opts,cta){opts=(opts||[]).map(o=>{if(!o||o.id!=='freo'||o.here)return o;/* Paul, 13 Dec 2026: the ferry to Fremantle always lands at Fremantle Station, never in the town map (the town is reached through the station gate) */
+        return Object.assign({},o,{id:'r2freferry',name:'Fremantle Station · trains',lock:null,note:'About '+(HUBS.ferry.mins||35)+' min · trains to Brick Town and Perth; the town is through the station gate',ride:ferryToStation});});
       return _ot.call(this,t,sub,opts,cta);};
     try{return _oh.apply(this,arguments);}finally{openTravel=_ot;}};}
   RAIL2.ferryToStation=ferryToStation;
@@ -28982,6 +28982,16 @@ const FERRY_CLOSED=/[?&#]allstories\b/.test(location.search+location.hash)?{}:{s
    if(z==='island'&&t&&/^Ferry/.test(t.label||'')&&typeof gus!=='undefined'&&gus)return{x:gus.x,z:gus.z,label:'Talk to Gus · ferry to Fremantle Station'};
    if(!t&&z==='brk'){try{const s=HUBS.train.stops.brk;if(s)return{x:s.x,z:s.z,label:'Brick Town Station · train home to build'};}catch(e){}}
    return t;};}
+/* Paul, 13 Dec 2026: 'คุยกับ gus แล้วถ้าจะไป fremantle ให้แก้เป็นไปลง fremantle train station เท่านั้น ไม่ลงใน map fremantle'.
+   Every ferry ride to Fremantle (any hubGo('ferry','freo'), not only the jetty menu) lands at Fremantle Station; the town is reached
+   through the station gate (Perth Pass check there). Quest texts say Fremantle Station. */
+(()=>{try{if(typeof RAIL2==='undefined'||!RAIL2.ferryToStation)return;}catch(e){return;}
+  const _hg=hubGo;hubGo=function(mode,z){try{if(mode==='ferry'&&z==='freo'&&zoneOf(player.x)!=='freo'&&!transit&&!VISIT){RAIL2.ferryToStation();return;}}catch(e){}return _hg.apply(this,arguments);};
+  const fix=t=>typeof t==='string'?t.replace(/ferry to Fremantle(?! Station)/g,'ferry to Fremantle Station').replace(/Ferry to Fremantle(?! Station)/g,'Ferry to Fremantle Station'):t;
+  const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();try{if(D.brick&&!D.brick.__fs){D.brick.__fs=1;D.brick.chapters.forEach(c=>{c.intro=fix(c.intro);c.outro=fix(c.outro);c.steps.forEach(st=>{if(Array.isArray(st)&&typeof st[0]==='string')st[0]=fix(st[0]);});});}}catch(e){}return D;};
+  const _st=storyTarget;storyTarget=function(){const t=_st.apply(this,arguments);if(t&&t.label)t.label=fix(t.label);return t;};
+})();
+
 // ---------- Fresh Market on Rottnest (Paul, 12 Dec 2026: 'ส่วนขายปลา แก้ให้ขายที่ร้าน fresh market บนเกาะ (สร้างใหม่)') ----------
 // Look Lab ?fresh (live since Paul, 13 Dec 2026 "ขึ้นเกมได้: fresh"; ?nofresh = off). A small open market stall near Kip's café: striped awning, a counter
 // with fish on ice, produce crates and a FRESH MARKET sign, run by Sandy the gull fishmonger (Anime Character Engine). '🐟 Sell fish ·

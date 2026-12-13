@@ -22,3 +22,13 @@ const FERRY_CLOSED=/[?&#]allstories\b/.test(location.search+location.hash)?{}:{s
    if(z==='island'&&t&&/^Ferry/.test(t.label||'')&&typeof gus!=='undefined'&&gus)return{x:gus.x,z:gus.z,label:'Talk to Gus · ferry to Fremantle Station'};
    if(!t&&z==='brk'){try{const s=HUBS.train.stops.brk;if(s)return{x:s.x,z:s.z,label:'Brick Town Station · train home to build'};}catch(e){}}
    return t;};}
+/* Paul, 13 Dec 2026: 'คุยกับ gus แล้วถ้าจะไป fremantle ให้แก้เป็นไปลง fremantle train station เท่านั้น ไม่ลงใน map fremantle'.
+   Every ferry ride to Fremantle (any hubGo('ferry','freo'), not only the jetty menu) lands at Fremantle Station; the town is reached
+   through the station gate (Perth Pass check there). Quest texts say Fremantle Station. */
+(()=>{try{if(typeof RAIL2==='undefined'||!RAIL2.ferryToStation)return;}catch(e){return;}
+  const _hg=hubGo;hubGo=function(mode,z){try{if(mode==='ferry'&&z==='freo'&&zoneOf(player.x)!=='freo'&&!transit&&!VISIT){RAIL2.ferryToStation();return;}}catch(e){}return _hg.apply(this,arguments);};
+  const fix=t=>typeof t==='string'?t.replace(/ferry to Fremantle(?! Station)/g,'ferry to Fremantle Station').replace(/Ferry to Fremantle(?! Station)/g,'Ferry to Fremantle Station'):t;
+  const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();try{if(D.brick&&!D.brick.__fs){D.brick.__fs=1;D.brick.chapters.forEach(c=>{c.intro=fix(c.intro);c.outro=fix(c.outro);c.steps.forEach(st=>{if(Array.isArray(st)&&typeof st[0]==='string')st[0]=fix(st[0]);});});}}catch(e){}return D;};
+  const _st=storyTarget;storyTarget=function(){const t=_st.apply(this,arguments);if(t&&t.label)t.label=fix(t.label);return t;};
+})();
+
