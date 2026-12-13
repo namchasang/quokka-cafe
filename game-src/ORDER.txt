@@ -234,6 +234,7 @@
 188-engine-stationkit.js
 188-engine-decokit.js
 188-engine-garden.js
+188-engine-wharf.js
 188-engine-islandmap.js
 188-lushisland-look-lab.js
 188-groves-look-lab.js
@@ -300,6 +301,7 @@
 188-story-phase1.js
 188-freshmarket-look-lab.js
 188-decoshop-look-lab.js
+188-wharf2-look-lab.js
 188-hq-rottnest.js
 188-menu-words.js
 188-map2.js

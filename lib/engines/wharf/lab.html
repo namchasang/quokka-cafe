@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wharf Lab · Rottnest jetty</title>
 <style>body{margin:0;overflow:hidden;background:#9fd3ea;font-family:system-ui,sans-serif}#ui{position:fixed;left:10px;top:10px;background:rgba(20,28,40,.84);color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;max-width:300px;max-height:90vh;overflow:auto}
 #ui b{font-size:14px}#ui label{display:block;margin:4px 0;cursor:pointer}#ui button{margin:6px 6px 0 0;padding:6px 10px;border:0;border-radius:8px;background:#3e7d5c;color:#fff;font-weight:600;cursor:pointer}#ui input[type=range]{width:130px;vertical-align:middle}#fps{opacity:.75;margin-top:6px}</style></head><body>
-<div id="ui"><b>Wharf Lab · Rottnest jetty</b><div style="opacity:.8;margin:4px 0 6px">Timber wharf on piles: T-head, shelter, kiosk, lamps, flag, pontoon on the tide, gangway, boats, gulls. Walk Kip with W A S D.</div><div id="ctl"></div><button id="bTop">Top view</button><button id="bLow">Low view</button><div id="fps"></div></div>
+<div id="ui"><b>Wharf Lab · Rottnest jetty</b><div style="opacity:.8;margin:4px 0 6px">Timber wharf on piles with a boardwalk across the beach to the grass: T-head, shelter, kiosk, lamps, flag, pontoon on the tide, boats, gulls. Walk Kip with W A S D.</div><div id="ctl"></div><button id="bTop">Top view</button><button id="bLow">Low view</button><div id="fps"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>/* Terrain Engine (Paul Perth Library, Nov 2026) — natural ground for three.js r128.
@@ -522,7 +522,8 @@ window.ANIME_CHARS={create,CAST,rim:RIM,ink:INK};})();
    W.solids [[x,z,r]...] posts, shelter, kiosk, lamps Kip walks round.   W.berths [{x,z,ang,kind}] ferry / boat berths.
    W.spots {fish:[[x,z,ang]...], kiosk:[x,z], shelter:[x,z], pontoon:[x,z], end:[x,z], shore:[x,z]}.
    Units: game units (about metres). Local frame: +x runs out from the shore along the wharf, +z to its left; ang turns it.
-   gammaOut: the host has no sRGB output step (the game); colours then match the lab. */
+   gammaOut: the host has no sRGB output step (the game); colours then match the lab. mirror: the host scene is mirrored (the game's
+   island): signs flip back so their words read the right way. */
 (function(){'use strict';
 function create(o){o=o||{};const GAMMA=!!o.gammaOut,SEA=o.seaLevel||0,H0=o.heightAt||(()=>-3);
 const root=new THREE.Group();root.name='wharf';
@@ -543,8 +544,18 @@ const solids=[],berths=[],spots={fish:[]},lamps=[],gulls=[],boats=[],ropes=[],fl
 const api={root,solids,berths,spots,
   build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});P=op;F={x:op.x,z:op.z,a:op.ang||0};
     const W=op.width,Lp=op.len,HL=op.head.len,HW=op.head.width,DY=SEA+op.deck,G=grp(op.x,0,op.z,-(op.ang||0));
-    const y0=Math.max(SEA+.25,Math.min(DY,H0(op.x,op.z)));const RAMP=Math.min(6,Lp*.25);
-    const deckY=lx=>lx>=RAMP?DY:y0+(DY-y0)*(lx/RAMP);D={W,Lp,HL,HW,DY,y0,RAMP,deckY,G};
+    let y0=Math.max(SEA+.25,Math.min(DY,H0(op.x,op.z)));const RAMP=Math.min(6,Lp*.25);
+    const deckY=lx=>lx>=RAMP?DY:y0+(DY-y0)*(lx/RAMP);
+    /* shore boardwalk (Paul, 13 Dec 2026: 'ให้ทางเดินไม้ยาวเลยหาดทราย แล้วมาสุดตรงพื้นหญ้า'): low planks from the wharf back over the
+       water's edge and the whole beach to the grass, so walkers step straight off the lawn. op.beach = beach depth past the waterline
+       (default 5.5), op.shoreLen forces a length, 0 turns it off. */
+    let SW=0;const wyS=[];if(op.shoreLen!==0){let s0=0;for(let s=0;s<40;s+=.25){if(H0(wx(-s,0),wz(-s,0))>SEA+.02){s0=s;break;}s0=s;}
+      SW=op.shoreLen!=null?op.shoreLen:Math.min(36,s0+(op.beach!=null?op.beach:5.5));}
+    for(let i=0;i<=Math.ceil(SW/.5);i++){const lx=-i*.5;let g=-1e9;for(let k=-1;k<=1;k++)g=Math.max(g,H0(wx(lx,k*W/2),wz(lx,k*W/2)));wyS.push(Math.max(SEA+.25,g+.16));}
+    for(let r=0;r<3;r++)for(let i=1;i<wyS.length-1;i++)wyS[i]=Math.max(wyS[i],(wyS[i-1]+wyS[i]+wyS[i+1])/3);
+    if(SW>0)y0=Math.min(DY,wyS[0]);
+    const walkY=lx=>{const f=Math.min(wyS.length-1.001,Math.max(0,-lx/.5)),i=Math.floor(f),u=f-i;return wyS[i]+(wyS[i+1]-wyS[i])*u;};
+    D={W,Lp,HL,HW,DY,y0,RAMP,deckY,G,SW,walkY};
     const bed=(lx,lz)=>Math.min(SEA-.4,H0(wx(lx,lz),wz(lx,lz)));
     /* piles: round timber, wet green foot, a white barnacle band at the waterline, dry grey top */
     const pile=(lx,lz,top,r)=>{r=r||.17;const b=bed(lx,lz)-.3,wet=SEA+.25;CY(G,r,r*1.06,Math.max(.05,wet-b),'#3f4a33',lx,b,lz,9);CY(G,r*1.04,r*1.04,.22,'#ddd6c0',lx,wet-.1,lz,9);
@@ -557,8 +568,15 @@ const api={root,solids,berths,spots,
       for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(['#b08a62','#a07c58','#bb966c','#9a7854'][i%4]).multiplyScalar(k);im.setColorAt(i,L2(c.clone()));}
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.name=id;G.add(im);return im;};
     plank(0,Lp,-W/2,W/2,deckY,'deck');
+    /* the shore boardwalk: sleepers on short stumps (piles where it still crosses water), planks, low rope posts both sides */
+    if(SW>0){const SWW=W-.2;plank(-SW,0,-SWW/2,SWW/2,walkY,'boardwalk');
+      for(let lx=-SW+.4;lx<0;lx+=1.5){const y=walkY(lx),gr=H0(wx(lx,0),wz(lx,0));B(G,.22,.12,SWW+.2,'#5e4e3c',lx,y-.15,0);
+        [-1,1].forEach(sd=>{const z=sd*(SWW/2-.1),g=Math.min(gr,y-.2);if(g<SEA)pile(lx,z,y-.2,.12);else CY(G,.09,.1,Math.max(.05,y-.2-g+.15),'#7d6e5a',lx,g-.15,z,7);});}
+      [-1,1].forEach(sd=>{const z=sd*(SWW/2+.08);let prev=null;for(let lx=-SW+.3;lx<=0;lx+=1.8){const y=walkY(lx);CY(G,.06,.07,.7,'#8a7a62',lx,y-.15,z,7);
+        if(prev){const a=new THREE.Vector3(prev[0],prev[1]+.48,z),b=new THREE.Vector3(lx,y+.48,z),mid=a.clone().add(b).multiplyScalar(.5);mid.y-=.06;
+          const cv=new THREE.QuadraticBezierCurve3(a,mid,b),rp=new THREE.Mesh(new THREE.TubeGeometry(cv,6,.022,4),M('#c9b48a'));G.add(rp);}prev=[lx,y];}});}
     /* stone abutment at the shore */
-    for(let i=0;i<5;i++)for(let j=0;j<2;j++)B(G,1.1,.55,(W+2)/5-.06,['#bfb08e','#b3a483','#c9bb98'][(i+j)%3],.4+j*.2,y0-.6-j*.5,-(W+2)/2+(i+.5)*(W+2)/5);
+    if(!SW)for(let i=0;i<5;i++)for(let j=0;j<2;j++)B(G,1.1,.55,(W+2)/5-.06,['#bfb08e','#b3a483','#c9bb98'][(i+j)%3],.4+j*.2,y0-.6-j*.5,-(W+2)/2+(i+.5)*(W+2)/5);
     /* kerbs and handrails along the approach; a gap where the head starts */
     [-1,1].forEach(s=>{for(let lx=0;lx<Lp;lx+=2){const ya=deckY(lx),yb=deckY(Math.min(Lp,lx+2)),mid=(ya+yb)/2,len=Math.min(2,Lp-lx);
         const k=new THREE.Mesh(new THREE.BoxGeometry(len,.12,.14),M('#6a5440'));k.position.set(lx+len/2,mid+.06,s*(W/2-.07));k.rotation.z=Math.atan2(yb-ya,len);k.castShadow=true;G.add(k);
@@ -590,7 +608,7 @@ const api={root,solids,berths,spots,
     /* ticket kiosk where the approach meets the head */
     const kx=hx1+1.1,kz=W/2+1.6,K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,'#c8443a',0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
     const sg=document.createElement('canvas');sg.width=256;sg.height=64;{const c=sg.getContext('2d');c.fillStyle='#1d3a6e';c.fillRect(0,0,256,64);c.fillStyle='#f6f2e8';c.font='bold 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('FERRY TICKETS',128,34);}
-    const st=new THREE.CanvasTexture(sg);st.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:st}));sm.position.set(0,1.85,-.77);sm.rotation.y=Math.PI;K.add(sm);
+    const st=new THREE.CanvasTexture(sg);st.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:st}));sm.position.set(0,1.85,-.77);sm.rotation.y=Math.PI;if(o.mirror)sm.scale.x=-1;K.add(sm);
     solids.push([wx(kx,kz),wz(kx,kz),1.1]);spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
     /* lamp posts along the approach (alternate sides) and on the head */
     const lamp=(lx,lz,y)=>{const Lg=grp(lx,y,lz,(Math.sign(lz)||1)*Math.PI/2,G);/* the arm leans in over the deck */CY(Lg,.05,.07,3.0,'#2e3a44',0,0,0,8,true);B(Lg,.5,.05,.05,'#2e3a44',.2,2.95,0);const hd=mesh(new THREE.BoxGeometry(.24,.3,.24),MG('#ffd890'),.42,2.7,0,Lg);
@@ -637,11 +655,13 @@ const api={root,solids,berths,spots,
       mesh(new THREE.SphereGeometry(.08,8,6),M('#f6f6f2'),.17,.2,0,Gl);const bk=mesh(new THREE.ConeGeometry(.025,.1,5),M('#e8b030'),.27,.19,0,Gl);bk.rotation.z=-Math.PI/2;
       const w1=mesh(gw,M('#a8b0b6'),-.02,.14,.12,Gl),w2=mesh(gw,M('#a8b0b6'),-.02,.14,-.12,Gl);[-.04,.04].forEach(z=>CY(Gl,.012,.012,.1,'#e8b030',0,0,z,4));
       gulls.push({g:Gl,home:p,w1,w2,st:'sit',tm:3+rnd()*14,ph:rnd()*6,cx:hx1+HL/2,cz:0,r:6+rnd()*5,dir:rnd()<.5?-1:1});}
-    spots.end=[wx(hx2-1,0),wz(hx2-1,0)];spots.shore=[wx(-1.5,0),wz(-1.5,0)];
+    spots.end=[wx(hx2-1,0),wz(hx2-1,0)];spots.shore=[wx(-(D.SW||0)-1.5,0),wz(-(D.SW||0)-1.5,0)];
     return api;},
   /* where Kip can stand: the approach (inside the rails), the head, the gangway and the pontoon; null elsewhere */
   h(x,z){if(!D)return null;const[lx,lz]=toL(x,z),{W,Lp,HL,HW,DY,deckY}=D,m=.28;
-    if(lx>=-.6&&lx<=Lp&&Math.abs(lz)<=W/2-m)return deckY(Math.max(0,lx));
+    if(lx>=0&&lx<=Lp&&Math.abs(lz)<=W/2-m)return deckY(lx);
+    if(D.SW>0&&lx>=-D.SW-.3&&lx<0&&Math.abs(lz)<=W/2-.1-m)return D.walkY(Math.max(-D.SW,lx));
+    if(lx>=-.6&&lx<0&&Math.abs(lz)<=W/2-m)return deckY(0);
     if(lx>=Lp&&lx<=Lp+HL-.15&&Math.abs(lz)<=HW/2-m)return DY;
     if(pont){const gx=pont.px;if(Math.abs(lx-gx)<=.55&&lz>=HW/2-m&&lz<=HW/2+pont.gl){const u=(lz-HW/2)/pont.gl;return DY+(pont.y+.2-DY)*Math.max(0,u);}
       if(Math.abs(lx-pont.px)<=pont.pl/2-.15&&Math.abs(lz-pont.pz)<=pont.pw/2-.15)return pont.y+.2;}
