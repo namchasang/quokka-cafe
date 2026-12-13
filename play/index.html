@@ -24494,6 +24494,19 @@ const RACE={on:false,cps:[],path:[],cum:[],ai:[],k:0,t:0,count:0,done:false,g:nu
   (function wait(){if(typeof BOAT!=='undefined'&&BOAT.g&&BOAT.dock&&typeof BOATS!=='undefined'&&BOATS.use){const _tg=cbdTargets;cbdTargets=function(T){_tg(T);
         if(!RACE.on&&!BOAT.on&&zoneOf(player.x)==='island'&&!VISIT)T.push({x:BOAT.dock.x+1.2,z:BOAT.dock.z+1.2,r:1.6,label:'🏁 Boat race round Rottnest',act:openRace});};return;}setTimeout(wait,800);})();
 })();
+// ---------- Boat home to the café (Paul, 13 Dec 2026: 'พอจอดเรือแล้วให้ kip ขึ้นมายืนหน้าร้าน cafe เลย เพราะของเดิมจะติดที่ท่าเรือ') ----------
+// When Kip ties up any boat (tour boat, own boat, jet ski, after a race) on Rottnest, a quick fade puts him on his feet in front
+// of the café (the new-game start spot, café-local 0,2.9, nudged to free ground). Fast travel / bus / train (boatPark, transit on)
+// are left alone. ?boatjetty = old (stay on the jetty).
+var BOATHOME_LIVE=true;
+if(BOATHOME_LIVE&&!/[?&#]boatjetty\b/.test(location.search+location.hash)){
+  let was=false;
+  function home(){if(transit||VISIT||zoneOf(player.x)!=='island')return;transit=true;fadeTarget=.95;
+    setTimeout(()=>{try{player.x=IWx(0,2.9);player.z=IWz(0,2.9);try{const f=freeNear(player.x,player.z);player.x=f[0];player.z=f[1];}catch(e){}
+      player.bike=false;updateCamera(0,true);save();}catch(e){}fadeTarget=0;transit=false;toast('⚓ Boat tied up. Back at the café!',2);},380);}
+  setInterval(()=>{try{if(typeof BOAT==='undefined'||!running)return;const on=!!BOAT.on;if(was&&!on&&!transit)home();was=on;}catch(e){}},120);
+  window.__BOATHOME={home};
+}
 // ---------- Bus stops and stations on the engine-built Rottnest (Paul, 22 Nov 2026: "สถานีรถไฟกับบัสที่ rottnest ขึ้นไม่ได้") ----------
 // Since the island is the Island Builder map, the old BUS signs are hidden with the old scenery and players only see the builder's
 // own bus stops and station huts. The ride points still sat at the old spots (up to ~18 units away), so nothing happened at the stops
@@ -28445,7 +28458,7 @@ body.hud2 #takeMeBtn[hidden]{display:none!important}
 body.hud2 #movePad{right:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u)*14)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*14)!important;width:calc(var(--h2u)*172)!important;height:calc(var(--h2u)*172)!important;
   background:radial-gradient(circle,rgba(60,70,60,.42) 0 66%,rgba(40,48,40,.5) 67%)!important;box-shadow:0 0 0 calc(var(--h2u)*5) #a8703f,0 0 0 calc(var(--h2u)*8) #6e4220,0 6px 14px rgba(0,0,0,.3)!important}
 body.hud2 #movePad .nub{width:calc(var(--h2u)*70)!important;height:calc(var(--h2u)*70)!important;margin:calc(var(--h2u)*-35) 0 0 calc(var(--h2u)*-35)!important;background:rgba(255,255,255,.16)!important;box-shadow:0 0 0 calc(var(--h2u)*2) rgba(255,255,255,.35)!important;
-  display:grid;place-items:center;padding:calc(var(--h2u)*12)}
+  display:grid;place-items:center;padding:calc(var(--h2u)*12);box-sizing:border-box!important}
 body.hud2 #movePad .nub svg{width:100%;height:100%}
 body.hud2 #movePad .keys{position:absolute;left:0;right:0;top:calc(var(--h2u)*-24);text-align:center;font:600 calc(var(--h2u)*12) Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 /* action, ride, friend and camera buttons as wood rounds */
@@ -28959,6 +28972,7 @@ var HQROT_LIVE=true;
 if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
   const css=document.createElement('style');css.textContent=
     '#cafeOv #cfTabs{display:none!important}'+
+    '#cf2Sets{display:none!important}'+
     '#cfDeco{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px;padding:12px;border-radius:16px;background:#f6ebd3;box-shadow:inset 0 0 0 2px #ecdbb8}'+
     '#cfDeco h3{grid-column:1/-1;margin:0;font:700 13px Fredoka,Mitr,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a0661e}'+
     '#cfDeco button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid #e2cfa8;background:#fffaf0;cursor:pointer;box-shadow:0 3px 0 #d9c39a;color:#3d2717;font:700 15px Fredoka,Mitr,sans-serif}'+
@@ -28981,6 +28995,9 @@ if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
         const sb=old('hq-cafeshop');box.querySelector('.shop').hidden=!sb;box.querySelector('.shop').onclick=()=>{const b=old('hq-cafeshop');if(b)b.click();};
         if(!old('hq-cafeb'))box.hidden=true;}}catch(e){}
     return r;};
+  /* Paul, 13 Dec 2026: umbrella seat sets and island businesses are hidden in Café HQ (sets already bought stay out front, owned tills still pay) */
+  if(typeof renderWish==='function'){const _rw=renderWish;renderWish=function(){const r=_rw.apply(this,arguments);try{const L=document.getElementById('wishList');
+      L.querySelectorAll('[id^="bizbuy-"]').forEach((b,i)=>{const d=b.closest('.wi');if(!d)return;if(i===0){const e=d.previousElementSibling;if(e&&e.classList.contains("eyebrow"))e.style.display="none";}d.style.display="none";});}catch(e){}return r;};}
   /* the teleport button stays only when Kip is away from the café */
   if(typeof hqTpButton==='function'){const _tp=hqTpButton;hqTpButton=function(){const r=_tp.apply(this,arguments);try{const b=document.getElementById('cfTp');if(b&&b.disabled)b.hidden=true;}catch(e){}return r;};}
   /* branch lots that are not owned no longer offer themselves */

@@ -8,6 +8,7 @@ var HQROT_LIVE=true;
 if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
   const css=document.createElement('style');css.textContent=
     '#cafeOv #cfTabs{display:none!important}'+
+    '#cf2Sets{display:none!important}'+
     '#cfDeco{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px;padding:12px;border-radius:16px;background:#f6ebd3;box-shadow:inset 0 0 0 2px #ecdbb8}'+
     '#cfDeco h3{grid-column:1/-1;margin:0;font:700 13px Fredoka,Mitr,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a0661e}'+
     '#cfDeco button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid #e2cfa8;background:#fffaf0;cursor:pointer;box-shadow:0 3px 0 #d9c39a;color:#3d2717;font:700 15px Fredoka,Mitr,sans-serif}'+
@@ -30,6 +31,9 @@ if(HQROT_LIVE&&!/[?&#]branches\b/.test(location.search+location.hash)){
         const sb=old('hq-cafeshop');box.querySelector('.shop').hidden=!sb;box.querySelector('.shop').onclick=()=>{const b=old('hq-cafeshop');if(b)b.click();};
         if(!old('hq-cafeb'))box.hidden=true;}}catch(e){}
     return r;};
+  /* Paul, 13 Dec 2026: umbrella seat sets and island businesses are hidden in Café HQ (sets already bought stay out front, owned tills still pay) */
+  if(typeof renderWish==='function'){const _rw=renderWish;renderWish=function(){const r=_rw.apply(this,arguments);try{const L=document.getElementById('wishList');
+      L.querySelectorAll('[id^="bizbuy-"]').forEach((b,i)=>{const d=b.closest('.wi');if(!d)return;if(i===0){const e=d.previousElementSibling;if(e&&e.classList.contains("eyebrow"))e.style.display="none";}d.style.display="none";});}catch(e){}return r;};}
   /* the teleport button stays only when Kip is away from the café */
   if(typeof hqTpButton==='function'){const _tp=hqTpButton;hqTpButton=function(){const r=_tp.apply(this,arguments);try{const b=document.getElementById('cfTp');if(b&&b.disabled)b.hidden=true;}catch(e){}return r;};}
   /* branch lots that are not owned no longer offer themselves */

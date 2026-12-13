@@ -244,6 +244,7 @@
 188-open-sea-ships-and-captain-ned.js
 188-boat-shop-and-wandering-boats.js
 188-boat-race.js
+188-boat-home.js
 188-island-transport-fix.js
 188-cafe2-look-lab.js
 188-cafebm-look-lab.js

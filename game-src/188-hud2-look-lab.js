@@ -109,7 +109,7 @@ body.hud2 #takeMeBtn[hidden]{display:none!important}
 body.hud2 #movePad{right:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u)*14)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*14)!important;width:calc(var(--h2u)*172)!important;height:calc(var(--h2u)*172)!important;
   background:radial-gradient(circle,rgba(60,70,60,.42) 0 66%,rgba(40,48,40,.5) 67%)!important;box-shadow:0 0 0 calc(var(--h2u)*5) #a8703f,0 0 0 calc(var(--h2u)*8) #6e4220,0 6px 14px rgba(0,0,0,.3)!important}
 body.hud2 #movePad .nub{width:calc(var(--h2u)*70)!important;height:calc(var(--h2u)*70)!important;margin:calc(var(--h2u)*-35) 0 0 calc(var(--h2u)*-35)!important;background:rgba(255,255,255,.16)!important;box-shadow:0 0 0 calc(var(--h2u)*2) rgba(255,255,255,.35)!important;
-  display:grid;place-items:center;padding:calc(var(--h2u)*12)}
+  display:grid;place-items:center;padding:calc(var(--h2u)*12);box-sizing:border-box!important}
 body.hud2 #movePad .nub svg{width:100%;height:100%}
 body.hud2 #movePad .keys{position:absolute;left:0;right:0;top:calc(var(--h2u)*-24);text-align:center;font:600 calc(var(--h2u)*12) Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 /* action, ride, friend and camera buttons as wood rounds */
