@@ -42,7 +42,7 @@ function bikeCanvas(fc){const c=mk(24,14),x=c.getContext('2d');const P=(a,b,col)
   wheel(5,8.6);wheel(18,8.6);line(5,8.6,10,8.6,fc);line(10,8.6,16,3.5,fc);line(5,8.6,9,3.5,fc);line(9,3.5,16,3.5,fc);line(16,3.5,18,8.6,fc);line(9,3.5,8.5,1.5,fc);line(16,3.5,16.5,1,'#24242a');
   x.fillStyle='#3a2a20';x.fillRect(6,1,5,1);x.fillStyle='#24242a';x.fillRect(15,0,4,1);x.fillStyle='#c8b48a';x.fillRect(18,2,4,3);return c;}
 box(2.6,.08,.08,new THREE.MeshLambertMaterial({color:0x9aa0a8}),7.4,.55,2.75);[6.2,8.6].forEach(x=>box(.08,.55,.08,new THREE.MeshLambertMaterial({color:0x9aa0a8}),x,.28,2.75));
-['#2f7fd0','#e2584f','#f1c64a'].forEach((fc,i)=>{const b=spriteMesh([bikeCanvas(fc)],1.6,.95);b.position.set(6.7+i*.7,0,2.95+i*.05);scene.add(b);});col(6.1,2.6,8.7,3.25);
+/* the three flat parked bikes by the café sank into the new island's ground; gone (Paul, 13 Dec 2026: 'ลบจักรยานที่จมพื้น'), ?cafebikes = back */if(/[?&#]cafebikes\b/.test(location.search+location.hash)){['#2f7fd0','#e2584f','#f1c64a'].forEach((fc,i)=>{const b=spriteMesh([bikeCanvas(fc)],1.6,.95);b.position.set(6.7+i*.7,0,2.95+i*.05);scene.add(b);});col(6.1,2.6,8.7,3.25);}
 // signpost
 const sgC=mk(64,28);function drawSg(){const x=sgC.getContext('2d');x.fillStyle='#7a5033';x.fillRect(0,0,64,28);x.fillStyle='#5a3a22';x.fillRect(0,13,64,2);x.fillRect(0,0,64,1);x.fillRect(0,27,64,1);x.fillStyle='#f5ecd8';x.font='bold 9px "Pixelify Sans", monospace';x.textBaseline='middle';x.fillText('LIGHTHOUSE ›',4,7);x.fillText('EAST BEACH ›',4,21);}
 drawSg();const sgTex=ctex(sgC);SIGN_TEX.add(sgTex);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawSg();sgTex.needsUpdate=true;});
