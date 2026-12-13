@@ -16,6 +16,8 @@
 // Look Lab: TIMBER_LIVE=false; ?timber (part 188-timber-flag) turns on the edge maps and drops Kip here; window.__TIMBER for QA.
 var TIMBER_LIVE=false;
 const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
+/* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
+setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
 TIMBER.on=(TIMBER_LIVE||/[?&#](timber|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make&&typeof TIMBERKIT!=='undefined';
 try{STORY_CLOSED.push('tmade');}catch(e){}/* story line id 'tmade', not 'timber': the area-story ticker (part 060) plays the intro of a line whose id equals the zone Kip is in */
 if(TIMBER.on)(()=>{try{
@@ -166,7 +168,7 @@ if(TIMBER.on)(()=>{try{
       fol:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:4},
       keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
-        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,sign:'WOODWORK HALL',name:'hall'});
+        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'});
         HOUSES.forEach(([x,z,w,d,fl,o],i)=>K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o)));
         /* the square: well, stalls, the woodwork bench and steam box, the order board, lanterns */
         K.well(-3,2.4);K.stall(-6,4.4,.08,{goods:['#e86a3a','#f2c230','#c84a5a','#e8d8b0']});K.stall(6,4.6,-.08,{col:'#3a7aa8',goods:['#8a5a3a','#c8a070','#6a4a30']});
@@ -280,9 +282,70 @@ if(TIMBER.on)(()=>{try{
     desc:'Four pieces made, four neighbours happy. Master Alder has one last test before you can call yourself a Timber Town carpenter: a bed with a carved headboard.',
     steps:[{l:'Talk to Master Alder (after the chest, table, rocker and dresser)',tp:()=>at('alder')},planksStep(12),{l:'Carve the headboard at the woodwork bench',tp:BENCHW},{l:'Build the bed and call Master Alder',tp:()=>at('alder')}],
     outro:'Your bed is in your storage, and your name is carved on the Woodwork Hall board.',done:()=>{const t=TT();t.done.ttbed=1;t.carpenter=1;giveDeco('ttbed','Timber Town bed');}});
+  /* ---- ten more furniture quests (Paul, 13 Dec 2026: 'เฟอนิเจอเพิ่มอีก 10 ชิ้นจากเควสใน timbertown สร้างเควสเพิ่มได้'): each giver's new jobs open
+     after that giver's first quest (Alder's after his test, Chip's after the blanket chest), one at a time per giver, in this order */
+  const MORE=[
+    {id:'tt_clock',k:'ttclock',piece:'Grandfather clock',giver:'fennick',after:'tt_rocker',coins:140,n:10,title:'A Clock for the Lamplighter',
+      desc:'Old Fennick lights the lanterns by the feel of the dusk, and lately he is late. A tall clock with a big round face would keep him honest.',
+      ask:['Hoo. Last night I lit the lanterns an hour late. Nell said the moths complained.','A tall clock, Kip. Ten planks, a big face I can read without my spectacles, and a pendulum that ticks like a heartbeat.'],
+      make:'Tick… tock. Ten planks, one pendulum and a fir tree on top.',thanks:'Hoo hoo! Now I will be early. Nell will complain about that too.',
+      G:{icon:'🕰️',title:'Build the grandfather clock',hint:'Case, face, pendulum: tap on every tick.',n:8,need:6,gap:.8,win:'Tick tock!'}},
+    {id:'tt_settle',k:'ttsettle',piece:'Fireside settle',giver:'nell',after:'tt_dresser',coins:130,n:9,title:'A Seat by the Inn Fire',
+      desc:'The inn’s fireside bench was used as firewood during the long winter (nobody admits who). Nell wants a high-backed settle that keeps the draughts off.',
+      ask:['Someone burned my fireside bench in the long winter. I have my suspicions. They have antlers.','A settle, Kip: a bench with a tall back to stop the draughts. Nine planks, and carve some firs on the back. Guests love a fir.'],
+      make:'A tall back, three carved firs and a cushion. No draught gets past this.',thanks:'Oh, that’s cosy. If anyone so much as looks at it with a match, I’ll know.'},
+    {id:'tt_hall',k:'tthallstand',piece:'Hall tree',giver:'nell',after:'tt_settle',coins:110,n:7,title:'Hats at the Door',
+      desc:'Inn guests drop wet coats and hats everywhere. Nell wants a hall tree by the door: hooks, a mirror and a bench for muddy boots.',
+      ask:['Wet coats on chairs, hats on the stew pot. I found a boot in the bread bin.','A hall tree by the door: hooks, a little mirror, a bench to sit and pull your boots off. Seven planks.'],
+      make:'Three hooks, a mirror and a boot bench. Hats have a home now.',thanks:'A place for everything! Now the guests only lose their manners.'},
+    {id:'tt_honey',k:'tthoney',piece:'Honey jar shelf',giver:'bramble',after:'tt_table',coins:100,n:6,title:'Bramble’s Honey Shelf',
+      desc:'Granny Bramble’s honey jars live in a tower on the floor, and the tower falls over every Tuesday. She needs a proper shelf.',
+      ask:['Every Tuesday my honey tower falls over. Every Tuesday I eat what spills. It’s a lovely tradition, but my floor is sticky.','A shelf, dear. Six planks, deep enough for a jar, with a lip so they can’t roll off.'],
+      make:'Four shelves with little lips. The jars stay put. Even on Tuesdays.',thanks:'Look at them all lined up like little suns! Take a jar. Take a shelf, too: I had Chip make two.'},
+    {id:'tt_horse',k:'tthorse',piece:'Rocking horse',giver:'bramble',after:'tt_honey',coins:150,n:9,steam:1,title:'A Horse for the Twins',
+      desc:'Bramble’s grandcubs are visiting for the berry festival and want a horse. A rocking horse, she says, is the only kind that doesn’t eat the berries.',
+      ask:['My grandcubs arrive for the berry festival and they want a horse. A real one would eat my berries.','A rocking horse, Kip. Nine planks, long curved rockers from the steam box, and a red saddle.'],
+      make:'Mane, saddle, two big curved rockers. It rocks so gently.',thanks:'The twins will love it! Well. They’ll fight over it. But lovingly.'},
+    {id:'tt_sled',k:'ttsled',piece:'Wooden sled',giver:'chip',after:'tt_chest',coins:90,n:5,steam:1,title:'Chip’s First Snow Sled',
+      desc:'Chip has never had a sled, and the first snow on the mountain is coming. Steam-bent runners make it fly.',
+      ask:['First snow is coming up on the mountain and I have never, ever had a sled. Not once!','Five planks, runners bent at the steam box so they curl up at the front. Red, please. Fast red.'],
+      make:'Curly runners, red slats and a rope to pull it. It looks fast standing still.',thanks:'WOOO! I’m going to be the fastest beaver on the mountain! After lunch. And after the saw. And…'},
+    {id:'tt_cradle',k:'ttcradle',piece:'Rocking cradle',giver:'chip',after:'tt_sled',coins:120,n:7,steam:1,title:'A Cradle for Pip',
+      desc:'Chip has a new baby sister, Pip, who only sleeps when she is being rocked. A cradle that rocks itself (almost) would save the family.',
+      ask:['I have a baby sister! Her name is Pip and she does not sleep. Ever. Unless someone rocks her.','A rocking cradle. Seven planks, two curved rockers from the steam box. Little fir trees on the ends, she likes trees.'],
+      make:'A cradle with a soft blanket and two tiny firs. It rocks with one finger.',thanks:'She’s asleep! She’s ASLEEP! Shh. Don’t clap. Thank you, Kip.'},
+    {id:'tt_wheel',k:'ttwheel',piece:'Spinning wheel',giver:'fennick',after:'tt_clock',coins:130,n:8,steam:1,title:'Wren’s Spinning Wheel',
+      desc:'Fennick’s wife Wren spins wool for the whole town’s scarves, but her old wheel finally cracked. The rim has to be steam-bent in one piece.',
+      ask:['My Wren knits scarves for half the town. Her wheel cracked, and now the town is cold and she is cross.','A spinning wheel, Kip. Eight planks, a rim bent round in the steam box, and spokes like the sun.'],
+      make:'A round rim, eight spokes and a treadle. It spins like a dream.',thanks:'Hoo. Wren says thank you, and that you’ll be getting a scarf. Whether you want one or not.'},
+    {id:'tt_wardrobe',k:'ttwardrobe',piece:'Carved wardrobe',giver:'alder',after:'tt_bed',coins:180,n:14,title:'The Master’s Wardrobe',
+      desc:'A real Timber Town carpenter has one big job left: a wardrobe with carved doors, for the hall’s guest room.',
+      ask:['A carpenter now, and already bored? Good. The guest room at the hall has a pile of coats and no wardrobe.','Fourteen planks. Two tall doors, a fir carved on each, a drawer at the bottom. Take your time on the doors.'],
+      make:'Two tall doors, a carved fir on each, a drawer that slides like butter.',thanks:'I could not have carved those firs better. Fine. Slightly better. But only slightly.',
+      G:{icon:'🚪',title:'Carve the wardrobe doors',hint:'Two doors, one fir each. Keep the chisel steady.',n:10,need:7,gap:.66,swing:1,win:'Beautiful doors'}},
+    {id:'tt_desk',k:'ttdesk',piece:'Writing desk',giver:'alder',after:'tt_wardrobe',coins:160,n:10,title:'Letters Home',
+      desc:'Master Alder has noticed Kip writing letters to Mum and Dad on a crate. Every carpenter deserves a proper writing desk.',
+      ask:['I see you writing to your mum and dad on an apple crate. A carpenter who writes on a crate? No.','Ten planks. Little drawers for stamps and letters, a lid to keep the ink in. Make it for yourself this time.'],
+      make:'Six little drawers, a flap for letters and an ink pot. Mum will love the next letter.',thanks:'Now write to them properly. And tell them the beavers of Timber Town said hello.'}];
+  const LOWZ={fennick:1,chip:1};
+  MORE.forEach(m=>{const nm=TIMBER.NPC[m.giver]?TIMBER.NPC[m.giver].name:m.giver,z=LOWZ[m.giver]?'tlow':'timber';
+    m.G=m.G||{icon:'🔨',title:'Build the '+m.piece.toLowerCase(),hint:'Tap as each piece fits: cut, join, glue, finish.',n:7,need:5,gap:.76,win:'Well made!'};
+    const st=[{l:'Talk to '+nm,zone:z,tp:()=>at(m.giver)},planksStep(m.n)];if(m.steam)st.push({l:'Bend the curved parts at the steam box by Woodwork Hall',tp:STEAMW});
+    st.push({l:'Build the '+m.piece.toLowerCase()+' at the woodwork bench',tp:BENCHW},{l:'Bring the '+m.piece.toLowerCase()+' to '+nm,zone:z,tp:()=>at(m.giver)});
+    m.sB=m.steam?3:2;m.sS=m.steam?2:-1;m.sD=st.length-1;
+    quest({id:m.id,title:m.title,giver:nm,coins:m.coins,desc:m.desc,steps:st,outro:'The '+m.piece.toLowerCase()+' is in your storage: place it in the Quokka Shed.',done:()=>{TT().done[m.k]=1;giveDeco(m.k,m.piece);}});});
+  const fin=id=>QS[id]&&step(id)>=QS[id].steps.length;
+  function moreTalk(k){const L=MORE.filter(m=>m.giver===k),nm=TIMBER.NPC[k]?TIMBER.NPC[k].name:k;
+    const cur=L.find(m=>step(m.id)>0&&!fin(m.id));
+    if(cur){if(step(cur.id)===cur.sD){adv(cur.id,[{who:nm,text:cur.thanks}]);return true;}return false;}
+    const nx=L.find(m=>!fin(m.id)&&!step(m.id)&&fin(m.after));if(nx){adv(nx.id,nx.ask.map(t=>({who:nm,text:t})));return true;}return false;}
+  function moreBench(){const m=MORE.find(m=>step(m.id)===m.sB);if(!m)return false;if(!usePlanks(m.n))return true;beat(m.G,()=>adv(m.id,[{who:'Kip',text:m.make}]));return true;}
+  function moreSteam(){const m=MORE.find(m=>m.steam&&step(m.id)===m.sS);if(!m)return false;
+    beat({icon:'♨️',title:'Bend the curved parts',hint:'Ease them round the form: tap as the steam puffs.',n:6,need:4,gap:.9,win:'Curved just right'},()=>adv(m.id,[{who:'Kip',text:'Curved just right. Steam really is magic.'}]));return true;}
+  TIMBER.MORE=MORE;
   const fourDone=()=>{const d=TT().done;return !!(d.ttchest&&d.tttable&&d.ttrocker&&d.ttdresser);};
   /* what each step's tap point does */
-  function workBench(){const id=['tt_chest','tt_table','tt_rocker','tt_dresser','tt_bed'].find(id=>{const s=step(id);return(id==='tt_chest'&&s===2)||(id==='tt_table'&&s===2)||(id==='tt_rocker'&&s===4)||(id==='tt_dresser'&&s===3)||(id==='tt_bed'&&s===2);});
+  function workBench(){if(moreBench())return;const id=['tt_chest','tt_table','tt_rocker','tt_dresser','tt_bed'].find(id=>{const s=step(id);return(id==='tt_chest'&&s===2)||(id==='tt_table'&&s===2)||(id==='tt_rocker'&&s===4)||(id==='tt_dresser'&&s===3)||(id==='tt_bed'&&s===2);});
     if(!id){say1('Kip','The woodwork bench. Saws, chisels, a pot of glue that smells like toast. I need a job from someone first.');return;}
     const need={tt_chest:6,tt_table:9,tt_rocker:6,tt_dresser:12,tt_bed:12}[id];if(need&&!usePlanks(need))return;
     const G={tt_chest:{icon:'🔨',title:'Build the blanket chest',hint:'Tap as each joint lines up: saw, fit, glue, hinge.',n:6,need:4,gap:.85,win:'A proper chest'},
@@ -291,7 +354,7 @@ if(TIMBER.on)(()=>{try{
       tt_dresser:{icon:'🍽️',title:'Build the plate dresser',hint:'Shelves, doors, plate rails: keep the rhythm.',n:8,need:5,gap:.72,win:'Plates welcome'},
       tt_bed:{icon:'🌲',title:'Carve the headboard',hint:'Master Alder is watching. Ten careful cuts.',n:10,need:8,gap:.62,speed:.4,swing:1,win:'Fir trees on the headboard!'}}[id];
     beat(G,()=>{adv(id,[{who:'Kip',text:{tt_chest:'Done! Lid on, hinges in. It even closes quietly.',tt_table:'The top is so smooth I can see my whiskers in it.',tt_rocker:'Rockers on. I had to sit in it. For science.',tt_dresser:'Shelves, doors and little rails so the plates can’t slide off.',tt_bed:'A fir forest carved right across the headboard.'}[id]}]);});}
-  function steamBox(){if(step('tt_rocker')!==3){say1('Kip','A steam box: wood goes in stiff and comes out bendy. Like spaghetti.');return;}
+  function steamBox(){if(step('tt_rocker')!==3&&moreSteam())return;if(step('tt_rocker')!==3){say1('Kip','A steam box: wood goes in stiff and comes out bendy. Like spaghetti.');return;}
     beat({icon:'♨️',title:'Bend the slats',hint:'Ease them round the form: tap as the steam puffs.',n:6,need:4,gap:.9,win:'Curved just right'},()=>adv('tt_rocker',[{who:'Kip',text:'Two curved rockers. Wood really does bend if you ask nicely.'}]));}
 
   /* ======================= Woodwork Hall order board (one order a real day) ======================= */
@@ -304,7 +367,7 @@ if(TIMBER.on)(()=>{try{
   TIMBER.order=order;
 
   /* ======================= talk ======================= */
-  function talk(k){const t=TT();t.met[k]=1;save();const s=id=>step(id);
+  function talk(k){const t=TT();t.met[k]=1;save();const s=id=>step(id);if(moreTalk(k))return;
     if(k==='alder'){if(!s('tt_chest')){adv('tt_chest',[{who:'Master Alder',text:'A quokka in Woodwork Hall! Welcome, welcome. Mind the sawdust, it gets everywhere, even in the soup.'},
           {who:'Master Alder',text:'Want to make furniture? Then you start where we all started: a blanket chest. Six planks. Chop a log at the firs with ribbons by Mill Lake, Chip saws them at the mill.'}]);return;}
       if(s('tt_chest')===3){adv('tt_chest',[{who:'Master Alder',text:'Tight corners, square lid, no glue drips. Hmm. HMM. Very good. Take it home.'}]);return;}
@@ -334,7 +397,7 @@ if(TIMBER.on)(()=>{try{
       if(z==='tlow'){const push=(P,r,label,act)=>{if(P)T.push({x:P[0],z:P[1],r,label,act});};push(at('chip'),1.6,'Talk to Chip',()=>talk('chip'));push(at('fennick'),1.6,'Talk to Old Fennick',()=>talk('fennick'));
         if(step('tt_rocker')===2)push(LAKEEND(),1.8,'💧 Soak two slats in the lake',()=>{transit=true;fadeTarget=.6;setTimeout(()=>{fadeTarget=0;transit=false;adv('tt_rocker',[{who:'Kip',text:'Two slats, soaked right through. They smell like the lake.'}]);},900);});}
       /* a planks step finishes by itself once Kip has enough planks */
-      const pl=TT().planks||0;[['tt_chest',1,6],['tt_table',1,9],['tt_rocker',1,6],['tt_dresser',2,12],['tt_bed',1,12]].forEach(([id,s,n])=>{if(step(id)===s&&pl>=n&&!(id==='tt_rocker'))S.sq[id]=s+1;if(id==='tt_rocker'&&step(id)===1&&pl>=n)S.sq[id]=2;});}catch(e){console.warn('timber targets',e);}return T;};}
+      const pl=TT().planks||0;MORE.forEach(m=>{if(step(m.id)===1&&pl>=m.n)S.sq[m.id]=2;});[['tt_chest',1,6],['tt_table',1,9],['tt_rocker',1,6],['tt_dresser',2,12],['tt_bed',1,12]].forEach(([id,s,n])=>{if(step(id)===s&&pl>=n&&!(id==='tt_rocker'))S.sq[id]=s+1;if(id==='tt_rocker'&&step(id)===1&&pl>=n)S.sq[id]=2;});}catch(e){console.warn('timber targets',e);}return T;};}
   /* Take me there: in another map, lead Kip along the way in (Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge -> Mill Lake) */
   const ROUTE={srp:'srp>sjar',sjar:'sjar>tgorge',tgorge:'tgorge>tlow',tlow:'tlow>timber',timber:'timber>tlow'};
   function routeTo(zone){try{const z=zoneOf(player.x);if(z===zone)return null;if(z==='island'){const C=window.__CAMPFISH,d=C&&(C.door||C.npc);return d?{x:d.x,z:d.z,label:'Ride to Serpentine Falls with Marlo · then walk north to Timber Town'}:null;}
@@ -361,7 +424,7 @@ if(TIMBER.on)(()=>{try{
   /* ======================= loop ======================= */
   let last=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;try{npcTick(dt);}catch(e){}try{if(!inTT())unview();}catch(e){}},50);
   /* the Quokka Shed decorator: pieces still locked say where they come from now that the map exists (owned pieces have no lock) */
-  setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town · soon/.test(e.textContent))e.textContent='Made in Timber Town · furniture quest';});}catch(e){}},700);
+  setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town · soon/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
   TIMBER.QA={give:(n)=>{const t=TT();t.planks=(t.planks||0)+(n||12);t.logs=(t.logs||0)+2;save();},to:(k,lx,lz)=>{tripEnsure(k);const C=TIMBER.maps[k];const a=lx==null?C.K.arrive:[C.CX+lx,lz];player.x=a[0];player.z=a[1];player.mesh.position.set(a[0],C.K.h(a[0],a[1]),a[1]);updateCamera(0,true);},
     chop:chopAt,saw:sawmill,bench:workBench,steam:steamBox,talk,board,TT};
   console.log('Timber Town lab on');

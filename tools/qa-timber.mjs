@@ -62,7 +62,12 @@ const Q2 = await ev(`(()=>{const T=__TIMBER,A=T.QA,log=[];const clr=()=>{dlgQ=[]
   log.push('own '+['ttchest','tttable','ttrocker','ttdresser','ttbed'].map(k=>k+':'+(S.cafeOwn&&S.cafeOwn[k]?1:0)+'/'+((S.cafeInv||{})[k]||0)).join(' '));
   /* order board */const o=T.order();A.board();clr();A.chop(5);clr();A.to('tlow');A.chop(0);clr();A.chop(1);clr();A.to('timber');A.board();clr();log.push('order '+JSON.stringify(T.order()));
   log.push('sq targets '+['tt_chest','tt_bed'].map(id=>JSON.stringify(sqTarget(id))).join(' | '));T.autoWin=false;return JSON.stringify(log);})()`);
-R.quests = JSON.parse(Q).concat(JSON.parse(Q2));
+/* the ten extra furniture quests (MORE), in order */
+const Q3 = await ev(`(()=>{const T=__TIMBER,A=T.QA,log=[];T.autoWin=true;const clr=()=>{dlgQ=[];dlgDone=null;ui.dlg.hidden=true;};const st=id=>T.step(id);
+  const Z=g=>g==='fennick'||g==='chip'?'tlow':'timber';
+  T.MORE.forEach(m=>{A.give(20);A.to(Z(m.giver));A.talk(m.giver);clr();buildTargets();A.to('timber');if(m.steam){A.steam();clr();}A.bench();clr();A.to(Z(m.giver));A.talk(m.giver);clr();
+    log.push(m.id+' '+st(m.id)+'/'+T.QS[m.id].steps.length+' '+(S.cafeOwn[m.k]?'own':'NO'));});T.autoWin=false;return JSON.stringify(log);})()`);
+R.quests = JSON.parse(Q).concat(JSON.parse(Q2)).concat(JSON.parse(Q3));
 /* a real mini-game round: open, tap a few times, see it render */
 await tp(5870 + 7.4, -2.8); await ev(`__TIMBER.beat({icon:'🪚',title:'Saw planks',hint:'QA',n:6,need:4,gap:.7},()=>{})`); await pg.waitForTimeout(1600); await shot('minigame');
 await ev("document.getElementById('ttMG')&&document.getElementById('ttMG').remove();overlay=null");

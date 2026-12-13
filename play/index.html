@@ -23396,16 +23396,93 @@ function make(){
     plantstand:{n:'Plant stand',ic:'🌿',p:30,def:'#f2efe6',col:[.7,.7],shop:1,cat:'home',room:1,build:(g,c)=>{[[.25,.3],[.55,.15],[.85,0]].forEach(([y,o],i)=>{box(g,.7-i*.12,.04,.25,c,0,y,-o+.15);cyl(g,.09,.07,.14,'#c8603a',0,y+.09,-o+.15,10);
       for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,7,5),mat(['#4f8f40','#6aa84a','#7fb85a'][k%3]));m.position.set((k-2)*.05,y+.2+(k%2)*.04,-o+.15);g.add(m);}});[-.3,.3].forEach(x=>box(g,.04,.9,.04,shade(c,.85),x,.45,0));}},
     /* made in Timber Town (quest pieces: they come into S.cafeOwn/S.cafeInv from the Timber Town furniture quests) */
-    ttbed:{n:'Timber Town bed',ic:'🛏️',p:150,def:'#6a9ac8',col:[1.3,2.1],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{const W='#a8743f';box(g,1.3,.3,2.1,W,0,.3,0);box(g,1.3,1.0,.1,shade(W,.85),0,.5,-1.05);box(g,1.3,.55,.08,shade(W,.85),0,.27,1.05);
+    ttbed:{n:'Timber Town bed',ic:'🛏️',p:150,def:'#6a9ac8',col:[1.3,2.1],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{const W='#a8743f';box(g,1.3,.3,2.1,W,0,.3,0);box(g,1.3,1.0,.1,shade(W,.85),0,.5,-1.05);box(g,1.3,.55,.08,shade(W,.85),0,.27,1.05);
       box(g,1.2,.16,1.95,'#f2efe6',0,.52,0);box(g,1.24,.1,1.3,c,0,.62,.3);for(let i=0;i<4;i++)box(g,.3,.01,1.3,shade(c,i%2?1.15:.9),-.45+i*.3,.675,.3);box(g,.8,.14,.35,'#fbf6ea',0,.66,-.75);[-.45,.45].forEach(x=>cyl(g,.05,.05,1.05,shade(W,.75),x*1.4,.52,-1.06,8));}},
-    ttrocker:{n:'Rocking chair',ic:'🪑',p:110,def:'#a8743f',col:[.7,.9],seats:[[0,.05]],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{[-.3,.3].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.6,.03,5,16,1.4),mat(shade(c,.8)));r.rotation.y=Math.PI/2;r.rotation.z=Math.PI+.85;r.position.set(x,.62,0);g.add(r);
+    ttrocker:{n:'Rocking chair',ic:'🪑',p:110,def:'#a8743f',col:[.7,.9],seats:[[0,.05]],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{[-.3,.3].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.6,.03,5,16,1.4),mat(shade(c,.8)));r.rotation.y=Math.PI/2;r.rotation.z=Math.PI+.85;r.position.set(x,.62,0);g.add(r);
       box(g,.05,.45,.05,c,x,.3,.25);box(g,.05,1.05,.05,c,x,.6,-.25);box(g,.05,.05,.5,c,x,.65,0);});box(g,.62,.05,.55,c,0,.45,0);for(let i=0;i<5;i++)box(g,.06,.55,.03,c,-.24+i*.12,.82,-.26);box(g,.66,.06,.05,c,0,1.12,-.26);box(g,.5,.08,.45,'#c84a3a',0,.5,0);}},
-    ttdresser:{n:'Kitchen dresser',ic:'🍽️',p:140,def:'#7fa0b0',col:[1.4,.5],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.4,.85,.5,c,0,.42,0);box(g,1.48,.05,.55,'#c9a46a',0,.87,.02);box(g,1.3,1.0,.06,shade(c,.9),0,1.4,-.22);[1.2,1.55].forEach(y=>box(g,1.3,.04,.2,c,0,y,-.12));box(g,1.44,.06,.26,c,0,1.92,-.12);
+    ttdresser:{n:'Kitchen dresser',ic:'🍽️',p:140,def:'#7fa0b0',col:[1.4,.5],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.4,.85,.5,c,0,.42,0);box(g,1.48,.05,.55,'#c9a46a',0,.87,.02);box(g,1.3,1.0,.06,shade(c,.9),0,1.4,-.22);[1.2,1.55].forEach(y=>box(g,1.3,.04,.2,c,0,y,-.12));box(g,1.44,.06,.26,c,0,1.92,-.12);
       [-.33,.33].forEach(x=>{box(g,.6,.65,.02,shade(c,1.08),x,.42,.26);cyl(g,.025,.025,.03,'#c9a46a',x+(x<0?.22:-.22),.45,.28,6);});for(let i=0;i<5;i++){const p=cyl(g,.1,.1,.02,i%2?'#f2efe6':'#5a8ac0',-.48+i*.24,1.33,-.12,14);p.rotation.x=Math.PI/2-.2;}for(let i=0;i<4;i++)cyl(g,.05,.04,.1,['#e8504a','#f2c230','#7ac860','#f2efe6'][i],-.45+i*.3,1.62,-.12,8);}},
-    tttable:{n:'Farmhouse table',ic:'🪵',p:120,def:'#b07a4a',col:[1.8,.9],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{for(let i=0;i<5;i++)box(g,1.8,.06,.17,shade(c,[1,.92,1.06,.96,1.02][i]),0,.78,-.36+i*.18);[[-.8,-.36],[.8,-.36],[-.8,.36],[.8,.36]].forEach(([x,z])=>box(g,.09,.76,.09,shade(c,.8),x,.38,z));
+    tttable:{n:'Farmhouse table',ic:'🪵',p:120,def:'#b07a4a',col:[1.8,.9],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{for(let i=0;i<5;i++)box(g,1.8,.06,.17,shade(c,[1,.92,1.06,.96,1.02][i]),0,.78,-.36+i*.18);[[-.8,-.36],[.8,-.36],[-.8,.36],[.8,.36]].forEach(([x,z])=>box(g,.09,.76,.09,shade(c,.8),x,.38,z));
       box(g,1.5,.06,.06,shade(c,.8),0,.2,0);cyl(g,.09,.07,.18,'#c8603a',0,.9,0,10);const m=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat('#e8704a'));m.position.set(0,1.05,0);g.add(m);cyl(g,.12,.12,.04,'#f2efe6',-.5,.83,.1,14);}},
-    ttchest:{n:'Blanket chest',ic:'🧺',p:90,def:'#8a5a36',col:[1,.5],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1,.45,.5,c,0,.25,0);box(g,1.04,.08,.54,shade(c,1.1),0,.5,0);[-.3,.3].forEach(x=>box(g,.06,.45,.52,'#3a3e44',x,.25,0));box(g,.12,.1,.03,'#c9a46a',0,.4,.26);
+    ttchest:{n:'Blanket chest',ic:'🧺',p:90,def:'#8a5a36',col:[1,.5],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1,.45,.5,c,0,.25,0);box(g,1.04,.08,.54,shade(c,1.1),0,.5,0);[-.3,.3].forEach(x=>box(g,.06,.45,.52,'#3a3e44',x,.25,0));box(g,.12,.1,.03,'#c9a46a',0,.4,.26);
       for(let i=0;i<3;i++)box(g,.8,.05,.4,['#c84a3a','#f2c230','#5a8ac0'][i],0,.56+i*.05,0);}}});
+  /* Timber Town furniture 2 (Paul, 13 Dec 2026: 'เฟอนิเจอเพิ่มอีก 10 ชิ้นจากเควสใน timbertown'): ten more quest pieces, same rules as the first five */
+  const sph=(g,r,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
+  const fir=(g,c,x,y,z,h)=>{for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(h*(.36-i*.08),h*.42,6),mat(c));m.position.set(x,y+h*(.25+i*.22),z);g.add(m);}};
+  const ring=(g,R,t,c,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(R,t,6,24),mat(c));m.position.set(x,y,z);m.rotation.y=ry||0;m.castShadow=true;g.add(m);return m;};
+  Object.assign(KINDS,{
+    ttclock:{n:'Grandfather clock',ic:'🕰️',p:160,def:'#7a4a2a',col:[.6,.4],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,.6,.35,.42,shade(c,.85),0,.17,0);box(g,.48,1.1,.34,c,0,.9,0);box(g,.6,.55,.42,c,0,1.72,0);
+      box(g,.66,.08,.46,shade(c,1.12),0,2.03,0);box(g,.3,.14,.3,shade(c,1.12),0,2.13,0);cyl(g,.19,.19,.02,'#f4ecd8',0,1.74,.22,20).rotation.x=Math.PI/2;
+      cyl(g,.2,.2,.02,'#c9a46a',0,1.74,.215,20).rotation.x=Math.PI/2;box(g,.015,.13,.01,'#2a2a2a',0,1.79,.235);box(g,.1,.015,.01,'#2a2a2a',.04,1.74,.235);
+      box(g,.3,.8,.01,'#3a2414',0,.92,.175);cyl(g,.008,.008,.55,'#c9a46a',0,1.02,.18,4);cyl(g,.08,.08,.02,'#e0b85a',0,.72,.19,14).rotation.x=Math.PI/2;fir(g,shade(c,1.25),0,2.17,0,.22);}},
+    ttsettle:{n:'Fireside settle',ic:'🪑',p:130,def:'#8a5a36',col:[1.6,.6],seats:[[-.4,.05],[.4,.05]],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.6,.08,.55,c,0,.45,0);box(g,1.6,1.25,.08,c,0,.95,-.25);
+      [-.8,.8].forEach(x=>{box(g,.08,.95,.55,shade(c,.9),x,.48,0);sph(g,.06,shade(c,1.1),x,.98,.22);});box(g,1.5,.38,.5,shade(c,.8),0,.2,0);for(let i=0;i<3;i++)fir(g,shade(c,1.3),-.45+i*.45,1.1,-.2,.38);
+      box(g,1.66,.06,.14,shade(c,1.12),0,1.6,-.25);box(g,1.4,.08,.42,'#5a7a4a',0,.53,.02);[-.4,.4].forEach(x=>box(g,.34,.3,.1,'#c84a3a',x,.72,-.17));}},
+    ttcradle:{n:'Rocking cradle',ic:'👶',p:100,def:'#c9a06a',col:[1,.6],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{[-.42,.42].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,5,16,1.3),mat(shade(c,.8)));r.rotation.z=Math.PI+.92;r.rotation.y=Math.PI/2;r.position.set(x,.52,0);g.add(r);
+      box(g,.06,.62,.48,c,x,.42,0);});box(g,.84,.06,.46,c,0,.24,0);[-.22,.22].forEach(z=>box(g,.84,.3,.04,c,0,.4,z));for(let i=0;i<6;i++)cyl(g,.015,.015,.26,shade(c,.9),-.3+i*.12,.42,.23,5);
+      box(g,.76,.12,.4,'#f4efe4',0,.32,0);box(g,.6,.04,.36,'#e8a8b8',.08,.39,0);sph(g,.08,'#fbf6ea',-.28,.4,0);fir(g,shade(c,1.25),-.44,.72,0,.18);fir(g,shade(c,1.25),.44,.72,0,.18);}},
+    tthoney:{n:'Honey jar shelf',ic:'🍯',p:70,def:'#a8743f',col:[1.2,.35],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{[-.56,.56].forEach(x=>box(g,.06,1.5,.32,shade(c,.85),x,.75,0));[.1,.55,1,1.45].forEach(y=>box(g,1.18,.05,.32,c,0,y,0));
+      box(g,1.18,1.45,.03,shade(c,.75),0,.75,-.15);const J=['#e0a020','#f2c230','#d08a1a','#e8b848'];for(let j=0;j<3;j++)for(let i=0;i<5;i++){const x=-.44+i*.22;cyl(g,.07,.07,.16,J[(i+j)%4],x,.21+j*.45,.03,10);cyl(g,.075,.075,.04,i%2?'#c84a3a':'#f4efe4',x,.31+j*.45,.03,10);}
+      for(let i=0;i<3;i++)cyl(g,.03,.03,.2,'#c9a46a',-.3+i*.3,1.58,.03,6);sph(g,.09,'#f2c230',.35,1.56,0);}},
+    ttwardrobe:{n:'Carved wardrobe',ic:'🚪',p:170,def:'#7a4a2a',col:[1.2,.6],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.2,1.75,.58,c,0,1,0);box(g,1.3,.1,.64,shade(c,1.12),0,1.92,0);box(g,1.24,.18,.6,shade(c,.8),0,.09,0);
+      box(g,1.3,.16,.12,shade(c,1.12),0,2.04,-.24);[-.29,.29].forEach(x=>{box(g,.54,1.4,.02,shade(c,1.08),x,1.06,.3);box(g,.4,.9,.01,shade(c,.92),x,1.16,.315);fir(g,shade(c,1.35),x,.98,.33,.4);cyl(g,.025,.025,.05,'#c9a46a',x+(x<0?.2:-.2),1.05,.33,6);});
+      box(g,1.16,.22,.02,shade(c,1.05),0,.32,.3);[-.25,.25].forEach(x=>cyl(g,.02,.02,.04,'#c9a46a',x,.32,.32,6));}},
+    ttwheel:{n:'Spinning wheel',ic:'🧶',p:120,def:'#b07a4a',col:[1,.5],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,.9,.08,.26,c,0,.45,0);[[-.38,-.12],[-.38,.12],[.38,0]].forEach(([x,z])=>{const l=box(g,.05,.5,.05,shade(c,.85),x,.21,z);l.rotation.z=x<0?.15:-.15;});
+      [-.07,.07].forEach(z=>box(g,.05,.55,.04,shade(c,.9),-.22,.7,z));ring(g,.32,.025,c,-.22,.92,0,0);for(let i=0;i<8;i++){const sp=box(g,.6,.018,.018,shade(c,.9),-.22,.92,0);sp.rotation.z=i*Math.PI/8;}cyl(g,.05,.05,.12,shade(c,.8),-.22,.92,0,8).rotation.x=Math.PI/2;
+      box(g,.05,.45,.05,shade(c,.9),.3,.66,0);cyl(g,.06,.06,.14,'#e8e2d6',.3,.92,0,8).rotation.z=Math.PI/2;sph(g,.1,'#c84a3a',.42,.56,.12);sph(g,.08,'#5a8ac0',.3,.55,.16);box(g,.2,.03,.14,shade(c,.8),-.05,.06,.2);}},
+    ttsled:{n:'Wooden sled',ic:'🛷',p:80,def:'#c84a3a',col:[1.3,.55],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{const W='#b07a4a';[-.22,.22].forEach(z=>{box(g,1.1,.035,.05,'#5a5e64',-.05,.04,z);const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,5,10,Math.PI),mat('#5a5e64'));r.position.set(.5,.18,z);r.rotation.z=-Math.PI/2;g.add(r);
+      [-.4,0,.35].forEach(x=>box(g,.05,.18,.05,W,x,.14,z));});for(let i=0;i<5;i++)box(g,.2,.04,.56,i%2?c:shade(c,1.1),-.42+i*.21,.25,0);box(g,.06,.04,.56,shade(W,.8),.55,.32,0);
+      cyl(g,.012,.012,.7,'#c9a46a',.75,.3,0,4).rotation.x=Math.PI/2;box(g,.5,.06,.36,'#2f5a8a',-.15,.3,0);}},
+    tthorse:{n:'Rocking horse',ic:'🐴',p:120,def:'#f2efe6',col:[1.2,.45],seats:[[0,0]],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{const W='#a8743f';[-.17,.17].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.75,.035,5,18,1.3),mat(W));r.rotation.z=Math.PI+.92;r.position.set(0,.8,z);g.add(r);});
+      [[-.32,-.12],[-.32,.12],[.32,-.12],[.32,.12]].forEach(([x,z])=>{const l=box(g,.07,.42,.07,c,x,.3,z);l.rotation.z=x<0?.25:-.25;});const b=cyl(g,.17,.17,.52,c,0,.6,0,12);b.rotation.z=Math.PI/2;sph(g,.17,c,-.26,.6,0);sph(g,.17,c,.26,.6,0);
+      const n=box(g,.16,.42,.2,c,.36,.86,0);n.rotation.z=-.45;box(g,.34,.16,.18,c,.56,1.04,0);sph(g,.035,'#2a2a2a',.6,1.1,.09);sph(g,.035,'#2a2a2a',.6,1.1,-.09);[-.06,.06].forEach(z=>box(g,.05,.1,.03,c,.42,1.16,z));
+      for(let i=0;i<5;i++)box(g,.08,.12,.05,'#7a4a2a',.3-i*.07,1.05-i*.05,0);const t=box(g,.08,.32,.06,'#7a4a2a',-.42,.62,0);t.rotation.z=.6;box(g,.3,.05,.3,'#c84a3a',-.02,.78,0);[-.17,.17].forEach(z=>cyl(g,.015,.015,.22,'#c9a46a',0,.68,z,4));}},
+    ttdesk:{n:'Writing desk',ic:'✒️',p:140,def:'#8a5a36',col:[1.1,.55],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.1,.06,.55,c,0,.76,0);[[-.5,-.22],[.5,-.22],[-.5,.22],[.5,.22]].forEach(([x,z])=>box(g,.06,.74,.06,shade(c,.85),x,.37,z));
+      box(g,1.1,.5,.18,c,0,1.04,-.2);for(let i=0;i<3;i++)for(let j=0;j<2;j++){box(g,.32,.2,.02,shade(c,1.08),-.36+i*.36,.92+j*.24,-.1);cyl(g,.015,.015,.02,'#c9a46a',-.36+i*.36,.92+j*.24,-.09,6);}
+      box(g,1.14,.04,.22,shade(c,1.12),0,1.3,-.2);box(g,.98,.12,.04,shade(c,1.08),0,.66,.25);cyl(g,.02,.02,.03,'#c9a46a',0,.66,.27,6);box(g,.32,.01,.24,'#f4ecd8',.12,.795,.08);cyl(g,.035,.04,.06,'#2a3a5a',-.3,.82,.05,8);
+      const q=box(g,.012,.3,.012,'#f4efe4',-.3,.97,.05);q.rotation.z=.3;sph(g,.05,'#e8a020',.42,.84,.1);}},
+    tthallstand:{n:'Hall tree',ic:'🧥',p:90,def:'#7a4a2a',col:[.9,.4],seats:[[0,.05]],shop:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,.9,.4,.38,shade(c,.9),0,.2,0);box(g,.94,.05,.42,c,0,.42,0);[-.42,.42].forEach(x=>box(g,.06,1.55,.06,c,x,1.15,-.16));
+      box(g,.9,1.0,.03,shade(c,.85),0,1.3,-.18);box(g,.96,.08,.1,shade(c,1.12),0,1.92,-.16);box(g,.44,.5,.01,'#cfe4ec',0,1.32,-.16);fir(g,shade(c,1.3),0,1.95,-.16,.25);
+      [-.3,0,.3].forEach(x=>{const h=cyl(g,.02,.02,.16,'#c9a46a',x,1.68,-.08,6);h.rotation.x=Math.PI/2.6;});const co=box(g,.26,.6,.08,'#2f5a8a',-.3,1.32,-.05);sph(g,.15,'#c84a3a',.3,1.6,-.05);
+      box(g,.5,.08,.34,'#5a7a4a',0,.48,0);box(g,.16,.12,.24,'#3a2414',-.25,.06,.12);}}});
+  /* stone paths like Timber Town's lanes (Paul, 13 Dec 2026: 'ทางเดินหินสวยดี ทำเป็น item ขายใน deco shop ด้วย'): cobbles drawn into a canvas */
+  function cobbleTex(c,w,h){const key='cb'+c+w+h;if(TX[key])return TX[key];const shade=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();const S2=48,cv=mk(w*S2,h*S2),x=cv.getContext('2d'),rnd=R(91);x.fillStyle=shade(c,.68);x.fillRect(0,0,cv.width,cv.height);
+    const rows=Math.round(h*4);for(let j=0;j<rows;j++){const rh=cv.height/rows;let px=-(j%2)*rh*.6;while(px<cv.width){const sw=rh*(.9+rnd()*.7);x.fillStyle=shade(c,.82+rnd()*.32);
+      const x0=px+2,y0=j*rh+2,ww=sw-4,hh=rh-4,r=Math.min(ww,hh)*.28;x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+ww,y0,x0+ww,y0+hh,r);x.arcTo(x0+ww,y0+hh,x0,y0+hh,r);x.arcTo(x0,y0+hh,x0,y0,r);x.arcTo(x0,y0,x0+ww,y0,r);x.fill();
+      x.fillStyle='rgba(255,255,255,.12)';x.fillRect(x0+r*.6,y0+1,ww-r*1.2,2);px+=sw;}}return TX[key]=ctex(cv);}
+  const flatT=(g,w,d,tex,edge)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),[mat(edge),mat(edge),new THREE.MeshLambertMaterial({map:tex}),mat(edge),mat(edge),mat(edge)]);m.position.y=.02;m.receiveShadow=true;g.add(m);return m;};
+  Object.assign(KINDS,{
+    walkstone:{n:'Cobbled stone path',ic:'🪨',p:14,def:'#b8ad9c',cat:'paths',flat:1,shop:1,build:(g,c)=>{flatT(g,1,2,cobbleTex(c,1,2),shade(c,.6));[-.53,.53].forEach(x=>{const k=box(g,.07,.06,2,shade(c,.72),x,.03,0);k.castShadow=false;});}},
+    stonesq:{n:'Cobbled square',ic:'🪨',p:24,def:'#c2b6a2',cat:'paths',flat:1,shop:1,build:(g,c)=>{flatT(g,2,2,cobbleTex(c,2,2),shade(c,.6));}},
+    flagstone:{n:'Flagstone path',ic:'🪨',p:12,def:'#a8a49a',cat:'paths',flat:1,shop:1,build:(g,c)=>{const rnd=R(17);[[-.22,-.7,.5,.42],[.24,-.62,.4,.5],[-.18,-.08,.46,.48],[.26,.02,.38,.4],[-.2,.56,.5,.44],[.25,.64,.38,.4]].forEach(([x,z,w,d])=>{const f=box(g,w,.05,d,shade(c,.85+rnd()*.25),x,.025,z);f.rotation.y=(rnd()-.5)*.3;f.castShadow=false;});}}});
+  /* retro kitchen (Paul, 13 Dec 2026: 'เพิ่มไอเทมในครัว ... เอาแบบทรง SMEG' = rounded 1950s look, pastel enamel, chrome; no brand on them) */
+  const rbox=(g,w,h,d,r,c,x,y,z)=>{const S3=new THREE.Shape(),a=w/2,b=h/2;S3.moveTo(-a+r,-b);S3.lineTo(a-r,-b);S3.quadraticCurveTo(a,-b,a,-b+r);S3.lineTo(a,b-r);S3.quadraticCurveTo(a,b,a-r,b);S3.lineTo(-a+r,b);S3.quadraticCurveTo(-a,b,-a,b-r);S3.lineTo(-a,-b+r);S3.quadraticCurveTo(-a,-b,-a+r,-b);
+    const gm=new THREE.ExtrudeGeometry(S3,{depth:d-.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:6});gm.translate(0,0,-(d-.04)/2);const m=new THREE.Mesh(gm,mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+  const CHR='#d8dde2',CHR2='#a8b0b8';
+  const handle=(g,x,y,z,len,v)=>{const h=cyl(g,.018,.018,len,CHR,x,y,z,8);if(!v)h.rotation.z=Math.PI/2;[-1,1].forEach(s=>{const p=cyl(g,.012,.012,.05,CHR2,x+(v?0:s*len*.42),y+(v?s*len*.42:0),z-.025,6);p.rotation.x=Math.PI/2;});};
+  const knob=(g,x,y,z)=>{const k=cyl(g,.03,.035,.03,CHR,x,y,z,10);k.rotation.x=Math.PI/2;};
+  const TOP='#f2efe6';
+  Object.assign(KINDS,{
+    kfridge:{n:'Retro fridge',ic:'🧊',p:220,def:'#9fd4c4',col:[.7,.7],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,.68,1.55,.66,.16,c,0,.85,0);box(g,.5,.08,.5,'#3a3e44',0,.04,0);
+      const l=box(g,.62,.012,.02,shade(c,.85),0,1.2,.33);handle(g,.24,1.4,.36,.26,1);handle(g,.24,.95,.36,.3,1);box(g,.16,.05,.01,CHR,-.12,1.5,.335);}},
+    kstove:{n:'Retro electric range',ic:'🍳',p:240,def:'#f2c0c0',col:[.9,.62],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,.9,.82,.6,.06,c,0,.47,0);box(g,.86,.04,.58,'#2a2e34',0,.9,0);
+      [[-.22,-.12],[.22,-.12],[-.22,.14],[.22,.14]].forEach(([x,z],i)=>{const p=cyl(g,i%2?.11:.09,i%2?.11:.09,.02,'#45494f',x,.93,z,16);const r=new THREE.Mesh(new THREE.TorusGeometry(i%2?.07:.055,.008,4,16),mat('#c84a3a'));r.rotation.x=Math.PI/2;r.position.set(x,.945,z);g.add(r);});
+      box(g,.9,.18,.05,c,0,1.0,-.28);for(let i=0;i<5;i++)knob(g,-.32+i*.16,.8,.31);box(g,.7,.38,.02,'#2a2e34',0,.47,.3);box(g,.52,.2,.01,'#4a4e54',0,.5,.31);handle(g,0,.7,.34,.56,0);[-.36,.36].forEach(x=>cyl(g,.03,.03,.08,CHR,x,.04,.22,8));}},
+    kdish:{n:'Retro dishwasher',ic:'🍽️',p:180,def:'#f4e3a0',col:[.62,.6],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,.6,.82,.58,.05,c,0,.45,0);box(g,.64,.04,.62,TOP,0,.88,0);
+      box(g,.56,.1,.02,CHR,0,.78,.3);for(let i=0;i<3;i++)knob(g,-.15+i*.15,.78,.32);handle(g,0,.65,.33,.4,0);box(g,.56,.06,.02,'#3a3e44',0,.08,.29);}},
+    ksink:{n:'Retro sink cabinet',ic:'🚰',p:160,def:'#bcd4ec',col:[1,.6],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,1,.82,.58,.05,c,0,.45,0);box(g,1.04,.05,.62,TOP,0,.88,0);
+      box(g,.5,.12,.38,CHR2,-.12,.85,.02);box(g,.44,.02,.32,'#c8d0d8',-.12,.91,.02);const t=cyl(g,.02,.02,.24,CHR,-.12,1.02,-.2,8);const sp=cyl(g,.018,.018,.18,CHR,-.12,1.13,-.12,8);sp.rotation.x=Math.PI/2;[-.22,-.02].forEach(x=>knob(g,x,.93,-.22));
+      box(g,.28,.04,.34,'#e8e2d6',.3,.92,.02);[-.25,.25].forEach(x=>{box(g,.44,.62,.015,shade(c,1.06),x,.42,.3);handle(g,x+(x<0?.15:-.15),.6,.32,.16,1);});}},
+    kcoffee:{n:'Coffee counter',ic:'☕',p:200,def:'#e8b8a8',col:[.9,.55],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,.9,.82,.54,.05,c,0,.45,0);box(g,.94,.05,.58,'#7a5a3e',0,.88,0);
+      rbox(g,.42,.38,.32,.08,shade(c,1.08),-.12,1.1,-.04);box(g,.38,.05,.3,CHR,-.12,1.31,-.04);[-.22,-.02].forEach(x=>{cyl(g,.03,.03,.08,CHR,x,1.0,.12,8);const h=cyl(g,.012,.012,.12,'#2a2a2a',x,.97,.18,6);h.rotation.x=Math.PI/2;});
+      knob(g,-.12,1.18,.13);box(g,.3,.015,.12,CHR2,-.12,.92,.13);[-.2,-.04].forEach(x=>cyl(g,.035,.03,.06,'#fbf6ea',x,.94,.14,10));
+      rbox(g,.16,.26,.16,.06,shade(c,1.08),.28,1.05,-.04);cyl(g,.07,.06,.12,'#f2efe6',.28,1.24,-.04,10);[-.25,.25].forEach(x=>box(g,.42,.62,.015,shade(c,1.06),x,.42,.28));}},
+    kbar:{n:'Breakfast bar & stools',ic:'🍸',p:190,def:'#c84a3a',col:[1.6,.55],seats:[[-.45,.6],[.45,.6]],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{rbox(g,1.6,.95,.42,.05,'#f2efe6',0,.5,0);box(g,1.7,.05,.58,'#7a5a3e',0,1.0,.06);
+      for(let i=0;i<4;i++)box(g,.04,.9,.01,c,-.6+i*.4,.5,.215);box(g,1.6,.04,.02,CHR,0,.12,.25);[-.45,.45].forEach(x=>{cyl(g,.035,.04,.75,CHR,x,.38,.6,10);cyl(g,.18,.2,.03,CHR,x,.02,.6,14);const r=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,4,14),mat(CHR));r.rotation.x=Math.PI/2;r.position.set(x,.3,.6);g.add(r);
+        const st=cyl(g,.2,.19,.09,c,x,.8,.6,16);cyl(g,.21,.21,.02,CHR,x,.75,.6,16);});}},
+    kdine:{n:'Retro dining set',ic:'🍽️',p:210,def:'#9fd4c4',col:[1.7,1.3],seats:[[-.62,0],[.62,0]],shop:1,cat:'home',room:1,kitchen:1,build:(g,c)=>{cyl(g,.5,.5,.04,'#f2efe6',0,.76,0,24);cyl(g,.51,.51,.03,CHR,0,.735,0,24);cyl(g,.05,.05,.72,CHR,0,.38,0,10);cyl(g,.3,.32,.03,CHR,0,.02,0,18);
+      [-1,1].forEach(s=>{const x=s*.62;cyl(g,.21,.21,.08,c,x,.48,0,16);[[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]].forEach(([a,b])=>cyl(g,.015,.015,.44,CHR,x+a,.22,b,6));rbox(g,.06,.34,.38,.03,CHR,x+s*.2,.78,0);rbox(g,.07,.24,.34,.05,c,x+s*.19,.8,0);});
+      cyl(g,.09,.07,.08,'#e8504a',0,.82,0,10);cyl(g,.06,.06,.02,'#fbf6ea',-.22,.79,.14,12);}}});
   /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): flat 2 x 1 m pieces that tile on the 0.5 grid, walk-through */
   Object.assign(KINDS,{
     walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',flat:1,build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
@@ -32543,6 +32620,8 @@ if(WM2.on)(()=>{try{
 // Look Lab: TIMBER_LIVE=false; ?timber (part 188-timber-flag) turns on the edge maps and drops Kip here; window.__TIMBER for QA.
 var TIMBER_LIVE=false;
 const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
+/* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
+setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
 TIMBER.on=(TIMBER_LIVE||/[?&#](timber|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make&&typeof TIMBERKIT!=='undefined';
 try{STORY_CLOSED.push('tmade');}catch(e){}/* story line id 'tmade', not 'timber': the area-story ticker (part 060) plays the intro of a line whose id equals the zone Kip is in */
 if(TIMBER.on)(()=>{try{
@@ -32693,7 +32772,7 @@ if(TIMBER.on)(()=>{try{
       fol:{tuft:.25,flower:.35,bush:.05,tree:0},life:{walker:4,flock:3,butterfly:4},
       keepOut:(x,z)=>ALLP.some(P=>segD(x,z,P)<2)||PADS.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2),
       build:(R,C)=>{const K=kitIn(R,C);
-        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,sign:'WOODWORK HALL',name:'hall'});
+        const hall=K.hall({x:HALL.x,z:HALL.z,w:HALL.w,l:HALL.l,h:7.4,name:'hall'});
         HOUSES.forEach(([x,z,w,d,fl,o],i)=>K.house(Object.assign({x,z,w,d,floors:fl,rot:((i*7)%5-2)*.04,dormers:i%3===0?1:0,flowers:true},o)));
         /* the square: well, stalls, the woodwork bench and steam box, the order board, lanterns */
         K.well(-3,2.4);K.stall(-6,4.4,.08,{goods:['#e86a3a','#f2c230','#c84a5a','#e8d8b0']});K.stall(6,4.6,-.08,{col:'#3a7aa8',goods:['#8a5a3a','#c8a070','#6a4a30']});
@@ -32807,9 +32886,70 @@ if(TIMBER.on)(()=>{try{
     desc:'Four pieces made, four neighbours happy. Master Alder has one last test before you can call yourself a Timber Town carpenter: a bed with a carved headboard.',
     steps:[{l:'Talk to Master Alder (after the chest, table, rocker and dresser)',tp:()=>at('alder')},planksStep(12),{l:'Carve the headboard at the woodwork bench',tp:BENCHW},{l:'Build the bed and call Master Alder',tp:()=>at('alder')}],
     outro:'Your bed is in your storage, and your name is carved on the Woodwork Hall board.',done:()=>{const t=TT();t.done.ttbed=1;t.carpenter=1;giveDeco('ttbed','Timber Town bed');}});
+  /* ---- ten more furniture quests (Paul, 13 Dec 2026: 'เฟอนิเจอเพิ่มอีก 10 ชิ้นจากเควสใน timbertown สร้างเควสเพิ่มได้'): each giver's new jobs open
+     after that giver's first quest (Alder's after his test, Chip's after the blanket chest), one at a time per giver, in this order */
+  const MORE=[
+    {id:'tt_clock',k:'ttclock',piece:'Grandfather clock',giver:'fennick',after:'tt_rocker',coins:140,n:10,title:'A Clock for the Lamplighter',
+      desc:'Old Fennick lights the lanterns by the feel of the dusk, and lately he is late. A tall clock with a big round face would keep him honest.',
+      ask:['Hoo. Last night I lit the lanterns an hour late. Nell said the moths complained.','A tall clock, Kip. Ten planks, a big face I can read without my spectacles, and a pendulum that ticks like a heartbeat.'],
+      make:'Tick… tock. Ten planks, one pendulum and a fir tree on top.',thanks:'Hoo hoo! Now I will be early. Nell will complain about that too.',
+      G:{icon:'🕰️',title:'Build the grandfather clock',hint:'Case, face, pendulum: tap on every tick.',n:8,need:6,gap:.8,win:'Tick tock!'}},
+    {id:'tt_settle',k:'ttsettle',piece:'Fireside settle',giver:'nell',after:'tt_dresser',coins:130,n:9,title:'A Seat by the Inn Fire',
+      desc:'The inn’s fireside bench was used as firewood during the long winter (nobody admits who). Nell wants a high-backed settle that keeps the draughts off.',
+      ask:['Someone burned my fireside bench in the long winter. I have my suspicions. They have antlers.','A settle, Kip: a bench with a tall back to stop the draughts. Nine planks, and carve some firs on the back. Guests love a fir.'],
+      make:'A tall back, three carved firs and a cushion. No draught gets past this.',thanks:'Oh, that’s cosy. If anyone so much as looks at it with a match, I’ll know.'},
+    {id:'tt_hall',k:'tthallstand',piece:'Hall tree',giver:'nell',after:'tt_settle',coins:110,n:7,title:'Hats at the Door',
+      desc:'Inn guests drop wet coats and hats everywhere. Nell wants a hall tree by the door: hooks, a mirror and a bench for muddy boots.',
+      ask:['Wet coats on chairs, hats on the stew pot. I found a boot in the bread bin.','A hall tree by the door: hooks, a little mirror, a bench to sit and pull your boots off. Seven planks.'],
+      make:'Three hooks, a mirror and a boot bench. Hats have a home now.',thanks:'A place for everything! Now the guests only lose their manners.'},
+    {id:'tt_honey',k:'tthoney',piece:'Honey jar shelf',giver:'bramble',after:'tt_table',coins:100,n:6,title:'Bramble’s Honey Shelf',
+      desc:'Granny Bramble’s honey jars live in a tower on the floor, and the tower falls over every Tuesday. She needs a proper shelf.',
+      ask:['Every Tuesday my honey tower falls over. Every Tuesday I eat what spills. It’s a lovely tradition, but my floor is sticky.','A shelf, dear. Six planks, deep enough for a jar, with a lip so they can’t roll off.'],
+      make:'Four shelves with little lips. The jars stay put. Even on Tuesdays.',thanks:'Look at them all lined up like little suns! Take a jar. Take a shelf, too: I had Chip make two.'},
+    {id:'tt_horse',k:'tthorse',piece:'Rocking horse',giver:'bramble',after:'tt_honey',coins:150,n:9,steam:1,title:'A Horse for the Twins',
+      desc:'Bramble’s grandcubs are visiting for the berry festival and want a horse. A rocking horse, she says, is the only kind that doesn’t eat the berries.',
+      ask:['My grandcubs arrive for the berry festival and they want a horse. A real one would eat my berries.','A rocking horse, Kip. Nine planks, long curved rockers from the steam box, and a red saddle.'],
+      make:'Mane, saddle, two big curved rockers. It rocks so gently.',thanks:'The twins will love it! Well. They’ll fight over it. But lovingly.'},
+    {id:'tt_sled',k:'ttsled',piece:'Wooden sled',giver:'chip',after:'tt_chest',coins:90,n:5,steam:1,title:'Chip’s First Snow Sled',
+      desc:'Chip has never had a sled, and the first snow on the mountain is coming. Steam-bent runners make it fly.',
+      ask:['First snow is coming up on the mountain and I have never, ever had a sled. Not once!','Five planks, runners bent at the steam box so they curl up at the front. Red, please. Fast red.'],
+      make:'Curly runners, red slats and a rope to pull it. It looks fast standing still.',thanks:'WOOO! I’m going to be the fastest beaver on the mountain! After lunch. And after the saw. And…'},
+    {id:'tt_cradle',k:'ttcradle',piece:'Rocking cradle',giver:'chip',after:'tt_sled',coins:120,n:7,steam:1,title:'A Cradle for Pip',
+      desc:'Chip has a new baby sister, Pip, who only sleeps when she is being rocked. A cradle that rocks itself (almost) would save the family.',
+      ask:['I have a baby sister! Her name is Pip and she does not sleep. Ever. Unless someone rocks her.','A rocking cradle. Seven planks, two curved rockers from the steam box. Little fir trees on the ends, she likes trees.'],
+      make:'A cradle with a soft blanket and two tiny firs. It rocks with one finger.',thanks:'She’s asleep! She’s ASLEEP! Shh. Don’t clap. Thank you, Kip.'},
+    {id:'tt_wheel',k:'ttwheel',piece:'Spinning wheel',giver:'fennick',after:'tt_clock',coins:130,n:8,steam:1,title:'Wren’s Spinning Wheel',
+      desc:'Fennick’s wife Wren spins wool for the whole town’s scarves, but her old wheel finally cracked. The rim has to be steam-bent in one piece.',
+      ask:['My Wren knits scarves for half the town. Her wheel cracked, and now the town is cold and she is cross.','A spinning wheel, Kip. Eight planks, a rim bent round in the steam box, and spokes like the sun.'],
+      make:'A round rim, eight spokes and a treadle. It spins like a dream.',thanks:'Hoo. Wren says thank you, and that you’ll be getting a scarf. Whether you want one or not.'},
+    {id:'tt_wardrobe',k:'ttwardrobe',piece:'Carved wardrobe',giver:'alder',after:'tt_bed',coins:180,n:14,title:'The Master’s Wardrobe',
+      desc:'A real Timber Town carpenter has one big job left: a wardrobe with carved doors, for the hall’s guest room.',
+      ask:['A carpenter now, and already bored? Good. The guest room at the hall has a pile of coats and no wardrobe.','Fourteen planks. Two tall doors, a fir carved on each, a drawer at the bottom. Take your time on the doors.'],
+      make:'Two tall doors, a carved fir on each, a drawer that slides like butter.',thanks:'I could not have carved those firs better. Fine. Slightly better. But only slightly.',
+      G:{icon:'🚪',title:'Carve the wardrobe doors',hint:'Two doors, one fir each. Keep the chisel steady.',n:10,need:7,gap:.66,swing:1,win:'Beautiful doors'}},
+    {id:'tt_desk',k:'ttdesk',piece:'Writing desk',giver:'alder',after:'tt_wardrobe',coins:160,n:10,title:'Letters Home',
+      desc:'Master Alder has noticed Kip writing letters to Mum and Dad on a crate. Every carpenter deserves a proper writing desk.',
+      ask:['I see you writing to your mum and dad on an apple crate. A carpenter who writes on a crate? No.','Ten planks. Little drawers for stamps and letters, a lid to keep the ink in. Make it for yourself this time.'],
+      make:'Six little drawers, a flap for letters and an ink pot. Mum will love the next letter.',thanks:'Now write to them properly. And tell them the beavers of Timber Town said hello.'}];
+  const LOWZ={fennick:1,chip:1};
+  MORE.forEach(m=>{const nm=TIMBER.NPC[m.giver]?TIMBER.NPC[m.giver].name:m.giver,z=LOWZ[m.giver]?'tlow':'timber';
+    m.G=m.G||{icon:'🔨',title:'Build the '+m.piece.toLowerCase(),hint:'Tap as each piece fits: cut, join, glue, finish.',n:7,need:5,gap:.76,win:'Well made!'};
+    const st=[{l:'Talk to '+nm,zone:z,tp:()=>at(m.giver)},planksStep(m.n)];if(m.steam)st.push({l:'Bend the curved parts at the steam box by Woodwork Hall',tp:STEAMW});
+    st.push({l:'Build the '+m.piece.toLowerCase()+' at the woodwork bench',tp:BENCHW},{l:'Bring the '+m.piece.toLowerCase()+' to '+nm,zone:z,tp:()=>at(m.giver)});
+    m.sB=m.steam?3:2;m.sS=m.steam?2:-1;m.sD=st.length-1;
+    quest({id:m.id,title:m.title,giver:nm,coins:m.coins,desc:m.desc,steps:st,outro:'The '+m.piece.toLowerCase()+' is in your storage: place it in the Quokka Shed.',done:()=>{TT().done[m.k]=1;giveDeco(m.k,m.piece);}});});
+  const fin=id=>QS[id]&&step(id)>=QS[id].steps.length;
+  function moreTalk(k){const L=MORE.filter(m=>m.giver===k),nm=TIMBER.NPC[k]?TIMBER.NPC[k].name:k;
+    const cur=L.find(m=>step(m.id)>0&&!fin(m.id));
+    if(cur){if(step(cur.id)===cur.sD){adv(cur.id,[{who:nm,text:cur.thanks}]);return true;}return false;}
+    const nx=L.find(m=>!fin(m.id)&&!step(m.id)&&fin(m.after));if(nx){adv(nx.id,nx.ask.map(t=>({who:nm,text:t})));return true;}return false;}
+  function moreBench(){const m=MORE.find(m=>step(m.id)===m.sB);if(!m)return false;if(!usePlanks(m.n))return true;beat(m.G,()=>adv(m.id,[{who:'Kip',text:m.make}]));return true;}
+  function moreSteam(){const m=MORE.find(m=>m.steam&&step(m.id)===m.sS);if(!m)return false;
+    beat({icon:'♨️',title:'Bend the curved parts',hint:'Ease them round the form: tap as the steam puffs.',n:6,need:4,gap:.9,win:'Curved just right'},()=>adv(m.id,[{who:'Kip',text:'Curved just right. Steam really is magic.'}]));return true;}
+  TIMBER.MORE=MORE;
   const fourDone=()=>{const d=TT().done;return !!(d.ttchest&&d.tttable&&d.ttrocker&&d.ttdresser);};
   /* what each step's tap point does */
-  function workBench(){const id=['tt_chest','tt_table','tt_rocker','tt_dresser','tt_bed'].find(id=>{const s=step(id);return(id==='tt_chest'&&s===2)||(id==='tt_table'&&s===2)||(id==='tt_rocker'&&s===4)||(id==='tt_dresser'&&s===3)||(id==='tt_bed'&&s===2);});
+  function workBench(){if(moreBench())return;const id=['tt_chest','tt_table','tt_rocker','tt_dresser','tt_bed'].find(id=>{const s=step(id);return(id==='tt_chest'&&s===2)||(id==='tt_table'&&s===2)||(id==='tt_rocker'&&s===4)||(id==='tt_dresser'&&s===3)||(id==='tt_bed'&&s===2);});
     if(!id){say1('Kip','The woodwork bench. Saws, chisels, a pot of glue that smells like toast. I need a job from someone first.');return;}
     const need={tt_chest:6,tt_table:9,tt_rocker:6,tt_dresser:12,tt_bed:12}[id];if(need&&!usePlanks(need))return;
     const G={tt_chest:{icon:'🔨',title:'Build the blanket chest',hint:'Tap as each joint lines up: saw, fit, glue, hinge.',n:6,need:4,gap:.85,win:'A proper chest'},
@@ -32818,7 +32958,7 @@ if(TIMBER.on)(()=>{try{
       tt_dresser:{icon:'🍽️',title:'Build the plate dresser',hint:'Shelves, doors, plate rails: keep the rhythm.',n:8,need:5,gap:.72,win:'Plates welcome'},
       tt_bed:{icon:'🌲',title:'Carve the headboard',hint:'Master Alder is watching. Ten careful cuts.',n:10,need:8,gap:.62,speed:.4,swing:1,win:'Fir trees on the headboard!'}}[id];
     beat(G,()=>{adv(id,[{who:'Kip',text:{tt_chest:'Done! Lid on, hinges in. It even closes quietly.',tt_table:'The top is so smooth I can see my whiskers in it.',tt_rocker:'Rockers on. I had to sit in it. For science.',tt_dresser:'Shelves, doors and little rails so the plates can’t slide off.',tt_bed:'A fir forest carved right across the headboard.'}[id]}]);});}
-  function steamBox(){if(step('tt_rocker')!==3){say1('Kip','A steam box: wood goes in stiff and comes out bendy. Like spaghetti.');return;}
+  function steamBox(){if(step('tt_rocker')!==3&&moreSteam())return;if(step('tt_rocker')!==3){say1('Kip','A steam box: wood goes in stiff and comes out bendy. Like spaghetti.');return;}
     beat({icon:'♨️',title:'Bend the slats',hint:'Ease them round the form: tap as the steam puffs.',n:6,need:4,gap:.9,win:'Curved just right'},()=>adv('tt_rocker',[{who:'Kip',text:'Two curved rockers. Wood really does bend if you ask nicely.'}]));}
 
   /* ======================= Woodwork Hall order board (one order a real day) ======================= */
@@ -32831,7 +32971,7 @@ if(TIMBER.on)(()=>{try{
   TIMBER.order=order;
 
   /* ======================= talk ======================= */
-  function talk(k){const t=TT();t.met[k]=1;save();const s=id=>step(id);
+  function talk(k){const t=TT();t.met[k]=1;save();const s=id=>step(id);if(moreTalk(k))return;
     if(k==='alder'){if(!s('tt_chest')){adv('tt_chest',[{who:'Master Alder',text:'A quokka in Woodwork Hall! Welcome, welcome. Mind the sawdust, it gets everywhere, even in the soup.'},
           {who:'Master Alder',text:'Want to make furniture? Then you start where we all started: a blanket chest. Six planks. Chop a log at the firs with ribbons by Mill Lake, Chip saws them at the mill.'}]);return;}
       if(s('tt_chest')===3){adv('tt_chest',[{who:'Master Alder',text:'Tight corners, square lid, no glue drips. Hmm. HMM. Very good. Take it home.'}]);return;}
@@ -32861,7 +33001,7 @@ if(TIMBER.on)(()=>{try{
       if(z==='tlow'){const push=(P,r,label,act)=>{if(P)T.push({x:P[0],z:P[1],r,label,act});};push(at('chip'),1.6,'Talk to Chip',()=>talk('chip'));push(at('fennick'),1.6,'Talk to Old Fennick',()=>talk('fennick'));
         if(step('tt_rocker')===2)push(LAKEEND(),1.8,'💧 Soak two slats in the lake',()=>{transit=true;fadeTarget=.6;setTimeout(()=>{fadeTarget=0;transit=false;adv('tt_rocker',[{who:'Kip',text:'Two slats, soaked right through. They smell like the lake.'}]);},900);});}
       /* a planks step finishes by itself once Kip has enough planks */
-      const pl=TT().planks||0;[['tt_chest',1,6],['tt_table',1,9],['tt_rocker',1,6],['tt_dresser',2,12],['tt_bed',1,12]].forEach(([id,s,n])=>{if(step(id)===s&&pl>=n&&!(id==='tt_rocker'))S.sq[id]=s+1;if(id==='tt_rocker'&&step(id)===1&&pl>=n)S.sq[id]=2;});}catch(e){console.warn('timber targets',e);}return T;};}
+      const pl=TT().planks||0;MORE.forEach(m=>{if(step(m.id)===1&&pl>=m.n)S.sq[m.id]=2;});[['tt_chest',1,6],['tt_table',1,9],['tt_rocker',1,6],['tt_dresser',2,12],['tt_bed',1,12]].forEach(([id,s,n])=>{if(step(id)===s&&pl>=n&&!(id==='tt_rocker'))S.sq[id]=s+1;if(id==='tt_rocker'&&step(id)===1&&pl>=n)S.sq[id]=2;});}catch(e){console.warn('timber targets',e);}return T;};}
   /* Take me there: in another map, lead Kip along the way in (Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge -> Mill Lake) */
   const ROUTE={srp:'srp>sjar',sjar:'sjar>tgorge',tgorge:'tgorge>tlow',tlow:'tlow>timber',timber:'timber>tlow'};
   function routeTo(zone){try{const z=zoneOf(player.x);if(z===zone)return null;if(z==='island'){const C=window.__CAMPFISH,d=C&&(C.door||C.npc);return d?{x:d.x,z:d.z,label:'Ride to Serpentine Falls with Marlo · then walk north to Timber Town'}:null;}
@@ -32888,7 +33028,7 @@ if(TIMBER.on)(()=>{try{
   /* ======================= loop ======================= */
   let last=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;try{npcTick(dt);}catch(e){}try{if(!inTT())unview();}catch(e){}},50);
   /* the Quokka Shed decorator: pieces still locked say where they come from now that the map exists (owned pieces have no lock) */
-  setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town · soon/.test(e.textContent))e.textContent='Made in Timber Town · furniture quest';});}catch(e){}},700);
+  setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town · soon/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
   TIMBER.QA={give:(n)=>{const t=TT();t.planks=(t.planks||0)+(n||12);t.logs=(t.logs||0)+2;save();},to:(k,lx,lz)=>{tripEnsure(k);const C=TIMBER.maps[k];const a=lx==null?C.K.arrive:[C.CX+lx,lz];player.x=a[0];player.z=a[1];player.mesh.position.set(a[0],C.K.h(a[0],a[1]),a[1]);updateCamera(0,true);},
     chop:chopAt,saw:sawmill,bench:workBench,steam:steamBox,talk,board,TT};
   console.log('Timber Town lab on');
