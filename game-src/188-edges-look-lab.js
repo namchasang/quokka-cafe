@@ -47,7 +47,7 @@ if(EDGES.on)(()=>{try{
     C.npc=(o)=>{/* a standing Anime Character Engine villager (animals in clothes) */try{if(typeof ANIME==='undefined'&&typeof AnimeCharacter==='undefined'&&typeof ANIME_ENGINE==='undefined')return null;}catch(e){return null;}return null;};
     TRIP_BUILD[k]=function(G,K){const q=gql(),lo=q.startsWith('l'),me=q.startsWith('m');const GN=60,N=121;/* IslandMap docs are always 121 x 121 cells (cs 1): the ground runs 10 past the playable edge, under the mist */
       const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+d.hAt(i-GN,j-GN).toFixed(3));
-      const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:false,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
+      const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:true/* lakes and coves inside a map stay water */,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
         trees:d.trees||[],fol:d.fol||{tuft:.4,flower:.2,bush:.3,tree:0},life:d.life||{gull:2,butterfly:3}};
       const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
       if(d.indoor){C.I={heightAt:()=>0,update(){}};}else try{C.I=IslandMap.create({doc,parent:grp,cs:1,bscale:.75,merge:true,weld:false,lifeNear:lo?28:40,gammaOut:GO(),heightMap:hm,terrain:Object.assign({detail:true},d.palette?{palette:d.palette}:{},d.terrain||{}),
