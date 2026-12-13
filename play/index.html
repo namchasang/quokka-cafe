@@ -23154,6 +23154,35 @@ function make(){
     menu:{n:'Bamboo menu board',ic:'🎋',def:'#c83a32',pack:'thai',cat:'decor',build:(g,c)=>{[-.45,.45].forEach(x=>{cyl(g,.04,.045,1.7,'#c9b46a',x,.85,0,8);for(let k=1;k<4;k++)cyl(g,.05,.05,.03,'#a8944a',x,k*.42,0,8);});
       box(g,.86,.7,.04,c,0,1.25,0);for(let i=0;i<4;i++)box(g,.6-(i%2)*.15,.035,.05,'#f2c230',0,1.48-i*.14,0);box(g,1.0,.05,.06,'#c9b46a',0,1.62,0);}}});
 
+  /* Quokka Shed furniture (Paul, 13 Dec 2026: 'ตกแต่งห้องในบ้านได้ ของแต่งซื้อจาก decoshop หรือทำเควสสร้างเฟอนิเจอร์ที่เมืองชื่อ Timber Town'):
+     room:1 = indoor pieces for the shed room only (the café front never lists them); tt:1 = made by quests in Timber Town (quest pieces) */
+  const lamp=(g,x,y,z,c)=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:COL(c||'#ffe6a0')}));l.position.set(x,y,z);g.add(l);};
+  Object.assign(KINDS,{
+    rug:{n:'Rag rug',ic:'🟠',p:15,def:'#c8604a',cat:'home',room:1,build:(g,c)=>{[[1.1,c],[.85,'#e8c890'],[.6,shade(c,.8)],[.35,'#7fa0c0']].forEach(([r,cc],i)=>{const m=cyl(g,r,r,.02,cc,0,.012+i*.003,0,28);m.castShadow=false;});}},
+    potshelf:{n:'Pot shelf',ic:'🪴',p:20,def:'#a87444',col:[1.2,.4],cat:'home',room:1,build:(g,c)=>{[.35,.8].forEach(y=>box(g,1.2,.05,.36,c,0,y,0));[-.56,.56].forEach(x=>box(g,.06,.95,.36,shade(c,.8),x,.47,0));
+      [-.35,0,.35].forEach((x,i)=>{cyl(g,.1,.08,.16,'#c8603a',x,.92,0,10);const m=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat(['#4f8f40','#6aa84a','#3f7a35'][i]));m.position.set(x,1.06,0);g.add(m);cyl(g,.09,.07,.14,'#d8a070',x,.45,0,10);});}},
+    armchair:{n:'Cosy armchair',ic:'🛋️',p:60,def:'#7a9a6a',col:[.95,.9],seats:[[0,.05]],shop:1,cat:'home',room:1,build:(g,c)=>{box(g,.9,.3,.85,c,0,.3,0);box(g,.9,.6,.2,c,0,.7,-.35);[-.4,.4].forEach(x=>box(g,.16,.42,.85,shade(c,.9),x,.5,0));
+      box(g,.66,.14,.6,shade(c,1.1),0,.5,.06);[[-.38,-.36],[.38,-.36],[-.38,.36],[.38,.36]].forEach(([x,z])=>cyl(g,.035,.03,.15,'#6a4a2e',x,.07,z,6));box(g,.3,.24,.08,'#f2e6c8',.15,.72,-.22);}},
+    bookcase:{n:'Bookcase',ic:'📚',p:70,def:'#8a5a36',col:[1.2,.4],shop:1,cat:'home',room:1,build:(g,c)=>{box(g,1.2,1.9,.06,shade(c,.8),0,.95,-.17);[-.57,.57].forEach(x=>box(g,.06,1.9,.4,c,x,.95,0));[0,.45,.9,1.35,1.88].forEach(y=>box(g,1.14,.05,.38,c,0,y+.03,0));
+      const BC=['#c84a3a','#2f6fb0','#e8b030','#3a8a5a','#8a4a8a','#e8704a','#f2efe6'];[.06,.51,.96,1.41].forEach((y,j)=>{let x=-.5;let i=j*3;while(x<.45){const w=.05+((i*7)%4)*.012,h=.26+((i*5)%5)*.03;box(g,w,h,.26,BC[i%BC.length],x+w/2,y+h/2,.02);x+=w+.008;i++;}});}},
+    flamp:{n:'Floor lamp',ic:'💡',p:35,def:'#f2e2b8',shop:1,cat:'home',room:1,build:(g,c)=>{cyl(g,.18,.2,.05,'#3a3e48',0,.025,0,14);cyl(g,.025,.025,1.5,'#3a3e48',0,.78,0,8);const sh=cyl(g,.16,.26,.3,c,0,1.55,0,16);sh.material=sh.material.clone();sh.material.emissive=COL(c).multiplyScalar(.35);lamp(g,0,1.45,0);}},
+    pottable:{n:'Potting table',ic:'🧑‍🌾',p:45,def:'#b0804a',col:[1.4,.6],shop:1,cat:'home',room:1,build:(g,c)=>{box(g,1.4,.06,.6,c,0,.85,0);box(g,1.3,.04,.5,shade(c,.85),0,.3,0);[[-.64,-.25],[.64,-.25],[-.64,.25],[.64,.25]].forEach(([x,z])=>box(g,.06,.85,.06,shade(c,.75),x,.42,z));
+      box(g,1.4,.3,.04,shade(c,.9),0,1.03,-.28);cyl(g,.12,.09,.16,'#c8603a',-.4,.96,0,10);const m=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),mat('#5f9a45'));m.position.set(-.4,1.1,0);g.add(m);box(g,.4,.06,.3,'#5a3a22',.2,.91,.05);box(g,.04,.03,.22,'#8a8e94',.5,.9,.1);for(let i=0;i<3;i++)cyl(g,.08,.06,.1,'#d8a070',-.2+i*.18,.37,.1,8);}},
+    seedrack:{n:'Seed packet rack',ic:'🌻',p:30,def:'#c9a46a',col:[.7,.35],shop:1,cat:'home',room:1,build:(g,c)=>{[-.3,.3].forEach(x=>box(g,.05,1.3,.05,shade(c,.8),x,.65,0));const SC=['#e8504a','#f2c230','#7ac860','#b48ae6','#f08a2a','#e8457a'];
+      for(let j=0;j<4;j++){box(g,.62,.03,.12,c,0,.35+j*.27,.05);for(let i=0;i<4;i++){const p=box(g,.12,.17,.015,SC[(i+j)%6],-.21+i*.14,.45+j*.27,.09);p.rotation.x=-.25;}}}},
+    plantstand:{n:'Plant stand',ic:'🌿',p:30,def:'#f2efe6',col:[.7,.7],shop:1,cat:'home',room:1,build:(g,c)=>{[[.25,.3],[.55,.15],[.85,0]].forEach(([y,o],i)=>{box(g,.7-i*.12,.04,.25,c,0,y,-o+.15);cyl(g,.09,.07,.14,'#c8603a',0,y+.09,-o+.15,10);
+      for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,7,5),mat(['#4f8f40','#6aa84a','#7fb85a'][k%3]));m.position.set((k-2)*.05,y+.2+(k%2)*.04,-o+.15);g.add(m);}});[-.3,.3].forEach(x=>box(g,.04,.9,.04,shade(c,.85),x,.45,0));}},
+    /* made in Timber Town (quest pieces: they come into S.cafeOwn/S.cafeInv from the Timber Town furniture quests) */
+    ttbed:{n:'Timber Town bed',ic:'🛏️',p:150,def:'#6a9ac8',col:[1.3,2.1],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{const W='#a8743f';box(g,1.3,.3,2.1,W,0,.3,0);box(g,1.3,1.0,.1,shade(W,.85),0,.5,-1.05);box(g,1.3,.55,.08,shade(W,.85),0,.27,1.05);
+      box(g,1.2,.16,1.95,'#f2efe6',0,.52,0);box(g,1.24,.1,1.3,c,0,.62,.3);for(let i=0;i<4;i++)box(g,.3,.01,1.3,shade(c,i%2?1.15:.9),-.45+i*.3,.675,.3);box(g,.8,.14,.35,'#fbf6ea',0,.66,-.75);[-.45,.45].forEach(x=>cyl(g,.05,.05,1.05,shade(W,.75),x*1.4,.52,-1.06,8));}},
+    ttrocker:{n:'Rocking chair',ic:'🪑',p:110,def:'#a8743f',col:[.7,.9],seats:[[0,.05]],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{[-.3,.3].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.6,.03,5,16,1.4),mat(shade(c,.8)));r.rotation.y=Math.PI/2;r.rotation.z=Math.PI+.85;r.position.set(x,.62,0);g.add(r);
+      box(g,.05,.45,.05,c,x,.3,.25);box(g,.05,1.05,.05,c,x,.6,-.25);box(g,.05,.05,.5,c,x,.65,0);});box(g,.62,.05,.55,c,0,.45,0);for(let i=0;i<5;i++)box(g,.06,.55,.03,c,-.24+i*.12,.82,-.26);box(g,.66,.06,.05,c,0,1.12,-.26);box(g,.5,.08,.45,'#c84a3a',0,.5,0);}},
+    ttdresser:{n:'Kitchen dresser',ic:'🍽️',p:140,def:'#7fa0b0',col:[1.4,.5],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1.4,.85,.5,c,0,.42,0);box(g,1.48,.05,.55,'#c9a46a',0,.87,.02);box(g,1.3,1.0,.06,shade(c,.9),0,1.4,-.22);[1.2,1.55].forEach(y=>box(g,1.3,.04,.2,c,0,y,-.12));box(g,1.44,.06,.26,c,0,1.92,-.12);
+      [-.33,.33].forEach(x=>{box(g,.6,.65,.02,shade(c,1.08),x,.42,.26);cyl(g,.025,.025,.03,'#c9a46a',x+(x<0?.22:-.22),.45,.28,6);});for(let i=0;i<5;i++){const p=cyl(g,.1,.1,.02,i%2?'#f2efe6':'#5a8ac0',-.48+i*.24,1.33,-.12,14);p.rotation.x=Math.PI/2-.2;}for(let i=0;i<4;i++)cyl(g,.05,.04,.1,['#e8504a','#f2c230','#7ac860','#f2efe6'][i],-.45+i*.3,1.62,-.12,8);}},
+    tttable:{n:'Farmhouse table',ic:'🪵',p:120,def:'#b07a4a',col:[1.8,.9],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{for(let i=0;i<5;i++)box(g,1.8,.06,.17,shade(c,[1,.92,1.06,.96,1.02][i]),0,.78,-.36+i*.18);[[-.8,-.36],[.8,-.36],[-.8,.36],[.8,.36]].forEach(([x,z])=>box(g,.09,.76,.09,shade(c,.8),x,.38,z));
+      box(g,1.5,.06,.06,shade(c,.8),0,.2,0);cyl(g,.09,.07,.18,'#c8603a',0,.9,0,10);const m=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mat('#e8704a'));m.position.set(0,1.05,0);g.add(m);cyl(g,.12,.12,.04,'#f2efe6',-.5,.83,.1,14);}},
+    ttchest:{n:'Blanket chest',ic:'🧺',p:90,def:'#8a5a36',col:[1,.5],shop:1,quest:1,tt:1,cat:'home',room:1,build:(g,c)=>{box(g,1,.45,.5,c,0,.25,0);box(g,1.04,.08,.54,shade(c,1.1),0,.5,0);[-.3,.3].forEach(x=>box(g,.06,.45,.52,'#3a3e44',x,.25,0));box(g,.12,.1,.03,'#c9a46a',0,.4,.26);
+      for(let i=0;i<3;i++)box(g,.8,.05,.4,['#c84a3a','#f2c230','#5a8ac0'][i],0,.56+i*.05,0);}}});
   /* walkways (Paul, 13 Dec 2026: 'พื้นให้มี item เป็นทางเดินคือ แผ่นไม้ อิฐ'): flat 2 x 1 m pieces that tile on the 0.5 grid, walk-through */
   Object.assign(KINDS,{
     walkplank:{n:'Timber boardwalk',ic:'🪵',p:10,def:'#b07a4a',cat:'paths',build:(g,c)=>{[-.36,.36].forEach(x=>box(g,.08,.03,2,shade(c,.6),x,.015,0));
@@ -23164,7 +23193,7 @@ function make(){
         [-.45,.45].forEach(x=>{const e=box(g,.1,.06,.18,shade(c,.78),x,.045,z);e.castShadow=false;});}}}});
   const CATS={seats:['sofa','stool','chairp','chairm','pouf','bean','icebox','hammock'],tables:['ctable','bistro','picnic'],shade:['umbw','umbn','pergola'],lights:['lights','lantern'],decor:['deck','fence','planter','palm','chalk','surf','bikes','flowers']};
   Object.keys(CATS).forEach(c=>CATS[c].forEach(k=>{if(KINDS[k]&&!KINDS[k].cat)KINDS[k].cat=c;}));
-  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
+  /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={rug:1.4,ttbed:1.6,tttable:1.4,bookcase:1.3,walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
   Object.keys(KINDS).forEach(k=>{const K=KINDS[k];K.ring=RING[k]||1.1;K.src=K.pack?'pack':K.quest?'quest':K.shop?'coin':K.src||'free';if(K.pack)K.p=0;});
   return KINDS;}
 const META={};let BUILT=null;
@@ -23390,14 +23419,16 @@ function create(o){o=o||{};const GAMMA=!!o.gammaOut;let Q=QL[o.quality]||QL.high
     const boards=(x0,z0,L,along,skip)=>{const n=Math.round(L/.24);for(let i=0;i<n;i++){const t=(i+.5)/n*L-L/2;if(skip&&skip(t))continue;const c=['#c8935a','#bd8850','#d29d62','#b98448'][(b.rn()*4)|0];
       along?b.box(.23,h,.08,p.col||c,x0+t,h/2,z0,0,0):b.box(.08,h,.23,p.col||c,x0,h/2,z0+t,0,0);}};
     const door=p.door||1.5;boards(0,-d/2,w,1);boards(-w/2,0,d,0);boards(w/2,0,d,0,t=>Math.abs(t)<.42&&false);boards(0,d/2,w,1,t=>Math.abs(t+.1)<door/2);
-    b.box(w-.2,.05,d-.2,'#6a4a30',0,.03,0,0,0);if(DET){b.box(w-.25,h*.95,.04,'#4a3424',0,h*.47,-d/2+.12,0,0);b.box(.04,h*.95,d-.3,'#5a3e28',-w/2+.12,h*.47,0,0,0);b.box(.04,h*.95,d-.3,'#5a3e28',w/2-.12,h*.47,0,0,0);}else b.box(door+.1,h*.82,.04,'#3a2a20',-.1,h*.41,d/2-.2,0,0);/* dark inside */
+    b.box(w-.2,.05,d-.2,'#6a4a30',0,.03,0,0,0);if(p.home){}else if(DET){b.box(w-.25,h*.95,.04,'#4a3424',0,h*.47,-d/2+.12,0,0);b.box(.04,h*.95,d-.3,'#5a3e28',-w/2+.12,h*.47,0,0,0);b.box(.04,h*.95,d-.3,'#5a3e28',w/2-.12,h*.47,0,0,0);}else b.box(door+.1,h*.82,.04,'#3a2a20',-.1,h*.41,d/2-.2,0,0);/* dark inside */
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>b.box(.14,h+.05,.14,'#8a5a2e',a*w/2,(h+.05)/2,c*d/2,0,0));b.box(w+.1,.12,.12,'#8a5a2e',0,h,d/2+.02,0,0);b.box(w+.1,.12,.12,'#8a5a2e',0,h,-d/2,0,0);
-    /* the two doors swung open */[-1,1].forEach(s=>{const dx=-.1+s*door/2;b.box(.06,h*.8,door/2,'#b98448',dx+s*.02,h*.4,d/2+door/4,0,0);[.2,.62].forEach(t=>b.box(.03,.09,door/2-.04,'#8a5a2e',dx+s*.055,h*t,d/2+door/4,0,0));b.box(.03,.08,Math.hypot(door/2-.08,h*.42),'#8a5a2e',dx+s*.055,h*.41,d/2+door/4,0,0,-Math.atan2(h*.42,door/2-.08)*s);});
+    /* the two doors swung open */if(!p.home)[-1,1].forEach(s=>{const dx=-.1+s*door/2;b.box(.06,h*.8,door/2,'#b98448',dx+s*.02,h*.4,d/2+door/4,0,0);[.2,.62].forEach(t=>b.box(.03,.09,door/2-.04,'#8a5a2e',dx+s*.055,h*t,d/2+door/4,0,0));b.box(.03,.08,Math.hypot(door/2-.08,h*.42),'#8a5a2e',dx+s*.055,h*.41,d/2+door/4,0,0,-Math.atan2(h*.42,door/2-.08)*s);});
     /* window on the left wall */b.box(.06,.62,.8,'#3a5a7a',-w/2-.04,h*.62,-.3,0,0);b.box(.08,.08,.9,'#f2ead8',-w/2-.06,h*.62+.33,-.3,0,0);b.box(.08,.08,.9,'#f2ead8',-w/2-.06,h*.62-.33,-.3,0,0);b.box(.08,.7,.06,'#f2ead8',-w/2-.06,h*.62,-.3,0,0);
     b.box(.2,.18,.86,'#a8743f',-w/2-.14,h*.62-.42,-.3,0,0);for(let k=0;k<3;k++)b.s(.08,['#e8504a','#f2d040','#b48ae6'][k],-w/2-.16,h*.62-.3,-.55+k*.25,1,.8,1,.5);
     /* corrugated tin gable roof */const rp=.6,rl=Math.hypot(d/2+.35,rp);const ang=Math.atan2(rp,d/2+.35);
     [-1,1].forEach(s=>{const cz=s*(d/2+.35)/2,cy=h+rp/2;b.box(w+.5,.06,rl,rc,0,cy,cz,0,0,s*ang,0);
-      if(DET){/* real corrugations (a sine sheet) with rust runs from the nails */const W2=w+.5,pt=.16,n=Math.round(W2/(pt/4));const geo=new THREE.PlaneGeometry(W2,rl,n,1);geo.rotateX(-Math.PI/2);const P2=geo.attributes.position;
+      if(p.roofType==='tile'){/* clay/slate tile rows down the slope */const n=Math.max(5,Math.round(rl/.16));for(let i=0;i<n;i++){const u=(i+.5)/n-.5,yy=cy+.05-Math.sin(ang)*u*rl*s*0,zz=cz+s*u*rl*Math.cos(ang),yo=cy+.05-u*rl*Math.sin(ang);
+        b.box(w+.52,.05,rl/n*1.15,i%2?rc:'#'+new THREE.Color(rc).multiplyScalar(.88).getHexString(),0,yo,zz,0,0,s*ang,0);}}
+      else if(DET){/* real corrugations (a sine sheet) with rust runs from the nails */const W2=w+.5,pt=.16,n=Math.round(W2/(pt/4));const geo=new THREE.PlaneGeometry(W2,rl,n,1);geo.rotateX(-Math.PI/2);const P2=geo.attributes.position;
         for(let i=0;i<P2.count;i++)P2.setY(i,Math.sin((P2.getX(i)+W2/2)/pt*Math.PI*2)*.022);geo.computeVertexNormals();b.add(geo,'#a9b1b5',0,cy+.06,cz,s*ang,0,0,1,1,1,0,.04);}
       else{const n=Math.round((w+.5)/.16);for(let i=0;i<n;i++)b.box(.04,.03,rl,i%2?'#8f989d':'#b8bfc2',-(w+.5)/2+(i+.5)*(w+.5)/n,cy+.04,cz,0,0,s*ang,0);}});
     b.box(w+.55,.08,.16,'#7f878c',0,h+rp+.03,0,0,0);
@@ -23407,6 +23438,17 @@ function create(o){o=o||{};const GAMMA=!!o.gammaOut;let Q=QL[o.quality]||QL.high
       for(let j=0;j<3;j++)for(let i=0;i<4;i++){const y=.53+j*.5,z=-.55+i*.42;b.cyl(.1,.14,'#c8603a',sx,y,z,0,0,0);b.s(.1,LEAF[(i+j)%4],sx,y+.18,z,1,.8,1,.4);if((i+j)%2)b.s(.03,['#e8504a','#f2d040','#fff6e8'][(i+j)%3],sx+.04,y+.25,z+.05,1,1,1,.4);}}
     /* tools on the front wall */b.cyl(.025,1.1,'#8a5a2e',w/2-.35,.15,d/2+.06,0,.08,0);b.box(.22,.2,.03,'#7a7e84',w/2-.35,.2,d/2+.07,0,0);b.cyl(.025,1.0,'#8a5a2e',w/2-.6,.2,d/2+.06,0,-.06,0);b.box(.3,.04,.05,'#7a7e84',w/2-.62,1.2,d/2+.07,0,0);
     b.box(.7,.45,.05,'#e9cf9a',-.1,h-.28,d/2+.07,0,0);
+    if(p.home&&p.porch){/* porch: a timber deck with a step; a verandah adds posts, a little lean-to roof and rails */const pd=1.5,pw=w*.9;
+      for(let i=0;i<Math.round(pw/.2);i++)b.box(.19,.12,pd,['#b88a52','#a8743f','#c4955c'][i%3],-pw/2+.1+i*pw/Math.round(pw/.2),.06,d/2+pd/2+.02,0,0);b.box(1.2,.06,.4,'#a8743f',-.1,.03,d/2+pd+.2,0,0);
+      if(p.porch==='verandah'){const pc=p.porchCol||'#f2ead8';[-pw/2+.08,pw/2-.08].forEach(x=>{b.box(.1,h*.92,.1,pc,x,h*.46,d/2+pd-.06,0,0);b.box(.1,h*.92,.1,pc,x,h*.46,d/2+.1,0,0);});
+        b.box(pw+.3,.06,pd+.3,p.roof||rc,0,h*.92+.05,d/2+pd/2,0,0,.18,0);b.box(pw+.1,.08,.08,pc,0,h*.92-.02,d/2+pd-.06,0,0);
+        [-1,1].forEach(sd=>{b.box(.06,.06,pd,pc,sd*(pw/2-.08),.7,d/2+pd/2,0,0);for(let i=0;i<6;i++)b.box(.04,.55,.04,pc,sd*(pw/2-.08),.42,d/2+.2+i*(pd-.3)/5,0,0);});}}
+    if(p.home){/* a little home (Quokka Shed): closed door with a round window, two front windows with flower boxes, a porch mat */
+      const dc=p.doorCol||'#5a8a7a';b.box(door*.62,h*.8,.07,dc,-.1,h*.4,d/2+.03,0,0);b.add(CYL(),'#cfe6f2',-.1,h*.62,d/2+.075,Math.PI/2,0,0,.13,.02,.13,0);b.s(.035,'#c9a46a',-.1+door*.22,h*.4,d/2+.08,1,1,1,0);
+      [-1,1].forEach(sd=>{const x=-.1+sd*(door*.31+.75),tc=p.trim||'#f2ead8';b.box(.7,.6,.05,'#cfe6f2',x,h*.58,d/2+.04,0,0);b.box(.78,.07,.08,tc,x,h*.58+.33,d/2+.06,0,0);b.box(.78,.07,.08,tc,x,h*.58-.33,d/2+.06,0,0);b.box(.06,.66,.07,tc,x,h*.58,d/2+.06,0,0);if(p.win==='cross')b.box(.7,.05,.07,tc,x,h*.58,d/2+.065,0,0);
+        if(p.shutters)[-1,1].forEach(q=>{b.box(.32,.66,.04,p.shutters,x+q*.53,h*.58,d/2+.06,0,0);for(let i=0;i<4;i++)b.box(.28,.03,.05,'#'+new THREE.Color(p.shutters).multiplyScalar(.82).getHexString(),x+q*.53,h*.58-.24+i*.16,d/2+.075,0,0);});
+        b.box(.72,.16,.2,'#a8743f',x,h*.58-.45,d/2+.13,0,0);for(let k=0;k<5;k++)b.s(.07,['#e8504a','#f2c230','#b48ae6','#fff6e8','#f29ab8'][k],x-.28+k*.14,h*.58-.33,d/2+.16,1,.8,1,.5);});
+      b.box(door*.7,.02,.45,'#c8603a',-.1,.13,d/2+.35,0,0);}
     if(DET){const dx=-.1;/* weathered lower boards, door frame and hinges, step, lamp */
       const band=(x,z,L,al)=>al?b.box(L,.28,.03,'#9a6a3a',x,.14,z,0,0):b.box(.03,.28,L,'#9a6a3a',x,.14,z,0,0);band(0,-d/2-.05,w,1);band(-w/2-.05,0,d,0);band(w/2+.05,0,d,0);
       const lw=(dx-door/2)+w/2,rw=w/2-(dx+door/2);band(-w/2+lw/2,d/2+.05,lw,1);band(w/2-rw/2,d/2+.05,rw,1);
@@ -27439,7 +27481,7 @@ if(CAFEB.on){
   SW.forEach(c=>{const e=document.createElement('span');e.className='sw';e.style.background=c;e.dataset.c=c;sws.appendChild(e);});
   const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths',stored:'📦 Stored'};let cat='all';
   if(cats)cats.innerHTML=Object.keys(CATN).map(c=>'<button data-c="'+c+'">'+CATN[c]+'</button>').join('');
-  function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
+  function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if(K.room)return;/* Quokka Shed furniture is placed in the shed room, not at the café */if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
       const n=CB2?invN(k):0,e=document.createElement('div');e.className='it';e.dataset.k=k;e.innerHTML='<b>'+K.ic+'</b>'+K.n+(n?'<small class="st">📦 '+n+' stored</small>':(K.pack?'<small class="st">'+DECOKIT.PACKS[K.pack].ic+' pack</small>':'<small>'+K.p+' coins</small>'));row.appendChild(e);});
     if(CB2&&!row.children.length)row.innerHTML='<div style="opacity:.75;padding:10px">'+(cat==='stored'?'Storage is empty: 📦 puts a placed piece away here.':'Nothing here yet: find more in the 🛒 Deco Shop.')+'</div>';
     row.scrollLeft=sl;if(cats)cats.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));}
@@ -27511,7 +27553,7 @@ if(CAFEB.on){
       if(DECOPACK_LIVE||PACK_PREVIEW)Object.keys(DECOKIT.PACKS).forEach(id=>{const P=DECOKIT.PACKS[id],own=packOwned(id);
         h+='<h4>'+P.ic+' Pack · '+P.n+'</h4><div class="pk"><div class="pki">'+P.items.map(k=>'<span title="'+KINDS[k].n+'">'+KINDS[k].ic+'</span>').join('')+'</div><p>'+P.items.length+' pieces · '+P.desc+'</p>'+
           (own?'<b class="ok">✓ '+(PACK_PREVIEW&&!(S.cafePacks&&S.cafePacks[id])?'Preview on':'Yours')+' · place them free from the row below</b>':'<b class="soon">'+P.price+' · coming soon</b>')+'</div>';});
-      ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});}
+      ['seats','tables','shade','lights','decor','paths'].forEach(c=>{const l=ks.filter(k=>KINDS[k].cat===c&&owned(k)&&!KINDS[k].pack);if(l.length)h+='<h4>'+CATN[c]+'</h4><div class="grid">'+l.map(k=>card(k,KINDS[k].p)).join('')+'</div>';});{const hm=ks.filter(k=>KINDS[k].room&&owned(k)&&!KINDS[k].pack);if(hm.length)h+='<h4>🏠 Quokka Shed furniture</h4><p class="note">For the room inside your Quokka Shed at the farm: talk to Kupt or open the shed door to decorate.</p><div class="grid">'+hm.map(k=>card(k,KINDS[k].p)).join('')+'</div>';}}
     else{h+='<p class="note">Save your café look and switch back any time. Loading puts today\'s pieces into storage, then places the saved ones (pieces you no longer have are bought).</p>';
       for(let i=0;i<3;i++){const L=lays[i],P=L&&layPlan(i);h+='<div class="lay"><div class="ln"><b>'+(L?L.n:'Empty slot '+(i+1))+'</b><small>'+(L?layInfo(L):'—')+'</small></div>'+
         (L?'<button data-load="'+i+'"'+(P.cost>S.coins?' disabled':'')+'>'+(P.cost?'Load · buy 🪙 '+P.cost:'Load')+'</button>':'')+'<button class="sv" data-save="'+i+'">'+(L?'Save over':'Save here')+'</button>'+(L?'<button class="cl" data-clear="'+i+'">✕</button>':'')+'</div>';}
@@ -28138,6 +28180,232 @@ if(FARM.on)(()=>{try{
   ['questTarget','stepTarget','sqTarget','storyTarget'].forEach(n=>{try{const f=eval(n);if(typeof f!=='function')return;const w=function(){return toHut(f.apply(this,arguments));};eval(n+'=w');}catch(e){}});
   (function go(){if(!FARM.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&moved&&!FARM.went){FARM.went=1;FARM.enter();return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('farm',e);}})();
+// ---------- Quokka Shed: a little home on the farm's left with a room to decorate, and Kupt the Botanist (Look Lab ?shedroom; Paul, 13 Dec 2026) ----------
+// 'เพิ่ม shed เข้าไปทางซ้ายของ map เป็น submap อีกที พอกดแล้วให้เป็นเข้าไปข้างในบ้าน แล้วตกแต่งห้องในบ้านได้ ของแต่งซื้อจาก decoshop หรือทำเควสสร้างเฟอนิเจอร์ที่เมืองชื่อ Timber Town
+//  เพิ่ม npc ใน map ชื่อ Kupt The Botanist ที่ให้คำแนะนำเรื่องเพาะปลูก กับคุยเพื่อเข้าหน้าต่างตกแต่ง quokka shed'
+// - On the farm (zone 'farm'), a painted Quokka Shed (Garden Engine shed, home:true) stands on the left of the yard; '🏠 Enter Quokka Shed' at its door.
+// - Inside is its own sub-map (zone 'qshed', x 2960-3040): a cutaway room (walls toward the camera hide), floorboards, windows, warm lamp.
+// - The room is decorated with Deco Kit pieces: the new Quokka Shed furniture (cat 'home', room:1) bought in the Deco Shop, café pieces,
+//   and Timber Town furniture (tt:1, quest pieces; Timber Town quests are a later map, so they show as locked for now).
+//   Storage is the café's (S.cafeInv): a piece from storage is free, a new one costs its price; 📦 puts a piece back. Saved in S.shedDeco {k,x,z,r,c}.
+// - Kupt the Botanist (Anime koala, straw hat, green apron) stands by the shed: growing tips, and 'Decorate the Quokka Shed'.
+// - Outside look (Paul, 13 Dec 2026: 'แต่งตัวภายนอกอาคาร พวกผิวอาคาร หลังคา หน้าต่าง ระเบียง ระแนงพื้นที่รอบนอกได้'): wall colour, roof tin/tiles + colour,
+//   window trim, cross bars and shutters, door colour, porch (deck / verandah), and the yard (picket or rustic fence, lattice screens, flower beds).
+//   Colours are free; each structural piece is bought once (S.shedOwn). Saved in S.shedLook. Kupt's menu opens it on the farm.
+// Look Lab: SHEDROOM_LIVE=false, ?shedroom (on), ?qshed (drops Kip in the room). window.__QSHED
+var SHEDROOM_LIVE=false;
+const QSHED={on:(SHEDROOM_LIVE||/[?&#](shedroom|qshed)\b/.test(location.search+location.hash))&&typeof FARM!=='undefined'&&FARM.on&&typeof DECOKIT!=='undefined',
+  drop:/[?&#]qshed\b/.test(location.search+location.hash),CX:3000,CZ:0,HX:-9.8,HZ:1.1,HW:3.6,HD:2.8};
+window.__QSHED=QSHED;
+if(QSHED.on)(()=>{try{
+  const k='qshed',CX=QSHED.CX,CZ=QSHED.CZ,FX=FARM.CX,FZ=FARM.CZ;
+  const T=TRIPS[k]={x1:CX-40,x2:CX+40,z1:-40,z2:40,tour:null,name:'Quokka Shed',title:'Quokka Shed',bg:'#c8a878'};
+  const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
+  const RW=4,RD=3,WH=2.6;/* room half sizes (floor x -4..4, z -3..3) and wall height */
+  const ARR=[CX-2.4,CZ+2.1];
+  const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,
+    zone:{rects:[[CX-RW,CZ-RD,CX+RW,CZ+RD,T.bg]],labels:[[T.title,CX,CZ,1]]}};T.K=K;T.built=false;
+  ZONE_DEF[k]={B:{x1:CX-RW-1,x2:CX+RW+1,z1:CZ-RD-1,z2:CZ+RD+1},title:T.title,eb:'Kip’s little home at the farm',bg:T.bg,rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[k]=[ARR];TOWN_NAME[k]=T.title;
+  const DK=DECOKIT.create({gammaOut:true}),KD=DECOKIT.KINDS;
+  const inv=()=>S.cafeInv||(S.cafeInv={}),invN=q=>inv()[q]||0;
+  const owned=q=>{const K2=KD[q];if(!K2)return false;if(K2.pack)return !!(S.cafePacks&&S.cafePacks[K2.pack]);return !K2.shop||!!(S.cafeOwn&&S.cafeOwn[q]);};
+  const deco=()=>S.shedDeco||(S.shedDeco=[]);
+  /* ---------- the room ---------- */
+  const R=new THREE.Group();R.position.set(CX,0,CZ);G.add(R);const PL=new THREE.Group();R.add(PL);/* PL: placed pieces */
+  const WALLS={};
+  TRIP_BUILD[k]=function(G,K){
+    const L=c=>new THREE.MeshLambertMaterial({color:c});const bx=(w,h,d,c,x,y,z,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?L(c):c);m.position.set(x,y,z);m.receiveShadow=true;(par||R).add(m);return m;};
+    const tex=(draw,rep)=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t;};
+    /* the yard outside and the floor of timber boards */
+    {const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),L('#8fbf6a'));g.rotation.x=-Math.PI/2;g.position.y=-.02;R.add(g);}
+    const fl=tex(x=>{for(let i=0;i<8;i++){x.fillStyle=['#b88a58','#a87a4a','#c4955f','#b0804e'][i%4];x.fillRect(0,i*16,128,16);x.fillStyle='rgba(60,30,10,.35)';x.fillRect(0,i*16+15,128,1);x.fillRect((i*37)%128,i*16,1,16);}},[3,2.4]);
+    bx(RW*2,.1,RD*2,new THREE.MeshLambertMaterial({map:fl}),0,-.05,0);
+    /* walls: timber wainscot under cream plaster; each wall hides when the camera is outside it (a cutaway room) */
+    const plaster=L('#f2e6cc'),wain=L('#b07a4a'),trim=L('#8a5a36');plaster.emissive=new THREE.Color('#5a5040');wain.emissive=new THREE.Color('#3a2414');trim.emissive=new THREE.Color('#2a180c');/* walls facing away from the sun stay warm, not black */
+    const wall=(id,w,x,z,ry)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;R.add(g);bx(w,WH-.9,.14,plaster,0,.9+(WH-.9)/2,0,g);bx(w,.9,.16,wain,0,.45,0,g);bx(w,.06,.2,trim,0,.92,0,g);bx(w,.1,.2,trim,0,.05,0,g);bx(w,.08,.2,trim,0,WH,0,g);WALLS[id]=g;return g;};
+    wall('back',RW*2+.3,0,-RD,0);wall('left',RD*2,-RW,0,Math.PI/2);wall('right',RD*2,RW,0,-Math.PI/2);wall('front',RW*2+.3,0,RD,Math.PI);
+    /* windows with sky glass, frames and curtains (back wall x 1.6, left wall z -.6) */
+    const win=(g,x,w)=>{bx(w,1.0,.04,L('#bfe2f4'),x,1.65,.09,g);[-1,1].forEach(s=>{bx(.08,1.12,.08,trim,x+s*w/2,1.65,.1,g);bx(.28,1.2,.05,L('#c8604a'),x+s*(w/2+.12),1.68,.14,g);});bx(w+.16,.08,.1,trim,x,2.21,.1,g);bx(w+.3,.08,.22,trim,x,1.1,.14,g);bx(.06,1,.06,trim,x,1.65,.1,g);
+      for(let i=0;i<3;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.14,10),L('#c8603a'));p.position.set(x-.3+i*.3,1.21,.16);g.add(p);const m=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),L(['#4f8f40','#e8504a','#6aa84a'][i]));m.position.set(x-.3+i*.3,1.33,.16);g.add(m);}};
+    win(WALLS.back,1.6,1.4);win(WALLS.left,.6,1.2);
+    /* the door in the front wall (way out), a picture of the farm, a wall clock, a warm lamp over the room */
+    bx(1.0,2.0,.06,L('#5a8a7a'),2.4,1.0,.1,WALLS.front);bx(1.16,.1,.1,trim,2.4,2.04,.1,WALLS.front);
+    {const c=document.createElement('canvas');c.width=96;c.height=64;const x=c.getContext('2d');x.fillStyle='#9fd4f0';x.fillRect(0,0,96,30);x.fillStyle='#2fa8c8';x.fillRect(0,26,96,12);x.fillStyle='#e2c48e';x.fillRect(0,36,96,28);
+      for(let i=0;i<6;i++){x.fillStyle='#8a5a36';x.fillRect(8+(i%3)*28,42+((i/3)|0)*10,22,7);x.fillStyle='#5f9a45';x.fillRect(10+(i%3)*28,40+((i/3)|0)*10,18,3);}x.fillStyle='#fff';x.fillRect(80,8,4,16);x.fillStyle='#c8344a';x.fillRect(79,6,6,3);
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));p.position.set(-1.6,1.75,.1);WALLS.back.add(p);bx(1.0,.7,.03,trim,-1.6,1.75,.08,WALLS.back);}
+    {const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,20),L('#f8f2e2'));c.rotation.x=Math.PI/2;c.position.set(-.2,2.0,.12);WALLS.back.add(c);bx(.03,.16,.02,'#2a2a2a',-.2,2.05,.15,WALLS.back);bx(.12,.03,.02,'#2a2a2a',-.16,2.0,.15,WALLS.back);}
+    try{const pl=new THREE.PointLight(0xffd9a0,.55,12,1.5);pl.position.set(0,2.4,0);R.add(pl);}catch(e){}
+    R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
+    K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx<-RW+.3||lx>RW-.3||lz<-RD+.35||lz>RD-.25)return false;for(const it of items)if(it.col&&lx>it.col[0]&&lx<it.col[2]&&lz>it.col[1]&&lz<it.col[3])return false;return true;};
+    K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
+      TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:'🚪 Back to the farm',act:leave});
+      TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});};
+    K.tick=dt=>{};
+    rebuild();console.log('QSHED room built');};
+  /* ---------- placed pieces ---------- */
+  const items=[];
+  function addItem(d){const K2=KD[d.k];if(!K2)return null;const g=DK.build(d.k,d.c||K2.def);if(!g)return null;g.position.set(d.x,0,d.z);g.rotation.y=d.r||0;g.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});PL.add(g);
+    const it={d,g,col:null};if(K2.col){const c=Math.cos(d.r||0),s=Math.sin(d.r||0),hw=Math.abs(c)*K2.col[0]/2+Math.abs(s)*K2.col[1]/2,hd=Math.abs(s)*K2.col[0]/2+Math.abs(c)*K2.col[1]/2;it.col=[d.x-hw,d.z-hd,d.x+hw,d.z+hd];}items.push(it);return it;}
+  function rebuild(){while(PL.children.length)PL.remove(PL.children[0]);items.length=0;deco().forEach(addItem);}
+  QSHED.rebuild=rebuild;
+  {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{if(T.built)rebuild();}catch(e){}return r;};}
+  /* ---------- in and out ---------- */
+  function enter(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;
+    setTimeout(()=>{player.bike=false;player.carry=null;player.x=ARR[0];player.z=ARR[1];try{player.mesh.position.set(player.x,0,player.z);}catch(e){}QSHED.ct=null;try{QSHED.prevYaw=yawT;yawT=yaw=0;}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;
+      S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('🏠 Quokka Shed',2);if(!S.shedIntro){S.shedIntro=1;save();say([{who:'Kip',text:'My own little room at the farm! Kupt says I can make it cosy with things from the Deco Shop.'}]);}},700);}
+  function leave(){if(transit||VISIT)return;closeEd();transit=true;fadeTarget=.95;
+    setTimeout(()=>{player.x=FX+QSHED.HX-.1;player.z=FZ+QSHED.HZ+QSHED.HD/2+1.3;try{player.mesh.position.set(player.x,0,player.z);}catch(e){}try{if(QSHED.prevYaw!=null){yawT=yaw=QSHED.prevYaw;QSHED.prevYaw=null;}}catch(e){}FARM.ct=null;updateCamera(0,true);fadeTarget=0;transit=false;},700);}
+  QSHED.enter=enter;QSHED.leave=leave;
+  /* ---------- the room camera: a 3/4 view into the cutaway room, turned by ⟲ ⟳ like the farm ---------- */
+  const CAMR={off:new THREE.Vector3(0,8.2,9.2),look:new THREE.Vector3(0,.6,-.6)};QSHED.CAM=CAMR;const ct=new THREE.Vector3();
+  const _uc=updateCamera;updateCamera=function(dt,snap){_uc.apply(this,arguments);let z;try{z=zoneOf(player.x);}catch(e){return;}if(z!==k||overlay==='title'||overlay==='slots')return;
+    const zz=Math.max(.75,Math.min(1.5,typeof zm!=='undefined'?zm:1))*(ED.on?1.12:1);ct.set(CX+(player.x-CX)*.25,0,CZ+(player.z-CZ)*.25);if(!QSHED.ct||snap)QSHED.ct=ct.clone();else QSHED.ct.lerp(ct,1-Math.exp(-(dt||.016)*4));
+    const a=typeof yaw!=='undefined'?yaw:0,ca=Math.cos(a),sa=Math.sin(a),Rr=(x,z)=>[x*ca+z*sa,-x*sa+z*ca];const [ox,oz]=Rr(CAMR.off.x*zz,CAMR.off.z*zz),[lx,lz]=Rr(CAMR.look.x,CAMR.look.z);
+    camera.position.set(QSHED.ct.x+ox,CAMR.off.y*zz,QSHED.ct.z+oz);camera.lookAt(QSHED.ct.x+lx,CAMR.look.y,QSHED.ct.z+lz);
+    try{gulls.forEach(g=>{g.m.position.y=-50;});}catch(e){}/* the sky gulls that circle Kip stay outside */
+    /* cutaway: a wall hides while the camera is outside it */
+    const px=camera.position.x-CX,pz=camera.position.z-CZ;if(WALLS.back){WALLS.back.visible=pz>-RD;WALLS.front.visible=pz<RD;WALLS.left.visible=px>-RW;WALLS.right.visible=px<RW;}};
+  /* ---------- the decorator ---------- */
+  const ED={on:false,draft:null,sel:null,tab:'all'};QSHED.ED=ED;
+  const css=document.createElement('style');css.textContent=`
+#qsBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(760px,calc(100vw - 16px));z-index:70;background:#fbf4e4;border:3px solid #8a5a36;border-radius:16px;box-shadow:0 5px 0 #5e3c22;font:600 13px system-ui,sans-serif;color:#3a2a1a}
+#qsBar .hd{display:flex;gap:6px;align-items:center;padding:7px 9px;background:#8a5a36;color:#fbf4e4;border-radius:12px 12px 0 0;flex-wrap:wrap}#qsBar .hd b{font-size:14px}#qsBar .sp{flex:1}
+#qsBar button{border:0;border-radius:12px;padding:6px 10px;background:#e8d8b8;color:#5e3c22;font:700 12px system-ui;cursor:pointer}#qsBar button.on{background:#3aa860;color:#fff}#qsBar button:disabled{opacity:.45}
+#qsBar .row{display:flex;gap:6px;overflow-x:auto;padding:8px}#qsBar .it{flex:0 0 92px;background:#fff;border:2px solid #e8d8b8;border-radius:10px;padding:5px;text-align:center;cursor:pointer;font-size:11px;line-height:1.25}
+#qsBar .it b{display:block;font-size:22px}#qsBar .it small{display:block;color:#8a6a4a}#qsBar .it.lock{opacity:.55;cursor:default}#qsBar .it.on{border-color:#3aa860;background:#eefaf0}
+#qsBar .act{display:flex;gap:6px;padding:0 8px 8px;flex-wrap:wrap;align-items:center}#qsBar .act .msg{flex:1;min-width:140px;color:#6a5a4a;font-weight:500}#qsBar .coin{background:#fff3d0;color:#7a5a20;border-radius:10px;padding:3px 8px}
+#kuptOv{position:fixed;inset:0;z-index:72;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,14,8,.25)}#kuptOv .c{width:min(460px,calc(100vw - 20px));margin-bottom:max(18px,env(safe-area-inset-bottom,0px));background:#fbf4e4;border:3px solid #8a5a36;border-radius:16px;box-shadow:0 5px 0 #5e3c22;font:600 14px system-ui,sans-serif;color:#3a2a1a;overflow:hidden}
+#kuptOv .t{background:#5f8a4a;color:#fbf4e4;padding:9px 12px;font-size:15px}#kuptOv .t small{display:block;font-weight:500;opacity:.9;font-size:12px}#kuptOv .b{padding:10px 12px;display:grid;gap:8px}
+#kuptOv button{border:0;border-radius:12px;padding:10px;background:#e8d8b8;color:#3a2a1a;font:700 14px system-ui;cursor:pointer;text-align:left}#kuptOv button.g{background:#3aa860;color:#fff}`;document.head.appendChild(css);
+  const bar=document.createElement('div');bar.id='qsBar';bar.hidden=true;document.body.appendChild(bar);
+  const TABS={all:'All',home:'🏠 Shed furniture',cafe:'☕ Café pieces',tt:'🪵 Timber Town',stored:'📦 Stored'};
+  function list(){return Object.keys(KD).filter(q=>{const K2=KD[q];if(K2.cat==='paths')return true;const tt=!!K2.tt;
+    if(ED.tab==='stored')return invN(q)>0;if(ED.tab==='tt')return tt;if(ED.tab==='home')return K2.room&&!tt;if(ED.tab==='cafe')return !K2.room;
+    return tt||owned(q)||invN(q)>0;}).filter(q=>ED.tab==='tt'||KD[q].tt||owned(q)||invN(q)>0).sort((a,b)=>(KD[b].room?1:0)-(KD[a].room?1:0)||(invN(b)>0)-(invN(a)>0));}
+  function render(){const D=ED.draft;let h='<div class="hd"><b>🏠 Decorate the Quokka Shed</b><span class="sp"></span><span class="coin">🪙 '+Math.floor(S.coins).toLocaleString('en-AU')+'</span><button data-a="shop">🛒 Deco Shop</button><button data-a="done">✓ Done</button></div>';
+    h+='<div class="act" style="padding-top:8px">'+Object.keys(TABS).map(t=>'<button data-t="'+t+'" class="'+(ED.tab===t?'on':'')+'">'+TABS[t]+'</button>').join('')+'</div><div class="row">';
+    const L=list();if(!L.length)h+='<div style="opacity:.75;padding:8px">'+(ED.tab==='stored'?'Storage is empty. Pieces you buy in the Deco Shop or put away land here.':'Nothing here yet: the 🛒 Deco Shop sells Quokka Shed furniture.')+'</div>';
+    L.forEach(q=>{const K2=KD[q],n=invN(q),lock=K2.tt&&!owned(q)&&!n;h+='<div class="it'+(lock?' lock':'')+(D&&D.d.k===q?' on':'')+'" data-k="'+(lock?'':q)+'"><b>'+K2.ic+'</b>'+K2.n+'<small>'+(lock?'Made in Timber Town · soon':n?'📦 '+n+' stored':K2.p+' coins')+'</small></div>';});
+    h+='</div><div class="act">';
+    if(D)h+='<span class="msg">'+(D.ok?'Tap the floor to move it.':'Not here: inside the room, clear of other furniture.')+'</span><button data-a="rot">⟳ Turn</button><button data-a="col">🎨 Colour</button>'+(D.orig?'<button data-a="away">📦 Put away</button>':'')+'<button data-a="cancel">✕</button><button data-a="ok" class="on"'+(D.ok?'':' disabled')+'>'+(D.orig?'✓ Done':(invN(D.d.k)?'✓ Place (from storage)':'✓ Place · 🪙 '+KD[D.d.k].p))+'</button>';
+    else h+='<span class="msg">Pick a piece, or tap a piece in the room to move it.</span>';
+    bar.innerHTML=h+'</div>';}
+  const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48','#7a9a6a','#c8604a'];
+  let dg=null;const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,36),new THREE.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;ring.renderOrder=5;R.add(ring);
+  function boxOf(d){const K2=KD[d.k];if(!K2.col)return null;const c=Math.cos(d.r||0),s=Math.sin(d.r||0),hw=Math.abs(c)*K2.col[0]/2+Math.abs(s)*K2.col[1]/2,hd=Math.abs(s)*K2.col[0]/2+Math.abs(c)*K2.col[1]/2;return [d.x-hw,d.z-hd,d.x+hw,d.z+hd];}
+  function okAt(d,skip){const b=boxOf(d)||[d.x-.2,d.z-.2,d.x+.2,d.z+.2];if(b[0]<-RW+.15||b[2]>RW-.15||b[1]<-RD+.15||b[3]>RD-.15)return false;if(Math.abs(d.x-2.4)<.9&&d.z>RD-1.3)return false;/* keep the door clear */
+    if(!boxOf(d))return true;for(const it of items){if(it===skip||!it.col)continue;if(b[0]<it.col[2]&&b[2]>it.col[0]&&b[1]<it.col[3]&&b[3]>it.col[1])return false;}return true;}
+  function drawDraft(){const D=ED.draft;if(dg){R.remove(dg);dg=null;}ring.visible=false;if(!D)return;dg=DK.build(D.d.k,D.d.c||KD[D.d.k].def);dg.position.set(D.d.x,.02,D.d.z);dg.rotation.y=D.d.r||0;dg.traverse(o=>{o.__pxSkip=1;});R.add(dg);
+    D.ok=okAt(D.d,D.orig);ring.visible=true;ring.position.set(D.d.x,.03,D.d.z);ring.material.color.set(D.ok?'#ffd34d':'#e8443a');ring.scale.setScalar((KD[D.d.k].ring||1.1));}
+  function pick(q){if(!q)return;const K2=KD[q];if(!owned(q)&&!invN(q)){toast('Buy it in the 🛒 Deco Shop first',2);return;}cancel(true);ED.draft={d:{k:q,x:0,z:.2,r:0,c:K2.def},orig:null};let tries=0;while(!okAt(ED.draft.d)&&tries<40){ED.draft.d.x=((tries%7)-3)*1.0;ED.draft.d.z=(((tries/7)|0)-2)*1.0;tries++;}drawDraft();render();}
+  function cancel(quiet){const D=ED.draft;if(D&&D.orig){D.orig.g.visible=true;}ED.draft=null;drawDraft();if(!quiet)render();}
+  function commit(){const D=ED.draft;if(!D||!D.ok)return;const q=D.d.k;
+    if(D.orig){const i=deco().indexOf(D.orig.d);if(i>=0)deco()[i]=D.d;}
+    else{if(invN(q)>0)inv()[q]--;else{const p=KD[q].p||0;if(S.coins<p){toast('Not enough coins',1.6);return;}S.coins-=p;}deco().push(D.d);}
+    ED.draft=null;drawDraft();rebuild();try{save();updateHud();}catch(e){}render();}
+  function putAway(){const D=ED.draft;if(!D||!D.orig)return;const i=deco().indexOf(D.orig.d);if(i>=0)deco().splice(i,1);inv()[D.d.k]=invN(D.d.k)+1;ED.draft=null;drawDraft();rebuild();try{save();}catch(e){}toast('📦 Put away into storage',1.4);render();}
+  bar.addEventListener('pointerdown',e=>e.stopPropagation());
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t],[data-k]');if(!b)return;const D=ED.draft;
+    if(b.dataset.t){ED.tab=b.dataset.t;render();return;}if(b.dataset.k!==undefined){pick(b.dataset.k);return;}
+    const a=b.dataset.a;if(a==='done'){closeEd();return;}if(a==='shop'){closeEd();try{if(window.__CAFEB&&__CAFEB.shopAlone)__CAFEB.shopAlone();}catch(_){}return;}
+    if(!D)return;if(a==='rot'){D.d.r=((D.d.r||0)+Math.PI/4)%(Math.PI*2);drawDraft();render();}if(a==='col'){const i=SW.indexOf(D.d.c);D.d.c=SW[(i+1)%SW.length];drawDraft();}
+    if(a==='cancel')cancel();if(a==='ok')commit();if(a==='away')putAway();});
+  /* tap the floor: move the draft there, or pick up the piece under the tap */
+  const rc=new THREE.Raycaster(),mv=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
+  function onTap(e){if(!ED.on)return;const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,camera);
+    if(!ED.draft){const hits=rc.intersectObjects(PL.children,true);if(hits.length){let o=hits[0].object;while(o.parent&&o.parent!==PL)o=o.parent;const it=items.find(x=>x.g===o);if(it){it.g.visible=false;ED.draft={d:Object.assign({},it.d),orig:it};drawDraft();render();}}return;}
+    if(rc.ray.intersectPlane(floor,hitP)){const snap=v=>Math.round(v*4)/4;ED.draft.d.x=snap(hitP.x-CX);ED.draft.d.z=snap(hitP.z-CZ);drawDraft();render();}}
+  renderer.domElement.addEventListener('pointerup',e=>{try{onTap(e);}catch(er){console.warn(er);}});
+  function openEd(){if(!running||VISIT)return;if(zoneOf(player.x)!==k){enter();setTimeout(()=>{try{openEd();}catch(e){}},1600);return;}if(overlay&&overlay!=='qshb')return;
+    ED.on=true;overlay='qshb';try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}bar.hidden=false;render();}
+  function closeEd(){if(!ED.on)return;cancel(true);ED.on=false;bar.hidden=true;if(overlay==='qshb')overlay=null;try{ui.hud.hidden=false;}catch(e){}}
+  QSHED.openEd=openEd;QSHED.closeEd=closeEd;QSHED.pick=pick;QSHED.commit=commit;QSHED.items=items;
+  /* ---------- on the farm: the Quokka Shed building and Kupt the Botanist ---------- */
+  let kupt=null,shedG=null,yardG=null,signM=null;const KP=[QSHED.HX+2.6,QSHED.HZ+2.2];
+  const LOOK0={wall:'#e9dcc0',roof:'#7a9aa8',roofType:'tin',trim:'#f2ead8',win:'plain',shutters:null,door:'#5a8a7a',porch:null,fence:null,lattice:false,flowers:false};
+  const look=()=>Object.assign({},LOOK0,S.shedLook||{});
+  function buildShed(){const E=QSHED.E,FG=QSHED.FG;if(!E||!FG)return;const L2=look();if(shedG)FG.remove(shedG);if(yardG)FG.remove(yardG);
+    shedG=E.prop('shed',{w:QSHED.HW,d:QSHED.HD,h:2.2,door:1.2,home:true,shelf:false,col:L2.wall,roof:L2.roof,roofType:L2.roofType,trim:L2.trim,win:L2.win,shutters:L2.shutters,doorCol:L2.door,porch:L2.porch,seed:41});
+    shedG.position.set(FX+QSHED.HX,0,FZ+QSHED.HZ);FG.add(shedG);
+    {const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle=L2.door;x.fillRect(0,0,256,64);x.fillStyle='#fff3d6';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('QUOKKA SHED',128,34);
+      signM=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));signM.position.set(-.1,2.38,QSHED.HD/2+.12);shedG.add(signM);}
+    yardG=new THREE.Group();yardG.position.copy(shedG.position);FG.add(yardG);const hw=QSHED.HW/2+.3,z0=QSHED.HD/2+.3,z1=QSHED.HD/2+2.7;
+    if(L2.fence){const st=L2.fence==='picket'?'picket':'rustic';[[[-hw,z0],[-hw,z1],[-.95,z1]],[[.75,z1],[hw,z1],[hw,z0]]].forEach((ln,i)=>{const f=E.prop('fence',{lines:ln,style:st,col:st==='picket'?L2.trim:undefined,seed:50+i});yardG.add(f);});}
+    if(L2.lattice)[-1,1].forEach(sd=>{const t=E.prop('trellis',{w:1.2,h:1.7,col:L2.trim,seed:60});t.position.set(sd*(hw+.05),0,QSHED.HD/2-.3);t.rotation.y=Math.PI/2;yardG.add(t);});
+    if(L2.flowers){yardG.add(E.prop('flowers',{lines:[[-hw+.35,z1-.4],[-1.2,z1-.4]],seed:70}));yardG.add(E.prop('flowers',{lines:[[1.0,z1-.4],[hw-.35,z1-.4]],seed:71}));}
+    [shedG,yardG].forEach(g=>g.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;}));}
+  QSHED.buildShed=buildShed;
+  function onFarm(){const FT=TRIPS.farm;if(!FT||!FT.built||shedG)return !!shedG;const E=FARM.E||(typeof GARDEN_ENGINE!=='undefined'?GARDEN_ENGINE.create({gammaOut:true,detail:!!FARM.farm2}):null);if(!E)return false;
+    QSHED.E=E;QSHED.FG=FT.G;buildShed();
+    /* a sign over the door */if(0){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#5a8a7a';x.fillRect(0,0,256,64);x.fillStyle='#fff3d6';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('QUOKKA SHED',128,34);
+      const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(-.1,2.38,QSHED.HD/2+.12);shedG.add(sg);}
+    const K0=FT.K,w0=K0.walk;K0.walk=(x,z)=>{const lx=x-FX-QSHED.HX,lz=z-FZ-QSHED.HZ;if(Math.abs(lx)<QSHED.HW/2+.3&&Math.abs(lz)<QSHED.HD/2+.3)return false;if(Math.hypot(x-FX-KP[0],z-FZ-KP[1])<.5)return false;return w0(x,z);};
+    const t0=K0.targets;K0.targets=TT=>{if(t0)t0(TT);TT.push({x:FX+QSHED.HX-.1,z:FZ+QSHED.HZ+QSHED.HD/2+.9,r:1.3,label:'🏠 Enter Quokka Shed',act:enter});
+      TT.push({x:FX+KP[0],z:FZ+KP[1]+.9,r:1.4,label:'🌱 Talk to Kupt the Botanist',act:talk});};
+    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.bob));sp.name='Kupt';sp.role='Kupt the Botanist';sp.cloth=Object.assign({},sp.cloth,{shirt:'#6a8a4a',pat:'plain',trim:'#f2e6c8',apron:'#c8a870',pants:'#5a4a3a',shorts:false,long:true});
+      sp.hat={k:'sun',c:'#e8d090',b:'#5f8a4a'};sp.face=Object.assign({},sp.face,{glasses:'#5a3a1a'});sp.acc=Object.assign({},sp.acc,{scarf:'#7fb85a'});sp.prop='cup';
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.45*.95/(sp.h||1.6));C.root.position.set(FX+KP[0],0,FZ+KP[1]);C.root.rotation.y=.35;FT.G.add(C.root);kupt=C;}catch(e){console.warn('kupt',e);}
+    console.log('QSHED: shed + Kupt on the farm');return true;}
+  (function wait(){try{if(onFarm())return;}catch(e){console.warn('qshed farm',e);}setTimeout(wait,900);})();
+  let lt=performance.now();setInterval(()=>{try{if(kupt){const nw=performance.now();kupt.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;
+    const dx=player.x-kupt.root.position.x,dz=player.z-kupt.root.position.z;if(Math.hypot(dx,dz)<5)kupt.root.rotation.y+=(Math.atan2(dx,dz)-kupt.root.rotation.y)*.15;}}catch(e){}},100);
+  /* ---------- Kupt: growing tips and the decorate window ---------- */
+  const TIPS=[
+    'Water every bed once a day. A dry bed does not grow that day; rain waters the whole farm for you.',
+    'When a crop sparkles it is ready. Pick it before you plant the next one, the bed only holds one crop.',
+    'Fruit trees (nectarine, lemon, avocado, olive, fig, apple) take 2 to 4 days, but every harvest gives you more.',
+    'Strawberries, cherry tomatoes, basil and bok choy are ready in a day. Good for a quick coin or a café dish.',
+    'The sprinkler in the Wish list waters every bed each morning. Worth it once your farm gets big.',
+    'Café staff help in the garden after closing time, so hire them before you plant a lot.',
+    'Each crop has a little label stake in its bed. The colour on the label is the colour of the ripe crop.'];
+  function bestCrop(){let b=null;Object.keys(CROPS).forEach(q=>{const C=CROPS[q];if(C.noPlant||!C.days)return;if(C.lock&&!(S.unlock&&S.unlock[C.lock]))return;const v=C.yield*C.sell/C.days;if(!b||v>b.v)b={q,v,C};});return b;}
+  function farmNow(){let rdy=0,dry=0,emp=0;(S.plots||[]).forEach((p,i)=>{if(!PLOTS[i]||PLOTS[i].x>1e4)return;if(!p){emp++;return;}const C=CROPS[p.k];if(p.g>=C.days)rdy++;else if(!p.w)dry++;});return {rdy,dry,emp};}
+  const ov=document.createElement('div');ov.id='kuptOv';ov.hidden=true;document.body.appendChild(ov);
+  function talk(){if(!running||overlay)return;const f=farmNow(),b=bestCrop();overlay='kupt';
+    ov.innerHTML='<div class="c"><div class="t">🌱 Kupt the Botanist<small>“'+(f.rdy?f.rdy+' bed'+(f.rdy>1?'s are':' is')+' sparkling, Kip. Pick '+(f.rdy>1?'them':'it')+'!':f.dry?f.dry+' bed'+(f.dry>1?'s look':' looks')+' thirsty today.':f.emp?'You have '+f.emp+' empty beds waiting for seeds.':'Your farm looks lovely today.')+'”</small></div>'+
+      '<div class="b"><button data-a="tip">🌱 Growing tips</button><button data-a="best">📈 What grows best for me?</button><button data-a="deco" class="g">🛋️ Decorate inside the Quokka Shed</button><button data-a="ext" class="g">🏡 Quokka Shed outside look</button><button data-a="bye">👋 See you, Kupt</button></div></div>';ov.hidden=false;}
+  function closeTalk(){ov.hidden=true;if(overlay==='kupt')overlay=null;}
+  ov.addEventListener('pointerdown',e=>e.stopPropagation());
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===ov)closeTalk();return;}const a=b.dataset.a;closeTalk();
+    if(a==='tip'){S.kuptTip=((S.kuptTip||0)+1)%TIPS.length;say([{who:'Kupt',text:TIPS[S.kuptTip]}]);}
+    if(a==='best'){const B=bestCrop();say([{who:'Kupt',text:B?'Of the seeds you have, '+B.C.name+' earns the most per day: '+B.C.yield+' a harvest at '+B.C.sell+' coins each, ready in '+B.C.days+' day'+(B.C.days>1?'s':'')+'.':'Plant anything you like, Kip. Every crop is a good start.'}]);}
+    if(a==='deco')openEd();if(a==='ext')openExt();});
+  QSHED.talk=talk;
+  /* ---------- the outside look panel ---------- */
+  const PAL=['#e9dcc0','#f8f6ef','#f0d8a8','#cfe0c8','#c8dce8','#f0c8c0','#b8d0b0','#8fb0c8','#d8a070','#a8743f','#7a5a40','#5a6a7a'];
+  const RPAL=['#7a9aa8','#a7aeb2','#c8604a','#a83a2a','#4a6a5a','#3a4a6a','#8a6a4a','#5a5a5e'];
+  const ITEMS=[{id:'tile',n:'Tiled roof',p:60},{id:'cross',n:'Window cross bars',p:15},{id:'shut',n:'Shutters',p:40},{id:'deck',n:'Timber deck',p:80},{id:'verandah',n:'Verandah',p:150},
+    {id:'picket',n:'Picket fence',p:40},{id:'rustic',n:'Rustic fence',p:30},{id:'lattice',n:'Lattice screens',p:50},{id:'flowers',n:'Flower beds',p:30}];
+  const ownX=id=>!!(S.shedOwn&&S.shedOwn[id]);const priceX=id=>(ITEMS.find(i=>i.id===id)||{}).p||0;
+  const xo=document.createElement('div');xo.id='qsExt';xo.hidden=true;document.body.appendChild(xo);
+  const css2=document.createElement('style');css2.textContent=`#qsExt{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 20px));z-index:72;background:#fbf4e4;border:3px solid #8a5a36;border-radius:16px;box-shadow:0 5px 0 #5e3c22;font:600 13px system-ui,sans-serif;color:#3a2a1a;display:flex;flex-direction:column}
+#qsExt .hd{display:flex;align-items:center;gap:6px;background:#8a5a36;color:#fbf4e4;padding:8px 10px;border-radius:12px 12px 0 0}#qsExt .hd b{flex:1;font-size:14px}#qsExt .bd{overflow:auto;padding:4px 10px 10px}#qsExt h4{margin:10px 0 5px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#8a5a36}
+#qsExt .sw{display:flex;flex-wrap:wrap;gap:6px}#qsExt .sw span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c8b898;cursor:pointer}#qsExt .sw span.on{box-shadow:0 0 0 3px #3aa860}
+#qsExt .op{display:flex;flex-wrap:wrap;gap:6px}#qsExt button{border:0;border-radius:12px;padding:6px 10px;background:#e8d8b8;color:#5e3c22;font:700 12px system-ui;cursor:pointer}#qsExt button.on{background:#3aa860;color:#fff}#qsExt .coin{background:#fff3d0;color:#7a5a20;border-radius:10px;padding:3px 8px}`;document.head.appendChild(css2);
+  function setLook(o){S.shedLook=Object.assign(look(),o);try{save();}catch(e){}buildShed();renderExt();}
+  function want(id,o){if(id&&!ownX(id)){const p=priceX(id);if(S.coins<p){toast('Not enough coins',1.6);return;}S.coins-=p;S.shedOwn=S.shedOwn||{};S.shedOwn[id]=1;try{updateHud();}catch(e){}toast('🏡 '+(ITEMS.find(i=>i.id===id).n)+' · yours to keep',1.8);}setLook(o);}
+  function opt(lbl,on,act,id){return '<button data-x="'+act+'" class="'+(on?'on':'')+'">'+lbl+(id&&!ownX(id)?' · 🪙 '+priceX(id):'')+'</button>';}
+  function sw(list,cur,key){return '<div class="sw">'+list.map(c=>'<span data-c="'+key+'|'+c+'" class="'+(c===cur?'on':'')+'" style="background:'+c+'"></span>').join('')+'</div>';}
+  function renderExt(){const L2=look();xo.innerHTML='<div class="hd"><b>🏡 Quokka Shed outside</b><span class="coin">🪙 '+Math.floor(S.coins).toLocaleString('en-AU')+'</span><button data-x="close">✓ Done</button></div><div class="bd">'+
+    '<h4>Walls</h4>'+sw(PAL,L2.wall,'wall')+
+    '<h4>Roof</h4><div class="op">'+opt('Tin',L2.roofType==='tin','roof:tin')+opt('Tiles',L2.roofType==='tile','roof:tile','tile')+'</div><div style="height:6px"></div>'+sw(RPAL,L2.roof,'roof')+
+    '<h4>Windows</h4><div class="op">'+opt('Plain',L2.win==='plain','win:plain')+opt('Cross bars',L2.win==='cross','win:cross','cross')+opt('No shutters',!L2.shutters,'shut:none')+opt('Shutters',!!L2.shutters,'shut:on','shut')+'</div><div style="height:6px"></div>Trim'+sw(PAL.concat(['#3a3e48']),L2.trim,'trim')+(L2.shutters?'Shutters'+sw(RPAL.concat(['#5a8a7a','#c8a040']),L2.shutters,'shutters'):'')+
+    '<h4>Door</h4>'+sw(['#5a8a7a','#c8604a','#3a5a8a','#f2c230','#8a5a36','#f8f6ef','#3a3e48','#b48ae6'],L2.door,'door')+
+    '<h4>Porch</h4><div class="op">'+opt('None',!L2.porch,'porch:none')+opt('Timber deck',L2.porch==='deck','porch:deck','deck')+opt('Verandah',L2.porch==='verandah','porch:verandah','verandah')+'</div>'+
+    '<h4>Yard</h4><div class="op">'+opt('No fence',!L2.fence,'fence:none')+opt('Picket fence',L2.fence==='picket','fence:picket','picket')+opt('Rustic fence',L2.fence==='rustic','fence:rustic','rustic')+'</div><div style="height:6px"></div><div class="op">'+
+      opt(L2.lattice?'Lattice screens ✓':'Lattice screens',L2.lattice,'lattice','lattice')+opt(L2.flowers?'Flower beds ✓':'Flower beds',L2.flowers,'flowers','flowers')+'</div>'+
+    '<p style="font-weight:500;color:#6a5a4a">Colours are free. Pieces with a price are bought once, then you can switch them on and off any time.</p></div>';}
+  xo.addEventListener('pointerdown',e=>e.stopPropagation());
+  xo.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){const [key,v]=c.dataset.c.split('|');setLook({[key]:v});return;}const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,L2=look();
+    if(a==='close'){closeExt();return;}const [k2,v]=a.split(':');
+    if(k2==='roof')want(v==='tile'?'tile':null,{roofType:v});if(k2==='win')want(v==='cross'?'cross':null,{win:v});
+    if(k2==='shut')want(v==='on'?'shut':null,{shutters:v==='on'?(L2.shutters||'#5a8a7a'):null});if(k2==='porch')want(v==='none'?null:v,{porch:v==='none'?null:v});
+    if(k2==='fence')want(v==='none'?null:v,{fence:v==='none'?null:v});if(a==='lattice')want(L2.lattice?null:'lattice',{lattice:!L2.lattice});if(a==='flowers')want(L2.flowers?null:'flowers',{flowers:!L2.flowers});});
+  function openExt(){if(!running||VISIT)return;if(zoneOf(player.x)!=='farm'){toast('The Quokka Shed is at Quokka Farm',2);return;}overlay='qsext';try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}renderExt();xo.hidden=false;}
+  function closeExt(){xo.hidden=true;if(overlay==='qsext')overlay=null;try{ui.hud.hidden=false;}catch(e){}}
+  QSHED.openExt=openExt;QSHED.closeExt=closeExt;QSHED.setLook=setLook;
+  (function go(){if(!QSHED.drop)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&!QSHED.went){QSHED.went=1;try{tripEnsure('farm');}catch(e){}enter();return;}}catch(e){}setTimeout(go,900);})();
+}catch(e){console.error('qshed',e);}})();
 // ---------- Brick Town haul job (Paul, 12 Dec 2026: 'mining town เพิ่ม mini game เช่น ขับรถ dump truck ขนดินไปส่งที่โรงงาน หรือขับรถตักดินใส่ในกระบะของรถ truck') ----------
 // Look Lab ?haul (HAUL_LIVE=false until Paul approves; ?brick&haul drops Kip in Brick Town). One job in two parts, driven with the normal
 // walk stick / WASD like the camp quad bike:

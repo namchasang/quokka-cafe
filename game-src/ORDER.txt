@@ -287,6 +287,7 @@
 188-brickquests.js
 188-freo-ticketoffice.js
 188-farm-look-lab.js
+188-shedroom-look-lab.js
 188-haul-look-lab.js
 188-brickquests2.js
 188-qlock.js
