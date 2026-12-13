@@ -304,4 +304,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-hq-rottnest.js | 28592-28630 | 4 | HQROT_LIVE |
 | 188-menu-words.js | 28631-28656 | 4 |  |
 | 188-map2.js | 28657-28852 | 26 | MAP2_LIVE, MAP2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28853-28874 | 3 | SHOT |
+| 188-theme-intro.js | 28853-28899 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 28900-28921 | 3 | SHOT |
