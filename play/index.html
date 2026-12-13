@@ -27366,7 +27366,7 @@ if(CAFEB.on){
   let keepZ=1;
   const _uc=updateCamera;updateCamera=function(dt,snap){if(!CAFEB.edit)return _uc(dt,snap);const px=player.x,pz=player.z,o=O();player.x=o.x;player.z=o.z+3;try{return _uc(dt,snap);}finally{player.x=px;player.z=pz;}};
   CAFEB.open=function(){if(!running||overlay)return;S.cafeDeco=S.cafeDeco||[];CAFEB.edit=true;overlay='cafeb';keepZ=zm;zm=Math.min(2.8,Math.max(zm,2.2));hit.hidden=false;bar.hidden=false;try{ui.hud.hidden=true;ui.act.hidden=true;}catch(e){}CAFEB.mode='idle';CAFEB.sel=null;H.u.length=H.r.length=0;ui2();};
-  CAFEB.close=function(){if(pan)closePan();if(CAFEB.draft)cancel();CAFEB.edit=false;overlay=null;zm=keepZ;hit.hidden=true;bar.hidden=true;CAFEB.sel=null;CAFEB.mode='idle';ui2();grid.visible=false;try{ui.hud.hidden=false;}catch(e){}save2();};
+  CAFEB.close=function(){if(pan)closePan();if(CAFEB.draft)cancel();CAFEB.edit=false;overlay=null;zm=keepZ;hit.hidden=true;bar.hidden=true;CAFEB.sel=null;CAFEB.mode='idle';ui2();grid.visible=false;try{ui.hud.hidden=false;ui.act.hidden=false;}catch(e){}save2();};
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!VISIT&&zoneOf(player.x)==='island'){const p=IW(4.2,-.6);T.push({x:p.x,z:p.z,r:1.6,label:'🎨 Café Builder · decorate the café front',act:CAFEB.open});}}catch(e){}return T;};
   /* a Café Builder button in Café HQ next to its tabs (Paul, 7 Dec 2026: 'เพิ่มปุ่ม cafe builder ในหมวดตรง cafe hq'); v2 adds a 🛒 Deco Shop button */
   const _rt=renderHQTabs;renderHQTabs=function(){_rt.apply(this,arguments);try{const T=$('#cfTabs');if(!T||VISIT)return;const mk2=(id,txt,after)=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.id=id;
