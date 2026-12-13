@@ -48,8 +48,6 @@ if(WPZ.on)(()=>{
       g.position.set(lx,0,lz);g.rotation.y=rot||0;if(sc)g.scale.setScalar(sc);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});G.add(g);
       if(solid){const w=L(lx,lz);const r=solid;const cbox={x1:w[0]-r,x2:w[0]+r,z1:w[1]-r,z2:w[1]+r};colliders.push(cbox);cols.push(cbox);}return g;};
     /* the boardwalk comes in at lx -DEP/2, lz 0; no tables, umbrellas, palms or flower boxes (Paul, 13 Dec 2026) */
-    /* welcome sign on the inland corner, facing the camera */
-    const sg=put('signwood',DEP/2-.6,-WID/2+1.1,0,'#8a5a32',1.15,{text:'ROTTNEST ISLAND',sub:'Welcome · Main Jetty'},.35);if(sg){sg.rotation.y=-G.rotation.y+(WPZ.signRot||0);sg.scale.x*=-1;}/* the island scene is mirrored */
     [[-DEP/2+.35,-WID/2+.35],[-DEP/2+.35,WID/2-.35],[DEP/2-.35,-WID/2+.35],[DEP/2-.35,WID/2-.35]].forEach(q=>put('lantern',q[0],q[1],0,null,null,null,.18));
     put('bikes',.2,WID/2-.55,0,'#2e7d8c',null,null,.6);put('surf',.2,-WID/2+.55,Math.PI,null,null,null,.5);
     put('icebox',DEP/2-.6,WID/2-1.6,-Math.PI/2,'#3aa3a8');
