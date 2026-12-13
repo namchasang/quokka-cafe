@@ -297,6 +297,7 @@
 188-brickquests2.js
 188-qlock.js
 188-rod-from-gus.js
+188-gofish-quest.js
 188-garden-quest.js
 188-hud2-look-lab.js
 188-passlock.js

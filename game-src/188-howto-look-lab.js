@@ -47,11 +47,14 @@ if(HOWTO.on){
   const at=(x,z,label)=>({x,z,label});
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
-    intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, decorating, the farm, fish, boats and the map. The island is yours to build, Kip. Off you go!',
+    intro:'Kip, here’s how island life works. First the café: hire a helper so it runs while you’re out. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
+    outro:'That’s the lot! Café, staff, wood, building, decorating, the farm and the map. Fish and boats are waiting whenever you like: come see me. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
+      /* Paul, 13 Dec 2026: core systems first: hire staff so the café runs while Kip explores, then wood + the Island Builder */
+      ['Hire your first café staff at Café HQ (tap your coins at the top right)',{check:()=>(S.staff||0)>0,at:()=>({...IW(0,-1.65),label:'Café HQ · tap your coins'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
+      ['Build something on the island with your wood (🏗️ Island Builder by the café)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>{try{const p=IW(-3.6,-.6);return at(p.x,p.z,'🏗️ Island Builder');}catch(e){return null;}}}],
       /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waited for the Quokka Farm map (back 13 Dec 2026) */
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       /* Paul, 13 Dec 2026 'เปิด': the crop step is back now Quokka Farm is live: plant, water and harvest one crop in the farm */
@@ -59,9 +62,7 @@ if(HOWTO.on){
         let i=S.plots.findIndex((p,j)=>p&&p.g>=CROPS[p.k].days&&PLOTS[j]&&PLOTS[j].x<1e4),lb='Harvest';if(i<0){i=S.plots.findIndex((p,j)=>p&&!p.w&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Water';}
         if(i<0){i=S.plots.findIndex((p,j)=>p&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Growing · sleep or wait a day';}if(i<0){i=S.plots.findIndex((p,j)=>!p&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Plant seeds';}
         if(i<0)return null;return at(PLOTS[i].x,PLOTS[i].z+1.05,lb);}catch(e){return null;}}}],
-      ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
-      ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
-      Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'}),
+      /* Paul, 13 Dec 2026: fishing, boats and selling fish moved to the side quest 'Gone Fishing' (Gus); core systems stay here */
       /* Paul, 13 Dec 2026: teach the map (where Kip can go, what is still locked) */
       ['Open the map and see where you can travel (Map in the ring menu)',{check:()=>!!H().mapSeen,at:()=>null}]]};
   function nearTreeAny(){try{const E=CAMPPARK.E,Sc=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;let b=null,bd=1e9;E.trees.forEach(t=>{const x=CX+t[0]*Sc,z=CZ+t[2]*Sc,d=Math.hypot(x-player.x,z-player.z);if(d<bd&&d>1){bd=d;b={x,z};}});return b;}catch(e){return null;}}
@@ -77,12 +78,19 @@ if(HOWTO.on){
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldStaff||!S.storyIntro||!S.storyIntro['howto:0']||((S.story||{}).howto||0)>0)return;
     if((S.servedTotal||0)<5)return;h.toldStaff=1;save();
     say([{who:'Gus',text:'Five happy tourists already! When the café gets busy, you don’t have to do it all yourself.'},
-      {who:'Gus',text:'Open Café HQ, the board by your café: on its Wish list you can hire café staff, 50 coins each and up to 3. They make orders and serve tourists for you, and after closing they fish and garden.'},
-      {who:'Gus',text:'Café HQ is also where you upgrade the café: more tables, more customers, more coins. And when you’re ready, pick a new style for the shop.'}],
+      {who:'Gus',text:'Tap your coins at the top right to open Café HQ. On its Wish list you can hire café staff, 50 coins each and up to 3. They make the coffee, plate the lamingtons and serve tourists for you.'},
+      {who:'Gus',text:'Café HQ also upgrades the café (more tables, more customers, more coins), changes its style, and opens the Café Builder and the Deco Shop to dress it up.'}],
       ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
   /* ---------- the map lesson (Paul, 13 Dec 2026) ---------- */
   const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
   {const _hv=harvest;harvest=function(i){const r=_hv.apply(this,arguments);try{if(curIs(/^Grow a crop/)&&!H().harvested){H().harvested=1;save();}}catch(e){}return r;};}
+  function ibCount(){try{const D=IBMAP.doc;if(!D)return null;return['bld','biz','props','trees','paths','roads'].reduce((a,k)=>a+((D[k]||[]).length),0);}catch(e){return null;}}
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){const p=IW(-3.6,-.6);
+      T.push({x:p.x,z:p.z,r:2,label:'🏗️ Island Builder · build with your wood ('+woodGet()+')',act:()=>say([{who:'Gus',text:'The Island Builder is where Rottnest grows. Houses and shops cost coins and wood, paths and trees are cheap. Build one thing, then come back.'}],()=>{try{save();}catch(e){}location.href='./lib/engines/editor/player.html?from=game&slot='+SLOT;})});}}catch(e){}return T;};}
+  setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldFree||(S.staff||0)<1||!S.storyIntro||!S.storyIntro['howto:0'])return;h.toldFree=1;save();
+    say([{who:'Gus',text:'Your first helper is on the job! Staff take orders, make them and serve while you’re away, and the till keeps filling.'},{who:'Gus',text:'So the café is in good hands, Kip. Off you go and explore: the camp, the farm, and further once the story takes you.'}]);}catch(e){}},1500);
+  setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;if(S.cafeHowTold||(S.servedTotal||0)>0||zoneOf(player.x)!=='island')return;
+    S.cafeHowTold=1;save();say([{who:'Gus',text:'Running a café is easy, Kip. Tourists order at your counter: the bubble shows what they want.'},{who:'Gus',text:'Coffee comes from the coffee machine, lamingtons from the cake case: tap Make there, then tap Serve at the counter. Quick service means bigger tips!'}]);}catch(e){}},1500);
   let mapTold=false;
   {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(curIs(/^Open the map/)&&!H().mapSeen){H().mapSeen=1;mapTold=true;save();}}catch(e){}return r;};}
   setInterval(()=>{try{if(!mapTold||!running||overlay||transit||dlgOpen())return;mapTold=false;
