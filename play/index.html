@@ -25984,6 +25984,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       S0.mapBoard=mb;parts.push({n:'mapboard',o:mb});}
     SK.signal(-HW+3,S0.tracks[0].z+1.9,{y:TRK});SK.planter(UG?-5.6:-9,5.2);SK.planter(UG?5.6:9,5.2);
     if(!two&&!S0.tracks[0].end)SK.shelter(10,-1.2,{w:2.8});
+    /* past the map edge: a soft smoky off-white instead of blue sky (Paul, 13 Dec 2026: 'สีขาวนวลควันบุหรี่จางๆ'): mist walls behind and
+       beside the station (none on the camera side) and a floor of the same colour under everything */
+    {const MC=0xece8df,mm=new THREE.MeshBasicMaterial({color:MC,fog:false}),mg=new THREE.Group();mg.name='station_mist';R0.add(mg);
+      const wall=(w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mm);m.position.set(x,y,z);m.rotation.y=ry||0;m.__pxSkip=1;mg.add(m);};
+      const bz0=farZ-16,W0=HW*2+70;wall(W0,90,0,30,bz0,0);[-1,1].forEach(e=>wall(160,90,e*(HW+6),30,bz0+80,-e*Math.PI/2));
+      const fl=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mm);fl.rotation.x=-Math.PI/2;fl.position.set(0,TRK-.6,0);fl.__pxSkip=1;mg.add(fl);}
     if(!UG)SK.fence(-HW,HW,farZ-2.6,{kind:'wire',y:TRK});
     /* underground: a cut-away box with tiled walls and tunnel mouths, pillars, escalators up to the terminal, earth all round */
     if(UG){const H=5.2,top=TRK+H,zb=farZ-2.6;SK.tunnel(-15,15,zb,6.6,{y:TRK,h:H,name:S0.sign,color:'#2f6f9a',tracks:S0.tracks.map(t=>t.z)});
