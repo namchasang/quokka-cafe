@@ -35,7 +35,7 @@ function init(){try{
       say([{who:'Harbour Master Hattie',text:'Bricks from Ted! You’re a lifesaver, love. That’s the last row of the new wharf sorted.'},
         {who:'Harbour Master Hattie',text:'Come and go as you like now: the shuttle runs back to Brick Town, and our ferry sails home to Rottnest.'},
         {who:'\u{1F49B} Side quest complete',text:Q.title+' · +'+pay+' coins. '+Q.outro}]);return;}
-    say([{who:'Harbour Master Hattie',text:R(['Mind the crane, love. It swings wider than you’d think.','Barge goes out with the tide. Bricks to half the coast, these days.','Ted still running that station like a Swiss watch? Thought so.'])}]);}
+    say([{who:'Harbour Master Hattie',text:(a=>a[Math.random()*a.length|0])(['Mind the crane, love. It swings wider than you’d think.','Barge goes out with the tide. Bricks to half the coast, these days.','Ted still running that station like a Swiss watch? Thought so.'])}]);}
   /* Hattie on the brick wharf (Anime owl in a navy cap and hi-vis), drawn while Kip is at the Outpost */
   let HC=null,lt=performance.now();
   function makeHattie(){if(HC||typeof ANIME_CHARS==='undefined')return;try{const C0=ANIME_CHARS.CAST;const sp=JSON.parse(JSON.stringify(C0.hoot||C0.nonna||C0.bob));sp.name='Hattie';
