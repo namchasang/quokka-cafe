@@ -14,12 +14,12 @@
 // saw logs into planks at the sawmill, plane/bend/carve/build at Woodwork Hall: tap-in-time mini-games. Woodwork Hall order board: one
 // order a real day (RDAY). Main story line 'tmade' (one chapter) stays in STORY_CLOSED until Paul opens the map.
 // Look Lab: TIMBER_LIVE=false; ?timber (part 188-timber-flag) turns on the edge maps and drops Kip here; window.__TIMBER for QA.
-var TIMBER_LIVE=false;
+var TIMBER_LIVE=!/[?&#]notimbertown\b/.test(location.search+location.hash);/* live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); ?notimbertown = off */
 const TIMBER={live:TIMBER_LIVE,on:false,maps:{},NPC:{}};window.__TIMBER=TIMBER;
 /* Timber Town furniture is also sold in the Deco Shop (Paul, 13 Dec 2026), so the shed's locked cards say where to get it, lab on or off */
 setInterval(()=>{try{document.querySelectorAll('.it.lock small').forEach(e=>{if(/Made in Timber Town/.test(e.textContent))e.textContent='Deco Shop · or make it in Timber Town';});}catch(e){}},700);
 TIMBER.on=(TIMBER_LIVE||/[?&#](timber|edges)\b/.test(location.search+location.hash))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make&&typeof TIMBERKIT!=='undefined';
-try{STORY_CLOSED.push('tmade');}catch(e){}/* story line id 'tmade', not 'timber': the area-story ticker (part 060) plays the intro of a line whose id equals the zone Kip is in */
+try{if(!TIMBER_LIVE)STORY_CLOSED.push('tmade');}catch(e){}/* story line id 'tmade', not 'timber': the area-story ticker (part 060) plays the intro of a line whose id equals the zone Kip is in */
 if(TIMBER.on)(()=>{try{
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const gq=()=>{const q=String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();return q.startsWith('l')?0:q.startsWith('m')?1:2;};
@@ -416,6 +416,10 @@ if(TIMBER.on)(()=>{try{
       ['Place it in the Quokka Shed',{check:()=>(S.shedDeco||[]).some(d=>/^tt/.test(d.k)),at:()=>null}]]};
   {const _sd=STORY_DEF;STORY_DEF=function(){const D=_sd();if(!D.tmade)D.tmade={name:'Timber Town',short:'Timber',chapters:[CH]};return D;};}
   try{STORY_ORDER.push('tmade');}catch(e){}
+  /* the 'tmade' line opens the walk there: Jarrah Forest, Valley Bridge, Mill Lake, Timber Town (edge gates stay locked until then) */
+  const TT_WAY=['sjar','tgorge','tlow','timber'];
+  try{TT_WAY.forEach(id=>{if(!EDGES.lockMsg[id])EDGES.lockMsg[id]='🔒 The track to Timber Town opens with Kupt the Botanist’s story (after Island life).';});}catch(e){}
+  setInterval(()=>{try{if(!running||VISIT||!storyOpen('tmade'))return;if(TT_WAY.some(id=>!(S.edgeOpen&&S.edgeOpen[id])))TT_WAY.forEach(id=>EDGES.open(id));}catch(e){}},2000);
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen()||!storyOpen('tmade'))return;S.storyIntro=S.storyIntro||{};if(S.storyIntro['tmade:0']||((S.story||{}).tmade||0)>0)return;
     S.storyIntro['tmade:0']=1;save();say([{who:CH.giver,text:CH.intro},{who:'New chapter',text:'Timber Town · '+CH.title+'. Open Quests to track it, then tap Take me there.'}]);}catch(e){}},1500);
   {const _so=storyOpen;storyOpen=function(a){if(a==='tmade')return !STORY_CLOSED.includes('tmade')&&!!(S.story&&(S.story.howto||0)>=1);return _so.apply(this,arguments);};}
