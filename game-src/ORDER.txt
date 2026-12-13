@@ -301,6 +301,7 @@
 188-gofish-quest.js
 188-garden-quest.js
 188-hud2-look-lab.js
+188-fixcam.js
 188-passlock.js
 188-mapwarm.js
 188-scenes.js
