@@ -27406,13 +27406,18 @@ if(HOWTO.on){
   const at=(x,z,label)=>({x,z,label});
   const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
-    intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops from your garden and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
-    outro:'That’s the lot! Café, wood, decorating, fish, boats and the map. The island is yours to build, Kip. Off you go!',
+    intro:'Kip, here’s how island life works. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
+    outro:'That’s the lot! Café, wood, decorating, the farm, fish, boats and the map. The island is yours to build, Kip. Off you go!',
     steps:[
       ['Run the café: serve 5 tourists',{check:()=>(S.servedTotal||0)>=5,at:()=>({...IW(0,-1.65),label:'Café counter'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waits for the new Quokka garden map */
+      /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waited for the Quokka Farm map (back 13 Dec 2026) */
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
+      /* Paul, 13 Dec 2026 'เปิด': the crop step is back now Quokka Farm is live: plant, water and harvest one crop in the farm */
+      ['Grow a crop at Quokka Farm: plant, water and harvest it (the garden hut by the café takes you there)',{check:()=>!!H().harvested||!(window.__FARM&&__FARM.on),at:()=>{try{
+        let i=S.plots.findIndex((p,j)=>p&&p.g>=CROPS[p.k].days&&PLOTS[j]&&PLOTS[j].x<1e4),lb='Harvest';if(i<0){i=S.plots.findIndex((p,j)=>p&&!p.w&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Water';}
+        if(i<0){i=S.plots.findIndex((p,j)=>p&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Growing · sleep or wait a day';}if(i<0){i=S.plots.findIndex((p,j)=>!p&&PLOTS[j]&&PLOTS[j].x<1e4);lb='Plant seeds';}
+        if(i<0)return null;return at(PLOTS[i].x,PLOTS[i].z+1.05,lb);}catch(e){return null;}}}],
       ['Talk to Gus and take a boat out',{check:()=>!!H().boat,at:()=>{try{return at(gus.mesh.position.x,gus.mesh.position.z,'Gus · Main Jetty');}catch(e){return null;}}}],
       ['Catch a fish',{check:()=>Object.keys(S.fdex||{}).some(k=>S.fdex[k]>0),at:()=>null}],
       Object.defineProperty(['',{check:()=>(H().soldFish||0)>0,at:()=>{const F=window.__FRESH;if(F&&F.on&&F.front)return at(F.front[0],F.front[1],'🐟 Fresh Market');return HOWTO.buyer?at(HOWTO.buyer.x,HOWTO.buyer.z,'🐟 Fishing boat · we buy fish'):null;}}],0,{get:()=>(window.__FRESH&&__FRESH.on)?'Sell fish at the Fresh Market':'Sell fish to the fishing boat past the jetty'}),
@@ -27436,6 +27441,7 @@ if(HOWTO.on){
       ()=>{try{hqTab='main';openCafe();}catch(e){}});}catch(e){}},1500);
   /* ---------- the map lesson (Paul, 13 Dec 2026) ---------- */
   const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
+  {const _hv=harvest;harvest=function(i){const r=_hv.apply(this,arguments);try{if(curIs(/^Grow a crop/)&&!H().harvested){H().harvested=1;save();}}catch(e){}return r;};}
   let mapTold=false;
   {const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(curIs(/^Open the map/)&&!H().mapSeen){H().mapSeen=1;mapTold=true;save();}}catch(e){}return r;};}
   setInterval(()=>{try{if(!mapTold||!running||overlay||transit||dlgOpen())return;mapTold=false;
