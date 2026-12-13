@@ -86,7 +86,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     if(!UG){SK.canopy(-8,P2?5:9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,5,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
-    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
+    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});
+    /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
+       so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
+    const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
+      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(0xffe2b0,0,15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
+      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#fff4dc',.45);SK.pool(x,0,4.2,2.6,'#fff4dc',.35);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,P2?1.4:-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});/* Fremantle: in front of the overpass stairs, by the fence (Paul, 13 Dec 2026) */
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
@@ -192,7 +197,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       if(GW){GW.t=now()-GW.t0;const u=Math.min(1,GW.t/GW.T),op=Math.min(1,GW.t/.25,(GW.T+.35-GW.t)/.25);try{GT.userData.open(Math.max(0,op),GW.lane);}catch(e){}
         if(GW.walk){const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;try{player.mesh.position.set(player.x,0,player.z);player.mesh.scale.x=player.face;}catch(e){}}
         if(GW.t>=GW.T+.35){const f=GW.done,w=GW.walk;GW=null;try{GT.userData.open(0);}catch(e){}if(w)transit=false;if(f)f();}}
-      SK.cut(player.x-CX,player.z);SK.tick(dt,nt);try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
+      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.35:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
           const st=v&&v.ph==='dwell'?['BOARDING NOW','#60e080']:v&&v.ph==='in'?['ARRIVING','#ffb020']:v&&v.ph==='out'?['DEPARTED','#ffb020']:['in '+fmt(r.eta),'#ffb020'];
