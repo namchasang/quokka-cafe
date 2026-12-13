@@ -25962,12 +25962,12 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const g1=(x,z)=>MK.groundAt(x,z,swell(x,z));
   // ---- roads first (the ground is fitted to their beds) ----
   const RG=new THREE.Group();R0.add(RG);const N=RoadEngine.create(Object.assign({scene:RG,heightAt:g1,smooth:true,maxGrade:.06},G0));
-  const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30]],HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
+  const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30],[-24,47]]/* runs south to the map's edge, where the Old Diggings gate is (Paul, 13 Dec 2026) */,HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
   N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
   N.road([[-24,-21],[-38,-21]],{type:'lane',color:'#b88a5e'});/* the station forecourt lane, clear of the station verandah (Paul, 13 Dec 2026: 'ตึกไม่ให้ขวางถนน') */
   N.build();try{N.setLayer&&N.setLayer('parking',false);}catch(e){}/* no kerbside parking-bay lines in Brick Town (Paul, 13 Dec 2026: 'ลบเส้นที่เป็นช่องจอดถนน kerbside ออก') */const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
   /* road works at Brick Town's unfinished road ends only (Paul, 13 Dec 2026: 'ขึ้นเกมได้: roadworks เฉพาะ brick town map'); the haul lane into the pit is a real end */
-  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
+  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6||z>40});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
   // ---- ground ----
   const T=TerrainEngine.create(Object.assign({size:[134,100],center:[0,0],res:.5,heightAt:g2,seaLevel:-40,noBeach:true,detail:true,
     sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3+Math.sin(x*.05+z*.13)*.4;return Math.max(0,Math.min(1,.8+n*.5));},
@@ -26039,7 +26039,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
-      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,42]],[[-21,-28],[-21,42]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
   // ---- the railway (Look Lab ?brickrail) ----
   let RAIL=null;if(RAILON&&typeof STATIONKIT_ENGINE!=='undefined')try{const SK=STATIONKIT_ENGINE.create(Object.assign({heightAt:g2},G0));R0.add(SK.root);
     const RG2=new THREE.Group();R0.add(RG2);const bm=new THREE.MeshLambertMaterial({color:0xa85a34});
@@ -31829,7 +31829,8 @@ if(EDGES.on)(()=>{try{
         if(!C.npcT){let lt=performance.now();C.npcT=setInterval(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;try{if(zoneOf(camTarget.x)!==k)return;}catch(e){}C.npcs.forEach(a=>{try{a.update(dt,0);}catch(e){}});},50);}
         return A;}catch(e){console.warn(k+' npc',e);return null;}};
     TRIP_BUILD[k]=function(G,K){const q=gql(),lo=q.startsWith('l'),me=q.startsWith('m');const GN=60,N=121;/* IslandMap docs are always 121 x 121 cells (cs 1): the ground runs 10 past the playable edge, under the mist */
-      const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+d.hAt(i-GN,j-GN).toFixed(3));
+      /* IslandMap reads any land cell under 2 as water and digs it ~6 deep: a map without sea keeps its gentle noise dips at 2.06 (Paul, 13 Dec 2026: the Old Diggings hut stood on the edge of such a trench). d.lowOk = drops on purpose (Scarp). */
+      const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=d.hAt(i-GN,j-GN);if(!d.sea&&!d.lowOk&&v>=1.2&&v<2.06)v=2.06;h.push(+v.toFixed(3));}
       const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:true/* lakes and coves inside a map stay water */,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
         trees:d.trees||[],fol:d.fol||{tuft:.4,flower:.2,bush:.3,tree:0},life:d.life||{gull:2,butterfly:3}};
       const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
@@ -32038,14 +32039,15 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     EDGES.bsalt=C;}
 
   /* ======================= Brick Town · Old Diggings ======================= */
-  {const SHAFTS=[[-18,-10],[6,-20],[22,4],[-8,14]],SPOTS=[[-24,-4],[-12,-24],[14,-12],[30,-14],[10,18],[-30,20]],HUT={x:0,z:2};
+  {const SHAFTS=[[-18,-10],[6,-20],[22,4],[-8,14]],SPOTS=[[-24,-4],[-12,-24],[14,-12],[30,-14],[10,18],[-30,20]],HUT={x:5.5,z:-5};/* beside the rusty ute on flat ground (Paul, 13 Dec 2026: 'ไม่ให้บ้านมาอยู่ขอบเขา ย้ายไปใกล้รถกระบะ') */
     const C=EDGEMAP.make({id:'bdig',cx:3310,half:50,title:'Brick Town · Old Diggings',eb:'Abandoned gold diggings south of town',bg:'#b8643c',
       palette:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'},
       terrain:{sandAt:(x,z)=>{const n=Math.sin(x*.09+z*.13)*.5+Math.sin(x*.21-z*.17)*.3;return Math.max(0,Math.min(1,.85+n*.5));}},
       arrive:[0,-40],
       hAt:(lx,lz)=>{let h=2+Math.max(0,(lz-24))*.12+Math.max(0,Math.abs(lx)-36)*.15+.3*Math.sin(lx*.17+lz*.09);
-        SPOTS.concat(SHAFTS).forEach(([x,z],i)=>{const d=Math.hypot(lx-x-2.2,lz-z-1.4);if(d<3)h+=(3-d)*.28*(i%2?.8:1);});return h;},
-      paths:[{pts:[[0,-46],[0,-20],[HUT.x,HUT.z-3]],w:1.8,kind:'gravel'},{pts:[[0,-12],[-18,-8],[-26,-2]],w:1.1},{pts:[[0,-12],[14,-12],[22,2]],w:1.1}],
+        SPOTS.concat(SHAFTS).forEach(([x,z],i)=>{const d=Math.hypot(lx-x-2.2,lz-z-1.4);if(d<3)h+=(3-d)*.28*(i%2?.8:1);});
+        const dh=Math.hypot(lx-HUT.x-2,lz-HUT.z),HH=2+.3*Math.sin(HUT.x*.17+HUT.z*.09);if(dh<9){const t=Math.max(0,(dh-6)/3);h=HH*(1-t)+h*t;}return h;},
+      paths:[{pts:[[0,-46],[0,-20],[HUT.x,HUT.z-3.2]],w:1.8,kind:'gravel'},{pts:[[0,-12],[-18,-8],[-26,-2]],w:1.1},{pts:[[0,-12],[14,-12],[22,2]],w:1.1}],
       trees:(()=>{const t=[];let sd=29;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<40;i++){const x=-46+r()*92,z=-46+r()*92;if(Math.abs(x)<4&&z<0||Math.hypot(x-HUT.x,z-HUT.z)<7)continue;t.push({k:i%2?'saltbush':(i%3?'gum':'wattle'),x,z,s:.55+r()*.4});}return t;})(),
       fol:{tuft:.3,flower:.05,bush:.25,tree:0},life:{kangaroo:2,flock:1},
       build:(R,C)=>{C.bld({x:HUT.x,z:HUT.z,rot:0,w:5,d:4,floors:1,style:'cottage',wall:'#b8b4aa',roof:'gable',roofColor:'#8f969b',verandah:true,sign:"MINER'S HUT"});
@@ -32065,7 +32067,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       else if(r<(pan?.6:.45)){S.dig.fossils=(S.dig.fossils||0)+1;toast('🦴 A little fossil shell ('+S.dig.fossils+'). Old Hoot will love this.',2.8);}
       else if(r<.75){pay(rw(8),'an old bottle');}else toast('Just red dirt this time.',1.8);try{save();}catch(e){}}
     reg({id:'bdig',zone:'bdig',region:'outback',parent:'brk',name:{en:'Brick Town · Old Diggings',th:'เหมืองทองเก่า'},engines:['islandmap','terrain','foliage','trees','life','building','props','vehicle'],gates:[]});
-    EDGES.link('brk','s','bdig','n',{pb:[3310,-42.5],la:'Old Diggings',lb:'Brick Town'});
+    EDGES.link('brk','s','bdig','n',{pa:[1951,42.5],pb:[3310,-42.5],/* at the south end of Brick Town's cross street (Paul, 13 Dec 2026) */la:'Old Diggings',lb:'Brick Town'});
     EDGES.bdig=C;}
 
   /* ======================= Fremantle · Boat Harbour (south of Fremantle) ======================= */
@@ -32339,7 +32341,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
 
   /* ======================= Serpentine · Scarp Lookout (west) ======================= */
   {const C=EDGEMAP.make({id:'sscarp',cx:4270,half:50,title:'Serpentine · Scarp Lookout',eb:'Where the hills meet the plain',bg:'#6e8a44',palette:GREEN,arrive:[40,0],
-      hAt:(lx,lz)=>lx>-6?3.6+(lx-(-6))*.02:Math.max(.4,3.6-(-6-lx)*.18),
+      lowOk:true,hAt:(lx,lz)=>lx>-6?3.6+(lx-(-6))*.02:Math.max(.4,3.6-(-6-lx)*.18),
       walk:(lx,lz)=>lx>-9,
       paths:[{pts:[[46,0],[10,0],[-4,4]],w:1.4}],trees:scatter(61,80,['gum','pep','wattle','bush'],(x,z)=>Math.abs(z)<4&&x>-6||x<-12&&Math.random()<.6,.8),fol:{tuft:.5,flower:.45,bush:.3,tree:0},life:{flock:3,butterfly:4},
       build:(R,C)=>{const y=C.gH(-4,4);{const m=C.planks(6,5,'#a8804e','#6e4e2e');C.bx(R,6,.2,5,m,-5,y+.1,4);C.deck(-8,1.5,-2,6.5,y+.12);[-7.95,-2.05].forEach(x=>C.bx(R,.1,.9,5,'#6e4e2e',x,y+.55,4));C.bx(R,6,.9,.1,'#6e4e2e',-5,y+.55,1.5);}

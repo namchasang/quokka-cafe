@@ -23,12 +23,12 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const g1=(x,z)=>MK.groundAt(x,z,swell(x,z));
   // ---- roads first (the ground is fitted to their beds) ----
   const RG=new THREE.Group();R0.add(RG);const N=RoadEngine.create(Object.assign({scene:RG,heightAt:g1,smooth:true,maxGrade:.06},G0));
-  const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30]],HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
+  const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30],[-24,47]]/* runs south to the map's edge, where the Old Diggings gate is (Paul, 13 Dec 2026) */,HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
   N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
   N.road([[-24,-21],[-38,-21]],{type:'lane',color:'#b88a5e'});/* the station forecourt lane, clear of the station verandah (Paul, 13 Dec 2026: 'ตึกไม่ให้ขวางถนน') */
   N.build();try{N.setLayer&&N.setLayer('parking',false);}catch(e){}/* no kerbside parking-bay lines in Brick Town (Paul, 13 Dec 2026: 'ลบเส้นที่เป็นช่องจอดถนน kerbside ออก') */const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
   /* road works at Brick Town's unfinished road ends only (Paul, 13 Dec 2026: 'ขึ้นเกมได้: roadworks เฉพาะ brick town map'); the haul lane into the pit is a real end */
-  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
+  try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6||z>40});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
   // ---- ground ----
   const T=TerrainEngine.create(Object.assign({size:[134,100],center:[0,0],res:.5,heightAt:g2,seaLevel:-40,noBeach:true,detail:true,
     sandAt:(x,z)=>{const n=Math.sin(x*.11+z*.07)*.5+Math.sin(x*.23-z*.19)*.3+Math.sin(x*.05+z*.13)*.4;return Math.max(0,Math.min(1,.8+n*.5));},
@@ -100,7 +100,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   for(let i=0;i<120;i++){const x=-60+rnd()*120,z=-44+rnd()*88;if(busy(x,z))continue;const k=rnd();try{F.addTree(x,z,{kind:k<.6?'gum':k<.88?'saltbush':'wattle',size:.6+rnd()*.5});}catch(e){}}
   // ---- life: townsfolk on the footpaths, kangaroos in the bush ----
   let L=null;try{const LG=new THREE.Group();R0.add(LG);L=LifeEngine.create(Object.assign({scene:LG,heightAt:g2,kindAt:(x,z)=>busy(x,z)?'path':'grass',water:()=>false,bounds:[-60,-44,60,44],
-      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,30]],[[-21,-28],[-21,30]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
+      paths:[[[-56,3],[0,3]],[[-56,9],[0,9]],[[-27,-28],[-27,42]],[[-21,-28],[-21,42]]],hivis:true},G0));L.spawn('walker',10);L.spawn('kangaroo',6);L.spawn('butterfly',3);}catch(e){console.warn('brick2 life',e);L=null;}
   // ---- the railway (Look Lab ?brickrail) ----
   let RAIL=null;if(RAILON&&typeof STATIONKIT_ENGINE!=='undefined')try{const SK=STATIONKIT_ENGINE.create(Object.assign({heightAt:g2},G0));R0.add(SK.root);
     const RG2=new THREE.Group();R0.add(RG2);const bm=new THREE.MeshLambertMaterial({color:0xa85a34});

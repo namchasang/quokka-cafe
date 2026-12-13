@@ -107,7 +107,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
 
   /* ======================= Serpentine · Scarp Lookout (west) ======================= */
   {const C=EDGEMAP.make({id:'sscarp',cx:4270,half:50,title:'Serpentine · Scarp Lookout',eb:'Where the hills meet the plain',bg:'#6e8a44',palette:GREEN,arrive:[40,0],
-      hAt:(lx,lz)=>lx>-6?3.6+(lx-(-6))*.02:Math.max(.4,3.6-(-6-lx)*.18),
+      lowOk:true,hAt:(lx,lz)=>lx>-6?3.6+(lx-(-6))*.02:Math.max(.4,3.6-(-6-lx)*.18),
       walk:(lx,lz)=>lx>-9,
       paths:[{pts:[[46,0],[10,0],[-4,4]],w:1.4}],trees:scatter(61,80,['gum','pep','wattle','bush'],(x,z)=>Math.abs(z)<4&&x>-6||x<-12&&Math.random()<.6,.8),fol:{tuft:.5,flower:.45,bush:.3,tree:0},life:{flock:3,butterfly:4},
       build:(R,C)=>{const y=C.gH(-4,4);{const m=C.planks(6,5,'#a8804e','#6e4e2e');C.bx(R,6,.2,5,m,-5,y+.1,4);C.deck(-8,1.5,-2,6.5,y+.12);[-7.95,-2.05].forEach(x=>C.bx(R,.1,.9,5,'#6e4e2e',x,y+.55,4));C.bx(R,6,.9,.1,'#6e4e2e',-5,y+.55,1.5);}

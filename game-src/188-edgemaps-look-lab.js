@@ -109,14 +109,15 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     EDGES.bsalt=C;}
 
   /* ======================= Brick Town · Old Diggings ======================= */
-  {const SHAFTS=[[-18,-10],[6,-20],[22,4],[-8,14]],SPOTS=[[-24,-4],[-12,-24],[14,-12],[30,-14],[10,18],[-30,20]],HUT={x:0,z:2};
+  {const SHAFTS=[[-18,-10],[6,-20],[22,4],[-8,14]],SPOTS=[[-24,-4],[-12,-24],[14,-12],[30,-14],[10,18],[-30,20]],HUT={x:5.5,z:-5};/* beside the rusty ute on flat ground (Paul, 13 Dec 2026: 'ไม่ให้บ้านมาอยู่ขอบเขา ย้ายไปใกล้รถกระบะ') */
     const C=EDGEMAP.make({id:'bdig',cx:3310,half:50,title:'Brick Town · Old Diggings',eb:'Abandoned gold diggings south of town',bg:'#b8643c',
       palette:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'},
       terrain:{sandAt:(x,z)=>{const n=Math.sin(x*.09+z*.13)*.5+Math.sin(x*.21-z*.17)*.3;return Math.max(0,Math.min(1,.85+n*.5));}},
       arrive:[0,-40],
       hAt:(lx,lz)=>{let h=2+Math.max(0,(lz-24))*.12+Math.max(0,Math.abs(lx)-36)*.15+.3*Math.sin(lx*.17+lz*.09);
-        SPOTS.concat(SHAFTS).forEach(([x,z],i)=>{const d=Math.hypot(lx-x-2.2,lz-z-1.4);if(d<3)h+=(3-d)*.28*(i%2?.8:1);});return h;},
-      paths:[{pts:[[0,-46],[0,-20],[HUT.x,HUT.z-3]],w:1.8,kind:'gravel'},{pts:[[0,-12],[-18,-8],[-26,-2]],w:1.1},{pts:[[0,-12],[14,-12],[22,2]],w:1.1}],
+        SPOTS.concat(SHAFTS).forEach(([x,z],i)=>{const d=Math.hypot(lx-x-2.2,lz-z-1.4);if(d<3)h+=(3-d)*.28*(i%2?.8:1);});
+        const dh=Math.hypot(lx-HUT.x-2,lz-HUT.z),HH=2+.3*Math.sin(HUT.x*.17+HUT.z*.09);if(dh<9){const t=Math.max(0,(dh-6)/3);h=HH*(1-t)+h*t;}return h;},
+      paths:[{pts:[[0,-46],[0,-20],[HUT.x,HUT.z-3.2]],w:1.8,kind:'gravel'},{pts:[[0,-12],[-18,-8],[-26,-2]],w:1.1},{pts:[[0,-12],[14,-12],[22,2]],w:1.1}],
       trees:(()=>{const t=[];let sd=29;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<40;i++){const x=-46+r()*92,z=-46+r()*92;if(Math.abs(x)<4&&z<0||Math.hypot(x-HUT.x,z-HUT.z)<7)continue;t.push({k:i%2?'saltbush':(i%3?'gum':'wattle'),x,z,s:.55+r()*.4});}return t;})(),
       fol:{tuft:.3,flower:.05,bush:.25,tree:0},life:{kangaroo:2,flock:1},
       build:(R,C)=>{C.bld({x:HUT.x,z:HUT.z,rot:0,w:5,d:4,floors:1,style:'cottage',wall:'#b8b4aa',roof:'gable',roofColor:'#8f969b',verandah:true,sign:"MINER'S HUT"});
@@ -136,7 +137,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       else if(r<(pan?.6:.45)){S.dig.fossils=(S.dig.fossils||0)+1;toast('🦴 A little fossil shell ('+S.dig.fossils+'). Old Hoot will love this.',2.8);}
       else if(r<.75){pay(rw(8),'an old bottle');}else toast('Just red dirt this time.',1.8);try{save();}catch(e){}}
     reg({id:'bdig',zone:'bdig',region:'outback',parent:'brk',name:{en:'Brick Town · Old Diggings',th:'เหมืองทองเก่า'},engines:['islandmap','terrain','foliage','trees','life','building','props','vehicle'],gates:[]});
-    EDGES.link('brk','s','bdig','n',{pb:[3310,-42.5],la:'Old Diggings',lb:'Brick Town'});
+    EDGES.link('brk','s','bdig','n',{pa:[1951,42.5],pb:[3310,-42.5],/* at the south end of Brick Town's cross street (Paul, 13 Dec 2026) */la:'Old Diggings',lb:'Brick Town'});
     EDGES.bdig=C;}
 
   /* ======================= Fremantle · Boat Harbour (south of Fremantle) ======================= */

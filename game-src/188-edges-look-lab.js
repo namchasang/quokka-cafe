@@ -59,7 +59,8 @@ if(EDGES.on)(()=>{try{
         if(!C.npcT){let lt=performance.now();C.npcT=setInterval(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;try{if(zoneOf(camTarget.x)!==k)return;}catch(e){}C.npcs.forEach(a=>{try{a.update(dt,0);}catch(e){}});},50);}
         return A;}catch(e){console.warn(k+' npc',e);return null;}};
     TRIP_BUILD[k]=function(G,K){const q=gql(),lo=q.startsWith('l'),me=q.startsWith('m');const GN=60,N=121;/* IslandMap docs are always 121 x 121 cells (cs 1): the ground runs 10 past the playable edge, under the mist */
-      const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)h.push(+d.hAt(i-GN,j-GN).toFixed(3));
+      /* IslandMap reads any land cell under 2 as water and digs it ~6 deep: a map without sea keeps its gentle noise dips at 2.06 (Paul, 13 Dec 2026: the Old Diggings hut stood on the edge of such a trench). d.lowOk = drops on purpose (Scarp). */
+      const h=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=d.hAt(i-GN,j-GN);if(!d.sea&&!d.lowOk&&v>=1.2&&v<2.06)v=2.06;h.push(+v.toFixed(3));}
       const doc={v:1,ver:1,town:k,name:d.title,sea:0,calm:!d.surf,keepPools:true/* lakes and coves inside a map stay water */,h,paths:(d.paths||[]).map(p=>({pts:p.pts,w:p.w||1.6,k:'path',kind:p.kind})),roads:[],props:[],bld:[],culs:[],biz:[],veh:[],rail:[],
         trees:d.trees||[],fol:d.fol||{tuft:.4,flower:.2,bush:.3,tree:0},life:d.life||{gull:2,butterfly:3}};
       const grp=new THREE.Group();grp.name=k+'map';grp.position.set(CX,0,CZ);G.add(grp);grp.updateMatrixWorld(true);
