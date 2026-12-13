@@ -326,8 +326,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-freoedges-look-lab.js | 31998-32163 | 21 |  |
 | 188-airport-look-lab.js | 32164-32368 | 28 | AIRPORT_LIVE, AIRPORT |
 | 188-perthdense-look-lab.js | 32369-32443 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 32444-32632 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 32633-32716 | 10 | POSTIE |
-| 188-hidehud.js | 32717-32748 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 32749-33228 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33229-33250 | 3 | SHOT |
+| 188-worldmap2-look-lab.js | 32444-32636 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 32637-32720 | 10 | POSTIE |
+| 188-hidehud.js | 32721-32752 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 32753-33232 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33233-33254 | 3 | SHOT |

@@ -32450,7 +32450,7 @@ if(PDENSE.on)(()=>{try{
 // doors and edge walks. Each tile shows Open / locked (Perth Pass or a quest) / Soon, and 'You are here' on Kip's map.
 // A flat, cosy 2D card map (SVG), so it costs nothing to draw and never touches the game's renderer. Tap a tile for its card.
 // Look Lab: WORLDMAP2_LIVE=false; ?worldmap2 turns it on (add &edges to see the edge maps). window.__WM2 (open, close, layout, pick).
-var WORLDMAP2_LIVE=false;
+var WORLDMAP2_LIVE=true;/* live 13 Dec 2026, Paul: "ขึ้นเกมได้: World map แบบภาพวาด สำหรับผู้เล่นทั่วไป" */
 /* GM accounts always get World map 2 and can jump anywhere from it (Paul, 13 Dec 2026: 'ของ account GM ให้กดที่ world map นี้แล้วไปที่เมืองไหนใน map ก็ได้') */
 const WM2_GM=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};
 const WM2={on:(WORLDMAP2_LIVE||WM2_GM()||/[?&#]worldmap2\b/.test(location.search+location.hash))&&typeof WREG!=='undefined'&&WREG.on};window.__WM2=WM2;
@@ -32470,7 +32470,11 @@ if(WM2.on)(()=>{try{
   const SIZE=m=>{if(!WM2.all&&isMain(m))return[Math.max(190,Math.round(String(nm(m)).length*11+70)),84];const big=m.kind==='town'&&!m.parent,b=m.kind==='station'?[104,44]:big?[134,62]:[112,50];const n=String(nm(m)).replace(/^.*· /,'').length;b[0]=Math.max(b[0],Math.round(n*(big?8.6:7.3)+(big?48:42)));return b;};
   const ICON=m=>({island:'🏝️',farm:'🌱',srp:'⛺',brk:'🧱',outpost:'⚓',cbd:'🏙️',sp:'🌳',vp:'🏘️',air:'✈️',freo:'⛵'}[m.id])||(m.kind==='station'?'🚉':m.kind==='submap'?'🚪':'📍');
   const pass=()=>T(()=>typeof hasPass!=='function'||hasPass(),true);
-  function stateOf(m){const lk=T(()=>WREG.lock(m.id),'?');if(!lk)return{k:'open',t:'Open',why:''};
+  function stateOf(m){let lk=T(()=>WREG.lock(m.id),'?');
+    /* towns still shut by their opening quest (Brick Outpost: Ted's errand; Timber Town: Kupt's 'Made by hand'), now that players see this map */
+    if(!lk)lk=T(()=>{const E=window.__EDGES,O=window.__OUTPOST;if(m.id==='outpost'&&O&&O.locked&&O.locked())return(E&&E.lockMsg&&E.lockMsg.outpost)||'Opens with a quest';
+      if(m.id==='timber'&&E&&E.opened&&!E.opened('timber'))return(E.lockMsg&&E.lockMsg.timber)||'Opens with a quest';return null;},null);
+    if(!lk)return{k:'open',t:'Open',why:''};
     if(m.status!=='live')return{k:'soon',t:'Soon',why:lk};if(m.tier==='perth_pass'&&!pass())return{k:'lock',t:'🔒 Perth Pass',why:lk};return{k:'lock',t:'🔒 Quest',why:lk};}
   /* ---- layout ---- */
   function layout(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&m.id&&(WM2.all||isMain(m)));if(!WM2.all){const P={};const bx=(id,p)=>{const [w,h]=SIZE(WREG.get(id));return[p[0]-w/2-10,p[1]-h/2-10,p[0]+w/2+10,p[1]+h/2+10];};
