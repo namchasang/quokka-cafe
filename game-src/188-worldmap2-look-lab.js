@@ -116,7 +116,11 @@ if(WM2.on)(()=>{try{
       if(isH)s+=`<g transform="translate(${w/2-6},${-h/2-4})"><rect x="-58" y="-11" width="70" height="20" rx="10" fill="#e8762a"/><text x="-23" y="0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" dominant-baseline="middle">You are here</text></g>`;
       s+='</g>';});
     const svg=$w('wm2Svg');svg.innerHTML=s;svg.querySelectorAll('.tile').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.id);}));}
-  function pick(id){const m=WREG.get(id);if(!m)return;const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
+  function pick(id){const m=WREG.get(id);if(!m)return;if(!WM2.all){/* Paul, 13 Dec 2026: 'หน้าต่างนี้ซ่อนไว้หน่อย' - main view: no info card, a short bubble over the tile */
+      const p=WM2.L&&WM2.L.P[id];if(!p)return;const S2=stateOf(m),t=nm(m)+' · '+(S2.k==='open'?'Open':S2.k==='lock'?S2.t.replace('🔒 ','🔒 '):'Soon'),w=t.length*8.2+26,svg=$w('wm2Svg');
+      const old=svg.querySelector('#wm2Bub');if(old)old.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wm2Bub';g.setAttribute('transform','translate('+p[0]+','+(p[1]-SIZE(m)[1]/2-22)+')');
+      g.innerHTML=`<rect x="${-w/2}" y="-15" width="${w}" height="28" rx="14" fill="#3a2a1e" opacity=".92"/><text y="0" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700" fill="#fff">${esc(t)}</text>`;
+      svg.appendChild(g);clearTimeout(WM2.bt);WM2.bt=setTimeout(()=>{try{g.remove();}catch(e){}},2200);WM2.sel=id;return;}const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
     const kind={town:'Town',station:'Train station',submap:'Inside',stop:'Place'}[m.kind]||'Place';
     const gs=T(()=>WREG.gates(id),[]).map(g=>{const t=WREG.get(g.to)||WREG.byZone(g.to);const ic={ferry:'⛴',train:'🚆',gate:'🚪',shuttle:'🚌',road:'🚐',door:'🚪',edge:'🥾'}[g.kind]||'•';
       return`<li>${ic} ${esc(g.label||'')}${t?' → '+esc(nm(t)):''}${t&&!T(()=>WREG.open(t.id),false)?' <span style="opacity:.6">(closed)</span>':''}</li>`;}).join('');
