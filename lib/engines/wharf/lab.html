@@ -1,0 +1,717 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wharf Lab · Rottnest jetty</title>
+<style>body{margin:0;overflow:hidden;background:#9fd3ea;font-family:system-ui,sans-serif}#ui{position:fixed;left:10px;top:10px;background:rgba(20,28,40,.84);color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;max-width:300px;max-height:90vh;overflow:auto}
+#ui b{font-size:14px}#ui label{display:block;margin:4px 0;cursor:pointer}#ui button{margin:6px 6px 0 0;padding:6px 10px;border:0;border-radius:8px;background:#3e7d5c;color:#fff;font-weight:600;cursor:pointer}#ui input[type=range]{width:130px;vertical-align:middle}#fps{opacity:.75;margin-top:6px}</style></head><body>
+<div id="ui"><b>Wharf Lab · Rottnest jetty</b><div style="opacity:.8;margin:4px 0 6px">Timber wharf on piles: T-head, shelter, kiosk, lamps, flag, pontoon on the tide, gangway, boats, gulls. Walk Kip with W A S D.</div><div id="ctl"></div><button id="bTop">Top view</button><button id="bLow">Low view</button><div id="fps"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>/* Terrain Engine (Paul Perth Library, Nov 2026) — natural ground for three.js r128.
+   const T=TerrainEngine.create({size:[w,d],center:[x,z],res:0.5,heightAt:(x,z)=>h,seaLevel:0,paths:[{pts:[[x,z],...],w:1,kind:'path'|'lane'|'gravel'}],
+                                 lakes:(x,z)=>0..1, palette:{...}});
+   scene.add(T.mesh); each frame: T.update(time)
+   What it does: one smooth ground mesh. Colour comes from what the ground is, worked out per pixel in the shader:
+   - grass: five greens in soft patches (two noise layers), mowed stripes of light and dark, short blade strokes, a few dry tufts
+   - sand: damp dark sand at the waterline, pale dry sand, golden at the back of the beach, speckles and wind ripples
+   - dirt and rock on steep slopes; salt-lake pink where lakes(x,z) says so
+   - paths, bike lanes and gravel beds baked into a mask texture, pressed slightly into the ground with soft worn edges
+   Fields baked once on the CPU (height, slope, distance to water, path masks) into one texture, so the shader stays cheap.
+   Quality: T.setQuality(0..2) changes the detail layers (blade strokes and speckles off on 0). */
+(function(g){
+/* gammaOut (create option): the host renders straight to the screen with no sRGB output step (a game in gamma space); colours and
+   textures then skip the sRGB->linear step so everything looks the same as in the lab. */
+let GAMMA=false;const ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const L2=c=>GAMMA?c:c.convertSRGBToLinear();
+const lin=h=>{const c=L2(new THREE.Color(h));return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;};
+const DEF={/* Rottnest: muted island greens (scrub heath + settlement lawn), bright white limestone sand */g0:'#4c5832',g1:'#5f6a3c',g2:'#757b48',g3:'#8c8c56',g4:'#a49d66',dry:'#b3a874',sandW:'#c4bba2',sand:'#f5f1e8',sandB:'#ebe4d2',dirt:'#8a6a48',rock:'#9a948a',
+  lake:'#e8a6b8',path:'#d9cfb4',pathE:'#bdb294',lane:'#7c7f82',laneL:'#f2efe6',gravel:'#8e8a82'};
+function create(o){GAMMA=!!(o&&o.gammaOut);const P=Object.assign({},DEF,o.palette||{}),W=o.size[0],D=o.size[1],cx=(o.center||[0,0])[0],cz=(o.center||[0,0])[1],x0=cx-W/2,z0=cz-D/2,R=o.res||.5;
+  const H=o.heightAt,SEA=o.seaLevel||0,NX=Math.ceil(W/R),NZ=Math.ceil(D/R);
+  // ---- bake fields: r=height, g=distance to water (0..1 over 6 units), b=path kind mask, a=path edge softness ----
+  const FW=Math.min(2048,Math.ceil(W*4)),FD=Math.min(2048,Math.ceil(D*4)),fd=new Float32Array(FW*FD*4),hf=THREE.DataUtils.toHalfFloat,hd=new Uint16Array(FW*FD*4);
+  const wet=new Float32Array(FW*FD);for(let j=0;j<FD;j++)for(let i=0;i<FW;i++){const x=x0+(i+.5)/FW*W,z=z0+(j+.5)/FD*D,h=H(x,z);fd[(j*FW+i)*4]=h;wet[j*FW+i]=h<SEA?0:1e6;}
+  {const s=W/FW,S2=Math.SQRT2;for(let j=0;j<FD;j++)for(let i=0;i<FW;i++){const k=j*FW+i;let d=wet[k];if(!d)continue;if(i)d=Math.min(d,wet[k-1]+1);if(j){d=Math.min(d,wet[k-FW]+1);if(i)d=Math.min(d,wet[k-FW-1]+S2);if(i<FW-1)d=Math.min(d,wet[k-FW+1]+S2);}wet[k]=d;}
+    for(let j=FD-1;j>=0;j--)for(let i=FW-1;i>=0;i--){const k=j*FW+i;let d=wet[k];if(!d)continue;if(i<FW-1)d=Math.min(d,wet[k+1]+1);if(j<FD-1){d=Math.min(d,wet[k+FW]+1);if(i<FW-1)d=Math.min(d,wet[k+FW+1]+S2);if(i)d=Math.min(d,wet[k+FW-1]+S2);}wet[k]=d;}
+    for(let k=0;k<wet.length;k++)fd[k*4+1]=o.noBeach?(wet[k]>0?1:0):Math.min(1,wet[k]*s/6);}/* noBeach: river and lake banks are grass to the water */
+  /* sandAt (0..1): dunes and deserts away from the water show as dry sand (Paul, 20 Nov 2026: Lancelin, the Pinnacles) */const SM=o.sandAt?new Uint8Array(FW*FD):null;if(SM)for(let j=0;j<FD;j++)for(let i=0;i<FW;i++){const k=j*FW+i,v=o.sandAt(x0+(i+.5)/FW*W,z0+(j+.5)/FD*D);if(v>.5&&fd[k*4]>=SEA){fd[k*4+1]=Math.min(fd[k*4+1],.36+(1-v)*.4);fd[k*4+2]=1;SM[k]=1;}}
+  const KIND={path:0,lane:1,gravel:2};const MW=Math.min(4096,Math.ceil(W*8)),MD=Math.min(4096,Math.ceil(D*8)),mk=new Float32Array(MW*MD*4);
+  (o.paths||[]).forEach(p=>{const kv=KIND[p.kind||'path']||0,hw=(p.w||1)/2,pts=p.pts;for(let n=1;n<pts.length;n++){const a=pts[n-1],b=pts[n],mnx=Math.min(a[0],b[0])-hw-1,mxx=Math.max(a[0],b[0])+hw+1,mnz=Math.min(a[1],b[1])-hw-1,mxz=Math.max(a[1],b[1])+hw+1;
+      const i0=Math.max(0,Math.floor((mnx-x0)/W*MW)),i1=Math.min(MW-1,Math.ceil((mxx-x0)/W*MW)),j0=Math.max(0,Math.floor((mnz-z0)/D*MD)),j1=Math.min(MD-1,Math.ceil((mxz-z0)/D*MD));
+      const vx=b[0]-a[0],vz=b[1]-a[1],L2=vx*vx+vz*vz||1e-6;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+(i+.5)/MW*W,z=z0+(j+.5)/MD*D;let t=((x-a[0])*vx+(z-a[1])*vz)/L2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(x-a[0]-vx*t,z-a[1]-vz*t);
+        const e=1-Math.max(0,Math.min(1,(d-hw+.3)/.6));const k=(j*MW+i)*4+kv;if(e>mk[k])mk[k]=e;}}});
+  if(o.lakes)for(let j=0;j<MD;j++)for(let i=0;i<MW;i++){mk[(j*MW+i)*4+3]=Math.max(0,Math.min(1,o.lakes(x0+(i+.5)/MW*W,z0+(j+.5)/MD*D)));}
+  /* a small blur so every mask edge is soft at any scale */{const T=new Float32Array(mk.length);for(let pass=0;pass<2;pass++){const A=pass?T:mk,Bv=pass?mk:T;for(let j=0;j<MD;j++)for(let i=0;i<MW;i++)for(let c=0;c<4;c++){let a=0,n=0;for(let d=-1;d<=1;d++){const ii=pass?i:i+d,jj=pass?j+d:j;if(ii<0||jj<0||ii>=MW||jj>=MD)continue;a+=A[(jj*MW+ii)*4+c];n++;}Bv[(j*MW+i)*4+c]=a/n;}}}
+  const mh=new Uint16Array(mk.length);for(let k=0;k<mk.length;k++)mh[k]=hf(mk[k]);const MT=new THREE.DataTexture(mh,MW,MD,THREE.RGBAFormat,THREE.HalfFloatType);MT.magFilter=MT.minFilter=THREE.LinearFilter;MT.needsUpdate=true;
+  for(let k=0;k<fd.length;k++)hd[k]=hf(fd[k]);
+  const FT=new THREE.DataTexture(hd,FW,FD,THREE.RGBAFormat,THREE.HalfFloatType);FT.magFilter=FT.minFilter=THREE.LinearFilter;FT.needsUpdate=true;
+  // ---- mesh: heights from heightAt, paths pressed 3 cm in ----
+  const geo=new THREE.PlaneGeometry(W,D,NX,NZ);geo.rotateX(-Math.PI/2);geo.translate(cx,0,cz);const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let h=H(x,z);const u=Math.floor((x-x0)/W*FW),v=Math.floor((z-z0)/D*FD);{const mu=Math.floor((x-x0)/W*MW),mv=Math.floor((z-z0)/D*MD);if(mu>=0&&mv>=0&&mu<MW&&mv<MD){const k=(mv*MW+mu)*4;const pw=Math.max(mk[k],mk[k+1],mk[k+2]);h-=.03*pw;const lw=mk[k+3];h-=.12*lw;}}pos.setY(i,h);}
+  geo.computeVertexNormals();
+  /* shade map: T.setShade([[x,z,r],...]) marks tree crowns; used by the leaf litter and shade-grass layers */
+  const SW=256,SD=Math.max(16,Math.round(256*D/W)),sdat=new Uint8Array(SW*SD*4);const ST=new THREE.DataTexture(sdat,SW,SD,THREE.RGBAFormat);ST.magFilter=ST.minFilter=THREE.LinearFilter;ST.needsUpdate=true;
+  const LAYERS=['pebbles','shells','footprints','pathwear','wetgrass','laneworn','drygrass','litter','shadegrass','clover','sandripples','tideline'];
+  const U={tS:{value:ST},uLA:{value:new THREE.Vector4(1,1,1,1)},uLB:{value:new THREE.Vector4(1,1,1,1)},uLC:{value:new THREE.Vector4(1,1,1,1)},tM:{value:MT},tF:{value:FT},uB:{value:new THREE.Vector4(x0,z0,W,D)},uT:{value:0},uQ:{value:2},uSea:{value:SEA},uST:{value:new THREE.Color(o.sandTint||'#ffffff').convertSRGBToLinear()}};
+  /* close-up ground detail (Paul, 6 Dec 2026: the camp ground looks real, Rottnest flat): one tiling texture painted like the camp's
+     (Stream & Falls Engine 7a): soil crumbs and grit in red, grass blades and thatch in green, small leaf bits in blue; it only scales
+     the colour already there, so grass stays grass and sand stays sand; fades out away from the camera; option detail:true or setLayer('detail',true) turns it on */
+  const DET=(()=>{if(typeof document==='undefined')return null;const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),r=Math.random;
+    const R=document.createElement('canvas');R.width=R.height=N;const G2=document.createElement('canvas');G2.width=G2.height=N;const B2=document.createElement('canvas');B2.width=B2.height=N;
+    const a=R.getContext('2d');a.fillStyle='#d0d0d0';a.fillRect(0,0,N,N);for(let i=0;i<700;i++){const v=170+r()*80|0;a.fillStyle=`rgba(${v},${v},${v},.5)`;a.beginPath();a.arc(r()*N,r()*N,3+r()*7,0,7);a.fill();}
+      for(let i=0;i<3600;i++){const v=95+r()*160|0;a.fillStyle=`rgb(${v},${v},${v})`;a.fillRect(r()*N,r()*N,1+r()*2,1+r()*2);}
+    const b=G2.getContext('2d');b.fillStyle='#c8c8c8';b.fillRect(0,0,N,N);for(let i=0;i<2600;i++){const x=r()*N,y=r()*N,l=4+r()*9,an=-1.57+(r()-.5)*1.1,v=120+r()*135|0;b.strokeStyle=`rgba(${v},${v},${v},.85)`;b.lineWidth=1+r()*.8;b.beginPath();b.moveTo(x,y);b.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l);b.stroke();}
+      for(let i=0;i<500;i++){const v=80+r()*60|0;b.fillStyle=`rgba(${v},${v},${v},.35)`;b.beginPath();b.arc(r()*N,r()*N,2+r()*4,0,7);b.fill();}
+    const c2=B2.getContext('2d');c2.fillStyle='#e0e0e0';c2.fillRect(0,0,N,N);for(let i=0;i<120;i++){c2.save();c2.translate(r()*N,r()*N);c2.rotate(r()*7);const v=110+r()*70|0;c2.fillStyle=`rgba(${v},${v},${v},.55)`;c2.beginPath();c2.ellipse(0,0,5+r()*5,1.8,0,0,7);c2.fill();c2.restore();}
+    const id=g.createImageData(N,N),ra=a.getImageData(0,0,N,N).data,ga=b.getImageData(0,0,N,N).data,ba=c2.getImageData(0,0,N,N).data;for(let i=0;i<N*N*4;i+=4){id.data[i]=ra[i];id.data[i+1]=ga[i];id.data[i+2]=ba[i];id.data[i+3]=255;}g.putImageData(id,0,0);
+    const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;})();
+  U.tDet={value:DET};U.uDet={value:o.detail&&DET?1:0};
+  const m=new THREE.MeshLambertMaterial({color:0xffffff});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader='varying vec3 vTW;varying vec3 vTN;varying float vTD;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n/* local frame lookup: fields are baked in mesh space, so mirrored or moved parents still line up */vTW=transformed;vTN=normalize(mat3(modelMatrix)*objectNormal);vTD=-(modelViewMatrix*vec4(transformed,1.)).z;');
+    s.fragmentShader=`varying vec3 vTW;varying vec3 vTN;varying float vTD;uniform sampler2D tF,tM,tS,tDet;uniform float uDet;uniform vec4 uB,uLA,uLB,uLC;uniform float uT,uQ,uSea;uniform vec3 uST;
+float th(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+1.),f.x),f.y);}
+float tf(vec2 p){return tn(p)*.5+tn(p*2.03+7.)*.3+tn(p*4.1+3.)*.2;}
+vec3 grass(vec2 q){float a=tf(q*.17),b=tf(q*.65+vec2(7.,3.)),sp=tn(q*6.)-.5;float t=a*.62+b*.38+sp*.18;
+  vec3 c=t<.32?${lin(P.g0)}:t<.46?mix(${lin(P.g0)},${lin(P.g1)},smoothstep(.29,.35,t)):t<.6?mix(${lin(P.g1)},${lin(P.g2)},smoothstep(.43,.49,t)):t<.72?mix(${lin(P.g2)},${lin(P.g3)},smoothstep(.57,.63,t)):mix(${lin(P.g3)},${lin(P.g4)},smoothstep(.69,.75,t));
+  if(uQ>.5){float bl=tn(vec2(q.x*7.,q.y*2.2))*.55+tn(vec2(q.x*2.4,q.y*8.))*.25+tn(q*21.)*.2;c*=.8+.4*bl;}
+  c=mix(c,${lin(P.dry)},smoothstep(.78,.92,tf(q*.09+11.))*.45);c*=.93+.14*tn(q*.3);return c;}
+vec3 sand(vec2 q,float u){vec3 c=u<.12?mix(${lin(P.sandW)},${lin(P.sand)},u/.12):u<.7?${lin(P.sand)}:mix(${lin(P.sand)},${lin(P.sandB)},(u-.7)/.3);
+  if(uQ>.5){c*=.97+.06*tn(q*9.);float h=th(floor(q*24.));if(h>.985)c*=1.06;else if(h<.012)c*=.85;}c*=1.-.04*max(0.,sin(q.x*3.2+sin(q.y*.7)*1.6+tn(q*.4)*3.))*(1.-u);return c;}
+`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 q=vTW.xz;vec4 F=texture2D(tF,(q-uB.xy)/uB.zw);float h=F.r,dw=F.g;float slope=1.-clamp(vTN.y,0.,1.);
+ float beachW=.55+.2*tn(q*.3);/* 0..1 of 6 units: a 3-4 unit beach */float u=clamp(dw/beachW,0.,1.);/* 0 at the water .. 1 at the back of the beach */
+ vec3 c=grass(q);float sa=1.-smoothstep(.85,1.,u);sa*=1.-smoothstep(uSea+1.3,uSea+2.2,h)*(1.-F.b);/* F.b: dunes and deserts stay sand up the hills */c=mix(c,sand(q,u),sa);c=mix(c,c*uST,F.b*sa);/* sandTint: golden desert sand */
+ if(h<uSea)c=sand(q,0.)*mix(1.,.82,smoothstep(0.,1.,uSea-h));
+ c=mix(c,${lin(P.dirt)}*(.85+.3*tn(q*3.)),smoothstep(.25,.4,slope)*(1.-sa));c=mix(c,${lin(P.rock)}*(.8+.4*tf(q*2.)),smoothstep(.45,.6,slope));
+ vec4 Mk=texture2D(tM,(q-uB.xy)/uB.zw);
+ /* salt lake: wet shore band and a pale salt crust ring blend softly into the grass */
+ {float lw=Mk.a;if(lw>.002){vec3 lk=${lin(P.lake)}*(.92+.1*tn(q*.8));float crust=smoothstep(.05,.3,lw)*(1.-smoothstep(.35,.7,lw));vec3 rim=mix(vec3(.82,.78,.72),vec3(.97,.94,.92),tn(q*3.));
+   vec3 wetg=c*.78;c=mix(c,wetg,smoothstep(.0,.15,lw));c=mix(c,rim,crust*.9);c=mix(c,lk,smoothstep(.4,.75,lw));}}
+ /* gravel, then lane, then path on top: each by its own soft weight, so junctions meet smoothly */
+ {float gw=Mk.b;if(gw>.002){vec3 gc=${lin(P.gravel)}*(.78+.44*th(floor(q*14.)));c=mix(c,gc,smoothstep(.15,.6,gw));}}
+ {float lw=Mk.g;if(lw>.002){vec3 lc=${lin(P.lane)}*(.92+.12*tn(q*12.));float line=smoothstep(.45,.55,lw)*(1.-smoothstep(.62,.74,lw));lc=mix(lc,${lin(P.laneL)},line*.9);c=mix(c,lc,smoothstep(.2,.5,lw));}}
+ {float pw=Mk.r;if(pw>.002){vec3 pc=${lin(P.path)}*(.9+.15*tn(q*5.)+.08*(th(floor(q*20.))-.5));pc=mix(${lin(P.pathE)},pc,smoothstep(.35,.75,pw));c=mix(c,pc,smoothstep(.15,.5,pw)*(1.-Mk.g*.0));}}
+ /* ---- detail layers ---- */
+ float shade=texture2D(tS,(q-uB.xy)/uB.zw).r;float isG=(1.-sa)*(1.-smoothstep(.05,.3,max(max(Mk.r,Mk.g),max(Mk.b,Mk.a))));float isS=sa*step(uSea,h);
+ if(uLB.x>.5)c=mix(c,c*vec3(.86,.9,.8),isG*smoothstep(.55,.85,tf(q*.11+21.))*.6);                       /* drygrass: sun-bleached patches */
+ if(uLC.x>.5)c=mix(c,c*vec3(.82,1.02,.78),isG*smoothstep(.62,.7,tn(q*1.6+5.))*.5);                     /* clover: deep green leafy patches */
+ if(uLB.z>.5&&shade>.02)c=mix(c,c*vec3(.72,.78,.86),isG*shade*.6);                                         /* shadegrass: cooler darker grass under crowns */
+ if(uLB.w>.5&&shade>.02){float lf=step(.8,th(floor(q*9.)))*shade;vec3 lc=mix(vec3(.55,.36,.18),vec3(.7,.55,.25),th(floor(q*9.)+2.));c=mix(c,lc,lf*.85*isG);} /* litter: fallen leaves */
+ if(uLA.w>.5)c=mix(c,c*vec3(.8,.92,.85),isG*(1.-smoothstep(.0,.08,dw))*.0+isG*(1.-smoothstep(.12,.3,dw))*.45); /* wetgrass: damp darker grass near the shore */
+ if(uLA.x>.5){float pb=step(.975,th(floor(q*6.)));vec2 fq=fract(q*6.)-.5+.15*(vec2(th(floor(q*6.)+3.),th(floor(q*6.)+5.))-.5);float pr=smoothstep(.22,.12,length(fq*vec2(1.,1.4)));c=mix(c,vec3(.42,.4,.36)*(.8+.4*th(floor(q*6.)+9.)),pb*pr*(isG*.35+isS*.5+smoothstep(.25,.4,slope)));} /* pebbles */
+ if(uLA.y>.5&&isS>.5){float sh=step(.965,th(floor(q*5.)+3.));vec2 fq=fract(q*5.)-.5;float sr=smoothstep(.22,.12,length(fq*vec2(1.,1.5)));c=mix(c,vec3(.97,.9,.86),sh*sr*smoothstep(.15,.5,u));} /* shells */
+ if(uLC.w>.5&&isS>.5){float tl=exp(-pow((u-.22-.04*tn(q*.4))/.03,2.));float kelp=smoothstep(.45,.7,tn(q*2.3));c=mix(c,mix(vec3(.82,.76,.62),vec3(.25,.22,.12),kelp),tl*(.5+.4*kelp));} /* tideline: a band of shells and dried seaweed */
+ if(uLC.z>.5&&isS>.5&&u>.15){float rp=sin(q.x*4.+sin(q.y*.9)*2.+tn(q*.5)*3.)*.5+.5;c*=1.-pow(rp,4.)*.08*smoothstep(.15,.5,u);}  /* sandripples: wind ripples on dry sand */
+ if(uLA.z>.5&&isS>.5&&u>.25){vec2 tq=q*vec2(1.,1.)+vec2(0.,0.);float lane=floor(tq.x/3.);float yy=tq.y+th(vec2(lane,1.))*20.;float along=fract(yy/.7);float side=mod(floor(yy/.7),2.);
+   vec2 fp=vec2(fract(tq.x/3.)*3.-1.5-(side-.5)*.35-sin(yy*.3+lane)*.4,(along-.5)*.7);float fpm=smoothstep(.13,.08,length(fp*vec2(1.,.55)))*step(.55,th(vec2(lane,7.)));c*=1.-fpm*.18;} /* footprints */
+ if(uLB.y>.5){float pw=max(Mk.r,Mk.g);float halo=smoothstep(.0,.12,pw)*(1.-smoothstep(.12,.3,pw));c=mix(c,vec3(.52,.44,.32)*(.9+.2*tn(q*7.)),halo*.55*(1.-sa));}     /* pathwear: worn earth at path edges */
+ if(uLB.y>.5&&Mk.g>.5){float ck=smoothstep(.97,.99,abs(sin(q.x*1.3+tn(q*2.)*6.))*abs(sin(q.y*1.1+tn(q*1.7)*5.)));float pt=smoothstep(.6,.65,tf(q*.25+40.));c=mix(c,c*.82,ck*.6+pt*.25);} /* laneworn: cracks and patches */
+ if(uDet>.5&&h>=uSea){float fd=1.-smoothstep(38.,95.,vTD);if(fd>.01){vec4 dt=texture2D(tDet,q/2.6);vec4 dt2=texture2D(tDet,q/7.3+.37);
+   float soil=(dt.r*.62+dt2.r*.38)*1.35-.2,blade=(dt.g*.7+dt2.g*.3)*1.55-.38,leaf=dt.b*1.08;
+   float onPath=smoothstep(.15,.5,max(max(Mk.r,Mk.g),Mk.b));
+   vec3 k=mix(vec3(blade),vec3(soil),.35);k=mix(k,vec3(soil*.9+.1),onPath);k=mix(k,vec3(.88+soil*.14),sa);k*=mix(1.,leaf,isG*shade*.6);
+   c*=mix(vec3(1.),k,fd*.95);}}  /* close-up detail: grass blades and soil grit, grit on paths, fine speckle on sand */
+ diffuseColor.rgb=c;}`);};
+  m.customProgramCacheKey=()=>'terrainE';
+  const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;mesh.name='terrainEngine';
+  /* 3D pebbles and rocks sitting on the ground (instanced), part of the pebbles layer */
+  const peb=(()=>{const r=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647;})(97),list=[];for(let i=0;i<W*D*.06;i++){const x=x0+r()*W,z=z0+r()*D,h=H(x,z);if(h<SEA-.3)continue;list.push([x,h,z,.06+r()*.14,r()*6]);}
+    const geo=new THREE.IcosahedronGeometry(1,0),mm=new THREE.MeshLambertMaterial({color:L2(new THREE.Color('#a8a296'))}),im=new THREE.InstancedMesh(geo,mm,list.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion();
+    list.forEach((e,i)=>{q.setFromEuler(new THREE.Euler(e[4],e[4]*2,0));m4.compose(new THREE.Vector3(e[0],e[1]+e[3]*.2,e[2]),q,new THREE.Vector3(e[3],e[3]*.6,e[3]));im.setMatrixAt(i,m4);});im.castShadow=true;im.receiveShadow=true;return im;})();
+  mesh.add(peb);
+  const api={mesh,material:m,uniforms:U,pebbles:peb,layers:LAYERS,
+    /* what the ground shows at (x,z): 'water' | 'sand' | 'grass' — the same beach rule as the shader, so plants and life never land on the sand */
+    groundKind(x,z){const i=Math.floor((x-x0)/W*FW),j=Math.floor((z-z0)/D*FD);if(i<0||j<0||i>=FW||j>=FD)return'water';const k=(j*FW+i)*4,h=fd[k],u=fd[k+1]/.62;if(h<SEA)return'water';if(SM&&SM[j*FW+i])return'sand';if(u<1&&h<SEA+2)return'sand';return'grass';},
+    setLayer(n,on){if(n==='detail'){U.uDet.value=on&&DET?1:0;return;}const i=LAYERS.indexOf(n);if(i<0)return;const v=[U.uLA,U.uLB,U.uLC][i>>2].value;v.setComponent(i%4,on?1:0);if(n==='pebbles')peb.visible=on;},
+    setShade(list){sdat.fill(0);list.forEach(([x,z,r])=>{const cx=(x-x0)/W*SW,cz=(z-z0)/D*SD,rx=r/W*SW,rz=r/D*SD;for(let j=Math.max(0,Math.floor(cz-rz));j<=Math.min(SD-1,Math.ceil(cz+rz));j++)for(let i=Math.max(0,Math.floor(cx-rx));i<=Math.min(SW-1,Math.ceil(cx+rx));i++){const d=Math.hypot((i-cx)/rx,(j-cz)/rz);if(d<1){const k=(j*SW+i)*4;sdat[k]=Math.max(sdat[k],Math.round(255*Math.min(1,(1-d)*1.6)));}}});ST.needsUpdate=true;},fields:FT,heightAt:H,update:t=>{U.uT.value=t;},setQuality:q=>{U.uQ.value=q;},dispose:()=>{geo.dispose();m.dispose();FT.dispose();MT.dispose();}};return api;}
+g.TerrainEngine={create};})(typeof window!=='undefined'?window:this);
+</script>
+<script>/* Water Sea Engine (Paul Perth Library, Nov 2026) — clear shallow sea for three.js r128.
+   Made for Quokka Cafe (Rottnest), reusable in any game. One call:
+     const sea=WaterSea.create({renderer,scene,camera,size:140,heightAt:(x,z)=>groundHeight,ground:groundMaterial,palette});
+     each frame: sea.render(time)   // renders the scene twice: once without water (colour+depth), then with it
+     sea.setLevel(y)                // raise or lower the sea: beaches flood, wet sand follows
+   What it does: colour by real depth (seabed read from the depth buffer), see-through water with refraction,
+   caustics + sand ripples + wet sand + backwash foam on the ground material, swash that runs up the beach and slides back,
+   breaking waves over sand bars, foam rings round anything at the waterline (boats, rocks, posts), sun glints, sky reflection.
+   Palette default = Rottnest (Paul's Thomson Bay / Bathurst photos). Quality: sea.setQuality(0) turns refraction off for old phones. */
+(function(g){
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+const SR=h=>{const c=C(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`;};
+function create(o){const R=o.renderer,scene=o.scene,cam=o.camera,S=o.size||140,H=o.heightAt;
+  const P=Object.assign({shallow:'#5fe3d2',mid:'#20c3c8',deep:'#1593c4',sand:'#f2eedf',foam:'#fbfaf4'},o.palette||{});
+  /* the seabed area: o.bounds {x0,z0,w,h} in world units (default: a square of side size round 0,0); outside it the sea is deep */
+  const B=o.bounds||{x0:-S/2,z0:-S/2,w:S,h:S},HW=o.heightRes?(o.heightRes.length?o.heightRes[0]:o.heightRes):256,HH=o.heightRes&&o.heightRes.length?o.heightRes[1]:HW,hd=new Uint16Array(HW*HH*4),hf=THREE.DataUtils.toHalfFloat;
+  for(let j=0;j<HH;j++)for(let i=0;i<HW;i++){const x=B.x0+(i+.5)/HW*B.w,z=B.z0+(j+.5)/HH*B.h;const k=(j*HW+i)*4;hd[k]=hf(Math.max(-10,Math.min(4,H(x,z))));hd[k+1]=hf(o.maskAt?o.maskAt(x,z):0);/* green: optional mask for the game (e.g. where its own ground opens) */hd[k+3]=hf(1);}
+  /* seabed height as a half-float texture: smooth when filtered (two 8-bit bytes give stair steps between texels) */
+  const hmT=new THREE.DataTexture(hd,HW,HH,THREE.RGBAFormat,THREE.HalfFloatType);hmT.magFilter=hmT.minFilter=THREE.LinearFilter;hmT.needsUpdate=true;
+  const U={uLevel:{value:o.level||0},uT:{value:0},uOn:{value:1},tHM:{value:hmT},uS:{value:S},uHB:{value:new THREE.Vector4(B.x0,B.z0,B.w,B.h)},uRun:{value:o.run==null?1:o.run},uWS:{value:o.wetScale==null?1:o.wetScale}};
+  const WAVE=`uniform sampler2D tHM;uniform float uS,uRun;uniform vec4 uHB;
+float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float wn(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(wh(vec2(i,1.3)),wh(vec2(i+1.,1.3)),f);}
+float bedAt(vec2 xz){vec2 uv=(xz-uHB.xy)/uHB.zw;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return -6.;return texture2D(tHM,uv).r;}
+/* how steeply the seabed rises: waves only break where the bed shelves up (a beach or a bar), not over a flat shallow sea */float bedSl(vec2 p){float e=1.;return length(vec2(bedAt(p+vec2(e,0.))-bedAt(p-vec2(e,0.)),bedAt(p+vec2(0.,e))-bedAt(p-vec2(0.,e))))/(2.*e);}
+float runup1(vec2 xz,float t,float per,float off){float p=t/per+off+wn(xz.y*.045+off*3.)*.55;float c=fract(p);float r=c<.28?smoothstep(0.,.28,c):1.-smoothstep(.28,1.,c);return r*(.26+.22*wh(vec2(floor(p),off)));}
+float runup(vec2 xz,float t){return max(runup1(xz,t,9.,0.),runup1(xz,t,13.,.37)*.8)*uRun;}`;
+  if(o.ground){const gm=o.ground;gm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW;uniform float uLevel,uT,uOn,uWS;
+${WAVE}
+/* hash without sin: stays smooth far from 0,0 (big game maps) */float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float fbmS(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),u.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),u.x),u.y);}
+float cz(vec2 p){vec2 i=floor(p),f=fract(p);float m=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(hh(i+g),hh(i+g+7.3));o=.5+.45*sin(uT*.9+6.28*o);m=min(m,length(g+o-f));}return m;}`)
+  .replace('#include <dithering_fragment>',`#include <dithering_fragment>
+  float dep=uLevel-vW.y;
+  if(uOn>.5){/* the sand stays dark where the last waves reached, drying out over a few seconds */
+    float wet=0.;for(int k=0;k<6;k++){float tk=uT-float(k)*.8;float lv=uLevel+runup(vW.xz,tk);wet=max(wet,smoothstep(-.03*uWS,.02*uWS,lv-vW.y)*(1.-float(k)/7.));}
+    gl_FragColor.rgb*=mix(1.,.78,wet*step(dep,.05)+smoothstep(-.02*uWS,.1*uWS,dep));
+    /* thin foam trails the backwash leaves on the sand */
+    float lvn=uLevel+runup(vW.xz,uT);float tr=exp(-pow((lvn-vW.y-.015)/.012,2.))*smoothstep(.45,.75,wn(vW.z*1.3+vW.x*2.+floor(uT/9.)*7.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.95),tr*.5*step(dep,.4));}
+  if(uOn>.5&&dep>-.25){/* caustics underneath */
+    if(dep>0.){float rip=sin(vW.x*3.2+sin(vW.z*.7)*1.6+fbmS(vW.xz*.4)*3.)*.5+.5;gl_FragColor.rgb*=1.-pow(rip,6.)*.16*smoothstep(0.,.3,dep);float c=pow(1.-cz(vW.xz*.55+vec2(uT*.08,uT*.05)),5.)+pow(1.-cz(vW.xz*.9-vec2(uT*.06,0.)),6.)*.6;gl_FragColor.rgb+=vec3(.55,.62,.6)*c*.45*exp(-dep*.35)*smoothstep(0.,.25,dep);}}`);};}
+  const rt=new THREE.WebGLRenderTarget(2,2);rt.texture.encoding=THREE.sRGBEncoding;rt.depthTexture=new THREE.DepthTexture();rt.depthTexture.type=THREE.UnsignedIntType;
+  const wm=new THREE.ShaderMaterial({transparent:false,uniforms:Object.assign({tCol:{value:rt.texture},tDep:{value:rt.depthTexture},uRes:{value:new THREE.Vector2()},uPI:{value:new THREE.Matrix4()},uCW:{value:new THREE.Matrix4()},uSun:{value:new THREE.Vector3()},uSunC:{value:new THREE.Color()},uCam:{value:new THREE.Vector3()},uNear:{value:.5},uFar:{value:600},uNew:{value:1},uQ:{value:1},uSky:{value:new THREE.Color()}},U),
+ vertexShader:`varying vec3 vW;varying float vRun;uniform float uT,uLevel;${WAVE}void main(){vec3 p=position;vec2 wxz=(modelMatrix*vec4(p,1.)).xz;float bed=bedAt(wxz);float d0=uLevel-bed;float near=1.-smoothstep(.8,3.5,d0);float ru=runup(wxz,uT)*near;vRun=ru;float cr=fract(d0*.55+uT*.16+wn(wxz.y*.05)*.4);float crest=exp(-pow((cr-.08)/.06,2.))*smoothstep(.2,.9,d0)*(1.-smoothstep(2.6,3.4,d0))*smoothstep(.03,.1,bedSl(wxz));p.y=uLevel+ru+crest*.09+sin(p.x*.25+uT*1.1)*.03*(1.-near)+sin(p.z*.31-uT*.9)*.03*(1.-near);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`precision highp float;varying vec3 vW;varying float vRun;${WAVE}uniform sampler2D tCol,tDep;uniform vec2 uRes;uniform mat4 uPI,uCW;uniform vec3 uSun,uCam;uniform vec3 uSunC,uSky;uniform float uT,uLevel,uNear,uFar,uNew,uQ;
+/* hash without sin: stays smooth far from 0,0 (big game maps) */float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),u.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),u.x),u.y);}
+/* two turned octaves: foam lace without the square grid of plain value noise */float n2r(vec2 p){return n2(mat2(.8,-.6,.6,.8)*p)*.6+n2(mat2(.36,-.93,.93,.36)*p*1.7+3.1)*.4;}
+/* each octave turned a different way so no square grid shows when the camera is close */float waves(vec2 p){vec2 q=mat2(.8,-.6,.6,.8)*p,r=mat2(.36,-.93,.93,.36)*p;return n2(p*.35+vec2(uT*.12,uT*.05))*.5+n2(q*.8-vec2(uT*.2,-uT*.11))*.3+n2(r*2.1+vec2(uT*.35,uT*.27))*.2;}
+vec3 wpos(vec2 uv){float d=texture2D(tDep,uv).x;vec4 c=vec4(uv*2.-1.,d*2.-1.,1.);vec4 v=uPI*c;v/=v.w;return(uCW*v).xyz;}
+vec3 sRGB(vec3 c){return pow(c,vec3(1./2.2));}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;
+  float e=.15;float h0=waves(vW.xz),hx=waves(vW.xz+vec2(e,0.)),hz=waves(vW.xz+vec2(0.,e));vec3 nrm=normalize(vec3(-(hx-h0)/e*.55,1.,-(hz-h0)/e*.55));
+  float lvl=uLevel+vRun;vec3 bedP=wpos(uv);float depth=max(0.,lvl-bedP.y);float bedH=bedAt(vW.xz);float d0=uLevel-bedH;float viewD=length(bedP-vW);
+  vec2 off=nrm.xz*.025*uQ*smoothstep(0.,1.5,depth);vec3 bedP2=wpos(uv+off);if(bedP2.y>lvl)off=vec2(0.);vec3 bed=texture2D(tCol,uv+off).rgb;bed=pow(bed,vec3(2.2));
+  float dd=depth*2.4;/* Rottnest palette: same colours as the island's sea, set by real depth */
+  vec3 sh=${SR(P.shallow)},mid=${SR(P.mid)},deep=${SR(P.deep)};
+  vec3 wc=mix(sh,mid,smoothstep(1.5,5.,dd));wc=mix(wc,deep,smoothstep(7.,14.,dd));
+  float clear=exp(-depth*.32-viewD*.012);float wd=clamp(.12+dd*.055,0.,.9);
+  vec3 c=uNew>.5?mix(bed*mix(vec3(1.),sh*1.25,.55),wc,wd):mix(${SR(P.sand)},wc,clamp(.25+dd*.07,0.,.95));
+  if(uNew<.5){gl_FragColor=vec4(sRGB(c),1.);return;}
+  /* light on the surface: sky reflection and sun glints */
+  vec3 V=normalize(uCam-vW);float fr=pow(1.-max(dot(V,nrm),0.),4.)*.6;c=mix(c,uSky*.85,fr*smoothstep(0.,1.,depth));
+  vec3 Hh=normalize(V+uSun);float sp=pow(max(dot(nrm,Hh),0.),220.)*2.2;c+=uSunC*sp*smoothstep(.0,.6,depth);
+  /* foam: lace at the waterline that runs up and back, and rings round rocks, posts and the boat */
+  float lace=smoothstep(.3,.66,n2r(vW.xz*1.8+vec2(uT*.25,uT*.1)));float lace2=smoothstep(.42,.74,n2r(vW.xz*4.+vec2(-uT*.4,0.)));
+  float edgeD=lvl-bedH;/* the leading edge of each wash, white and frothy */float f1=smoothstep(.2,.0,edgeD)*(.55+.45*lace)+exp(-pow((edgeD-.28)/.06,2.))*lace2*.4;
+  /* the thin sheet of a wash is milky with foam lace */float f2=(1.-smoothstep(.0,.25,edgeD))*vRun*2.2*(.35+.65*lace2);
+  /* breaking crests: white lines that roll in from the sand bar and fade as they spread */float cr=fract(d0*.55+uT*.16+n2(vec2(vW.z*.05,1.))*.4);
+  float brk=exp(-pow((d0-1.3)/.9,2.))*smoothstep(.03,.1,bedSl(vW.xz));/* waves break over the bar and fall apart into foam towards the sand */float broken=smoothstep(.3,.62,n2(vec2(vW.z*.35,d0*1.5)+vec2(0.,uT*.2)));
+  float f3=exp(-pow((cr-.1)/.08,2.))*brk*broken*(.55+.45*lace)+exp(-pow((cr-.22)/.12,2.))*brk*lace2*broken*.5;
+  /* a soft bubbly band behind the breakers */f3+=smoothstep(1.2,.3,d0)*smoothstep(.0,.3,d0)*lace*lace2*.35;
+  float ring=smoothstep(.35,.0,viewD*abs(dot(V,vec3(0,1,0)))-.02)*(1.-smoothstep(1.2,2.5,depth+0.))*lace;
+  float objF=0.;if(bedP.y>uLevel-.6&&depth<.6&&viewD<1.2)objF=0.;
+  float hullF=(1.-smoothstep(.0,.14,lvl-bedP.y))*step(.5,d0)*(.5+.5*lace2);f3+=hullF;
+  c=mix(c,${SR(P.foam)},clamp(f1+f2+f3,0.,.95));
+  if(depth<.02)discard;
+  gl_FragColor=vec4(sRGB(c),1.);}`});
+  const MS=o.meshSize||S,mesh=new THREE.Mesh(new THREE.PlaneGeometry(MS,MS,o.meshSeg||160,o.meshSeg||160).rotateX(-Math.PI/2),wm);if(o.center)mesh.position.set(o.center[0],0,o.center[1]);mesh.frustumCulled=false;(o.parent||scene).add(mesh);
+  /* preScale: the first pass can run at a fraction of the screen (phones); the water still samples it by screen position */
+  let PS=o.preScale||1;const dims=v=>[Math.max(1,Math.round(v.x*PS)),Math.max(1,Math.round(v.y*PS))];
+  const size=()=>{const v=R.getDrawingBufferSize(new THREE.Vector2()),d=dims(v);rt.setSize(d[0],d[1]);wm.uniforms.uRes.value.copy(v);};size();
+  return{mesh,uniforms:U,material:wm,resize:size,setLevel:y=>{U.uLevel.value=y;},setQuality:q=>{wm.uniforms.uQ.value=q;},setPreScale:k=>{k=Math.max(.25,Math.min(1,k||1));if(k!==PS){PS=k;size();}},
+    setSun:(dir,col,sky)=>{wm.uniforms.uSun.value.copy(dir).normalize();wm.uniforms.uSunC.value.copy(col);wm.uniforms.uSky.value.copy(sky);},
+    /* pre(t): the first pass only (scene without water into the engine's buffer), for games that draw the final frame themselves */
+    pre:t=>{U.uT.value=t;cam.updateMatrixWorld();const v=R.getDrawingBufferSize(new THREE.Vector2()),d=dims(v);if(d[0]!==rt.width||d[1]!==rt.height||v.x!==wm.uniforms.uRes.value.x||v.y!==wm.uniforms.uRes.value.y)size();const was=R.getRenderTarget();mesh.visible=false;R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(was);mesh.visible=true;
+      wm.uniforms.uPI.value.copy(cam.projectionMatrixInverse);wm.uniforms.uCW.value.copy(cam.matrixWorld);wm.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld);wm.uniforms.uNear.value=cam.near;wm.uniforms.uFar.value=cam.far;},
+    render(t){this.pre(t);R.render(scene,cam);},bedAt:(x,z)=>H(x,z),dispose:()=>{rt.dispose();hmT.dispose();wm.dispose();mesh.geometry.dispose();}};}
+g.WaterSea={create};})(typeof window!=='undefined'?window:this);
+</script>
+<script>/* Anime Character Engine (Paul Perth Library, lib/engines/characters/anime.js) · Paul, 23 Nov 2026
+   "ตัวละครในเกม npc ต่าง ๆ ออกแบบให้สมจริงกว่านี้ แนว 3D cartoon" + his reference pictures of an anime-style 3D RPG: taller figures
+   (head about a fifth of the height), two-part arms and legs that bend at the knee and elbow, layered clothes with trim, belts, pouches
+   and boots, big anime eyes with two highlights, a crisp two-tone cel shade with warm shadows, a soft rim light and a thin ink outline.
+   Paul chose: the cast stays animals (quokka, pelican, koala, gull, owl, osprey, possum, sea turtle), drawn in that style.
+   ANIME_CHARS.create(spec, {gammaOut}) -> {root, update(dt, speed), spec}. speed 0 idle, 1 walk, 2 run. Units: metres, feet at y=0, facing +z.
+   Fictional designs only. */
+(function(){'use strict';
+let GAMMA=false;const L2=c=>GAMMA?c:c.convertSRGBToLinear(),ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([150,150,150,255,255,255,255,255]),2,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
+const RIM={value:.32};
+/* cel shade: two tones, the shadow tone pulled warm (anime skin and cloth shadows are warm, not grey), plus a soft rim light */
+function cel(col,o){o=o||{};const m=new THREE.MeshToonMaterial({color:L2(new THREE.Color(col)),gradientMap:grad,map:o.map||null,transparent:!!o.transparent,alphaTest:o.alphaTest||0,side:o.side||THREE.FrontSide});
+  m.onBeforeCompile=s=>{s.uniforms.uRim=RIM;s.fragmentShader='uniform float uRim;\n'+s.fragmentShader.replace('#include <dithering_fragment>',
+    '{vec3 vd=normalize(vViewPosition);float r=pow(1.0-abs(dot(normalize(vNormal),vd)),2.6);gl_FragColor.rgb+=r*uRim*vec3(1.0,.96,.88);float lum=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(1.05,.95,1.02),.25*(1.0-smoothstep(.15,.55,lum)));}\n#include <dithering_fragment>');};
+  m.customProgramCacheKey=()=>'animecel';return m;}
+const INK=new THREE.ShaderMaterial({uniforms:{uW:{value:.011},uC:{value:new THREE.Color(0x2a1a14)}},side:THREE.BackSide,
+  vertexShader:'uniform float uW;void main(){vec3 p=position+normal*uW;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}'});
+function cnv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;t.__c=c;return t;}
+/* parts: every mesh also gets an ink hull (skipped for tiny bits) */
+function part(parent,geo,mat,x,y,z,o){o=o||{};const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(o.s)m.scale.set(...o.s);if(o.r)m.rotation.set(...o.r);m.castShadow=true;m.receiveShadow=true;parent.add(m);
+  if(!o.noInk){const k=new THREE.Mesh(geo,INK);k.raycast=()=>{};m.add(k);}return m;}
+const SPH=(r,a,b)=>new THREE.SphereGeometry(r,a||20,b||14),CYL=(r1,r2,h,n)=>new THREE.CylinderGeometry(r1,r2,h,n||14,1);
+function lathe(pts,n){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),n||22);}
+/* a limb: upper and lower segment, round joints; returns the two pivots */
+function limb(parent,x,y,z,l1,l2,r1,r2,m1,m2,foot){const a=new THREE.Group();a.position.set(x,y,z);parent.add(a);
+  part(a,CYL(r1,r1*.9,l1),m1,0,-l1/2,0);part(a,SPH(r1*1.02,14,10),m1,0,0,0);const b=new THREE.Group();b.position.set(0,-l1,0);a.add(b);
+  part(b,SPH(r1*.92,14,10),m2,0,0,0);part(b,CYL(r1*.9,r2,l2),m2,0,-l2/2,0);if(foot)foot(b,-l2);return{a,b};}
+/* ---------- textures ---------- */
+function shirtTex(base,pat,trim){return cnv(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);g.strokeStyle=trim;g.fillStyle=trim;
+  if(pat==='knot'){g.lineWidth=3;for(let i=0;i<8;i++){const cx=w*(i+.5)/8,cy=h*.6;g.save();g.translate(cx,cy);g.scale(.5,.5);g.translate(-cx,-cy);g.beginPath();g.moveTo(cx-18,cy);g.quadraticCurveTo(cx,cy-26,cx+18,cy);g.quadraticCurveTo(cx,cy+26,cx-18,cy);g.stroke();g.beginPath();g.moveTo(cx,cy-18);g.quadraticCurveTo(cx+26,cy,cx,cy+18);g.quadraticCurveTo(cx-26,cy,cx,cy-18);g.stroke();g.restore();}g.fillRect(0,h*.84,w,6);g.fillRect(0,h*.1,w,4);}
+  else if(pat==='stripes'){for(let y=0;y<h;y+=28)g.fillRect(0,y,w,11);}
+  else if(pat==='floral'){for(let i=0;i<46;i++){const x=(i*53)%w,y=(i*97)%h;for(let p=0;p<5;p++){g.beginPath();g.arc(x+Math.cos(p*1.26)*7,y+Math.sin(p*1.26)*7,5,0,7);g.fill();}g.fillStyle='#f6e27a';g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle=trim;}}
+  else if(pat==='coat'){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(w*.49,0,w*.02,h);g.fillStyle='#e8c35a';for(let y=40;y<h;y+=40){g.beginPath();g.arc(w*.45,y,5,0,7);g.fill();g.beginPath();g.arc(w*.55,y,5,0,7);g.fill();}g.fillRect(0,h*.92,w,6);}
+  else if(pat==='ranger'){g.fillRect(w*.49,0,w*.02,h);g.fillRect(w*.3,h*.2,w*.12,h*.12);g.fillRect(w*.58,h*.2,w*.12,h*.12);g.fillStyle='#e8c35a';g.beginPath();g.arc(w*.36,h*.3,8,0,7);g.fill();}
+  else if(pat==='check'){g.globalAlpha=.5;for(let x=0;x<w;x+=40)g.fillRect(x,0,16,h);for(let y=0;y<h;y+=40)g.fillRect(0,y,w,16);g.globalAlpha=.3;g.fillStyle='#000';for(let x=0;x<w;x+=40)g.fillRect(x+6,0,3,h);g.globalAlpha=1;}
+  else if(pat==='hibiscus'){for(let i=0;i<14;i++){const x=(i*71+30)%w,y=(i*113+40)%h;g.fillStyle=trim;for(let p=0;p<5;p++){g.beginPath();g.ellipse(x+Math.cos(p*1.26)*13,y+Math.sin(p*1.26)*13,12,8,p*1.26,0,7);g.fill();}g.fillStyle='#f6d23a';g.beginPath();g.arc(x,y,5,0,7);g.fill();}}
+  else if(pat==='knit'){g.globalAlpha=.25;g.fillStyle='#000';for(let y=0;y<h;y+=8)for(let x=(y/8%2)*6;x<w;x+=12)g.fillRect(x,y,6,4);}
+  const n=g.getImageData(0,0,w,h);for(let i=0;i<n.data.length;i+=4){const v=(Math.random()-.5)*10;n.data[i]+=v;n.data[i+1]+=v;n.data[i+2]+=v;}g.putImageData(n,0,0);});}
+/* the face: big anime eyes (iris gradient, pupil, two highlights, a heavy upper lash line), brows, blush and a small mouth, drawn on a
+   transparent patch that sits just over the front of the head */
+function faceTex(f){return cnv(512,384,(g,w,h)=>{const ex=f.eyeX||.3,ey=f.eyeY||.5,ew=(f.eyeW||.1)*w,eh=(f.eyeH||.17)*h;
+  if(f.mask){g.fillStyle=f.mask;g.beginPath();g.ellipse(w*.5,h*ey,w*.46,eh*.55,0,0,7);g.fill();}
+  [-1,1].forEach(s=>{const cx=w*(.5+s*(.5-ex)),cy=h*ey;
+    if(f.blush){g.fillStyle='rgba(255,120,130,.35)';g.beginPath();g.ellipse(cx+s*ew*.25,cy+eh*.75,ew*.7,eh*.22,0,0,7);g.fill();}
+    if(f.smile){/* smiling eyes (Paul, 23 Nov 2026, Kip): closed happy arcs ^ ^ with a little lash at the outer end */g.strokeStyle='#1a0f0c';g.lineCap='round';g.lineWidth=eh*.24;g.beginPath();g.ellipse(cx,cy+eh*.45,ew*.92,eh*.8,0,Math.PI*1.12,Math.PI*1.88);g.stroke();g.lineWidth=eh*.13;g.beginPath();g.moveTo(cx+s*ew*.86,cy+eh*.02);g.lineTo(cx+s*ew*1.2,cy-eh*.18);g.stroke();}
+    else{    g.fillStyle='#fffdf8';g.beginPath();g.ellipse(cx,cy,ew,eh,0,0,7);g.fill();
+    const ig=g.createLinearGradient(0,cy-eh,0,cy+eh);ig.addColorStop(0,'#1a1010');ig.addColorStop(.45,f.iris||'#6a4a2a');ig.addColorStop(1,f.iris2||'#c89a5a');
+    g.fillStyle=ig;g.beginPath();g.ellipse(cx+s*ew*.08,cy+eh*.08,ew*.78,eh*.86,0,0,7);g.fill();
+    g.fillStyle='#120a08';g.beginPath();g.ellipse(cx+s*ew*.08,cy+eh*.12,ew*.36,eh*.44,0,0,7);g.fill();
+    g.fillStyle='#ffffff';g.beginPath();g.ellipse(cx-ew*.28+s*ew*.08,cy-eh*.38,ew*.26,eh*.2,0,0,7);g.fill();g.beginPath();g.arc(cx+ew*.3+s*ew*.08,cy+eh*.4,ew*.12,0,7);g.fill();
+    g.strokeStyle='#1a0f0c';g.lineCap='round';g.lineWidth=eh*.22;g.beginPath();g.ellipse(cx,cy+eh*.1,ew*1.08,eh*1.06,0,Math.PI*1.08,Math.PI*1.92);g.stroke();
+    g.lineWidth=eh*.12;g.beginPath();g.moveTo(cx+s*ew*.95,cy-eh*.45);g.lineTo(cx+s*ew*1.3,cy-eh*.7);g.stroke();/* lash flick */
+    g.lineWidth=eh*.06;g.beginPath();g.ellipse(cx,cy,ew*.9,eh*.98,0,Math.PI*.25,Math.PI*.75);g.stroke();}
+    if(f.brow!==false){g.strokeStyle=f.browC||'#3a2418';g.lineWidth=eh*.16;g.beginPath();g.moveTo(cx-s*ew*.7,cy-eh*1.45+(f.browTilt||0)*s*eh);g.quadraticCurveTo(cx,cy-eh*1.75,cx+s*ew*.9,cy-eh*1.4-(f.browTilt||0)*s*eh);g.stroke();}
+    if(f.glasses){g.strokeStyle=f.glasses;g.lineWidth=7;g.beginPath();g.ellipse(cx,cy,ew*1.45,eh*1.3,0,0,7);g.stroke();}});
+  if(f.glasses){g.strokeStyle=f.glasses;g.lineWidth=6;g.beginPath();g.moveTo(w*.5-w*(.5-ex)+ew*1.45,h*ey);g.quadraticCurveTo(w*.5,h*ey-eh*.6,w*.5+w*(.5-ex)-ew*1.45,h*ey);g.stroke();}
+  if(f.mouth){g.strokeStyle='#4a2418';g.lineWidth=5;g.lineCap='round';g.beginPath();const my=h*(f.mouthY||.86);g.moveTo(w*.46,my);g.quadraticCurveTo(w*.5,my+12,w*.54,my);g.stroke();}});}
+/* ---------- heads ---------- */
+function head(H,sp,R,M,face){const fur=M(sp.fur),fur2=M(sp.fur2||sp.fur);
+  part(H,SPH(R,26,18),fur,0,0,0,{s:sp.headS||[1,.96,.96]});
+  /* face patch: a slice of a slightly bigger sphere, in front */
+  const fg=new THREE.SphereGeometry(R*1.018,32,20,Math.PI/2-1.15,2.3,Math.PI/2-.95,1.75);const fm=cel('#ffffff',{map:face,transparent:true,alphaTest:.5});
+  const fp=new THREE.Mesh(fg,fm);fp.scale.set(...(sp.headS||[1,.96,.96]));fp.renderOrder=2;H.add(fp);
+  const sk=sp.species;
+  if(sk==='quokka'){/* Paul: 'looks more like a bear': a quokka has a short pointed snout, round puffy cheeks, a dark button nose, the famous
+       smile, and small rounded ears set high; grey-brown fur, not teddy-bear orange */
+    const mz=M(sp.muzzle||sp.fur2||sp.fur);part(H,SPH(R*.34,18,12),mz,0,-R*.36,R*.8,{s:[.9,.7,1.3]});
+    [-1,1].forEach(s=>part(H,SPH(R*.36,16,12),mz,s*R*.42,-R*.3,R*.52,{s:[.85,.72,.7]}));/* cheeks */
+    part(H,SPH(R*.1,12,10),M('#1e1410'),0,-R*.22,R*1.22,{s:[1.35,.8,.9]});/* nose */
+    part(H,new THREE.TorusGeometry(R*.13,R*.022,6,14,Math.PI),M('#2a1a14'),0,-R*.4,R*1.15,{r:[.25,0,Math.PI],noInk:true});/* the smile */
+    [-1,1].forEach(s=>{part(H,SPH(R*.24,16,12),fur,s*R*.7,R*.68,-R*.12,{s:[.8,1,.42],r:[0,s*.35,s*-.7]});
+      part(H,SPH(R*.15,14,10),M('#b98478'),s*R*.71,R*.68,-R*.04,{s:[.8,1,.22],r:[0,s*.35,s*-.7],noInk:true});});/* small round ears set out to the sides, not on top like a bear */
+    if(sp.spikes){const hm=M(sp.spikes);for(let i=0;i<7;i++){const a=(i/6-.5)*1.6;part(H,new THREE.ConeGeometry(R*.16,R*.5,7),hm,Math.sin(a)*R*.4,R*.88,R*.05+Math.cos(a)*R*.1,{r:[-.5,0,-a*.6]});}}}
+  else if(sk==='possum'||sk==='koala'){
+    part(H,SPH(R*.42,18,12),fur2,0,-R*.42,R*.78,{s:[1.15,.8,.9]});/* muzzle */
+    part(H,SPH(R*(sk==='koala'?.2:.1),14,10),M(sk==='possum'?'#e89aa2':'#231612'),0,-R*.3,R*1.08,{s:sk==='koala'?[1,1.35,.8]:[1.3,.9,1]});
+    const eR=sk==='koala'?R*.48:sk==='possum'?R*.36:R*.3,eY=sk==='koala'?R*.55:R*.78,eX=sk==='koala'?R*.85:R*.62;
+    [-1,1].forEach(s=>{part(H,SPH(eR,16,12),fur,s*eX,eY,-R*.05,{s:sk==='possum'?[.8,1.25,.45]:[1,1,.5],r:[0,0,s*-.35]});
+      part(H,SPH(eR*.62,14,10),M(sk==='koala'?'#f2ece4':'#e8a3a0'),s*eX,eY,R*.08-eR*.1,{s:sk==='possum'?[.8,1.25,.25]:[1,1,.3],r:[0,0,s*-.35],noInk:true});});
+    if(sp.spikes){const hm=M(sp.spikes);for(let i=0;i<11;i++){const a=(i/10-.5)*2.6,back=i%2;part(H,new THREE.ConeGeometry(R*.24,R*.85,7),hm,Math.sin(a)*R*.6,R*.78-Math.abs(a)*R*.12,(back?-R*.35:R*.05)+Math.cos(a)*R*.15,{r:[(back?-1.0:-.35)+Math.random()*.2,0,-a*.6]});}
+    part(H,new THREE.SphereGeometry(R*1.0,22,14,Math.PI,Math.PI,0,1.3),hm,0,R*.08,-R*.02,{s:[1.03,1,1.03]});/* hair cap */}}
+  if(sk==='pelican'){const bk=M('#f0a43a');const b=new THREE.Group();b.position.set(0,-R*.18,R*.62);b.rotation.x=.18;H.add(b);
+    part(b,new THREE.BoxGeometry(R*.42,R*.16,R*2.2),bk,0,0,R*1.0,{s:[1,1,1]});part(b,SPH(R*.36,16,10),M('#f2b87a'),0,-R*.3,R*1.0,{s:[1,.9,2.6]});part(b,SPH(R*.1,10,8),M('#e2562f'),0,R*.02,R*2.1,{s:[1.4,.8,1]});}
+  if(sk==='gull'){part(H,new THREE.ConeGeometry(R*.22,R*1.1,12),M('#f2c230'),0,-R*.2,R*1.3,{r:[Math.PI/2,0,0]});part(H,SPH(R*.07,8,6),M('#d8342a'),0,-R*.3,R*1.55,{noInk:true});}
+  if(sk==='owl'){part(H,SPH(R*.88,22,14),fur2,0,-R*.05,R*.25,{s:[1.1,.95,.5],noInk:true});part(H,new THREE.ConeGeometry(R*.14,R*.36,10),M('#d8a84a'),0,-R*.22,R*1.05,{r:[Math.PI/2+.5,0,0]});
+    [-1,1].forEach(s=>part(H,new THREE.ConeGeometry(R*.18,R*.5,8),fur,s*R*.62,R*.9,-R*.05,{r:[0,0,-s*.5]}));}
+  if(sk==='osprey'){part(H,new THREE.ConeGeometry(R*.18,R*.7,12),M('#2a2420'),0,-R*.2,R*1.12,{r:[Math.PI/2+.35,0,0]});for(let i=0;i<5;i++)part(H,new THREE.ConeGeometry(R*.16,R*.6,8),fur2,(i-2)*R*.16,R*.1,-R*.95,{r:[-1.9,0,(i-2)*.2]});}
+  if(sk==='turtle'){part(H,SPH(R*.34,16,12),fur2,0,-R*.42,R*.72,{s:[1.15,.7,.9]});}
+  /* hats */
+  const hat=sp.hat;if(hat){const hm=M(hat.c),hb=M(hat.b||hat.c);
+    if(hat.k==='captain'){part(H,CYL(R*.92,R*.85,R*.42,20),hm,0,R*.78,-R*.02,{r:[-.12,0,0]});part(H,CYL(R*1.0,R*1.0,R*.12,20),M('#ffffff'),0,R*1.02,-R*.05,{r:[-.12,0,0]});part(H,CYL(R*.6,R*.6,R*.05,16,),hb,0,R*.6,R*.62,{s:[1,1,.7],r:[.35,0,0]});part(H,SPH(R*.12,10,8),M('#e8c35a'),0,R*.8,R*.86,{noInk:true});}
+    if(hat.k==='ranger'){part(H,CYL(R*1.75,R*1.75,R*.07,24),hm,0,R*.72,0,{r:[-.1,0,0]});part(H,CYL(R*.78,R*.9,R*.55,20),hm,0,R*.98,-R*.05,{r:[-.1,0,0]});part(H,CYL(R*.92,R*.92,R*.12,20),hb,0,R*.8,-R*.04,{r:[-.1,0,0]});}
+    if(hat.k==='beanie'){part(H,SPH(R*1.05,20,12),hm,0,R*.32,-R*.05,{s:[1,.75,1]});part(H,CYL(R*1.06,R*1.06,R*.22,20),hb,0,R*.22,-R*.05);part(H,SPH(R*.22,10,8),hb,0,R*1.08,-R*.08);}
+    if(hat.k==='sun'){part(H,CYL(R*1.5,R*1.6,R*.06,24),hm,0,R*.7,0,{r:[-.18,0,0]});part(H,SPH(R*.85,20,12),hm,0,R*.75,-R*.05,{s:[1,.6,1]});part(H,CYL(R*.88,R*.88,R*.14,20),hb,0,R*.8,-R*.05,{r:[-.18,0,0]});}
+    /* Style Studio hats (Paul, 12 Dec 2026) */
+    if(hat.k==='straw'){part(H,CYL(R*1.55,R*1.62,R*.06,26),hm,0,R*.72,0,{r:[-.16,0,0]});part(H,SPH(R*.84,20,12),hm,0,R*.76,-R*.05,{s:[1,.62,1]});part(H,CYL(R*.86,R*.86,R*.16,20),hb,0,R*.82,-R*.05,{r:[-.16,0,0]});
+      if(hat.f){const fl=M(hat.f);for(let p=0;p<5;p++){const a2=p*1.257;part(H,SPH(R*.12,10,8),fl,R*.62+Math.cos(a2)*R*.13,R*.98+Math.sin(a2)*R*.13,R*.42,{s:[1,1,.4],noInk:true});}part(H,SPH(R*.08,8,6),M('#f6d23a'),R*.62,R*.98,R*.47,{noInk:true});}}
+    if(hat.k==='cap'){part(H,SPH(R*1.0,22,12,0,Math.PI*2,0,1.3),hm,0,R*.36,-R*.04,{s:[1.02,1,1.02]});part(H,CYL(R*.7,R*.7,R*.05,20),hb,0,R*.68,R*.7,{s:[1,1,.75],r:[.18,0,0]});part(H,SPH(R*.1,8,6),hb,0,R*1.18,-R*.04,{noInk:true});}
+    if(hat.k==='bucket'){part(H,CYL(R*.9,R*1.0,R*.5,22),hm,0,R*.86,-R*.04,{r:[-.12,0,0]});part(H,CYL(R*1.0,R*1.38,R*.2,24,),hm,0,R*.58,-R*.02,{r:[-.12,0,0]});part(H,CYL(R*.98,R*.98,R*.1,22),hb,0,R*.68,-R*.03,{r:[-.12,0,0]});}
+    if(hat.k==='helmet'){part(H,SPH(R*1.08,22,12,0,Math.PI*2,0,1.5),hm,0,R*.22,-R*.05,{s:[1,1.02,1.08]});for(let i=-1;i<=1;i++)part(H,new THREE.BoxGeometry(R*.14,R*.08,R*1.6),hb,i*R*.38,R*1.2-Math.abs(i)*R*.12,-R*.05,{noInk:true});}
+    if(hat.k==='bandana'){part(H,SPH(R*1.04,22,12,),hm,0,R*.18,-R*.06,{s:[1,.72,1]});part(H,new THREE.ConeGeometry(R*.25,R*.6,6),hm,0,R*.15,-R*1.08,{r:[-1.2,0,0]});}}
+  return fp;}
+/* ---------- a whole character ---------- */
+function create(sp,o){o=o||{};if(!o.human)return createAnimal(sp,o);GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{const k=c+(map?map.uuid:'');return cache[k]||(cache[k]=cel(c,{map}));};
+  const Ht=sp.h||1.6,R=Ht*(sp.headR||.105),legL=Ht*(sp.leg||.44),torsoL=Ht*.29,hipY=legL+Ht*.03,root=new THREE.Group(),body=new THREE.Group();root.add(body);body.position.y=hipY;
+  const fur=M(sp.fur),cl=sp.cloth||{},shirtM=M('#ffffff',shirtTex(cl.shirt||'#3b6bc8',cl.pat||'plain',cl.trim||'#ffffff')),pantM=M(cl.pants||'#2a2a34'),bootM=M(cl.boots||'#6a3a22'),skinM=sp.bare?fur:shirtM;
+  /* hips and torso: lathe profiles, the shirt over the body */
+  const sh=Ht*.115*(sp.wide||1);
+  part(body,lathe([[0,-.03],[sh*.9,-.02],[sh*.98,torsoL*.06],[sh*.86,torsoL*.32],[sh*.82,torsoL*.45],[sh*.95,torsoL*.66],[sh*1.0,torsoL*.8],[sh*.92,torsoL*.9],[sh*.72,torsoL*.97],[sh*.42,torsoL*1.01],[0,torsoL*1.03]],26),skinM,0,0,0,{s:[1,1,.74]});
+  [-1,1].forEach(s2=>part(body,SPH(Ht*.05,16,12),skinM,s2*sh*.86,torsoL*.86,0,{s:[1,.9,.95]}));/* rounded shoulders */
+  if(cl.hem!==false&&!sp.bare)part(body,lathe([[sh*1.0,-Ht*.07],[sh*1.08,-Ht*.045],[sh*1.04,Ht*.01],[sh*.98,Ht*.04]],26),cl.pat==='coat'||cl.pat==='ranger'?shirtM:M(cl.hemC||cl.trim||'#f2efe6'),0,0,0,{s:[1,1,.76]});
+  if(cl.belt)[part(body,CYL(sh*1.02,sh*1.02,Ht*.03,22),M(cl.belt),0,Ht*.05,0,{s:[1,1,.8]}),cl.pouch&&part(body,new THREE.BoxGeometry(Ht*.07,Ht*.06,Ht*.04),M(cl.pouch),sh*.45,Ht*.03,sh*.75)];
+  if(cl.apron){part(body,new THREE.CylinderGeometry(sh*1.06,sh*1.18,torsoL*.9,20,1,true,-1.1,2.2),M(cl.apron),0,torsoL*.3,0,{s:[1,1,.82]});}
+  if(cl.hood)part(body,new THREE.TorusGeometry(sh*.62,Ht*.035,10,20),M(cl.hood),0,torsoL*.98,-sh*.12,{r:[Math.PI/2-.35,0,0]});
+  if(cl.scarf){part(body,new THREE.TorusGeometry(sh*.55,Ht*.032,10,20),M(cl.scarf),0,torsoL*.98,0,{r:[Math.PI/2,0,0]});part(body,new THREE.BoxGeometry(Ht*.05,Ht*.16,Ht*.02),M(cl.scarf),sh*.25,torsoL*.78,sh*.72,{r:[0,0,.15]});}
+  if(sp.shell){part(body,SPH(sh*1.35,22,14),M(sp.shell),0,torsoL*.5,-sh*.55,{s:[1,1.15,.62]});part(body,SPH(sh*1.2,18,12),M(sp.shellRim||'#c8b070'),0,torsoL*.5,-sh*.45,{s:[1.08,1.22,.5],noInk:true});}
+  if(sp.tail){const t=sp.tail;part(body,SPH(Ht*t.r,14,10),M(t.c||sp.fur),0,Ht*.02,-sh*.95,{s:t.s||[.7,.7,1.6],r:[t.rx||-.6,0,0]});}
+  if(sp.wings)[-1,1].forEach(s=>part(body,SPH(sh*.75,14,10),M(sp.wings),s*sh*.6,torsoL*.45,-sh*.65,{s:[.35,1.1,.7],r:[.3,0,s*.15]}));
+  /* neck and head */
+  part(body,CYL(Ht*.035,Ht*.04,Ht*.06),fur,0,torsoL*1.02,0);const H=new THREE.Group();H.position.set(0,torsoL*1.02+R*.95,R*.05);body.add(H);
+  const face=faceTex(sp.face||{});const fp=head(H,sp,R,M,face);
+  /* legs (two parts, knee bends) with boots; arms (two parts, elbow bends) with sleeves and paws */
+  const legs=[-1,1].map(s=>limb(root,s*sh*.48,hipY,0,legL*.5,legL*.46,Ht*.044,Ht*.033,cl.shorts?fur:pantM,cl.shorts||cl.longBoots?fur:pantM,(b,y)=>{
+    if(cl.shorts)part(b.parent,CYL(Ht*.058,Ht*.055,legL*.28),pantM,0,-legL*.12,0);
+    part(b,CYL(Ht*.044,Ht*.046,legL*(cl.longBoots?.36:.14)),bootM,0,y+legL*(cl.longBoots?.17:.06),0);
+    part(b,SPH(Ht*.05,14,10),bootM,0,y-Ht*.005,Ht*.03,{s:[.95,.62,1.65]});if(cl.bootTrim)part(b,CYL(Ht*.048,Ht*.048,Ht*.015),M(cl.bootTrim),0,y+legL*(cl.longBoots?.34:.12),0);}));
+  const sleeveL=cl.long?1:.45,armL1=Ht*.16,armL2=Ht*.15;
+  const arms=[-1,1].map(s=>{const A=limb(body,s*(sh*.9+Ht*.02),torsoL*.84,0,armL1,armL2,Ht*.03,Ht*.025,sleeveL>=.9||sp.bare?(sp.bare?fur:shirtM):fur,sleeveL>=.9?shirtM:(sp.wingArms?M(sp.wingArms):fur),(b,y)=>{
+      part(b,SPH(Ht*.032,14,10),M(sp.paw||sp.fur2||sp.fur),0,y-Ht*.022,Ht*.004,{s:[.85,1.2,.9]});if(cl.cuff)part(b,CYL(Ht*.033,Ht*.033,Ht*.03),M(cl.cuff),0,y+Ht*.035,0);});
+    if(!sp.bare&&sleeveL<.9)part(A.a,CYL(Ht*.044,Ht*.048,armL1*.55),shirtM,0,-armL1*.22,0);A.a.rotation.z=s*.07;return A;});
+  /* blinking: the face patch flips to a closed-eye texture for a moment */
+  const closed=faceTex(Object.assign({},sp.face||{},{closed:true}));(()=>{const g=closed.__c.getContext('2d');g.clearRect(0,0,512,384);const f=sp.face||{},ex=f.eyeX||.3,ey=f.eyeY||.5,ew=(f.eyeW||.1)*512,eh=(f.eyeH||.17)*384;
+    if(f.mask){g.fillStyle=f.mask;g.beginPath();g.ellipse(256,384*ey,512*.46,eh*.55,0,0,7);g.fill();}
+    [-1,1].forEach(s=>{const cx=512*(.5+s*(.5-ex)),cy=384*ey;g.strokeStyle='#1a0f0c';g.lineWidth=eh*.2;g.lineCap='round';g.beginPath();g.ellipse(cx,cy+eh*.2,ew*1.0,eh*.45,0,Math.PI*.1,Math.PI*.9);g.stroke();
+      if(f.brow!==false){g.strokeStyle=f.browC||'#3a2418';g.lineWidth=eh*.16;g.beginPath();g.moveTo(cx-s*ew*.7,cy-eh*1.35);g.quadraticCurveTo(cx,cy-eh*1.6,cx+s*ew*.9,cy-eh*1.3);g.stroke();}
+      if(f.glasses){g.strokeStyle=f.glasses;g.lineWidth=7;g.beginPath();g.ellipse(cx,cy,ew*1.45,eh*1.3,0,0,7);g.stroke();}});
+    if(f.mouth){g.strokeStyle='#4a2418';g.lineWidth=5;const my=384*(f.mouthY||.86);g.beginPath();g.moveTo(512*.46,my);g.quadraticCurveTo(256,my+12,512*.54,my);g.stroke();}closed.needsUpdate=true;})();
+  if(sp.prop==='cane'){const c=new THREE.Group();arms[1].b.add(c);part(c,CYL(Ht*.012,Ht*.012,Ht*.55),M('#6a4428'),0,-armL2-Ht*.22,Ht*.02);}
+  if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.08,Ht*.055,Ht*.04),M('#2a2a2e'),0,torsoL*.55,sh*.82);
+  if(sp.prop==='lantern'){const c=new THREE.Group();arms[0].b.add(c);part(c,CYL(Ht*.035,Ht*.035,Ht*.07,8),M('#f6d27a'),0,-armL2-Ht*.09,0);part(c,CYL(Ht*.04,Ht*.04,Ht*.015,8),M('#3a2a20'),0,-armL2-Ht*.05,0);}
+  if(sp.prop==='cup'){const c=new THREE.Group();arms[1].b.add(c);part(c,CYL(Ht*.025,Ht*.02,Ht*.045,10),M('#f6f2e8'),0,-armL2-Ht*.05,Ht*.03);}
+  let t=Math.random()*9,blinkT=2+Math.random()*3,ph=0,amp=0;const fpM=fp.material;
+  function update(dt,speed){t+=dt;const target=Math.min(2,speed||0);amp+=(target-amp)*Math.min(1,dt*6);ph+=dt*(5+amp*2.4)*(amp>.05?1:0);
+    const a=Math.min(1,amp),run=Math.max(0,amp-1),sw=Math.sin(ph)*(.55*a+.25*run);
+    legs.forEach((L,i)=>{const s=i?-1:1,q=sw*s;L.a.rotation.x=q;L.b.rotation.x=Math.max(0,-Math.sin(ph*1+(i?Math.PI:0)))*(.7*a+.5*run)+.05;});
+    arms.forEach((A,i)=>{const s=i?1:-1;A.a.rotation.x=sw*s*.9;A.b.rotation.x=-(.25+.5*run+.15*a);});
+    body.position.y=hipY+Math.abs(Math.cos(ph))*Ht*(.012*a+.025*run)+Math.sin(t*2)*Ht*.003*(1-a);body.rotation.x=.06*a+.16*run;body.rotation.y=Math.sin(ph)*.08*a;
+    H.rotation.x=-.06*a-.12*run+Math.sin(t*1.3)*.02;H.rotation.y=Math.sin(t*.7)*.12*(1-a);
+    blinkT-=dt;if(blinkT<0&&!(sp.face&&sp.face.smile)){fpM.map=closed;if(blinkT<-.12){fpM.map=face;blinkT=2+Math.random()*4;}}}
+  return{root,update,spec:sp,head:H,body};}
+
+/* ---------- animal bodies (Paul, 23 Nov 2026: "ให้ body เป็นสัตว์"): the body is the animal's own, furry or feathered, with only a few
+   clothes and accessories (scarf, vest, apron, satchel, hat). Quokka, koala and possum stand on big hind feet with a round belly and short
+   arms; birds have a round feathered body, wings for arms, thin legs and three-toed feet, a tail fan; the turtle is mostly shell. */
+const KIND={quokka:'mammal',koala:'mammal',possum:'mammal',pelican:'bird',gull:'bird',owl:'bird',osprey:'bird',turtle:'turtle'};
+function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{const k=c+(map?map.uuid:'');return cache[k]||(cache[k]=cel(c,{map}));};
+  const kind=KIND[sp.species]||'mammal',Ht=sp.ah||sp.h*.8,A=sp.acc||{};
+  const R=Ht*(kind==='bird'?.15:kind==='turtle'?.15:.16)*(sp.aHead||1),hipY=Ht*(kind==='bird'?.24:kind==='turtle'?.15:.2),T=Ht*(kind==='turtle'?.42:.38),bw=Ht*(kind==='turtle'?.24:.17)*(sp.wide||1);
+  const root=new THREE.Group(),body=new THREE.Group();root.add(body);body.position.y=hipY;
+  const fur=M(sp.fur),fur2=M(sp.fur2||sp.fur);
+  /* torso: a pear for mammals, an egg for birds; the light belly or chest in front */
+  const prof=kind==='bird'?[[0,-.02],[bw*.6,0],[bw*.95,T*.22],[bw,T*.45],[bw*.88,T*.7],[bw*.6,T*.9],[bw*.3,T*.99],[0,T]]
+    :[[0,-.02],[bw*.75,0],[bw,T*.2],[bw*.98,T*.42],[bw*.85,T*.66],[bw*.62,T*.86],[bw*.35,T*.97],[0,T]];
+  part(body,lathe(prof,26),fur,0,0,0,{s:[1,1,kind==='bird'?1.05:.88]});
+  part(body,SPH(bw*.78,22,14),fur2,0,T*.42,bw*.42,{s:[.82,1.15*T/bw*.48,.62],noInk:true});/* belly / chest */
+  if(kind!=='turtle')[-1,1].forEach(s=>part(body,SPH(bw*.5,16,12),fur,s*bw*.62,T*.12,bw*.05,{s:[.85,1,1.15]}));/* haunches */
+  /* tail */
+  if(kind==='mammal'&&sp.tail){const t=sp.tail;const tg=new THREE.Group();tg.position.set(0,T*.1,-bw*.8);body.add(tg);part(tg,SPH(Ht*t.r*1.4,14,10),M(t.c||sp.fur),0,0,-Ht*t.r*1.2,{s:t.s||[.7,.7,1.6],r:[t.rx||-.6,0,0]});body.userData.tail=tg;}
+  if(kind==='bird'){const tg=new THREE.Group();tg.position.set(0,T*.18,-bw*.85);body.add(tg);for(let i=0;i<5;i++)part(tg,SPH(bw*.28,10,8),M(sp.tailC||sp.wingArms||sp.fur),(i-2)*bw*.14,0,-bw*.25,{s:[.35,.12,1.3],r:[-.35,(i-2)*.25,0]});body.userData.tail=tg;}
+  if(kind==='turtle'){part(body,SPH(bw*1.12,24,16),M(sp.shell),0,T*.5,-bw*.42,{s:[1,1.02,.7]});part(body,SPH(bw*1.05,20,12),M(sp.shellRim||'#c8b070'),0,T*.5,-bw*.36,{s:[1.06,1.08,.66],noInk:true});
+    const sh=M('#5a3e26');for(let i=0;i<5;i++){const a=(i/4-.5)*1.6;part(body,SPH(bw*.28,12,8),sh,Math.sin(a)*bw*.7,T*.5+Math.cos(i*1.7)*bw*.25,-bw*.42-Math.cos(a)*bw*.76,{s:[1,1,.25],r:[0,a,0],noInk:true});}}
+  /* head on a short neck */
+  const H=new THREE.Group();H.position.set(0,T*.96+R*.72,kind==='turtle'?bw*.35:R*.08);body.add(H);if(kind==='turtle')part(body,CYL(R*.38,R*.48,R*.8),fur,0,T*.92,bw*.3,{r:[.5,0,0]});
+  const face=faceTex(sp.face||{});const fp=head(H,sp,R,M,face);
+  /* legs: mammals have thick hind legs and long flat feet; birds thin legs and three toes; the turtle short stumps */
+  const legC=kind==='bird'?M(sp.legC||'#e8a03a'):fur;
+  const legs=[-1,1].map(s=>{if(kind==='bird')return limb(root,s*bw*.42,hipY,0,hipY*.5,hipY*.5,Ht*.018,Ht*.016,legC,legC,(b,y)=>{for(let k=-1;k<=1;k++)part(b,new THREE.ConeGeometry(Ht*.016,Ht*.09,6),legC,k*Ht*.025,y+Ht*.008,Ht*.035,{r:[Math.PI/2,0,-k*.45]});part(b,new THREE.ConeGeometry(Ht*.012,Ht*.05,6),legC,0,y+Ht*.01,-Ht*.03,{r:[-Math.PI/2,0,0]});});
+    if(kind==='turtle')return limb(root,s*bw*.6,hipY,bw*.15,hipY*.5,hipY*.45,Ht*.06,Ht*.055,fur,fur,(b,y)=>part(b,SPH(Ht*.065,14,10),fur,0,y,Ht*.02,{s:[1,.5,1.4]}));
+    return limb(root,s*bw*.55,hipY,0,hipY*.52,hipY*.42,Ht*.065,Ht*.04,fur,fur,(b,y)=>{part(b,SPH(Ht*.05,14,10),M(sp.paw||sp.fur2||sp.fur),0,y+Ht*.01,Ht*.06,{s:[.8,.45,sp.species==='quokka'?2.3:1.7]});
+      if(A.boots)part(b,SPH(Ht*.054,14,10),M(A.boots),0,y+Ht*.012,Ht*.06,{s:[.85,.5,2.0]});});});
+  /* arms: short furry arms with paws, or wings, or flippers */
+  const arms=[-1,1].map(s=>{if(kind==='bird'){const w=new THREE.Group();w.position.set(s*bw*.88,T*.78,0);body.add(w);const wc=M(sp.wingArms||sp.fur);
+      part(w,SPH(bw*.55,16,12),wc,0,-bw*.5,0,{s:[.32,1,.62],r:[0,0,s*.12]});for(let i=0;i<4;i++)part(w,SPH(bw*.22,10,8),M(sp.tipC||sp.wingArms||sp.fur),s*bw*.02,-bw*.95-i*bw*.06,-bw*.12+i*bw*.12,{s:[.3,1.2,.45],noInk:i>0});
+      return{a:w,b:new THREE.Group(),wing:true};}
+    if(kind==='turtle'){const w=new THREE.Group();w.position.set(s*bw*.95,T*.7,bw*.25);body.add(w);part(w,SPH(Ht*.06,14,10),fur,s*Ht*.03,-Ht*.07,0,{s:[.7,1.6,.9],r:[0,0,s*.3]});return{a:w,b:new THREE.Group(),wing:true};}
+    const L=limb(body,s*bw*.82,T*.72,bw*.15,Ht*.085,Ht*.08,Ht*.034,Ht*.028,fur,fur,(b,y)=>part(b,SPH(Ht*.034,12,10),M(sp.paw||sp.fur2||sp.fur),0,y-Ht*.015,Ht*.008,{s:[.9,1.1,.9]}));
+    L.a.rotation.z=s*.25;if(A.cuff)part(L.b,CYL(Ht*.032,Ht*.032,Ht*.025),M(A.cuff),0,-Ht*.06,0);return L;});
+  /* accessories (Paul, 23 Nov 2026: no clothes on the animal bodies, no vests, shirts or aprons; only scarves, hats, belts, bags) */
+  if(A.scarf){const c=M(A.scarf,A.scarfPat?shirtTex(A.scarf,A.scarfPat,A.scarfTrim||'#ffffff'):null);part(body,new THREE.TorusGeometry(bw*.52,Ht*.035,10,22),c,0,T*.93,bw*.04,{r:[Math.PI/2-.15,0,0]});
+    part(body,new THREE.ConeGeometry(Ht*.06,Ht*.13,4),c,0,T*.84,bw*.5,{r:[Math.PI+.25,Math.PI/4,0]});}
+  if(false&&A.vest){const vm=M(A.vest,A.vestPat?shirtTex(A.vest,A.vestPat,A.vestTrim||'#e8c35a'):null);part(body,new THREE.CylinderGeometry(bw*.9,bw*1.02,T*.55,22,1,true,.55,Math.PI*2-1.1),vm,0,T*.58,0,{s:[1.02,1,kind==='bird'?1.08:.92]});
+    if(A.vestTrim)part(body,new THREE.TorusGeometry(bw*.96,Ht*.012,6,22,Math.PI*2-1.1),M(A.vestTrim),0,T*.31,0,{r:[Math.PI/2,0,.55+Math.PI/2],s:[1,kind==='bird'?1.1:.94,1]});}
+  if(false&&A.apron){part(body,new THREE.CylinderGeometry(bw*1.0,bw*1.12,T*.62,22,1,true,-1.0,2.0),M(A.apron),0,T*.34,0,{s:[1,1,kind==='bird'?1.1:.92]});part(body,new THREE.TorusGeometry(bw*.92,Ht*.01,6,22),M(A.apron),0,T*.62,0,{r:[Math.PI/2,0,0],s:[1,.92,1]});}
+  if(A.belt){part(body,new THREE.TorusGeometry(bw*.95,Ht*.018,8,24),M(A.belt),0,T*.22,0,{r:[Math.PI/2,0,0],s:[1,kind==='bird'?1.05:.9,1]});if(A.pouch)part(body,new THREE.BoxGeometry(Ht*.08,Ht*.07,Ht*.04),M(A.pouch),bw*.55,T*.17,bw*.62,{r:[0,.5,0]});}
+  if(A.satchel){const sg=new THREE.Group();sg.position.y=T*.5;sg.rotation.z=.7;body.add(sg);part(sg,new THREE.TorusGeometry(1,.07,6,30),M(A.strap||'#6a3a22'),0,0,0,{r:[Math.PI/2,0,0],s:[bw*1.02,bw*(kind==='bird'?1.05:.92),bw*.25]});const bag=part(body,new THREE.BoxGeometry(Ht*.11,Ht*.09,Ht*.05),M(A.satchel),bw*.85,T*.16,bw*.25,{r:[0,1.2,0]});part(bag,new THREE.BoxGeometry(Ht*.112,Ht*.04,Ht*.052),M(A.strap||'#6a3a22'),0,Ht*.03,0,{noInk:true});}
+  /* barista look (Paul, 7 Dec 2026, Kip like his photo: white shirt, green apron): a white shirt with short sleeves and a collar under a green
+     bib apron with a neck strap, waist ties and a front pocket. Only for a spec that asks for it (acc.barista); the other animals stay unclothed. */
+  if(A.barista&&kind!=='bird'&&kind!=='turtle'){const B=A.barista,wm=M(B.shirt||'#f6f4ee'),am=M(B.apron||'#2f6e46'),dk=M(B.tie||'#245a38');
+    part(body,new THREE.CylinderGeometry(bw*.9,bw*1.0,T*.34,22,1,true),wm,0,T*.76,0,{s:[1.04,1,kind==='bird'?1.08:.95]});
+    [-1,1].forEach(s=>{part(body,new THREE.ConeGeometry(Ht*.045,Ht*.06,3),wm,s*bw*.22,T*.9,bw*.62,{r:[Math.PI/2+.5,0,s*.5],s:[1,1,.45]});});
+    part(body,new THREE.TorusGeometry(bw*.5,Ht*.018,8,20),wm,0,T*.93,bw*.03,{r:[Math.PI/2-.15,0,0]});
+    arms.forEach(L=>{if(L.wing)return;part(L.a,CYL(Ht*.044,Ht*.04,Ht*.055,12),wm,0,-Ht*.02,0);});
+    part(body,new THREE.CylinderGeometry(bw*1.02,bw*1.16,T*.5,22,1,true,-1.05,2.1),am,0,T*.3,0,{s:[1,1,.95]});
+    part(body,new THREE.CylinderGeometry(bw*.94,bw*1.0,T*.34,18,1,true,-.62,1.24),am,0,T*.68,0,{s:[1.02,1,.97]});
+    part(body,new THREE.TorusGeometry(bw*.98,Ht*.012,6,24),dk,0,T*.52,0,{r:[Math.PI/2,0,0],s:[1,.95,1]});
+    part(body,new THREE.TorusGeometry(bw*.42,Ht*.01,6,16,Math.PI),am,0,T*.86,bw*.2,{r:[0,0,0],s:[1,1.2,1]});
+    part(body,new THREE.BoxGeometry(bw*.62,T*.13,Ht*.012),dk,0,T*.3,bw*1.1,{noInk:true});}
+  if(false&&A.shirt){part(body,new THREE.CylinderGeometry(bw*.94,bw*1.04,T*.6,22,1,true,.35,Math.PI*2-.7),M('#ffffff',shirtTex(A.shirt,A.pat||'plain',A.trim||'#ffffff')),0,T*.6,0,{s:[1.03,1,.92]});}
+  /* hi-vis work vest (Paul, 12 Dec 2026: everyone in Brick Town wears one): a zipped fluoro vest with two silver reflective bands and
+     shoulder straps. Always built, shown only when acc.hivis is set (true or {c,band}); the game shows or hides it with C.hivis.visible. */
+  const hv=new THREE.Group();body.add(hv);hv.visible=!!A.hivis;
+  if(kind!=='turtle'){const HV=(A.hivis&&A.hivis!==true)?A.hivis:{},vm=M(HV.c||'#f59a1c'),bm=M(HV.band||'#eef2f4'),zs=kind==='bird'?1.08:.93,rr=y=>bw*(1.06-.14*(y-.31)/.5);
+    part(hv,new THREE.CylinderGeometry(rr(.81),rr(.31),T*.5,24,1,true),vm,0,T*.56,0,{s:[1.03,1,zs]});
+    [.41,.57].forEach(y=>part(hv,new THREE.TorusGeometry(rr(y)*1.04,Ht*.014,6,26),bm,0,T*y,0,{r:[Math.PI/2,0,0],s:[1,zs*1.0,1.25],noInk:true}));
+    [-1,1].forEach(s=>part(hv,new THREE.BoxGeometry(bw*.22,T*.2,bw*1.6),vm,s*bw*.42,T*.83,0,{s:[1,1,zs*.95]}));}
+  /* Style Studio wardrobe (Paul, 12 Dec 2026: 'character customisation'): clothes the player picks for Kip. Only a spec that asks for them
+     gets them. acc.top {k:'tee'|'tank'|'shirt'|'hoodie'|'jacket'|'sweater', c, pat, trim, c2 (inner tee of open shirts/jackets)};
+     acc.bottom {k:'shorts'|'pants', c, trim}; acc.boots (shoe colour) + acc.sole; acc.shades (sunglasses colour). Hats are sp.hat. */
+  const TOP=A.top,BOT=A.bottom;
+  if(TOP&&kind==='mammal'){const tm=M('#ffffff',shirtTex(TOP.c,TOP.pat||'plain',TOP.trim||'#ffffff')),pr=prof.filter(q=>q[1]>=T*.15&&q[1]<=T*.9);
+    const shell=(k,ph0,ph1)=>part(body,new THREE.LatheGeometry([[bw*1.03,T*.14]].concat(pr.map(q=>[q[0]*k,q[1]])).concat([[bw*.56*k,T*.93]]).map(q=>new THREE.Vector2(q[0],q[1])),24,ph0,ph1),tm,0,0,0,{s:[1,1,1.02]});
+    const open=TOP.k==='shirt'||TOP.k==='jacket';
+    if(open){const im=M(TOP.c2||'#f6f4ee');part(body,new THREE.LatheGeometry([[bw*1.0,T*.15]].concat(pr.map(q=>[q[0]*1.05,q[1]])).concat([[bw*.54,T*.92]]).map(q=>new THREE.Vector2(q[0],q[1])),24),im,0,0,0,{s:[1,1,1.01]});
+      const o=shell(1.1,.32,Math.PI*2-.64);o.material=tm;o.material.side=THREE.DoubleSide;
+      [-1,1].forEach(s=>part(body,new THREE.ConeGeometry(Ht*.05,Ht*.07,3),tm,s*bw*.26,T*.9,bw*.6,{r:[Math.PI/2+.5,0,s*.55],s:[1,1,.45]}));}
+    else shell(1.08);
+    if(TOP.k==='hoodie'){part(body,new THREE.TorusGeometry(bw*.5,Ht*.04,10,20),tm,0,T*.9,-bw*.18,{r:[Math.PI/2-.5,0,0]});part(body,new THREE.BoxGeometry(bw*.9,T*.16,Ht*.02),M(TOP.trim||TOP.c),0,T*.32,bw*1.0,{noInk:true});}
+    if(TOP.k==='sweater'||TOP.k==='hoodie')part(body,new THREE.TorusGeometry(bw*1.02,Ht*.018,6,24),M(TOP.trim||TOP.c),0,T*.16,0,{r:[Math.PI/2,0,0],s:[1,.95,1]});
+    const sl=TOP.k==='tank'?0:(TOP.k==='hoodie'||TOP.k==='jacket'||TOP.k==='sweater')?2:1;
+    arms.forEach(L=>{if(L.wing||!sl)return;part(L.a,CYL(Ht*.045,Ht*.041,Ht*(sl>1?.09:.06),12),tm,0,-Ht*(sl>1?.04:.025),0);if(sl>1){part(L.b,CYL(Ht*.04,Ht*.036,Ht*.07,12),tm,0,-Ht*.03,0);part(L.b,CYL(Ht*.037,Ht*.037,Ht*.014,12),M(TOP.trim||TOP.c),0,-Ht*.066,0,{noInk:true});}});}
+  if(BOT&&kind==='mammal'){const bm=M(BOT.c);part(body,lathe([[bw*.7,-T*.07],[bw*.98,-T*.01],[bw*1.1,T*.1],[bw*1.1,T*.2],[bw*1.05,T*.25]],24),bm,0,0,0,{s:[1,1,.95]});
+    if(BOT.trim)part(body,new THREE.TorusGeometry(bw*1.06,Ht*.014,6,24),M(BOT.trim),0,T*.22,0,{r:[Math.PI/2,0,0],s:[1,.92,1],noInk:true});
+    legs.forEach(L=>{part(L.a,CYL(Ht*.08,Ht*.085,hipY*.46,14),bm,0,-hipY*.17,0);if(BOT.k==='pants')part(L.b,CYL(Ht*.06,Ht*.066,hipY*.36,14),bm,0,-hipY*.16,0);});}
+  if(A.sole&&kind==='mammal')legs.forEach(L=>{const y=-hipY*.42;part(L.b,SPH(Ht*.056,14,10),M(A.sole),0,y+Ht*.0,Ht*.06,{s:[.86,.3,2.05],noInk:true});});
+  if(A.shades){const sm=M(A.shades),g=new THREE.Group();g.position.set(0,R*.12,R*.96);H.add(g);[-1,1].forEach(s=>part(g,SPH(R*.24,16,10),sm,s*R*.3,0,0,{s:[1.15,.85,.3]}));
+    part(g,new THREE.BoxGeometry(R*.24,R*.05,R*.05),sm,0,R*.06,R*.02,{noInk:true});[-1,1].forEach(s=>part(g,new THREE.BoxGeometry(R*.05,R*.05,R*.7),sm,s*R*.58,R*.04,-R*.32,{r:[0,s*.25,0],noInk:true}));}
+  /* (kept out of the shared material cache key so other specs are unchanged) */
+  if(sp.prop==='cane'){const c=new THREE.Group();arms[1].a.add(c);part(c,CYL(Ht*.014,Ht*.014,Ht*.55),M('#6a4428'),Ht*.03,-Ht*.3,Ht*.05);}
+  if(sp.prop==='camera')part(body,new THREE.BoxGeometry(Ht*.1,Ht*.07,Ht*.05),M('#2a2a2e'),0,T*.62,bw*.86);
+  if(sp.prop==='lantern'){const c=new THREE.Group();arms[0].a.add(c);part(c,CYL(Ht*.04,Ht*.04,Ht*.08,8),M('#f6d27a'),0,-bw*1.1,Ht*.04);}
+  if(sp.prop==='cup'){const c=new THREE.Group();arms[1].b.add(c);part(c,CYL(Ht*.03,Ht*.024,Ht*.055,10),M('#f6f2e8'),0,-Ht*.1,Ht*.03);}
+  /* blink texture */
+  const closed=faceTex(sp.face||{});(()=>{const g=closed.__c.getContext('2d');g.clearRect(0,0,512,384);const f=sp.face||{},ex=f.eyeX||.3,ey=f.eyeY||.5,ew=(f.eyeW||.1)*512,eh=(f.eyeH||.17)*384;
+    if(f.mask){g.fillStyle=f.mask;g.beginPath();g.ellipse(256,384*ey,512*.46,eh*.55,0,0,7);g.fill();}
+    [-1,1].forEach(s=>{const cx=512*(.5+s*(.5-ex)),cy=384*ey;g.strokeStyle='#1a0f0c';g.lineWidth=eh*.2;g.lineCap='round';g.beginPath();g.ellipse(cx,cy+eh*.2,ew,eh*.45,0,Math.PI*.1,Math.PI*.9);g.stroke();
+      if(f.brow!==false){g.strokeStyle=f.browC||'#3a2418';g.lineWidth=eh*.16;g.beginPath();g.moveTo(cx-s*ew*.7,cy-eh*1.35);g.quadraticCurveTo(cx,cy-eh*1.6,cx+s*ew*.9,cy-eh*1.3);g.stroke();}
+      if(f.glasses){g.strokeStyle=f.glasses;g.lineWidth=7;g.beginPath();g.ellipse(cx,cy,ew*1.45,eh*1.3,0,0,7);g.stroke();}});
+    if(f.mouth){g.strokeStyle='#4a2418';g.lineWidth=5;const my=384*(f.mouthY||.86);g.beginPath();g.moveTo(512*.46,my);g.quadraticCurveTo(256,my+12,512*.54,my);g.stroke();}closed.needsUpdate=true;})();
+  let t=Math.random()*9,blinkT=2+Math.random()*3,ph=0,amp=0;const fpM=fp.material,hop=sp.species==='quokka';
+  function update(dt,speed){t+=dt;const target=Math.min(2,speed||0);amp+=(target-amp)*Math.min(1,dt*6);ph+=dt*(6+amp*2.6)*(amp>.05?1:0);
+    const a=Math.min(1,amp),run=Math.max(0,amp-1),sw=Math.sin(ph)*(.6*a+.3*run);
+    legs.forEach((L,i)=>{const s=i?-1:1;L.a.rotation.x=sw*s-.05;L.b.rotation.x=Math.max(0,-Math.sin(ph+(i?Math.PI:0)))*(.8*a+.5*run)+.15;});
+    arms.forEach((A2,i)=>{const s=i?1:-1;if(A2.wing){A2.a.rotation.x=sw*s*.5;A2.a.rotation.z=(i?-1:1)*(.08+Math.max(0,Math.sin(ph*2))*.25*run);}else{A2.a.rotation.x=sw*s*.8-.1;A2.b.rotation.x=-(.4+.4*run);}});
+    const bounce=hop?Math.abs(Math.sin(ph))*Ht*(.03*a+.05*run):Math.abs(Math.cos(ph))*Ht*(.012*a+.02*run);
+    body.position.y=hipY+bounce+Math.sin(t*2)*Ht*.004*(1-a);body.rotation.x=(hop?.12:0)+.05*a+.18*run;body.rotation.z=Math.sin(ph)*(kind==='bird'?.08:.04)*a;
+    if(body.userData.tail)body.userData.tail.rotation.y=Math.sin(t*(3+4*a))*.25;
+    H.rotation.x=-.05*a-.1*run+Math.sin(t*1.3)*.02;H.rotation.y=Math.sin(t*.7)*.15*(1-a);H.rotation.z=Math.sin(t*.9)*.05*(1-a);
+    blinkT-=dt;if(blinkT<0&&!(sp.face&&sp.face.smile)){fpM.map=closed;if(blinkT<-.12){fpM.map=face;blinkT=2+Math.random()*4;}}}
+  return{root,update,spec:sp,head:H,body,hivis:hv};}
+/* the cast (fictional, from the story bible): Kip and his family are quokkas, Captain Gus a pelican, Bob a koala, Mina a gull,
+   Old Hoot an owl, Skye an osprey, Remy a possum, Nonna Shell a sea turtle */
+const CAST={
+ kip:{acc:{scarf:'#2f5fc0',scarfPat:'knot',scarfTrim:'#f4f0e6',satchel:'#b8562e',strap:'#6a3a22',cuff:'#9a4a2a'},ah:1.25,name:'Kip',role:'ควอกก้า · เจ้าของคาเฟ่',species:'quokka',h:1.55,fur:'#8a7058',fur2:'#bba084',muzzle:'#a88c70',paw:'#4a382c',spikes:'#8a6240',tail:{r:.03,s:[.42,.42,3.2],rx:-1.0},
+   face:{iris:'#4a2e1a',iris2:'#c88a3a',blush:true,mouth:true,eyeY:.48,smile:true},cloth:{shirt:'#2f5fc0',pat:'knot',trim:'#f4f0e6',pants:'#2a2a34',boots:'#8a4a26',bootTrim:'#c87a3a',belt:'#6a3a22',pouch:'#b8562e',hood:'#f2efe6',cuff:'#9a4a2a',shorts:false,long:false}},
+ mum:{acc:{scarf:'#f2e6c8'},ah:1.15,name:'Mum',role:'แม่ของ Kip',species:'quokka',h:1.45,fur:'#927862',fur2:'#c4aa8c',muzzle:'#ae9276',paw:'#4a382c',tail:{r:.028,s:[.42,.42,3.2],rx:-1.0},face:{iris:'#3a2a1a',iris2:'#a87a4a',blush:true,mouth:true,eyeH:.16},
+   cloth:{shirt:'#e8a0a8',pat:'floral',trim:'#ffffff',pants:'#5a6a8a',boots:'#6a4a3a',apron:'#7aa06a',scarf:'#f2e6c8'}},
+ dad:{acc:{vest:'#6a8a5a',vestTrim:'#4a6a3a',belt:'#2a1a10',pouch:'#8a6a3a'},ah:1.3,name:'Dad',role:'พ่อของ Kip · ช่างไม้',species:'quokka',h:1.6,fur:'#7a6450',fur2:'#ae9478',muzzle:'#9a8068',paw:'#3e3026',tail:{r:.031,s:[.42,.42,3.2],rx:-1.0},wide:1.12,face:{iris:'#2a1a10',iris2:'#8a5a2a',mouth:true,browTilt:.15,eyeH:.14},
+   cloth:{shirt:'#6a8a5a',pat:'stripes',trim:'#5a7a4a',pants:'#4a3a2a',boots:'#3a2a1e',belt:'#2a1a10',pouch:'#8a6a3a',long:true,cuff:'#5a7a4a'}},
+ gus:{acc:{vest:'#1e2e5a',vestPat:'coat',vestTrim:'#e8c35a',scarf:'#f4f2ec'},ah:1.5,tailC:'#e2ded4',legC:'#e8a03a',name:'Captain Gus',role:'นกกระทุง · กัปตันเรือข้ามฟาก',species:'pelican',h:1.8,headR:.095,fur:'#f4f2ec',fur2:'#e6e2d8',wide:1.15,paw:'#f0a43a',
+   face:{iris:'#3a3a3a',iris2:'#9aa0a8',eyeX:.2,eyeY:.42,eyeW:.08,eyeH:.13,browC:'#8a8a8a'},hat:{k:'captain',c:'#1e2e5a',b:'#14204a'},cloth:{shirt:'#1e2e5a',pat:'coat',trim:'#e8c35a',pants:'#1e2e5a',boots:'#1a1a1e',long:true,cuff:'#e8c35a',longBoots:true}},
+ bob:{acc:{shirt:'#2a9a8a',pat:'floral',trim:'#f4e2a0'},ah:1.2,name:'Bob',role:'โคอาล่า · นักท่องเที่ยว',species:'koala',h:1.5,headR:.12,fur:'#9a9ca2',fur2:'#c8cad0',wide:1.15,face:{iris:'#2a2a2a',iris2:'#6a5a4a',eyeY:.45,eyeW:.085,eyeH:.14,mouth:false,brow:true,browC:'#6a6a6a'},
+   hat:{k:'sun',c:'#e8d8a8',b:'#a8402a'},cloth:{shirt:'#2a9a8a',pat:'floral',trim:'#f4e2a0',pants:'#d8c8a0',boots:'#6a4a32',shorts:true}},
+ mina:{acc:{scarf:'#d84a3a'},ah:1.0,tipC:'#3a3a3e',legC:'#e8b03a',name:'Mina',role:'นกนางนวล',species:'gull',h:1.45,fur:'#fafafa',fur2:'#ffffff',wingArms:'#a8b0b8',wings:'#a8b0b8',paw:'#2a2a2a',
+   face:{iris:'#d8b02a',iris2:'#f2e27a',eyeX:.24,eyeY:.42,eyeH:.15,browTilt:-.25,browC:'#5a5a5a'},cloth:{shirt:'#d84a3a',pat:'plain',trim:'#f2e6c8',pants:'#3a4a6a',boots:'#d8a83a',scarf:'#f2c230',shorts:true}},
+ hoot:{acc:{vest:'#7a8a5a',vestPat:'knit',vestTrim:'#5a6a3a',scarf:'#a8402a'},ah:1.1,wingArms:'#7a5a3a',legC:'#c8a040',name:'Old Hoot',role:'นกฮูก · ผู้ดูแลประภาคาร',species:'owl',h:1.5,headR:.125,fur:'#8a6a4a',fur2:'#d8c2a0',wide:1.2,
+   face:{iris:'#e8a82a',iris2:'#f6d86a',eyeX:.27,eyeY:.47,eyeW:.12,eyeH:.2,glasses:'#5a3a1a',browC:'#5a3a22'},prop:'lantern',cloth:{shirt:'#7a8a5a',pat:'knit',trim:'#5a6a3a',pants:'#5a4a3a',boots:'#3a2a20',long:true,cuff:'#5a6a3a',scarf:'#a8402a'}},
+ skye:{acc:{vest:'#a89a6a',vestPat:'ranger',vestTrim:'#6a5a3a',belt:'#3a2a1a',pouch:'#5a4a2a'},ah:1.35,legC:'#d8d8d0',tailC:'#5a4030',name:'Skye',role:'นกออสเปรย์ · เรนเจอร์',species:'osprey',h:1.7,fur:'#f4f2ee',fur2:'#5a4030',wingArms:'#5a4030',
+   face:{iris:'#e8c23a',iris2:'#f8e88a',eyeX:.25,eyeY:.42,eyeH:.14,mask:'rgba(70,48,34,.95)',browTilt:-.3,browC:'#2a1a10'},hat:{k:'ranger',c:'#8a7a52',b:'#4a3a24'},
+   cloth:{shirt:'#a89a6a',pat:'ranger',trim:'#6a5a3a',pants:'#5a5a3a',boots:'#4a3020',belt:'#3a2a1a',pouch:'#5a4a2a',long:true,longBoots:true}},
+ remy:{acc:{scarf:'#c84a3a'},ah:1.25,name:'Remy',role:'พอสซั่ม · รถกาแฟ',species:'possum',h:1.6,fur:'#7a7a80',fur2:'#d8d6d8',tail:{r:.05,c:'#2a2a2e',s:[.55,.55,3],rx:-1.0},
+   face:{iris:'#2a1a12',iris2:'#7a4a2a',blush:false,mouth:true,eyeY:.47,browTilt:-.1},hat:{k:'beanie',c:'#2a2a30',b:'#c84a3a'},prop:'cup',
+   cloth:{shirt:'#2a2a30',pat:'plain',trim:'#c84a3a',pants:'#3a4a6a',boots:'#e8e4dc',apron:'#8a5a3a',hood:'#c84a3a'}},
+ nonna:{acc:{scarf:'#c86a8a'},ah:1.05,name:'Nonna Shell',role:'เต่าทะเล · ร้านชา',species:'turtle',h:1.35,headR:.11,fur:'#7aa070',fur2:'#c8d8a8',shell:'#7a5a3a',shellRim:'#c8a870',wide:1.15,prop:'cane',
+   face:{iris:'#3a2a1a',iris2:'#8a6a3a',glasses:'#c8a83a',mouth:true,eyeH:.13,browC:'#e8e8e0'},hat:{k:'bandana',c:'#a83a5a'},
+   cloth:{shirt:'#c86a8a',pat:'floral',trim:'#f6e8d0',pants:'#6a4a5a',boots:'#4a3a2a',long:true,scarf:'#f2e6c8'}}};
+window.ANIME_CHARS={create,CAST,rim:RIM,ink:INK};})();
+</script>
+<script>/* Wharf Engine (Paul Perth Library, lib/engines/wharf/wharf.js) · Paul, 13 Dec 2026: 'ทำ wharf engine สำหรับพัฒนาท่าเรือที่เกาะ rottnest
+   ให้สมจริงและเดินเข้าออกได้จริง มี vibe บรรยากาศ dynamic สมจริง'
+   A walkable timber jetty for an island harbour, toon 3D like the Station Kit, built in code (no pictures):
+   - a stone abutment at the shore, an approach deck on round timber piles (wet green foot, barnacle band, dry grey top), bearers,
+     stringers, planks with gaps, kerbs and timber handrails, lamp posts, and a ramp from the shore height up to the deck;
+   - a T-head with mooring piles, a roofed shelter with benches and string lights, a ticket kiosk, a flagpole with a flag that
+     moves with the wind, a life-ring stand, a fish-cleaning table with tap, crab pots, rope coils, crates and bins;
+   - a floating pontoon that rides the tide and the swell, with a hinged gangway that tilts to follow it, dinghies tied on that
+     bob and tug at their ropes, tyre fenders at the ferry berth, and gulls that perch on the piles and take off now and then.
+   const W=WHARF_ENGINE.create({gammaOut, heightAt:(x,z)=>ground y, seaLevel:0, seed});
+   W.build({x,z, ang, len:32, width:3, deck:1.3, head:{len:9,width:14}, pontoon:true, boats:2, gulls:5});  scene.add(W.root);
+   W.tick(dt, {dark 0..1, wind 0..1})   each frame (tide, swell, gangway, boats, ropes, gulls, flag, lamps).
+   W.h(x,z) -> walk height on the wharf (deck, head, ramp, gangway, pontoon) or null when (x,z) is not on it.
+   W.solids [[x,z,r]...] posts, shelter, kiosk, lamps Kip walks round.   W.berths [{x,z,ang,kind}] ferry / boat berths.
+   W.spots {fish:[[x,z,ang]...], kiosk:[x,z], shelter:[x,z], pontoon:[x,z], end:[x,z], shore:[x,z]}.
+   Units: game units (about metres). Local frame: +x runs out from the shore along the wharf, +z to its left; ang turns it.
+   gammaOut: the host has no sRGB output step (the game); colours then match the lab. */
+(function(){'use strict';
+function create(o){o=o||{};const GAMMA=!!o.gammaOut,SEA=o.seaLevel||0,H0=o.heightAt||(()=>-3);
+const root=new THREE.Group();root.name='wharf';
+const L2=c=>GAMMA?c:c.convertSRGBToLinear();
+const grad=(()=>{const d=new Uint8Array([110,110,110,255,185,185,185,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:L2(new THREE.Color(c)),gradientMap:grad}));
+const GLOW={};const MG=c=>GLOW[c]||(GLOW[c]=new THREE.MeshBasicMaterial({color:L2(new THREE.Color(c))}));
+const INK=new THREE.MeshBasicMaterial({color:0x22201e,side:THREE.BackSide});
+let seed=o.seed||17;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+const mesh=(g,m,x,y,z,p,ink)=>{const q=new THREE.Mesh(g,m);q.position.set(x||0,y||0,z||0);q.castShadow=q.receiveShadow=true;(p||root).add(q);if(ink){const e=new THREE.Mesh(g,INK);e.scale.setScalar(1.04);q.add(e);}return q;};
+const B=(p,w,h,d,c,x,y,z,ink)=>mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c,x,y+h/2,z,p,ink);
+const CY=(p,r1,r2,h,c,x,y,z,seg,ink)=>mesh(new THREE.CylinderGeometry(r1,r2,h,seg||10),typeof c==='string'?M(c):c,x,y+h/2,z,p,ink);
+const grp=(x,y,z,ry,p)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);g.rotation.y=ry||0;(p||root).add(g);return g;};
+/* frame: local (lx,lz) -> world */
+let F={x:0,z:0,a:0};const wx=(lx,lz)=>F.x+lx*Math.cos(F.a)-lz*Math.sin(F.a),wz=(lx,lz)=>F.z+lx*Math.sin(F.a)+lz*Math.cos(F.a);
+const toL=(x,z)=>{const dx=x-F.x,dz=z-F.z,c=Math.cos(F.a),s=Math.sin(F.a);return[dx*c+dz*s,-dx*s+dz*c];};
+const solids=[],berths=[],spots={fish:[]},lamps=[],gulls=[],boats=[],ropes=[],flags=[];let P=null,D=null,pont=null,gang=null,t=0;
+const api={root,solids,berths,spots,
+  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});P=op;F={x:op.x,z:op.z,a:op.ang||0};
+    const W=op.width,Lp=op.len,HL=op.head.len,HW=op.head.width,DY=SEA+op.deck,G=grp(op.x,0,op.z,-(op.ang||0));
+    const y0=Math.max(SEA+.25,Math.min(DY,H0(op.x,op.z)));const RAMP=Math.min(6,Lp*.25);
+    const deckY=lx=>lx>=RAMP?DY:y0+(DY-y0)*(lx/RAMP);D={W,Lp,HL,HW,DY,y0,RAMP,deckY,G};
+    const bed=(lx,lz)=>Math.min(SEA-.4,H0(wx(lx,lz),wz(lx,lz)));
+    /* piles: round timber, wet green foot, a white barnacle band at the waterline, dry grey top */
+    const pile=(lx,lz,top,r)=>{r=r||.17;const b=bed(lx,lz)-.3,wet=SEA+.25;CY(G,r,r*1.06,Math.max(.05,wet-b),'#3f4a33',lx,b,lz,9);CY(G,r*1.04,r*1.04,.22,'#ddd6c0',lx,wet-.1,lz,9);
+      CY(G,r,r,Math.max(.05,top-wet-.12),'#7d6e5a',lx,wet+.12,lz,9);};
+    /* approach: piles every 3 m both sides, bearers, stringers, planks */
+    for(let lx=RAMP;lx<=Lp+.01;lx+=3)[-1,1].forEach(s=>{pile(lx,s*(W/2-.12),deckY(lx)-.32);B(G,.3,.22,W+.3,'#6a5a46',lx,deckY(lx)-.5,0);});
+    [-1,0,1].forEach(k=>{const s=new THREE.Mesh(new THREE.BoxGeometry(Lp,.16,.14),M('#5e4e3c'));s.position.set(Lp/2,(DY+y0)/2-.26,k*(W/2-.3));s.rotation.z=0;s.castShadow=true;G.add(s);});
+    /* planks: one instanced mesh, each plank across the full width, tones vary, small gaps */
+    const plank=(x1,x2,z1,z2,yAt,id)=>{const n=Math.floor((x2-x1)/.2),geo=new THREE.BoxGeometry(.18,.06,z2-z1),im=new THREE.InstancedMesh(geo,M('#ffffff'),n),m4=new THREE.Matrix4(),c=new THREE.Color();
+      for(let i=0;i<n;i++){const lx=x1+(i+.5)*.2;m4.makeTranslation(lx,yAt(lx)-.03,(z1+z2)/2);im.setMatrixAt(i,m4);const k=.82+rnd()*.24;c.set(['#b08a62','#a07c58','#bb966c','#9a7854'][i%4]).multiplyScalar(k);im.setColorAt(i,L2(c.clone()));}
+      im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.name=id;G.add(im);return im;};
+    plank(0,Lp,-W/2,W/2,deckY,'deck');
+    /* stone abutment at the shore */
+    for(let i=0;i<5;i++)for(let j=0;j<2;j++)B(G,1.1,.55,(W+2)/5-.06,['#bfb08e','#b3a483','#c9bb98'][(i+j)%3],.4+j*.2,y0-.6-j*.5,-(W+2)/2+(i+.5)*(W+2)/5);
+    /* kerbs and handrails along the approach; a gap where the head starts */
+    [-1,1].forEach(s=>{for(let lx=0;lx<Lp;lx+=2){const ya=deckY(lx),yb=deckY(Math.min(Lp,lx+2)),mid=(ya+yb)/2,len=Math.min(2,Lp-lx);
+        const k=new THREE.Mesh(new THREE.BoxGeometry(len,.12,.14),M('#6a5440'));k.position.set(lx+len/2,mid+.06,s*(W/2-.07));k.rotation.z=Math.atan2(yb-ya,len);k.castShadow=true;G.add(k);
+        CY(G,.05,.05,1.0,'#8a7a62',lx,ya,s*(W/2-.07),6);
+        const r=new THREE.Mesh(new THREE.BoxGeometry(len,.08,.1),M('#9a8468'));r.position.set(lx+len/2,mid+1.0,s*(W/2-.07));r.rotation.z=Math.atan2(yb-ya,len);r.castShadow=true;G.add(r);
+        const r2=r.clone();r2.position.y=mid+.55;G.add(r2);}});
+    /* the T-head: a wide platform on a grid of piles */
+    const hx1=Lp,hx2=Lp+HL;for(let lx=hx1;lx<=hx2+.01;lx+=3)for(let lz=-HW/2+.15;lz<=HW/2-.14;lz+=HW/4-.075){pile(lx,lz,DY-.32);}
+    for(let lx=hx1;lx<=hx2+.01;lx+=3)B(G,.3,.22,HW+.2,'#6a5a46',lx,DY-.5,0);
+    plank(hx1,hx2,-HW/2,HW/2,()=>DY,'head');
+    /* mooring piles standing above the deck at the head corners and the berth face; gulls perch on them */
+    const perch=[];const mpile=(lx,lz)=>{const b=bed(lx,lz)-.3;CY(G,.21,.23,Math.max(.1,SEA+.25-b),'#3f4a33',lx,b,lz,10);CY(G,.22,.22,.22,'#ddd6c0',lx,SEA+.15,lz,10);CY(G,.21,.21,DY+1.05-(SEA+.37),'#7d6e5a',lx,SEA+.37,lz,10,true);CY(G,.23,.21,.06,'#5a4a3a',lx,DY+1.05,lz,10);perch.push([lx,DY+1.11,lz]);solids.push([wx(lx,lz),wz(lx,lz),.3]);};
+    [[hx2+.25,-HW/2+.4],[hx2+.25,-HW/4],[hx2+.25,HW/4],[hx2+.25,HW/2-.4],[hx1+.3,-HW/2-.25],[hx1+HL/2,-HW/2-.25]].forEach(([a,b])=>mpile(a,b));
+    /* kerbs round the head, handrail on the shore-facing sides only (the end face and the pontoon side stay open for boarding) */
+    B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,-HW/2+.07);B(G,HL,.12,.14,'#6a5440',hx1+HL/2,DY,HW/2-.07);B(G,.14,.12,HW,'#6a5440',hx2-.07,DY,0);
+    [-1,1].forEach(s=>{const z1=s*W/2,z2=s*HW/2;for(let lz=Math.min(z1,z2);lz<Math.max(z1,z2)-.01;lz+=1.5){CY(G,.05,.05,1,'#8a7a62',hx1+.07,DY,lz+.75,6);}
+      const r=B(G,.1,.08,Math.abs(z2-z1),'#9a8468',hx1+.07,DY+1,(z1+z2)/2);});
+    for(let lx=hx1;lx<hx2;lx+=1.5)CY(G,.05,.05,1,'#8a7a62',lx+.75,DY,-HW/2+.07,6);B(G,HL,.08,.1,'#9a8468',hx1+HL/2,DY+1,-HW/2+.07);
+    /* bollards and tyre fenders on the berth face (the ferry ties up along x = hx2) */
+    for(let lz=-HW/2+1.2;lz<HW/2-1;lz+=2.6){CY(G,.16,.2,.42,'#2e3236',hx2-.45,DY,lz,10,true);CY(G,.24,.24,.07,'#2e3236',hx2-.45,DY+.42,lz,10);
+      const ty=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,6,12),M('#1e2022'));ty.position.set(hx2+.12,DY-.55,lz+1.3);ty.rotation.y=Math.PI/2;G.add(ty);}
+    berths.push({x:wx(hx2+2.6,0),z:wz(hx2+2.6,0),ang:(op.ang||0)+Math.PI/2,kind:'ferry'});
+    /* the shelter: posts, a pitched tin roof, benches, string lights */
+    const sx=hx1+HL*.55,sz=-HW/4-.4,S=grp(sx,DY,sz,0,G);[[-1.9,-1.3],[1.9,-1.3],[-1.9,1.3],[1.9,1.3]].forEach(([a,b])=>{CY(S,.07,.07,2.5,'#e8e2d4',a,0,b,8,true);solids.push([wx(sx+a,sz+b),wz(sx+a,sz+b),.2]);});
+    [-1,1].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(4.4,.06,1.75),M('#3f7d8a'));r.position.set(0,2.75,k*.78);r.rotation.x=k*.32;r.castShadow=true;S.add(r);});
+    B(S,4.5,.1,.1,'#e8e2d4',0,2.98,0);[-1,1].forEach(k=>{B(S,3.4,.08,.42,'#9a7854',0,.45,k*.95);B(S,3.4,.4,.06,'#9a7854',0,.53,k*1.17);[-1.5,1.5].forEach(a=>B(S,.06,.45,.4,'#5a4a3a',a,0,k*.95));});
+    const bulbs=[];for(let i=0;i<9;i++){const u=i/8,b=mesh(new THREE.SphereGeometry(.06,8,6),MG('#ffe2a0'),-1.9+u*3.8,2.45-Math.sin(u*Math.PI)*.18,0,S);bulbs.push(b);}lamps.push({bulbs,base:'#ffe2a0'});
+    spots.shelter=[wx(sx,sz),wz(sx,sz)];
+    /* ticket kiosk where the approach meets the head */
+    const kx=hx1+1.1,kz=W/2+1.6,K=grp(kx,DY,kz,0,G);B(K,1.8,2.1,1.5,'#f2ece0',0,0,0,true);B(K,2.1,.12,1.8,'#c8443a',0,2.1,0);B(K,1.0,.7,.05,'#2f4a5a',0,1.0,-.77);B(K,1.2,.08,.3,'#b07a4a',0,.95,-.85);
+    const sg=document.createElement('canvas');sg.width=256;sg.height=64;{const c=sg.getContext('2d');c.fillStyle='#1d3a6e';c.fillRect(0,0,256,64);c.fillStyle='#f6f2e8';c.font='bold 30px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('FERRY TICKETS',128,34);}
+    const st=new THREE.CanvasTexture(sg);st.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:st}));sm.position.set(0,1.85,-.77);sm.rotation.y=Math.PI;K.add(sm);
+    solids.push([wx(kx,kz),wz(kx,kz),1.1]);spots.kiosk=[wx(kx,kz-1.3),wz(kx,kz-1.3)];
+    /* lamp posts along the approach (alternate sides) and on the head */
+    const lamp=(lx,lz,y)=>{const Lg=grp(lx,y,lz,(Math.sign(lz)||1)*Math.PI/2,G);/* the arm leans in over the deck */CY(Lg,.05,.07,3.0,'#2e3a44',0,0,0,8,true);B(Lg,.5,.05,.05,'#2e3a44',.2,2.95,0);const hd=mesh(new THREE.BoxGeometry(.24,.3,.24),MG('#ffd890'),.42,2.7,0,Lg);
+      B(Lg,.22,.06,.22,'#2e3a44',.42,2.88,0);
+      /* a warm pool of light on the deck under the lamp, seen from the game's high camera at night */
+      const pool=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:L2(new THREE.Color('#ffcf80')),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.set(.42,.03,0);pool.renderOrder=3;Lg.add(pool);
+      lamps.push({bulbs:[hd],base:'#ffd890',pool});solids.push([wx(lx,lz),wz(lx,lz),.15]);};
+    for(let lx=5,k=0;lx<Lp-1;lx+=8,k++)lamp(lx,(k%2?1:-1)*(W/2-.2),deckY(lx));lamp(hx2-.6,-HW/2+.6,DY);lamp(hx2-.6,HW/2-.6,DY);
+    /* flagpole with a moving flag */
+    {const fx=hx1+.6,fz=-HW/2+.7,Fg=grp(fx,DY,fz,0,G);CY(Fg,.05,.06,6,'#f2f0ea',0,0,0,8,true);CY(Fg,.09,.09,.08,'#d8b04a',0,6,0,8);
+      const geo=new THREE.PlaneGeometry(1.6,1.0,12,4);geo.translate(.8,0,0);const cv=document.createElement('canvas');cv.width=128;cv.height=80;const c=cv.getContext('2d');
+      c.fillStyle='#2f6fb0';c.fillRect(0,0,128,80);c.fillStyle='#f6f2e8';c.fillRect(0,32,128,16);c.fillStyle='#f2c230';c.beginPath();c.arc(40,40,11,0,7);c.fill();
+      const tx=new THREE.CanvasTexture(cv);tx.encoding=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const fm=new THREE.Mesh(geo,new THREE.MeshToonMaterial({map:tx,gradientMap:grad,side:THREE.DoubleSide}));fm.position.set(.05,5.4,0);Fg.add(fm);
+      flags.push({m:fm,base:geo.attributes.position.array.slice()});solids.push([wx(fx,fz),wz(fx,fz),.15]);}
+    /* life ring, fish-cleaning table with a tap, bins, crab pots, rope coils, crates */
+    {const lx=hx1+HL-1.6,lz=-HW/2+.5;CY(G,.04,.04,1.4,'#c8443a',lx,DY,lz,6);const r=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,16),M('#f07a2a'));r.position.set(lx,DY+1.05,lz+.1);G.add(r);
+      [0,1,2,3].forEach(k=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.06,.2,.12),M('#f6f2e8'));b.position.set(lx+Math.cos(k*1.57)*.34,DY+1.05+Math.sin(k*1.57)*.34,lz+.1);b.rotation.z=k*1.57;G.add(b);});}
+    {const tx=hx1+HL-2.2,tz=HW/2-.8,T=grp(tx,DY,tz,0,G);B(T,1.6,.08,.7,'#d8dcdf',0,.9,0,true);[[-.7,-.28],[.7,-.28],[-.7,.28],[.7,.28]].forEach(([a,b])=>B(T,.06,.9,.06,'#9aa0a6',a,0,b));
+      CY(T,.03,.03,.5,'#c8ccd0',.6,.98,.25,6);B(T,.25,.04,.04,'#c8ccd0',.48,1.46,.25);CY(T,.2,.18,.6,'#2f6a4a',-1.1,0,.1,10,true);solids.push([wx(tx,tz),wz(tx,tz),.9]);
+      spots.fish.push([wx(hx1+HL-1,HW/2-.4),wz(hx1+HL-1,HW/2-.4),(op.ang||0)+Math.PI/2]);}
+    for(let i=0;i<3;i++){const px=hx1+1.6+i*.75,pz=-HW/2+1.3;const C=grp(px,DY,pz,rnd()*.5,G);CY(C,.32,.32,.5,'#2f5a6a',0,0,0,8,true);CY(C,.33,.33,.04,'#e8d070',0,.48,0,8);}
+    for(let i=0;i<2;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,6,14),M('#d8c890'));c.rotation.x=-Math.PI/2;c.position.set(hx2-1.3,DY+.06+i*.07,HW/2-2.4-i*.04);G.add(c);}
+    B(G,.6,.45,.6,'#b07a4a',hx1+2.8,DY,HW/2-1.4,true);B(G,.6,.45,.6,'#a06a3a',hx1+3.4,DY,HW/2-1.2,true);B(G,.5,.4,.5,'#b07a4a',hx1+3.05,DY+.45,HW/2-1.3,true);
+    spots.fish.push([wx(hx2-.6,-HW/4-1.2),wz(hx2-.6,-HW/4-1.2),op.ang||0],[wx(Lp*.6,-W/2+.4),wz(Lp*.6,-W/2+.4),(op.ang||0)-Math.PI/2]);
+    /* the pontoon: off the head's +z side, a hinged gangway down to it; it rides the tide and swell */
+    if(op.pontoon){const gl=4.2,pz1=HW/2+gl,pw=2.6,pl=7,px=hx1+HL/2;const Pg=grp(px,SEA+.3,pz1+pw/2,0,G);
+      B(Pg,pl,.18,pw,'#9a7c5c',0,0,0,true);for(let i=0;i<Math.floor(pl/.2);i++)B(Pg,.17,.04,pw-.1,['#b08a62','#a07c58'][i%2],-pl/2+.1+i*.2,.18,0);
+      [-2.6,0,2.6].forEach(a=>[-.8,.8].forEach(b=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.9,10),M('#2f6fb0'));d.rotation.x=Math.PI/2;d.position.set(a,-.18,b);Pg.add(d);}));
+      [-pl/2+.4,pl/2-.4].forEach(a=>[-1,1].forEach(s=>CY(Pg,.07,.09,.16,'#2e3236',a,.22,s*(pw/2-.18),8)));
+      /* guide piles the pontoon slides on */[-pl/2-.25,pl/2+.25].forEach(a=>{const lx=px+a,lz=pz1+pw/2;const b=bed(lx,lz)-.3;CY(G,.2,.22,DY+.6-b,'#7d6e5a',lx,b,lz,10,true);CY(G,.21,.21,.22,'#ddd6c0',lx,SEA+.15,lz,10);perch.push([lx,DY+.66,lz]);});
+      const Gw=grp(px,DY,HW/2,0,G);const gp=grp(0,0,0,0,Gw);B(gp,1.3,.08,gl,'#8a7a62',0,-.04,gl/2,true);[-1,1].forEach(s=>{B(gp,.05,.9,gl,'#c8ccd0',s*.62,0,gl/2);});
+      for(let i=1;i<gl/.4;i++)B(gp,1.2,.03,.05,'#6a5a46',0,.01,i*.4);
+      pont={g:Pg,px,pz:pz1+pw/2,pl,pw,y:SEA+.3,gl,gp,base:SEA+.3};gang={x:px,z:HW/2};spots.pontoon=[wx(px,pz1+pw/2),wz(px,pz1+pw/2)];
+      berths.push({x:wx(px,pz1+pw+1.4),z:wz(px,pz1+pw+1.4),ang:op.ang||0,kind:'boat'});
+      /* dinghies tied to the pontoon */
+      for(let i=0;i<(op.boats||0);i++){const bx=px-1.8+i*3.4,bz=pz1+pw+1.1+i*.2;const Bt=grp(bx,SEA,bz,(rnd()-.5)*.3,G);
+        const hull=new THREE.Mesh(new THREE.CylinderGeometry(.75,.55,.5,12,1,true),M(['#f6f2e8','#c8443a','#2f6fb0'][i%3]));hull.scale.set(2.1,1,1);hull.position.y=.12;hull.castShadow=true;Bt.add(hull);
+        B(Bt,2.6,.06,1.0,'#9a7854',0,.12,0);B(Bt,.3,.05,1.2,'#b08a62',.3,.3,0);B(Bt,.3,.05,1.2,'#b08a62',-.6,.3,0);CY(Bt,.03,.03,.3,'#2e3236',-1.4,.3,0,6);
+        const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:L2(new THREE.Color('#e8dcc0'))}));G.add(ln);
+        boats.push({g:Bt,x:bx,z:bz,ph:rnd()*6,a0:Bt.rotation.y,cleat:[bx,pz1+pw-.2],line:ln});}}
+    /* gulls on the pile tops: they sit, preen, now and then take off, circle the head and come back */
+    const gb=new THREE.SphereGeometry(.13,10,8),gw=new THREE.BoxGeometry(.34,.02,.12);
+    for(let i=0;i<Math.min(op.gulls||0,perch.length);i++){const p=perch[(i*2)%perch.length];const Gl=grp(p[0],p[1],p[2],rnd()*6,G);const b=mesh(gb,M('#f6f6f2'),0,.1,0,Gl);b.scale.set(1.5,1,1);
+      mesh(new THREE.SphereGeometry(.08,8,6),M('#f6f6f2'),.17,.2,0,Gl);const bk=mesh(new THREE.ConeGeometry(.025,.1,5),M('#e8b030'),.27,.19,0,Gl);bk.rotation.z=-Math.PI/2;
+      const w1=mesh(gw,M('#a8b0b6'),-.02,.14,.12,Gl),w2=mesh(gw,M('#a8b0b6'),-.02,.14,-.12,Gl);[-.04,.04].forEach(z=>CY(Gl,.012,.012,.1,'#e8b030',0,0,z,4));
+      gulls.push({g:Gl,home:p,w1,w2,st:'sit',tm:3+rnd()*14,ph:rnd()*6,cx:hx1+HL/2,cz:0,r:6+rnd()*5,dir:rnd()<.5?-1:1});}
+    spots.end=[wx(hx2-1,0),wz(hx2-1,0)];spots.shore=[wx(-1.5,0),wz(-1.5,0)];
+    return api;},
+  /* where Kip can stand: the approach (inside the rails), the head, the gangway and the pontoon; null elsewhere */
+  h(x,z){if(!D)return null;const[lx,lz]=toL(x,z),{W,Lp,HL,HW,DY,deckY}=D,m=.28;
+    if(lx>=-.6&&lx<=Lp&&Math.abs(lz)<=W/2-m)return deckY(Math.max(0,lx));
+    if(lx>=Lp&&lx<=Lp+HL-.15&&Math.abs(lz)<=HW/2-m)return DY;
+    if(pont){const gx=pont.px;if(Math.abs(lx-gx)<=.55&&lz>=HW/2-m&&lz<=HW/2+pont.gl){const u=(lz-HW/2)/pont.gl;return DY+(pont.y+.2-DY)*Math.max(0,u);}
+      if(Math.abs(lx-pont.px)<=pont.pl/2-.15&&Math.abs(lz-pont.pz)<=pont.pw/2-.15)return pont.y+.2;}
+    return null;},
+  tick(dt,op){if(!D)return;op=op||{};t+=dt;const dark=op.dark||0,wind=op.wind==null?.5:op.wind;
+    /* tide (slow) + swell: the pontoon rides it, the gangway tilts to meet it */
+    const swell=(x,z)=>Math.sin(t*1.1+x*.35)*.05+Math.sin(t*.7+z*.5)*.04,tide=Math.sin(t*.05)*.18;
+    if(pont){pont.y=pont.base+tide+swell(pont.px,pont.pz);pont.g.position.y=pont.y;pont.g.rotation.z=Math.sin(t*.9)*.012;pont.g.rotation.x=Math.sin(t*.8+1)*.01;
+      const dy=(pont.y+.2)-D.DY;pont.gp.rotation.x=Math.atan2(-dy,pont.gl)*-1;pont.gp.scale.z=Math.hypot(pont.gl,dy)/pont.gl;}
+    /* boats bob, swing a little on their lines; the rope follows */
+    boats.forEach(b=>{const y=SEA+tide+swell(b.x,b.z)*1.6;b.g.position.y=y;b.g.rotation.z=Math.sin(t*1.3+b.ph)*.06;b.g.rotation.x=Math.sin(t*.9+b.ph)*.04;b.g.rotation.y=b.a0+Math.sin(t*.13+b.ph)*.12;
+      const bow=new THREE.Vector3(-1.4,.3,0).applyEuler(b.g.rotation).add(b.g.position),cl=new THREE.Vector3(b.cleat[0],(pont?pont.y:SEA)+.3,b.cleat[1]),P=b.line.geometry.attributes.position;
+      for(let i=0;i<4;i++){const u=i/3,v=bow.clone().lerp(cl,u);v.y-=Math.sin(u*Math.PI)*.18;P.setXYZ(i,v.x,v.y,v.z);}P.needsUpdate=true;});
+    /* flag ripples with the wind */
+    flags.forEach(f=>{const p=f.m.geometry.attributes.position,b=f.base;for(let i=0;i<p.count;i++){const x=b[i*3],y=b[i*3+1];const a=x/1.6;p.setZ(i,Math.sin(t*(4+wind*4)-x*3.2+y*.8)*.16*a*(.4+wind));p.setY(i,y-a*a*.18*(1-wind));}p.needsUpdate=true;f.m.geometry.computeVertexNormals();});
+    /* lamps: off by day, warm at dusk and night, a soft flicker on the string lights */
+    lamps.forEach((l,k)=>{const c=new THREE.Color(l.base);const on=Math.min(1,Math.max(0,dark*1.3-.1));const f=on*(.85+.15*Math.sin(t*7+k*2.3)*(l.bulbs.length>1?1:.2));
+      const col=new THREE.Color('#5a5448').lerp(c,f);l.bulbs.forEach(b=>{if(b.material.__own!==b){b.material=b.material.clone();b.material.__own=b;}b.material.color.copy(L2(col));});if(l.pool)l.pool.material.opacity=.42*f;});
+    /* gulls */
+    gulls.forEach(g=>{g.tm-=dt;if(g.st==='sit'){g.w1.rotation.x=.05;g.w2.rotation.x=-.05;g.g.rotation.y+=Math.sin(t*.7+g.ph)*.002;if(g.tm<0){g.st='fly';g.tm=7+rnd()*7;g.a=Math.atan2(g.home[2]-g.cz,g.home[0]-g.cx);}}
+      else if(g.st==='fly'){g.a+=dt*.55*g.dir;const x=g.cx+Math.cos(g.a)*g.r,z=g.cz+Math.sin(g.a)*g.r,y=D.DY+3.5+Math.sin(t*.8+g.ph)*.6;g.g.position.set(x,y,z);g.g.rotation.y=-g.a-g.dir*Math.PI/2;
+        const f=Math.sin(t*12+g.ph)*.7;g.w1.rotation.x=f;g.w2.rotation.x=-f;if(g.tm<0)g.st='home';}
+      else{const p=g.g.position,d=Math.hypot(g.home[0]-p.x,g.home[2]-p.z);const s=Math.min(1,dt*1.6);p.x+=(g.home[0]-p.x)*s;p.z+=(g.home[2]-p.z)*s;p.y+=(g.home[1]-p.y)*s;
+        const f=Math.sin(t*14+g.ph)*.5;g.w1.rotation.x=f;g.w2.rotation.x=-f;if(d<.05){g.st='sit';g.tm=6+rnd()*16;p.set(g.home[0],g.home[1],g.home[2]);}}});}};
+return api;}
+window.WHARF_ENGINE={create};})();
+</script>
+<script>
+(()=>{const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd3ea);const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.3,800);cam.position.set(-4,24,36);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(4,0,4);ctl.maxPolarAngle=1.48;ctl.enableDamping=true;
+const hemi=new THREE.HemisphereLight(0xbfe4ff,0x8a7a58,.5),sun=new THREE.DirectionalLight(0xfff2dc,1.05);sun.position.set(-30,45,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-50;sc.right=sc.top=50;sc.far=200;scene.add(hemi,sun,sun.target);
+const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);};const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v;};
+const fbm=(x,y)=>{let s=0,a=.5;for(let o=0;o<4;o++){s+=vn(x,y)*a;x*=2.03;y*=2.03;a*=.5;}return s;};
+const H=(x,z)=>{const coast=-14+Math.sin(z*.07)*5+fbm(z*.05,3)*6,d=x-coast;let h;if(d<0)h=-Math.min(-d,8)*.18-Math.max(0,-d-8)*.05;else h=Math.min(d,5)*.22+(fbm(x*.06,z*.06)-.4)*1.4*Math.min(1,d/8);h+=Math.max(0,x-22)*.5*fbm(z*.08,9);return h;};
+const PATHS=[{pts:[[-10,-30],[-6,-14],[-4,0],[2,10],[6,30]],w:1.1,kind:'path'},{pts:[[-4,0],[8,2],[20,-2],[30,0]],w:.9,kind:'path'},{pts:[[-2,-30],[2,-16],[6,-6],[10,4],[14,16],[16,30]],w:1.3,kind:'lane'}];
+const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz||1e-6;let t=((x-a[0])*vx+(z-a[1])*vz)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-vx*t,z-a[1]-vz*t);};
+const nearPath=(x,z,m)=>PATHS.some(p=>{for(let i=1;i<p.pts.length;i++)if(segD(x,z,p.pts[i-1],p.pts[i])<p.w/2+(m||0))return true;return false;});
+const kind=(x,z)=>{const h=H(x,z);if(h<0)return'water';if(nearPath(x,z,.3))return'path';if(h<.9)return'sand';return'grass';};
+const ctlBox=document.getElementById('ctl');const ui=h=>{const d=document.createElement('div');d.innerHTML=h;ctlBox.appendChild(d);return d;};const frames=[];const onFrame=f=>frames.push(f);
+document.getElementById('bTop').onclick=()=>{cam.position.set(4,60,8);ctl.target.set(4,0,4);};document.getElementById('bLow').onclick=()=>{cam.position.set(-6,3,14);ctl.target.set(2,1,0);};
+let renderFn=null;const setRender=f=>{renderFn=f;};
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();});
+/* Wharf Engine lab: the shared island test coast, the Water Sea Engine round the piles, and the wharf running out to sea.
+   Kip walks it for real: W A S D / arrows (or drag the stick), he stands on the deck, the ramp, the gangway and the pontoon,
+   and stops at the rails and the water's edge. Night, wind and tide sliders; 'Follow Kip' camera. */
+const T=TerrainEngine.create({size:[150,90],center:[-20,0],res:.4,heightAt:H,seaLevel:0,paths:PATHS});scene.add(T.mesh);
+const sea=WaterSea.create({renderer:R,scene,camera:cam,heightAt:H,size:200,ground:null,level:0});sea.setSun(sun.position.clone(),sun.color.clone(),new THREE.Color(0x9fd3ea));
+const sx=-10.5,sz=4;const W=WHARF_ENGINE.create({heightAt:H,seaLevel:0});W.build({x:sx,z:sz,ang:Math.PI,len:26,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:6});scene.add(W.root);
+/* Kip at game height (2.3) */
+let kip=null;try{kip=ANIME_CHARS.create(ANIME_CHARS.CAST.kip,{});kip.root.scale.setScalar(2.3/1.55);kip.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(kip.root);}catch(e){console.warn(e);}
+const P={x:sx+3,z:sz,a:Math.PI/2,spd:0};const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=1;});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=0;});
+const yAt=(x,z)=>{const w=W.h(x,z);if(w!=null)return w;const g=H(x,z);return g>-.05?g:null;/* water: not walkable */};
+const blockedAt=(x,z)=>{if(yAt(x,z)==null)return true;for(const s of W.solids)if(Math.hypot(x-s[0],z-s[1])<s[2]+.25)return true;return false;};
+let night=0,wind=.5,follow=true;
+ui('<div style="margin-top:6px">Kip: <b>W A S D</b> or arrows</div><label>🌙 Night <input type="range" id="wN" min="0" max="1" step=".05" value="0"></label><label>💨 Wind <input type="range" id="wW" min="0" max="1" step=".05" value=".5"></label><label><input type="checkbox" id="wF" checked> Follow Kip</label><div id="wInfo" style="opacity:.8"></div>');
+document.getElementById('wN').oninput=e=>{night=+e.target.value;hemi.intensity=.5-.38*night;sun.intensity=1.05-.9*night;scene.background.setRGB(.62-.5*night,.83-.66*night,.92-.62*night);};
+document.getElementById('wW').oninput=e=>{wind=+e.target.value;};document.getElementById('wF').onchange=e=>{follow=e.target.checked;};
+cam.position.set(sx-20,14,sz+20);ctl.target.set(sx-16,1,sz);
+onFrame((t,dt)=>{W.tick(dt,{dark:night,wind});
+  const f=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),r=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);
+  /* camera-relative movement */const cf=new THREE.Vector3();cam.getWorldDirection(cf);cf.y=0;cf.normalize();const cr=new THREE.Vector3(-cf.z,0,cf.x);
+  const mv=cf.multiplyScalar(f).add(cr.multiplyScalar(r));const m=mv.length();let moving=0;
+  if(m>.01){mv.normalize();const st=dt*3.2,nx=P.x+mv.x*st,nz=P.z+mv.z*st;P.a=Math.atan2(mv.x,mv.z);
+    if(!blockedAt(nx,nz)){P.x=nx;P.z=nz;moving=1;}else if(!blockedAt(nx,P.z)){P.x=nx;moving=1;}else if(!blockedAt(P.x,nz)){P.z=nz;moving=1;}}
+  const y=yAt(P.x,P.z);if(kip){kip.root.position.set(P.x,y==null?0:y,P.z);kip.root.rotation.y=P.a;kip.update(dt,moving);}
+  if(follow){const tx=P.x,tz=P.z,ty=(y||0)+1;ctl.target.lerp(new THREE.Vector3(tx,ty,tz),Math.min(1,dt*4));const off=new THREE.Vector3(0,9,12);cam.position.lerp(new THREE.Vector3(tx+off.x,ty+off.y,tz+off.z),Math.min(1,dt*3));}
+  const on=W.h(P.x,P.z);document.getElementById('wInfo').textContent=on!=null?'On the wharf · deck height '+on.toFixed(2):'On land';});
+setRender(t=>sea.render(t));window.__W=W;window.__P=P;
+
+let fr=0,ft=performance.now(),last=performance.now();const fe=document.getElementById('fps');(function loop(){requestAnimationFrame(loop);ctl.update();const now=performance.now(),t=now/1000,dt=Math.min(.1,(now-last)/1000);last=now;frames.forEach(f=>f(t,dt));
+  if(renderFn)renderFn(t);else R.render(scene,cam);fr++;if(now-ft>1000){fe.textContent=fr+' fps';fr=0;ft=now;}})();})();
+</script></body></html>
