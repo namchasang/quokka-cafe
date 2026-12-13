@@ -1,7 +1,7 @@
 // ---------- Account, cloud save, world ranking and the Quokka Shop (moved over from Magpie Madness, Paul Nov 2026) ----------
 // Look Lab ?acct or ?lab until ACCT_LIVE is true. Needs supabase/qc_accounts_rank_shop.sql run once and Google sign-in turned on in Supabase.
 // Sign-in uses Supabase Auth over plain fetch (no library): Google -> back to the game with tokens in the address hash.
-const ACCT_LIVE=false;const ACCT_ON=ACCT_LIVE||/[?&#](acct|lab)\b/.test(location.search+location.hash);
+const ACCT_LIVE=true;/* live for every player (Paul, 13 Dec 2026: 'เปิดระบบบัญชีให้ผู้เล่นทุกคนเลย') */const ACCT_ON=ACCT_LIVE||/[?&#](acct|lab)\b/.test(location.search+location.hash);
 const SHOP_LINKS={supporter:'',island:'',tip:'https://buy.stripe.com/cNieVdaRKdZ449D43Mcwg01'};// Payhip product links go here once the products exist
 const PACKS={supporter:{name:'Supporter Pack',price:'A$4.99',coins:20000,items:[['apron','sup'],['hat','captain']],desc:'Gold supporter apron, a captain’s cap, 20,000 coins and a ★ next to your name on the world ranking. Thank you!'},
   island:{name:'Island Style Pack',price:'A$1.99',coins:0,items:[['apron','hibiscus'],['acc','lei']],desc:'A hibiscus apron and a flower lei for Kip.'}};

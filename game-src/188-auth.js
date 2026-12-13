@@ -77,5 +77,8 @@ function renderAcct(){const T=$('#acTabs'),B=$('#acBody');T.innerHTML='';B.inner
   B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoying the café? A small tip helps Paul keep making Quokka Café and Friends.'));
   B.appendChild(acBtn('♥ Tip the developer',()=>{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;},true));}
 acBuild();// the panel must exist before showOverlay/hideOverlays touch it
+/* the website's 'Sign in to save' button opens play/?signin: open the account panel once the game runs (Paul, 13 Dec 2026) */
+if(ACCT_ON&&/[?&]signin\b/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])signin\b&?/,'$1').replace(/[?&]$/,'')+location.hash);}catch(e){}
+  const iv=setInterval(()=>{if(typeof running!=='undefined'&&running&&!overlay){clearInterval(iv);try{openAcct();}catch(e){}}},800);setTimeout(()=>clearInterval(iv),300000);}
 if(ACCT_ON){const b=$('#acctBtn');if(b){b.hidden=false;b.onclick=()=>openAcct();}if(AUTH.fresh)setTimeout(()=>{if(running)toast('✓ Signed in. Your café now saves to the cloud.',3.5);authRefreshMe();},4000);else if(AUTH.s)setTimeout(authRefreshMe,6000);}
 

@@ -18843,7 +18843,7 @@ function tex3Scene(){tex3Scene.done=true;const V3=new THREE.Vector3(),cache=new 
 // ---------- Account, cloud save, world ranking and the Quokka Shop (moved over from Magpie Madness, Paul Nov 2026) ----------
 // Look Lab ?acct or ?lab until ACCT_LIVE is true. Needs supabase/qc_accounts_rank_shop.sql run once and Google sign-in turned on in Supabase.
 // Sign-in uses Supabase Auth over plain fetch (no library): Google -> back to the game with tokens in the address hash.
-const ACCT_LIVE=false;const ACCT_ON=ACCT_LIVE||/[?&#](acct|lab)\b/.test(location.search+location.hash);
+const ACCT_LIVE=true;/* live for every player (Paul, 13 Dec 2026: 'เปิดระบบบัญชีให้ผู้เล่นทุกคนเลย') */const ACCT_ON=ACCT_LIVE||/[?&#](acct|lab)\b/.test(location.search+location.hash);
 const SHOP_LINKS={supporter:'',island:'',tip:'https://buy.stripe.com/cNieVdaRKdZ449D43Mcwg01'};// Payhip product links go here once the products exist
 const PACKS={supporter:{name:'Supporter Pack',price:'A$4.99',coins:20000,items:[['apron','sup'],['hat','captain']],desc:'Gold supporter apron, a captain’s cap, 20,000 coins and a ★ next to your name on the world ranking. Thank you!'},
   island:{name:'Island Style Pack',price:'A$1.99',coins:0,items:[['apron','hibiscus'],['acc','lei']],desc:'A hibiscus apron and a flower lei for Kip.'}};
@@ -26899,6 +26899,9 @@ function renderAcct(){const T=$('#acTabs'),B=$('#acBody');T.innerHTML='';B.inner
   B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoying the café? A small tip helps Paul keep making Quokka Café and Friends.'));
   B.appendChild(acBtn('♥ Tip the developer',()=>{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;},true));}
 acBuild();// the panel must exist before showOverlay/hideOverlays touch it
+/* the website's 'Sign in to save' button opens play/?signin: open the account panel once the game runs (Paul, 13 Dec 2026) */
+if(ACCT_ON&&/[?&]signin\b/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])signin\b&?/,'$1').replace(/[?&]$/,'')+location.hash);}catch(e){}
+  const iv=setInterval(()=>{if(typeof running!=='undefined'&&running&&!overlay){clearInterval(iv);try{openAcct();}catch(e){}}},800);setTimeout(()=>clearInterval(iv),300000);}
 if(ACCT_ON){const b=$('#acctBtn');if(b){b.hidden=false;b.onclick=()=>openAcct();}if(AUTH.fresh)setTimeout(()=>{if(running)toast('✓ Signed in. Your café now saves to the cloud.',3.5);authRefreshMe();},4000);else if(AUTH.s)setTimeout(authRefreshMe,6000);}
 
 // ---------- The player's built island rides along in the cloud saves (Look Lab ?ibcloud, nightly feature loop 18 Nov 2026) ----------
