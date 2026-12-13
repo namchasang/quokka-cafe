@@ -76,7 +76,32 @@ const GEMP=[{id:'p1',name:'Handful',n:120,aud:'1.99'},{id:'p2',name:'Small pouch
 GAR.data={RIDES,CARSL,INT,BOATSL,SETS,GEMP};
 // ---------- state ----------
 const G0=()=>S.garage||(S.garage={look:'bike',int:'int_wood',own:{}});
-const ownsRide=id=>id==='bike'?!!S.ownBike:id==='ebike'?S.ownBike==='ebike':!!G0().own[id];
+// ---------- gems (round 2, Paul 13 Dec 2026 'ทำระบบจ่ายเพชรจริงต่อเลย'): Stripe Payment Links + the gem balance on the server ----------
+// supabase/qc_gems.sql (qc_accounts.gems, qc_gem_items prices, qc_gem_spend, qc_gem_credit) + Edge Function supabase/functions/qc-stripe-webhook.
+// A pack opens its Payment Link with ?client_reference_id=<Supabase user id>; the webhook credits the gems; the game polls qc_me.
+// Owned gem items live in qc_accounts.owned (server), never in localStorage. Only items Kip can use in the world are for sale:
+// rides (ride_<id>) and decor sets (set_<id>); cars, boats and van bedrooms stay 'coming soon' until they work in the world.
+const GEM_LINKS={p1:'',p2:'',p3:'',p4:'',p5:'',pw:''};/* Stripe Payment Link URLs (https://buy.stripe.com/...), filled in once Paul makes them */
+const ME=()=>{try{return AUTH.me||null;}catch(e){return null;}},SIGNED=()=>{try{return !!(AUTH.s&&AUTH.user&&AUTH.user.id);}catch(e){return false;}};
+const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();return !!(m&&m.owned&&m.owned[k]);};
+const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
+const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
+async function refreshMe(){try{if(SIGNED())await authRefreshMe();}catch(e){}syncOwned();if(GAR.open)drawAll();}
+function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;});}catch(e){}}
+setInterval(syncOwned,3000);
+let pollT=0;function poll(before){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;await refreshMe();if(gemBal()>before){clearInterval(pollT);toast('💎 '+(gemBal()-before).toLocaleString()+' gems added. Thank you!',3.2);}else if(n>45)clearInterval(pollT);},4000);}
+async function spend(tab,it){const k=gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
+  if(gemBal()<it.gem){toast('Not enough gems yet: '+it.name+' costs '+it.gem+'.',2.6);GAR.tab='gem';sel=GEMP[2];drawAll();stage();return;}
+  try{const j=await acRpc('qc_gem_spend',{p_item:k});
+    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':'!'),2.8);}
+    else toast(j&&j.reason==='gems'?'Not enough gems.':j&&j.reason==='signin'?'Please sign in again.':'Could not buy that right now.',2.6);}
+  catch(e){toast('The shop could not be reached. Try again soon.',2.6);}drawAll();}
+function buyPack(it){const url=GEM_LINKS[it.id];if(!url)return;if(!SIGNED()){signIn('Sign in with Google first so the gems land on your account.');return;}
+  const u=AUTH.user,q='client_reference_id='+encodeURIComponent(u.id)+(u.email?'&prefilled_email='+encodeURIComponent(u.email):'');
+  let w=null;try{w=window.open(url+(url.includes('?')?'&':'?')+q,'_blank');if(w)w.opener=null;}catch(e){}if(!w)location.href=url+(url.includes('?')?'&':'?')+q;
+  toast('Finish paying in the new tab. Your gems arrive here a few seconds after.',3.4);poll(gemBal());}
+addEventListener('focus',()=>{if(GAR.open)refreshMe();});
+const ownsRide=id=>id==='bike'?!!S.ownBike:id==='ebike'?S.ownBike==='ebike':(!!G0().own[id]||srvOwn('ride_'+id));
 // ---------- prices and packs that change while the shop is on (Paul's decisions, 13 Dec 2026) ----------
 try{if(typeof DEALER_STOCK!=='undefined')DEALER_STOCK.forEach(r=>{if(r[0]==='camper')r[1]=5000;});}catch(e){}
 try{if(typeof PACKS!=='undefined'&&PACKS.supporter){PACKS.supporter.coins=0;PACKS.supporter.gems=330;PACKS.supporter.desc='Gold supporter apron, a captain’s cap, 330 gems and a ★ next to your name on the world ranking. Thank you!';}}catch(e){}
@@ -134,21 +159,21 @@ const LIST=()=>({ride:RIDES,car:CARSL,boat:BOATSL,deco:SETS,gem:GEMP}[GAR.tab]);
 let sel=null,inside=false;
 const price=it=>it.free?'Free':it.coin?COINI+' '+it.coin.toLocaleString():it.gem?GEMI+' '+it.gem:it.aud?'A$'+it.aud:'';
 function drawTabs(){Q('.tabs').innerHTML=TABS.map(([k,n])=>'<button data-t="'+k+'" class="'+(GAR.tab===k?'on':'')+'">'+n+'</button>').join('');}
-function drawGrid(){Q('.grid').innerHTML=LIST().map(it=>{const own=GAR.tab==='ride'&&ownsRide(it.id);return '<button class="it'+(sel===it?' on':'')+'" data-id="'+it.id+'"><img src="'+BASE+'thumbs/'+it.id+'.webp" alt=""><b>'+it.name+'</b><s>'+(own?'✓ Yours':price(it))+'</s></button>';}).join('');}
+function drawGrid(){Q('.grid').innerHTML=LIST().map(it=>{const own=GAR.tab==='ride'?ownsRide(it.id):GAR.tab==='deco'?srvOwn(gKey('deco',it.id)):false;return '<button class="it'+(sel===it?' on':'')+'" data-id="'+it.id+'"><img src="'+BASE+'thumbs/'+it.id+'.webp" alt=""><b>'+it.name+'</b><s>'+(own?'✓ Yours':price(it))+'</s></button>';}).join('');}
 function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pick something to see it on the stand. Drag to turn it.</p>';return;}
   let h='<h3>'+it.name+'</h3><p>'+(it.d||it.note||'')+'</p>';const B=[];
   if(GAR.tab==='ride'){const own=ownsRide(it.id),cur=(G0().look||'bike')===it.id;
     if(it.free&&!S.ownBike)B.push('<button data-a="free">Get your free island bike</button>');
     else if(it.coin&&!own)B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');
     if(own)B.push('<button data-a="use" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Riding this one':'Ride this one')+'</button>');
-    if(it.gem){B.push('<button data-a="try" class="alt">'+(GAR.trial===it.id?'Stop the test ride':'Test ride today')+'</button>');B.push('<button disabled>'+GEMI+' '+it.gem+' · gems coming soon</button>');}}
+    if(it.gem&&!own){B.push('<button data-a="try" class="alt">'+(GAR.trial===it.id?'Stop the test ride':'Test ride today')+'</button>');B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}}
   else if(GAR.tab==='car'&&it.id==='van'){h+='<div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
     B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else B.push('<button disabled>In the story · chapter 11</button>');}
-  else if(GAR.tab==='deco'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push('<button disabled>'+GEMI+' '+it.gem+' · gems coming soon</button>');}
-  else if(GAR.tab==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push('<button disabled>A$'+it.aud+' · checkout coming soon</button>');}
-  else B.push('<button disabled>'+price(it)+' · gems coming soon</button>');
+  else if(GAR.tab==='deco'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
+  else if(GAR.tab==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
+  else B.push('<button disabled>'+price(it)+' · coming to the island soon</button>');
   C.innerHTML=h+'<div class="row">'+B.join('')+'</div>';}
-function drawBal(){Q('.bal').textContent=COINI+' '+(S.coins||0).toLocaleString()+'   '+GEMI+' 0';}
+function drawBal(){Q('.bal').textContent=COINI+' '+(S.coins||0).toLocaleString()+'   '+GEMI+' '+gemBal().toLocaleString();}
 function drawAll(){drawTabs();drawGrid();drawCard();drawBal();}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('x')){close();return;}
@@ -161,6 +186,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(a==='use'){G0().look=sel.id;GAR.trial=null;}
   if(a==='try'){GAR.trial=GAR.trial===sel.id?null:sel.id;if(GAR.trial&&!S.ownBike)toast('Test ride: get the free island bike first to hop on.',3);}
   if(a==='inside')inside=!inside;
+  if(a==='gbuy'){spend(GAR.tab,sel);return;}
+  if(a==='pack'){buyPack(sel);return;}
   try{save();}catch(er){}drawAll();stage();});
 // ---------- the 3D stand ----------
 let SC=null,CAM=null,STAND=null,ITEM=null,KIP=null,yaw=-.6,raf=0,lastT=0,drag=null,fit=4,fitY=1,bgK='';
@@ -195,9 +222,9 @@ const grab=e=>{if(!GAR.open||(e.target.closest&&e.target.closest('.pan,.x,.hd,.b
 ov.addEventListener('pointerdown',grab);renderer.domElement.addEventListener('pointerdown',grab);
 addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012;});addEventListener('pointerup',()=>{if(drag)GAR.lastDrag=performance.now();drag=null;});ov.style.touchAction='none';
 function open(tab){if(typeof running!=='undefined'&&!running)return;try{hideOverlays();}catch(e){}if(!SC)build();if(tab)GAR.tab=tab;sel=LIST()[0];inside=false;
-  GAR.open=true;overlay='gar';ov.hidden=false;renderer.domElement.classList.add('garCv');document.body.classList.add('garOn');drawAll();stage();lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+  refreshMe();GAR.open=true;overlay='gar';ov.hidden=false;renderer.domElement.classList.add('garCv');document.body.classList.add('garOn');drawAll();stage();lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 function close(){GAR.open=false;cancelAnimationFrame(raf);ov.hidden=true;document.body.classList.remove('garOn');renderer.domElement.classList.remove('garCv');if(overlay==='gar')overlay=null;}
-GAR.open_=open;GAR.qa=()=>({run:typeof running!=='undefined'&&running,ov:overlay,coins:S.coins,ownBike:S.ownBike,g:S.garage,dealer:typeof DEALER_STOCK!=='undefined'?DEALER_STOCK.map(r=>r.join(':')).join(' '):'',ride:(()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);return e?{look:e.__gar,vis:e.model.visible,kip:!!e.__kip,bike:!!player.bike}:null;}catch(er){return 'x';}})(),packs:typeof DECOKIT!=='undefined'?Object.keys(DECOKIT.PACKS).join(','):''});
+GAR.open_=open;GAR.links=GEM_LINKS;GAR.qa=()=>({gems:gemBal(),signed:SIGNED(),run:typeof running!=='undefined'&&running,ov:overlay,coins:S.coins,ownBike:S.ownBike,g:S.garage,dealer:typeof DEALER_STOCK!=='undefined'?DEALER_STOCK.map(r=>r.join(':')).join(' '):'',ride:(()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);return e?{look:e.__gar,vis:e.model.visible,kip:!!e.__kip,bike:!!player.bike}:null;}catch(er){return 'x';}})(),packs:typeof DECOKIT!=='undefined'?Object.keys(DECOKIT.PACKS).join(','):''});
 GAR.qaRide=id=>{try{const q=IW(0,7);player.x=q.x;player.z=q.z;}catch(e){}S.ownBike=S.ownBike||'cruiser';G0().look=id;GAR.trial=null;player.bike=true;overlay=null;};GAR.qaFree=()=>{overlay=null;};GAR.close=close;GAR.sel=id=>{sel=LIST().find(i=>i.id===id)||sel;drawAll();return stage();};GAR.inside=v=>{inside=!!v;return stage();};
 // ---------- ways in: a Garage button on the right (Look Lab), Café HQ's 'Decorate your café' box, #garage opens it once the game runs ----------
 // ---------- the Shop button in the ring menu (part 188-hud2) opens this chooser (Paul, 13 Dec 2026) ----------
