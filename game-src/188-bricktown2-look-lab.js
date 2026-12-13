@@ -20,7 +20,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const RG=new THREE.Group();R0.add(RG);const N=RoadEngine.create(Object.assign({scene:RG,heightAt:g1,smooth:true,maxGrade:.06},G0));
   const MAIN=[[-58,6],[-24,6],[4,6]],CROSS=[[-24,-30],[-24,6],[-24,30]],HAUL=[[4,6],[16,24],[40,22],[PIT.mouth[0]-CX*0+0,PIT.mouth[1]]];
   N.road(MAIN,{type:'street',footpath:true});N.road(CROSS,{type:'street',footpath:true});N.road([[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]],{type:'lane',color:'#b88a5e'});
-  N.road([[-24,-24],[-38,-24]],{type:'lane',color:'#b88a5e'});
+  N.road([[-24,-21],[-38,-21]],{type:'lane',color:'#b88a5e'});/* the station forecourt lane, clear of the station verandah (Paul, 13 Dec 2026: 'ตึกไม่ให้ขวางถนน') */
   N.build();const g2=(x,z)=>N.groundAt?N.groundAt(x,z,g1(x,z)):g1(x,z);
   /* road works at Brick Town's unfinished road ends only (Paul, 13 Dec 2026: 'ขึ้นเกมได้: roadworks เฉพาะ brick town map'); the haul lane into the pit is a real end */
   try{if(N.roadWorks&&!/[?&#]noroadworks\b/.test(location.search+location.hash)){N.roadWorks({endOk:(x,z)=>Math.hypot(x-PIT.mouth[0],z-PIT.mouth[1])<6});setTimeout(()=>{try{N.fixMirror&&N.fixMirror();}catch(e){}},2000);}}catch(e){console.warn('brick2 roadworks',e);}
@@ -36,20 +36,27 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   const bld=(o)=>{let g=null;try{g=BK.build(o);}catch(e){console.warn('brick2 bld',e);}if(g){solidsB.push(g);BODY.push(o);if(o.sign)SHOPS.push({sign:o.sign,x:o.x,z:o.z,rot:o.rot||0,d:o.d||5});}return g;};
   const WALL=['#e9c99a','#d98f6a','#f0dfc0','#c96b4c','#e6b98a','#f3e6cf','#d7a06f'],AW=['#b34a32','#3e7d5c','#2f6f9a','#e8a33a'];
   const SIGNS=['GENERAL STORE','RED DIRT CAFE','HARDWARE','BAKERY','MINERS ARMS','PICK & SHOVEL','POST OFFICE','DRAPERY','CHEMIST','NEWSAGENT'];let si=0;
-  for(let i=0;i<9;i++){const x=-52+i*5.2;if(Math.abs(x+24)<4)continue;
-    bld({x,z:.2,rot:0,w:4.6,d:5,floors:1+(i%3===1?1:0),style:i%2?'shop':'heritage',wall:WALL[i%7],roof:'flat',verandah:true,awning:AW[i%4],sign:SIGNS[si++%SIGNS.length]});
-    if(x>-36&&x<-26)continue;/* the hotel's corner */bld({x,z:11.8,rot:Math.PI,w:4.6,d:5,floors:1,style:i%2?'heritage':'shop',wall:WALL[(i+3)%7],roof:'flat',verandah:true,awning:AW[(i+1)%4],sign:SIGNS[si++%SIGNS.length]});}
-  bld({x:-31,z:12.4,rot:Math.PI,w:8,d:6,floors:2,style:'pub',wall:'#e3c08c',roof:'hip',roofColor:'#b34a32',verandah:true,sign:'COMMERCIAL HOTEL'});
+  /* Goldfields main street (Paul, 13 Dec 2026: his photos of an old WA gold-rush main street, 'ปรับ architecture ตึกเป็นตามรูป reference'):
+     Building Kit 'goldfields' shops with double verandahs over the footpath, the corner hotel with a domed tower, the town hall with a clock
+     tower. Every front stands back so its verandah posts sit on the footpath, never on the road (the street is 3 m of road + 1.3 m footpaths),
+     and nothing overlaps (checked by tools/qa-brick-layout.mjs). */
+  const VR=['#b34a32','#2f6a4a','#2f5a8a','#7a8088'],PED=['curve','tri','curve','flat'];
+  /* the far row (z -0.4, facing the camera) is two storeys; the near row (z 12.4, between the camera and the street) stays one storey so the
+     game camera still sees Kip and the street over it (lesson: tall things on the camera side hide Kip) */
+  for(let i=0;i<9;i++){const x=-52+i*5.2;if(Math.abs(x+24)<4.8)continue;
+    if(i!==4&&i<7)bld({x,z:-.4,rot:0,w:4.8,d:5,floors:i%4===2?1:2,style:'goldfields',wall:WALL[i%7],brick:i%3===2,ped:PED[i%4],vroof:VR[i%4],post:i%2?'#2f4a3a':'#f3e8cf',lace:i%2?'#2f4a3a':'#f3e8cf',sign:SIGNS[si++%SIGNS.length]});/* i 4: the town hall's square; i 7-8: the hotel */
+    bld({x,z:12.4,rot:Math.PI,w:4.8,d:5,floors:1,fh:2.8,parapetH:.75,style:'goldfields',wall:WALL[(i+3)%7],brick:i%3===1,ped:'flat',vroof:VR[(i+2)%4],post:i%2?'#f3e8cf':'#2f4a3a',lace:i%2?'#f3e8cf':'#2f4a3a',sign:SIGNS[si++%SIGNS.length]});}
+  bld({x:-15.5,z:-1.15,rot:0,w:9,d:6.5,floors:2,style:'goldhotel',cornerSide:'l',wall:'#c96b4c',sign:'COMMERCIAL HOTEL'});/* on the far corner of the crossroads, its verandahs round the corner onto the cross street */
   // town hall: Building Kit body + a clock tower made here
-  {const hx=-24-7.2,hz=-6.2;bld({x:hx,z:hz,rot:0,w:7,d:6,floors:2,style:'heritage',wall:'#e8cf8e',roof:'hip',roofColor:'#c9573c',sign:'TOWN HALL'});
-   const tw=new THREE.Group();tw.position.set(hx,g2(hx,hz-1),hz-1);R0.add(tw);const M=c=>new THREE.MeshLambertMaterial({color:c});
+  {const hx=-30.8,hz=-6.2;bld({x:hx,z:hz,rot:0,w:6.2,d:6,floors:2,style:'goldhall',sign:'TOWN HALL'});
+   if(false){const tw=new THREE.Group();tw.position.set(hx,g2(hx,hz-1),hz-1);R0.add(tw);const M=c=>new THREE.MeshLambertMaterial({color:c});
    const tb=new THREE.Mesh(new THREE.BoxGeometry(2.1,4.4,2.1),M('#edd69a'));tb.position.y=6.4+2.2;tw.add(tb);
    const cf=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.08,24),M('#fffaf0'));cf.rotation.x=Math.PI/2;cf.position.set(0,9.6,1.08);tw.add(cf);
    [[0,.5],[.35,0]].forEach(([a,b])=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.04),M('#2a2a2a'));h.position.set(a*.3,9.6+b*.3,1.14);h.rotation.z=a?-.9:0;tw.add(h);});
-   const sp=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.8,4),M('#c9573c'));sp.rotation.y=Math.PI/4;sp.position.y=11.7;tw.add(sp);tw.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});}
-  bld({x:-30,z:-27.4,rot:0,w:8,d:4,floors:1,style:'heritage',wall:'#e8cf9a',roof:'gable',roofColor:'#b34a32',verandah:true,sign:'BRICK TOWN STATION'});
+   const sp=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.8,4),M('#c9573c'));sp.rotation.y=Math.PI/4;sp.position.y=11.7;tw.add(sp);tw.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});}}/* the old hand-made clock tower: the Building Kit 'goldhall' has its own now */
+  bld({x:-31,z:-27.4,rot:0,w:8,d:4,floors:1,style:'heritage',wall:'#e8cf9a',roof:'gable',roofColor:'#b34a32',verandah:true,sign:'BRICK TOWN STATION'});
   const HOUSE=['cottage','house','cottage','bungalow'];let hk=0;
-  for(const [z0,rot] of [[-14,0],[24,Math.PI]])for(let x=-54;x<=-4;x+=6.4){if(Math.abs(x+24)<4||(z0<0&&(Math.hypot(x+40,z0+18)<6||Math.hypot(x+12,z0+20)<5||Math.hypot(x+6,z0+15)<5)))continue;if(z0>0&&x>-12)continue;
+  for(const [z0,rot] of [[-14,0],[24,Math.PI]])for(let x=-54;x<=-4;x+=6.4){if(Math.abs(x+24)<5.5||(z0<0&&(Math.hypot(x+40,z0+18)<7.5||Math.hypot(x+12,z0+20)<5||Math.hypot(x+6,z0+15)<5)))continue;if(z0>0&&x>-12)continue;
     bld({x:x+(rnd()-.5),z:z0+(rnd()-.5)*1.5,rot,w:5,d:5,floors:1,style:HOUSE[hk++%4],wall:['#f1e7d2','#e3c9a6','#d9b48c','#efe3c4'][hk%4],roof:'gable',roofColor:['#a7aeb3','#b34a32','#8f969b'][hk%3],verandah:hk%2===0});}
   // ---- the mine and the brickworks (Mine Kit), standing on the finished ground ----
   HFN=g2;
@@ -67,7 +74,6 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     for(const L of [MAIN,CROSS])for(let i=1;i<L.length;i++)if(segD(L[i-1],L[i])<5.5)return true;return false;};
   /* building footprints in town-local units (from each building's own place and size: the old world-box version measured them before the town sat in its place, missed every building and let Kip walk through them; Paul 12 Dec 2026 'แก้ให้เดินทะลุสิ่งปลูกสร้างไม่ได้') */
   const BB=new THREE.Box3();const foot=[];BODY.forEach(o=>{const q=Math.abs(Math.sin(o.rot||0))>.5,hw=(q?o.d:o.w)/2+.25,hd=(q?o.w:o.d)/2+.25;foot.push([o.x-hw,o.z-hd,o.x+hw,o.z+hd]);});/* the walls only: verandahs over the footpath stay walkable */
-  foot.push([-24-7.2-1.35,-6.2-1-1.35,-24-7.2+1.35,-6.2-1+1.35]);/* the clock tower */
   const inFoot=(x,z,m)=>foot.some(f=>x>f[0]-(m||0)&&x<f[2]+(m||0)&&z>f[1]-(m||0)&&z<f[3]+(m||0));
   /* the railway behind the station (Paul, 13 Dec 2026, Look Lab ?brickrail): a track right across the map at z -36, a low platform behind the
      station; a red train comes in from the left (west), stops at the platform and runs out to the right (east) to the map's edge */
@@ -120,4 +126,4 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}
     {const [x,z]=W(-6.4,23.6);TT.push({x,z,r:2.6,label:'Brickworks',act:()=>toast('🧱 Brickworks: fresh red bricks, fired in the domed kilns and sent to build Rottnest.',3.4)});}
     {const [x,z]=W(-31.2,-2.6);TT.push({x,z,r:2.2,label:'Town hall',act:()=>toast('🕰️ Brick Town hall. The clock is always five minutes fast, the locals say.',3)});}};
-  window.__BRICK2={RAIL,MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot};console.log('BRICK2 built');};
+  window.__BRICK2={RAIL,MK,N,T,BK,P,F,L,PIT,TR,R0,K,CX,CZ,busy,h:g2,SHOPS,foot,inFoot,BODY,ROADS:{street:[MAIN,CROSS],lane:[[[-24,-21],[-38,-21]],[[4,6],[14,22],[34,24],[44,10],[PIT.mouth[0],PIT.mouth[1]]]]}};console.log('BRICK2 built');};
