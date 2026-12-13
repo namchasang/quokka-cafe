@@ -169,7 +169,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       const spots=[[-24,6],[-25,-1],[24,7.5],[-21,14],[-10,14.5],[2,14],[15,14.5],[26,13],[-22,farZ-6],[-8,farZ-5],[8,farZ-6],[22,farZ-5]];
       spots.forEach(([x,z],i)=>{if(busy(x,z))return;try{F.addTree(x,z,{kind:LK.trees[i%LK.trees.length],size:.7+rnd()*.4});}catch(e){}});}catch(e){console.warn('rail2 foliage',e);}
     /* people: townsfolk on the footpath, passengers strolling the platform */
-    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>z>P1.z1&&z<P1.z2&&Math.abs(x)<13?0:gR(x,z),kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
+    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>((z>P1.z1&&z<P1.z2)||(P2&&z>P2.z1&&z<P2.z2))&&Math.abs(x)<13?0:gR(x,z)/* Platform 2 walkers on the platform, not sunk to track level (Paul, 13 Dec 2026) */,kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
         paths:(UG?[]:[[[-HW,8.6],[HW,8.6]]]).concat([[[-11,-1.6],[5,-1.6]]]).concat(P2?[[[-10,-8],[10,-8]]]:[])},G0));LF.spawn('walker',k==='cbd'?9:6);}catch(e){console.warn('rail2 life',e);LF=null;}
     if(PX)try{__STPX.skin(SK.root,PX);}catch(e){console.warn('stationpx skin',e);}
     /* walking: the platforms (inside the gates), never past the yellow line */

@@ -19724,7 +19724,7 @@ const MORE3D={on:typeof GROUND3D!=='undefined'&&GROUND3D.on,list:[],n:{}};
     g.position.copy(f.position);(f.parent||scene).add(g);f.visible=false;MORE3D.fire={g,fl};}
   // flower clumps (planters and gardens): little 3D flowers in the picture's own colours
   function flowers(){const B=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||o.__m3f||!o.geometry||o.geometry.type!=='PlaneGeometry'||o.userData.frames)return;const p=o.geometry.parameters;if(!(p.width>=.6&&p.width<=.8&&p.height>=.4&&p.height<=.6))return;
-      const im=o.material&&o.material.map&&o.material.map.image;if(!im||!im.getContext||im.width<40)return;if(!isl(o))return;o.__m3f=1;
+      const im=o.material&&o.material.map&&o.material.map.image;if(!im||!im.getContext||im.width<40)return;if(!isl(o))return;o.__m3f=1;/* no flower clump on the lawn in front of Kip's café (Paul, 13 Dec 2026: 'เอาดอกไม้สีชมพูกลางคาเฟ่ออก') */try{const w=o.getWorldPosition(new THREE.Vector3());w.x*=scene.scale.x;const c=IW(0,2.5);if(Math.hypot(w.x-c.x,w.z-c.z)<6&&!/[?&#]cafeflowers\b/.test(location.search+location.hash)){o.visible=false;return;}}catch(e){}
       let cols=[];try{const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;for(let i=0;i<d.length;i+=4*7){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]>200&&!(g>r&&g>b)&&r+g+b>300)cols.push('rgb('+r+','+g+','+b+')');}}catch(e){}if(!cols.length)cols=['#f2a0c0'];
       const g=new THREE.Group(),st=TM('#4f8a4b'),rnd=mulberry32((o.position.x*97+o.position.z*31)|0);for(let k=0;k<7;k++){const x=(rnd()-.5)*p.width*.8,z=(rnd()-.5)*.12,h=.18+rnd()*.22;g.add(mesh(new THREE.CylinderGeometry(.008,.01,h,4),st,x,h/2,z));
         const c=cols[(rnd()*cols.length)|0];const fm=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+rnd()*.025,0),TM(c));fm.position.set(x,h,z);g.add(fm);const lf=S(.05,1.6,.3,.7,st,x+.03,h*.4,z);lf.rotation.z=.6;g.add(lf);}
@@ -27126,7 +27126,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       const spots=[[-24,6],[-25,-1],[24,7.5],[-21,14],[-10,14.5],[2,14],[15,14.5],[26,13],[-22,farZ-6],[-8,farZ-5],[8,farZ-6],[22,farZ-5]];
       spots.forEach(([x,z],i)=>{if(busy(x,z))return;try{F.addTree(x,z,{kind:LK.trees[i%LK.trees.length],size:.7+rnd()*.4});}catch(e){}});}catch(e){console.warn('rail2 foliage',e);}
     /* people: townsfolk on the footpath, passengers strolling the platform */
-    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>z>P1.z1&&z<P1.z2&&Math.abs(x)<13?0:gR(x,z),kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
+    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>((z>P1.z1&&z<P1.z2)||(P2&&z>P2.z1&&z<P2.z2))&&Math.abs(x)<13?0:gR(x,z)/* Platform 2 walkers on the platform, not sunk to track level (Paul, 13 Dec 2026) */,kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
         paths:(UG?[]:[[[-HW,8.6],[HW,8.6]]]).concat([[[-11,-1.6],[5,-1.6]]]).concat(P2?[[[-10,-8],[10,-8]]]:[])},G0));LF.spawn('walker',k==='cbd'?9:6);}catch(e){console.warn('rail2 life',e);LF=null;}
     if(PX)try{__STPX.skin(SK.root,PX);}catch(e){console.warn('stationpx skin',e);}
     /* walking: the platforms (inside the gates), never past the yellow line */
@@ -28232,7 +28232,7 @@ const CRIT3={on:CRIT3_LIVE||TOON_ON,list:[]};
     const t=performance.now()/1000;
     for(let k=CRIT3.list.length-1;k>=0;k--){const e=CRIT3.list[k],s=e.src,M=e.model;
       if(!s.parent){scene.remove(M);CRIT3.list.splice(k,1);continue;}
-      const isl=s.visible&&(e.kind==='r'||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
+      const isl=s.visible&&(e.kind==='r'||e.kind==='g'/* gulls 3D everywhere too (Paul, 13 Dec 2026, Fremantle Station) */||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
       const x=s.position.x,z=s.position.z;if(e.lx!==null){const dx=x-e.lx,dz=z-e.lz;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.head;d=Math.atan2(Math.sin(d),Math.cos(d));e.head+=d*.2;}}e.lx=x;e.lz=z;
       M.position.set(x,s.position.y,z);M.rotation.y=e.head;
       if(e.kind==='b'&&typeof TREE3D!=='undefined'&&TREE3D.pos.length){// Paul: butterflies live round the trees, they don't follow Kip
