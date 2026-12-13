@@ -19724,7 +19724,7 @@ const MORE3D={on:typeof GROUND3D!=='undefined'&&GROUND3D.on,list:[],n:{}};
     g.position.copy(f.position);(f.parent||scene).add(g);f.visible=false;MORE3D.fire={g,fl};}
   // flower clumps (planters and gardens): little 3D flowers in the picture's own colours
   function flowers(){const B=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||o.__m3f||!o.geometry||o.geometry.type!=='PlaneGeometry'||o.userData.frames)return;const p=o.geometry.parameters;if(!(p.width>=.6&&p.width<=.8&&p.height>=.4&&p.height<=.6))return;
-      const im=o.material&&o.material.map&&o.material.map.image;if(!im||!im.getContext||im.width<40)return;if(!isl(o))return;o.__m3f=1;
+      const im=o.material&&o.material.map&&o.material.map.image;if(!im||!im.getContext||im.width<40)return;if(!isl(o))return;o.__m3f=1;/* no flower clump on the lawn in front of Kip's café (Paul, 13 Dec 2026: 'เอาดอกไม้สีชมพูกลางคาเฟ่ออก') */try{const w=o.getWorldPosition(new THREE.Vector3());w.x*=scene.scale.x;const c=IW(0,2.5);if(Math.hypot(w.x-c.x,w.z-c.z)<6&&!/[?&#]cafeflowers\b/.test(location.search+location.hash)){o.visible=false;return;}}catch(e){}
       let cols=[];try{const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;for(let i=0;i<d.length;i+=4*7){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]>200&&!(g>r&&g>b)&&r+g+b>300)cols.push('rgb('+r+','+g+','+b+')');}}catch(e){}if(!cols.length)cols=['#f2a0c0'];
       const g=new THREE.Group(),st=TM('#4f8a4b'),rnd=mulberry32((o.position.x*97+o.position.z*31)|0);for(let k=0;k<7;k++){const x=(rnd()-.5)*p.width*.8,z=(rnd()-.5)*.12,h=.18+rnd()*.22;g.add(mesh(new THREE.CylinderGeometry(.008,.01,h,4),st,x,h/2,z));
         const c=cols[(rnd()*cols.length)|0];const fm=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+rnd()*.025,0),TM(c));fm.position.set(x,h,z);g.add(fm);const lf=S(.05,1.6,.3,.7,st,x+.03,h*.4,z);lf.rotation.z=.6;g.add(lf);}
@@ -27126,7 +27126,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       const spots=[[-24,6],[-25,-1],[24,7.5],[-21,14],[-10,14.5],[2,14],[15,14.5],[26,13],[-22,farZ-6],[-8,farZ-5],[8,farZ-6],[22,farZ-5]];
       spots.forEach(([x,z],i)=>{if(busy(x,z))return;try{F.addTree(x,z,{kind:LK.trees[i%LK.trees.length],size:.7+rnd()*.4});}catch(e){}});}catch(e){console.warn('rail2 foliage',e);}
     /* people: townsfolk on the footpath, passengers strolling the platform */
-    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>z>P1.z1&&z<P1.z2&&Math.abs(x)<13?0:gR(x,z),kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
+    let LF=null;try{const LG=new THREE.Group();R0.add(LG);LF=LifeEngine.create(Object.assign({scene:LG,heightAt:(x,z)=>((z>P1.z1&&z<P1.z2)||(P2&&z>P2.z1&&z<P2.z2))&&Math.abs(x)<13?0:gR(x,z)/* Platform 2 walkers on the platform, not sunk to track level (Paul, 13 Dec 2026) */,kindAt:()=>'path',water:()=>false,bounds:[-HW,farZ,HW,14],
         paths:(UG?[]:[[[-HW,8.6],[HW,8.6]]]).concat([[[-11,-1.6],[5,-1.6]]]).concat(P2?[[[-10,-8],[10,-8]]]:[])},G0));LF.spawn('walker',k==='cbd'?9:6);}catch(e){console.warn('rail2 life',e);LF=null;}
     if(PX)try{__STPX.skin(SK.root,PX);}catch(e){console.warn('stationpx skin',e);}
     /* walking: the platforms (inside the gates), never past the yellow line */
@@ -28232,7 +28232,7 @@ const CRIT3={on:CRIT3_LIVE||TOON_ON,list:[]};
     const t=performance.now()/1000;
     for(let k=CRIT3.list.length-1;k>=0;k--){const e=CRIT3.list[k],s=e.src,M=e.model;
       if(!s.parent){scene.remove(M);CRIT3.list.splice(k,1);continue;}
-      const isl=s.visible&&(e.kind==='r'||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
+      const isl=s.visible&&(e.kind==='r'||e.kind==='g'/* gulls 3D everywhere too (Paul, 13 Dec 2026, Fremantle Station) */||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
       const x=s.position.x,z=s.position.z;if(e.lx!==null){const dx=x-e.lx,dz=z-e.lz;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.head;d=Math.atan2(Math.sin(d),Math.cos(d));e.head+=d*.2;}}e.lx=x;e.lz=z;
       M.position.set(x,s.position.y,z);M.rotation.y=e.head;
       if(e.kind==='b'&&typeof TREE3D!=='undefined'&&TREE3D.pos.length){// Paul: butterflies live round the trees, they don't follow Kip
@@ -32554,7 +32554,9 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
 // A flat, cosy 2D card map (SVG), so it costs nothing to draw and never touches the game's renderer. Tap a tile for its card.
 // Look Lab: WORLDMAP2_LIVE=false; ?worldmap2 turns it on (add &edges to see the edge maps). window.__WM2 (open, close, layout, pick).
 var WORLDMAP2_LIVE=false;
-const WM2={on:(WORLDMAP2_LIVE||/[?&#]worldmap2\b/.test(location.search+location.hash))&&typeof WREG!=='undefined'&&WREG.on};window.__WM2=WM2;
+/* GM accounts always get World map 2 and can jump anywhere from it (Paul, 13 Dec 2026: 'ของ account GM ให้กดที่ world map นี้แล้วไปที่เมืองไหนใน map ก็ได้') */
+const WM2_GM=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};
+const WM2={on:(WORLDMAP2_LIVE||WM2_GM()||/[?&#]worldmap2\b/.test(location.search+location.hash))&&typeof WREG!=='undefined'&&WREG.on};window.__WM2=WM2;
 if(WM2.on)(()=>{try{
   const T=(f,d)=>{try{return f();}catch(e){return d;}};
   const W=1260,H=860;
@@ -32691,7 +32693,7 @@ if(WM2.on)(()=>{try{
       if(isH)s+=`<g transform="translate(${w/2-6},${-h/2-4})"><rect x="-58" y="-11" width="70" height="20" rx="10" fill="#e8762a"/><text x="-23" y="0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" dominant-baseline="middle">You are here</text></g>`;
       s+='</g>';});
     const svg=$w('wm2Svg');svg.innerHTML=s;svg.querySelectorAll('.tile').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.id);}));}
-  function pick(id){const m=WREG.get(id);if(!m)return;if(!WM2.all){/* Paul, 13 Dec 2026: 'หน้าต่างนี้ซ่อนไว้หน่อย' - main view: no info card, a short bubble over the tile */
+  function pick(id){const m=WREG.get(id);if(!m)return;if(!WM2.all&&!WM2_GM()){/* Paul, 13 Dec 2026: 'หน้าต่างนี้ซ่อนไว้หน่อย' - main view: no info card, a short bubble over the tile */
       const p=WM2.L&&WM2.L.P[id];if(!p)return;const PM=!!WM2.L.paint,F=PM?2:1;const S2=stateOf(m),t=nm(m)+' · '+(S2.k==='open'?'Open':S2.k==='lock'?S2.t:'Soon'),w=(t.length*8.2+26)*F,svg=$w('wm2Svg');
       const old=svg.querySelector('#wm2Bub');if(old)old.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wm2Bub';g.setAttribute('transform','translate('+p[0]+','+(PM?p[1]-80:p[1]-SIZE(m)[1]/2-22)+')');
       g.innerHTML=`<rect x="${-w/2}" y="${-15*F}" width="${w}" height="${28*F}" rx="${14*F}" fill="#3a2a1e" opacity=".92"/><text y="0" text-anchor="middle" dominant-baseline="middle" font-size="${14*F}" font-weight="700" fill="#fff">${esc(t)}</text>`;
@@ -32702,7 +32704,21 @@ if(WM2.on)(()=>{try{
     inf.innerHTML=`<h4>${ICON(m)} ${esc(nm(m))}</h4>${th?`<div class="th">${esc(th)}</div>`:''}<div class="st" style="color:${S2.k==='open'?'#2f7a3a':S2.k==='lock'?'#4a5a6a':'#8a7a5a'}">${kind} · ${S2.k==='open'?'Open':esc(S2.why||S2.t)}</div>`+
       (m.tier==='perth_pass'?'<div style="font-size:12px">🎟️ Part of the Perth Pass</div>':'')+(gs&&WM2.all?`<ul>${gs}</ul>`:'');
     if(!WM2.all){const kids=T(()=>WREG.list(),[]).filter(c=>c.id!==id&&!isMain(c)&&up(c.id)===id);if(kids.length)inf.innerHTML+=`<div style="margin-top:6px;font-weight:700">Places here</div><ul>${kids.map(c=>{const k2=stateOf(c);return`<li>${ICON(c)} ${esc(String(nm(c)).replace(/^.*· /,''))} <span style="opacity:.65">${k2.k==='open'?'· open':k2.k==='lock'?'· 🔒':'· soon'}</span></li>`;}).join('')}</ul>`;}
+    if(WM2_GM()){inf.innerHTML+=`<button type="button" id="wm2Go" style="margin-top:8px;width:100%;padding:9px;border:0;border-radius:12px;background:#e8a93a;color:#3a2410;font-weight:800;font-size:14px;cursor:pointer">🧭 Go there · GM</button>`;
+      const b=$w('wm2Go');if(b)b.onclick=e=>{e.stopPropagation();gmGo(m);};}
     inf.hidden=false;WM2.sel=id;}
+  /* GM jump: build the map if it is a module, put Kip at its arrival spot (locks, passes and fares are skipped) */
+  function gmGo(m){const z=m.zone||m.id,nmz=nm(m);try{WM2.close(false);}catch(e){}try{hideOverlays();}catch(e){}
+    const put=(x,zz,k)=>{transit=true;fadeTarget=.95;setTimeout(()=>{try{if(k)tripEnsure(k);}catch(e){}let X=x,Z=zz;const K=k&&TRIPS[k]&&TRIPS[k].K;
+        if(K&&K.arrive){X=K.arrive[0];Z=K.arrive[1];}else try{const f=freeNear(x,zz);X=f[0];Z=f[1];}catch(e){}
+        player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
+        updateCamera(0,true);fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;toast('🧭 GM · '+nmz,2);try{save();}catch(e){}},700);};
+    try{if(z==='brk'&&window.__BRICK&&__BRICK.enter){__BRICK.enter();return;}
+      if(/^r2/.test(m.id)&&typeof RAIL2!=='undefined'&&RAIL2.enter){RAIL2.enter(m.id.slice(2));return;}
+      if(z==='island'){const p=IW(0,2.9);put(p.x,p.z,null);return;}
+      if(TRIPS[z]){put((TRIPS[z].x1+TRIPS[z].x2)/2,0,z);return;}
+      const sp=(SAFE_SPOTS[z]||[])[0];if(sp){put(sp[0],sp[1],null);return;}}catch(e){console.warn('wm2 gmGo',e);}
+    toast('No spot to land in '+nmz+' yet',2.4);}
   /* ---- open / close; the big map's 'Perth map' button becomes 'World map' ---- */
   let prevOv=null;
   WM2.open=function(){if(!running)return;try{if(overlay==='map'||$w('mapOv')&&!$w('mapOv').hidden){WM2.fromMap=true;}}catch(e){}
@@ -32716,6 +32732,86 @@ if(WM2.on)(()=>{try{
   (function hook(){const b=$w('mapPerth');if(!b){setTimeout(hook,600);return;}b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();WM2.open();},true);})();
   Object.assign(WM2,{layout,links,draw,pick,stateOf});
 }catch(e){console.error('worldmap2',e);}})();
+/* Postie Ken (Paul, 13 Dec 2026: 'ผู้เล่นทั่วไป ให้คุยกับ postie ที่จะมีทุกเมืองใน map คุยแล้วเสียตัง $100 ก็จะเลือกเดินทางไป map อื่นได้ทันที
+   postie เป็น Koala NPC ใหม่ ... มีระบบนี้แนะนำในเกมเมื่อผู้เล่นเดินทางไปถึงแล้วเปิด map นั้นครั้งแรก').
+   A koala postie in a red postal cap with a satchel stands by a red post box in every open town (Rottnest, Serpentine Falls, Brick Town,
+   Fremantle, Brick Outpost; Timber Town when it is live). Talk -> pick another open town -> pay POSTIE.fare (100 coins) -> fade, Kip lands there.
+   Only towns the player could reach anyway are offered (registry lock, Perth Pass, quest locks). The first time Kip opens the map in a town
+   that has a postie, Ken explains the service when the map closes (S.postieTip[zone]). ?nopostie = off. window.__POSTIE */
+const POSTIE={on:!/[?&#]nopostie\b/.test(location.search+location.hash),fare:100,name:'Postie Ken',
+  TOWNS:['island','srp','brk','freo','outpost','timber'],built:{},M:{}};window.__POSTIE=POSTIE;
+if(POSTIE.on){
+  const T=(f,d)=>{try{return f();}catch(e){return d;}};
+  const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
+  /* is this town open for this player right now (never the one Kip is in) */
+  function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;
+    if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
+    if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
+    if(id==='timber'&&!T(()=>EDGES.opened('timber')||(S.edgeOpen&&S.edgeOpen.sjar),false))return false;
+    return T(()=>WREG.open(id),false);}
+  /* where the postie stands in each town (world coords) */
+  function spotFor(z){try{
+    if(z==='island'){const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
+    if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
+      for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
+    const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}
+  /* the koala and his red post box */
+  function build(z){if(POSTIE.built[z])return;const p=spotFor(z);if(!p)return;POSTIE.built[z]=1;const g=new THREE.Group();g.name='postie_'+z;
+    const y=T(()=>groundY(p[0],p[1]),0);g.position.set(p[0],y,p[1]);scene.add(g);g.traverse(o=>{o.__islKeep=1;});
+    const red=new THREE.MeshLambertMaterial({color:0xc8302a}),dk=new THREE.MeshLambertMaterial({color:0x2a2a2a}),wh=new THREE.MeshLambertMaterial({color:0xf4efe2});
+    const box=new THREE.Mesh(new THREE.CylinderGeometry(.32,.34,1.05,14),red);box.position.set(.75,.52,-.2);box.castShadow=true;g.add(box);
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.34,14,8,0,Math.PI*2,0,Math.PI/2),red);cap.position.set(.75,1.05,-.2);g.add(cap);
+    const slot=new THREE.Mesh(new THREE.BoxGeometry(.3,.05,.06),dk);slot.position.set(.75,.86,.12);g.add(slot);
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(.26,.16,.02),wh);plate.position.set(.75,.62,.14);g.add(plate);
+    const foot=new THREE.Mesh(new THREE.CylinderGeometry(.38,.4,.08,14),dk);foot.position.set(.75,.04,-.2);g.add(foot);
+    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.bob));sp.name='Ken';sp.role=POSTIE.name;
+      sp.cloth=Object.assign({},sp.cloth,{shirt:'#2f4f8a',pat:'plain',trim:'#c8302a',apron:null,pants:'#2a3550',shorts:true});
+      sp.hat={k:'cap',c:'#c8302a',b:'#8a1e1a'};sp.acc=Object.assign({},sp.acc,{bag:'#7a4a2a',scarf:null});
+      if(z==='brk')sp.acc.hivis=true;
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});
+      C.root.scale.setScalar(1.45*.95/(sp.h||1.6));g.add(C.root);POSTIE.M[z]={g,C,x:p[0],z:p[1]};}catch(e){console.warn('postie',e);POSTIE.M[z]={g,C:null,x:p[0],z:p[1]};}
+    try{colliders.push({x:p[0]+.75,z:p[1]-.2,r:.45});}catch(e){}}
+  let lt=performance.now();setInterval(()=>{try{if(!running)return;const z=zoneOf(player.x);if(POSTIE.TOWNS.includes(z)&&!POSTIE.built[z]){
+      if(z==='island'||(TRIPS[z]&&TRIPS[z].built)||SAFE_SPOTS[z])build(z);}
+    const m=POSTIE.M[z],nw=performance.now(),dt=Math.min(.2,(nw-lt)/1000);lt=nw;
+    if(m&&m.C){m.C.update(dt,0);const dx=player.x-m.x,dz=player.z-m.z;if(Math.hypot(dx,dz)<6)m.C.root.rotation.y+=(Math.atan2(dx,dz)-m.C.root.rotation.y)*.15;}}catch(e){}},100);
+  /* the travel card */
+  function close(){const o=document.getElementById('postOv');if(o)o.remove();if(overlay==='postie')overlay=null;}
+  function open(){const here=zoneOf(player.x);S.postie=S.postie||{};
+    const first=!S.postie.met;S.postie.met=1;
+    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))));
+      const o=document.createElement('div');o.id='postOv';o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.35)';
+      const rows=list.map(t=>{const ok=canGo(t);return`<button type="button" data-t="${t}" ${ok?'':'disabled'} style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:10px 12px;border:0;border-radius:12px;font:700 14px system-ui;cursor:${ok?'pointer':'default'};background:${ok?'#fbe7b8':'#e8e0d0'};color:${ok?'#3a2410':'#8a7a6a'}"><span>${ok?'📮':'🔒'} ${nameOf(t)}</span><span>${ok?POSTIE.fare+' coins':'not open yet'}</span></button>`;}).join('');
+      o.innerHTML=`<div style="width:min(360px,92vw);background:#fbf4e4;border:3px solid #8a5a32;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px #0006;font:14px system-ui;color:#3a2614">
+        <div style="font:800 17px system-ui;margin-bottom:2px">📮 ${POSTIE.name} · Post Run</div>
+        <div style="opacity:.8;margin-bottom:6px">Hop on my mail run to another town. ${POSTIE.fare} coins a trip · you have ${S.coins} coins.</div>${rows||'<div>No other town is open yet.</div>'}
+        <button type="button" id="postX" style="margin-top:8px;width:100%;padding:9px;border:0;border-radius:12px;background:#c8b08a;color:#3a2410;font:700 14px system-ui;cursor:pointer">Maybe later</button></div>`;
+      document.body.appendChild(o);o.querySelector('#postX').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close();});
+      o.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(!canGo(t))return;if(!pay(POSTIE.fare))return;close();go(t);});};
+    if(first)say([{who:POSTIE.name,text:'G’day! Ken’s the name, post’s the game. I run the mail between every town that’s open to you.'},
+      {who:POSTIE.name,text:'For '+POSTIE.fare+' coins you can ride along with the mailbags and be there in a jiffy. Where to?'}],show);else show();}
+  POSTIE.open=open;
+  /* landing: same arrival spots the towns use */
+  function go(t){const nm=nameOf(t);transit=true;fadeTarget=.95;setTimeout(()=>{try{
+      if(t==='brk'&&window.__BRICK&&__BRICK.enter){fadeTarget=0;transit=false;__BRICK.enter();return;}
+      let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
+      else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];}
+      else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
+      player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
+      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
+    fadeTarget=0;transit=false;toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},900);}
+  POSTIE.go=go;POSTIE.canGo=canGo;
+  /* tap point */
+  {const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x),m=POSTIE.M[z];
+    if(m)TT.push({x:m.x,z:m.z+.9,r:1.8,label:'📮 Postie Ken · travel',act:open});}catch(e){}return TT;};}
+  /* the tip: first time the map is opened in a town with a postie, Ken explains when the map closes */
+  {let pend=null;const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{const z=zoneOf(player.x);S.postieTip=S.postieTip||{};
+      if(POSTIE.M[z]&&!S.postieTip[z]){S.postieTip[z]=1;pend=z;}}catch(e){}return r;};
+    setInterval(()=>{try{if(pend&&!overlay&&running){const z=pend;pend=null;const nm=nameOf(z);
+      say([{who:POSTIE.name,text:'Looking at the map? Handy! There’s a post box like mine in every town you can visit.'},
+        {who:POSTIE.name,text:'I’m right here in '+nm+' by the red post box. Talk to me and I’ll take you to any open town for '+POSTIE.fare+' coins.'}]);}}catch(e){}},700);}
+  console.log('POSTIE: on');
+}
 // ---------- Timber Town (Paul, 13 Dec 2026, Look Lab ?timber; brief: claude/quokka-cafe-timber-town.md) ----------
 // A mountain timber village inspired by Conques (France, Paul's reference photos): houses climbing a hillside in terraces, stone ground
 // floors, jettied half-timbered upper floors, steep grey lauze roofs, round corner turrets, and Woodwork Hall like an abbey with two
