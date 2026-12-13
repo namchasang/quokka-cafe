@@ -319,16 +319,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 31112-31175 | 7 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 31176-31218 | 4 | HQROT_LIVE |
 | 188-menu-words.js | 31219-31244 | 4 |  |
-| 188-map2.js | 31245-31440 | 26 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 31441-31467 | 3 |  |
-| 188-theme-intro.js | 31468-31514 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 31515-31676 | 19 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 31677-31774 | 10 | WREG |
-| 188-timber-flag.js | 31775-31782 | 1 |  |
-| 188-edges-look-lab.js | 31783-31942 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-edgemaps-look-lab.js | 31943-32171 | 31 |  |
-| 188-cbd2-look-lab.js | 32172-32246 | 9 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 32247-32466 | 35 |  |
-| 188-worldmap2-look-lab.js | 32467-32638 | 24 | WORLDMAP2_LIVE, WM2 |
-| 188-timbertown-look-lab.js | 32639-33073 | 61 | TIMBER_LIVE, TIMBER |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33074-33095 | 3 | SHOT |
+| 188-map2.js | 31245-31441 | 26 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 31442-31468 | 3 |  |
+| 188-theme-intro.js | 31469-31515 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 31516-31677 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 31678-31775 | 10 | WREG |
+| 188-timber-flag.js | 31776-31783 | 1 |  |
+| 188-edges-look-lab.js | 31784-31943 | 22 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-edgemaps-look-lab.js | 31944-32172 | 31 |  |
+| 188-cbd2-look-lab.js | 32173-32247 | 9 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 32248-32467 | 35 |  |
+| 188-worldmap2-look-lab.js | 32468-32639 | 24 | WORLDMAP2_LIVE, WM2 |
+| 188-timbertown-look-lab.js | 32640-33074 | 61 | TIMBER_LIVE, TIMBER |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33075-33096 | 3 | SHOT |
