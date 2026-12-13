@@ -56,7 +56,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   // ---- street furniture ----
   const PG=new THREE.Group();R0.add(PG);const P=PropsEngine.create(Object.assign({scene:PG,heightAt:g2},G0));
   [()=>P.along('lamp',[[-56,3.1],[0,3.1]],8),()=>P.along('lamp',[[-56,8.9],[0,8.9]],8),()=>P.add('bench',-20,3.3,{rot:0}),()=>P.add('bench',-14,8.7,{rot:Math.PI}),()=>P.add('bin',-17,3.3),
-   ()=>P.add('sign',-6,9.4,{lines:['BRICK TOWN','POP. 412']}),()=>P.add('fence',0,0,{lines:[[38,-10],[44,-2],[44,12],[38,20]]}),()=>P.add('busstop',-36,3.3,{rot:0}),()=>P.add('picnic',-48,22),
+   ()=>P.add('sign',-6,9.4,{text:['BRICK TOWN','POP. 412']}),()=>P.add('fence',0,0,{lines:[[38,-10],[44,-2],[44,12],[38,20]]}),()=>P.add('busstop',-36,3.3,{rot:0}),()=>P.add('picnic',-48,22),
    ()=>P.add('crate',40,-4),()=>P.add('crate',41,-3.4),()=>P.add('bin',-40,8.9)].forEach(f=>{try{f();}catch(e){}});
   // ---- bush: gums, wattles and saltbush, dry tufts (Foliage + Tree Engines) ----
   const FG=new THREE.Group();R0.add(FG);

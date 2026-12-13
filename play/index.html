@@ -20844,7 +20844,7 @@ const K={
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xfff1c0}));bulb.position.set(.44,2.66,0);G.add(bulb);const L=new THREE.PointLight(0xffd59a,0,9,2);L.position.set(.44,2.5,0);G.add(L);G.userData.lamp={bulb,L};G.userData.foot=[-.2,-.2,.2,.2];},
   bench(G,o){const wood=o.color||'#a8744a';for(let i=0;i<3;i++)box(G,1.6,.05,.12,wood,0,.45,-.18+i*.16);for(let i=0;i<2;i++)box(G,1.6,.12,.04,wood,0,.66+i*.16,-.27);[-.68,.68].forEach(x=>{box(G,.06,.45,.5,'#2f3438',x,.22,-.05);box(G,.06,.4,.06,'#2f3438',x,.65,-.28);});G.userData.foot=[-.85,-.35,.85,.3];},
   bin(G){cyl(G,.24,.21,.8,o2(G,'#3e7d5c'),0,.4,0,12);cyl(G,.26,.26,.06,'#2a5a40',0,.83,0,12);G.userData.foot=[-.25,-.25,.25,.25];},
-  sign(G,o){const lines=o.text||['SIGN'],st=signTex(lines,o.bg||'#2f5a3a',o.fg||'#f5ecd8'),w=o.w||1.4,h=w/st.a;cyl(G,.05,.05,1.6+h,'#5a4030',-w/2+.08,(1.6+h)/2,-.03,6);cyl(G,.05,.05,1.6+h,'#5a4030',w/2-.08,(1.6+h)/2,-.03,6);
+  sign(G,o){const lines=o.text||[o.name||'WELCOME'],st=signTex(lines,o.bg||'#2f5a3a',o.fg||'#f5ecd8'),w=o.w||1.4,h=w/st.a;cyl(G,.05,.05,1.6+h,'#5a4030',-w/2+.08,(1.6+h)/2,-.03,6);cyl(G,.05,.05,1.6+h,'#5a4030',w/2-.08,(1.6+h)/2,-.03,6);
     const b=box(G,w,h,.06,'#3a2a20',0,1.5+h/2,0);const mat=new THREE.MeshLambertMaterial({map:st.t});[.031,-.031].forEach((z,i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w-.04,h-.04),mat);p.position.set(0,1.5+h/2,z);if(i)p.rotation.y=Math.PI;G.add(p);});G.userData.foot=[-w/2,-.1,w/2,.1];},
   busstop(G,o){box(G,2.6,.08,1.2,'#e8e2d0',0,2.3,-.1);[-1.2,1.2].forEach(x=>cyl(G,.05,.05,2.3,'#2f3a44',x,1.15,.4,6));box(G,2.5,1.6,.04,'#cfe6f0',0,1.2,-.62).material=new THREE.MeshLambertMaterial({color:0xcfe6f0,transparent:true,opacity:.45});
     box(G,1.6,.06,.36,'#a8744a',0,.48,-.4);const s=signTex(o.text||['BUS STOP'],'#1f5fae','#ffffff');const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9/s.a),new THREE.MeshLambertMaterial({map:s.t}));p.position.set(1.3,2.0,.42);G.add(p);cyl(G,.04,.04,2.4,'#2f3a44',1.3,1.2,.4,6);G.userData.foot=[-1.3,-.7,1.4,.5];},
@@ -23562,6 +23562,13 @@ const BIZ={
   fishing:{n:'เรือประมง',ic:'🎣',price:6000,inc:330,boat:'fishing'},
   party:{n:'เรือปาร์ตี้',ic:'🎉',price:15000,inc:850,boat:'party'},
   ferry:{n:'เรือเฟอร์รี่เช่าเหมา',ic:'⛴️',price:30000,inc:1600,boat:'ferry'}};
+/* signs say what they stand for (Paul, 13 Dec 2026: no sign may read 'SIGN'): a placed sign with no text takes the name of the nearest
+   named building, business or landmark (jetty, bus stop...), else the map's own name; long names wrap onto two lines */
+const SIGN_STYLE={lighthouse:'LIGHTHOUSE',cafe:'CAFE',station:'STATION',chapel:'CHAPEL',church:'CHAPEL',school:'SCHOOL',pub:'HOTEL',kiosk:'KIOSK'},SIGN_PROP={jetty:'JETTY',busstop:'BUS STOP',boatramp:'BOAT RAMP',playground:'PLAYGROUND',bbq:'PICNIC AREA',picnic:'PICNIC AREA',lookout:'LOOKOUT',toilets:'TOILETS'};
+function signFor(doc,p){if(p.k!=='sign'||(p.text&&p.text.length))return null;let best=null,bd=1e9;const tryN=(n,x,z,r)=>{if(!n||x==null)return;const d=Math.hypot(x-p.x,z-p.z);if(d<r&&d<bd){bd=d;best=n;}};
+  (doc.bld||[]).forEach(b=>tryN(b.sign||SIGN_STYLE[b.s],b.x,b.z,14));(doc.biz||[]).forEach(b=>{const d=BIZ[b.t||b.k];tryN(d&&(d.sign||null),b.x,b.z,14);});
+  (doc.props||[]).forEach(q=>{if(q!==p)tryN(SIGN_PROP[q.k],q.x,q.z,10);});
+  const n=String(best||doc.name||'Rottnest Island').toUpperCase(),w=n.split(/\s+/),L=[''];w.forEach(x=>{const c=L[L.length-1];if(c&&(c+' '+x).length>12&&L.length<2)L.push(x);else L[L.length-1]=c?c+' '+x:x;});return L;}
 /* boat businesses as Vehicle Engine boats: kind, scale, speed */
 const BOATK={fishing:['fishingboat',1,2.2],party:['partyboat',.7,1.6],ferry:['ferry',.8,1.8]};
 const LM=c=>new THREE.MeshLambertMaterial({color:GAM?new THREE.Color(c):new THREE.Color(c).convertSRGBToLinear()});
@@ -23612,7 +23619,7 @@ function create(o){
   /* props (the jetty is fixed; bus stops are pinned: movable, never removed) */
   E.props=PropsEngine.create(Object.assign({scene:G.props,heightAt:Hg},G0));
   doc.props.forEach(p=>{if(skip[p.k])return;const q={rot:p.k==='fence'||p.k==='jetty'?0:p.r||0};if(p.k==='fence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0);q.lines=[[p.x-c*2,p.z+s*2],[p.x+c*2,p.z-s*2]];}
-    if(p.k==='jetty'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||10;q.lines=[[p.x,p.z],[p.x+s*L,p.z+c*L]];if(p.w)q.width=p.w;}if(p.k==='boardwalk'||p.k==='dunefence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||8;q.lines=[[p.x-s*L/2,p.z-c*L/2],[p.x+s*L/2,p.z+c*L/2]];q.rot=0;}try{for(const k in p)if(!/^(k|x|z|r|lines|w)$/.test(k)&&q[k]===undefined)q[k]=p[k];if(p.lines&&p.lines.length>1){q.lines=p.lines;if(p.w)q.width=p.w;}E.props.add(p.k,p.x,p.z,q);}catch(e){console.warn('islandmap prop',p.k,e);}});
+    if(p.k==='jetty'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||10;q.lines=[[p.x,p.z],[p.x+s*L,p.z+c*L]];if(p.w)q.width=p.w;}if(p.k==='boardwalk'||p.k==='dunefence'){const c=Math.cos(p.r||0),s=Math.sin(p.r||0),L=p.len||8;q.lines=[[p.x-s*L/2,p.z-c*L/2],[p.x+s*L/2,p.z+c*L/2]];q.rot=0;}try{for(const k in p)if(!/^(k|x|z|r|lines|w)$/.test(k)&&q[k]===undefined)q[k]=p[k];if(p.lines&&p.lines.length>1){q.lines=p.lines;if(p.w)q.width=p.w;}{const st=signFor(doc,p);if(st)q.text=st;}E.props.add(p.k,p.x,p.z,q);}catch(e){console.warn('islandmap prop',p.k,e);}});
   /* buildings */
   E.bld=BuildingKit.create(Object.assign({scene:G.bld,heightAt:Hg},G0));E.bld.list=doc.bld.map(b=>{if(skip[b.s])return null;let grp=null;try{grp=E.bld.build(Object.assign({style:b.s,x:b.x,z:b.z,rot:b.r||0,sign:b.sign||undefined,wall:b.wall||undefined},b.o||{}/* extra Building Kit options (size, floors, colours) for maps made in code */));}catch(e){console.warn('islandmap bld',b.s,e);}
     if(grp)grp.scale.setScalar(b.fixed?BS:fit45(grp));if(grp){const f=footOf(grp,b);if(f)FP.push(f);}return grp;});
@@ -24949,7 +24956,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   // ---- street furniture ----
   const PG=new THREE.Group();R0.add(PG);const P=PropsEngine.create(Object.assign({scene:PG,heightAt:g2},G0));
   [()=>P.along('lamp',[[-56,3.1],[0,3.1]],8),()=>P.along('lamp',[[-56,8.9],[0,8.9]],8),()=>P.add('bench',-20,3.3,{rot:0}),()=>P.add('bench',-14,8.7,{rot:Math.PI}),()=>P.add('bin',-17,3.3),
-   ()=>P.add('sign',-6,9.4,{lines:['BRICK TOWN','POP. 412']}),()=>P.add('fence',0,0,{lines:[[38,-10],[44,-2],[44,12],[38,20]]}),()=>P.add('busstop',-36,3.3,{rot:0}),()=>P.add('picnic',-48,22),
+   ()=>P.add('sign',-6,9.4,{text:['BRICK TOWN','POP. 412']}),()=>P.add('fence',0,0,{lines:[[38,-10],[44,-2],[44,12],[38,20]]}),()=>P.add('busstop',-36,3.3,{rot:0}),()=>P.add('picnic',-48,22),
    ()=>P.add('crate',40,-4),()=>P.add('crate',41,-3.4),()=>P.add('bin',-40,8.9)].forEach(f=>{try{f();}catch(e){}});
   // ---- bush: gums, wattles and saltbush, dry tufts (Foliage + Tree Engines) ----
   const FG=new THREE.Group();R0.add(FG);
