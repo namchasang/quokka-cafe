@@ -19947,7 +19947,7 @@ var RIDE_LIVE=/[?&#]ride\b/.test(location.search+location.hash);
   const LVT=[0,60,150,280,450,700,1000];
   function islandScore(){const D=IBMAP.doc||{};const st=(S.istars||0);return Math.round((D.bld||[]).length*6+(D.biz||[]).length*12+(D.trees||[]).length*.25+st*5);}
   function levelOf(sc){let l=1;for(let i=1;i<LVT.length;i++)if(sc>=LVT[i])l=i+1;return Math.min(l,LVT.length);}
-  function levelTick(){if(!IBMAP.done||!S)return;const sc=islandScore(),l=levelOf(sc);S.ilvl=S.ilvl||1;try{localStorage.setItem('qc-island-level',String(Math.max(l,S.ilvl)));}catch(e){}
+  function levelTick(){if(!IBMAP.done||!S)return;const sc=islandScore(),l=levelOf(sc);/* a new game starts at the level the start island already has, quietly (Paul, 13 Dec 2026: no 'Island level 2 +200' on arrival) */if(S.ilvl==null){S.ilvl=l;try{save();}catch(e){}}try{localStorage.setItem('qc-island-level',String(Math.max(l,S.ilvl)));}catch(e){}
     if(l>S.ilvl){const from=S.ilvl;S.ilvl=l;const pay=rw(100*l);S.coins+=pay;try{save();}catch(e){}
       say([{who:'🏝️ Island level '+l,text:'Rottnest is coming back to life! +'+pay+' coins.'+(l>=3&&from<3?' You now get a fourth island job each day.':'')+' Bigger businesses are open in the Island Builder.'}]);}}
   function levelInfo(){const sc=islandScore(),l=S.ilvl||levelOf(sc),nx=LVT[l]||null;
