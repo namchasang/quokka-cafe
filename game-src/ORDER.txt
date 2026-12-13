@@ -301,4 +301,5 @@
 188-menu-words.js
 188-map2.js
 188-theme-intro.js
+188-world-registry.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
