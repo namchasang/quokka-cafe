@@ -1,0 +1,52 @@
+// ---------- Island Map loader (Paul Perth Library, lib/engines/islandmap/islandmap.js), embedded for the engine-built maps. Re-embed after engine changes. ----------
+/* Island Map loader (Paul Perth Library, Nov 2026) — builds an Island Builder map document (PPLMAP1, the doc the Map Editor saves)
+   with the real engines, for a host that is not the editor (the game). Paul (14 Nov 2026): the game's Rottnest is the same island
+   players build in the Island Builder.
+   const I=IslandMap.create({doc,parent,cs:2,bscale:.75,heightMap:(h)=>h,gammaOut,skip:{cafe:1,jetty:1},fol:{...}});
+     doc       the map document (rottnest-start.json, or a player's saved island)
+     parent    a THREE.Group in the host scene; it is in the map's own units (the host places, scales and mirrors it)
+     heightMap optional: maps the doc's heights (sea 0, land above) to the host's, still in map units
+     skip      fixed pieces the host draws itself (the game keeps its own café and jetty for now)
+   noGrow    optional (x,z)=>bool in map units: no grass or trees there (the host's own places)
+   I.heightAt(x,z)  ground height in map units (road beds levelled)   I.kindAt(x,z) 'water'|'sand'|'path'|'none'|'grass'
+   I.solidAt(x,z,m) true inside a building footprint (+m)              I.update(t,camX,camZ,{push,reveal})   each frame (wind, sway)
+   Uses: TerrainEngine, RoadEngine, FoliageEngine, PropsEngine, BuildingKit, VehicleEngine (vehicles and boats, parked or moving),
+   LifeEngine (option life:false) and WaterLife (option waterLife:false; seaBed/waterLevel for a host with its own seabed). Map units: the
+   doc's height grid is 121 x 121 cells of cs units centred on 0,0. Same rules as the editor: nothing on the railway, trees off the
+   roads and footprints, bike paths their own network. */
+(function(g){
+const N=121;
+const segD=(x,z,a,b)=>{const vx=b[0]-a[0],vz=b[1]-a[1],L=vx*vx+vz*vz||1e-6;let t=((x-a[0])*vx+(z-a[1])*vz)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-vx*t,z-a[1]-vz*t);};
+/* merge still meshes that share a material into one draw (option merge:true, for phones: hundreds of buildings, props and
+   sleepers become a few dozen draws). Only plain meshes; instanced, skinned, points, lines and sprites stay as they are. */
+function mergeStatic(G){if(!G)return 0;G.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(G.matrixWorld).invert(),B={},rm=[];
+  G.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||!m.geometry||!m.visible||m.userData.noMerge)return;let p=m.parent;while(p&&p!==G){if(!p.visible)return;p=p.parent;}
+    const g=m.geometry,at=Object.keys(g.attributes).sort().join(',');if(at.indexOf('position')<0||g.morphAttributes&&Object.keys(g.morphAttributes).length)return;
+    const k=m.material.uuid+'|'+at+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+m.renderOrder;(B[k]=B[k]||[]).push(m);});
+  let n=0;Object.values(B).forEach(L=>{if(L.length<2)return;const parts=L.map(m=>{let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));return g;});
+    const names=Object.keys(parts[0].attributes),out=new THREE.BufferGeometry();
+    names.forEach(a=>{const sz=parts[0].attributes[a].itemSize,tot=parts.reduce((s,g)=>s+g.attributes[a].count,0),arr=new Float32Array(tot*sz);let o=0;parts.forEach(g=>{const A=g.attributes[a];for(let i=0;i<A.count;i++)for(let c=0;c<sz;c++)arr[o++]=A.array[i*sz+c]!==undefined&&!A.isInterleavedBufferAttribute?A.array[i*sz+c]:A.getComponent?A.getComponent(i,c):[A.getX(i),A.getY(i),A.getZ(i),A.getW(i)][c];});out.setAttribute(a,new THREE.BufferAttribute(arr,sz,parts[0].attributes[a].normalized));});
+    out.computeBoundingSphere();out.computeBoundingBox();const M=new THREE.Mesh(out,L[0].material);M.castShadow=L[0].castShadow;M.receiveShadow=L[0].receiveShadow;M.renderOrder=L[0].renderOrder;M.name='merged';M.matrixAutoUpdate=false;G.add(M);
+    L.forEach(m=>{m.visible=false;rm.push(m);});parts.forEach(g=>g.dispose());n+=L.length;});
+  rm.forEach(m=>{if(m.parent)m.parent.remove(m);});return n;}
+/* sand areas of a map: doc.desert (all land) or doc.sand [{x,z,r}] circles, edges broken up a little */
+const sandOf=doc=>doc.desert?()=>1:(doc.sand&&doc.sand.length)?(x,z)=>{let v=0;for(const c of doc.sand){const d=Math.hypot(x-c.x,z-c.z)/c.r+Math.sin(x*.7+z*.4)*.06;if(d<1)v=Math.max(v,Math.min(1,(1-d)*4));}return v;}:null;
+/* paths join up (Paul, 15 Nov 2026: ride and walk round the island without a break): a path or bike-path end that stops short of
+   another path, bike path or road (gap up to 6 units) gets a short link onto the nearest point of that line */
+function weldPaths(doc){const L=[].concat((doc.paths||[]).map(p=>p.pts),(doc.roads||[]).filter(r=>r.type!=='bridge').map(r=>r.pts));let n=0;
+  const near=(x,z,P)=>{let b=null,bd=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz;const t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;const q=[a[0]+t*dx,a[1]+t*dz],d=Math.hypot(x-q[0],z-q[1]);if(d<bd){bd=d;b=q;}}return[bd,b];};
+  L.forEach(P=>{if(P.length<2)return;[0,1].forEach(end=>{const e=end?P[P.length-1]:P[0];let best=[1e9,null];L.forEach(Q=>{if(Q===P||Q.length<2)return;const r=near(e[0],e[1],Q);if(r[0]<best[0])best=r;});
+    if(best[0]>.05&&best[0]<6){const q=[+best[1][0].toFixed(2),+best[1][1].toFixed(2)];if(end)P.push(q);else P.unshift(q);n++;}});});return n;}
+/* paths and bike paths turn in long smooth curves instead of sharp corners (Paul, 15 Nov 2026): drawn lines keep their points in the
+   map file; the curve is made when drawing (R = curve size in map units) */
+const RNDC=new WeakMap();const rndP=(P,R)=>{if(!P||P.length<3)return P;let c=RNDC.get(P);if(c)return c;const A=[P[0]];
+  for(let i=1;i<P.length-1;i++){const a=A[A.length-1],b=P[i],n=P[i+1],ux=b[0]-a[0],uz=b[1]-a[1],vx=n[0]-b[0],vz=n[1]-b[1],l1=Math.hypot(ux,uz),l2=Math.hypot(vx,vz);
+    if(l1<.05)continue;if(l2<.05){continue;}if(Math.abs(ux*vz-uz*vx)/(l1*l2)<.03&&ux*vx+uz*vz>0)continue;A.push(b);}A.push(P[P.length-1]);
+  if(A.length<3){RNDC.set(P,A);return A;}const O=[A[0]];
+  for(let i=1;i<A.length-1;i++){const a=A[i-1],b=A[i],n=A[i+1],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(n[0]-b[0],n[1]-b[1]);
+    const d=Math.min(R,l1*(i===1?.9:.5),l2*(i===A.length-2?.9:.5));const p0=[b[0]+(a[0]-b[0])*d/l1,b[1]+(a[1]-b[1])*d/l1],p2=[b[0]+(n[0]-b[0])*d/l2,b[1]+(n[1]-b[1])*d/l2];
+    const K=Math.max(4,Math.round(d*1.5));for(let k=0;k<=K;k++){const t=k/K,s=1-t;O.push([s*s*p0[0]+2*s*t*b[0]+t*t*p2[0],s*s*p0[1]+2*s*t*b[1]+t*t*p2[1]]);}}
+  O.push(A[A.length-1]);RNDC.set(P,O);return O;};
+const RNDT={bikepath:1,lane:1};const rpts=(r,R)=>RNDT[r.type]?rndP(r.pts,R):r.pts;
+const lineD=(x,z,pts)=>{let m=1e9;for(let i=1;i<pts.length;i++)m=Math.min(m,segD(x,z,pts[i-1],pts[i]));return m;};
+const RW={bikepath:1.3,island:2.4,street:3.3,arterial:5,highway:4.6,lane:1.6,bridge:4.6};

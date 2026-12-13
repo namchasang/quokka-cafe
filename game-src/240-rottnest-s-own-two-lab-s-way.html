@@ -1,0 +1,80 @@
+/* Rottnest's own two, the lab's way */
+function islandpine(x,z,s){/* the pine's boughs, but many short ones close together: a dense dark column, tip to near the ground */
+  const r=rng(s),B=SP.islandpine,H=7+r()*2;let prev=V(x,0,z);
+  for(let k=1;k<=5;k++){const t=k/5,p=V(x+Math.sin(t*2+s)*.06,H*t,z);limb(B.bark,prev,p,.26*(1-(k-1)/5)+.04,.26*(1-k/5)+.04);prev=p;}
+  const tiers=Math.round(H*1.3);
+  for(let t=0;t<tiers;t++){const y=.9+(H-1.2)*t/(tiers-1),L=(H-y)*.22+.35,arms=5+(r()<.5?1:0),a0=r()*6.28,c0=V(x,y,z),nc=V(x,y-1.2,z);
+    for(let a=0;a<arms;a++){const ang=a0+a/arms*6.2832+(r()-.5)*.4,dir=V(Math.cos(ang),.12+.1*r(),Math.sin(ang)).normalize();
+      const side=new THREE.Vector3().crossVectors(dir,UP).normalize(),n=Math.max(2,Math.round(L/.45));
+      for(let k=0;k<n;k++){const tt=(k+.6)/n,c=c0.clone().addScaledVector(dir,L*tt),sz=.95+L*.28*(1-tt*.4),sw=(.2+.6*tt)*Math.min(1,L/2.5);
+        const up=UP.clone().addScaledVector(dir,.35).add(V((r()-.5)*.3,0,(r()-.5)*.3));
+        B.leaf.card(c,up,dir,sz*.8,sz,(r()-.5)*.3,(r()*4)|0,nc,sw,.5);B.leaf.card(c,side.clone().add(V(0,.35,0)),dir.clone().add(V(0,.3,0)),sz*.7,sz*.95,(r()-.5)*.3,(r()*4)|0,nc,sw,.5);}}}
+  for(let k=0;k<4;k++){const a=k*1.57+r();B.leaf.card(V(x,H-.3,z),V(Math.cos(a),.3,Math.sin(a)),UP,.6,1.1,0,(r()*4)|0,V(x,H-1.6,z),.6,.5);}
+  INFO.push({kind:'islandpine',x,z,h:H,w:H*.4});}
+function teatree(x,z,s){/* the peppermint's clumps on leaning stems, lower and wider, small olive leaves with cream flowers */
+  const r=rng(s),B=SP.teatree,H=2.6+r()*.8,stems=2+((r()*3)|0),cl=[];
+  for(let i=0;i<stems;i++){const a=i/stems*6.2832+r()*.8,lean=.5+r()*.6,pts=[];
+    for(let k=0;k<=3;k++){const t=k/3;pts.push(V(x+Math.cos(a)*lean*t*t*1.6+Math.sin(t*4+s+i)*.08,H*.75*t,z+Math.sin(a)*lean*t*t*1.6));}
+    for(let k=0;k<3;k++)limb(B.bark,pts[k],pts[k+1],.17-.04*k,.13-.04*k,6);
+    const top=pts[3];for(let j=0;j<2;j++){const b=a+(j?.7:-.7)+(r()-.5)*.4,c=V(top.x+Math.cos(b)*(.8+r()*.6),top.y+.3+r()*.5,top.z+Math.sin(b)*(.8+r()*.6));limb(B.bark,top,c.clone().lerp(top,.35),.08,.04,5);cl.push([c,.9+r()*.5]);}
+    cl.push([top.clone().add(V(0,.5,0)),1.1]);}
+  const nc=V(x,H*.3,z);
+  for(const [c,rad] of cl)for(let k=0;k<46;k++){const d=randUnit(r);d.y=Math.abs(d.y)*.75-.12;d.normalize();const p=c.clone().addScaledVector(d,rad*(.5+.5*r())),sz=.95+r()*.45;
+    B.leaf.card(p,d,UP,sz,sz*1.1,(r()-.5)*.5,(r()*4)|0,nc,.55);}
+  INFO.push({kind:'teatree',x,z,h:H+1.4,w:5});}
+
+/* more kinds (Paul, 5 Dec 2026: 'เพิ่มชนิดใหม่เข้า Tree Engine'), built the lab's way */
+function fig(x,z,s){/* Moreton Bay fig: a massive short trunk on flaring buttress roots, long near-level limbs, a broad dark dome */
+  const r=rng(s),B=SP.fig,H=7.5+r()*1.5,base=V(x,0,z),fork=V(x,H*.32,z);limb(B.bark,base,fork,.95,.8,10);
+  for(let i=0;i<7;i++){const a=i/7*6.2832+r()*.4,o=V(x+Math.cos(a)*1.5,-.05,z+Math.sin(a)*1.5);limb(B.bark,o,V(x+Math.cos(a)*.55,H*.13,z+Math.sin(a)*.55),.16,.34,6);}
+  const nc=V(x,H*.35,z),limbs=6+((r()*2)|0),cl=[];
+  for(let i=0;i<limbs;i++){const a=i/limbs*6.2832+r()*.5,rr=4.2+r()*2.2,mid=V(x+Math.cos(a)*rr*.5,fork.y+1.2+r()*.6,z+Math.sin(a)*rr*.5),end=V(x+Math.cos(a)*rr,H*(.62+r()*.15),z+Math.sin(a)*rr);
+    limb(B.bark,fork,mid,.42,.28,7);limb(B.bark,mid,end,.28,.12,6);cl.push([end,2+r()*.6,60],[mid.clone().add(V(0,1.3,0)),1.7,34]);}
+  cl.push([V(x,H*.92,z),2.6,80]);
+  for(const [c,rad,n] of cl)for(let k=0;k<n;k++){const d=randUnit(r);d.y=Math.abs(d.y)*.85-.15;d.normalize();const p=c.clone().addScaledVector(d,rad*(.45+.55*r())),sz=1.5+r()*.55;
+    B.leaf.card(p,d,UP,sz,sz*1.05,r()*6.28,(r()*4)|0,nc,.35);}
+  INFO.push({kind:'fig',x,z,h:H+2,w:13});}
+function norfolk(x,z,s){/* Norfolk Island pine: a tall straight trunk, level tiers of arms evenly round it, tufted sprays up along each arm */
+  const r=rng(s),B=SP.norfolk,H=14+r()*3;let prev=V(x,0,z);
+  for(let k=1;k<=7;k++){const t=k/7,p=V(x,H*t,z);limb(B.bark,prev,p,.42*(1-(k-1)/7)+.05,.42*(1-k/7)+.05);prev=p;}
+  const tiers=Math.round(H*.62);
+  for(let t=0;t<tiers;t++){const y=3.2+(H-3.5)*t/(tiers-1),L=(H-y)*.24+.5,arms=5,a0=t*.63,c0=V(x,y,z),nc=V(x,y-.8,z);
+    for(let a=0;a<arms;a++){const ang=a0+a/arms*6.2832,dir=V(Math.cos(ang),.04,Math.sin(ang)).normalize();limb(B.bark,c0,c0.clone().addScaledVector(dir,L),.07,.025,4);
+      const n=Math.max(3,Math.round(L/.3));for(let k=0;k<n;k++){const tt=(k+.5)/n,c=c0.clone().addScaledVector(dir,L*tt);c.y+=tt*tt*.25;const sz=1.25+(1-tt)*.35,sw=(.2+.6*tt)*Math.min(1,L/3);
+        B.leaf.card(c,UP.clone().addScaledVector(dir,.25),dir,sz*.7,sz,(r()-.5)*.25,(r()*4)|0,nc,sw,.5);
+        B.leaf.card(c.clone().add(V(0,.2,0)),new THREE.Vector3().crossVectors(dir,UP).normalize().add(V(0,.4,0)),UP,sz*.55,sz*.9,0,(r()*4)|0,nc,sw,.5);}}}
+  for(let k=0;k<3;k++){const a=k*2.1+r();B.leaf.card(V(x,H-.2,z),V(Math.cos(a),.2,Math.sin(a)),UP,.5,1.2,0,(r()*4)|0,V(x,H-1.4,z),.6,.5);}
+  INFO.push({kind:'norfolk',x,z,h:H,w:H*.45});}
+function palm(x,z,s){/* a palm: a lattice trunk with a slight curve, a round head of long arching fronds, a few old ones hanging down */
+  const r=rng(s),B=SP.palm,H=6+r()*2,lx=(r()-.5)*.8,lz=(r()-.5)*.8;let prev=V(x,0,z);
+  for(let k=1;k<=6;k++){const t=k/6,p=V(x+lx*t*t,H*t,z+lz*t*t);limb(B.bark,prev,p,.42-.06*t,.4-.06*t,9);prev=p;}
+  const top=prev.clone(),nc=top.clone().add(V(0,-1.2,0)),nF=18;
+  for(let f=0;f<nF;f++){const a=f/nF*6.2832+r()*.3,lift=f%3===0?.95:f%3===1?.45:.1,dead=r()<.12,L=3.4+r()*.8,dir=V(Math.cos(a),0,Math.sin(a));let p0=top.clone();const seg=5;
+    for(let k=1;k<=seg;k++){const t=k/seg,p=top.clone().addScaledVector(dir,L*t);p.y+=(dead?-1.8:lift*1.6)*Math.sin(t*1.6)-t*t*(dead?1.4:1.9);
+      const sd=p.clone().sub(p0),len=sd.length();sd.normalize();const c=p0.clone().lerp(p,.5),face=new THREE.Vector3().crossVectors(sd,new THREE.Vector3().crossVectors(UP,sd).normalize()).normalize();
+      B.leaf.card(c,face.y<0?face.negate():face,sd,1.5*(1-t*.35),len*1.25,0,dead?3:(r()*3)|0,nc,.35+.5*t,.6);p0=p;}}
+  INFO.push({kind:'palm',x,z,h:H+1.4,w:7});}
+function wattle(x,z,s){/* golden wattle: a small many-stemmed tree, a rounded crown of narrow grey-green leaves covered in yellow balls */
+  const r=rng(s),B=SP.wattle,H=2.8+r()*.8,stems=3+((r()*2)|0),cl=[];
+  for(let i=0;i<stems;i++){const a=i/stems*6.2832+r(),top=V(x+Math.cos(a)*(.5+r()*.4),H*.7,z+Math.sin(a)*(.5+r()*.4));limb(B.bark,V(x,0,z),top,.1,.06,5);cl.push([top.clone().add(V(0,.5,0)),.9+r()*.3]);}
+  cl.push([V(x,H*.95,z),1]);const nc=V(x,H*.35,z);
+  for(const [c,rad] of cl)for(let k=0;k<40;k++){const d=randUnit(r);d.y=Math.abs(d.y)*.8-.1;d.normalize();const p=c.clone().addScaledVector(d,rad*(.45+.55*r())),sz=.9+r()*.35;
+    B.leaf.card(p,d,UP,sz,sz,r()*6.28,(r()*4)|0,nc,.45);}
+  INFO.push({kind:'wattle',x,z,h:H+.6,w:3.2});}
+function saltbush(x,z,s){/* coastal saltbush: a low silver-grey mound */
+  const r=rng(s),B=SP.saltbush,nc=V(x,-.3,z),n=2+((r()*2)|0);
+  for(let i=0;i<n;i++){const c=V(x+(r()-.5)*1,.4+r()*.2,z+(r()-.5)*1),rad=.65+r()*.3;
+    for(let k=0;k<34;k++){const d=randUnit(r);d.y=Math.abs(d.y)*.7;d.normalize();const p=c.clone().addScaledVector(d,rad*(.4+.6*r())),sz=.85+r()*.3;
+      B.leaf.card(p,d,UP,sz,sz*.9,r()*6.28,(r()*4)|0,nc,.15,.9);}}
+  INFO.push({kind:'saltbush',x,z,h:1,w:2});}
+const BUILD={pine,pep,gum,bush,bottle,islandpine,teatree,fig,norfolk,palm,wattle,saltbush};
+function plant(kind,x,y,z,seed,scale){const f=BUILD[kind];if(!f)return null;BX=x;BY=y;BZ=z;SC=scale||1;const n=INFO.length;f(x,z,seed|0);BX=BY=BZ=0;SC=1;return INFO[n];}
+function build(){const G=new THREE.Group();G.name='treeEngine';
+  for(const k of Object.keys(SP)){if(SP[k].leaf.v){const mat=windify(new THREE.MeshLambertMaterial({map:LEAF[k],alphaTest:.45,side:THREE.DoubleSide,emissive:hex('#050a04')}),true);
+      const dep=windify(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAF[k],alphaTest:.45}),false);
+      const m=new THREE.Mesh(SP[k].leaf.build(),mat);m.castShadow=m.receiveShadow=true;m.customDepthMaterial=dep;m.name='leaf_'+k;G.add(m);}
+    if(SP[k].bark.v){const b=new THREE.Mesh(SP[k].bark.build(),new THREE.MeshLambertMaterial({map:BARK[k]}));b.castShadow=b.receiveShadow=true;b.name='bark_'+k;G.add(b);}
+    SP[k]={leaf:new Batch(),bark:new Batch()};}
+  return G;}
+return{plant,build,update(t){U.time.value=t;},setWind(w){U.wind.value=w;},info:INFO,kinds:Object.keys(BUILD)};}
+window.TreeEngine={create};})();

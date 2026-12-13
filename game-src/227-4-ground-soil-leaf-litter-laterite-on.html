@@ -1,0 +1,87 @@
+// ---------- 4. ground: soil, leaf litter, laterite on the plateau, sand on the plain, bare granite where steep or polished by water ----------
+(()=>{const g=new THREE.PlaneGeometry(160,160,FN-1,FN-1);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[];const c=new THREE.Color(),t=new THREE.Color();
+  for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);const h=gAt(x,z);p.setY(k,h);const sl=slopeAt(x,z),ns=nearS(x,z),wet=ns.p?Math.max(0,1-ns.d/(ns.p.w*2+5)):0;
+    const plat=1/(1+Math.exp((z-scarpZ(x))/6));
+    c.set(0x8d6b47).lerp(t.set(0xa07a4c),plat*.6).lerp(t.set(0xc8b27e),(1-plat)*.7);/* laterite gravel up top, pale sand below */
+    c.lerp(t.set(0x6f6a3a),fbm(x*.15,z*.15,3)*.5);/* leaf litter */
+    c.lerp(t.set(0x5f7f3e),wet*.65);/* damp green by the water */
+    const gran=Math.min(1,Math.max(0,(sl-.75)*1.6));const polish=ns.p&&ns.p.cls==='casc'&&ns.d<ns.p.w*.9+1.4?1:0;
+    c.lerp(t.set(0x857f74),gran*.85).lerp(t.set(0x9c968b),polish*.85);
+    {const np=NP[k],q=np>=0?PTS[np]:null;if(q&&q.cls!=='casc'){const hw=q.w*.5,d=ND[k];/* the stream bed: sand and pebbles under the water, dark wet soil along the waterline */
+      if(d<hw){c.lerp(t.set(fbm(x*1.7,z*1.7,2)>.55?0x8a7a62:0x6e604c),.85);}else if(d<hw+.9){c.lerp(t.set(0x4b3f30),.7*(1-(d-hw)/.9));}}}
+    L2(c);col.push(c.r,c.g,c.b);}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;layer('ground','พื้น').add(m);})();
+
+// ---------- 5. water: one ribbon per stream; +v points upstream so the texture runs downstream; foam by class ----------
+const streak=cnv(64,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let i=0;i<140;i++){g.fillStyle='rgba(255,255,255,'+(.2+Math.random()*.8)+')';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,8+Math.random()*40);}});
+streak.encoding=THREE.LinearEncoding;streak.wrapS=streak.wrapT=THREE.RepeatWrapping;
+const WU={uT:{value:0},uMap:{value:streak},uSum:{value:0}};
+const waterMat=new THREE.ShaderMaterial({uniforms:WU,transparent:true,depthWrite:false,
+  vertexShader:'attribute float depth;attribute float foam;attribute vec2 flow;varying float vD;varying float vF;varying vec2 vFl;varying vec3 vW;void main(){vD=depth;vF=foam;vFl=flow;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float uT;varying float vD;varying float vF;varying vec2 vFl;varying vec3 vW;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float N2(vec2 p){return n2(p*1.1)*.6+n2(p*2.3+7.)*.4;}
+  void main(){float d=max(vD,0.);vec2 fl=vFl;float sp=mix(.6,2.8,vF);vec2 p=vW.xz;
+    /* flow map: the pattern is pushed downstream for a short while, then a second copy half a cycle later takes over, so places with
+       different flow directions never tear apart over time */
+    float t0=fract(uT*.22),t1=fract(uT*.22+.5),wb=abs(t0*2.-1.);
+    float rip=mix(N2(p*1.2-fl*t0*sp*2.),N2(p*1.2-fl*t1*sp*2.+3.7),wb);
+    float st=mix(N2(p*2.4-fl*t0*sp*4.),N2(p*2.4-fl*t1*sp*4.+5.1),wb);
+    vec3 bed=vec3(.16,.10,.045),deep=vec3(.03,.018,.008),sky=vec3(.36,.5,.62);
+    vec3 c=mix(bed,deep,smoothstep(.04,.6,d));float fr=pow(1.-clamp(normalize(cameraPosition-vW).y,0.,1.),3.);/* more sky reflected at a low angle */
+    c=mix(c,sky,.06+.5*fr+.12*smoothstep(.55,.85,rip));c+=vec3(.6)*pow(rip,12.)*.8;
+    float f=vF*smoothstep(.55,.8,st)*.8+vF*vF*vF*.3;/* white water only where it is steep */
+    f+=(1.-smoothstep(.0,.07,vD))*.25*smoothstep(.35,.7,vF+rip*.2);/* a little foam where fast water meets the bank */
+    c=mix(c,vec3(.9,.93,.95),clamp(f,0.,1.));
+    float al=smoothstep(0.,.16,vD)*mix(.82,.97,clamp(f,0.,1.));if(al<.01)discard;gl_FragColor=vec4(c,al);
+    ${ENCF}
+  }`});
+const waterL=layer('water','น้ำ');let SEASON=1;/* 1 winter flow, 0 summer trickle */
+const inPool=(x,z)=>plunge.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.92);
+function buildWater(){waterL.clear();
+  // the water level at each fine vertex comes from its nearest stream point; vertices a little past the bank get the same level, so the
+  // surface meets the bank where the ground rises through it (no ribbon edges, junctions merge into one surface)
+  const lv=new Float32Array(FN*FN).fill(NaN),fo=new Float32Array(FN*FN),fx=new Float32Array(FN*FN),fz=new Float32Array(FN*FN);
+  for(let j=0;j<FN;j++)for(let i=0;i<FN;i++){const k=fidx(i,j),np=NP[k];if(np<0)continue;const q=PTS[np],d=ND[k],x=X0+i*FC,z=X0+j*FC;if(inPool(x,z))continue;
+    const casc=q.cls==='casc',rap=q.cls==='rap';const hw=casc?Math.max(SEASON?1.1:.6,q.w*.5*(SEASON?1:.35)):q.w*.5;/* a cascade is never narrower than two grid steps, so its sheet has no gaps */if(d>hw+1.2)continue;const g=G[k];
+    let L;if(casc)L=d<hw?g+(SEASON?.2:.12):g-.2;else if(q.cls==='pool')L=q.lvl;else L=q.y+depthOf(q.acc)*(SEASON?.75:.28);
+    lv[k]=L;fo[k]=casc?1:rap?(SEASON?.6:.3):Math.min(.25,Math.max(0,q.sl||0)*1.5);fx[k]=q.tx;fz[k]=q.tz;}
+  const pos=[],dep=[],foa=[],flo=[],ix=[],ch=[],map=new Int32Array(FN*FN).fill(-1);
+  for(let k=0;k<FN*FN;k++){if(isNaN(lv[k]))continue;const i=k%FN,j=(k/FN)|0;map[k]=pos.length/3;ch.push(PTS[NP[k]].chain);pos.push(X0+i*FC,lv[k],X0+j*FC);dep.push(lv[k]-G[k]);foa.push(fo[k]);flo.push(fx[k],fz[k]);}
+  for(let j=0;j<FN-1;j++)for(let i=0;i<FN-1;i++){const a=map[fidx(i,j)],b=map[fidx(i+1,j)],c=map[fidx(i,j+1)],d=map[fidx(i+1,j+1)];if(a<0||b<0||c<0||d<0)continue;
+    const la=pos[a*3+1],lb=pos[b*3+1],lc=pos[c*3+1],ld=pos[d*3+1];if(Math.max(la,lb,lc,ld)-Math.min(la,lb,lc,ld)>1.6&&!(ch[a]===ch[b]&&ch[a]===ch[c]&&ch[a]===ch[d]))continue;/* no sheet across a step between two different streams; one stream may drop as steeply as it likes */
+    if(Math.max(dep[a],dep[b],dep[c],dep[d])<0)continue;ix.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('depth',new THREE.Float32BufferAttribute(dep,1));
+  g.setAttribute('foam',new THREE.Float32BufferAttribute(foa,1));g.setAttribute('flow',new THREE.Float32BufferAttribute(flo,2));g.setIndex(ix);const m=new THREE.Mesh(g,waterMat);m.renderOrder=2;waterL.add(m);
+  // plunge pools: a dark tannin pool with a ragged edge into the rocks, ripples running out from where the water lands, and a patch of
+  // churning white water there (no flat discs): one shader per pool
+  plunge.forEach((q,qi)=>{const R0=q.r*(SEASON?1:.8),k=Math.min(.45,(q.r*.45)/(Math.hypot(q.top.x-q.x,q.top.z-q.z)||1));const cx=(q.top.x-q.x)*k,cz=(q.top.z-q.z)*k;
+    const m=new THREE.ShaderMaterial({uniforms:{uT:WU.uT,uR:{value:R0},uC:{value:new THREE.Vector2(cx,-cz)},uS:{value:qi*1.7+.3},uF:{value:SEASON?1:.35}},transparent:true,depthWrite:false,
+      vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`uniform float uT,uR,uS,uF;uniform vec2 uC;varying vec2 vP;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      void main(){float a=atan(vP.y,vP.x),d=length(vP)/uR;
+        float edge=1.-smoothstep(.72,.98,d+.07*sin(a*5.+uS)+.05*sin(a*11.+uS*2.)+.04*(n2(vP*1.3)-.5));if(edge<.01)discard;
+        vec2 q=vP-uC;float rd=length(q);
+        vec3 deep=vec3(.03,.018,.008),shal=vec3(.14,.09,.04),sky=vec3(.36,.5,.62);
+        vec3 c=mix(deep,shal,smoothstep(.45,.95,d));c=mix(c,sky,.06+.08*n2(vP*.6+uT*.05));
+        float rip=sin(rd*5.5-uT*4.)*exp(-rd*.35);c+=vec3(.05,.06,.07)*rip;
+        float fa=atan(q.y,q.x);float churn=n2(vec2(fa*3.5+uS,rd*2.6-uT*2.2))*.6+n2(vec2(fa*7.,rd*5.-uT*3.4))*.4;
+        float foam=uF*exp(-rd/(uR*.32))*smoothstep(.32,.7,churn);
+        float fleck=uF*smoothstep(.78,.92,n2(vP*2.2+vec2(uT*.25,-uT*.15)))*exp(-rd/(uR*.8))*.7;
+        c=mix(c,vec3(.92,.95,.97),clamp(foam+fleck,0.,1.));
+        gl_FragColor=vec4(c,edge*mix(.9,.97,foam));
+        ${ENCF}
+      }`});
+    const d=new THREE.Mesh(new THREE.CircleGeometry(R0*1.12,64),m);d.rotation.x=-Math.PI/2;d.position.set(q.x,q.y+(SEASON?.55:.35),q.z);d.renderOrder=1;waterL.add(d);q.land={x:q.x+cx,z:q.z+cz};});}
+buildWater();
+// mist where each cascade lands: soft round puffs that rise, spread and fade (additive, no squares)
+const sprayL=layer('spray','ละอองน้ำ');const spray=[];
+const puff=cnv(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+plunge.forEach(q=>{const n=46,g=new THREE.BufferGeometry(),a=new Float32Array(n*3),c=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({map:puff,size:2.6,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.renderOrder=4;sprayL.add(pts);
+  spray.push({q,a,c,g,l:[...Array(n)].map(()=>Math.random()),ang:[...Array(n)].map(()=>Math.random()*6.28),sp:[...Array(n)].map(()=>.5+Math.random())});});
+

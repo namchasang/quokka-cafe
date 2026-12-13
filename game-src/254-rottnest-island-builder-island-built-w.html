@@ -1,0 +1,11 @@
+// ---------- Rottnest = the Island Builder island, built with the engines (Look Lab ?ibmap until Paul approves) ----------
+// Paul (14 Nov 2026, option ก): the game's Rottnest becomes the same island players build in the Island Builder. Phase 1 (this part):
+//  - IslandMap (part 188-engine-islandmap) builds the builder's map document with the real engines: ground, roads and bike paths,
+//    railway and stations, buildings, bus stops, the island's native trees, parked vehicles. The player's own saved island from the
+//    Island Builder page is used when there is one on this device, otherwise the start map (the empty island after the storm).
+//  - The old 3D island's land scenery is taken out of the scene under the flag (5 Dec 2026; ?oldisland shows it as before).
+//    Kip's café, deck and jetty, the characters, animals, boats, the train and the sea stay as they are for now (phase 2 moves the
+//    story places onto the new island as fixed landmarks).
+//  - Kip stands on the new ground (groundY) and walks into its buildings no more (blocked); the camera is untouched.
+//  - Map units -> game: x = cx - xb/k, z = cz + zb/k (k = 0.855, cx = -38, cz = -0.5): 100% of the old island size (the builder shows
+//    it at 85%). The island scene is mirrored, so the builder's view and the game's view match.

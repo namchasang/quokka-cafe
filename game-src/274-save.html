@@ -1,0 +1,73 @@
+// ---------- save ----------
+let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null]};
+try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=Object.assign(D,j);}catch(e){}
+const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}};
+const owns=id=>D.own.includes(id)||(BY[id]&&BY[id].price.c===0);
+// ---------- the spec: Kip's cast spec plus what he wears ----------
+function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
+  Object.values(wear||{}).forEach(id=>{const it=BY[id];if(!it)return;const p=JSON.parse(JSON.stringify(it.patch));if(p.hat){sp.hat=p.hat;delete p.hat;}Object.assign(acc,p);});
+  sp.acc=acc;return sp;}
+ST.specFor=specFor;
+// ---------- Kip in the game wears what he owns and wears ----------
+function dressGame(){try{const A=window.__ANIME;if(!A||!A.list)return;const a=A.list.find(x=>x.id==='kip');if(!a||!a.C)return;
+  const old=a.C.root,C=ANIME_CHARS.create(specFor(D.wear),{gammaOut:true});
+  C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
+  C.root.scale.copy(old.scale);C.root.position.copy(old.position);C.root.rotation.copy(old.rotation);C.root.visible=old.visible;
+  if(C.hivis&&a.C.hivis)C.hivis.visible=a.C.hivis.visible;(old.parent||scene).add(C.root);if(old.parent)old.parent.remove(old);a.C=C;
+  setTimeout(()=>old.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();}),0);}catch(e){console.warn('style dress',e);}}
+ST.dressGame=dressGame;
+// ---------- styles ----------
+const css=document.createElement('style');css.textContent=`
+#styOv{position:fixed;inset:0;z-index:2147483000;font-family:inherit;color:#4a2e1a;pointer-events:none;user-select:none;-webkit-user-select:none}
+#styOv[hidden]{display:none}#styOv>*{pointer-events:auto}
+#styOv .sg{position:absolute;left:14px;top:10px;background:linear-gradient(#8a5a32,#6a4224);border:3px solid #4a2e18;border-radius:18px;padding:8px 18px 9px;box-shadow:0 4px 0 #3a2210,0 8px 18px rgba(0,0,0,.25);transform:rotate(-2deg)}
+#styOv .sg b{display:block;font-size:26px;line-height:1;color:#fff;text-shadow:0 2px 0 #7a3a8a,0 3px 0 #3a1a10;letter-spacing:.5px}#styOv .sg i{display:block;font-style:normal;font-size:12px;color:#ffe9b0;margin-top:3px}
+#styOv .cats{position:absolute;left:14px;top:96px;display:flex;flex-direction:column;gap:8px;width:180px}
+#styOv .cat,#styOv .tb,#styOv .bt{font:inherit;border:0;cursor:pointer}
+#styOv .cat{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:14px;background:#fbf4e6;border:2px solid #e8d8bc;box-shadow:0 3px 0 #d8c4a0;font-size:16px;font-weight:700;color:#5a3a22;text-align:left}
+#styOv .cat.on{background:linear-gradient(#ffd96a,#f6b93a);border-color:#e09a1a;box-shadow:0 3px 0 #c8801a}
+#styOv .cat canvas{width:34px;height:30px;flex:none}
+#styOv .top{position:absolute;right:14px;top:10px;display:flex;gap:8px;align-items:center}
+#styOv .pill{display:flex;align-items:center;gap:6px;background:rgba(74,46,26,.78);color:#fff;border-radius:22px;padding:5px 12px;font-weight:800;font-size:17px}
+#styOv .x{width:44px;height:44px;border-radius:50%;background:#fbf4e6;border:3px solid #e8d8bc;font-size:22px;color:#5a3a22;cursor:pointer}
+#styOv .pane{position:absolute;right:14px;top:66px;width:min(470px,46vw);bottom:150px;background:rgba(251,246,236,.96);border:2px solid #eadcc2;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden}
+#styOv .tabs{display:flex;gap:4px;padding:8px 8px 6px;flex:none;overflow-x:auto}
+#styOv .tb{flex:1 0 auto;padding:7px 10px;border-radius:12px;background:#f1e6d2;font-weight:700;color:#6a4a2a;font-size:14px}
+#styOv .tb.on{background:linear-gradient(#ffd96a,#f6b93a);color:#4a2e1a}
+#styOv .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;padding:6px 10px 12px;align-content:start}
+#styOv .it{position:relative;aspect-ratio:1;border-radius:14px;background:#efe6d6;border:3px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#styOv .it canvas{width:78%;height:78%}
+#styOv .it.sel{border-color:#f2a81a;background:#fff4d6}
+#styOv .it .ck{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#f2a81a;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+#styOv .it .gm{position:absolute;left:4px;bottom:3px;font-size:11px;font-weight:800;color:#7a4ad8}
+#styOv .it .own{position:absolute;left:5px;bottom:3px;font-size:10px;font-weight:800;color:#3a8a4a}
+#styOv .card{position:absolute;right:14px;bottom:76px;width:min(470px,46vw);height:66px;background:#fbf6ec;border:2px solid #eadcc2;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 12px;box-sizing:border-box}
+#styOv .card canvas{width:54px;height:54px;background:#efe6d6;border-radius:10px;flex:none}
+#styOv .card .t{flex:1;min-width:0}#styOv .card .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#styOv .card .t i{display:block;font-style:normal;font-size:12px;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#styOv .card .pr{font-weight:800;font-size:18px;white-space:nowrap}#styOv .card .pr.g{color:#7a4ad8}
+#styOv .btns{position:absolute;right:14px;bottom:12px;width:min(470px,46vw);display:flex;gap:8px}
+#styOv .bt{flex:1;height:52px;border-radius:16px;font-weight:800;font-size:18px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#styOv .bt.try{background:linear-gradient(#6ab8f8,#3a8ae8)}#styOv .bt.buy{background:linear-gradient(#8ad85a,#4aa832)}#styOv .bt.buy.wear{background:linear-gradient(#ffc84a,#f29a1a)}
+#styOv .bt[disabled]{background:#c8bca8;box-shadow:none;cursor:default}
+#styOv .low{position:absolute;left:14px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - min(470px,46vw) - 44px)}
+#styOv .sm{font:inherit;font-weight:700;font-size:14px;padding:9px 14px;border-radius:14px;background:#fbf4e6;border:2px solid #e8d8bc;color:#5a3a22;cursor:pointer}
+#styOv .sm.rot{background:#6a3a5a;color:#fff;border-color:#4a2a3a}
+#styOv .bub{position:absolute;left:14px;bottom:62px;background:#fffaf0;border:2px solid #eadcc2;border-radius:14px;padding:6px 12px;font-size:13px;font-weight:700;max-width:260px}
+#styOv .sets{display:flex;flex-direction:column;gap:10px;padding:10px 12px}
+#styOv .set{display:flex;align-items:center;gap:10px;background:#efe6d6;border-radius:14px;padding:10px}
+#styOv .set b{flex:1}#styOv .set button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;background:#f6b93a;color:#4a2e1a}
+#styOv .set button.s{background:#fbf4e6;border:2px solid #e8d8bc}
+#styOv .lab{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#3a2a5a;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;opacity:.85}
+body.styOn>*:not(#styOv){visibility:hidden!important}body.styOn .styCv{visibility:visible!important}
+#styBtn{position:fixed;right:10px;top:132px;z-index:30;font:inherit;font-weight:800;font-size:14px;padding:9px 12px;border-radius:14px;background:#fbf4e6;border:2px solid #e8a81a;color:#5a3a22;box-shadow:0 3px 0 #d8c4a0;cursor:pointer}
+@media (max-aspect-ratio:1/1){
+ #styOv .sg{transform:scale(.62) rotate(-2deg);transform-origin:left top;left:8px;top:8px}#styOv .lab{top:auto;bottom:calc(34vh + 176px);left:auto;right:8px;transform:none}
+ #styOv .top{right:8px;top:8px}#styOv .top .pill{font-size:14px;padding:4px 9px}#styOv .x{width:38px;height:38px;font-size:18px}
+ #styOv .cats{top:auto;bottom:calc(34vh + 130px);left:8px;right:8px;width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none}
+ #styOv .cat{flex:none;padding:6px 9px;font-size:12px;gap:5px;box-shadow:0 2px 0 #d8c4a0}#styOv .cat canvas{width:22px;height:18px}
+ #styOv .pane{left:8px;right:8px;width:auto;top:auto;height:34vh;bottom:124px}#styOv .grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+ #styOv .card{left:8px;right:8px;width:auto;bottom:64px;height:54px}#styOv .card canvas{width:44px;height:44px}
+ #styOv .btns{left:8px;right:8px;width:auto;bottom:8px}#styOv .bt{height:48px;font-size:16px}
+ #styOv .low{bottom:auto;top:64px;left:auto;right:8px;flex-direction:column;max-width:none;gap:6px}#styOv .sm{font-size:12px;padding:6px 10px}
+ #styOv .bub{display:none}
+}`;document.head.appendChild(css);

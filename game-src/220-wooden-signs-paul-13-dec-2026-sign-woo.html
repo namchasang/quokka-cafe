@@ -1,0 +1,57 @@
+/* Wooden signs (Paul, 13 Dec 2026: 'ป้าย sign ปรับให้เป็น wooden sign ที่ผมเคยส่ง reference ให้'): Look Lab ?woodsign.
+   Every Props Engine 'sign' (island builder signs, Brick Town welcome, edge maps...) becomes a carved timber board on two square posts
+   (burnt edges, grain, dark carved Georgia letters), like the Deco Kit 'signwood' from Paul's farm-sign board. WOODSIGN_LIVE turns it on for everyone. */
+const WOODSIGN_LIVE=false;
+try{if((WOODSIGN_LIVE&&!/[?&]nowoodsign/.test(location.search))||/[?&]woodsign\b/.test(location.search))PropsEngine.STYLE.sign='wood';}catch(e){}
+// ---------- Vehicle Engine (Paul Perth Library, lib/engines/vehicle/vehicle.js), embedded for the engine-built maps. Re-embed after engine changes. ----------
+/* Vehicle Engine (Paul Perth Library, Nov 2026) — every vehicle in the games as real low-poly toon 3D for three.js r128.
+   const V=VehicleEngine.create({scene,heightAt,waterLevel:0});
+   V.add(kind,x,z,{rot,color,roof:'rack'|'surf'|null,livery:'TEXT',plate:'ABC·123',seed}) -> vehicle {g,kind,cat,...} (parked)
+   V.drive(v,N,{road,speed})            road vehicles drive a RoadEngine network N: keep left (Australia), slow at junctions,
+                                        give way inside a junction, indicators before a turn, brake lights, steering, wheel spin
+   V.rail(v,pts,{cars,speed,loop,stops})  train: a loco/cab plus carriages that each follow the polyline on their own
+   V.sail(v,pts,{speed,loop})           boats: follow a route on the water, bob and roll with the swell, leave a wake
+   V.fly(v,{runway:[[x,z],[x,z]],alt,radius})  planes: take off, fly a circuit, land, taxi back, repeat
+   V.update(t,dt)   V.night=0..1 (headlights, tail lights, cabin and nav lights switch on)
+   V.setLayer(name,on), V.layers: lights, plates, roofitems, passengers, wakes, dirt, shadows
+   Kinds: VehicleEngine.KINDS (road, rail, water, air, bike). Fictional names only: no real brands, badges, grilles or operators. */
+(function(g){
+/* gammaOut (create option): the host renders straight to the screen with no sRGB output step (a game in gamma space); colours and
+   textures then skip the sRGB->linear step so everything looks the same as in the lab. */
+let GAMMA=false;const ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;const L2=c=>GAMMA?c:c.convertSRGBToLinear();
+const lin=c=>L2(new THREE.Color(c));
+const MC={},m=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return MC[k]||(MC[k]=new THREE.MeshLambertMaterial(Object.assign({color:lin(c)},o||{})));};
+const GLASS=()=>m('#24384a',{emissive:lin('#000000')});
+const mesh=(G,geo,mat,x,y,z,sh)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);o.castShadow=sh!==false;o.receiveShadow=true;G.add(o);return o;};
+const box=(G,w,h,d,c,x,y,z)=>mesh(G,new THREE.BoxGeometry(w,h,d),typeof c==='string'?m(c):c,x,y,z);
+const cyl=(G,r1,r2,h,c,x,y,z,seg,rx,rz)=>{const o=mesh(G,new THREE.CylinderGeometry(r1,r2,h,seg||12),typeof c==='string'?m(c):c,x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;return o;};
+/* a side profile [[x,y],...] (x along the length, y up) extruded across width w, centred, with soft bevels */
+function prof(G,pts,w,c,y0,bev){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const b=bev==null?.06:bev;
+  const geo=new THREE.ExtrudeGeometry(s,{depth:w-b*2,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:4});geo.translate(0,0,-(w-b*2)/2);const o=mesh(G,geo,typeof c==='string'?m(c):c,0,y0||0,0);return o;}
+/* text canvas (livery, plates, signs), drawn crisp at 4x */
+function tex(lines,bg,fg,wpx,hpx){const S=4,c=document.createElement('canvas');c.width=wpx*S;c.height=hpx*S;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
+  lines.forEach((l,i)=>{let fs=hpx*S/lines.length*.72;x.font=`bold ${fs}px system-ui,sans-serif`;while(x.measureText(l).width>c.width*.92&&fs>6)x.font=`bold ${(fs-=S)}px system-ui,sans-serif`;x.fillText(l,c.width/2,(i+.5)*c.height/lines.length);});
+  const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;return t;}
+const decal=(G,t,w,h,x,y,z,ry,L)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));o.position.set(x,y,z);o.rotation.y=ry||0;G.add(o);if(L)L.push(o);return o;};
+const rnd=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0)>>>0)/4294967296;
+const PAINT=['#c8344a','#f4f2ec','#2f6a74','#e8b860','#3e7d5c','#1d3a6e','#9aa0a6','#2a2a30','#e86a3a','#7aa6c8','#b8211c','#d8d2c0'];
+
+/* ---------- road vehicles: side profiles (length L along +x = front) ---------- */
+const ROAD={
+  hatch:{name:'Wren City Hatch',L:2.3,W:1.05,body:[[-1.15,.18],[1.15,.18],[1.17,.5],[.95,.62],[-1.12,.66],[-1.15,.4]],cab:[[-1.05,.6],[.75,.62],[.38,1.02],[-.92,1.04],[-1.07,.78]],wb:.72,wr:.2},
+  sedan:{name:'Corella Sedan',L:2.6,W:1.06,body:[[-1.3,.18],[1.3,.18],[1.32,.48],[1.0,.58],[-1.2,.62],[-1.32,.42]],cab:[[-.82,.58],[.62,.58],[.28,.98],[-.52,1.0],[-.95,.62]],wb:.85,wr:.2},
+  ute:{name:'Kestrel Ute',L:2.8,W:1.1,body:[[-1.4,.22],[1.4,.22],[1.42,.58],[1.1,.68],[-1.38,.7],[-1.42,.45]],cab:[[-.15,.66],[.82,.66],[.48,1.12],[-.08,1.14]],tray:true,wb:.95,wr:.24},
+  suv:{name:'Outback Cruiser',L:2.7,W:1.15,body:[[-1.35,.28],[1.35,.28],[1.37,.68],[1.1,.78],[-1.33,.8],[-1.37,.5]],cab:[[-1.25,.76],[.72,.76],[.42,1.26],[-1.2,1.28]],wb:.92,wr:.27},
+  van:{name:'Delivery Van',L:2.9,W:1.15,body:[[-1.45,.22],[1.45,.22],[1.47,.6],[1.2,.75],[-1.45,.78],[-1.47,.5]],cab:[[-1.42,.74],[1.05,.74],[.75,1.42],[-1.42,1.46]],wb:1.0,wr:.23,panel:true},
+  taxi:{name:'City Cab',L:2.6,W:1.06,body:[[-1.3,.18],[1.3,.18],[1.32,.48],[1.0,.58],[-1.2,.62],[-1.32,.42]],cab:[[-.82,.58],[.62,.58],[.28,.98],[-.52,1.0],[-.95,.62]],wb:.85,wr:.2,taxi:true,color:'#f2c230'},
+  campervan:{name:'Swagman Camper',L:3.0,W:1.18,body:[[-1.5,.24],[1.5,.24],[1.52,.62],[1.25,.78],[-1.5,.8],[-1.52,.5]],cab:[[-1.48,.76],[1.12,.76],[.86,1.36],[-1.48,1.6]],wb:1.0,wr:.24,popTop:true,color:'#f2ead6',two:'#2f8a8a'},
+  caravan:{name:'Tow Caravan',L:2.6,W:1.15,body:[[-1.3,.3],[1.3,.3],[1.32,1.35],[1.15,1.5],[-1.2,1.5],[-1.32,1.3]],wb:0,wr:.22,trailer:true,color:'#f4f2ec',two:'#e86a3a'},
+  truck:{name:'Delivery Truck',L:4.2,W:1.3,body:[[.75,.32],[2.1,.32],[2.12,.8],[1.95,1.5],[.75,1.55]],cab:[[1.05,1.0],[1.98,1.0],[1.94,1.42],[1.05,1.45]],box:[-2.1,.7,2.8,1.9],wb:1.5,wr:.3,color:'#f4f2ec'},
+  islandbus:{name:'Island Loop bus',L:5.6,W:1.35,body:[[-2.8,.3],[2.8,.3],[2.82,1.8],[2.7,1.95],[-2.75,1.95],[-2.82,1.8]],wb:1.9,wr:.3,bus:true,color:'#f2f0e8',two:'#2f8a8a',livery:'ISLAND LOOP'},
+  citybus:{name:'City bus',L:6.2,W:1.4,body:[[-3.1,.28],[3.1,.28],[3.12,1.9],[3.0,2.02],[-3.05,2.02],[-3.12,1.9]],wb:2.2,wr:.3,bus:true,color:'#e8e6e0',two:'#1d4f9c',livery:'CITY ROUTES'},
+  foodtruck:{name:'Food truck',L:3.4,W:1.25,body:[[-1.7,.28],[1.7,.28],[1.72,.7],[1.45,.85],[-1.7,.88],[-1.72,.55]],cab:[[.55,.84],[1.3,.84],[1.05,1.4],[.55,1.42]],box:[-1.7,.85,2.2,1.55],wb:1.15,wr:.27,hatchSide:true,color:'#e8b860',livery:'TACOS & COFFEE'},
+  icecream:{name:'Ice-cream van',L:3.0,W:1.18,body:[[-1.5,.24],[1.5,.24],[1.52,.62],[1.25,.78],[-1.5,.8],[-1.52,.5]],cab:[[-1.48,.76],[1.05,.76],[.78,1.4],[-1.48,1.44]],wb:1.0,wr:.24,hatchSide:true,cone:true,color:'#f6d6e0',two:'#7ac8d8',livery:'SCOOPS'},
+  /* Paul's two (14 Nov 2026): look-alike styles with fictional names, no logos, badges or grille copies */
+  pipmini:{name:'Pip Mini',L:2.05,W:1.06,body:[[-1.02,.17],[1.02,.17],[1.05,.48],[.82,.6],[-1.0,.62],[-1.04,.4]],cab:[[-.96,.6],[.6,.6],[.42,1.0],[-.9,1.0]],wb:.72,wr:.19,whiteRoof:true,roundLights:true,stripes:true,color:'#2e6a46'},
+  rangerlux:{name:'Ranger Lux',L:3.0,W:1.22,body:[[-1.5,.34],[1.5,.34],[1.52,.82],[1.38,.9],[-1.48,.92],[-1.52,.6]],cab:[[-1.42,.88],[1.0,.88],[.86,1.46],[-1.4,1.48]],wb:1.08,wr:.3,floatRoof:true,slimLights:true,color:'#3a4048'}
+};

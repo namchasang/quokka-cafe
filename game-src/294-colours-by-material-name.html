@@ -1,0 +1,59 @@
+// ---------- colours by material name ----------
+const PAL={Body:'#e8584a',Dark:'#2b2b2e',Grip:'#3a3a3a',Tyre:'#232326',TyreDark:'#1b1b1e',Rim:'#c9ccd1',Spoke:'#d8dadd',Chain:'#4a4a4e',Cable:'#2b2b2e',Saddle:'#5a3a26',Battery:'#2f3338',Chrome:'#dfe3e8',Wicker:'#d2a866',WickerDark:'#a8783f',Fur:'#9b6a43',Muzzle:'#d9b48a',Eye:'#1a110b',Gold:'#f4c542',Brake:'#2b2b2e',
+ Wood:'#a8784a',WoodLight:'#d2a874',WoodDark:'#7a5236',Gauge:'#f6efe2',Cup:'#fffaf0',Flower:'#f19bb8',Engine:'#7d8288',Stitch:'#f6efe2',Amber:'#f2a33a',Seam:'#3a2f28',Awning:'#e98a5a',Soft:'#f2e6cc',Seat:'#f6efe2',White:'#ffffff',Cream:'#f6efe2',Navy:'#2f3f66',Red:'#d63c3c',Teal:'#1aa6a0',Green:'#2f7d4f',Blue:'#5a7fc2',BlueDark:'#3f5f9a',Orange:'#ef8a3a',
+ Chalk:'#2e4a3c',ChalkLine:'#f6efe2',Sheet:'#fffaf0',Quilt:'#e9a86b',Rug:'#c96a54',Sand:'#efdcb0',Crate:'#b98552',Sail:'#fffaf0',GlassBlue:'#9fe3ef',Rope:'#d9c39a',Pot:'#c8704a',PotDark:'#a3532f',Trunk:'#7a5236',Pine:'#2f7d4f',ShellPink:'#f6c7d4',ShellCream:'#fff3dc',Wire:'#3a3a3a',
+ Fluff:'#ffffff',Leaf:'#6aa75e',Stem:'#4f8a4a',Soil:'#5a3d2b',PetalPink:'#f19bb8',PetalWhite:'#ffffff',PetalYellow:'#f4d35e',Sack:'#b98552',ChestWood:'#8a5a35',Iron:'#5b5f66',Gift:'#ef7a4e',Ribbon:'#f4c542'};
+const GLOW={Light:'#fff6c9',Screen:'#46cbd9',LED:'#5cf28a',Tail:'#ff5a4e',Reflector:'#ff7a4a',BulbRed:'#ff6b6b',BulbGold:'#ffd166',BulbBlue:'#6ec6ff',BulbGreen:'#8be38b',Sparkle:'#ffffff'};
+const grad=(()=>{const d=new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+const MC={},TM=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
+const GLOWM={},GEMM={Gem:new THREE.MeshPhongMaterial({color:0x34c3d4,specular:0xffffff,shininess:140,flatShading:true,emissive:0x0a3b44}),GemLight:new THREE.MeshPhongMaterial({color:0x9ff0f5,specular:0xffffff,shininess:160,flatShading:true,emissive:0x16555c})};
+const TINT=new THREE.MeshPhongMaterial({color:0x1c262c,specular:0xcfe8f0,shininess:110,transparent:true,opacity:.6,depthWrite:false});/* car windows: 60% tint film (Paul, 13 Dec 2026) */
+const INK=new THREE.MeshBasicMaterial({color:0x2a1a14,side:THREE.BackSide});
+INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normal*0.013;');};
+// ---------- GLB reader (positions, normals, indices; material names only) ----------
+function readGLB(buf,car){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('not glb');
+  let off=12,json=null,bin=null;while(off<buf.byteLength){const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+    if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off+8,len)));else if(type===0x004E4942)bin=buf.slice(off+8,off+8+len);off+=8+len;}
+  const acc=i=>{const a=json.accessors[i],bv=json.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],o=(bv.byteOffset||0)+(a.byteOffset||0);
+    const T={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];return new T(bin.slice(o,o+a.count*n*T.BYTES_PER_ELEMENT));};
+  const root=new THREE.Group();
+  const node=(ni,parent)=>{const nd=json.nodes[ni],o=new THREE.Group();if(nd.translation)o.position.fromArray(nd.translation);if(nd.rotation)o.quaternion.fromArray(nd.rotation);if(nd.scale)o.scale.fromArray(nd.scale);
+    if(nd.mesh!=null)json.meshes[nd.mesh].primitives.forEach(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(acc(p.attributes.POSITION),3));
+      if(p.attributes.NORMAL!=null)g.setAttribute('normal',new THREE.BufferAttribute(acc(p.attributes.NORMAL),3));else g.computeVertexNormals();if(p.indices!=null)g.setIndex(new THREE.BufferAttribute(acc(p.indices),1));
+      const mn=p.material!=null?(json.materials[p.material].name||''):'';let m;
+      if(car&&mn==='Glass')m=TINT;else if(GEMM[mn])m=GEMM[mn];else if(GLOW[mn])m=GLOWM[mn]||(GLOWM[mn]=new THREE.MeshBasicMaterial({color:new THREE.Color(GLOW[mn])}));else m=TM(PAL[mn]||'#cccccc');
+      const me=new THREE.Mesh(g,m);me.castShadow=m!==TINT;me.receiveShadow=m!==TINT;if(mn==='Body')me.userData.body=1;if(m===TINT)me.renderOrder=2;
+      if(!GLOW[mn]&&m!==TINT){const ol=new THREE.Mesh(g,INK);ol.userData.ink=1;me.add(ol);}o.add(me);});
+    (nd.children||[]).forEach(c=>node(c,o));parent.add(o);};
+  (json.scenes[json.scene||0].nodes||[]).forEach(n=>node(n,root));root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});return root;}
+const CACHE={},CARS_GLASS={van:1,vanshell:1,conv:1,fourwd:1};
+function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if(!r.ok)throw new Error(id+' '+r.status);return r.arrayBuffer();}).then(b=>readGLB(b,CARS_GLASS[id])));}
+function inst(id,skin){return load(id).then(g=>{const c=g.clone(true);if(skin)c.traverse(o=>{if(o.userData&&o.userData.body)o.material=TM(skin);});return c;});}
+GAR.load=load;GAR.inst=inst;
+// ---------- what is for sale ----------
+const RIDES=[
+ {id:'bike',name:'Island bike',col:'#e8584a',free:1,d:'Kip’s own bike from day one: rack, mudguards, bell and a light.'},
+ {id:'ebike',name:'E-bike',col:'#1aa6a0',coin:600,d:'Battery, hub motor and a little screen. About a third faster than the island bike.'},
+ {id:'cruiser',name:'Vintage cruiser',col:'#8fc4a8',gem:350,d:'White-wall tyres, chrome mudguards and a wicker basket with a tiny quokka in it.'},
+ {id:'scooter',name:'E-scooter',col:'#f2c14e',gem:450,d:'Stand up and glide. Lights under the deck at night.'},
+ {id:'cargo',name:'Coffee cargo bike',col:'#5a7fc2',gem:550,d:'A coffee cart up front with a striped umbrella. Looks only: no selling on the road.'},
+ {id:'tandem',name:'Tandem bike',col:'#e98fb0',gem:600,d:'A bike for two, flowers on the frame.'},
+ {id:'quad',name:'Quad bike',col:'#d9772f',gem:650,d:'Rides in Brick Town, Brick Outpost and the Lancelin dunes. On Rottnest Kip takes his bike.'}];
+const CARSL=[
+ {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
+ {id:'conv',name:'Vintage convertible',col:'#45b0c2',gem:800,d:'Top down, chrome trim and little tail fins. Drives like the Wren City Hatch.'},
+ {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'}];
+const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
+const BOATSL=[
+ {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
+ {id:'kayak',name:'Two-seat kayak',gem:450,d:'Paddle with a friend. Handles like the Fishing boat.'},
+ {id:'sail',name:'Striped sailboat',gem:600,d:'Red-striped sails and a jib. Handles like the Fishing boat.'},
+ {id:'glass',name:'Glass-bottom boat',gem:700,d:'See the fish under the boat. Handles like the Fishing boat.'},
+ {id:'coffeeboat',name:'Floating café boat',col:'#5a7fc2',gem:750,d:'Coffee counter, bunting and fenders. Looks only. Handles like the Fishing boat.'}];
+const SETS=[
+ {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},
+ {id:'ds',name:'Beach shack',gem:350,parts:[['ds1','Deck chair'],['ds2','Straw umbrella'],['ds3','Surfboard by the wall'],['ds4','Hammock']]},
+ {id:'dw',name:'Wildflower garden',gem:400,parts:[['dw1','Wildflower pot'],['dw2','Garden arch'],['dw3','Painted bench'],['dw4','Chalk sign']]}];
+if(typeof DECOKIT!=='undefined'&&DECOKIT.PACKS&&DECOKIT.PACKS.thai)SETS.push({id:'pk_thai',name:DECOKIT.PACKS.thai.n,gem:400,dk:DECOKIT.PACKS.thai.items,note:'Was A$2.99; now 400 gems in the gem shop'});
+const GEMP=[{id:'p1',name:'Handful',n:120,aud:'1.99'},{id:'p2',name:'Small pouch',n:330,aud:'4.99'},{id:'p3',name:'Big pouch',n:650,aud:'9.99'},{id:'p4',name:'Chest',n:1400,aud:'19.99'},{id:'p5',name:'Treasure chest',n:3000,aud:'39.99'},{id:'pw',name:'Welcome pack',n:350,aud:'4.99',note:'Once only · + Rottnest stripe tee and sunglasses'}];
+GAR.data={RIDES,CARSL,INT,BOATSL,SETS,GEMP};

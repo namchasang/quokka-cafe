@@ -1,0 +1,70 @@
+// ---------- 5. picnic table, barbecue shelter, bin, toilet, camp sign ----------
+const table=new THREE.Group();table.position.set(6.8,0,3.6);table.rotation.y=-.3;scene.add(table);
+for(let i=0;i<5;i++)mesh(new THREE.BoxGeometry(1.9,.06,.17),WOOD,0,.76,-.36+i*.18,table);
+[-.58,.58].forEach(z=>{for(let i=0;i<2;i++)mesh(new THREE.BoxGeometry(1.9,.05,.16),WOOD,0,.44,z*1.0+(z>0?.08:-.08)+(i?.0:0),table);});
+[-.75,.75].forEach(x=>{[1,-1].forEach(s=>{const l=mesh(new THREE.BoxGeometry(.08,.8,.08),WOOD2,x,.4,0,table);l.rotation.x=s*.5;});mesh(new THREE.BoxGeometry(.08,.06,1.4),WOOD2,x,.42,0,table);});
+ink(table,.03);
+const bbq=new THREE.Group();bbq.position.set(10.5,0,-3);bbq.rotation.y=-.9;scene.add(bbq);
+[[1.2,.9],[-1.2,.9],[1.2,-.9],[-1.2,-.9]].forEach(([x,z])=>mesh(new THREE.BoxGeometry(.12,2.3,.12),WOOD2,x,1.15,z,bbq));
+[1,-1].forEach(s=>{const r=mesh(new THREE.BoxGeometry(3,.08,1.3),M(0x6f8a8a),0,2.55,s*.55,bbq);r.rotation.x=s*.42;});
+mesh(new THREE.BoxGeometry(1.4,.8,.7),M(0xb7b0a4),0,.4,0,bbq);mesh(new THREE.BoxGeometry(1,.05,.5),STEEL,0,.83,0,bbq);ink(bbq,.025);
+const bin=mesh(new THREE.CylinderGeometry(.32,.3,.85,14),M(0x3f7a4a),8.6,.43,-6.6);mesh(new THREE.CylinderGeometry(.35,.35,.06,14),M(0xf2b632),0,.45,0,bin);
+const loo=new THREE.Group();loo.position.set(-9,0,-8.2);loo.rotation.y=.6;scene.add(loo);
+mesh(new THREE.BoxGeometry(1.4,2.2,1.4),M(0xe4dccb),0,1.1,0,loo);const lr=mesh(new THREE.BoxGeometry(1.6,.1,1.7),M(0x6f8a8a),0,2.3,0,loo);lr.rotation.x=.1;
+mesh(new THREE.BoxGeometry(.7,1.7,.05),M(0x3d7fae),0,.9,.71,loo);mesh(new THREE.BoxGeometry(.6,.12,.03),M(0x1d2a3a),0,1.95,.72,loo);ink(loo,.02);
+let signText='White Dune Camp';
+const signMat=new THREE.MeshToonMaterial({gradientMap:grad});
+function drawSign(){signMat.map=cnv(512,170,(g,w,h)=>{g.fillStyle='#b8834e';g.fillRect(0,0,w,h);for(let i=0;i<7;i++){g.fillStyle='rgba(90,58,32,.18)';g.fillRect(0,i*26+6,w,3);}
+  g.strokeStyle='#6b4524';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#3d2614';let fs=66;g.font=`800 ${fs}px Georgia,serif`;while(g.measureText(signText).width>w-50&&fs>24){fs-=4;g.font=`800 ${fs}px Georgia,serif`;}
+  g.textAlign='center';g.textBaseline='middle';g.fillText(signText,w/2,h/2+4);});signMat.needsUpdate=true;}
+drawSign();
+const sign=new THREE.Group();sign.position.set(9.6,0,6.2);sign.rotation.y=-.9;scene.add(sign);
+[-.95,.95].forEach(x=>mesh(new THREE.CylinderGeometry(.08,.09,2,7),WOOD2,x,1,0,sign));mesh(new THREE.BoxGeometry(2.3,.78,.08),[WOOD,WOOD,WOOD,WOOD,signMat,WOOD],0,1.45,0,sign);
+hot(sign,'camp_sign',()=>editSign());ink(sign,.02);
+
+// ---------- 6. lantern, torch, blanket, snack basket (a chick can ride in it) ----------
+const lantern=new THREE.Group();lantern.position.set(6.6,.79,3.4);scene.add(lantern);
+const lgl=new THREE.MeshToonMaterial({color:0xfff2b0,gradientMap:grad,emissive:0x000000});
+mesh(new THREE.CylinderGeometry(.08,.08,.2,8),lgl,0,.13,0,lantern);mesh(new THREE.CylinderGeometry(.1,.11,.04,8),IRON,0,.02,0,lantern);mesh(new THREE.ConeGeometry(.11,.08,8),IRON,0,.27,0,lantern);mesh(new THREE.TorusGeometry(.06,.01,4,10,Math.PI),IRON,0,.31,0,lantern);
+const lLight=new THREE.PointLight(0xffd890,0,7,1.8);lLight.position.y=.15;lantern.add(lLight);
+const torch=new THREE.Group();torch.position.set(7.3,.82,3.1);torch.rotation.y=2.4;scene.add(torch);
+mesh(new THREE.CylinderGeometry(.035,.035,.24,8),M(0xd8634a),0,0,0,torch).rotation.z=Math.PI/2;mesh(new THREE.CylinderGeometry(.05,.036,.06,8),STEEL,.14,0,0,torch).rotation.z=Math.PI/2;
+const tBeam=new THREE.SpotLight(0xf4f8ff,0,18,.3,.4,1.5);tBeam.position.set(.17,0,0);const tTg=new THREE.Object3D();tTg.position.set(6,-.7,0);torch.add(tBeam,tTg);tBeam.target=tTg;
+const blanket=mesh(new THREE.PlaneGeometry(1.5,1,6,4),new THREE.MeshToonMaterial({gradientMap:grad,side:THREE.DoubleSide,map:cnv(128,128,(g,w,h)=>{g.fillStyle='#c84a3a';g.fillRect(0,0,w,h);g.fillStyle='rgba(255,230,180,.5)';for(let i=0;i<8;i++){g.fillRect(i*16,0,5,h);g.fillRect(0,i*16,w,5);}})}),1.9,.58,-1.9);
+blanket.rotation.set(-Math.PI/2+.1,0,.8);
+const basket=new THREE.Group();basket.position.set(-1.2,0,2.6);scene.add(basket);
+mesh(new THREE.CylinderGeometry(.3,.24,.3,14,1,true),M(0xc8a060,{side:THREE.DoubleSide}),0,.15,0,basket);mesh(new THREE.CircleGeometry(.24,14),M(0xa07a40),0,.02,0,basket).rotation.x=-Math.PI/2;
+mesh(new THREE.TorusGeometry(.27,.02,5,16,Math.PI),M(0xa07a40),0,.3,0,basket);mesh(new THREE.BoxGeometry(.5,.06,.4),M(0xf4f0e8),0,.22,0,basket);
+const chick=new THREE.Group();chick.position.set(0,.32,0);chick.visible=false;basket.add(chick);
+mesh(new THREE.SphereGeometry(.11,12,10),M(0xffe07a),0,0,0,chick);mesh(new THREE.SphereGeometry(.075,10,8),M(0xffe07a),.07,.1,0,chick);mesh(new THREE.ConeGeometry(.025,.06,6),M(0xf29a30),.15,.1,0,chick).rotation.z=-Math.PI/2;
+[.04,-.04].forEach(z=>mesh(new THREE.SphereGeometry(.013,6,4),M(0x1d1a24),.12,.13,z,chick));ink(chick,.06);
+
+if(o.sign){signText=o.sign;drawSign();}
+const TORCH={on:false};
+function setFire(s){FIRE.state=s;}function toggleDoor(v){VAN.door=v==null?!VAN.door:v;}function setAwn(v){VAN.awn=v==null?!VAN.awn:!!v;}function setLights(v){VAN.lights=v==null?!VAN.lights:v;}
+function pitch(v){TENT.blown=0;blowT=0;tent.position.set(4.4,0,-3.2);tent.rotation.set(0,-.4,0);TENT.goal=v==null?(TENT.goal?0:1):v;if(TENT.goal)TENT.up=Math.min(TENT.up,.02);}
+function blow(){if(!TENT.up)pitch(1);TENT.blown=1;blowT=0;}
+function editSign(){}
+if(GAMMA){const seen=new Set();scene.traverse(c=>{const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{if(seen.has(m)||m===INK)return;seen.add(m);if(m.color)m.color.convertLinearToSRGB();});});}
+const _w=new THREE.Vector3();let CAM=o.camera||null;
+function tick(dt,dark,camera){T+=dt;dark=dark||0;if(camera)CAM=camera;
+  // fire
+  const fs=FIRE.state;flames.forEach((f,i)=>{const on=fs===1;const fl=.85+Math.sin(T*9+f.ph*3)*.12+Math.sin(T*23+i)*.06;f.m.visible=on;f.m.scale.set(1,fl,1);f.m.rotation.z=-W.windA*.35+Math.sin(T*3+i)*.04;if(CAM){f.m.getWorldPosition(_w);f.m.lookAt(CAM.position.x,_w.y,CAM.position.z);}f.m.rotateZ(W.windA*.35);});
+  fLight.intensity=(fs===1?2.2+Math.sin(T*13)*.25+Math.sin(T*31)*.15:fs===2?.5+Math.sin(T*2)*.08:0)*(.35+dark*.9);
+  emberM.opacity=fs===2?.55+Math.sin(T*2.2)*.15:fs===1?.25:0;logs.forEach(l=>l.material=fs===0?charM:logM);
+  for(let i=0;i<NS;i++){const s=spv[i];s.l+=dt*(.6+i%5*.1);if(s.l>1){s.l=0;s.x=(Math.random()-.5)*.4;s.z=(Math.random()-.5)*.4;}const on=fs===1;sp.set([s.x+(s.l*W.windA*1.5)+Math.sin(T*3+i)*.05*s.l,on?.3+s.l*2.2:-9,s.z],i*3);}
+  sparkG.attributes.position.needsUpdate=true;
+  smoke.forEach((s,i)=>{s.userData.l+=dt*.18;if(s.userData.l>1)s.userData.l=0;const l=s.userData.l;s.position.set(l*W.windA*3+Math.sin(T*.7+i)*.2*l,.6+l*3.4,Math.cos(T*.5+i)*.15*l);s.scale.setScalar(.5+l*1.8);
+    s.material.opacity=(fs===0?0:fs===2?.5:.32)*Math.sin(l*Math.PI)*(1-W.rainA*.5);});
+  if(gains.fire)gains.fire.gain.value=(fs===1?.025+Math.random()*.03:0);
+  // van
+  vanTick(dt,dark>.3);
+  beams.forEach(b=>b.intensity=VAN.lights?2.6:0);hlMat.emissive.setHex(VAN.lights?0xfff0b0:0x000000);
+  lgl.emissive.setHex(dark>.3?0xffc860:0x000000);lLight.intensity=dark>.3?1.3*dark:0;tBeam.intensity=TORCH.on?3:0;
+  lid.rotation.x+=((BOX.open?-1.9:0)-lid.rotation.x)*Math.min(1,dt*6);
+  // tent: pitch / fold / blown into the bush
+  TENT.up+=((TENT.goal?1:0)-TENT.up)*Math.min(1,dt*1.6);const u=TENT.up;tentBody.scale.set(.3+.7*u,Math.max(.03,u*u*(3-2*u)),.3+.7*u);
+  tentBody.rotation.z=W.windA*Math.sin(T*6)*.012;tentBody.scale.x*=1+W.windA*Math.sin(T*9)*.015;
+  if(TENT.blown){blowT=Math.min(1,blowT+dt*.35);const p0=new THREE.Vector3(4.4,0,-3.2),e=blowT*blowT*(3-2*blowT);
+    tent.position.lerpVectors(p0,snag,e);tent.position.y=Math.sin(blowT*Math.PI)*2.2+e*.35;tent.rotation.z=Math.sin(blowT*Math.PI*2)*.6;tent.rotation.x=e*.5;tent.rotation.y=-.4+e*2.5;}
+  }

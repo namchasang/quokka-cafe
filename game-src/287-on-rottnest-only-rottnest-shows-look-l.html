@@ -1,0 +1,40 @@
+// ---------- On Rottnest only Rottnest shows (Look Lab: ?toon) ----------
+// Paul (Nov 2026): from the island's west end the South Perth map showed across the water. The other maps are laid out east of
+// x = 99.5 in the same scene; while the camera is on the island, everything that lies wholly there is hidden, and the sea fills the view.
+(function(){if(!TOON_ON)return;let L=null,state=null;
+  function list(){/* keep the old members: groups parked out of the scene (part 188-speed-rottnest) are not in scene.children */const L0=[...new Set([...(L||[]),...(window.__SPEED&&__SPEED.parked?__SPEED.parked:[])])].filter(o=>!o.parent&&o.__ioH);L=L0;const B=new THREE.Box3();scene.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert();
+    const take=(o,deep)=>{if(o.isLight||o.isCamera||o.__islKeep||o.name==='sea3'||o.name==='sea3band')return;try{B.setFromObject(o);if(o.isInstancedMesh&&o.count){/* instanced pickets, tufts...: their box is the instances', not the one shape's */B.makeEmpty();const m=new THREE.Matrix4(),v=new THREE.Vector3();o.updateMatrixWorld(true);for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);B.expandByPoint(v);}}B.applyMatrix4(inv);}catch(e){return;}if(B.isEmpty())return;/* scene space: the island is drawn mirrored */
+      if(B.min.x>=97.5){L.push(o);return;}if(B.max.x>99&&deep<2&&o.children.length)o.children.forEach(c=>take(c,deep+1));};
+    scene.children.forEach(o=>take(o,0));}
+  (function loop(){try{if(typeof ISL!=='undefined'&&ISL.done&&typeof camTarget!=='undefined'){if(!L)list();const on=zoneOf(camTarget.x)==='island';if(on&&state===true&&(!loop.lt||performance.now()-loop.lt>8000)){loop.lt=performance.now();list();L.forEach(o=>{if(!o.__ioH){o.__io=o.visible;o.__ioH=1;}o.visible=false;});}/* Paul (13 Nov): the boat now sails over the Perth maps' spot; maps built later are caught every few seconds */if(on!==state){state=on;if(typeof SEA3!=='undefined'&&SEA3.sea)SEA3.sea.visible=on;L.forEach(o=>{if(on){if(!o.__ioH){o.__io=o.visible;o.__ioH=1;}o.visible=false;}else if(o.__ioH){o.visible=o.__io;o.__ioH=0;}});}}}catch(e){}requestAnimationFrame(loop);})();
+  setTimeout(()=>{L=null;state=null;},25000);// list again once late objects are built (Paul, 13 Nov: the second list used to save 'hidden' as the real state, so the city stayed invisible on the home screen; __ioH keeps the true state)
+})();
+// ---- auth ----
+function authLoad(){try{AUTH.s=JSON.parse(localStorage.getItem('qc-auth')||'null');}catch(e){AUTH.s=null;}}
+function authKeep(){try{if(AUTH.s)localStorage.setItem('qc-auth',JSON.stringify(AUTH.s));else localStorage.removeItem('qc-auth');}catch(e){}}
+authLoad();
+(()=>{const h=location.hash||'';if(!/access_token=/.test(h))return;const p=new URLSearchParams(h.slice(1));
+  AUTH.s={at:p.get('access_token'),rt:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};AUTH.fresh=true;authKeep();
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
+async function authToken(){if(!AUTH.s)return null;if(Date.now()<AUTH.s.exp-60000)return AUTH.s.at;
+  try{const r=await fetch(QC_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:QC_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.s.rt})});
+    const j=await r.json();if(!r.ok||!j.access_token)throw 0;AUTH.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};authKeep();return AUTH.s.at;}
+  catch(e){if(navigator.onLine!==false){AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();}return null;}}
+async function acRpc(fn,args){const t=await authToken();const r=await fetch(QC_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:QC_KEY,Authorization:'Bearer '+(t||QC_KEY),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null;}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Network error '+r.status));return j;}
+async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;AUTH.me=null;return null;}
+  if(!AUTH.user){try{const r=await fetch(QC_URL+'/auth/v1/user',{headers:{apikey:QC_KEY,Authorization:'Bearer '+t}});if(r.ok)AUTH.user=await r.json();}catch(e){}}
+  try{AUTH.me=await acRpc('qc_me');}catch(e){AUTH.me=AUTH.me||null;}
+  /* GM by Google account (Paul, 13 Dec 2026): the server keeps the GM list (supabase/qc_gm.sql, RPC qc_is_gm) */
+  try{if(!isGM()&&await acRpc('qc_is_gm')===true){if(running){gmEnable();toast('\u2605 Game Master account: full game unlocked.',3);}else{localStorage.setItem('qc-gm','1');localStorage.setItem('qc-perth-pass','1');}}}catch(e){}/* before a game starts only the device flags are set; startGame turns S.gm on */
+  if(AUTH.me&&AUTH.me.owned)Object.keys(AUTH.me.owned).forEach(k=>{if(AUTH.me.owned[k]&&!premList()[k])premGrant(k);});
+  if(AUTH.me&&!AUTH.me.nick&&AUTH.user){const md=AUTH.user.user_metadata||{};const g=(md.full_name||md.name||'').split(' ')[0];if(g)try{const j=await acRpc('qc_set_nick',{p_nick:g});if(j&&j.ok)AUTH.me.nick=j.nick;}catch(e){}}
+  return AUTH.me;}
+function signIn(){try{save();}catch(e){}location.href=QC_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname+location.search);}
+function signOut(){AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();}
+// ---- cloud save: the current slot goes up a minute after the last save, and when the tab is hidden ----
+const CLOUD={t:0,last:0,busy:false,err:''};
+async function cloudUp(force){if(!AUTH.s||VISIT||LIVE||CLOUD.busy)return;if(!force&&Date.now()-CLOUD.last<60000){clearTimeout(CLOUD.t);CLOUD.t=setTimeout(()=>cloudUp(true),60000);return;}
+  const o=readSlot(SLOT);if(!o)return;CLOUD.busy=true;try{const j=await acRpc('qc_cloud_save',{p_slot:SLOT,p_save:o});CLOUD.last=Date.now();CLOUD.err=j&&j.ok?'':'not saved';}catch(e){CLOUD.err=e.message;}finally{CLOUD.busy=false;}}
+{const _sv=save;save=function(){_sv();if(AUTH.s){clearTimeout(CLOUD.t);CLOUD.t=setTimeout(()=>cloudUp(false),5000);}};}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&AUTH.s)cloudUp(true);});

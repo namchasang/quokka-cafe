@@ -1,0 +1,57 @@
+// ---------- 2. dome tent for two: pitch animation, blown away by the wind, 4 pegs ----------
+const TENT={up:1,goal:1,blown:0};
+const tent=new THREE.Group();tent.position.set(4.4,0,-3.2);tent.rotation.y=-.4;scene.add(tent);
+const tentBody=new THREE.Group();tent.add(tentBody);
+const fly=mesh(new THREE.SphereGeometry(1.25,28,14,0,Math.PI*2,0,Math.PI/2),M(0xe8823a),0,0,0,tentBody);fly.scale.set(1.25,1.05,1);
+const tdoor=mesh(new THREE.CircleGeometry(.62,18,0,Math.PI),M(0x5a2f18,{side:THREE.DoubleSide}),1.5,.02,0,tentBody);tdoor.rotation.set(0,Math.PI/2,0);tdoor.rotation.order='YXZ';tdoor.rotation.x=-.28;tdoor.scale.y=1.25;// zipped door
+mesh(new THREE.SphereGeometry(1.27,20,8,0,Math.PI*2,0,.32),M(0x3d7fae),0,0,0,tentBody).scale.set(1.25,1.05,1);
+const poleM=M(0x2b2b30);[.78,-.78].forEach(r=>{const p=mesh(new THREE.TorusGeometry(1.3,.025,6,24,Math.PI),poleM,0,0,0,tentBody);p.rotation.y=r;p.scale.set(1.2,1.03,1);});
+const pegs=[];[[1.7,1.3],[-1.7,1.3],[1.7,-1.3],[-1.7,-1.3]].forEach(([x,z],i)=>{const p=mesh(new THREE.CylinderGeometry(.03,.01,.3,5),M(0xd8d8dc),x,.1,z,tent);p.rotation.z=.4*Math.sign(x);
+  const line=mesh(new THREE.CylinderGeometry(.008,.008,1,3),M(0xf0f0f0),x*.7,.45,z*.75,tentBody);line.lookAt(tent.localToWorld(new THREE.Vector3(x,.1,z)));line.rotateX(Math.PI/2);pegs.push({id:'peg_'+(i+1),p});});
+hot(tent,'camp_tent',()=>pitch());ink(tentBody,.02);
+let blowT=0;const snag=new THREE.Vector3(-11.5,0,3.5);// tent_snag: the bush the tent ends up in
+
+// ---------- 3. campfire: stone ring, logs, layered flame cards, sparks, smoke, flickering light ----------
+const FIRE={state:1};
+const fire=new THREE.Group();scene.add(fire);
+const STONE=M(0x9a938a),STONE2=M(0x837c74);
+for(let i=0;i<10;i++){const a=i/10*Math.PI*2,s=mesh(new THREE.DodecahedronGeometry(.24,0),i%2?STONE:STONE2,Math.cos(a)*.78,.1,Math.sin(a)*.78,fire);s.scale.set(1.1,.6,.9);s.rotation.y=a*3;}
+const logM=M(0x6b4a2c),charM=M(0x2a2220);const logs=[];
+for(let i=0;i<4;i++){const l=mesh(new THREE.CylinderGeometry(.09,.11,1.1,7),logM,0,.22,0,fire);l.rotation.set(0,i*Math.PI/4*2+.3,1.05);logs.push(l);}
+const flameTex=cnv(128,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h*.78,4,w/2,h*.7,w*.55);gr.addColorStop(0,'rgba(255,250,210,1)');gr.addColorStop(.3,'rgba(255,200,70,.95)');gr.addColorStop(.65,'rgba(255,110,30,.7)');gr.addColorStop(1,'rgba(255,60,10,0)');
+  g.fillStyle=gr;g.beginPath();g.moveTo(w/2,4);g.bezierCurveTo(w*.95,h*.45,w*.95,h*.95,w/2,h-4);g.bezierCurveTo(w*.05,h*.95,w*.05,h*.45,w/2,4);g.fill();});
+const flames=[];[[1,.0,0xffffff],[.75,.4,0xffd070],[.5,.9,0xff9040]].forEach(([s,ph,c],li)=>{for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.9*s,1.5*s).translate(0,.75*s,0),new THREE.MeshBasicMaterial({map:flameTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  m.position.set((li-1)*.08,.18,(k-1)*.06);m.rotation.y=k*Math.PI/3;fire.add(m);flames.push({m,ph:ph+k,s});}});
+const emberM=new THREE.MeshBasicMaterial({color:0xff4a1a,transparent:true,opacity:0});const embers=new THREE.Mesh(new THREE.CircleGeometry(.5,16),emberM);embers.rotation.x=-Math.PI/2;embers.position.y=.13;fire.add(embers);
+const fLight=new THREE.PointLight(0xff8a3a,0,14,1.6);fLight.position.y=.9;fire.add(fLight);
+const NS=60,sparkG=new THREE.BufferGeometry(),sp=new Float32Array(NS*3),spv=[];for(let i=0;i<NS;i++){spv.push({l:Math.random(),x:0,z:0});}
+sparkG.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const sparks=new THREE.Points(sparkG,new THREE.PointsMaterial({color:0xffb050,size:.07,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));fire.add(sparks);
+const smokeTex=cnv(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(200,200,205,.55)');gr.addColorStop(1,'rgba(200,200,205,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+const smoke=[];for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0}));s.userData.l=i/10;fire.add(s);smoke.push(s);}
+hot(fire,'camp_fire',()=>setFire((FIRE.state+1)%3));
+
+// ---------- 4. round the fire: 4 folding chairs, log seat, kettle, pan, pot, marshmallow stick, food box ----------
+const FRAME=M(0x3b3f48);
+function chair(x,z,rot,c){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  [[.25,.25],[-.25,.25],[.25,-.25],[-.25,-.25]].forEach(([a,b])=>{const l=mesh(new THREE.CylinderGeometry(.02,.02,.62,5),FRAME,a,.3,b,g);l.rotation.x=b>0?.25:-.25;});
+  mesh(new THREE.BoxGeometry(.56,.04,.5),M(c),0,.48,0,g);const bk=mesh(new THREE.BoxGeometry(.56,.5,.04),M(c),0,.76,-.27,g);bk.rotation.x=-.18;
+  [.29,-.29].forEach(a=>mesh(new THREE.BoxGeometry(.05,.04,.46),FRAME,a,.66,0,g));ink(g,.03);return g;}
+[[0x3d7fae,2.3,.9],[0xd8634a,.6,2.4],[0x5f9442,-2.2,1.2],[0xf2b632,-1.6,-1.9]].forEach(([c,x,z])=>chair(x,z,Math.atan2(-x,-z),c));
+const seat=mesh(new THREE.CylinderGeometry(.28,.3,2.2,10),M(0x8a6238),1.9,.27,-1.9);seat.rotation.set(0,Math.atan2(1.9,-1.9)+Math.PI/2,Math.PI/2);
+const cook=new THREE.Group();cook.position.set(.95,0,-.35);scene.add(cook);
+const IRON=M(0x3a3a40),STEEL=M(0xb8bcc4);
+const kettle=mesh(new THREE.SphereGeometry(.17,14,10),STEEL,0,.42,0,cook);kettle.scale.y=.8;mesh(new THREE.CylinderGeometry(.02,.03,.18,6),STEEL,.16,.46,0,cook).rotation.z=-.9;
+mesh(new THREE.TorusGeometry(.11,.012,5,12,Math.PI),IRON,0,.53,0,cook);
+const grill=mesh(new THREE.BoxGeometry(.8,.03,.6),IRON,-.6,.3,.35);
+const pan=mesh(new THREE.CylinderGeometry(.22,.2,.06,16),IRON,-.65,.35,.3);mesh(new THREE.BoxGeometry(.38,.03,.05),IRON,-.33,.36,.3);
+const pot=mesh(new THREE.CylinderGeometry(.15,.14,.2,14),M(0x9a4a30),-.2,.3,-.75);
+const stick=new THREE.Group();stick.position.set(1.4,.5,1);stick.rotation.set(0,2.4,.55);scene.add(stick);
+mesh(new THREE.CylinderGeometry(.012,.015,1.3,4),M(0x9a7040),0,0,0,stick).rotation.z=Math.PI/2;const mm=mesh(new THREE.CylinderGeometry(.05,.05,.08,10),M(0xfff6ea),-.65,0,0,stick);mm.rotation.z=Math.PI/2;
+// food box (lid opens: the possum scene)
+const box=new THREE.Group();box.position.set(-2.9,0,-.4);box.rotation.y=.4;scene.add(box);
+mesh(new THREE.BoxGeometry(.8,.45,.5),M(0x4f8fbf),0,.23,0,box);const lid=new THREE.Group();lid.position.set(0,.46,-.25);box.add(lid);
+mesh(new THREE.BoxGeometry(.84,.08,.54),M(0xf3f3ef),0,.04,.25,lid);mesh(new THREE.BoxGeometry(.6,.02,.3),M(0xe8823a),0,.24,.05,box);
+hot(box,'camp_food_box',()=>{BOX.open=!BOX.open;btn('#bBox',BOX.open);});const BOX={open:false};ink(box,.03);
+hot(cook,'camp_cook',()=>say('camp_cook: ต้มน้ำ / ทอดไข่ / ปิ้งมาร์ชเมลโลว์'));
+

@@ -1,0 +1,49 @@
+// ---------- Station Kit Engine (Paul Perth Library, lib/engines/stationkit/stationkit.js), embedded for the engine-built maps. Re-embed after engine changes (tools/engines-embed.py). ----------
+/* Station Kit Engine (Paul Perth Library, lib/engines/stationkit/stationkit.js) · Paul, 12 Dec 2026 ("ใช้ engine ทำแบบ map อื่นได้ไม๊")
+   A railway station's working parts for any map, toon 3D like the Mine Kit and Camp Kit, built in code (no pictures):
+   - track(x1,x2,z,{y,buffer:-1|1}): ballast bed with sloped shoulders, timber sleepers, steel rails, a buffer stop at one end.
+   - platform(x1,x2,z1,z2,{h,faces:[-1,1],face:'brick'|'concrete'}): paved deck, edge coping with the yellow line and tactile strip,
+     brick or concrete face walls on the track sides, ramps at the ends.
+   - canopy(x1,x2,z1,z2,{style:'heritage'|'modern'|'tin',color}): posts with brackets, corrugated or glass roof, valance, gutters.
+     The roof fades to see-through when K.cut(x,z) says Kip stands under it (the game camera looks down at 45 degrees).
+   - catenary(x1,x2,z,{side}), gates(x,z,{n,ry}), machine, bench, bin, board (departure board, returns {set(lines)}), clock, nameboard,
+     lamp(x,z,{style}), shelter, footbridge(x,z1,z2,{h}), fence(x1,x2,z,{kind}), signal, planter.
+   const K=STATIONKIT_ENGINE.create({gammaOut, heightAt:(x,z)=>y});  scene.add(K.root);  K.tick(dt, dark 0..1) each frame.
+   K.solids: [[x,z,r],...] circles Kip cannot walk into.
+   Meshes a host may reskin carry userData.role ('deck','face','roof','valance') and userData.size [w,h] in metres.  Units: game units (about metres), track level = the y given to track().
+   gammaOut: the host has no sRGB output step (the game); colours then match the lab. */
+(function(){'use strict';
+function create(o){o=o||{};const GAMMA=!!o.gammaOut;const root=new THREE.Group();root.name='stationkit';const H0=o.heightAt||(()=>0);
+const L2=c=>GAMMA?c:c.convertSRGBToLinear();const ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;
+const grad=(()=>{const d=new Uint8Array([110,110,110,255,185,185,185,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+const MC={};const M=(c,x)=>{const k=c+(x?JSON.stringify(Object.keys(x).map(q=>q+(x[q]&&x[q].uuid||x[q]))):'');if(MC[k])return MC[k];const m=new THREE.MeshToonMaterial(Object.assign({color:L2(new THREE.Color(c)),gradientMap:grad},x||{}));MC[k]=m;return m;};
+const INK=new THREE.MeshBasicMaterial({color:0x22201e,side:THREE.BackSide});
+function mesh(g,m,x,y,z,p){const q=new THREE.Mesh(g,m);q.position.set(x||0,y||0,z||0);q.castShadow=q.receiveShadow=true;(p||root).add(q);return q;}
+const B=(p,w,h,d,c,x,y,z,ry)=>{const q=mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c,x,y+h/2,z,p);if(ry)q.rotation.y=ry;return q;};
+const CY=(p,r1,r2,h,c,x,y,z,seg)=>mesh(new THREE.CylinderGeometry(r1,r2,h,seg||12),typeof c==='string'?M(c):c,x,y+h/2,z,p);
+const grp=(x,y,z,ry,p)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;(p||root).add(g);return g;};
+let seed=o.seed||31;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+const solids=[],glow=[],fades=[],boards=[];
+function cvTex(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.encoding=ENC();t.anisotropy=4;return t;}
+/* ---------- textures (painted once) ---------- */
+const TX={};
+const pavers=()=>TX.pav||(TX.pav=cvTex(128,128,(x)=>{x.fillStyle='#b8b6b2';x.fillRect(0,0,128,128);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const ox=(j%2)*16;x.fillStyle=['#c9c7c2','#c3c1bc','#cccac5','#c6c4bf'][(i+j*3)%4];x.fillRect(i*32+ox+1,j*16+1,30,14);}
+  x.fillStyle='rgba(0,0,0,.05)';for(let n=0;n<220;n++)x.fillRect(Math.random()*128|0,Math.random()*128|0,1,1);}));
+const ballast=()=>TX.bal||(TX.bal=cvTex(128,128,(x)=>{x.fillStyle='#8c857a';x.fillRect(0,0,128,128);for(let n=0;n<1400;n++){x.fillStyle=['#7a7368','#9d968a','#6c655c','#aaa396','#857e72','#b3ab9e'][n%6];const s=1+(n%3);x.fillRect(Math.random()*128|0,Math.random()*128|0,s+1,s);}}));
+const brick=()=>TX.brk||(TX.brk=cvTex(64,64,(x)=>{x.fillStyle='#d8c8b0';x.fillRect(0,0,64,64);for(let j=0;j<16;j++)for(let i=-1;i<5;i++){const o=j%2?8:0;x.fillStyle=['#a8523a','#b45e42','#9c4a34','#bc6a48'][(i*3+j*5+12)%4];x.fillRect(i*16+o+1,j*4+1,15,3);}}));
+const tin=c=>TX['t'+c]||(TX['t'+c]=cvTex(64,16,(x)=>{x.fillStyle=c;x.fillRect(0,0,64,16);for(let i=0;i<64;i+=4){x.fillStyle='rgba(255,255,255,.2)';x.fillRect(i,0,1,16);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(i+2,0,1,16);}}));
+const tactile=()=>TX.tac||(TX.tac=cvTex(32,32,(x)=>{x.fillStyle='#e8b81c';x.fillRect(0,0,32,32);x.fillStyle='#f6d052';for(let j=0;j<4;j++)for(let i=0;i<4;i++){x.beginPath();x.arc(i*8+4,j*8+4,2.4,0,7);x.fill();}}));
+function signTex(lines,bg,fg,w,h){const S=4;return cvTex(w*S,h*S,(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
+  lines.forEach((l,i)=>{let fs=(i?.34:.56)*H/(lines.length>1?1.25:1);x.font=`${i?'':'bold '}${fs|0}px system-ui,sans-serif`;while(x.measureText(l).width>W*.92&&fs>6){fs-=2;x.font=`${i?'':'bold '}${fs|0}px system-ui,sans-serif`;}x.fillText(l,W/2,lines.length>1?(i?H*.74:H*.36):H*.54);});});}
+const glowM=c=>{const m=new THREE.MeshBasicMaterial({color:L2(new THREE.Color(c))});m.userData.day=L2(new THREE.Color('#e9e4d6'));m.userData.night=L2(new THREE.Color(c));glow.push(m);return m;};
+/* ---------- track ---------- */
+function track(x1,x2,z,op){op=op||{};const y=op.y==null?H0((x1+x2)/2,z):op.y,L=x2-x1,cx=(x1+x2)/2,g=grp(cx,y,z);
+  const sh=new THREE.Shape();sh.moveTo(-1.75,-.5);sh.lineTo(1.75,-.5);sh.lineTo(1.25,.12);sh.lineTo(-1.25,.12);sh.lineTo(-1.75,-.5);
+  const bg=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false});bg.rotateY(Math.PI/2);bg.translate(-L/2,0,0);
+  const bt=ballast();const bm=M('#ffffff',{map:bt});bt.repeat.set(.25,.25);const bed=mesh(bg,bm,0,0,0,g);bed.castShadow=false;
+  /* sleepers: one instanced mesh */const n=Math.floor(L/.62),sg=new THREE.BoxGeometry(.22,.12,2.3),sl=new THREE.InstancedMesh(sg,M('#6a5442'),n);const d=new THREE.Object3D();
+  for(let i=0;i<n;i++){d.position.set(-L/2+.31+i*.62,.17,0);d.rotation.y=(rnd()-.5)*.02;d.updateMatrix();sl.setMatrixAt(i,d.matrix);}sl.receiveShadow=true;g.add(sl);
+  [-.72,.72].forEach(s=>{B(g,L,.07,.16,'#5a534c',0,.23,s);B(g,L,.06,.07,'#9aa0a6',0,.3,s);});/* rail foot + head (polished top) */
+  if(op.buffer){const bx=op.buffer*(L/2-1.2),bs=grp(bx,0,0,op.buffer<0?Math.PI:0,g);B(bs,.6,.5,2.4,'#c03a2a',.2,.2,0);[-.72,.72].forEach(s=>{B(bs,.9,.8,.18,'#3a3a3a',-.1,.2,s);CY(bs,.16,.16,.2,'#e8e2d0',-.6,.55,s,10).rotation.z=Math.PI/2;});B(bs,.2,.24,2.2,'#f2c230',.36,.55,0);
+    solids.push([cx+bx,z,1.2]);}
+  return{y:y+.36,g};}

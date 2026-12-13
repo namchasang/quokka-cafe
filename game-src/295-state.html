@@ -1,0 +1,49 @@
+// ---------- state ----------
+const G0=()=>S.garage||(S.garage={look:'bike',int:'int_wood',own:{}});
+// ---------- gems (round 2, Paul 13 Dec 2026 'ทำระบบจ่ายเพชรจริงต่อเลย'): Stripe Payment Links + the gem balance on the server ----------
+// supabase/qc_gems.sql (qc_accounts.gems, qc_gem_items prices, qc_gem_spend, qc_gem_credit) + Edge Function supabase/functions/qc-stripe-webhook.
+// A pack opens its Payment Link with ?client_reference_id=<Supabase user id>; the webhook credits the gems; the game polls qc_me.
+// Owned gem items live in qc_accounts.owned (server), never in localStorage. Only items Kip can use in the world are for sale:
+// rides (ride_<id>) and decor sets (set_<id>); cars, boats and van bedrooms stay 'coming soon' until they work in the world.
+const GEM_LINKS={p1:'',p2:'',p3:'',p4:'',p5:'',pw:''};/* Stripe Payment Link URLs (https://buy.stripe.com/...), filled in once Paul makes them */
+const ME=()=>{try{return AUTH.me||null;}catch(e){return null;}},SIGNED=()=>{try{return !!(AUTH.s&&AUTH.user&&AUTH.user.id);}catch(e){return false;}};
+const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();return !!(m&&m.owned&&m.owned[k]);};
+const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
+const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
+async function refreshMe(){try{if(SIGNED())await authRefreshMe();}catch(e){}syncOwned();if(GAR.open)drawAll();}
+function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;});}catch(e){}}
+setInterval(syncOwned,3000);
+let pollT=0;function poll(before){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;await refreshMe();if(gemBal()>before){clearInterval(pollT);toast('💎 '+(gemBal()-before).toLocaleString()+' gems added. Thank you!',3.2);}else if(n>45)clearInterval(pollT);},4000);}
+async function spend(tab,it){const k=gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
+  if(gemBal()<it.gem){toast('Not enough gems yet: '+it.name+' costs '+it.gem+'.',2.6);GAR.tab='gem';sel=GEMP[2];drawAll();stage();return;}
+  try{const j=await acRpc('qc_gem_spend',{p_item:k});
+    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':'!'),2.8);}
+    else toast(j&&j.reason==='gems'?'Not enough gems.':j&&j.reason==='signin'?'Please sign in again.':'Could not buy that right now.',2.6);}
+  catch(e){toast('The shop could not be reached. Try again soon.',2.6);}drawAll();}
+function buyPack(it){const url=GEM_LINKS[it.id];if(!url)return;if(!SIGNED()){signIn('Sign in with Google first so the gems land on your account.');return;}
+  const u=AUTH.user,q='client_reference_id='+encodeURIComponent(u.id)+(u.email?'&prefilled_email='+encodeURIComponent(u.email):'');
+  let w=null;try{w=window.open(url+(url.includes('?')?'&':'?')+q,'_blank');if(w)w.opener=null;}catch(e){}if(!w)location.href=url+(url.includes('?')?'&':'?')+q;
+  toast('Finish paying in the new tab. Your gems arrive here a few seconds after.',3.4);poll(gemBal());}
+addEventListener('focus',()=>{if(GAR.open)refreshMe();});
+const ownsRide=id=>id==='bike'?!!S.ownBike:id==='ebike'?S.ownBike==='ebike':(!!G0().own[id]||srvOwn('ride_'+id));
+// ---------- prices and packs that change while the shop is on (Paul's decisions, 13 Dec 2026) ----------
+try{if(typeof DEALER_STOCK!=='undefined')DEALER_STOCK.forEach(r=>{if(r[0]==='camper')r[1]=5000;});}catch(e){}
+try{if(typeof PACKS!=='undefined'&&PACKS.supporter){PACKS.supporter.coins=0;PACKS.supporter.gems=330;PACKS.supporter.desc='Gold supporter apron, a captain’s cap, 330 gems and a ★ next to your name on the world ranking. Thank you!';}}catch(e){}
+// ---------- the new decor sets in the Deco Kit (pack pieces; placed with ?decopack until checkout exists) ----------
+const DSCALE=1.46;/* models were built beside a 1.3-tall Kip; the game's Kip and the Deco Kit stand ~1.9 */
+try{if(typeof DECOKIT!=='undefined'){const IC={dx:'🎄',ds:'🏖️',dw:'🌼'};
+  SETS.forEach(s=>{if(!s.parts)return;DECOKIT.PACKS[s.id]={n:s.name,ic:IC[s.id],price:'💎 '+s.gem,desc:s.parts.map(p=>p[1]).join(', ')+'.',items:s.parts.map(p=>'g_'+p[0])};
+    s.parts.forEach(([pid,n])=>{DECOKIT.KINDS['g_'+pid]={n,ic:IC[s.id],p:0,def:'#ffffff',cat:'decor',src:'pack',pack:s.id};});});
+  const _cr=DECOKIT.create;DECOKIT.create=function(o){const K=_cr(o),_b=K.build;K.build=function(k,c,x){if(/^g_/.test(k)){const q=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(DSCALE);q.add(hold);
+      inst(k.slice(2)).then(m=>hold.add(m)).catch(e=>console.warn('garage deco',e));return q;}return _b.call(this,k,c,x);};return K;};}}catch(e){console.warn('garage decokit',e);}
+// ---------- Kip's ride on Rottnest: swap the bike under the toon Kip (part 188-critters kipBike) ----------
+const SEAT={bike:[-.22,.91],ebike:[-.22,.91],cruiser:[-.27,.91],scooter:[-.08,.2],cargo:[-.47,.91],tandem:[.18,.91],quad:[-.2,.79]},BS=.8;
+function rideLook(){let id=GAR.trial||G0().look||'bike';if(id==='quad'){const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';if(!/^(brk|outpost|bdig|bsalt)$/.test(z))id='bike';}return id;}
+function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'||!player.bikeMesh)return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(!e)return;
+  const id=rideLook();if(e.__gar===id)return;e.__gar=id;const M=e.model;
+  if(!e.__kip){M.children.forEach(c=>{if(c.type==='Group'&&Math.abs(c.rotation.x-.18)<1e-3)e.__kip=c;});if(e.__kip){e.__ky=e.__kip.position.y;e.__kz=e.__kip.position.z;}}
+  M.children.forEach(c=>{if(c!==e.__kip&&c.name!=='__garBike')c.visible=false;});
+  const old=M.getObjectByName('__garBike');const col=(RIDES.find(r=>r.id===id)||{}).col;
+  inst(id,G0().skin&&G0().skin[id]||col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
+    const k=e.__kip;if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
+setInterval(()=>{try{applyRide();}catch(er){}},500);

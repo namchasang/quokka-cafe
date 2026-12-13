@@ -1,0 +1,70 @@
+// ---------- Menus for the Island Builder's places to eat (Paul, 5 Dec 2026) ----------
+// Dishes at the Thai restaurant, the fish & chip shop and the corner pub unlock with the fish Kip has caught (the fish book, S.fdex)
+// and the crops he has grown (S.cdex, counted at every harvest; crops already in the basket count too). The builder page reads them
+// from localStorage 'qc-menu-unlocks' (lib/engines/editor/editor.js, MENUS).
+(()=>{
+  try{const _h=harvest;harvest=function(i){const st=S&&S.plots&&S.plots[i];const k=st&&st.k;const r=_h.apply(this,arguments);try{if(k){S.cdex=S.cdex||{};S.cdex[k]=(S.cdex[k]||0)+1;}}catch(e){}return r;};}catch(e){}
+  let last='';function write(){try{if(typeof S==='undefined'||!S)return;const fish=Object.keys(S.fdex||{}).filter(k=>S.fdex[k]>0);
+      const crops=Object.keys(CROPS).filter(k=>k!=='fish'&&(((S.cdex||{})[k]||0)>0||((S.inv||{})[k]||0)>0));const t=JSON.stringify({fish,crops});if(t!==last){localStorage.setItem('qc-menu-unlocks',t);last=t;}}catch(e){}}
+  setInterval(write,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')write();});addEventListener('pagehide',write);window.__menuUnlocks=()=>{write();return last;};
+})();
+// ---------- Businesses park off the road on the new island (Paul, 28 Nov 2026: 'รถ camper หาย รถขายไอติมหาย แล้วย้ายออกจากถนน') ----------
+// The Rotto Scoops caravan and the bike hire stand were placed for the old island; on the Island Builder island they could stand
+// on a road or path, and the island map's old-scenery pass hid them once bought (only the cone and the seller stayed). They are
+// now kept (__islKeep) and, whenever their spot is on a road, path or water of the island map, moved with everything that
+// belongs to them (sign, seller, cone, "for sale" post, collider, LOTS spot) to the nearest free ground.
+(()=>{if(typeof IBMAP==='undefined'||!IBMAP.on||typeof bizMesh==='undefined')return;
+  const off=(x,z)=>{try{const m=IBMAP.toMap(x,z),k=IBMAP.I.kindAt(m[0],m[1]);return k==='path'||k==='water'||k==='none';}catch(e){return false;}};
+  const FOOT={ice:[1.6,1.1],bikes:[1.7,1.3]};
+  function colOf(L,id){const f=FOOT[id];return colliders.find(c=>Math.abs((c.x1+c.x2)/2-L.x)<.6&&Math.abs((c.z1+c.z2)/2-L.z)<.9&&Math.abs((c.x2-c.x1)-f[0]*2)<1.2);}
+  const bad=(x,z,id,C)=>{const [hw,hd]=FOOT[id];const keep=C?[C.x1,C.z1,C.x2,C.z2]:null;if(C){C.x1=C.z1=C.x2=C.z2=1e9;}
+    let b=false;for(const dx of[-hw,0,hw])for(const dz of[-hd,0,hd+.9])if(!b&&(off(x+dx,z+dz)||blocked(x+dx,z+dz)))b=true;if(C)[C.x1,C.z1,C.x2,C.z2]=keep;return b;};
+  function fix(id){const L=LOTS[id],M=bizMesh[id];if(!L||!M)return;M.g.__islKeep=1;if(!bad(L.x,L.z,id,null)&&!off(L.x,L.z))return;const C=colOf(L,id);
+    let best=null;for(let r=1;r<=16&&!best;r+=.8)for(let a=0;a<28&&!best;a++){const t=a/28*6.283,x=L.x+Math.cos(t)*r,z=L.z+Math.sin(t)*r;if(!bad(x,z,id,C))best={x,z};}
+    if(!best)return;const dx=best.x-L.x,dz=best.z-L.z;[M.g].concat(M.extra||[],M.sale?[M.sale]:[]).forEach(o=>{if(!o)return;o.position.x+=dx;o.position.z+=dz;try{o.position.y+=groundY(o.position.x,o.position.z)-groundY(o.position.x-dx,o.position.z-dz);}catch(e){}});
+    if(C){C.x1+=dx;C.x2+=dx;C.z1+=dz;C.z2+=dz;}L.x+=dx;L.z+=dz;FIXED[id]=(FIXED[id]||0)+1;}
+  const FIXED={};window.__OFFROAD=FIXED;
+  setInterval(()=>{try{if(!IBMAP.done)return;['ice','bikes'].forEach(fix);}catch(e){console.warn('offroad',e);}},3000);
+})();
+// ---------- Old-island businesses off Rottnest (Paul, 5 Dec 2026: 'ลบของจากระบบเก่า เช่น ร้านไอติม ร้านเช่าจักรยาน จักรยานแบบเก่าที่จอดอยู่') ----------
+// The Rotto Scoops ice-cream caravan (with its cone and seller), Kip's Pedal Hire shed (with its parked bikes), their "for sale" posts,
+// colliders and tap targets, the old pixel cyclists on hired bikes, and the "Island entrepreneur" goal are gone from the island: the
+// Island Builder has its own gelato kiosk, bike hire and businesses. Players who already bought them keep the income: the tills are
+// paid into their coins automatically. ?oldbits brings everything back.
+var OLDBITS_OFF=true;
+if(OLDBITS_OFF&&!/[?&#]oldbits\b/.test(location.search+location.hash)&&typeof bizMesh!=='undefined')(()=>{
+  const IDS=['ice','bikes'];
+  function gone(){IDS.forEach(id=>{const m=bizMesh[id];if(!m)return;[m.g,m.sale].concat(m.extra||[]).forEach(o=>{if(o&&o.parent)o.parent.remove(o);});});}
+  gone();if(typeof applyBiz==='function'){const _a=applyBiz;applyBiz=function(){const r=_a.apply(this,arguments);gone();return r;};}
+  /* their colliders */
+  try{IDS.forEach(id=>{const L=LOTS[id];colliders.forEach(c=>{const cx=(c.x1+c.x2)/2,cz=(c.z1+c.z2)/2;if(Math.abs(cx-L.x)<.8&&Math.abs(cz-L.z)<1.1&&c.x2-c.x1<4)c.x1=c.x2=c.z1=c.z2=1e9;});});}catch(e){}
+  /* their tap targets */
+  const near=(t,id)=>{const L=LOTS[id];return L&&Math.hypot(t.x-L.x,t.z-(L.z+1.25))<.5;};
+  const _bt=buildTargets;buildTargets=function(){return _bt.apply(this,arguments).filter(t=>!IDS.some(id=>near(t,id)));};
+  /* the old pixel cyclists on hired bikes */
+  if(typeof spawnRider==='function')spawnRider=function(){};
+  setInterval(()=>{try{if(typeof riders!=='undefined')riders.forEach(r=>{if(r.m&&r.m.parent)r.m.parent.remove(r.m);});}catch(e){}},2000);
+  /* the goal that asked to buy them */
+  if(typeof QUESTS==='function'){const _q=QUESTS;QUESTS=function(){return _q.apply(this,arguments).filter(q=>q.id!=='biz');};}
+  /* owners keep earning: tills go straight into coins */
+  setInterval(()=>{try{if(!running||typeof S==='undefined'||!S.biz)return;if(S.track==='biz')S.track=null;let v=0;IDS.forEach(id=>{const b=S.biz[id];if(b&&b.own&&b.till>0){v+=b.till;b.till=0;}});if(v){S.coins+=v;try{save();}catch(e){}}}catch(e){}},30000);
+  /* the old island's boats (they sail the old routes, straight across the new beaches) (Paul, 5 Dec 2026: 'เรือวิ่งขึ้นฝั่ง');
+     the island map's own Vehicle Engine boats and the Life Engine's boats and kayaks stay */
+  setInterval(()=>{try{if(typeof WEST==='undefined'||!WEST.boats)return;const isl=zoneOf(player.x)==='island';WEST.boats.forEach(b=>{const g=b&&(b.g||b);if(!g||!g.isObject3D)return;
+      if(isl&&g.visible){g.visible=false;g.__obHid=1;}else if(!isl&&g.__obHid){g.visible=true;g.__obHid=0;}});}catch(e){}},1000);
+  /* South Perth starts at x 100, just past the island's west end: its jetty slabs and riverside things showed in the sea off the end
+     of Rottnest (Paul, 5 Dec 2026: 'ซ้ายสุดของ map มีแท่งขาวๆ อยู่ในทะเล'). On the island, anything standing past x 99 is hidden, and
+     shown again when Kip leaves the island. */
+  const B=new THREE.Box3(),V=new THREE.Vector3(),SZ=new THREE.Vector3();
+  setInterval(()=>{try{if(!running)return;const isl=zoneOf(player.x)==='island';scene.children.forEach(o=>{if(o.isLight||o.isCamera||o.__islKeep)return;
+      if(isl){const live=Math.abs(o.position.x)+Math.abs(o.position.z)>.01;/* things that move (ferries...) use their position, baked meshes their box */
+        if(o.__farHid){if(live&&o.position.x<=99){o.__farHid=0;o.visible=true;}return;}if(!o.visible)return;if(live){if(o.position.x>99&&o.position.x<260){o.visible=false;o.__farHid=1;}return;}if(o.__cxk===undefined){try{B.setFromObject(o);if(B.isEmpty()){o.__cxk=null;return;}B.getCenter(V);B.getSize(SZ);V.applyMatrix4(new THREE.Matrix4().copy(scene.matrixWorld).invert());/* the island scene is mirrored: back to scene space */o.__cxk=(SZ.x>40||SZ.z>40)?null:V.x;}catch(e){o.__cxk=null;}}
+        if(o.__cxk!=null&&o.__cxk>99&&o.__cxk<260){o.visible=false;o.__farHid=1;}}
+      else if(o.__farHid){o.__farHid=0;o.visible=true;}});}catch(e){}},2500);
+  /* loose old-island slabs standing in the sea off the west end (two white boxes on a post at about x 92, z 20) */
+  let seaDone=false;setInterval(()=>{if(seaDone)return;try{if(!IBMAP.done||zoneOf(player.x)!=='island')return;}catch(e){return;}seaDone=true;
+    try{const inv=new THREE.Matrix4().copy(scene.matrixWorld).invert(),B=new THREE.Box3(),V=new THREE.Vector3(),SZ=new THREE.Vector3(),c=IW(0,0);let n=0;
+      scene.children.slice().forEach(o=>{if(!o.isMesh||!o.visible||o.__islKeep||!o.geometry||o.geometry.type!=='BoxGeometry')return;B.setFromObject(o);if(B.isEmpty())return;B.getSize(SZ);if(Math.max(SZ.x,SZ.z)<1.5||Math.max(SZ.x,SZ.z)>12)return;
+        B.getCenter(V);V.applyMatrix4(inv);if(V.x>99||Math.hypot(V.x-c.x,V.z-c.z)<35)return;/* never near Kip's café and its jetty */const m=IBMAP.toMap(V.x,V.z);if(IBMAP.I.kindAt(m[0],m[1])!=='water')return;o.visible=false;o.__seaHid=1;n++;});
+      window.__OLDBITS_SEA=n;}catch(e){console.warn('oldbits sea',e);}},3000);
+})();
