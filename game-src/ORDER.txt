@@ -236,6 +236,7 @@
 188-engine-decokit.js
 188-engine-garden.js
 188-engine-wharf.js
+188-engine-timberkit.js
 188-engine-islandmap.js
 188-lushisland-look-lab.js
 188-groves-look-lab.js
@@ -312,9 +313,11 @@
 188-theme-intro.js
 188-outpost-look-lab.js
 188-world-registry.js
+188-timber-flag.js
 188-edges-look-lab.js
 188-edgemaps-look-lab.js
 188-cbd2-look-lab.js
 188-edgemaps2-look-lab.js
 188-worldmap2-look-lab.js
+188-timbertown-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

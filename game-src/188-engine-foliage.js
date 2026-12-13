@@ -53,8 +53,8 @@ const DEFPAL={/* Rottnest palette: grey-olive heath, muted lawn blades, white an
      grey saltbush and daisy bush, the big settlement trees (fig, Norfolk pine) and the date palm */
   islandpine:['#3c5634','#46623c','#527044','#3e5432'],teatree:['#56664a','#627258','#6f7e62','#4c5a42'],wattle:['#4a6232','#56703a','#e3c23c','#f0d24a'],
   saltbush:['#7d8a72','#8c9a80','#9aa88e','#6f7c66'],daisybush:['#5f6e54','#6c7b60','#f4f1e6','#7a886c'],fig:['#2e5a2a','#386a32','#447a3a','#2a4e26'],
-  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],
-  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',datepalm:'#9a8462'}};
+  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],fir:['#1a3a2c','#204434','#28503c','#183428'],firwall:['#1c3c2e','#224636','#2a523e','#1a3628'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],
+  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',fir:'#4a3426',firwall:'#4a3426',datepalm:'#9a8462'}};
 /* the island mix: woodland of island pine and tea tree, with wattle, saltbush and daisy bush between (figs, Norfolk pines and palms are planted by hand near buildings) */
 const ROTT_MIX=['islandpine','islandpine','islandpine','teatree','teatree','teatree','wattle','saltbush','daisybush'];
 function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindAt,B=o.bounds,CS=o.chunk||10,RAD=o.radius||40,pal=Object.assign({},DEFPAL,o.palette||{}),D=Object.assign({tuft:2.2,flower:.35,bush:.03,tree:.012},o.density||{});
@@ -72,7 +72,9 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
   const KINDS={gum:{h:6.5,R:2.2,n:70,trunk:.22},pine:{h:7.5,R:1.6,n:60,trunk:.2,cone:true},pepper:{h:4.2,R:2,n:60,trunk:.18,droop:true},palm:{h:5.5,R:1.8,n:30,trunk:.16,fronds:true},
     /* Rottnest natives */islandpine:{h:5.6,R:1.15,n:90,trunk:.16,cone:true,tiers:7,col:true},teatree:{h:3,R:2.1,n:80,trunk:.12,flat:.55,twist:true},
     wattle:{h:2.6,R:1.6,n:70,trunk:.08,flat:.8,low:true},saltbush:{h:.9,R:.9,n:34,trunk:.04,flat:.6,low:true},daisybush:{h:1.1,R:1,n:38,trunk:.04,flat:.7,low:true},
-    fig:{h:7.5,R:4.2,n:170,trunk:.55,flat:.62,wide:6},norfolk:{h:12,R:2,n:110,trunk:.22,cone:true,tiers:9,disc:true},datepalm:{h:6.5,R:2.4,n:30,trunk:.3,fronds:true}};
+    fig:{h:7.5,R:4.2,n:170,trunk:.55,flat:.62,wide:6},norfolk:{h:12,R:2,n:110,trunk:.22,cone:true,tiers:9,disc:true},datepalm:{h:6.5,R:2.4,n:30,trunk:.3,fronds:true},
+    /* Timber Town mountain firs (Paul, 13 Dec 2026): fir = the Tree Engine's fir; firwall = this engine's own cheap instanced cone, for the
+       dense forest walls round a map (no Tree Engine mapping, so it stays instanced) */fir:{h:9.5,R:1.9,n:100,trunk:.2,cone:true,tiers:8,col:true},firwall:{h:10,R:2.1,n:70,trunk:.22,cone:true,tiers:7,col:true}};
   const TR={};for(const k in KINDS){const s=KINDS[k];let cg;
     if(s.cone){const parts=[],nt=s.tiers||5;for(let t=0;t<nt;t++){const f=t/nt,y=s.h*(s.col?.12:.35)+f*s.h*(s.col?.82:.65),R=s.R*(s.col?(1-f*.7):nt>5?(1-f*.8):(1-t*.17));const c=crown(R,Math.round(s.n/nt),0,20+t+k.length);
         /* Norfolk pine: thin flat discs (tiers of branches); island pine: a narrow dense column */if(s.disc)c.scale(1,.28,1);c.translate(0,y,0);parts.push(c);}cg=merge(parts);}
@@ -89,7 +91,7 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      every tree this engine grows or is given with addTree is the Tree Lab's tree, sized to this engine's own height for the kind.
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
-    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4]}:{},TEbuf=[],TElive=new Set();
+    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4],fir:['fir',13]}:{},TEbuf=[],TElive=new Set();
   /* speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก'): one Tree Engine per density, shared by every chunk. A new one per chunk painted
      all its leaf and bark textures again each time a chunk loaded (a hitch while walking) and never freed them. */
   const TEc={};function teOf(){const d=Q===0?.4:Q===1?.6:.9;if(!TEc[d]){TEc[d]=TEN.create({gammaOut:GAMMA,density:d});TElive.add(TEc[d]);}return TEc[d];}
@@ -137,6 +139,8 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
     layers:Object.keys(LAYERS),setLayer(n,on){LAYERS[n]=!!on;if(n!=='fallingleaves'&&n!=='push')this.setQuality(Q);},
     setWind:w=>{U.uWind.value=w;},
     /* drop every built chunk so they grow again (after the host adds a no-grow place, e.g. a new shop) */refresh(){chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},setQuality(q){Q=q;chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},
+    /* many trees of one of this engine's own kinds as one instanced pair (forest walls): list [[x,z,size,rot],...] */
+    addTrees(kind,list){const k=TR[kind];if(!k||!list.length)return;const e=list.map(q=>[q[0],H(q[0],q[1]),q[1],q[3]==null?Math.random()*6.28:q[3],q[2]||1,1]);extra.push(inst(k.tg,k.tm,e,true),inst(k.cg,k.cm,e,true,k.dm));},
     addTree(x,z,op){op=op||{};if(TEK[op.kind||'gum']){EXT.push([op.kind||'gum',x,H(x,z),z,op.rot||0,op.size||1]);extDirty=true;return;}const k=TR[op.kind||'gum'];const e=[[x,H(x,z),z,op.rot||0,op.size||1,1]];extra.push(inst(k.tg,k.tm,e,true),inst(k.cg,k.cm,e,true,k.dm));},
     count(){let n=0;chunks.forEach(ms=>ms.forEach(m=>n+=m.count));return n;}};}
 g.FoliageEngine={create};})(typeof window!=='undefined'?window:this);
