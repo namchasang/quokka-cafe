@@ -22953,7 +22953,7 @@ const B=(p,w,h,d,c,x,y,z,ry)=>{const q=mesh(new THREE.BoxGeometry(w,h,d),typeof 
 const CY=(p,r1,r2,h,c,x,y,z,seg)=>mesh(new THREE.CylinderGeometry(r1,r2,h,seg||12),typeof c==='string'?M(c):c,x,y+h/2,z,p);
 const grp=(x,y,z,ry,p)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;(p||root).add(g);return g;};
 let seed=o.seed||31;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
-const solids=[],glow=[],fades=[],boards=[];
+const solids=[],glow=[],fades=[],boards=[],pools=[],clocks=[];
 function cvTex(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.encoding=ENC();t.anisotropy=4;return t;}
 /* ---------- textures (painted once) ---------- */
 const TX={};
@@ -22965,6 +22965,11 @@ const tin=c=>TX['t'+c]||(TX['t'+c]=cvTex(64,16,(x)=>{x.fillStyle=c;x.fillRect(0,
 const tactile=()=>TX.tac||(TX.tac=cvTex(32,32,(x)=>{x.fillStyle='#e8b81c';x.fillRect(0,0,32,32);x.fillStyle='#f6d052';for(let j=0;j<4;j++)for(let i=0;i<4;i++){x.beginPath();x.arc(i*8+4,j*8+4,2.4,0,7);x.fill();}}));
 function signTex(lines,bg,fg,w,h){const S=4;return cvTex(w*S,h*S,(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
   lines.forEach((l,i)=>{let fs=(i?.34:.56)*H/(lines.length>1?1.25:1);x.font=`${i?'':'bold '}${fs|0}px system-ui,sans-serif`;while(x.measureText(l).width>W*.92&&fs>6){fs-=2;x.font=`${i?'':'bold '}${fs|0}px system-ui,sans-serif`;}x.fillText(l,W/2,lines.length>1?(i?H*.74:H*.36):H*.54);});});}
+/* pool(x,y,z,r,c): a warm pool of light on the floor, faded in by tick() at night (Paul, 13 Dec 2026: 'ตอนกลางคืนก็ให้สถานีมีไฟส่องสว่างจากโคมไฟและหลอดไฟด้วย') */
+const pool=(x,y,z,r,c,k)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r||2.2,28),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uC:{value:L2(new THREE.Color(c||'#ffd890'))},uA:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 uC;uniform float uA;varying vec2 vU;void main(){float d=length(vU-.5)*2.;float a=uA*pow(max(0.,1.-d),1.6);gl_FragColor=vec4(uC*a,a);}'}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,y+.03,z);m.renderOrder=3;m.userData.k=k==null?.5:k;root.add(m);pools.push(m);return m;};
 const glowM=c=>{const m=new THREE.MeshBasicMaterial({color:L2(new THREE.Color(c))});m.userData.day=L2(new THREE.Color('#e9e4d6'));m.userData.night=L2(new THREE.Color(c));glow.push(m);return m;};
 /* ---------- track ---------- */
 function track(x1,x2,z,op){op=op||{};const y=op.y==null?H0((x1+x2)/2,z):op.y,L=x2-x1,cx=(x1+x2)/2,g=grp(cx,y,z);
@@ -23003,7 +23008,8 @@ function canopy(x1,x2,z1,z2,op){op=op||{};const st=op.style||'heritage',w=x2-x1,
       /* valance: scalloped boards along both long edges */const vt=cvTex(64,16,(x)=>{x.fillStyle='#efe6d0';for(let i=0;i<8;i++){x.beginPath();x.moveTo(i*8,0);x.lineTo(i*8+8,0);x.lineTo(i*8+8,9);x.arc(i*8+4,9,4,0,Math.PI);x.lineTo(i*8,0);x.fill();}x.fillStyle='#c8503a';x.fillRect(0,0,64,3);},w/2,1);
       vt.wrapT=THREE.ClampToEdgeWrapping;[-1,1].forEach(s=>{const v=mesh(new THREE.PlaneGeometry(w+.4,.5),FM('#ffffff',{map:vt,alphaTest:.5,side:THREE.DoubleSide}),0,ht-.05,s*(d/2+.43),g);v.castShadow=true;v.userData.role='valance';v.userData.size=[w+.4,.5];});}
     B(g,w+.4,.12,.14,FM('#8a9096'),0,ht-.1,d/2+.36);B(g,w+.4,.12,.14,FM('#8a9096'),0,ht-.1,-d/2-.36);/* gutters */}
-  fades.push({x1:root.position.x+x1-.6,x2:root.position.x+x2+.6,z1:z1-.8,z2:z2+.5,mats:fade,cur:1,tgt:1});return g;}
+  fades.push({x1:root.position.x+x1-.6,x2:root.position.x+x2+.6,z1:z1-.8,z2:z2+.5,mats:fade,cur:1,tgt:1});/* lights under the roof: a strip of lamps along the middle and pools on the platform below */{const lt=B(g,w-1.2,.05,.12,glowM('#fff6dc'),0,ht-.12,0);lt.castShadow=false;for(let px=-w/2+2;px<=w/2-1.9;px+=4)pool(root.position.x*0+cx+px,top,cz,2.2,'#fff0c8',.4);}
+  return g;}
 function cut(px,pz){for(const f of fades)f.tgt=px>f.x1&&px<f.x2&&pz>f.z1&&pz<f.z2?.08:1;}
 /* ---------- overhead wires ---------- */
 function catenary(x1,x2,z,op){op=op||{};const s=op.side||-1,y=op.y==null?0:op.y,g=grp(0,y,z);const xs=[];for(let x=x1;x<=x2+.01;x+=op.span||9)xs.push(x);
@@ -23026,13 +23032,17 @@ function board(x,z,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);[-1,1].forEac
   const api={g,set(lines){const k=lines.join('|');if(k===api.k)return;api.k=k;const x=c.getContext('2d');x.fillStyle='#0e1216';x.fillRect(0,0,256,96);x.font='bold 17px monospace';x.textAlign='left';
     lines.forEach((l,i)=>{x.fillStyle=Array.isArray(l)?l[1]:(i?'#f0f0e0':'#ffb020');x.fillText(Array.isArray(l)?l[0]:l,10,24+i*27);});t.needsUpdate=true;}};boards.push(api);api.set(['','']);return api;}
 function clock(x,z,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);B(g,.08,2.6,.08,'#2f3a44',0,0,0);
-  const face=cvTex(64,64,(x)=>{x.fillStyle='#2f3a44';x.beginPath();x.arc(32,32,32,0,7);x.fill();x.fillStyle='#f8f6ee';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.strokeStyle='#22262a';x.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*6.283;x.beginPath();x.moveTo(32+Math.cos(a)*22,32+Math.sin(a)*22);x.lineTo(32+Math.cos(a)*26,32+Math.sin(a)*26);x.stroke();}x.lineWidth=3;x.beginPath();x.moveTo(32,32);x.lineTo(32,14);x.stroke();x.beginPath();x.moveTo(32,32);x.lineTo(44,36);x.stroke();});
-  [-1,1].forEach(s=>{const m=mesh(new THREE.CircleGeometry(.36,20),M('#ffffff',{map:face}),0,2.75,s*.07,g);if(s<0)m.rotation.y=Math.PI;});CY(g,.38,.38,.12,'#2f3a44',0,2.69,0,20).rotation.x=Math.PI/2;return g;}
+  const face=cvTex(64,64,(x)=>{x.fillStyle='#2f3a44';x.beginPath();x.arc(32,32,32,0,7);x.fill();x.fillStyle='#f8f6ee';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.strokeStyle='#22262a';x.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*6.283;x.beginPath();x.moveTo(32+Math.cos(a)*22,32+Math.sin(a)*22);x.lineTo(32+Math.cos(a)*26,32+Math.sin(a)*26);x.stroke();}});
+  [-1,1].forEach(s=>{const m=mesh(new THREE.CircleGeometry(.36,20),M('#ffffff',{map:face}),0,2.75,s*.07,g);if(s<0)m.rotation.y=Math.PI;
+    /* hands that follow the real clock (Paul, 13 Dec 2026: 'ให้นาฬิกาในสถานีปรับตามเวลาจริง'); tick() turns them */
+    const hand=(L,W,c)=>{const p=new THREE.Group();p.position.set(0,2.75,s*.085);g.add(p);const b=new THREE.Mesh(new THREE.BoxGeometry(W,L,.012),M(c));b.position.y=L/2-.03;b.castShadow=false;p.add(b);return p;};
+    clocks.push({h:hand(.17,.035,'#22262a'),m:hand(.25,.025,'#22262a'),sec:hand(.27,.01,'#c8402e'),s});});
+  {const d=mesh(new THREE.SphereGeometry(.025,8,6),M('#22262a'),0,2.75,0,g);d.scale.z=4;}CY(g,.38,.38,.12,'#2f3a44',0,2.69,0,20).rotation.x=Math.PI/2;return g;}
 function nameboard(x,z,text,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);const w=op.w||3.4;[-1,1].forEach(s=>B(g,.1,2.4,.1,op.post||'#2f3a44',s*(w/2-.15),0,0));
   const t=signTex([text].concat(op.sub?[op.sub]:[]),op.bg||'#1f4f8a','#ffffff',Math.round(w*40),40);B(g,w,.72,.1,M('#ffffff',{map:t}),0,1.85,0);return g;}
 function lamp(x,z,op){op=op||{};const st=op.style||'heritage',g=grp(x,op.y||0,z,op.ry||0);
   if(st==='modern'){B(g,.12,3,.12,'#8a9096',0,0,0);B(g,.7,.1,.2,'#8a9096',.3,3,0);const l=B(g,.6,.04,.16,glowM('#fff4d0'),.32,2.96,0);l.castShadow=false;}
-  else{CY(g,.06,.08,2.8,st==='tin'?'#4a3a2a':'#2f4a3a',0,0,0,8);CY(g,.12,.18,.12,'#2f4a3a',0,2.8,0,8);const l=CY(g,.16,.12,.34,glowM('#ffe6a0'),0,2.92,0,8);l.castShadow=false;CY(g,.02,.2,.16,'#2f4a3a',0,3.26,0,8);}return g;}
+  else{CY(g,.06,.08,2.8,st==='tin'?'#4a3a2a':'#2f4a3a',0,0,0,8);CY(g,.12,.18,.12,'#2f4a3a',0,2.8,0,8);const l=CY(g,.16,.12,.34,glowM('#ffe6a0'),0,2.92,0,8);l.castShadow=false;CY(g,.02,.2,.16,'#2f4a3a',0,3.26,0,8);}if(op.pool!==false)pool(x+(st==='modern'?.3*Math.cos(op.ry||0):0),op.y||0,z,op.r||2.6,st==='modern'?'#fff0d0':'#ffcf80',.55);return g;}
 function shelter(x,z,op){op=op||{};const g=grp(x,op.y||0,z,op.ry||0);const w=op.w||3;B(g,w,.08,1.3,'#8a9096',0,2.3,0);[-1,1].forEach(s=>B(g,.08,2.3,.08,'#8a9096',s*w/2,0,-.55));
   const gl=B(g,w,1.9,.04,M('#bfe4f0',{transparent:true,opacity:.35}),0,.3,-.6);gl.castShadow=false;[-1,1].forEach(s=>{const q=B(g,.04,1.9,1.1,M('#bfe4f0',{transparent:true,opacity:.35}),s*w/2,.3,-.05);q.castShadow=false;});bench(0,-.25,{y:0}).position.set(x,op.y||0,z-.25);return g;}
 let PLT=null;function plateTex(){if(PLT)return PLT;const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#8a939b';g.fillRect(0,0,128,128);
@@ -23089,8 +23099,11 @@ function escalator(x,z,op){op=op||{};const len=op.len||6,h=op.h||3.6,g=grp(x,op.
   B(g,1.4,.1,1.2,'#9aa0a6',0,0,-.5);B(g,1.4,.1,1.2,'#9aa0a6',0,h,len+.5);return g;}
 function ink(g,s){g.traverse(c=>{if(c.isMesh&&!c.isInstancedMesh&&!c.userData.noInk&&c.material!==INK&&!c.material.transparent&&c.material.isMeshToonMaterial){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1+(s||.03));e.userData.noInk=1;e.castShadow=false;c.add(e);}});}
 function tick(dt,dark){dark=dark||0;for(const m of glow){m.color.copy(m.userData.day).lerp(m.userData.night,Math.min(1,.35+dark));}
+  for(const p of pools)p.material.uniforms.uA.value=p.userData.k*Math.max(0,Math.min(1,(dark-.15)/.5));
+  if(clocks.length){const t=new Date(),sec=t.getSeconds()+t.getMilliseconds()/1000,mi=t.getMinutes()+sec/60,hr=(t.getHours()%12)+mi/60;
+    for(const c of clocks){const k=-c.s;c.h.rotation.z=k*hr/12*6.2832;c.m.rotation.z=k*mi/60*6.2832;c.sec.rotation.z=k*Math.floor(sec)/60*6.2832;}}
   for(const f of fades){if(Math.abs(f.cur-f.tgt)<.001)continue;f.cur+=(f.tgt-f.cur)*Math.min(1,dt*6);for(const m of f.mats){const b=m.userData.base||1;m.opacity=f.cur*b;m.depthWrite=f.cur>.9;}}}
-return{root,track,platform,canopy,cut,catenary,tunnel,pillar,escalator,gates,machine,bench,bin,board,clock,nameboard,lamp,shelter,footbridge,fence,signal,planter,ink,tick,solids,boards};}
+return{root,pool,clocks,track,platform,canopy,cut,catenary,tunnel,pillar,escalator,gates,machine,bench,bin,board,clock,nameboard,lamp,shelter,footbridge,fence,signal,planter,ink,tick,solids,boards};}
 window.STATIONKIT_ENGINE={create};})();
 // ---------- Deco Kit Engine (Paul Perth Library, lib/engines/decokit/decokit.js), embedded for the engine-built maps. Re-embed after engine changes (tools/engines-embed.py). ----------
 /* Deco Kit Engine (Paul Perth Library, Dec 2026) — the Café Builder's decor pieces as real 3D, one source for every game and builder.
@@ -26364,7 +26377,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     if(!UG){SK.canopy(-8,P2?5:9,-2.3,.7,{style:LK.canopy,color:LK.roof});if(P2)SK.canopy(-8,5,-9.6,-6.4,{style:LK.canopy,color:LK.roof});}
     if(S0.tracks.some(t=>t.line==='LOOP'))SK.catenary(-HW,HW,S0.tracks.find(t=>t.line==='LOOP').z,{side:P2?1:-1,y:TRK});
     /* the access gates and the forecourt */
-    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
+    SK.platform(-15,15,P1.z2,6.2,{faces:[],face:'concrete',h:.82});const GT=SK.gates(0,1.95,{n:4});
+    /* night lights (Paul, 13 Dec 2026): a few warm point lights over the platforms and the forecourt (only the station Kip is in is drawn,
+       so these never add up across stations); Airport Central is underground, its lights are always on; floor pools along it too */
+    const LTS=[];S0.lts=LTS;{const at=[[-8,3.6,-1],[0,3.6,-1],[8,3.6,-1],[0,3.4,4]].concat(P2?[[-6,3.6,-8],[3,3.6,-8]]:[]);
+      at.forEach(([x,y,z])=>{const L=new THREE.PointLight(0xffe2b0,0,15,1.4);L.position.set(x,y,z);L.castShadow=false;R0.add(L);LTS.push(L);});
+      if(UG){for(let x=-11;x<=11;x+=5.5){SK.pool(x,0,-1.2,3,'#fff4dc',.45);SK.pool(x,0,4.2,2.6,'#fff4dc',.35);}}}SK.fence(-13,-2.75,1.95,{});SK.fence(2.75,13,1.95,{});
     SK.machine(-4.2,2.7,{ry:0});SK.machine(4.2,2.7,{ry:0});
     SK.nameboard(-5.5,-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});SK.nameboard(7.2,P2?1.4:-.9,S0.sign,{sub:P2?'Platform 1 · Loop line':'Platform 1',w:3.4});/* Fremantle: in front of the overpass stairs, by the fence (Paul, 13 Dec 2026) */
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
@@ -26470,7 +26488,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       if(GW){GW.t=now()-GW.t0;const u=Math.min(1,GW.t/GW.T),op=Math.min(1,GW.t/.25,(GW.T+.35-GW.t)/.25);try{GT.userData.open(Math.max(0,op),GW.lane);}catch(e){}
         if(GW.walk){const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;try{player.mesh.position.set(player.x,0,player.z);player.mesh.scale.x=player.face;}catch(e){}}
         if(GW.t>=GW.T+.35){const f=GW.done,w=GW.walk;GW=null;try{GT.userData.open(0);}catch(e){}if(w)transit=false;if(f)f();}}
-      SK.cut(player.x-CX,player.z);SK.tick(dt,nt);try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
+      SK.cut(player.x-CX,player.z);{const dk=UG?Math.max(nt,.8):nt,li=Math.max(0,Math.min(1,(dk-.15)/.5));for(const L of LTS)L.intensity=(RAIL2.LI||(UG?.35:.25))*li;SK.tick(dt,dk);}try{TE&&TE.update(tt);}catch(e){}try{if(V){V.night=nt;V.update(tt,dt);}}catch(e){}try{if(PR){PR.night=nt;PR.update(tt);}}catch(e){}
       try{F&&F.update(tt,player.x-CX,player.z,{push:[player.x-CX,player.z]});}catch(e){}if(LF)try{LF.update(tt,dt,{night:nt});}catch(e){}
       bt-=dt;if(bt<=0){bt=1;for(const {t,b} of boards){const L=RAIL2[t.line],r=S0.state(t),i=L.ids.indexOf(k),n=L.ids.length,v=r.vis;
           const st=v&&v.ph==='dwell'?['BOARDING NOW','#60e080']:v&&v.ph==='in'?['ARRIVING','#ffb020']:v&&v.ph==='out'?['DEPARTED','#ffb020']:['in '+fmt(r.eta),'#ffb020'];
