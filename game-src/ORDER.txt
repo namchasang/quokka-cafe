@@ -295,4 +295,5 @@
 188-freshmarket-look-lab.js
 188-decoshop-look-lab.js
 188-menu-words.js
+188-map2.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
