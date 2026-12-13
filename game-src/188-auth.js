@@ -14,6 +14,8 @@ async function acRpc(fn,args){const t=await authToken();const r=await fetch(QC_U
 async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;AUTH.me=null;return null;}
   if(!AUTH.user){try{const r=await fetch(QC_URL+'/auth/v1/user',{headers:{apikey:QC_KEY,Authorization:'Bearer '+t}});if(r.ok)AUTH.user=await r.json();}catch(e){}}
   try{AUTH.me=await acRpc('qc_me');}catch(e){AUTH.me=AUTH.me||null;}
+  /* GM by Google account (Paul, 13 Dec 2026): the server keeps the GM list (supabase/qc_gm.sql, RPC qc_is_gm) */
+  try{if(!isGM()&&await acRpc('qc_is_gm')===true){if(running){gmEnable();toast('\u2605 Game Master account: full game unlocked.',3);}else{localStorage.setItem('qc-gm','1');localStorage.setItem('qc-perth-pass','1');}}}catch(e){}/* before a game starts only the device flags are set; startGame turns S.gm on */
   if(AUTH.me&&AUTH.me.owned)Object.keys(AUTH.me.owned).forEach(k=>{if(AUTH.me.owned[k]&&!premList()[k])premGrant(k);});
   if(AUTH.me&&!AUTH.me.nick&&AUTH.user){const md=AUTH.user.user_metadata||{};const g=(md.full_name||md.name||'').split(' ')[0];if(g)try{const j=await acRpc('qc_set_nick',{p_nick:g});if(j&&j.ok)AUTH.me.nick=j.nick;}catch(e){}}
   return AUTH.me;}
