@@ -82,6 +82,7 @@ if(CAFEB.on){
     '#cbPan .card{box-sizing:border-box;min-width:0;background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:8px;text-align:center;position:relative}#cbPan .card b{display:block;font-size:26px;line-height:1.2}#cbPan .card .nm{display:block;font-size:12px;min-height:30px}'+
     '#cbPan .card .tag{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;background:#e8704a;color:#fff;border-radius:8px;padding:1px 6px}#cbPan .card .tag.new{background:#3d8fd0}#cbPan .card .st{display:block;font-size:11px;color:#3a8a50;min-height:14px}'+
     '#cbPan .card button,#cbPan .lay button{font:800 12px system-ui;border:0;border-radius:9px;padding:6px 8px;margin:3px 2px 0;background:#3aa860;color:#fff;cursor:pointer}#cbPan .card button.sell{background:#e8d8b8;color:#5e3c22}#cbPan button:disabled{opacity:.4}'+
+    '#cbPan.alone .hd [data-t=lays]{display:none}'+
     '#cbPan .pk{background:linear-gradient(135deg,#fff3e6,#fde3c8);border:2px solid #e8b878;border-radius:12px;padding:10px;margin-bottom:14px}#cbPan .pki{font-size:24px;letter-spacing:4px}#cbPan .pk p{margin:6px 0;font-size:12px;font-weight:500}#cbPan .pk b.ok{color:#2f8a4a}#cbPan .pk b.soon{color:#c8443a}'+
     '#cbPan .card s{opacity:.55;font-weight:600}#cbPan .lay{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}#cbPan .lay .ln{flex:1;min-width:140px}#cbPan .lay small{display:block;color:#8a7a62;font-weight:600}'+
     '#cbPan .lay button.sv{background:#3d8fd0}#cbPan .lay button.cl{background:#e8d8b8;color:#5e3c22}#cbPan .note{font-size:12px;color:#8a7a62;margin:0 0 10px}';
@@ -177,7 +178,9 @@ if(CAFEB.on){
       h+='<div class="lay"><div class="ln"><b>📦 Put everything away</b><small>Clears the café front; every piece goes into storage, nothing is lost.</small></div><button class="cl" data-all="1"'+(CAFEB.objs.length?'':' disabled')+'>Put all away</button></div>';}
     panEl.innerHTML=h+'</div>';}
   function openPan(t){if(CAFEB.draft)cancel();CAFEB.sel=null;ui2();panTab=t||panTab;pan=1;panEl.hidden=false;hit.hidden=true;renderPan();}
-  function closePan(){pan=null;panEl.hidden=true;if(CAFEB.edit)hit.hidden=false;ui2();}
+  let alone=false;/* the shop opened on its own (the Deco Shop building on the island, part 188-decoshop): no builder, no Layouts tab */
+  function closePan(){pan=null;panEl.hidden=true;if(CAFEB.edit)hit.hidden=false;ui2();if(alone){alone=false;panEl.classList.remove('alone');overlay=null;try{ui.hud.hidden=false;}catch(e){}}}
+  CAFEB.shopAlone=()=>{if(!CB2||!running||overlay||CAFEB.edit)return false;alone=true;overlay='cbshop';panEl.classList.add('alone');try{ui.hud.hidden=true;}catch(e){}openPan('shop');return true;};
   panEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if(D.x){closePan();return;}if(D.t){panTab=D.t;renderPan();return;}
     if(D.buy){const k=D.buy,p=+D.p,pre=here();if(!pay(p)){renderPan();return;}S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;inv()[k]=invN(k)+1;try{save();}catch(_){}record(pre);toast('📦 '+KINDS[k].n+' is in storage',1.8);renderPan();return;}

@@ -53,10 +53,12 @@ window.__IBMAP=IBMAP;
   /* what of the old island to hide: its land scenery. Kept: characters and animals, boats and anything on the water, the café, deck
      and jetty, the train, the sea, the sky, and this map */
   let keep=null,cafeZ=[];
+  /* a game-side building placed after the island (e.g. the Deco Shop) asks for no foliage trees or grass on its spot: game x,z, radius */
+  IBMAP.noGrowZ=IBMAP.noGrowZ||[];IBMAP.keepClear=(x,z,r)=>{IBMAP.noGrowZ.push([x,z,r]);try{const F=IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.fol;if(F&&F.refresh)F.refresh();}catch(e){}};
   function keepSet(){const S=new Set();try{TOON.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}try{CRIT3.list.forEach(e=>e.model&&S.add(e.model));}catch(e){}try{MORE3D.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}
     try{[WEST.train,WEST.car2].forEach(o=>o&&S.add(o));(WEST.boats||[]).forEach(o=>o&&S.add(o.g||o));}catch(e){}try{S.add(player.g||player.mesh||player.sprite);}catch(e){}S.add(IBMAP.grp);if(skyG)S.add(skyG);if(window.__ENGMAP&&__ENGMAP.grp)S.add(__ENGMAP.grp);scene.children.forEach(o=>{if(o.__islKeep)S.add(o);});/* things the game places on the new island later (Marlo's van, bought businesses) */return S;}
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
-  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
+  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
   /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
      each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */

@@ -20318,7 +20318,8 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
       if(made>=4)lx=1e9;else{lx=x;lz=z;}
       chunks.forEach((ms,k)=>{const[i,j]=k.split(',').map(Number);if(Math.hypot((i+.5)*CS-x,(j+.5)*CS-z)>RAD+CS*2){ms.forEach(m=>{scene.remove(m);m.dispose();});chunks.delete(k);}});},
     layers:Object.keys(LAYERS),setLayer(n,on){LAYERS[n]=!!on;if(n!=='fallingleaves'&&n!=='push')this.setQuality(Q);},
-    setWind:w=>{U.uWind.value=w;},setQuality(q){Q=q;chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},
+    setWind:w=>{U.uWind.value=w;},
+    /* drop every built chunk so they grow again (after the host adds a no-grow place, e.g. a new shop) */refresh(){chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},setQuality(q){Q=q;chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},
     addTree(x,z,op){op=op||{};if(TEK[op.kind||'gum']){EXT.push([op.kind||'gum',x,H(x,z),z,op.rot||0,op.size||1]);extDirty=true;return;}const k=TR[op.kind||'gum'];const e=[[x,H(x,z),z,op.rot||0,op.size||1,1]];extra.push(inst(k.tg,k.tm,e,true),inst(k.cg,k.cm,e,true,k.dm));},
     count(){let n=0;chunks.forEach(ms=>ms.forEach(m=>n+=m.count));return n;}};}
 g.FoliageEngine={create};})(typeof window!=='undefined'?window:this);
@@ -23688,10 +23689,12 @@ window.__IBMAP=IBMAP;
   /* what of the old island to hide: its land scenery. Kept: characters and animals, boats and anything on the water, the café, deck
      and jetty, the train, the sea, the sky, and this map */
   let keep=null,cafeZ=[];
+  /* a game-side building placed after the island (e.g. the Deco Shop) asks for no foliage trees or grass on its spot: game x,z, radius */
+  IBMAP.noGrowZ=IBMAP.noGrowZ||[];IBMAP.keepClear=(x,z,r)=>{IBMAP.noGrowZ.push([x,z,r]);try{const F=IBMAP.I&&IBMAP.I.E&&IBMAP.I.E.fol;if(F&&F.refresh)F.refresh();}catch(e){}};
   function keepSet(){const S=new Set();try{TOON.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}try{CRIT3.list.forEach(e=>e.model&&S.add(e.model));}catch(e){}try{MORE3D.list.forEach(e=>e.g&&S.add(e.g));}catch(e){}
     try{[WEST.train,WEST.car2].forEach(o=>o&&S.add(o));(WEST.boats||[]).forEach(o=>o&&S.add(o.g||o));}catch(e){}try{S.add(player.g||player.mesh||player.sprite);}catch(e){}S.add(IBMAP.grp);if(skyG)S.add(skyG);if(window.__ENGMAP&&__ENGMAP.grp)S.add(__ENGMAP.grp);scene.children.forEach(o=>{if(o.__islKeep)S.add(o);});/* things the game places on the new island later (Marlo's van, bought businesses) */return S;}
   function cafeZones(){const c=IW(0,-.7),j=IW(-17,5);return[[c.x,c.z,7.5],[j.x,j.z,6]];/* just the café, its deck and the jetty */}
-  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
+  const inCafe=(x,z)=>cafeZ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||(IBMAP.noGrowZ||[]).some(([a,b,r])=>Math.hypot(x-a,z-b)<r)/* game buildings placed later (Deco Shop) */||(x>JETTY.x1-1.2&&x<DECK.x1+1&&z>JETTY.z1-1.6&&z<JETTY.z2+1.6)/* the jetty walk, any harbour level */;
   const B=new THREE.Box3();
   /* the old island's scenery leaves the scene (Paul, 5 Dec 2026: 'ลบของที่ซ่อนออกทั้งหมด'): ~9,000 objects the game no longer walks
      each frame. Kept in IBMAP.hidden, so anything the game later marks __islKeep (Marlo's van, bought businesses) comes back. */
@@ -26922,6 +26925,7 @@ if(CAFEB.on){
     '#cbPan .card{box-sizing:border-box;min-width:0;background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:8px;text-align:center;position:relative}#cbPan .card b{display:block;font-size:26px;line-height:1.2}#cbPan .card .nm{display:block;font-size:12px;min-height:30px}'+
     '#cbPan .card .tag{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;background:#e8704a;color:#fff;border-radius:8px;padding:1px 6px}#cbPan .card .tag.new{background:#3d8fd0}#cbPan .card .st{display:block;font-size:11px;color:#3a8a50;min-height:14px}'+
     '#cbPan .card button,#cbPan .lay button{font:800 12px system-ui;border:0;border-radius:9px;padding:6px 8px;margin:3px 2px 0;background:#3aa860;color:#fff;cursor:pointer}#cbPan .card button.sell{background:#e8d8b8;color:#5e3c22}#cbPan button:disabled{opacity:.4}'+
+    '#cbPan.alone .hd [data-t=lays]{display:none}'+
     '#cbPan .pk{background:linear-gradient(135deg,#fff3e6,#fde3c8);border:2px solid #e8b878;border-radius:12px;padding:10px;margin-bottom:14px}#cbPan .pki{font-size:24px;letter-spacing:4px}#cbPan .pk p{margin:6px 0;font-size:12px;font-weight:500}#cbPan .pk b.ok{color:#2f8a4a}#cbPan .pk b.soon{color:#c8443a}'+
     '#cbPan .card s{opacity:.55;font-weight:600}#cbPan .lay{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:8px 10px;margin-bottom:8px;flex-wrap:wrap}#cbPan .lay .ln{flex:1;min-width:140px}#cbPan .lay small{display:block;color:#8a7a62;font-weight:600}'+
     '#cbPan .lay button.sv{background:#3d8fd0}#cbPan .lay button.cl{background:#e8d8b8;color:#5e3c22}#cbPan .note{font-size:12px;color:#8a7a62;margin:0 0 10px}';
@@ -27017,7 +27021,9 @@ if(CAFEB.on){
       h+='<div class="lay"><div class="ln"><b>📦 Put everything away</b><small>Clears the café front; every piece goes into storage, nothing is lost.</small></div><button class="cl" data-all="1"'+(CAFEB.objs.length?'':' disabled')+'>Put all away</button></div>';}
     panEl.innerHTML=h+'</div>';}
   function openPan(t){if(CAFEB.draft)cancel();CAFEB.sel=null;ui2();panTab=t||panTab;pan=1;panEl.hidden=false;hit.hidden=true;renderPan();}
-  function closePan(){pan=null;panEl.hidden=true;if(CAFEB.edit)hit.hidden=false;ui2();}
+  let alone=false;/* the shop opened on its own (the Deco Shop building on the island, part 188-decoshop): no builder, no Layouts tab */
+  function closePan(){pan=null;panEl.hidden=true;if(CAFEB.edit)hit.hidden=false;ui2();if(alone){alone=false;panEl.classList.remove('alone');overlay=null;try{ui.hud.hidden=false;}catch(e){}}}
+  CAFEB.shopAlone=()=>{if(!CB2||!running||overlay||CAFEB.edit)return false;alone=true;overlay='cbshop';panEl.classList.add('alone');try{ui.hud.hidden=true;}catch(e){}openPan('shop');return true;};
   panEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if(D.x){closePan();return;}if(D.t){panTab=D.t;renderPan();return;}
     if(D.buy){const k=D.buy,p=+D.p,pre=here();if(!pay(p)){renderPan();return;}S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;inv()[k]=invN(k)+1;try{save();}catch(_){}record(pre);toast('📦 '+KINDS[k].n+' is in storage',1.8);renderPan();return;}
@@ -28513,6 +28519,75 @@ if(FRESH.on)(()=>{
   let lt=performance.now();setInterval(()=>{try{const vis=zoneOf(camTarget.x)==='island';if(FRESH.g)FRESH.g.visible=vis;if(FRESH.C){FRESH.C.root.visible=vis;const nw=performance.now();FRESH.C.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;}}catch(e){}},100);
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(FRESH.g&&!VISIT&&zoneOf(player.x)==='island'){const n=(S.inv&&S.inv.fish)||0;
       T.push({x:FRESH.front[0],z:FRESH.front[1],r:2,label:'🐟 Sell fish · Fresh Market'+(n?' ('+n+')':''),act:sell});}}catch(e){}return T;};
+})();
+// ---------- Deco Shop on Rottnest (Paul, 13 Dec 2026: 'เพิ่มร้าน deco shop ใน map อยู่ใกล้ๆ fresh market ก็ได้') ----------
+// Look Lab ?decoshop (or #decoshop); DECOSHOP_LIVE turns it on for everyone. A little homewares shop a few steps from the Fresh Market:
+// cream timber walls, a mint-and-white striped awning, a DECO SHOP sign, shelves of small pieces, and real Deco Kit pieces on show out
+// the front (umbrella, bistro set, palm, planter, lantern). Posy the possum runs it (Anime Character Engine). '🛒 Deco Shop' at the
+// counter opens the Café Builder's Deco Shop on its own (CAFEB.shopAlone: buy into storage, no builder, no Layouts tab); pieces bought here
+// are placed later from the Café Builder's 📦 Stored tab. It stands on free island ground 5-16 units from the Fresh Market stall (off roads,
+// paths and the beach), or 18-36 units from the café when the market is off.
+var DECOSHOP_LIVE=false;
+const DSHOP={on:(DECOSHOP_LIVE||/[?&#]decoshop\b/.test(location.search+location.hash))&&!/[?&#]nodecoshop\b/.test(location.search+location.hash),g:null};window.__DSHOP=DSHOP;
+if(DSHOP.on)(()=>{
+  const grad=(()=>{const d=new Uint8Array([96,96,96,255,176,176,176,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+  const MC={};const M=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
+  const INK=new THREE.MeshBasicMaterial({color:0x2a1a14,side:THREE.BackSide});
+  const box=(p,w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?M(c):c);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m;};
+  const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.6);}catch(e){return false;}};
+  const inland=(x,z)=>{try{return IBMAP.landD?IBMAP.landD(x,z)>4:landD(x,z)>4;}catch(e){return true;}};
+  const nearFresh=(x,z)=>{const F=window.__FRESH;return F&&F.g&&Math.abs(x-F.x)<3.4&&Math.abs(z-F.z)<3;};
+  /* the whole footprint plus its front yard (the display pieces) must be free */
+  /* trees placed in the builder stay; keep clear of them (foliage-grown trees are cleared with IBMAP.keepClear once the shop stands) */
+  const nearTree=(x,z)=>{try{const m=IBMAP.toMap(x,z);return (IBMAP.doc.trees||[]).some(t=>Math.hypot(t.x-m[0],t.z-m[1])<2.6);}catch(e){return false;}};
+  const okAt=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const px=x+i*.9,pz=z+j*.9;if(blocked(px,pz)||onRoad(px,pz)||!inland(px,pz)||nearFresh(px,pz))return false;}return !nearTree(x,z);};
+  /* the side the camera looks from (ground plane, scene units): the shop's open front faces it so players see inside */
+  const camDir=()=>{try{const sx=scene.scale.x||1,sz=scene.scale.z||1,dx=camera.position.x/sx-camTarget.x,dz=camera.position.z/sz-camTarget.z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l];}catch(e){return[0,1];}};
+  /* best spot: free ground with a road or path a few steps in front (camera side), so the front faces both the walkers and the camera */
+  function spot(){const F=window.__FRESH,c=camDir(),C=[];
+    const add=(x,z)=>{if(!okAt(x,z))return;let p=0;for(let r=3;r<=9;r+=1)if(onRoad(x+c[0]*r,z+c[1]*r)){p=1;break;}C.push([x,z,p]);};
+    if(F&&F.g)for(let r=5;r<=16;r+=1)for(let a=0;a<24;a++){const t=a/24*6.283;add(F.x+Math.cos(t)*r,F.z+Math.sin(t)*r);if(C.some(q=>q[2]))break;}
+    if(!C.length){const o=IW(0,0);for(let r=18;r<=36;r+=1.5)for(let a=0;a<28;a++){const t=a/28*6.283+1.3;add(o.x+Math.cos(t)*r,o.z+Math.sin(t)*r);}}
+    const g=C.find(q=>q[2])||C[0];return g?[g[0],g[1]]:null;}
+  function sign(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#fdf6e6';x.fillRect(0,0,256,64);x.strokeStyle='#d0607a';x.lineWidth=6;x.strokeRect(3,3,250,58);
+    x.fillStyle='#d0607a';x.font='bold 32px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34);return new THREE.CanvasTexture(c);}
+  function build(){const P=spot();if(!P)return false;const [x,z]=P;const g=new THREE.Group();
+    /* the shop: back and side walls, a front with a wide opening, a flat roof with a parapet, a striped awning */
+    box(g,4.4,2.6,.16,'#f4ead4',0,1.3,-1.4);[-2.12,2.12].forEach(a=>box(g,.16,2.6,2.9,'#f4ead4',a,1.3,0));
+    [-1.75,1.75].forEach(a=>box(g,.9,2.6,.16,'#f4ead4',a,1.3,1.4));box(g,4.4,.5,.16,'#f4ead4',0,2.35,1.4);
+    box(g,4.6,.14,3.1,'#8a5a36',0,2.67,0);box(g,4.6,.35,.12,'#e8d8b8',0,2.9,1.5);
+    for(let i=0;i<9;i++){const s=box(g,.5,.06,1.1,i%2?'#ffffff':'#7fcfb8',-2.0+i*.5,2.25,1.95);s.rotation.x=.32;}
+    box(g,4.4,.06,2.8,'#c9a46a',0,.03,0);/* timber floor */
+    box(g,2.2,.95,.6,'#b07a4a',.4,.48,.55);box(g,2.3,.07,.68,'#7a4a2a',.4,.98,.55);/* counter */
+    /* shelves on the back wall with little pieces on them */
+    [.9,1.5,2.05].forEach((h,k)=>{box(g,3.8,.06,.4,'#8a5a36',0,h,-1.15);
+      for(let i=0;i<6;i++){const c=['#f0b7b0','#7fb8e0','#f2c230','#9fe0d6','#e8704a','#b58ad8'][(i+k)%6];
+        if((i+k)%3===0){const v=new THREE.Mesh(new THREE.CylinderGeometry(.11,.08,.26,10),M(c));v.position.set(-1.6+i*.64,h+.16,-1.15);g.add(v);}
+        else if((i+k)%3===1){const v=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M(c));v.position.set(-1.6+i*.64,h+.16,-1.15);g.add(v);}
+        else box(g,.26,.2,.2,c,-1.6+i*.64,h+.13,-1.15);}});
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:sign('DECO SHOP')}));sg.position.set(0,2.95,1.57);sg.scale.x=-1;g.add(sg);/* the island scene is mirrored */
+    g.traverse(c=>{if(c.isMesh&&!c.userData.noInk&&c.geometry.type==='BoxGeometry'){const e=new THREE.Mesh(c.geometry,INK);e.scale.setScalar(1.03);e.userData.noInk=1;c.add(e);}});
+    /* real Deco Kit pieces on show in the front yard */
+    try{const DK=DECOKIT.create({gammaOut:true});[['umbw',-1.9,3.0,0,'#7fcfb8'],['bistro',-1.9,3.0,0],['chairp',-2.6,3.0,1.57],['chairm',-1.2,3.0,-1.57],['palm',2.1,2.3,0],['planter',1.2,3.2,0],['lantern',2.6,3.4,0]].forEach(([k,a,b,r,c])=>{
+      const q=DK.build(k,c);if(!q)return;q.position.set(a,0,b);q.rotation.y=r||0;q.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.add(q);});}catch(e){console.warn('decoshop pieces',e);}
+    const cd=camDir();g.rotation.y=Math.atan2(cd[0],cd[1]);/* the open front faces the camera side (and the path, when spot() found one there) */
+    g.position.set(x,groundY(x,z),z);g.traverse(c=>{c.__islKeep=1;c.__pxSkip=1;});scene.add(g);DSHOP.g=g;DSHOP.x=x;DSHOP.z=z;
+    try{IBMAP.keepClear(x,z,4.6);}catch(e){}/* no foliage trees or grass growing through the shop or its yard */
+    const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),px=Math.cos(g.rotation.y),pz=-Math.sin(g.rotation.y);
+    DSHOP.front=[x+fx*1.9+px*.4,z+fz*1.9+pz*.4];
+    /* walls are solid; the front yard stays walkable */
+    try{const c=Math.abs(fx)>Math.abs(fz);colliders.push(c?{x1:x-1.6,x2:x+1.6,z1:z-2.3,z2:z+2.3}:{x1:x-2.3,x2:x+2.3,z1:z-1.6,z2:z+1.6});}catch(e){}
+    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.remy));sp.name='Posy';sp.cloth=Object.assign({},sp.cloth,{shirt:'#d0607a',apron:'#7fcfb8'});sp.acc=Object.assign({},sp.acc,{scarf:'#f4f0e6'});
+      const C=ANIME_CHARS.create(sp,{gammaOut:true});C.root.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh)q.castShadow=true;});C.root.scale.setScalar(1.4*.95/(sp.h||1.6));
+      C.root.position.set(x+px*.4-fx*.05,groundY(x,z),z+pz*.4-fz*.05);C.root.rotation.y=g.rotation.y;scene.add(C.root);DSHOP.C=C;}catch(e){console.warn('decoshop npc',e);}
+    return true;}
+  function open(){if(window.__CAFEB&&__CAFEB.shopAlone&&__CAFEB.shopAlone())return;
+    say([{who:'Posy',text:'G’day, Kip! Everything here goes in your café storage. Pop it out front any time with the Café Builder.'}]);}
+  DSHOP.open=open;
+  /* wait for the island and the Fresh Market (it picks its spot first), then build */
+  let tries=0;(function wait(){try{const F=window.__FRESH;if(running&&typeof IBMAP!=='undefined'&&IBMAP.done&&!DSHOP.g&&(!F||!F.on||F.g||tries>20)){if(build())return;}}catch(e){console.warn('decoshop',e);}tries++;setTimeout(wait,1500);})();
+  let lt=performance.now();setInterval(()=>{try{const vis=zoneOf(camTarget.x)==='island';if(DSHOP.g)DSHOP.g.visible=vis;if(DSHOP.C){DSHOP.C.root.visible=vis;const nw=performance.now();DSHOP.C.update(Math.min(.2,(nw-lt)/1000),0);lt=nw;}}catch(e){}},100);
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(DSHOP.g&&!VISIT&&zoneOf(player.x)==='island')T.push({x:DSHOP.front[0],z:DSHOP.front[1],r:2,label:'🛒 Deco Shop · decor for the café',act:open});}catch(e){}return T;};
 })();
 // ---------- Menu wording for HUD 2 (Paul, 12 Dec 2026: 'แก้ข้อความเลย') ----------
 // The ☰ button is gone: text now points to the menu (📖 book button, top right) → Settings, and to the coins for Café HQ.

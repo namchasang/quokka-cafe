@@ -293,5 +293,6 @@
 188-scenes.js
 188-story-phase1.js
 188-freshmarket-look-lab.js
+188-decoshop-look-lab.js
 188-menu-words.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

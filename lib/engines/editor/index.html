@@ -842,7 +842,8 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
       if(made>=4)lx=1e9;else{lx=x;lz=z;}
       chunks.forEach((ms,k)=>{const[i,j]=k.split(',').map(Number);if(Math.hypot((i+.5)*CS-x,(j+.5)*CS-z)>RAD+CS*2){ms.forEach(m=>{scene.remove(m);m.dispose();});chunks.delete(k);}});},
     layers:Object.keys(LAYERS),setLayer(n,on){LAYERS[n]=!!on;if(n!=='fallingleaves'&&n!=='push')this.setQuality(Q);},
-    setWind:w=>{U.uWind.value=w;},setQuality(q){Q=q;chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},
+    setWind:w=>{U.uWind.value=w;},
+    /* drop every built chunk so they grow again (after the host adds a no-grow place, e.g. a new shop) */refresh(){chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},setQuality(q){Q=q;chunks.forEach(ms=>ms.forEach(m=>{scene.remove(m);m.dispose();}));chunks.clear();lx=1e9;},
     addTree(x,z,op){op=op||{};if(TEK[op.kind||'gum']){EXT.push([op.kind||'gum',x,H(x,z),z,op.rot||0,op.size||1]);extDirty=true;return;}const k=TR[op.kind||'gum'];const e=[[x,H(x,z),z,op.rot||0,op.size||1,1]];extra.push(inst(k.tg,k.tm,e,true),inst(k.cg,k.cm,e,true,k.dm));},
     count(){let n=0;chunks.forEach(ms=>ms.forEach(m=>n+=m.count));return n;}};}
 g.FoliageEngine={create};})(typeof window!=='undefined'?window:this);
