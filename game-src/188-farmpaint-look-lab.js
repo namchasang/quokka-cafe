@@ -4,7 +4,7 @@
    - storybook light: a warm sun and a bright sky light by day, a soft blue moonlit night that still reads (not black), warm lamp light over the beds after dark;
    - fog in the painting's horizon colour, so the far sea and hills melt into the sky like a painting;
    - post grade `paint` (part 010): lifted shadows, richer colour, warm highlights, a lighter vignette. window.__FPAINT */
-var FARMPAINT_LIVE=false;
+var FARMPAINT_LIVE=true;
 const FPAINT=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nofarmpaint\b/.test(q))localStorage.removeItem('qc-farmpaint');else if(/[?&#]farmpaint\b/.test(q))localStorage.setItem('qc-farmpaint','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-farmpaint')==='1';}catch(e){}
