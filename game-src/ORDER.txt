@@ -123,7 +123,6 @@
 157-const-lan-data-x0-830-z0-75-nx-161-nz.js
 158-const-d-lan-data-x0-d-x0-z0-d-z0-nx-d.js
 159-day-trip-busselton-jetty-zone-bus-x-11.js
-160-day-trip-cervantes-zone-cer-x-1450-157.js
 163-day-trip-places-look-lab-trip-paul-nov.js
 164-pixel-buildings-one-palette.js
 165-a-pixel-face-for-a-plain-coloured-prop.js

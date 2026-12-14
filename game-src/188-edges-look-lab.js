@@ -12,7 +12,7 @@ var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
-const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
+const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber','cer2'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
 const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2|airport|cer2)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};

@@ -5,8 +5,10 @@
 // Everything Kip could do in the old Cervantes (part 160, zone cer) is here: Nok's Thai Kitchen (talk, order, the crayfish curry dinner
 // once the Pinnacles and Lancelin are seen), the general store, the cray co-op and its shop, the Cray Shack, jetty and beach fishing,
 // free BBQs, the holiday park (flat white, a cabin for the night), the Pinnacles sign, pelicans. S.road flags are the old ones.
-// Not live: no way in for players yet (the outer world that led here is gone). ?cer2 drops Kip in. CER2_LIVE=false.
-var CER2_LIVE=false;
+// Live (Paul, 14 Dec 2026: 'Cervantes ให้นกส่งจดหมายเชิญ' + 'ลบ cervantes เก่า'; the old part 160 is deleted): once Island life is done, Nok's letter
+// arrives in the mailbox with 100 coins for the fare, and Postie Ken (every town) can take Kip to Cervantes; a Postie stands in Cervantes too, and the
+// red hire car drives Kip back to Fremantle Station. ?nocer2 = off, ?cer2 drops Kip in (Look Lab).
+var CER2_LIVE=!/[?&#]nocer2\b/.test(location.search+location.hash);
 if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.make)(()=>{try{
   const LAB=/[?&#]cer2\b/.test(location.search+location.hash);
   if(!CER2_LIVE&&!LAB)return;
@@ -17,6 +19,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
   const BBQ=[[-34,-6],[-6,-6]],SIGNP=[31,44],ARR=[38,20],JET={x:4};
   const PAL={g0:'#7f8a4c',g1:'#8a945a',g2:'#96a064',g3:'#a2a86c',g4:'#b0b07a',dry:'#cdbf8e',sandW:'#f6f0e2',sand:'#f2e8d2',sandB:'#e4d8bc',path:'#d8ccb0',pathE:'#b8aa8a',gravel:'#c4b89c',rock:'#b4aa94'};
   const inBox=(x,z,x1,z1,x2,z2)=>x>x1&&x<x2&&z>z1&&z<z2;
+  const T0=(f,d)=>{try{return f();}catch(e){return d;}};
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const C=EDGEMAP.make({id:'cer2',cx:6540,half:50,title:'Cervantes',eb:'A cray-fishing town on the turquoise coast',bg:'#f2e8d0',palette:PAL,sea:true,WL:-1.4,run:.22,arrive:ARR,
     note:'Nok’s Thai Kitchen is on Cadiz Street · the jetty is across the park.',
@@ -103,19 +106,18 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
   const fadeDo=fn=>{if(transit)return;transit=true;fadeTarget=.95;setTimeout(()=>{try{fn();}catch(e){console.error(e);}updateCamera(0,true);fadeTarget=0;transit=false;save();},850);};
   const X=x=>C.CX+x;
   function nokTalk(){S.road=S.road||{};
-    if(!S.road.nok){S.road.nok=1;save();say([W1('Kip?! KIP!! สวัสดี Kip! You actually came all the way up!'),W1('Look at you, a real café owner now. Come here, hug first, then food. กินข้าวยัง? Have you eaten?'),
+    if(!S.road.nok){S.road.nok=1;save();say([W1('Kip?! KIP!! สวัสดี Kip! You got my letter! You actually came all the way up!'),W1('Look at you, a real café owner now. Come here, hug first, then food. กินข้าวยัง? Have you eaten?'),
       W1('This is my little kitchen. The crays come straight off the boats at the co-op, so my green curry is the freshest on the whole coast.'),W1('Stay as long as you like. The holiday park over the road has cute cabins, and there’s a free BBQ by the beach if you get hungry at midnight. หิวก็มาหานะ!')]);return;}
-    const seen=S.seenZ||{};
-    if(!S.road.dinner&&seen.pin&&seen.lan){dinner();return;}
-    if(!S.road.dinner){const left=[!seen.pin&&'the Pinnacles',!seen.lan&&'the Lancelin dunes'].filter(Boolean);
-      say([W1(pick(['Kip! Did you go yet? ','Hey you! ','ไง Kip! '])+'First '+left.join(' and ')+', then come back here for dinner. I’m saving the biggest cray for you!'),W1('The Pinnacles are just down the road, follow the brown sign at the end of Aragon Street.')]);return;}
+    const hr=(S.time%1440)/60;
+    if(!S.road.dinner&&hr>=17){dinner();return;}
+    if(!S.road.dinner){say([W1('Come back for dinner tonight, after five. I’m saving the biggest cray for you!'),W1('Have a look around first: the jetty, the co-op, the beach. Cervantes is small but it’s lovely.')]);return;}
     say([W1(pick(['The curry pot is always on for you, Kip. มาบ่อยๆ นะ!','Tell your Mum and Dad there’s a table here for them too.','Busy night! The cray boats came in heavy today.','You should put a Thai iced tea on your café menu. Just saying!']))]);}
   function dinner(){fadeDo(()=>{if((S.time%1440)<1150)S.time=Math.floor(S.time/1440)*1440+1150;player.x=X(-17.5)-.8;player.z=8.6;player.bike=false;player.carry=null;S.road.dinner=1;
     setTimeout(()=>say([{who:'',text:'The sun slips into the sea. Red lanterns glow along the terrace, and Nok carries out a steaming pot.'},W1('Ta-daa! Crayfish green curry. Fresh cray from the co-op, Thai basil from my pots, a little extra chilli for you. กินเยอะๆ นะ!'),
       {who:'Kip',text:'Nok… this is the best thing I’ve ever eaten. Can I put it on my café menu?'},W1('Only if you call it “Nok’s curry”! Cheers, Kip. To little businesses by the sea.')],()=>{eat(40,'crayfish green curry with jasmine rice');}),900);});}
   const DISH=[['pad Thai with prawns',8,24],['a green curry with jasmine rice',9,26],['tom yum soup',7,20],['massaman beef curry',10,28],['som tum and sticky rice',6,18],['mango sticky rice',5,14]];
   function targets(T,C){
-    const nokLbl=!(S.road&&S.road.nok)?'🙏 Talk to Nok':(!(S.road&&S.road.dinner)&&S.seenZ&&S.seenZ.pin&&S.seenZ.lan)?'🍲 Dinner at Nok’s · crayfish green curry':'🙏 Talk to Nok';
+    const nokLbl=!(S.road&&S.road.nok)?'🙏 Talk to Nok':(!(S.road&&S.road.dinner)&&(S.time%1440)>=1020)?'🍲 Dinner at Nok’s · crayfish green curry':'🙏 Talk to Nok';
     T.push({x:X(NOKP[0]),z:NOKP[1]+1,r:1.6,label:nokLbl,act:nokTalk});
     T.push({x:X(NOKDOOR[0]+3),z:NOKDOOR[1]+1.6,r:1.3,label:'🍜 Nok’s Thai Kitchen · order Thai food',act:()=>{const d=pick(DISH);if(!pay(d[1]))return;popText('อร่อย!',{x:player.x,y:2.4,z:player.z});eat(d[2],d[0]);S.cerFood=(S.cerFood||0)+1;}});
     T.push({x:X(STORE[0]),z:STORE[1],r:1.4,label:'🍦 Sandpiper General Store · ice-cream and snacks (4 coins)',act:()=>{if(!pay(4))return;eat(12,pick(['a choc-top ice-cream','a meat pie with sauce','a bag of hot chips','a lamington and a cold milk']));}});
@@ -129,11 +131,20 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     {const cb=CAB[1];T.push({x:X(cb[0]),z:cb[1]+2.6,r:1.5,label:'🛏️ Rent a cabin for the night (30 coins)',act:()=>{if(!pay(30))return;fadeDo(()=>{if((S.time%1440)>=OPEN){S.time=1440+OPEN+20;newDay();}else S.time=OPEN+20;S.stamina=STAM_MAX;S.stamWarn=0;player.x=X(cb[0]);player.z=cb[1]+2.6;S.cerNights=(S.cerNights||0)+1;
       setTimeout(()=>say(['Kip sleeps like a log in the little cabin. Morning: magpies, the smell of someone’s bacon, and the sound of surf across the road.','Full stamina!']),900);});}});}
     T.push({x:X(CER.kitchen?CER.kitchen[0]:-24),z:(CER.kitchen?CER.kitchen[1]:31.5)+1.6,r:1.5,label:'🫖 Camp kitchen · make a cuppa',act:()=>say(['Kip boils the kettle in the camp kitchen. A couple of grey nomads share their chocolate biscuits.','Camper: Been all round Australia, love. Cervantes is still our favourite. The sunsets!'],()=>eat(6,'a cuppa and a biscuit'))});
-    T.push({x:X(SIGNP[0]),z:SIGNP[1]-1.2,r:1.4,label:'🪧 Read the sign to the Pinnacles',act:()=>say(['THE PINNACLES 19 km · LAKE THETIS 2 km.','Kip: Thousands of stone spires in yellow sand. Nok says sunset is best.'])});
+    T.push({x:X(SIGNP[0]),z:SIGNP[1]-1.2,r:1.4,label:'🪧 Read the sign to the Pinnacles',act:()=>say(['THE PINNACLES 19 km · LAKE THETIS 2 km.','Kip: Thousands of stone spires in yellow sand. One day, Kip. One day.'])});
+    T.push({x:X(33.6),z:21.8,r:1.5,label:'🚗 Drive the hire car back · Fremantle Station',act:()=>{if(transit)return;transit=true;fadeTarget=.95;setTimeout(()=>{transit=false;try{if(window.__RAIL2&&__RAIL2.enter){__RAIL2.enter('fre');}else{const p=IW(0,2.9);player.x=p.x;player.z=p.z;}}catch(e){}S.time+=90;updateCamera(0,true);fadeTarget=0;toast('🚗 Back at Fremantle Station · the ferry home is at the ticket office',2.6);save();},900);}});
     T.push({x:X(10),z:shore(10)+1.6,r:1.6,label:'🐦 Say hello to the pelicans',act:()=>say(['The pelicans eye Kip, then the co-op. They know where the scraps come from.'])});
     {const lx=player.x-C.CX,lz=player.z;if(lz<shore(lx)-.8&&!(C.W&&C.W.h(lx,lz)!=null))T.push({x:player.x,z:player.z,r:1.2,label:'🏊 Float in the turquoise water',act:()=>say(['Kip floats on his back. The water is clear as glass, and a cray boat putters home past the reef.'])});}
   }
-  try{window.__WORLD&&__WORLD.add({id:'cer2',zone:'cer2',kind:'town',tier:'free',status:CER2_LIVE?'live':'lab',lab:'?cer2',name:{en:'Cervantes',th:'เซอร์แวนทีส'},
+  /* ---- Nok's letter: after Island life, once; 100 coins in the envelope for Postie Ken's fare ---- */
+  const invited=()=>!!(S.road&&S.road.invite);
+  CER.letter=function(){S.road=S.road||{};if(S.road.invite)return;S.road.invite=1;S.mail=S.mail||[];
+    S.mail.unshift({day:S.day,from:'Nok · Cervantes',text:'Kip!! It’s Nok from uni. Guess what: I finally opened my own little Thai kitchen in Cervantes, a cray-fishing town up the coast. Please come and eat with me! Show this letter to Postie Ken, he can bring you here from any town. I’ve put 100 coins in the envelope for the fare. Bring an appetite! คิดถึงนะ — Nok 🙏',coins:100,read:false,got:false});
+    try{toast('📬 A letter from Nok in Cervantes · open the mailbox',3.2);}catch(e){}try{save();}catch(e){}};
+  if(CER2_LIVE)setInterval(()=>{try{if(!S||T0(()=>VISIT,null))return;if(!invited()&&S.story&&(S.story.howto||0)>=1)CER.letter();}catch(e){}},2500);
+  try{const _lk=WREG.lock;WREG.lock=function(id){if(id==='cer2'&&!invited()&&!LAB&&!T0(()=>isGM(),false))return 'Nok’s letter will invite Kip to Cervantes';return _lk.apply(this,arguments);};}catch(e){}
+  (function pst(){try{if(window.__POSTIE&&__POSTIE.TOWNS){if(!__POSTIE.TOWNS.includes('cer2'))__POSTIE.TOWNS.push('cer2');return;}}catch(e){}setTimeout(pst,1000);})();
+  try{window.__WORLD&&__WORLD.add({id:'cer2',zone:'cer2',kind:'town',tier:'free',status:'live',lab:'?cer2',name:{en:'Cervantes',th:'เซอร์แวนทีส'},
     engines:['islandmap','terrain','foliage','trees','life','sea','road','building','props','vehicle','wharf','anime'],gates:[],soon:'Cervantes opens soon'});}catch(e){}
   /* Look Lab: ?cer2 drops Kip on Cadiz Street by the car park once the island is built */
   if(LAB)(function drop(){try{if(running&&!overlay&&!dlgOpen()&&!transit&&!CER.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){CER.went=1;EDGES.hop(C.CX+ARR[0],ARR[1],'Cervantes','cer2');return;}}catch(e){}setTimeout(drop,800);})();
