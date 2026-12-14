@@ -18531,7 +18531,7 @@ function head(H,sp,R,M,face){const fur=M(sp.fur),fur2=M(sp.fur2||sp.fur);
     if(hat.k==='bandana'){part(H,SPH(R*1.04,22,12,),hm,0,R*.18,-R*.06,{s:[1,.72,1]});part(H,new THREE.ConeGeometry(R*.25,R*.6,6),hm,0,R*.15,-R*1.08,{r:[-1.2,0,0]});}}
   return fp;}
 /* ---------- a whole character ---------- */
-function create(sp,o){o=o||{};if(!o.human)return createAnimal(sp,o);GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{const k=c+(map?map.uuid:'');return cache[k]||(cache[k]=cel(c,{map}));};
+function create(sp,o){o=o||{};if(sp&&sp.look==='kip2'&&!o.human)return createKip2(sp,o);if(!o.human)return createAnimal(sp,o);GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{const k=c+(map?map.uuid:'');return cache[k]||(cache[k]=cel(c,{map}));};
   const Ht=sp.h||1.6,R=Ht*(sp.headR||.105),legL=Ht*(sp.leg||.44),torsoL=Ht*.29,hipY=legL+Ht*.03,root=new THREE.Group(),body=new THREE.Group();root.add(body);body.position.y=hipY;
   const fur=M(sp.fur),cl=sp.cloth||{},shirtM=M('#ffffff',shirtTex(cl.shirt||'#3b6bc8',cl.pat||'plain',cl.trim||'#ffffff')),pantM=M(cl.pants||'#2a2a34'),bootM=M(cl.boots||'#6a3a22'),skinM=sp.bare?fur:shirtM;
   /* hips and torso: lathe profiles, the shirt over the body */
@@ -18689,10 +18689,110 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
     /* sitting (root.userData.sit): thighs forward, shins down, hips at half height (seats on the train, benches) */
     if(root.userData.sit){legs.forEach(L=>{L.a.rotation.x=-1.45;L.b.rotation.x=1.45;});body.position.y=hipY*.52;body.rotation.x=0;body.rotation.z=0;}}
   return{root,update,spec:sp,head:H,body,hivis:hv,hipY};}
+/* ---------- Kip 2 (Paul, 14 Dec 2026: 'ขึ้นเกมได้: Kip ตัวใหม่ (ทรงควอกก้า ลุคภาพวาดมือ)'; Kip 3D Look Lab, artifact Fhdki2cRDjjpnrWVFmDoN) ----------
+   A spec with look:'kip2' (only CAST.kip) gets this hand-sculpted quokka instead of the generic animal: head wide at the cheeks tapering to a short
+   snout with a dark stripe on the bridge, cream chin, the quokka smile under the nose, small eyes set wide, small round ears on the sides, a pear body
+   with haunches, long hind feet, short arms held at the chest with dark paws, a long tapered tail resting on the ground, and the brick-red scarf with
+   every outfit. Soft 3-step shading, brown ink outline #5A3D2B. Same contract as the other characters ({root, update(dt,speed), spec, head, body,
+   hivis, hipY}; feet at y 0, facing +z, sp.ah tall) plus setExp('normal'|'happy'|'curious'|'shy') and wear({apron:colour|null, hat:null|'hard'|
+   'captain'|'sun'|'bush'|'beanie'|'cap', acc:null|'shades'|'flowers', scarf:colour}). Every rigid piece is merged into a few meshes (about 30 draws). */
+const K2C={fur:'#AD8259',shade:'#8A6440',cream:'#EAD3B0',ear:'#D9998A',ink:'#3A2A24',apron:'#F3EBDD',blush:'#E79C8C',scarf:'#C8553D',line:0x5A3D2B};
+const K2M={};
+function k2mats(){const k=GAMMA?'g':'l';if(K2M[k])return K2M[k];const gm=new THREE.DataTexture(new Uint8Array([150,150,150,255,208,208,208,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
+  const line=new THREE.MeshBasicMaterial({color:K2C.line,side:THREE.BackSide});if(!GAMMA)line.color.convertSRGBToLinear();line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};line.customProgramCacheKey=()=>'kip2-ink';
+  return K2M[k]={gm,line,toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,shadowSide:THREE.BackSide,emissive:GAMMA?0x1a120c:0x030201}),cloth:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,side:THREE.DoubleSide,emissive:GAMMA?0x1a120c:0x030201}),flat:new THREE.MeshBasicMaterial({vertexColors:true})};}
+/* the game adds sun and sky light with no tone mapping (a sunlit face gets ~1.6x its colour): lit colours are stored darker there */
+const k2col=(c,lit)=>{const k=new THREE.Color(c);if(GAMMA){if(lit)k.multiplyScalar(.62);}else k.convertSRGBToLinear();return k;};
+function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,S=(sp.ah||1.25)/.9;
+  const root=new THREE.Group(),kip=new THREE.Group();kip.scale.setScalar(S);root.add(kip);
+  const sph=r=>new THREE.SphereGeometry(r==null?1:r,24,16);
+  const cap=(r,len)=>{const p=[];for(let i=0;i<=8;i++){const a=-PI/2+i/8*PI/2;p.push(new THREE.Vector2(Math.cos(a)*r,-len/2+Math.sin(a)*r));}for(let i=0;i<=8;i++){const a=i/8*PI/2;p.push(new THREE.Vector2(Math.cos(a)*r,len/2+Math.sin(a)*r));}return new THREE.LatheGeometry(p,14);};
+  /* P(geometry, colour, group, pos, scale, rot, {flat, cloth, noLine}) queues a part; bake(group) merges the queue into at most 4 meshes */
+  function P(g,col,G,p,s,r,op){op=op||{};if(s)g.scale(s[0],s[1],s[2]);(G.userData.q||(G.userData.q=[])).push({g,col,p:p||[0,0,0],r:r||[0,0,0],k:op.flat?'flat':op.cloth?'cloth':'toon',line:!op.flat&&!op.noLine});return G;}
+  const m4=new THREE.Matrix4(),e3=new THREE.Euler(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),n3=new THREE.Vector3(),nm=new THREE.Matrix3(),one=new THREE.Vector3(1,1,1);
+  function bake(G){const Q=G.userData.q;if(!Q)return G;delete G.userData.q;const B={};
+    Q.forEach(it=>{const g=it.g.index?it.g.toNonIndexed():it.g,Pa=g.attributes.position,Na=g.attributes.normal;m4.compose(v3.set(it.p[0],it.p[1],it.p[2]),q4.setFromEuler(e3.set(it.r[0],it.r[1],it.r[2])),one);nm.getNormalMatrix(m4);
+      const put=(k,c)=>{const b=B[k]||(B[k]={p:[],n:[],c:[]});for(let i=0;i<Pa.count;i++){v3.fromBufferAttribute(Pa,i).applyMatrix4(m4);b.p.push(v3.x,v3.y,v3.z);n3.fromBufferAttribute(Na,i).applyMatrix3(nm).normalize();b.n.push(n3.x,n3.y,n3.z);if(c)b.c.push(c.r,c.g,c.b);}};
+      put(it.k,k2col(it.col,it.k!=='flat'));if(it.line)put('line',null);});
+    Object.keys(B).forEach(k=>{const b=B[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));if(k!=='line')g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
+      const m=new THREE.Mesh(g,MT[k]);m.userData.k2=k;if(k==='line'||k==='flat')m.userData.noShadow=1;/* the ink shell and the face marks cast no shadow (a shell would shade the fur under it in stripes) */G.add(m);});return G;}
+  const grp=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);parent.add(g);return g;};
+  const one1=(geo,mat,parent,p,r)=>{const m=new THREE.Mesh(geo,mat);if(mat.isMeshBasicMaterial)m.userData.noShadow=1;m.position.set(p[0],p[1],p[2]);if(r)m.rotation.set(r[0],r[1],r[2]);parent.add(m);return m;};
+  const ln=g=>{const m=new THREE.Mesh(g,MT.line);m.userData.noShadow=1;return m;};
+  const flatM=(c,op)=>new THREE.MeshBasicMaterial({color:k2col(c,false),transparent:op!=null,opacity:op==null?1:op,depthWrite:op==null});
+  const clothM=c=>new THREE.MeshToonMaterial({color:k2col(c,true),gradientMap:MT.gm,side:THREE.DoubleSide});
+  /* tail: one tapered tube that starts inside the rump, resting on the ground */
+  const tc=new THREE.CatmullRomCurve3([[0,.2,-.1],[0,.13,-.2],[0,.05,-.3],[.02,.028,-.44],[.06,.03,-.56]].map(v=>new THREE.Vector3(v[0],v[1],v[2])));
+  const tg=new THREE.TubeGeometry(tc,24,.062,10,false);{const A=tg.attributes.position,v=new THREE.Vector3();for(let i=0;i<=24;i++){const c=tc.getPointAt(i/24),k=1-.8*(i/24);for(let j=0;j<=10;j++){const n=i*11+j;v.fromBufferAttribute(A,n).sub(c).multiplyScalar(k).add(c);A.setXYZ(n,v.x,v.y,v.z);}}tg.computeVertexNormals();}
+  const base=grp(kip);P(tg,C.fur,base);P(sph(.0125),C.fur,base,[.06,.03,-.56]);bake(base);
+  const feet=[-1,1].map(sd=>bake(P(sph(),C.shade,grp(kip,.105*sd,.034,.085),null,[.06,.034,.145])));
+  const body=grp(kip);
+  P(sph(),C.fur,body,[0,.29,0],[.19,.235,.185]);[-1,1].forEach(sd=>P(sph(),C.fur,body,[.115*sd,.165,-.03],[.11,.135,.15]));
+  P(sph(),C.cream,body,[0,.265,.04],[.14,.18,.155],null,{noLine:true});bake(body);
+  /* the scarf: Kip's signature, with every outfit (own material so its colour can change) */
+  const scarfM=new THREE.MeshToonMaterial({color:k2col((sp.acc&&sp.acc.scarf2)||C.scarf,true),gradientMap:MT.gm,shadowSide:THREE.BackSide,emissive:GAMMA?0x1a120c:0x030201});
+  {const g1=new THREE.TorusGeometry(.13,.04,12,28);g1.scale(1,1,.78);const a=one1(g1,scarfM,body,[0,.49,.005],[PI/2,0,0]);a.add(ln(g1));
+   const g2=sph();g2.scale(.034,.032,.03);const b=one1(g2,scarfM,body,[.085,.465,.105]);b.add(ln(g2));
+   const g3=new THREE.ConeGeometry(.03,.1,10);g3.scale(1,1,.4);const c=one1(g3,scarfM,body,[.1,.41,.125],[.25,0,PI]);c.add(ln(g3));}
+  const arms=[-1,1].map(sd=>{const g=grp(body,.15*sd,.4,.05);P(cap(.034,.08),C.fur,g,[0,-.065,0]);P(sph(.034),C.shade,g,[0,-.135,0]);return bake(g);});
+  const shell=(a0,a1,gap)=>new THREE.SphereGeometry(1,30,18,PI/2+(gap||0),PI*2-(gap||0)*2,a0,a1-a0);
+  /* plain barista apron (cream by default; WARD aprons recolour it) */
+  const apronM=clothM(C.apron),apG=new THREE.SphereGeometry(1,28,18,PI/2-.95,1.9,1.0,1.75);apG.scale(.202,.245,.2);const apron=one1(apG,apronM,body,[0,.29,.004]);
+  /* hi-vis vest: built hidden, the game shows it in Brick Town (C.hivis.visible) */
+  const hv=grp(body);P(shell(.72,2.05,.16),'#F28C28',hv,[0,.29,0],[.206,.25,.202],null,{cloth:true});
+  [.345,.235].forEach((y,i)=>P(new THREE.TorusGeometry([.205,.207][i],.013,6,32),'#EDEFEA',hv,[0,y,0],[1,1,.98],[PI/2,0,0],{noLine:true}));bake(hv);hv.visible=!!(sp.acc&&sp.acc.hivis);
+  /* head */
+  const head=grp(kip,0,.5,0);
+  P(sph(),C.fur,head,[0,.18,0],[.215,.185,.2]);[-1,1].forEach(sd=>P(sph(),C.fur,head,[.115*sd,.115,.045],[.115,.105,.135]));
+  P(sph(),C.fur,head,[0,.125,.155],[.088,.072,.11]);P(sph(),C.shade,head,[0,.165,.17],[.05,.034,.09],[.35,0,0],{noLine:true});
+  P(sph(),C.cream,head,[0,.092,.15],[.092,.052,.1],null,{noLine:true});P(sph(),C.ink,head,[0,.142,.262],[.036,.026,.022],null,{noLine:true});bake(head);
+  const tuft=bake(P(new THREE.ConeGeometry(.026,.06,8),C.fur,grp(head,0,.375,.01),null,null,[.2,0,.1]));
+  const ears=[-1,1].map(sd=>{const e=grp(head,.165*sd,.3,-.02);e.rotation.y=-.35*sd;P(sph(),C.fur,e,[.02*sd,.04,0],[.056,.056,.03]);P(sph(),C.ear,e,[.02*sd,.038,.02],[.033,.033,.012],null,{noLine:true});return bake(e);});
+  /* face: small dark eyes set wide, the quokka smile under the snout */
+  const inkM=flatM(C.ink),eyeG=sph();eyeG.scale(.023,.029,.014);
+  const eyes=[-1,1].map(sd=>one1(eyeG,inkM,head,[.102*sd,.205,.168],[-.12,.5*sd,0]));
+  const shine=grp(head);[-1,1].forEach(sd=>P(sph(),'#FFFDF6',shine,[.106*sd-.004,.215,.18],[.007,.007,.004],null,{flat:true}));bake(shine);
+  const arcs=grp(head);[-1,1].forEach(sd=>P(new THREE.TorusGeometry(.022,.006,8,16,PI),C.ink,arcs,[.102*sd,.197,.172],null,[-.12,.5*sd,0],{flat:true}));bake(arcs);arcs.visible=false;
+  const blushM=flatM(C.blush,.65),blush=[-1,1].map(sd=>{const g=sph();g.scale(.036,.02,.008);return one1(g,blushM,head,[.178*sd,.13,.158],[0,.8*sd,0]);});
+  const smile=grp(head);[-1,1].forEach(sd=>P(new THREE.TorusGeometry(.03,.005,8,16,PI*.85),C.ink,smile,[.03*sd,.112,.259],null,[.35,.5*sd,PI+(sd>0?0:.47)],{flat:true}));bake(smile);
+  const moG=sph();moG.scale(.03,.026,.01);const mouthO=one1(moG,flatM('#B5504A'),head,[0,.084,.25],[.45,0,0]);mouthO.visible=false;
+  /* hats and face accessories: built the first time they are worn */
+  const dome=()=>new THREE.SphereGeometry(1,28,12,0,PI*2,0,PI/2);const HATS={},ACCS={};let hatK=null,accK=null;
+  const HAT={hard(g){P(dome(),'#F4C430',g,[0,.255,0],[.2,.15,.195]);P(new THREE.CylinderGeometry(.215,.215,.014,28),'#F4C430',g,[0,.262,.03],[1,1,1.08]);P(new THREE.BoxGeometry(.03,.02,.3),'#E0A800',g,[0,.4,0],null,null,{noLine:true});},
+    beanie(g){P(dome(),'#C8553D',g,[0,.25,-.005],[.2,.15,.19]);P(new THREE.TorusGeometry(.192,.022,10,28),'#F3EBDD',g,[0,.255,-.005],[1,1,.95],[PI/2,0,0]);P(sph(.04),'#F3EBDD',g,[0,.415,-.005]);},
+    sun(g,c,b){const h=grp(g,0,.325,0);h.rotation.set(-.12,0,.06);P(new THREE.CylinderGeometry(.27,.27,.012,32),c||'#E3C27A',h);P(new THREE.CylinderGeometry(.12,.135,.1,24),c||'#E3C27A',h,[0,.05,0]);P(new THREE.CylinderGeometry(.137,.139,.03,24),b||C.scarf,h,[0,.022,0],null,null,{noLine:true});bake(h);},
+    bush(g){HAT.sun(g,'#9A7B4F','#5A3D2B');},
+    cap(g){P(dome(),'#2F8F8A',g,[0,.255,0],[.2,.14,.195]);P(sph(),'#F3EBDD',g,[0,.262,.2],[.12,.01,.1]);P(sph(.02),'#F3EBDD',g,[0,.396,0],null,null,{noLine:true});},
+    captain(g){P(dome(),'#F4F4EE',g,[0,.262,0],[.205,.12,.2]);P(new THREE.TorusGeometry(.196,.02,8,28),'#1D3A6E',g,[0,.262,0],[1,1,.97],[PI/2,0,0],{noLine:true});P(sph(),'#1D3A6E',g,[0,.258,.21],[.125,.01,.085]);P(sph(.024),'#E8A33A',g,[0,.315,.172],[1,1,.5],null,{noLine:true});}};
+  const ACC={shades(g){[-1,1].forEach(sd=>P(sph(),'#2A2A30',g,[.102*sd,.205,.176],[.042,.036,.012],[-.12,.5*sd,0],{noLine:true}));P(new THREE.CylinderGeometry(.006,.006,.12,6),'#2A2A30',g,[0,.212,.2],null,[0,0,PI/2],{noLine:true});},
+    flowers(g){for(let i=0;i<9;i++){const a=i/9*PI*2;P(sph(.03),['#E79AB0','#FFFDF6','#F2C230'][i%3],g,[Math.cos(a)*.17,.325+Math.sin(a)*.012,Math.sin(a)*.155-.005],[1,.7,1]);}}};
+  function wear(w){w=w||{};
+    if('hat' in w&&w.hat!==hatK){if(hatK&&HATS[hatK])HATS[hatK].visible=false;hatK=HAT[w.hat]?w.hat:null;if(hatK){if(!HATS[hatK]){const g=grp(head);HAT[hatK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;if(x.isMesh){x.castShadow=!x.userData.noShadow;x.receiveShadow=!x.userData.noShadow;}});HATS[hatK]=g;}HATS[hatK].visible=true;}tuft.visible=!hatK;}
+    if('acc' in w&&w.acc!==accK){if(accK&&ACCS[accK])ACCS[accK].visible=false;accK=ACC[w.acc]?w.acc:null;if(accK){if(!ACCS[accK]){const g=grp(head);ACC[accK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;});ACCS[accK]=g;}ACCS[accK].visible=true;}}
+    if('apron' in w){apron.visible=!!w.apron;if(w.apron)apronM.color.copy(k2col(w.apron===true?C.apron:w.apron,true));}
+    if(w.scarf)scarfM.color.copy(k2col(w.scarf,true));}
+  let exp='normal';
+  function setExp(e){if(e!=='happy'&&e!=='curious'&&e!=='shy')e='normal';if(e===exp)return;exp=e;const happy=e==='happy';
+    eyes.forEach((m,i)=>{m.visible=!happy;m.position.x=.102*(i?1:-1)+(e==='shy'?-.012:0);m.scale.x=m.scale.z=(i===0&&e==='curious')?1.18:1;});shine.visible=!happy;arcs.visible=happy;
+    smile.visible=e==='normal';mouthO.visible=e!=='normal';mouthO.scale.set(happy?1.2:e==='curious'?.45:.8,happy?1:e==='curious'?.6:.22,1);
+    blush.forEach(m=>m.scale.setScalar(e==='shy'?1.35:1));blushM.opacity=e==='shy'?.9:.65;}
+  if(sp.hat&&sp.hat.k)wear({hat:sp.hat.k==='helmet'?'hard':sp.hat.k==='straw'?'sun':sp.hat.k});
+  let t=Math.random()*9,ph=0,amp=0;
+  function update(dt,speed){t+=dt;const target=Math.min(2,speed||0);amp+=(target-amp)*Math.min(1,dt*6);const sit=!!root.userData.sit,a=sit?0:Math.min(1,amp),run=sit?0:Math.max(0,amp-1);
+    if(amp>.05)ph+=dt*(8+run*2.5);else ph=0;const sw=Math.sin(ph)*a;
+    kip.position.y=Math.abs(Math.sin(ph))*(.08+.04*run)*a*S;kip.rotation.x=.07*a+.1*run;
+    body.scale.y=1+Math.sin(t*2.2)*.012;feet[0].rotation.x=sit?-.9:sw*.5;feet[1].rotation.x=sit?-.9:-sw*.5;
+    head.rotation.x=Math.sin(t*1.3)*.03+(exp==='shy'?.14:0);head.rotation.z=(exp==='curious'?.2:0)+Math.sin(t*.9)*.025;head.rotation.y=Math.sin(t*.7)*.1*(1-a);head.position.y=.5+Math.sin(t*2.2)*.004;
+    ears.forEach((e,i)=>{e.rotation.z=(i?-1:1)*((exp==='shy'?.55:0)+Math.pow(Math.max(0,Math.sin(t*1.7+i*2)),8)*.3);});
+    const blink=exp!=='happy'&&(t%3.6)>3.48?.12:1;shine.visible=exp!=='happy'&&blink===1;eyes.forEach((m,i)=>{m.scale.y=blink*((i===0&&exp==='curious')?1.18:1);});
+    const wave=exp==='happy'&&a<.2;arms[0].rotation.set(wave?0:-.75-sw*.4,0,wave?-2.3+Math.sin(t*8)*.3:.2);arms[1].rotation.set(-.95+sw*.4,0,-.2);}
+  root.traverse(x=>{if(x.isMesh)x.castShadow=!x.userData.noShadow;});
+  update(0,0);
+  return{root,update,spec:sp,head,body,hivis:hv,hipY:.115*S,setExp,wear,kip2:true,apron};}
 /* the cast (fictional, from the story bible): Kip and his family are quokkas, Captain Gus a pelican, Bob a koala, Mina a gull,
    Old Hoot an owl, Skye an osprey, Remy a possum, Nonna Shell a sea turtle */
 const CAST={
- kip:{acc:{scarf:'#2f5fc0',scarfPat:'knot',scarfTrim:'#f4f0e6',satchel:'#b8562e',strap:'#6a3a22',cuff:'#9a4a2a'},ah:1.25,name:'Kip',role:'ควอกก้า · เจ้าของคาเฟ่',species:'quokka',h:1.55,fur:'#8a7058',fur2:'#bba084',muzzle:'#a88c70',paw:'#4a382c',spikes:'#8a6240',tail:{r:.03,s:[.42,.42,3.2],rx:-1.0},
+ kip:{look:'kip2',acc:{scarf:'#2f5fc0',scarfPat:'knot',scarfTrim:'#f4f0e6',satchel:'#b8562e',strap:'#6a3a22',cuff:'#9a4a2a'},ah:1.25,name:'Kip',role:'ควอกก้า · เจ้าของคาเฟ่',species:'quokka',h:1.55,fur:'#8a7058',fur2:'#bba084',muzzle:'#a88c70',paw:'#4a382c',spikes:'#8a6240',tail:{r:.03,s:[.42,.42,3.2],rx:-1.0},
    face:{iris:'#4a2e1a',iris2:'#c88a3a',blush:true,mouth:true,eyeY:.48,smile:true},cloth:{shirt:'#2f5fc0',pat:'knot',trim:'#f4f0e6',pants:'#2a2a34',boots:'#8a4a26',bootTrim:'#c87a3a',belt:'#6a3a22',pouch:'#b8562e',hood:'#f2efe6',cuff:'#9a4a2a',shorts:false,long:false}},
  mum:{acc:{scarf:'#f2e6c8'},ah:1.15,name:'Mum',role:'แม่ของ Kip',species:'quokka',h:1.45,fur:'#927862',fur2:'#c4aa8c',muzzle:'#ae9276',paw:'#4a382c',tail:{r:.028,s:[.42,.42,3.2],rx:-1.0},face:{iris:'#3a2a1a',iris2:'#a87a4a',blush:true,mouth:true,eyeH:.16},
    cloth:{shirt:'#e8a0a8',pat:'floral',trim:'#ffffff',pants:'#5a6a8a',boots:'#6a4a3a',apron:'#7aa06a',scarf:'#f2e6c8'}},
@@ -18729,8 +18829,8 @@ window.__ANIME=ANIME;
 if(ANIME.on)(()=>{
   const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
     try{staff.forEach((st,i)=>{if(st.fam&&i<2)L.push([i?'dad':'mum',st.m,1.6]);/* Paul, 13 Dec 2026: as tall as the island folk (was 1.25) */});}catch(e){}return L;};
-  function make(id,src,h,spec){const sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;const C=ANIME_CHARS.create(sp,{gammaOut:true});
-    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
+  function make(id,src,h,spec){let sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;if(sp.look&&/[?&#]kipold\b/.test(location.search+location.hash)){sp=JSON.parse(JSON.stringify(sp));delete sp.look;}/* ?kipold = the Kip before 14 Dec 2026, to compare */const C=ANIME_CHARS.create(sp,{gammaOut:true});
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=!o.userData.noShadow;o.receiveShadow=!o.userData.noShadow;}});C.root.__islKeep=1;C.root.__animeCast=1;
     const k=h*.95/(sp.h||1.6);C.root.scale.setScalar(k);scene.add(C.root);return{id,src,C,k};}
   /* island folk (Paul, 29 Nov 2026: 'เปลี่ยน npc บนเกาะให้เป็น animation character แบบใหม่'): every person and working quokka on Rottnest
      near Kip becomes an anime animal. The animal and its fur come from the NPC's own colours (same NPC, same animal every time), the
@@ -18759,6 +18859,17 @@ if(ANIME.on)(()=>{
     for(const [src,a] of FOLK)if(!keep.has(src)){scene.remove(a.C.root);a.C.root.parent&&a.C.root.parent.remove(a.C.root);try{a.src.__toon.g.children.forEach(c=>c.visible=true);}catch(e){}FOLK.delete(src);}
     let made=0;for(const [d,e,t] of C.slice(0,N))if(!FOLK.has(e.src)&&made<2){made++;/* two new models per half second: no hitch when a crowd walks in */const gp=e.src.geometry&&e.src.geometry.parameters;const h=gp?gp.height*Math.abs(e.src.scale.y):1.5;
       const a=make('folk',e.src,(t.k==='quokka'&&t.apron)?Math.max(h,1.6):h,folkSpec(t));/* waiters as tall as the other folk (Paul, 13 Dec 2026) */if(a){a.folk=1;FOLK.set(e.src,a);}}}
+  /* Kip 2 (Paul, 14 Dec 2026): what Kip wears and the face he makes. Apron colour, hat and face accessory follow the outfit the player picked
+     (S.outfit, WARD: the green café apron is the plain cream one now; the Supporter Pack's gold apron and captain's cap fit the new shape);
+     Big Mick's hard hat wins in Brick Town (C.__hard, set by part 188-brickquests2). Faces: while a line of Kip's own is on screen he looks
+     happy (!), curious (?) or unsure (sorry, hmm, ...), otherwise normal; a short happy wave when coins or a quest reward pop up is left for later. */
+  let exTxt=null,exE='normal';
+  function kip2Sync(C){if(!C||!C.kip2)return;try{const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
+      const col=o.apron&&o.apron!=='green'&&A[o.apron]&&A[o.apron].col;C.wear({apron:col||true,hat:C.__hard?'hard':(o.hat||null),acc:o.acc||null});}catch(e){}
+    try{let e='normal';if(ui.dlg&&!ui.dlg.hidden&&ui.dlgWho.textContent==='Kip'){const tx=ui.dlgTxt.textContent;if(tx!==exTxt){exTxt=tx;
+          exE=/sorry|oh no|oops|uh[- ]oh|not sure|nervous|i hope|maybe|\.\.\.|…/i.test(tx)?'shy':/\?\s*$|\bhmm|wonder|\bwho\b|\bwhat\b|\bwhere\b|\bwhy\b/i.test(tx)?'curious':/!|thank|love|great|wow|yes/i.test(tx)?'happy':'normal';}e=exE;}else exTxt=null;
+      if(ANIME.exp)e=ANIME.exp;/* QA */C.setExp(e);if(ANIME.qa){C.hivis.visible=!!ANIME.qa.hivis;if(ANIME.qa.hard)C.wear({hat:'hard'});}}catch(e){}}
+  ANIME.kip2Sync=kip2Sync;
   let last=performance.now();
   (function tick(){requestAnimationFrame(tick);if(typeof ANIME_CHARS==='undefined'||typeof TOON==='undefined')return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
     /* who should have a model now (Mum and Dad only after the ferry tickets) */
@@ -18770,6 +18881,7 @@ if(ANIME.on)(()=>{
       e.g.children.forEach(c=>{if(c.visible)c.visible=false;});
       const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show;if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
       R.position.set(a.src.position.x,a.src.position.y,a.src.position.z);R.rotation.y=e.yaw;
+      if(a.id==='kip')kip2Sync(a.C);
       try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);}catch(x){}
       if(a.C.head)a.C.head.rotation.x-=.38;/* the game camera looks down from high up: tilt the face up so it reads */}})();
   console.log('ANIME cast on');
@@ -22498,7 +22610,7 @@ try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=O
 const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}};
 const owns=id=>D.own.includes(id)||(BY[id]&&BY[id].price.c===0);
 // ---------- the spec: Kip's cast spec plus what he wears ----------
-function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
+function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));delete sp.look;/* the studio's clothes fit the older Kip body until they are re-made for Kip 2 */const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
   Object.values(wear||{}).forEach(id=>{const it=BY[id];if(!it)return;const p=JSON.parse(JSON.stringify(it.patch));if(p.hat){sp.hat=p.hat;delete p.hat;}Object.assign(acc,p);});
   sp.acc=acc;return sp;}
 ST.specFor=specFor;
@@ -24634,7 +24746,14 @@ function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'|
   inst(id,col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
     let dy=0;try{M.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),sy=M.matrixWorld.elements[5]||1,lo=(b.min.y-M.matrixWorld.elements[13])/sy;dy=(e.__gy||0)-lo;m.position.y+=dy;}catch(er){}GAR.rideDy=dy;
     const k=e.__kip;if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS+dy;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
-setInterval(()=>{try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
+/* Kip 2 on the bike (Paul, 14 Dec 2026): the rider under the handlebars is the new Kip too: the old toon rider's pieces are hidden and a seated
+   Kip 2 of the same height sits in its place, wearing what the walking Kip wears. */
+function rider2(){try{if(typeof ANIME_CHARS==='undefined'||ANIME_CHARS.CAST.kip.look!=='kip2')return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh),k=e&&e.__kip;if(!k)return;
+  if(!k.__k2){k.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(k),ws=k.getWorldScale(new THREE.Vector3()),wp=k.getWorldPosition(new THREE.Vector3());if(!isFinite(b.min.y)||b.max.y-b.min.y<.05)return;
+    const C=ANIME_CHARS.create(JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip)),{gammaOut:true}),h=(b.max.y-b.min.y)/ws.y;C.root.scale.setScalar(h/(C.spec.ah||1.25));C.root.position.y=(b.min.y-wp.y)/ws.y;C.root.userData.sit=true;
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});k.children.forEach(c=>{c.visible=false;});k.add(C.root);k.__k2=C;}
+  const C=k.__k2;k.children.forEach(c=>{if(c!==C.root&&c.visible)c.visible=false;});if(window.__ANIME&&window.__ANIME.kip2Sync)window.__ANIME.kip2Sync(C);C.update(.5,0);C.head.rotation.x-=.3;}catch(er){}}
+setInterval(()=>{try{rider2();}catch(er){}try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
 // ---------- the showroom ----------
 const css=document.createElement('style');css.textContent=`
 #garOv{position:fixed;inset:0;z-index:60;font:14px/1.35 Kanit,system-ui,sans-serif;color:#4a2f1d;pointer-events:none}
@@ -26195,7 +26314,7 @@ if(BRICKQ2.on)(()=>{
     const on=step('bq_squeak')===1||(H().sqDay===RDAY()&&H().sqOn);fx.visible=on;if(!on)return;SQ.f.forEach((p,i)=>{const m=fx.children[i];m.visible=i>=SQ.got;m.position.set(p[0],groundY(p[0],p[1])+.25+Math.sin(performance.now()/300+i)*.08,p[1]);});
     const n=NPC.squeak;if(n&&n.C){const hidden=on&&!SQ.caught;const P=hidden?SQ.hide:spot('squeak',-3.6,20.5);n.x=P[0];n.z=P[1];n.C.root.position.set(P[0],groundY(P[0],P[1]),P[1]);n.C.root.visible=!hidden||SQ.got>=3;}}
   /* ---------------- Kip's hard hat ---------------- */
-  let hatM=null;function kipHat(){try{const want=inBrk()&&!!H().hat;const a=ANIME.list.find(a=>a.id==='kip'&&a.C);if(!a)return;
+  let hatM=null;function kipHat(){try{const want=inBrk()&&!!H().hat;const a=ANIME.list.find(a=>a.id==='kip'&&a.C);if(!a)return;if(a.C.kip2){a.C.__hard=want;return;}/* Kip 2 has its own fitted hard hat */
       if(want&&!hatM){const g=new THREE.Group(),m=new THREE.MeshToonMaterial({color:0xf2c230});const d=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2),m);g.add(d);
         const br=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.22,.08,20),m);g.add(br);const rid=new THREE.Mesh(new THREE.BoxGeometry(.18,.25,1.9),m);rid.position.y=.75;g.add(rid);
         const bb=new THREE.Box3().setFromObject(a.C.head),sz=bb.getSize(new THREE.Vector3()),ws=a.C.head.getWorldScale(new THREE.Vector3());const r=(sz.x/ws.x)*.46;

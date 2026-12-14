@@ -154,7 +154,7 @@ if(BRICKQ2.on)(()=>{
     const on=step('bq_squeak')===1||(H().sqDay===RDAY()&&H().sqOn);fx.visible=on;if(!on)return;SQ.f.forEach((p,i)=>{const m=fx.children[i];m.visible=i>=SQ.got;m.position.set(p[0],groundY(p[0],p[1])+.25+Math.sin(performance.now()/300+i)*.08,p[1]);});
     const n=NPC.squeak;if(n&&n.C){const hidden=on&&!SQ.caught;const P=hidden?SQ.hide:spot('squeak',-3.6,20.5);n.x=P[0];n.z=P[1];n.C.root.position.set(P[0],groundY(P[0],P[1]),P[1]);n.C.root.visible=!hidden||SQ.got>=3;}}
   /* ---------------- Kip's hard hat ---------------- */
-  let hatM=null;function kipHat(){try{const want=inBrk()&&!!H().hat;const a=ANIME.list.find(a=>a.id==='kip'&&a.C);if(!a)return;
+  let hatM=null;function kipHat(){try{const want=inBrk()&&!!H().hat;const a=ANIME.list.find(a=>a.id==='kip'&&a.C);if(!a)return;if(a.C.kip2){a.C.__hard=want;return;}/* Kip 2 has its own fitted hard hat */
       if(want&&!hatM){const g=new THREE.Group(),m=new THREE.MeshToonMaterial({color:0xf2c230});const d=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2),m);g.add(d);
         const br=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.22,.08,20),m);g.add(br);const rid=new THREE.Mesh(new THREE.BoxGeometry(.18,.25,1.9),m);rid.position.y=.75;g.add(rid);
         const bb=new THREE.Box3().setFromObject(a.C.head),sz=bb.getSize(new THREE.Vector3()),ws=a.C.head.getWorldScale(new THREE.Vector3());const r=(sz.x/ws.x)*.46;

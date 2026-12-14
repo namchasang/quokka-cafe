@@ -165,7 +165,14 @@ function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'|
   inst(id,col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
     let dy=0;try{M.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),sy=M.matrixWorld.elements[5]||1,lo=(b.min.y-M.matrixWorld.elements[13])/sy;dy=(e.__gy||0)-lo;m.position.y+=dy;}catch(er){}GAR.rideDy=dy;
     const k=e.__kip;if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS+dy;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
-setInterval(()=>{try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
+/* Kip 2 on the bike (Paul, 14 Dec 2026): the rider under the handlebars is the new Kip too: the old toon rider's pieces are hidden and a seated
+   Kip 2 of the same height sits in its place, wearing what the walking Kip wears. */
+function rider2(){try{if(typeof ANIME_CHARS==='undefined'||ANIME_CHARS.CAST.kip.look!=='kip2')return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh),k=e&&e.__kip;if(!k)return;
+  if(!k.__k2){k.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(k),ws=k.getWorldScale(new THREE.Vector3()),wp=k.getWorldPosition(new THREE.Vector3());if(!isFinite(b.min.y)||b.max.y-b.min.y<.05)return;
+    const C=ANIME_CHARS.create(JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip)),{gammaOut:true}),h=(b.max.y-b.min.y)/ws.y;C.root.scale.setScalar(h/(C.spec.ah||1.25));C.root.position.y=(b.min.y-wp.y)/ws.y;C.root.userData.sit=true;
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});k.children.forEach(c=>{c.visible=false;});k.add(C.root);k.__k2=C;}
+  const C=k.__k2;k.children.forEach(c=>{if(c!==C.root&&c.visible)c.visible=false;});if(window.__ANIME&&window.__ANIME.kip2Sync)window.__ANIME.kip2Sync(C);C.update(.5,0);C.head.rotation.x-=.3;}catch(er){}}
+setInterval(()=>{try{rider2();}catch(er){}try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
 // ---------- the showroom ----------
 const css=document.createElement('style');css.textContent=`
 #garOv{position:fixed;inset:0;z-index:60;font:14px/1.35 Kanit,system-ui,sans-serif;color:#4a2f1d;pointer-events:none}

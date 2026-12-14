@@ -11,8 +11,8 @@ window.__ANIME=ANIME;
 if(ANIME.on)(()=>{
   const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
     try{staff.forEach((st,i)=>{if(st.fam&&i<2)L.push([i?'dad':'mum',st.m,1.6]);/* Paul, 13 Dec 2026: as tall as the island folk (was 1.25) */});}catch(e){}return L;};
-  function make(id,src,h,spec){const sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;const C=ANIME_CHARS.create(sp,{gammaOut:true});
-    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
+  function make(id,src,h,spec){let sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;if(sp.look&&/[?&#]kipold\b/.test(location.search+location.hash)){sp=JSON.parse(JSON.stringify(sp));delete sp.look;}/* ?kipold = the Kip before 14 Dec 2026, to compare */const C=ANIME_CHARS.create(sp,{gammaOut:true});
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=!o.userData.noShadow;o.receiveShadow=!o.userData.noShadow;}});C.root.__islKeep=1;C.root.__animeCast=1;
     const k=h*.95/(sp.h||1.6);C.root.scale.setScalar(k);scene.add(C.root);return{id,src,C,k};}
   /* island folk (Paul, 29 Nov 2026: 'เปลี่ยน npc บนเกาะให้เป็น animation character แบบใหม่'): every person and working quokka on Rottnest
      near Kip becomes an anime animal. The animal and its fur come from the NPC's own colours (same NPC, same animal every time), the
@@ -41,6 +41,17 @@ if(ANIME.on)(()=>{
     for(const [src,a] of FOLK)if(!keep.has(src)){scene.remove(a.C.root);a.C.root.parent&&a.C.root.parent.remove(a.C.root);try{a.src.__toon.g.children.forEach(c=>c.visible=true);}catch(e){}FOLK.delete(src);}
     let made=0;for(const [d,e,t] of C.slice(0,N))if(!FOLK.has(e.src)&&made<2){made++;/* two new models per half second: no hitch when a crowd walks in */const gp=e.src.geometry&&e.src.geometry.parameters;const h=gp?gp.height*Math.abs(e.src.scale.y):1.5;
       const a=make('folk',e.src,(t.k==='quokka'&&t.apron)?Math.max(h,1.6):h,folkSpec(t));/* waiters as tall as the other folk (Paul, 13 Dec 2026) */if(a){a.folk=1;FOLK.set(e.src,a);}}}
+  /* Kip 2 (Paul, 14 Dec 2026): what Kip wears and the face he makes. Apron colour, hat and face accessory follow the outfit the player picked
+     (S.outfit, WARD: the green café apron is the plain cream one now; the Supporter Pack's gold apron and captain's cap fit the new shape);
+     Big Mick's hard hat wins in Brick Town (C.__hard, set by part 188-brickquests2). Faces: while a line of Kip's own is on screen he looks
+     happy (!), curious (?) or unsure (sorry, hmm, ...), otherwise normal; a short happy wave when coins or a quest reward pop up is left for later. */
+  let exTxt=null,exE='normal';
+  function kip2Sync(C){if(!C||!C.kip2)return;try{const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
+      const col=o.apron&&o.apron!=='green'&&A[o.apron]&&A[o.apron].col;C.wear({apron:col||true,hat:C.__hard?'hard':(o.hat||null),acc:o.acc||null});}catch(e){}
+    try{let e='normal';if(ui.dlg&&!ui.dlg.hidden&&ui.dlgWho.textContent==='Kip'){const tx=ui.dlgTxt.textContent;if(tx!==exTxt){exTxt=tx;
+          exE=/sorry|oh no|oops|uh[- ]oh|not sure|nervous|i hope|maybe|\.\.\.|…/i.test(tx)?'shy':/\?\s*$|\bhmm|wonder|\bwho\b|\bwhat\b|\bwhere\b|\bwhy\b/i.test(tx)?'curious':/!|thank|love|great|wow|yes/i.test(tx)?'happy':'normal';}e=exE;}else exTxt=null;
+      if(ANIME.exp)e=ANIME.exp;/* QA */C.setExp(e);if(ANIME.qa){C.hivis.visible=!!ANIME.qa.hivis;if(ANIME.qa.hard)C.wear({hat:'hard'});}}catch(e){}}
+  ANIME.kip2Sync=kip2Sync;
   let last=performance.now();
   (function tick(){requestAnimationFrame(tick);if(typeof ANIME_CHARS==='undefined'||typeof TOON==='undefined')return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
     /* who should have a model now (Mum and Dad only after the ferry tickets) */
@@ -52,6 +63,7 @@ if(ANIME.on)(()=>{
       e.g.children.forEach(c=>{if(c.visible)c.visible=false;});
       const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show;if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
       R.position.set(a.src.position.x,a.src.position.y,a.src.position.z);R.rotation.y=e.yaw;
+      if(a.id==='kip')kip2Sync(a.C);
       try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);}catch(x){}
       if(a.C.head)a.C.head.rotation.x-=.38;/* the game camera looks down from high up: tilt the face up so it reads */}})();
   console.log('ANIME cast on');

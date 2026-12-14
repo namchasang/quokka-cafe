@@ -59,7 +59,7 @@ try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=O
 const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}};
 const owns=id=>D.own.includes(id)||(BY[id]&&BY[id].price.c===0);
 // ---------- the spec: Kip's cast spec plus what he wears ----------
-function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
+function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));delete sp.look;/* the studio's clothes fit the older Kip body until they are re-made for Kip 2 */const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
   Object.values(wear||{}).forEach(id=>{const it=BY[id];if(!it)return;const p=JSON.parse(JSON.stringify(it.patch));if(p.hat){sp.hat=p.hat;delete p.hat;}Object.assign(acc,p);});
   sp.acc=acc;return sp;}
 ST.specFor=specFor;
