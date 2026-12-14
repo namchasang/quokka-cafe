@@ -282,6 +282,7 @@
 188-freoedges-look-lab.js
 188-airport-look-lab.js
 188-cer2-look-lab.js
+188-roadtrip-look-lab.js
 188-perthdense-look-lab.js
 188-worldmap2-look-lab.js
 188-postie.js
