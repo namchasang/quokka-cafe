@@ -120,7 +120,9 @@ const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();ret
 const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='car'?'car_'+id:tab==='boat'?'boat_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
 /* Hand-painted skins (Paul, 14 Dec 2026): five colours, 120 gems each, for vehicles, cars and boats. One purchase (server item skin_<name>) unlocks that colour on every one of them.
    The 14 plain colours stay free. A paid colour shows in the world only while the server says it is owned. */
-const PSKIN=(GL?GL.SKINS:[]).map(([k,c,n])=>({k,c,n,gem:120})),pskinBy=c=>PSKIN.find(p=>p.c.toLowerCase()===String(c||'').toLowerCase());
+/* Paul, 14 Dec 2026 09:33: 'สีให้ฟรี เพราะจ่าย gem ซื้อพาหนะแล้ว' -> the five hand-painted colours are free too: they join the free colour dots and nothing is sold as a skin */
+if(GL)GL.SKINS.forEach(([k,c,n])=>{if(!VCOL.some(v=>v[1].toLowerCase()===c.toLowerCase()))VCOL.unshift([n,c]);});
+const PSKIN=[].map(([k,c,n])=>({k,c,n,gem:120})),pskinBy=c=>PSKIN.find(p=>p.c.toLowerCase()===String(c||'').toLowerCase());
 const skinOf=it=>{const c=(G0().skin||{})[it.id],p=c&&String(c).toLowerCase()!==String(it.col||'').toLowerCase()&&pskinBy(c);return c&&(!p||srvOwn('skin_'+p.k))?c:it.col;};
 const allIt=id=>RIDES.concat(CARSL,BOATSL).find(r=>r.id===id);GAR.skinFor=id=>{const it=allIt(id);return it?skinOf(it):null;};
 const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
