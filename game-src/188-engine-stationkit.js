@@ -30,6 +30,11 @@ const TX={};
 const pavers=()=>TX.pav||(TX.pav=cvTex(128,128,(x)=>{x.fillStyle='#b8b6b2';x.fillRect(0,0,128,128);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const ox=(j%2)*16;x.fillStyle=['#c9c7c2','#c3c1bc','#cccac5','#c6c4bf'][(i+j*3)%4];x.fillRect(i*32+ox+1,j*16+1,30,14);}
   x.fillStyle='rgba(0,0,0,.05)';for(let n=0;n<220;n++)x.fillRect(Math.random()*128|0,Math.random()*128|0,1,1);}));
 const ballast=()=>TX.bal||(TX.bal=cvTex(128,128,(x)=>{x.fillStyle='#8c857a';x.fillRect(0,0,128,128);for(let n=0;n<1400;n++){x.fillStyle=['#7a7368','#9d968a','#6c655c','#aaa396','#857e72','#b3ab9e'][n%6];const s=1+(n%3);x.fillRect(Math.random()*128|0,Math.random()*128|0,s+1,s);}}));
+/* terracotta floor tiles, square, warm orange with light grout (Paul, 14 Dec 2026: Brick Town Station 'กระเบื้อง terracotta สีแนวเดียวกับเมือง'); platform({pave:'terracotta'}) */
+const terraTiles=()=>TX.tpav||(TX.tpav=cvTex(128,128,(x)=>{x.fillStyle='#8f6e57';x.fillRect(0,0,128,128);const C=['#a5583a','#9a5034','#ad6040','#94492f','#a35a3c','#b06644','#9e5538'];let n=7;
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){n=(n*37+11)%97;const c=C[n%C.length];x.fillStyle=c;x.fillRect(i*32+1.5,j*32+1.5,29,29);
+    x.fillStyle='rgba(255,236,210,.10)';x.fillRect(i*32+3,j*32+3,25,3);x.fillStyle='rgba(90,40,20,.10)';x.fillRect(i*32+3,j*32+26,25,3);
+    for(let k=0;k<5;k++){n=(n*37+11)%97;x.fillStyle=n%2?'rgba(120,55,25,.16)':'rgba(255,220,180,.14)';x.fillRect(i*32+3+(n*7)%24,j*32+3+(n*13)%24,2,2);}}}));
 /* red brick paving in a herringbone (Paul, 13 Dec 2026: Fremantle Station 'แก้ให้พื้นเป็นสีลายอิฐแดง'); platform({pave:'redbrick'}) */
 const redPavers=()=>TX.rpav||(TX.rpav=cvTex(128,128,(x)=>{x.fillStyle='#8e4a36';x.fillRect(0,0,128,128);const C=['#b5563c','#a84c34','#bf6246','#9c4430','#b85a3e','#ac5038'];let n=0;
   for(let j=-2;j<10;j++)for(let i=-2;i<10;i++){const bx=i*16+j*16,by=j*16-i*16;/* two bricks of 16x8 per cell, one lying, one standing */
@@ -60,7 +65,7 @@ function track(x1,x2,z,op){op=op||{};const y=op.y==null?H0((x1+x2)/2,z):op.y,L=x
   return{y:y+.36,g};}
 /* ---------- platform ---------- */
 function platform(x1,x2,z1,z2,op){op=op||{};const h=op.h==null?.82:op.h,top=op.top==null?0:op.top,w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2,g=grp(cx,top,cz);
-  const pt=op.pave==='redbrick'?redPavers():pavers();const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.userData.role='deck';deck.userData.size=[w,d];deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/(op.pave==='redbrick'?2:2.4),d/(op.pave==='redbrick'?2:2.4));return t;})()});
+  const pt=op.pave==='redbrick'?redPavers():op.pave==='terracotta'?terraTiles():pavers();const PR=op.pave==='redbrick'?2:op.pave==='terracotta'?2:2.4;const pm=M('#ffffff',{map:pt});const deck=B(g,w,.12,d,pm,0,-.12,0);deck.userData.role='deck';deck.userData.size=[w,d];deck.material=M('#ffffff',{map:(()=>{const t=pt.clone();t.needsUpdate=true;t.repeat.set(w/PR,d/PR);return t;})()});
   const faceM=op.face==='concrete'?M('#b9b4aa'):M('#ffffff',{map:(()=>{const t=brick().clone();t.needsUpdate=true;t.repeat.set(w/3,h/1.2);return t;})()});
   const fc=B(g,w,h,d-.2,faceM,0,-h-.12,0);fc.userData.role='face';fc.userData.size=[w,h];
   (op.faces||[-1]).forEach(s=>{const ez=s*(d/2);B(g,w,.1,.42,'#e6e1d6',0,-.06,ez-s*.18);/* coping */B(g,w,.012,.1,'#f2c230',0,.0,ez-s*.46);/* yellow line */

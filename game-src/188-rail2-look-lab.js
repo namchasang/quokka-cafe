@@ -64,7 +64,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     air:{under:1,canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'bigbox',wall:'#dfe6ec',roof:'flat',trim:'#ffffff',sign:'AIRPORT CENTRAL'},
       side:{style:'kiosk',wall:'#f4f2ec',roof:'flat',awning:'#2f6f9a',sign:'TRAVEL SHOP'},back:'airport',trees:['bottle','pep','gum'],
       pal:{g0:'#7a9048',g1:'#889a50',g2:'#96a45a',g3:'#a2ae64',g4:'#aeb86e',dry:'#c0b880',path:'#d8d6d0',pathE:'#c0beb6',gravel:'#aaa8a2'}},
-    brk:{canopy:'tin',roof:'#b8bcc0',face:'brick',lamp:'tin',bld:{style:'heritage',wall:'#e9c99a',roof:'hip',roofColor:'#b34a32',trim:'#f4e6cf',verandah:true},
+    brk:{pave:'terracotta',canopy:'tin',roof:'#b8bcc0',face:'brick',lamp:'tin',bld:{style:'heritage',wall:'#e9c99a',roof:'hip',roofColor:'#b34a32',trim:'#f4e6cf',verandah:true},
       side:{style:'shop',wall:'#d98f6a',roof:'flat',awning:'#3e7d5c',sign:'RAILWAY STORE',verandah:true},back:'outback',trees:['gum','saltbush','gum'],
       pal:{g0:'#7a6a3a',g1:'#8a7442',g2:'#9a7c48',g3:'#a88450',g4:'#b48c58',dry:'#b8875a',sandW:'#b8643c',sand:'#c86a3e',sandB:'#b85a32',dirt:'#9a4a2a',rock:'#a8735a',path:'#c99a6e',pathE:'#b07e56',gravel:'#a88a6e'}}};
   const TRK=-.82;/* ground level at the tracks; platforms and the forecourt are at 0 */
