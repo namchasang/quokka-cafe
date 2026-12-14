@@ -10,8 +10,11 @@ const $=s=>document.querySelector(s);
 const THAI_READY=true;// the Thai lines are still being finished: until then the game stays in English and the switch is hidden
 /* five languages (Paul, 13 Dec 2026 'ทำจีน ญี่ปุ่น เกาหลี'): English is the source, Thai lines are in the page (part 006), Chinese (simplified),
    Japanese and Korean lines live in lang/<l>.json and are fetched only when picked. ?lang=zh|ja|ko|th|en forces one */
-const LANGS=['en','th','zh','ja','ko'],LANG_FILE={zh:1,ja:1,ko:1};
-let LANG='en';try{if(THAI_READY){const q=(/[?&#]lang=(\w+)/.exec(location.search+location.hash)||[])[1],nav=(navigator.language||'').toLowerCase().slice(0,2);LANG=q||localStorage.getItem('qc-lang')||(/[?&#]th\b/.test(location.search+location.hash)?'th':0)||(LANGS.includes(nav)?nav:'en');if(!LANGS.includes(LANG))LANG='en';}}catch(e){}
+/* Traditional Chinese (tw) and Indonesian (id) (Paul, 14 Dec 2026 'เพิ่มภาษาจีนตัวเต็มกับอินโดนีเซีย'; Look Lab: their buttons and browser
+   detection only with LANG2_LIVE or ?lang2, ?lang=tw|id always works). tw.json is made from zh by OpenCC (s2twp) in tools/i18n/merge.py. */
+const LANG2_LIVE=false,LANG2_ON=LANG2_LIVE||/[?&#]lang2\b|[?&#]lang=(tw|id)\b/.test(location.search+location.hash);
+const LANGS=['en','th','zh','ja','ko','tw','id'],LANG_FILE={zh:1,ja:1,ko:1,tw:1,id:1},LANG_CJK={zh:1,ja:1,ko:1,tw:1},LANG_HTML={zh:'zh-Hans',tw:'zh-Hant'};
+let LANG='en';try{if(THAI_READY){const q=(/[?&#]lang=(\w+)/.exec(location.search+location.hash)||[])[1],navF=(navigator.language||'').toLowerCase(),nav=LANG2_ON&&/^zh-(tw|hk|mo|hant)/.test(navF)?'tw':LANG2_ON&&/^(id|ms)\b/.test(navF)?'id':navF.slice(0,2);LANG=q||localStorage.getItem('qc-lang')||(/[?&#]th\b/.test(location.search+location.hash)?'th':0)||(LANGS.includes(nav)?nav:'en');if(!LANGS.includes(LANG))LANG='en';}}catch(e){}
 const DICT={};const dict=l=>DICT[l]||(DICT[l]={m:{},w:[]});let TH=dict('th').m,TH_W=dict('th').w;
 function thLoad(o,l){const D=dict(l||'th'),M=D.m,W=D.w;for(const k in o){const v=o[k];if(v==null||v==='')continue;{const m=/^([A-Z][\w’' ]{0,24}):\s(.+)$/.exec(k),mv=/^[^:]{1,30}:\s(.+)$/.exec(v);if(m&&mv&&M[m[2]]==null)M[m[2]]=mv[1];}if(k.includes('*')){const re=new RegExp('^'+k.replace(/[.?+^$()[\]{}|\\]/g,'\\$&').replace(/\*/g,'(.+?)')+'$');W.push([re,v]);}else M[k]=v;}}
 const useDict=l=>{const d=dict(l==='en'?'th':l);TH=d.m;TH_W=d.w;},langWait={};
@@ -29,6 +32,6 @@ function trWalk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEX
   root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{if(e.__enp==null)e.__enp=e.getAttribute('placeholder');e.setAttribute('placeholder',LANG!=='en'?trS(e.__enp):e.__enp);});}
 let trObs=null;function trStart(){if(trObs||typeof MutationObserver==='undefined')return;trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){trNode(m.target);continue;}m.addedNodes.forEach(n=>{if(n.nodeType===3)trNode(n);else if(n.nodeType===1)trWalk(n);});}});
   trObs.observe(document.body,{childList:true,subtree:true,characterData:true});trWalk(document.body);}
-function setLang(l){if(!LANGS.includes(l))l='en';LANG=l;try{localStorage.setItem('qc-lang',l);}catch(e){}document.documentElement.lang=l==='zh'?'zh-Hans':l;document.body.classList.toggle('th',l==='th');document.body.classList.toggle('cjk',!!LANG_FILE[l]);useDict(l);trWalk(document.body);document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+function setLang(l){if(!LANGS.includes(l))l='en';LANG=l;try{localStorage.setItem('qc-lang',l);}catch(e){}document.documentElement.lang=LANG_HTML[l]||l;document.body.classList.toggle('th',l==='th');document.body.classList.toggle('cjk',!!LANG_CJK[l]);useDict(l);trWalk(document.body);document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   if(LANG_FILE[l])langFetch(l).then(()=>{if(LANG===l){useDict(l);trWalk(document.body);}});}
 // ---------- Thai lines ----------

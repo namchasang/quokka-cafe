@@ -1,4 +1,4 @@
-trStart();document.querySelectorAll('.langBtn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));document.querySelectorAll('.langRow').forEach(r=>r.hidden=!THAI_READY);setLang(LANG);
+trStart();document.querySelectorAll('.langBtn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));document.querySelectorAll('.langRow').forEach(r=>r.hidden=!THAI_READY);document.querySelectorAll('.langBtn.lang2').forEach(b=>b.hidden=!LANG2_ON);setLang(LANG);
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const R=mulberry32(20261021);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};

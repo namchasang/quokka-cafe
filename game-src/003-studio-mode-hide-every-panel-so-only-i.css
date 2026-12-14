@@ -74,7 +74,7 @@ body.th .dlgTxt,body.th #dlgTxt,body.th p{line-height:1.6}body.cjk .dlgTxt,body.
       <div class="title">Quokka Cafe</div>
       <div class="subtitle">and Friends</div>
       <p>Fresh out of university, Kip the quokka has left his little home in Victoria Park to open a tiny café by the jetty on Rottnest. Serve the morning ferry crowd, explore the island after closing time, and save for everything on the wishlist so Mum and Dad can move in.</p>
-      <div class="langRow" data-notr><button class="btn ghost langBtn" data-l="en" type="button">English</button><button class="btn ghost langBtn" data-l="th" type="button">ภาษาไทย</button><button class="btn ghost langBtn" data-l="zh" type="button">中文</button><button class="btn ghost langBtn" data-l="ja" type="button">日本語</button><button class="btn ghost langBtn" data-l="ko" type="button">한국어</button></div>
+      <div class="langRow" data-notr><button class="btn ghost langBtn" data-l="en" type="button">English</button><button class="btn ghost langBtn" data-l="th" type="button">ภาษาไทย</button><button class="btn ghost langBtn" data-l="zh" type="button">简体中文</button><button class="btn ghost langBtn lang2" data-l="tw" type="button">繁體中文</button><button class="btn ghost langBtn" data-l="ja" type="button">日本語</button><button class="btn ghost langBtn" data-l="ko" type="button">한국어</button><button class="btn ghost langBtn lang2" data-l="id" type="button">Bahasa Indonesia</button></div>
       <div class="btns" id="titleBtns"></div>
       <div class="keys">
         <b>Move</b><span>Drag on the left of the screen · WASD / arrows</span>
