@@ -24427,7 +24427,7 @@ const CARS_S=1.2;/* a car a little over twice Kip's length */const SEAT={conv:[-
 /* cars you drive (Paul, 14 Dec 2026: 'รถใน garage ควรทำปุ่มให้เลือกใช้รถคันนี้ แล้วเวลาเรากด v ในเกมก็จะได้รถคันนี้มาใช้' + 'ให้ขับรถได้นอก Rottnest อย่างเดียว'):
    G0().car = the car picked with 'Drive this one'; V gives it on every outdoor map off Rottnest (towns, edge maps, camp), the bike look on Rottnest,
    the farm, station maps, the train and indoor halls. Quad and motorbikes follow the same map rule. */
-const DRIVE_LIVE=false,DRIVEON=DRIVE_LIVE||/[?&#]drive\b/.test(location.search+location.hash);/* Look Lab ?drive until Paul says go */GAR.driveOn=DRIVEON;
+/* live 14 Dec 2026 ('ขึ้นเกมได้: drive') */const DRIVE_LIVE=true,DRIVEON=DRIVE_LIVE||/[?&#]drive\b/.test(location.search+location.hash);/* Look Lab ?drive until Paul says go */GAR.driveOn=DRIVEON;
 const NODRIVE=/^(island|farm|qshed|r2|fmkt|airarr)/;
 const driveZone=()=>{try{const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';return !!z&&!NODRIVE.test(z);}catch(e){return false;}};GAR.driveZone=driveZone;
 const ownsCarAny=id=>id==='van'?GAR.ownsVan():srvOwn('car_'+id);GAR.ownsCarAny=id=>ownsCarAny(id);
@@ -24435,7 +24435,7 @@ const isCar=id=>CARSL.some(c=>c.id===id);
 function rideLook(){const dz=driveZone(),c=G0().car;if(DRIVEON&&dz&&c&&!GAR.trial&&ownsCarAny(c))return c;let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]&&!dz)id='bike';if(id!==GAR.trial&&!ownsRide(id))id='bike';return id;}
 GAR.rideLook=()=>rideLook();
 /* the basket bike and the e-scooter ride at 2.3 times walking speed once owned (part 065 asks; a test ride keeps bike speed) */
-window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);if(isCar(id))return 3.4*3.2;/* cars: a bit faster than the fast bikes */return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
+window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);if(isCar(id))return 6.8*1.5;/* cars: 1.5 times the island bike (Paul, 14 Dec 2026) */return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
 function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'||!player.bikeMesh)return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(!e)return;
   const id=rideLook(),gk=id+'|'+(id==='van'&&GAR.paintNow&&GAR.paintNow()?GAR.paintNow().id:'')+'|'+(isCar(id)?skinOf(CARSL.find(r=>r.id===id)):'');if(e.__gar===gk)return;e.__gar=gk;const M=e.model;
   if(!e.__kip){M.children.forEach(c=>{if(c.type==='Group'&&Math.abs(c.rotation.x-.18)<1e-3)e.__kip=c;});if(e.__kip){e.__ky=e.__kip.position.y;e.__kz=e.__kip.position.z;}}
