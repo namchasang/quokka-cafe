@@ -21838,7 +21838,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
     const HX=63.5,HZ=46.5,mist=new THREE.Group();G.add(mist);[[0,-1,HX*2],[0,1,HX*2],[1,0,HZ*2],[-1,0,HZ*2]].forEach(([dx,dz,w])=>{const m=mk(w+2);m.position.set(CX+dx*HX,(H0+H1)/2,CZ+dz*HZ);m.rotation.y=dx?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);mist.add(m);});}
   R0.traverse(o=>{o.__pxSkip=1;});G.traverse(o=>{o.__pxSkip=1;});
   // ---- Kip: ground, walls ----
-  K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(RAIL&&lx>PL.x1&&lx<PL.x2&&lz>PL.z1+.5&&lz<PL.z2)return PL.top;return g2(lx,lz);};
+  K.h=(x,z)=>{const lx=x-CX,lz=z-CZ;if(RAIL&&lx>PL.x1&&lx<PL.x2&&lz>PL.z1+.5&&lz<PL.z2)return PL.top;const gy=g2(lx,lz),sy=N.surfaceAt?N.surfaceAt(lx,lz):null;return sy!=null&&sy>gy?sy:gy;/* Kip stands on the road surface, not the ground fitted .03-.065 under it (Paul, 14 Dec 2026: 'kip จมถนน') */};
   K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(Math.abs(lx)>61||Math.abs(lz)>44)return false;if(MK.inPit(lx,lz))return false;if(inFoot(lx,lz,-.1))return false;if(RAIL&&lz<PL.z1+.6&&lz>-39)return false;
     for(const s of MK.solids)if(Math.hypot(lx-s[0],lz-s[1])<s[2])return false;return true;};
   K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
