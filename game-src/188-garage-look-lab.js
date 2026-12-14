@@ -170,7 +170,7 @@ const isCar=id=>CARSL.some(c=>c.id===id);
 function rideLook(){const dz=driveZone(),c=G0().car;if(DRIVEON&&dz&&c&&!GAR.trial&&ownsCarAny(c))return c;let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]&&!dz)id='bike';if(id!==GAR.trial&&!ownsRide(id))id='bike';return id;}
 GAR.rideLook=()=>rideLook();
 /* the basket bike and the e-scooter ride at 2.3 times walking speed once owned (part 065 asks; a test ride keeps bike speed) */
-window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);if(isCar(id))return 6.8*1.5;/* cars: 1.5 times the island bike (Paul, 14 Dec 2026) */return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
+window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);if(isCar(id)){let f=1.5;try{const R=window.__ROADTRIP;if(R&&R.speed&&R.ids&&R.ids.includes(zoneOf(player.x)))f=R.speed(player.x,player.z);}catch(e){}return 6.8*f;}/* road trip maps: the same road/sand factors as the hire car *//* cars: 1.5 times the island bike (Paul, 14 Dec 2026) */return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
 function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'||!player.bikeMesh)return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(!e)return;
   const id=rideLook(),gk=id+'|'+(id==='van'&&GAR.paintNow&&GAR.paintNow()?GAR.paintNow().id:'')+'|'+(isCar(id)?skinOf(CARSL.find(r=>r.id===id)):'');if(e.__gar===gk)return;e.__gar=gk;const M=e.model;
   if(!e.__kip){M.children.forEach(c=>{if(c.type==='Group'&&Math.abs(c.rotation.x-.18)<1e-3)e.__kip=c;});if(e.__kip){e.__ky=e.__kip.position.y;e.__kz=e.__kip.position.z;}}

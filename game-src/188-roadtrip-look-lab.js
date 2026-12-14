@@ -9,7 +9,7 @@
 //   pin2    The Pinnacles (6850-6950, 6900): yellow sand desert with hundreds of limestone spires, Desert Discovery Centre, a gravel loop
 //           drive, a lookout hill; five named spires to photograph, stargazing at night. North gate -> Cervantes (cer2, Aragon Street).
 // Way in: an edge gate on Fremantle Station's forecourt (right end, '→ COAST ROAD NORTH'). Kip gets into his car there and drives.
-// Driving: the normal walk stick moves the car, twice Kip's bike speed on a road, slower on sand (4WD keeps more speed);
+// Driving: the normal walk stick moves the car, 1.5 x Kip's bike speed on a road, .8 on sand (4WD 1.4);
 // '🅿️ Park the car' gets out, '🚗 Drive Kip's car' gets back in. Leaving the road maps parks the car at the station.
 // ROADTRIP_LIVE=false; ?roadtrip drops Kip in the car at the start of the Coast Road; window.__ROADTRIP. Next free strip x 6960.
 var ROADTRIP_LIVE=true;/* live 14 Dec 2026 (Paul: 'เอา map ขึ้นเกมได้ และเขียนเควสเพื่อเปิด map'); each map opens through Dusty's quest 'Road Trip North' */
@@ -237,8 +237,8 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
       CAR.VE=VehicleEngine.create({scene:VG,heightAt:gY,gammaOut:true,seed:9});const k=ST().car||CAR.kind,hc=(HIRE.find(h=>h[0]===k)||[])[2];const v=CAR.VE.add(k,0,0,{color:hc||'#d8443a',plate:'KIP·01',roof:k==='pipmini'?'surf':null});CAR.v=v;CAR.g=v.g;VG.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});return true;}catch(e){console.warn('roadtrip car',e);return false;}}
   function sit(){if(!CAR.g)return;CAR.g.position.set(CAR.x,gY(CAR.x,CAR.z),CAR.z);CAR.g.rotation.y=CAR.h;}
   const onRoad=(x,z)=>{const M=RT.maps[zoneOf(x)];if(!M)return false;const lx=x-M.C.CX,lz=z-M.C.CZ;return M.roads.some(r=>segD(lx,lz,r.pts)<r.w/2+.4);};
-  const fourWD=()=>/rangerlux|ute|suv/.test(ST().car||CAR.kind);
-  RT.speed=(x,z)=>onRoad(x,z)?2.6:fourWD()?1.4:.8;
+  const fourWD=()=>{const g=garCar();return g?/fourwd|camperute|utetrailer/.test(g):/rangerlux|ute|suv/.test(ST().car||CAR.kind);};/* a Garage 4WD counts too */
+  RT.speed=(x,z)=>onRoad(x,z)?1.5:fourWD()?1.4:.8;/* x bike speed: 1.5 on a road, .8 on sand (Paul, 14 Dec 2026: 'รถเช่าวิ่ง 1.5 เท่าบนถนน 0.8 บนทราย'); the Garage car uses the same factors here (part 188-garage) */
   function kipShow(v){try{player.mesh.visible=v;}catch(e){}try{player.blob.visible=v;}catch(e){}}
   /* the car Kip drives: the one picked in the Garage ('Drive this one', owned) wins; else the free hire car chosen here (S.rt.car) */
   const garCar=()=>{try{const G=window.__GARAGE;if(!G||!G.driveOn)return null;const c=S.garage&&S.garage.car;return c&&G.ownsCarAny&&G.ownsCarAny(c)?c:null;}catch(e){return null;}};RT.garCar=garCar;
