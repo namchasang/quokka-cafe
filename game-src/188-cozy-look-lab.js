@@ -6,26 +6,35 @@
    fog (warm depth haze; off = the game's fog pushed away), dof (depth of field round Kip), cam (low slow drifting camera).
    The game draws straight to the screen (no post pass) on the toon look; with a switch on, this part draws the frame into
    its own target with a depth texture and adds one or two full-screen passes. With every switch off the game draws as before. */
-var COZY_LIVE=false;
+var COZY_LIVE=true;
 const COZY=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nocozy\b/.test(q))localStorage.removeItem('qc-cozy');else if(/[?&#]cozy\b/.test(q))localStorage.setItem('qc-cozy','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-cozy')==='1';}catch(e){}
-  return{on:(COZY_LIVE||lab)&&!/[?&#]nocozy\b/.test(q)};})();
+  const no=/[?&#]nocozy\b/.test(q);return{on:(COZY_LIVE||lab)&&!no,lab:lab&&!no};})();
 window.__COZY=COZY;
 if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const DEF={sunset:true,glow:true,soft:true,grade:true,shadow:true,ao:true,fog:true,dof:true,cam:true};
   const S0=Object.assign({},DEF);try{Object.assign(S0,JSON.parse(localStorage.getItem('qc-cozy-s2')||'{}'));}catch(e){}
   COZY.S=S0;COZY.hold=false;COZY.HOUR=17.2;COZY.GLOWH=19.7;
-  const on=k=>!COZY.hold&&!!S0[k];COZY.is=on;
+  /* live (Paul, 14 Dec 2026): Cinematic mode by map. Full set in Timber Town and Serpentine (and their side maps), golden light + long shadows only in Brick Town
+     (no post pass), nothing on Rottnest and everywhere else. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine). */
+  const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
+  COZY.MAPS={timber:FULL,tlow:FULL,tgorge:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
+  COZY.cine=true;try{COZY.cine=localStorage.getItem('qc-cine')!=='0';}catch(e){}
+  const prof=()=>{if(COZY.lab)return S0;if(!COZY.cine)return NONE;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
+  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
+  /* golden hour holds through the day (6:36-17:12 game time), then the real evening and night take over: k = how much of the golden look is on */
+  const gk=()=>{const h=S.time/60,H=COZY.HOUR;return h<6.6||h>=18.6?0:h<7.6?h-6.6:h<H?1:1-(h-H)/(18.6-H);};COZY.gk=gk;const _v=new THREE.Vector3();
   /* ---------- light: the day cycle drawn at sunset, softer fill ---------- */
   {const _at=applyTime;applyTime=function(){
-    if(!on('sunset')&&!on('soft'))return _at.apply(this,arguments);
-    const t0=S.time;if(on('sunset'))S.time=COZY.HOUR*60;try{_at.apply(this,arguments);}finally{S.time=t0;}
-    try{if(on('sunset')){/* a low sun from the side: long shadows */sun.position.set(player.x-11,6,player.z+7.5);sun.target.position.set(player.x,0,player.z);sun.color.lerp(_c.setRGB(1,.72,.46),.6);sun.intensity*=1.12;hemi.intensity*=1.65;hemi.color.lerp(_c.setRGB(1,.8,.74),.45);}
-      if(on('soft')){hemi.intensity*=1.3;sun.intensity*=.93;hemi.groundColor.lerp(_c.set(on('sunset')?0xb98a78:0xb8a888),.5);}}catch(e){}};}
+    const h=S.time/60,k=gk(),g=on('sunset')&&k>0,sf=on('soft')&&k>0;
+    if(!g&&!sf)return _at.apply(this,arguments);
+    const t0=S.time;if(g&&h<COZY.HOUR)S.time=COZY.HOUR*60;try{_at.apply(this,arguments);}finally{S.time=t0;}
+    try{if(g){/* a low sun from the side: long shadows */sun.position.lerp(_v.set(player.x-11,6,player.z+7.5),k);sun.target.position.set(player.x,0,player.z);sun.color.lerp(_c.setRGB(1,.72,.46),.6*k);sun.intensity*=1+.12*k;hemi.intensity*=1+.65*k;hemi.color.lerp(_c.setRGB(1,.8,.74),.45*k);}
+      if(sf){hemi.intensity*=1+.3*k;sun.intensity*=1-.07*k;hemi.groundColor.lerp(_c.set(g?0xb98a78:0xb8a888),.5*k);}}catch(e){}};}
   const _c=new THREE.Color();
   /* lamps, windows and fairy lights switch on as if it were evening (only the night value, not the clock) */
-  {const _nt=nightTick;nightTick=function(){if(!(on('sunset')&&on('glow')))return _nt.apply(this,arguments);const t0=S.time;S.time=COZY.GLOWH*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
+  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(on('sunset')&&on('glow'))||h<6.6||h>=COZY.GLOWH)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
   /* ---------- shadows: soft (the game's own) or hard ---------- */
   let shSoft=true;
   function shadowType(soft){if(soft===shSoft)return;shSoft=soft;renderer.shadowMap.type=soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
@@ -77,7 +86,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
     else if(fogKeep.over){if(f.far>5000&&fogKeep.f!=null){f.near=fogKeep.n;f.far=fogKeep.f;}fogKeep.over=false;}}
   renderer.render=function(s,c){
     if(s!==scene||c!==camera||this.getRenderTarget()!==null)return R0.call(this,s,c);
-    try{camTick();fogTick();shadowType(COZY.hold?true:!!S0.shadow);}catch(e){}
+    try{camTick();if(COZY.lab){fogTick();shadowType(COZY.hold?true:!!S0.shadow);}}catch(e){}
     const ao=on('ao'),dof=on('dof'),gr=on('grade'),hz=on('fog'),bl=on('glow');
     if(!(ao||dof||gr||hz||bl)||overlay==='title'||overlay==='slots')return R0.call(this,s,c);
     this.getDrawingBufferSize(sz);if(rtA.width!==sz.x||rtA.height!==sz.y){rtA.setSize(sz.x,sz.y);rtB.setSize(sz.x,sz.y);rtH.setSize(sz.x>>1,sz.y>>1);rtQ.setSize(sz.x>>2,sz.y>>2);rtQ2.setSize(sz.x>>2,sz.y>>2);}
@@ -89,9 +98,17 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
     const u=fin.uniforms;u.tDiffuse.value=src;u.tBloom.value=rtQ2.texture;u.bloom.value=bl?(COZY.bloomK||.5):0;u.tilt.value=COZY.tilt==null?.9:COZY.tilt;u.res.value.copy(sz);u.nf.value.set(c.near,c.far);
     kp.set(MIR?-camTarget.x:camTarget.x,camTarget.y,camTarget.z);u.focus.value=c.position.distanceTo(kp);
     u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||4.2)*sz.y/720;
-    const ss=on('sunset');u.warm.value=ss?1:.3;try{u.tint.value.copy(post.uniforms.tint.value);}catch(e){}
+    const wk=on('sunset')?gk():0,ss=wk>.5;u.warm.value=.3+.7*wk;try{u.tint.value.copy(post.uniforms.tint.value);}catch(e){}
     try{HZ.copy(scene.fog.color);if(ss)HZ.lerp(_c.setRGB(1,.74,.52),.55);u.haze.value.set(HZ.r,HZ.g,HZ.b);u.hz.value.set(u.focus.value*1.15,COZY.hazeD||.02,ss?.5:.36);}catch(e){}
     quad.material=fin;this.setRenderTarget(null);R0.call(this,qScene,qCam);};
+  /* ---------- Settings: Cinematic mode switch (next to Graphics / Camera tilt) ---------- */
+  {const st2=document.createElement('style');st2.textContent='#cineBtn{display:flex;align-items:center;justify-content:space-between;gap:10px}#cineBtn i{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:#b9a88c;transition:background .15s}#cineBtn i::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fffaf0;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}#cineBtn.on i{background:#e8893a}#cineBtn.on i::after{left:18px}';document.head.appendChild(st2);
+    const paintC=b=>{b.classList.toggle('on',!!COZY.cine);b.setAttribute('aria-pressed',COZY.cine?'true':'false');};
+    COZY.setCine=function(v){COZY.cine=!!v;try{localStorage.setItem('qc-cine',v?'1':'0');}catch(e){}const b=document.getElementById('cineBtn');if(b)paintC(b);};
+    (function addBtn(n){const u=document.getElementById('tiltBtn')||(n>8?document.getElementById('unstuckBtn'):null);if(!u)return setTimeout(()=>addBtn((n||0)+1),500);
+      const b=document.createElement('button');b.className='panel hudBtn more';b.id='cineBtn';b.type='button';b.setAttribute('role','switch');b.innerHTML='<span>Cinematic mode</span><i></i>';
+      b.onclick=e=>{e.stopPropagation();COZY.setCine(!COZY.cine);try{toast(COZY.cine?'🎬 Cinematic mode on':'🎬 Cinematic mode off',1.6);}catch(e){}};u.parentNode.insertBefore(b,u.nextSibling);paintC(b);})(0);}
+  if(COZY.lab){
   /* ---------- the panel ---------- */
   const st=document.createElement('style');
   st.textContent='#cozyBtn{position:fixed;z-index:70;left:calc(env(safe-area-inset-left,0px) + 8px);top:42%;width:44px;height:44px;border-radius:50%;border:3px solid #a8703f;background:radial-gradient(circle at 50% 40%,#fdf6e7,#ecd9b3);box-shadow:0 3px 0 #6e4220,0 4px 10px rgba(0,0,0,.25);font-size:20px;padding:0;cursor:pointer;touch-action:manipulation}'+
@@ -113,4 +130,5 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S0[b.dataset.k]=!S0[b.dataset.k];paint();}else if(b.dataset.a){const v=b.dataset.a==='1';NAMES.forEach(n=>{S0[n[0]]=v;});paint();}});
   const hb=P.querySelector('[data-h]');hb.addEventListener('pointerdown',e=>{e.preventDefault();COZY.hold=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>{COZY.hold=false;}));hb.addEventListener('contextmenu',e=>e.preventDefault());
   paint();
+  }
 })();
