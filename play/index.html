@@ -24167,19 +24167,20 @@ const VCOL=[['Island red','#e8584a'],['Coral','#ee7a68'],['Sunny yellow','#f2c63
 /* Camper van paint (Paul, 13 Dec 2026: 'ทำเป็น Look Lab ให้ดูก่อนได้ เช่น ชุดสีครีม ฟ้ามินต์ เหลือง ชมพูพาสเทล และแบบทูโทน ให้มีทั้งสีที่ใช้ coin ซื้อ และใช้เพชรซื้อ').
    Look Lab ?vanpaint / #vanpaint (VANPAINT_LIVE=false): a Paint row on the van card. Plain pastels (body and roof one colour) buy with coins, two-tones (body + roof in a second colour) with gems; Classic cream keeps the factory white roof.
    Saved S.garage.paint (chosen) and S.garage.paints (owned). Shows on the showroom van; the van in the world picks it up once Kip's van drives there. */
-const VANPAINT_LIVE=false,VPON=VANPAINT_LIVE||/[?&#]vanpaint\b/.test(location.search+location.hash);
+/* live 14 Dec 2026 ('สีรถ camper van ขึ้นเกมได้'): every paint is free, like every other vehicle colour ('สีให้ฟรี'), and the van parked in the world wears it (part 188-camper) */
+const VANPAINT_LIVE=true,VPON=VANPAINT_LIVE||/[?&#]vanpaint\b/.test(location.search+location.hash);
 const PAINT=[
  {id:'p_cream',name:'Classic cream',c:'#e3c27e',free:1},
- {id:'p_mint',name:'Mint blue',c:'#7fcdbf',coin:800},
- {id:'p_sun',name:'Sunny yellow',c:'#f2c63c',coin:800},
- {id:'p_pink',name:'Pastel pink',c:'#f0a2b8',coin:800},
- {id:'p_lilac',name:'Lilac',c:'#b9a0e2',coin:1200},
- {id:'t_mint',name:'Mint & white',c:'#6fc6b6',c2:'#fbf7ee',gem:120},
- {id:'t_coral',name:'Coral & cream',c:'#ee7a68',c2:'#f6ecd6',gem:120},
- {id:'t_sky',name:'Sky & sand',c:'#76b6e6',c2:'#efdcb0',gem:120},
- {id:'t_lemon',name:'Lemon & mint',c:'#a8dccf',c2:'#f6dc6e',gem:120},
- {id:'t_sunset',name:'Sunset (pink & peach)',c:'#f29ab4',c2:'#fbd3a8',gem:150}];
-GAR.PAINT=PAINT;GAR.vpon=VPON;
+ {id:'p_mint',name:'Mint blue',c:'#7fcdbf',free:1},
+ {id:'p_sun',name:'Sunny yellow',c:'#f2c63c',free:1},
+ {id:'p_pink',name:'Pastel pink',c:'#f0a2b8',free:1},
+ {id:'p_lilac',name:'Lilac',c:'#b9a0e2',free:1},
+ {id:'t_mint',name:'Mint & white',c:'#6fc6b6',c2:'#fbf7ee',free:1},
+ {id:'t_coral',name:'Coral & cream',c:'#ee7a68',c2:'#f6ecd6',free:1},
+ {id:'t_sky',name:'Sky & sand',c:'#76b6e6',c2:'#efdcb0',free:1},
+ {id:'t_lemon',name:'Lemon & mint',c:'#a8dccf',c2:'#f6dc6e',free:1},
+ {id:'t_sunset',name:'Sunset (pink & peach)',c:'#f29ab4',c2:'#fbd3a8',free:1}];
+GAR.PAINT=PAINT;GAR.vpon=VPON;GAR.paintNow=()=>VPON?paintOf():null;
 const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PAINT[0];};
 const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
@@ -24321,7 +24322,7 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
     else if(it.coin&&!own)B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');
     if(own)B.push('<button data-a="use" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Riding this one':'Ride this one')+'</button>');
     if(it.gem&&!own){B.push('<button data-a="try" class="alt">'+(GAR.trial===it.id?'Stop the test ride':'Test ride today')+'</button>');B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}}
-  else if(KK==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+' · '+(p.free?'free':paintOwn(p)?'✓':p.coin?COINI+' '+p.coin:GEMI+' '+p.gem)+'</button>').join('')+'</div>';
+  else if(KK==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint · free</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+'</button>').join('')+'</div>';
       if(!paintOwn(P))B.push(P.coin?'<button data-a="pbuy"'+((S.coins||0)<P.coin?' disabled':'')+'>Paint it · '+COINI+' '+P.coin+'</button>':'<button disabled>'+GEMI+' '+P.gem+' · gems coming soon</button>');}
     h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
     B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else if(GAR.ownsVan())B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');else B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin.toLocaleString()+'</button>');}
@@ -24345,7 +24346,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pskin&&sel){const p=PSKIN.find(x=>x.k===b.dataset.pskin);if(!p)return;if(srvOwn('skin_'+p.k)){GAR.pv=null;const g=G0();(g.skin||(g.skin={}))[sel.id]=p.c;rideReset();boatReset();try{save();}catch(er){}}else GAR.pv={id:sel.id,c:p.c};/* not owned: a look on the stand only */drawCard();stage();return;}
   if(b.dataset.id){GAR.pv=null;sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
   if(b.dataset.int){G0().int=b.dataset.int;inside=true;drawCard();stage();return;}
-  if(b.dataset.paint){G0().paint=b.dataset.paint;inside=false;drawCard();stage();return;}
+  if(b.dataset.paint){G0().paint=b.dataset.paint;try{save();}catch(e){}inside=false;drawCard();stage();return;}
   if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
   if(a==='free'){S.ownBike='cruiser';G0().look='bike';toast('Your island bike is ready. Press B or the ride button to hop on.',3);}
@@ -24403,7 +24404,7 @@ GAR.qaThumb=()=>{const W=420,H=270,rt=new THREE.WebGLRenderTarget(W,H),bg=SC.bac
   const cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha();R.setClearColor(0,0);R.setRenderTarget(rt);R.clear();R.render(SC,c);const px=new Uint8Array(W*H*4);R.readRenderTargetPixels(rt,0,0,W,H,px);R.setRenderTarget(null);R.setClearColor(cc,ca);
   vis.forEach(o=>o.visible=true);if(kp)KIP.root.position.copy(kp);SC.background=bg;rt.dispose();const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H);
   for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);g.putImageData(im,0,0);return cv.toDataURL('image/png');};
-GAR.open_=open;GAR.links=GEM_LINKS;GAR.qa=()=>({gems:gemBal(),signed:SIGNED(),run:typeof running!=='undefined'&&running,ov:overlay,coins:S.coins,ownBike:S.ownBike,g:S.garage,dealer:typeof DEALER_STOCK!=='undefined'?DEALER_STOCK.map(r=>r.join(':')).join(' '):'',ride:(()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);return e?{look:e.__gar,vis:e.model.visible,kip:!!e.__kip,bike:!!player.bike}:null;}catch(er){return 'x';}})(),packs:typeof DECOKIT!=='undefined'?Object.keys(DECOKIT.PACKS).join(','):''});
+GAR.open_=open;GAR.close_=close;GAR.links=GEM_LINKS;GAR.qa=()=>({gems:gemBal(),signed:SIGNED(),run:typeof running!=='undefined'&&running,ov:overlay,coins:S.coins,ownBike:S.ownBike,g:S.garage,dealer:typeof DEALER_STOCK!=='undefined'?DEALER_STOCK.map(r=>r.join(':')).join(' '):'',ride:(()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);return e?{look:e.__gar,vis:e.model.visible,kip:!!e.__kip,bike:!!player.bike}:null;}catch(er){return 'x';}})(),packs:typeof DECOKIT!=='undefined'?Object.keys(DECOKIT.PACKS).join(','):''});
 GAR.qaRide=id=>{try{const q=IW(0,7);player.x=q.x;player.z=q.z;}catch(e){}S.ownBike=S.ownBike||'cruiser';G0().look=id;GAR.trial=null;player.bike=true;overlay=null;};GAR.qaFree=()=>{overlay=null;};GAR.close=close;GAR.sel=id=>{sel=LIST().find(i=>i.id===id)||sel;drawAll();return stage();};GAR.inside=v=>{inside=!!v;return stage();};
 // ---------- ways in: a Garage button on the right (Look Lab), Café HQ's 'Decorate your café' box, #garage opens it once the game runs ----------
 // ---------- the Shop button in the ring menu (part 188-hud2) opens this chooser (Paul, 13 Dec 2026) ----------
@@ -30239,7 +30240,7 @@ if(CAMPER.on)(()=>{try{
   /* ---------- the model: Garage GLB, sized and turned so its length runs along local x ---------- */
   function model(){const k=rig(),RG=RIGS[k],LEN=RG.len,g=new THREE.Group();g.__islKeep=1;g.__pxSkip=1;g.visible=false;g.__rig=k;scene.add(g);
     if(!window.__GARAGE||!__GARAGE.inst){const b=new THREE.Mesh(new THREE.BoxGeometry(LEN,2.2,2),new THREE.MeshLambertMaterial({color:'#e3c27e'}));b.position.y=1.1;g.add(b);return g;}
-    const col=RG.col||(G().skinFor&&G().skinFor(k))||null;Promise.all(RG.ids.map(id=>__GARAGE.inst(id,col))).then(ms=>{const p=new THREE.Group();ms.forEach(m=>p.add(m));
+    const PT=k==='van'&&G().paintNow?G().paintNow():null;g.__paint=PT?PT.id:'';/* the van's Garage paint (Paul, 14 Dec 2026) */const col=PT?PT.c:(RG.col||(G().skinFor&&G().skinFor(k))||null);Promise.all(RG.ids.map(id=>__GARAGE.inst(id,col,PT&&PT.id!=='p_cream'?{w:PT.c,r:PT.c2||PT.c}:undefined))).then(ms=>{const p=new THREE.Group();ms.forEach(m=>p.add(m));
       let bb=new THREE.Box3().setFromObject(p);const sz=bb.getSize(new THREE.Vector3());if(sz.z>sz.x)p.rotation.y=Math.PI/2;p.scale.setScalar(LEN/Math.max(sz.x,sz.z));
       p.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(p);const c=bb.getCenter(new THREE.Vector3());p.position.set(-c.x,-bb.min.y,-c.z);CAMPER.w=Math.min(sz.x,sz.z)*LEN/Math.max(sz.x,sz.z);
       p.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});g.add(p);}).catch(e=>console.warn('camper model',e));return g;}
@@ -30260,7 +30261,7 @@ if(CAMPER.on)(()=>{try{
     K.walk=function(x,z){if(SPOT&&st().at==='srp'&&owns()){const dx=x-SPOT.x,dz=z-SPOT.z,cs=Math.cos(SPOT.rot),sn=Math.sin(SPOT.rot);const a=dx*cs-dz*sn,b=dx*sn+dz*cs;if(Math.abs(a)<LENR()/2+.2&&Math.abs(b)<1.25)return false;}return w0.apply(this,arguments);};}
   /* ---------- show the right van where Kip is ---------- */
   function tick(){const z=zone(),o=owns(),at=st().at;
-    for(const s of ['fre','srp'])if(VAN[s]&&VAN[s].__rig!==rig()){scene.remove(VAN[s]);VAN[s]=null;}/* the rig was changed in the Garage */
+    for(const s of ['fre','srp'])if(VAN[s]&&(VAN[s].__rig!==rig()||(rig()==='van'&&G().paintNow&&VAN[s].__paint!==((G().paintNow()||{}).id||'')))){scene.remove(VAN[s]);VAN[s]=null;}/* the rig was changed in the Garage */
     if(z==='r2fre'&&o&&at==='fre'){if(!VAN.fre){VAN.fre=model();const X=FRE()+FRE_VAN[0]-(LENR()-5)/2;/* a longer rig reaches further up the kerb (the lane past the van has the bus stop), its back stays where the van's is */VAN.fre.position.set(X,0,FRE_VAN[1]);VAN.fre.rotation.y=Math.PI;}VAN.fre.visible=true;}else if(VAN.fre)VAN.fre.visible=false;
     if(z==='srp'&&o&&at==='srp'&&CAMPPARK.CK){wrapWalk();const P=campSpot();if(P){if(!VAN.srp){VAN.srp=model();}VAN.srp.position.set(P.x,groundY(P.x,P.z),P.z);VAN.srp.rotation.y=P.rot;VAN.srp.visible=true;}}else if(VAN.srp)VAN.srp.visible=false;}
   setInterval(()=>{try{if(running)tick();}catch(e){}},300);

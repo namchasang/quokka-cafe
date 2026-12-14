@@ -30,7 +30,7 @@ if(CAMPER.on)(()=>{try{
   /* ---------- the model: Garage GLB, sized and turned so its length runs along local x ---------- */
   function model(){const k=rig(),RG=RIGS[k],LEN=RG.len,g=new THREE.Group();g.__islKeep=1;g.__pxSkip=1;g.visible=false;g.__rig=k;scene.add(g);
     if(!window.__GARAGE||!__GARAGE.inst){const b=new THREE.Mesh(new THREE.BoxGeometry(LEN,2.2,2),new THREE.MeshLambertMaterial({color:'#e3c27e'}));b.position.y=1.1;g.add(b);return g;}
-    const col=RG.col||(G().skinFor&&G().skinFor(k))||null;Promise.all(RG.ids.map(id=>__GARAGE.inst(id,col))).then(ms=>{const p=new THREE.Group();ms.forEach(m=>p.add(m));
+    const PT=k==='van'&&G().paintNow?G().paintNow():null;g.__paint=PT?PT.id:'';/* the van's Garage paint (Paul, 14 Dec 2026) */const col=PT?PT.c:(RG.col||(G().skinFor&&G().skinFor(k))||null);Promise.all(RG.ids.map(id=>__GARAGE.inst(id,col,PT&&PT.id!=='p_cream'?{w:PT.c,r:PT.c2||PT.c}:undefined))).then(ms=>{const p=new THREE.Group();ms.forEach(m=>p.add(m));
       let bb=new THREE.Box3().setFromObject(p);const sz=bb.getSize(new THREE.Vector3());if(sz.z>sz.x)p.rotation.y=Math.PI/2;p.scale.setScalar(LEN/Math.max(sz.x,sz.z));
       p.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(p);const c=bb.getCenter(new THREE.Vector3());p.position.set(-c.x,-bb.min.y,-c.z);CAMPER.w=Math.min(sz.x,sz.z)*LEN/Math.max(sz.x,sz.z);
       p.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});g.add(p);}).catch(e=>console.warn('camper model',e));return g;}
@@ -51,7 +51,7 @@ if(CAMPER.on)(()=>{try{
     K.walk=function(x,z){if(SPOT&&st().at==='srp'&&owns()){const dx=x-SPOT.x,dz=z-SPOT.z,cs=Math.cos(SPOT.rot),sn=Math.sin(SPOT.rot);const a=dx*cs-dz*sn,b=dx*sn+dz*cs;if(Math.abs(a)<LENR()/2+.2&&Math.abs(b)<1.25)return false;}return w0.apply(this,arguments);};}
   /* ---------- show the right van where Kip is ---------- */
   function tick(){const z=zone(),o=owns(),at=st().at;
-    for(const s of ['fre','srp'])if(VAN[s]&&VAN[s].__rig!==rig()){scene.remove(VAN[s]);VAN[s]=null;}/* the rig was changed in the Garage */
+    for(const s of ['fre','srp'])if(VAN[s]&&(VAN[s].__rig!==rig()||(rig()==='van'&&G().paintNow&&VAN[s].__paint!==((G().paintNow()||{}).id||'')))){scene.remove(VAN[s]);VAN[s]=null;}/* the rig was changed in the Garage */
     if(z==='r2fre'&&o&&at==='fre'){if(!VAN.fre){VAN.fre=model();const X=FRE()+FRE_VAN[0]-(LENR()-5)/2;/* a longer rig reaches further up the kerb (the lane past the van has the bus stop), its back stays where the van's is */VAN.fre.position.set(X,0,FRE_VAN[1]);VAN.fre.rotation.y=Math.PI;}VAN.fre.visible=true;}else if(VAN.fre)VAN.fre.visible=false;
     if(z==='srp'&&o&&at==='srp'&&CAMPPARK.CK){wrapWalk();const P=campSpot();if(P){if(!VAN.srp){VAN.srp=model();}VAN.srp.position.set(P.x,groundY(P.x,P.z),P.z);VAN.srp.rotation.y=P.rot;VAN.srp.visible=true;}}else if(VAN.srp)VAN.srp.visible=false;}
   setInterval(()=>{try{if(running)tick();}catch(e){}},300);
