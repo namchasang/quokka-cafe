@@ -24,7 +24,7 @@ if(QSHED.on)(()=>{try{
   try{if(TRIPS.farm&&!TRIPS.farm.note)TRIPS.farm.note='Kip’s garden by the bay.';}catch(e){}
   try{const _qt=questTarget;questTarget=function(){try{if(document.body.classList.contains('qsEdOn'))return null;}catch(e){}const t=_qt.apply(this,arguments);try{
     if(t&&t.label==='Ferry back to Rottnest'){const z=zoneOf(player.x);
-      if(z==='qshed')return{x:CX+2.4,z:CZ+RD-.5,label:'Back to the farm'};
+      if(z==='qshed')return{x:CX+2.4,z:CZ+RD-.5,label:QSHED.exitTo?'Back to the café':'Back to the farm'};
       if(z==='farm')return{x:FARM.CX,z:FARM.CZ+9.4,label:'Back to Rottnest'};}}catch(e){}return t;};}catch(e){console.warn('qshed questTarget',e);}
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
   const RW=4,RD=3,WH=2.6;/* room half sizes (floor x -4..4, z -3..3) and wall height */
@@ -145,7 +145,7 @@ if(QSHED.on)(()=>{try{
     R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
     K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx<-RW+.3||lx>RW-.3||lz<-RD+.35||lz>RD-.25)return false;for(const it of items)if(it.col&&lx>it.col[0]&&lx<it.col[2]&&lz>it.col[1]&&lz<it.col[3])return false;return true;};
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
-      TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:'🚪 Back to the farm',act:leave});
+      TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:QSHED.exitTo?'🚪 Back to the café':'🚪 Back to the farm',act:leave});
       TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});
       try{FUN.targets(TT);}catch(e){console.warn('shed fun',e);}};
     K.tick=dt=>{try{FUN.tick(dt);}catch(e){}};
@@ -162,7 +162,7 @@ if(QSHED.on)(()=>{try{
     setTimeout(()=>{player.bike=false;player.carry=null;player.x=ARR[0];player.z=ARR[1];try{player.mesh.position.set(player.x,0,player.z);}catch(e){}QSHED.ct=null;try{QSHED.prevYaw=yawT;yawT=yaw=0;}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;
       S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('🏠 Quokka Shed',2);if(!S.shedIntro){S.shedIntro=1;save();say([{who:'Kip',text:'My own little room at the farm! Kupt says I can make it cosy with things from the Deco Shop.'}]);}},700);}
   function leave(){if(transit||VISIT)return;closeEd();transit=true;fadeTarget=.95;
-    setTimeout(()=>{player.x=FX+QSHED.HX-.1;player.z=FZ+QSHED.HZ+QSHED.HD/2+1.3;try{player.mesh.position.set(player.x,0,player.z);}catch(e){}try{if(QSHED.prevYaw!=null){yawT=yaw=QSHED.prevYaw;QSHED.prevYaw=null;}}catch(e){}FARM.ct=null;updateCamera(0,true);fadeTarget=0;transit=false;},700);}
+    setTimeout(()=>{const X=QSHED.exitTo;QSHED.exitTo=null;if(X&&X.go){try{X.go();}catch(e){}}else{player.x=FX+QSHED.HX-.1;player.z=FZ+QSHED.HZ+QSHED.HD/2+1.3;}try{player.mesh.position.set(player.x,0,player.z);}catch(e){}try{if(QSHED.prevYaw!=null){yawT=yaw=QSHED.prevYaw;QSHED.prevYaw=null;}}catch(e){}FARM.ct=null;updateCamera(0,true);fadeTarget=0;transit=false;},700);}
   QSHED.enter=enter;QSHED.leave=leave;
   /* ---------- the room camera: a 3/4 view into the cutaway room, turned by ⟲ ⟳ like the farm ---------- */
   const CAMR={off:new THREE.Vector3(0,10.6,12.2),look:new THREE.Vector3(0,.6,-.6)};QSHED.CAM=CAMR;const ct=new THREE.Vector3();
@@ -246,7 +246,7 @@ if(QSHED.on)(()=>{try{
   /* ---------- on the farm: the Quokka Shed building and Kupt the Botanist ---------- */
   let kupt=null,shedG=null,yardG=null,signM=null;const KP=[QSHED.HX+2.6,QSHED.HZ+2.2];
   const LOOK0={wall:'#e9dcc0',roof:'#7a9aa8',roofType:'tin',trim:'#f2ead8',win:'plain',shutters:null,door:'#5a8a7a',porch:null,fence:null,lattice:false,flowers:false};
-  const look=()=>Object.assign({},LOOK0,S.shedLook||{});
+  const look=()=>Object.assign({},LOOK0,S.shedLook||{});QSHED.look=look;
   function buildShed(){const E=QSHED.E,FG=QSHED.FG;if(!E||!FG)return;const L2=look();if(shedG)FG.remove(shedG);if(yardG)FG.remove(yardG);
     shedG=E.prop('shed',{w:QSHED.HW,d:QSHED.HD,h:2.2,door:1.2,home:true,shelf:false,col:L2.wall,roof:L2.roof,roofType:L2.roofType,trim:L2.trim,win:L2.win,shutters:L2.shutters,doorCol:L2.door,porch:L2.porch,seed:41});
     shedG.position.set(FX+QSHED.HX,0,FZ+QSHED.HZ);FG.add(shedG);
@@ -263,7 +263,7 @@ if(QSHED.on)(()=>{try{
     /* a sign over the door */if(0){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#5a8a7a';x.fillRect(0,0,256,64);x.fillStyle='#fff3d6';x.font='bold 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('QUOKKA SHED',128,34);
       const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));sg.position.set(-.1,2.38,QSHED.HD/2+.12);shedG.add(sg);}
     const K0=FT.K,w0=K0.walk;K0.walk=(x,z)=>{const lx=x-FX-QSHED.HX,lz=z-FZ-QSHED.HZ;if(Math.abs(lx)<QSHED.HW/2+.3&&Math.abs(lz)<QSHED.HD/2+.3)return false;if(Math.hypot(x-FX-KP[0],z-FZ-KP[1])<.5)return false;return w0(x,z);};
-    const t0=K0.targets;K0.targets=TT=>{if(t0)t0(TT);TT.push({x:FX+QSHED.HX-.1,z:FZ+QSHED.HZ+QSHED.HD/2+.9,r:1.3,label:'🏠 Enter Quokka Shed',act:enter});
+    const t0=K0.targets;K0.targets=TT=>{if(t0)t0(TT);TT.push({x:FX+QSHED.HX-.1,z:FZ+QSHED.HZ+QSHED.HD/2+.9,r:1.3,label:'🏠 Enter Quokka Shed',act:()=>{QSHED.exitTo=null;enter();}});
       TT.push({x:FX+KP[0],z:FZ+KP[1]+.9,r:1.4,label:'🌱 Talk to Kupt the Botanist',act:talk});};
     try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.bob));sp.name='Kupt';sp.role='Kupt the Botanist';sp.cloth=Object.assign({},sp.cloth,{shirt:'#6a8a4a',pat:'plain',trim:'#f2e6c8',apron:'#c8a870',pants:'#5a4a3a',shorts:false,long:true});
       sp.hat={k:'sun',c:'#e8d090',b:'#5f8a4a'};sp.face=Object.assign({},sp.face,{glasses:'#5a3a1a'});sp.acc=Object.assign({},sp.acc,{scarf:'#7fb85a'});sp.prop='cup';
@@ -305,7 +305,7 @@ if(QSHED.on)(()=>{try{
 #qsExt .hd{display:flex;align-items:center;gap:6px;background:#8a5a36;color:#fbf4e4;padding:8px 10px;border-radius:12px 12px 0 0}#qsExt .hd b{flex:1;font-size:14px}#qsExt .bd{overflow:auto;padding:4px 10px 10px}#qsExt h4{margin:10px 0 5px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#8a5a36}
 #qsExt .sw{display:flex;flex-wrap:wrap;gap:6px}#qsExt .sw span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c8b898;cursor:pointer}#qsExt .sw span.on{box-shadow:0 0 0 3px #3aa860}
 #qsExt .op{display:flex;flex-wrap:wrap;gap:6px}#qsExt button{border:0;border-radius:12px;padding:6px 10px;background:#e8d8b8;color:#5e3c22;font:700 12px system-ui;cursor:pointer}#qsExt button.on{background:#3aa860;color:#fff}#qsExt .coin{background:#fff3d0;color:#7a5a20;border-radius:10px;padding:3px 8px}`;document.head.appendChild(css2);
-  function setLook(o){S.shedLook=Object.assign(look(),o);try{save();}catch(e){}buildShed();renderExt();}
+  function setLook(o){S.shedLook=Object.assign(look(),o);try{save();}catch(e){}buildShed();renderExt();try{QSHED.onLook&&QSHED.onLook();}catch(e){}}
   function want(id,o){if(id&&!ownX(id)){const p=priceX(id);if(S.coins<p){toast('Not enough coins',1.6);return;}S.coins-=p;S.shedOwn=S.shedOwn||{};S.shedOwn[id]=1;try{updateHud();}catch(e){}toast('🏡 '+(ITEMS.find(i=>i.id===id).n)+' · yours to keep',1.8);}setLook(o);}
   function opt(lbl,on,act,id){return '<button data-x="'+act+'" class="'+(on?'on':'')+'">'+lbl+(id&&!ownX(id)?' · 🪙 '+priceX(id):'')+'</button>';}
   function sw(list,cur,key){return '<div class="sw">'+list.map(c=>'<span data-c="'+key+'|'+c+'" class="'+(c===cur?'on':'')+'" style="background:'+c+'"></span>').join('')+'</div>';}
