@@ -22139,7 +22139,18 @@ const K2I=[['everyday','neck','Everyday Kip','His red scarf and the café apron.
 K2I.forEach(i=>BY[i.id]=i);const KS=()=>window.__KIPSETS;
 let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null],set:'everyday'};
 try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=Object.assign(D,j);}catch(e){}
-const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}try{if(KS())KS().id=D.set||KS().wearKey(D.wear);}catch(e){}};
+// Cloud save (Paul, 14 Dec 2026: 'ทำ cloud save'): the wardrobe lives in the game save as S.style, so it goes up and comes back with the
+// slot's cloud save (part 188-auth, qc_cloud_save) with no server change. localStorage 'qc-style' stays as a copy for the parts that read it
+// before a game starts (part 188-kipsets). bind() runs when a save is loaded: a save with S.style wins over the device copy; a save without
+// one takes the device's wardrobe once (then 'qc-style-moved' is set, so later new games start with the two free pieces only).
+let bound=null;const D0=()=>({own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null],set:'everyday'});
+const local=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}try{if(KS())KS().id=D.set||KS().wearKey(D.wear);}catch(e){}};
+const store=()=>{local();try{if(bound&&bound===S){S.style=D;save();}}catch(e){}};
+function bind(){try{if(typeof S==='undefined'||!S||typeof running==='undefined'||!running||bound===S)return;bound=S;
+    if(S.style&&Array.isArray(S.style.own))D=Object.assign(D0(),JSON.parse(JSON.stringify(S.style)));
+    else{let moved=false;try{moved=!!localStorage.getItem('qc-style-moved');}catch(e){}if(moved)D=D0();try{localStorage.setItem('qc-style-moved','1');}catch(e){}}
+    D.own=D.own.filter(id=>BY[id]);Object.keys(D.wear||{}).forEach(k=>{if(!BY[D.wear[k]])delete D.wear[k];});S.style=D;local();}catch(e){console.warn('style bind',e);}}
+setInterval(bind,1000);ST.bind=bind;
 const owns=id=>D.own.includes(id)||(BY[id]&&BY[id].price.c===0);
 // ---------- the spec: Kip's cast spec plus what he wears ----------
 function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));delete sp.look;/* the studio's clothes fit the older Kip body until they are re-made for Kip 2 */const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
@@ -22324,7 +22335,7 @@ addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012;})
 ov.style.pointerEvents='auto';ov.style.touchAction='none';
 $('.rot').onclick=()=>{spin=Math.PI*2/2.2;};
 // ---------- open / close ----------
-function open(){if(typeof running!=='undefined'&&!running)return;try{hideOverlays();}catch(e){}if(!SC)build();trial=Object.assign({},D.wear);trialSet=D.set||null;sel=null;
+function open(){if(typeof running!=='undefined'&&!running)return;bind();try{hideOverlays();}catch(e){}if(!SC)build();trial=Object.assign({},D.wear);trialSet=D.set||null;sel=null;
   rebuild();ST.open=true;overlay='sty';ov.hidden=false;renderer.domElement.classList.add('styCv');document.body.classList.add('styOn');drawAll();lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 function close(){ST.open=false;cancelAnimationFrame(raf);ov.hidden=true;document.body.classList.remove('styOn');if(overlay==='sty')overlay=null;dressGame();}
 ST.BY=BY;ST.tryOn=id=>tryOn(id);ST.wearOnly=w=>{D.set=null;trialSet=null;D.wear=Object.assign({},w);trial=Object.assign({},w);store();rebuild();drawAll();};ST.open_=open;ST.close=close;ST.trySet=id=>{sel='k2_'+id;trialSet=id;rebuild();drawGrid();drawCard();};ST.wearSet=id=>{D.set=id;trialSet=id;store();rebuild();drawAll();};ST.yaw=v=>{yaw=v;};ST.D=()=>D;ST.CAT=CAT;ST.coins=n=>{if(n!=null)S.coins=n;return S.coins;};ST.running=()=>typeof running==='undefined'||!!running;/* QA handles */
