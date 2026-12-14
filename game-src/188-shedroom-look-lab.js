@@ -11,6 +11,7 @@
 //   window trim, cross bars and shutters, door colour, porch (deck / verandah), and the yard (picket or rustic fence, lattice screens, flower beds).
 //   Colours are free; each structural piece is bought once (S.shedOwn). Saved in S.shedLook. Kupt's menu opens it on the farm.
 // Look Lab: SHEDROOM_LIVE=false, ?shedroom (on), ?qshed (drops Kip in the room). window.__QSHED
+var SHEDFUN_LIVE=false;/* shed furniture you can use (Look Lab ?shedfun) */
 var SHEDROOM_LIVE=true;/* live: Paul, 13 Dec 2026 "ขึ้นเกมได้: qshed" */
 const QSHED={on:(SHEDROOM_LIVE||/[?&#](shedroom|qshed)\b/.test(location.search+location.hash))&&typeof FARM!=='undefined'&&FARM.on&&typeof DECOKIT!=='undefined',
   drop:/[?&#]qshed\b/.test(location.search+location.hash),CX:9000,CZ:0,HX:-9.8,HZ:1.1,HW:3.6,HD:2.8};
@@ -35,6 +36,57 @@ if(QSHED.on)(()=>{try{
   const inv=()=>S.cafeInv||(S.cafeInv={}),invN=q=>inv()[q]||0;
   const owned=q=>{const K2=KD[q];if(!K2)return false;if(K2.pack)return !!(S.cafePacks&&S.cafePacks[K2.pack]);return !K2.shop||!!(S.cafeOwn&&S.cafeOwn[q]);};
   const deco=()=>S.shedDeco||(S.shedDeco=[]);
+  /* ---------- furniture that does something (Paul, 14 Dec 2026: 'ใน shed ให้เฟอนิเจอร์มี function พื้นฐาน เช่น เตียงนอนได้ ตู้เย็นเปิดกินของกินน้ำได้ เตาเปิดได้ sofa นั่งได้') ----------
+     Each placed piece of a known kind gets a tap point beside it: beds sleep (nap 2 h, or after 20:00 till 6:00 the next day; stamina full),
+     seats sit (Anime sit pose, stamina comes back slowly, moving stands Kip up), the fridge opens a snack/drink menu, the range cooks
+     (crops from the bag make a bigger meal), the coffee counter makes a flat white, the sink gives a glass of water.
+     Fridge, range and coffee are free but limited each real day (S.shedEat {d, fridge, cook, coffee}). window.__QSHED.FUN */
+  const FUN=(function(){
+    const ON=(typeof SHEDFUN_LIVE!=='undefined'&&SHEDFUN_LIVE)||/[?&#]shedfun\b/.test(location.search+location.hash);
+    const BED=new Set(['ttbed']),SEAT=new Set(['sofa','armchair','ttrocker','ttsettle','bean','chairp','chairm','stool','pouf','icebox','picnic','kdine','kbar','hammock','lowtab','street','bistro']);
+    const kipA=()=>{try{return ANIME.list.find(a=>a.id==='kip');}catch(e){return null;}};
+    let SIT=null;
+    const day=()=>{const d=RDAY();if(!S.shedEat||S.shedEat.d!==d)S.shedEat={d,fridge:0,cook:0,coffee:0};return S.shedEat;};
+    const gain=n=>{try{eat(n);}catch(e){S.stamina=Math.min(100,(S.stamina||0)+n);}};
+    function fade(fn){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:#1b1530;opacity:0;transition:opacity .45s;z-index:40;pointer-events:none';document.body.appendChild(v);
+      requestAnimationFrame(()=>v.style.opacity='1');setTimeout(()=>{try{fn();}catch(e){console.warn(e);}setTimeout(()=>{v.style.opacity='0';setTimeout(()=>v.remove(),500);},250);},520);}
+    function sleepBed(it){const night=S.time>=1200||S.time<300;
+      fade(()=>{standUp();if(night){if(S.time>=1200){S.time=1440+360;newDay();}else S.time=360;}else{S.time+=120;if(S.time>=1440)newDay();}
+        S.stamina=STAM_MAX;S.stamWarn=0;try{applyTime();}catch(e){}save();
+        toast(night?'😴 Kip slept in his own bed · good morning! Stamina 100%':'😴 A cosy nap in the shed · stamina 100%',3);});}
+    function sitOn(it){const w=new THREE.Vector3();it.g.getWorldPosition(w);/* the piece's own spot, a touch towards the camera */
+      SIT={x:CX+it.d.x,z:CZ+it.d.z+.15,it,t:0};player.x=SIT.x;player.z=SIT.z;player.moving=false;const a=kipA();if(a)a.C.root.userData.sit=true;
+      toast((it.d.k==='hammock'?'Kip swings in the hammock':'Kip sits down')+' · stamina comes back while he rests',2);}
+    function standUp(){if(!SIT)return;const it=SIT.it;SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;player.z=CZ+it.d.z+.9;}
+    const menu=(title,sub,list,msg)=>{const opts=list.map((o,i)=>({id:'sf'+i,name:o.n,note:o.note,lock:o.lock||null,fare:0,btn:o.btn||'Have it',ride:o.go}));openTravel(title,sub,opts,msg);
+      opts.forEach((o,i)=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent=list[i].btn||'Have it';});};
+    function fridge(){const D=day(),left=4-D.fridge;const L=[['🥛','Cold milk',6],['🍋','Homemade lemonade',8],['🥭','Mango yoghurt',10],['🍰','Leftover lamington',12],['🧃','Orange juice',7]];
+      menu('🧊 Kip’s fridge','Free from home · '+Math.max(0,left)+' snacks left today',L.map(x=>({n:x[0]+' '+x[1],note:'+'+x[2]+' stamina',lock:left<=0?'Empty till tomorrow':null,
+        go:()=>{const D2=day();if(D2.fridge>=4){toast('The fridge is empty · Mum restocks it tomorrow',2.4);return;}D2.fridge++;gain(x[2]);toast('Kip grabs '+x[1].toLowerCase()+' from the fridge',2);save();}})),
+        'Open the fridge, grab something cold');}
+    function cropsInBag(){return Object.keys(S.inv||{}).filter(k=>S.inv[k]>0&&CROPS[k]&&k!=='fish');}
+    function cook(){const D=day(),left=3-D.cook,ks=cropsInBag(),have=ks.reduce((a,k)=>a+S.inv[k],0),fish=(S.inv&&S.inv.fish)||0;
+      const L=[{n:'🍳 Eggs on toast',note:'+18 stamina',st:18},{n:'🥗 Garden stir-fry · uses 2 crops from your bag',note:'+32 stamina',st:32,need:2},{n:'🐟 Pan-fried fish · uses 1 fish',note:'+36 stamina',st:36,fish:1}];
+      menu('🍳 Retro range','Cook at home · '+Math.max(0,left)+' meals left today',L.map(x=>({n:x.n,note:x.note,btn:'Cook',lock:left<=0?'Full for today':x.need&&have<x.need?'Need '+x.need+' crops':x.fish&&fish<1?'Need a fish':null,
+        go:()=>{const D2=day();if(D2.cook>=3){toast('Kip has cooked enough today',2);return;}if(x.need){let n=x.need;for(const k of cropsInBag()){while(n>0&&S.inv[k]>0){S.inv[k]--;n--;}}if(n>0)return;}
+          if(x.fish){if(!(S.inv.fish>0))return;S.inv.fish--;}D2.cook++;fade(()=>{S.time+=20;gain(x.st);toast('Sizzle! Kip cooked '+x.n.replace(/^\S+ /,'').replace(/ ·.*/,'').toLowerCase(),2.6);save();});}})),
+        'Switch on the hot plate');}
+    function coffee(){const D=day();if(D.coffee>=3){toast('Three coffees is plenty for one day',2);return;}D.coffee++;gain(10);toast('☕ Kip makes himself a flat white · '+(3-D.coffee)+' left today',2.2);save();}
+    function water(){gain(3);toast('💧 A glass of cold water',1.6);save();}
+    const ACT={kfridge:['🧊 Open the fridge',fridge],kstove:['🍳 Cook on the range',cook],kcoffee:['☕ Make a flat white',coffee],ksink:['💧 Drink some water',water]};
+    function targets(TT){if(!ON||ED.on)return;if(SIT){TT.push({x:player.x,z:player.z,r:9,label:'🚶 Stand up',act:standUp});return;}
+      for(const it of items){const k=it.d.k,x=CX+it.d.x,z=CZ+it.d.z;
+        if(BED.has(k))TT.push({x,z,r:1.9,label:'🛏️ '+((S.time>=1200||S.time<300)?'Sleep till morning':'Take a nap')+' · '+(DECOKIT.KINDS[k]?DECOKIT.KINDS[k].n:'bed'),act:()=>sleepBed(it)});
+        else if(SEAT.has(k))TT.push({x,z,r:1.5,label:'🛋️ Sit on the '+(DECOKIT.KINDS[k]?DECOKIT.KINDS[k].n.toLowerCase():'seat'),act:()=>sitOn(it)});
+        else if(ACT[k])TT.push({x,z,r:1.5,label:ACT[k][0],act:ACT[k][1]});}}
+    function tick(dt){if(!SIT)return;if(zoneOf(player.x)!==k||ED.on){standUp();return;}
+      let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(q=>keys.has(q))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
+      if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a)a.C.root.userData.sit=true;try{const e=player.mesh.__toon;if(e)e.yaw=e.yawT=(SIT.it.d.r||0)+(QSHED.SITYAW||0);}catch(e){}
+      SIT.t+=dt;if(SIT.t>2){SIT.t=0;if((S.stamina==null?100:S.stamina)<STAM_MAX){S.stamina=Math.min(STAM_MAX,(S.stamina||0)+2);}}}
+    return{ON,targets,tick,sleepBed,sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT};
+  })();
+  QSHED.FUN=FUN;
+
   /* ---------- the room ---------- */
   const R=new THREE.Group();R.position.set(CX,0,CZ);G.add(R);const PL=new THREE.Group();R.add(PL);/* PL: placed pieces */
   const WALLS={};
@@ -67,8 +119,9 @@ if(QSHED.on)(()=>{try{
     K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx<-RW+.3||lx>RW-.3||lz<-RD+.35||lz>RD-.25)return false;for(const it of items)if(it.col&&lx>it.col[0]&&lx<it.col[2]&&lz>it.col[1]&&lz<it.col[3])return false;return true;};
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:'🚪 Back to the farm',act:leave});
-      TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});};
-    K.tick=dt=>{};
+      TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});
+      try{FUN.targets(TT);}catch(e){console.warn('shed fun',e);}};
+    K.tick=dt=>{try{FUN.tick(dt);}catch(e){}};
     rebuild();console.log('QSHED room built');};
   /* ---------- placed pieces ---------- */
   const items=[];
