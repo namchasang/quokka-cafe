@@ -17,10 +17,10 @@ const quiet = "dlgQ=[];dlgDone=null;ui.dlg.hidden=true;";
 await pg.evaluate(q => { const T = window.__t; T.ev("try{localStorage.removeItem('qc-slot1')}catch(e){}"); T.startGame({}); T.ev(q); window.__q = setInterval(() => { try { T.ev(q + "try{ui.toast.hidden=true}catch(e){}"); } catch (e) { } }, 300); }, quiet);
 await pg.waitForTimeout(7000);
 const ev = c => pg.evaluate(c2 => window.__t.ev(c2), c);
-const ids = JSON.parse(await ev("JSON.stringify(__STYLE.CAT.map(i=>i.id))")), clip = { x: 320, y: 110, width: 300, height: 440 }, only = process.argv[3] ? new RegExp(process.argv[3]) : null;
+let n = 0; const ids = JSON.parse(await ev("JSON.stringify(__STYLE.CAT.map(i=>i.id))")), clip = { x: 320, y: 110, width: 300, height: 440 }, only = process.argv[3] ? new RegExp(process.argv[3]) : null;
 await ev("__STYLE.open_()"); await pg.waitForTimeout(1500);
-for (const id of ids) { if (only && !only.test(id)) continue; const back = /hoodie|jacket_denim|bandana|satchel/.test(id);
-  await ev(`__STYLE.wearOnly({});__STYLE.tryOn('${id}');__STYLE.yaw(${/satchel/.test(id) ? .6 : -.35})`); await pg.waitForTimeout(/island|gold|snk_red|pink|denim/.test(id) ? 2600 : 900);
+for (const id of ids) { if (only && !only.test(id)) continue; const back = /hoodie_pink|jacket_denim|bandana|satchel$|sweater|pants_cargo|helmet/.test(id);
+  await ev(`__STYLE.wearOnly({});__STYLE.tryOn('${id}');__STYLE.yaw(${/satchel/.test(id) ? .6 : -.35})`); await pg.waitForTimeout(n++ < 3 ? 3500 : 1000);
   await pg.screenshot({ path: `${out}/i-${id}.png`, clip });
   if (back) { await ev("__STYLE.yaw(2.6)"); await pg.waitForTimeout(500); await pg.screenshot({ path: `${out}/i-${id}-back.png`, clip }); } }
 const LOOKS = [{ top: 'tee_stripe', bottom: 'shorts_navy', shoes: 'snk_white', hat: 'cap_red', face: 'shades', bag: 'satchel' }, { top: 'jacket_denim', bottom: 'pants_denim', shoes: 'snk_red', hat: 'straw_gold', face: 'shades_pink', neck: 'scarf_blue' }, { top: 'hoodie_pink', bottom: 'shorts_gold', shoes: 'boots_brown', hat: 'beanie' }];

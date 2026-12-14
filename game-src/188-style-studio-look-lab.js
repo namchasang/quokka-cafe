@@ -57,11 +57,11 @@ const CATS=[['k2','Outfit sets',[]],['top','Tops',['top']],['bottom','Bottoms',[
 // Outfit sets for the new Kip (part 188-kipsets): whole looks, free to try and wear in the Look Lab. D.set = the set Kip wears in the game
 // ('everyday' = his scarf and apron); null = the older clothes below, which still fit only the older Kip body.
 const K2I=[['everyday','neck','Everyday Kip','His red scarf and the café apron.',{scarf:'#C8553D',scarfTrim:'#F3EBDD'}],
- ['island','top','Island Vibes · made in Blender','Flower straw hat, hibiscus shirt, palm tee, khaki shorts, blue sneakers.',{top:{k:'shirt',c:'#2a66c8',pat:'hibiscus',trim:'#ffffff',c2:'#f6f4ee'}}],
+ ['island','top','Island Vibes','Flower straw hat, hibiscus shirt, palm tee, khaki shorts, blue sneakers.',{top:{k:'shirt',c:'#2a66c8',pat:'hibiscus',trim:'#ffffff',c2:'#f6f4ee'}}],
  ['barista','top','Barista','The apron and a fresh cup, steam and all.',{top:{k:'tank',c:'#F3EBDD',pat:'plain',trim:'#8FA98A'}}],
- ['daytrip','top','Island Day Trip','Straw hat, striped tee and a satchel.',{top:{k:'tee',c:'#F6F1E4',pat:'stripes',trim:'#4F7F8C'}}],
- ['camp','top','Camping','Beanie, puffer vest, backpack and bedroll.',{top:{k:'jacket',c:'#D9822B',pat:'plain',trim:'#B5651D',c2:'#AD8259'}}],
- ['brick','top','Brick Town','Hard hat and hi-vis vest.',{top:{k:'tank',c:'#F28C28',pat:'stripes',trim:'#EDEFEA'}}]].map(r=>({k2:true,sid:r[0],id:'k2_'+r[0],slot:r[1],name:r[2],note:r[3],patch:r[4],price:{c:0},tag:'k2'}));
+ ['daytrip','top','Island Day Trip','Straw hat, striped tee, shorts, satchel and sandals.',{top:{k:'tee',c:'#F6F1E4',pat:'stripes',trim:'#4F7F8C'}}],
+ ['camp','top','Camping','Beanie, puffer vest, cargo pants, boots, backpack and bedroll.',{top:{k:'jacket',c:'#D9822B',pat:'plain',trim:'#B5651D',c2:'#AD8259'}}],
+ ['brick','top','Brick Town','Hard hat, hi-vis vest, jeans and work boots.',{top:{k:'tank',c:'#F28C28',pat:'stripes',trim:'#EDEFEA'}}]].map(r=>({k2:true,sid:r[0],id:'k2_'+r[0],slot:r[1],name:r[2],note:r[3],patch:r[4],price:{c:0},tag:'k2'}));
 K2I.forEach(i=>BY[i.id]=i);const KS=()=>window.__KIPSETS;
 let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null],set:'everyday'};
 try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=Object.assign(D,j);}catch(e){}
