@@ -30965,6 +30965,112 @@ if(KOOKA.on)(()=>{try{
           b.head.rotation.x+=(Math.sin(b.ph*.7)*.08-b.head.rotation.x)*Math.min(1,dt*5);b.jaw.rotation.x*=.8;b.body.position.y=.17;b.tail.rotation.x=.75+Math.sin(b.ph*1.3)*.06;}});});}
   /* the ⏰ morning hint, once per save, the first time a family calls near Kip */
 }catch(e){console.error('kooka',e);}})();
+/* ===== Cozy cinematic look (Paul, 14 Dec 2026: 'ลองกับฉากจริงในเกม' + 'ขอดูทุก map หลักที่เปิดตอนนี้') =====
+   Look Lab: ?cozy (remembered on the device as qc-cozy until ?nocozy). COZY_LIVE=false. window.__COZY
+   Eight switches on the real game, every map, in a small panel (the clapper button on the left edge):
+   sunset (the day cycle is drawn at 17:36 with a low sun, the save's clock is untouched), soft (more sky fill, warm bounce),
+   grade (warm colour grade + vignette), shadow (soft/hard shadow map), ao (screen-space ambient occlusion from depth),
+   fog (warm depth haze; off = the game's fog pushed away), dof (depth of field round Kip), cam (low slow drifting camera).
+   The game draws straight to the screen (no post pass) on the toon look; with a switch on, this part draws the frame into
+   its own target with a depth texture and adds one or two full-screen passes. With every switch off the game draws as before. */
+var COZY_LIVE=false;
+const COZY=(function(){const q=location.search+location.hash;
+  try{if(/[?&#]nocozy\b/.test(q))localStorage.removeItem('qc-cozy');else if(/[?&#]cozy\b/.test(q))localStorage.setItem('qc-cozy','1');}catch(e){}
+  let lab=false;try{lab=localStorage.getItem('qc-cozy')==='1';}catch(e){}
+  return{on:(COZY_LIVE||lab)&&!/[?&#]nocozy\b/.test(q)};})();
+window.__COZY=COZY;
+if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
+  const DEF={sunset:true,soft:true,grade:true,shadow:true,ao:true,fog:true,dof:true,cam:false};
+  const S0=Object.assign({},DEF);try{Object.assign(S0,JSON.parse(localStorage.getItem('qc-cozy-s')||'{}'));}catch(e){}
+  COZY.S=S0;COZY.hold=false;COZY.HOUR=17.6;
+  const on=k=>!COZY.hold&&!!S0[k];COZY.is=on;
+  /* ---------- light: the day cycle drawn at sunset, softer fill ---------- */
+  {const _at=applyTime;applyTime=function(){
+    if(!on('sunset')&&!on('soft'))return _at.apply(this,arguments);
+    const t0=S.time;if(on('sunset'))S.time=COZY.HOUR*60;try{_at.apply(this,arguments);}finally{S.time=t0;}
+    try{if(on('sunset')){/* a low sun from the side: long shadows */sun.position.set(player.x-11,6,player.z+7.5);sun.target.position.set(player.x,0,player.z);sun.color.lerp(_c.setRGB(1,.72,.46),.6);sun.intensity*=1.18;hemi.intensity*=1.6;hemi.color.lerp(_c.setRGB(1,.8,.74),.45);}
+      if(on('soft')){hemi.intensity*=1.3;sun.intensity*=.93;hemi.groundColor.lerp(_c.set(on('sunset')?0xb98a78:0xb8a888),.5);}}catch(e){}};}
+  const _c=new THREE.Color();
+  /* ---------- shadows: soft (the game's own) or hard ---------- */
+  let shSoft=true;
+  function shadowType(soft){if(soft===shSoft)return;shSoft=soft;renderer.shadowMap.type=soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
+    try{if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}catch(e){}
+    scene.traverse(o=>{const m=o.material;if(!m)return;if(Array.isArray(m))m.forEach(x=>x.needsUpdate=true);else m.needsUpdate=true;});renderer.shadowMap.needsUpdate=true;}
+  /* ---------- post passes ---------- */
+  const dT=new THREE.DepthTexture(2,2);dT.type=THREE.UnsignedIntType;
+  const rtA=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthTexture:dT});
+  try{rtA.texture.encoding=renderer.outputEncoding;}catch(e){}
+  const rtB=new THREE.WebGLRenderTarget(2,2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false});
+  const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qScene=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);quad.frustumCulled=false;qScene.add(quad);
+  const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const aoMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,extensions:{derivatives:true},
+    uniforms:{tDiffuse:{value:rtA.texture},tDepth:{value:dT},nf:{value:new THREE.Vector2(.1,200)},thf:{value:1},aspect:{value:1},R:{value:.55},K:{value:2.3}},vertexShader:VS,
+    fragmentShader:['precision highp float;uniform sampler2D tDiffuse,tDepth;uniform vec2 nf;uniform float thf,aspect,R,K;varying vec2 vUv;',
+    'vec3 vp(vec2 uv){float d=texture2D(tDepth,uv).x;float z=(nf.x*nf.y)/((nf.y-nf.x)*d-nf.y);return vec3((uv*2.-1.)*vec2(thf*aspect,thf)*-z,z);}',
+    'void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float d0=texture2D(tDepth,vUv).x;if(d0>.99995){gl_FragColor=vec4(c,1.);return;}',
+    'vec3 p=vp(vUv);vec3 n=normalize(cross(dFdx(p),dFdy(p)));float ns=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float occ=0.;',
+    'for(int i=0;i<12;i++){float fi=float(i);float r=R*sqrt((fi+.5)/12.);float a=ns+fi*2.399963;vec2 o=vec2(cos(a)/aspect,sin(a))*r/(-p.z*thf*2.);',
+    'vec3 v=vp(vUv+o)-p;float d2=dot(v,v)+1e-4;occ+=max(dot(n,v)/sqrt(d2)-.14,0.)*max(1.-d2/(R*R*2.5),0.);}',
+    'float ao=clamp(1.-occ/12.*K,0.,1.);ao=mix(1.,ao,smoothstep(90.,40.,-p.z));gl_FragColor=vec4(c*mix(vec3(.5,.44,.56),vec3(1.),ao),1.);}'].join('\n')});
+  const fin=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,
+    uniforms:{tDiffuse:{value:rtA.texture},tDepth:{value:dT},res:{value:new THREE.Vector2(2,2)},nf:{value:new THREE.Vector2(.1,200)},focus:{value:20},dofOn:{value:0},gradeOn:{value:0},hazeOn:{value:0},
+      maxBlur:{value:6},warm:{value:0},tint:{value:new THREE.Vector3(1,1,1)},haze:{value:new THREE.Vector3(1,.8,.6)},hz:{value:new THREE.Vector3(18,.016,.5)}},vertexShader:VS,
+    fragmentShader:['precision highp float;uniform sampler2D tDiffuse,tDepth;uniform vec2 res,nf;uniform float focus,dofOn,gradeOn,hazeOn,maxBlur,warm;uniform vec3 tint,haze,hz;varying vec2 vUv;',
+    'float lz(vec2 uv){float d=texture2D(tDepth,uv).x;return (nf.x*nf.y)/(nf.y-(nf.y-nf.x)*d);}',
+    'void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float z=lz(vUv);',
+    'if(dofOn>.5){float coc=clamp((abs(z-focus)-focus*.2)/(focus*1.1),0.,1.)*maxBlur;if(coc>.4){vec3 acc=c;for(int i=0;i<18;i++){float fi=float(i);float r=sqrt((fi+.5)/18.)*coc;float a=fi*2.399963;acc+=texture2D(tDiffuse,vUv+vec2(cos(a),sin(a))*r/res).rgb;}c=acc/19.;}}',
+    'if(hazeOn>.5){float h=(1.-exp(-max(z-hz.x,0.)*hz.y))*hz.z;c=mix(c,haze,h);}',
+    'if(gradeOn>.5){vec3 l=pow(max(c,0.),vec3(2.2));l*=1.1;l*=mix(vec3(1.),tint,warm*.3);l*=mix(vec3(1.03,1.,.96),vec3(1.07,1.,.9),warm);',
+    'float lum=dot(l,vec3(.2126,.7152,.0722));l=mix(vec3(lum),l,1.08-.1*warm);l+=vec3(.012,.006,.022)*(1.-smoothstep(0.,.3,lum));',
+    'l=mix(l,l*l*(3.-2.*l),.12);c=pow(clamp(l,0.,1.),vec3(1./2.2));c*=mix(.84,1.,smoothstep(.98,.34,length(vUv-.5)));}',
+    'gl_FragColor=vec4(c,1.);}'].join('\n')});
+  COZY.ao=aoMat;COZY.fin=fin;
+  const sz=new THREE.Vector2(),kp=new THREE.Vector3(),fogKeep={n:null,f:null,over:false},HZ=new THREE.Color();
+  const R0=renderer.render;let tC=0,camBase=null,camLast=performance.now();
+  function camTick(){const now=performance.now(),dt=Math.min(.1,(now-camLast)/1000);camLast=now;const c=on('cam')&&running&&!overlay;
+    if(c){if(!camBase)camBase={yaw:yawT,zm:zm,dir:CAM_DIR.clone(),t:0};camBase.t+=dt;const r=27*Math.PI/180;CAM_DIR.set(0,Math.sin(r),Math.cos(r));
+      yawT=camBase.yaw+Math.sin(camBase.t*.13)*.38;zm+=((.82+Math.sin(camBase.t*.09)*.08)-zm)*(1-Math.exp(-dt*1.5));}
+    else if(camBase){CAM_DIR.copy(camBase.dir);yawT=camBase.yaw;zm=camBase.zm;camBase=null;}}
+  function fogTick(){const f=scene.fog;if(!f||f.near===undefined)return;const off=!on('fog')&&!COZY.hold;
+    if(off){if(!fogKeep.over||f.far<5000){fogKeep.n=f.near;fogKeep.f=f.far;}f.near=9000;f.far=9900;fogKeep.over=true;}
+    else if(fogKeep.over){if(f.far>5000&&fogKeep.f!=null){f.near=fogKeep.n;f.far=fogKeep.f;}fogKeep.over=false;}}
+  renderer.render=function(s,c){
+    if(s!==scene||c!==camera||this.getRenderTarget()!==null)return R0.call(this,s,c);
+    try{camTick();fogTick();shadowType(COZY.hold?true:!!S0.shadow);}catch(e){}
+    const ao=on('ao'),dof=on('dof'),gr=on('grade'),hz=on('fog');
+    if(!(ao||dof||gr||hz)||overlay==='title'||overlay==='slots')return R0.call(this,s,c);
+    this.getDrawingBufferSize(sz);if(rtA.width!==sz.x||rtA.height!==sz.y){rtA.setSize(sz.x,sz.y);rtB.setSize(sz.x,sz.y);}
+    this.setRenderTarget(rtA);R0.call(this,s,c);
+    let src=rtA.texture;const thf=Math.tan(c.fov*Math.PI/360);
+    if(ao){const u=aoMat.uniforms;u.nf.value.set(c.near,c.far);u.thf.value=thf;u.aspect.value=c.aspect;quad.material=aoMat;this.setRenderTarget(rtB);R0.call(this,qScene,qCam);src=rtB.texture;}
+    const u=fin.uniforms;u.tDiffuse.value=src;u.res.value.copy(sz);u.nf.value.set(c.near,c.far);
+    kp.set(MIR?-camTarget.x:camTarget.x,camTarget.y,camTarget.z);u.focus.value=c.position.distanceTo(kp);
+    u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||3.2)*sz.y/720;
+    const ss=on('sunset');u.warm.value=ss?1:.3;try{u.tint.value.copy(post.uniforms.tint.value);}catch(e){}
+    try{HZ.copy(scene.fog.color);if(ss)HZ.lerp(_c.setRGB(1,.74,.52),.55);u.haze.value.set(HZ.r,HZ.g,HZ.b);u.hz.value.set(u.focus.value*1.15,COZY.hazeD||.02,ss?.5:.36);}catch(e){}
+    quad.material=fin;this.setRenderTarget(null);R0.call(this,qScene,qCam);};
+  /* ---------- the panel ---------- */
+  const st=document.createElement('style');
+  st.textContent='#cozyBtn{position:fixed;z-index:70;left:calc(env(safe-area-inset-left,0px) + 8px);top:42%;width:44px;height:44px;border-radius:50%;border:3px solid #a8703f;background:radial-gradient(circle at 50% 40%,#fdf6e7,#ecd9b3);box-shadow:0 3px 0 #6e4220,0 4px 10px rgba(0,0,0,.25);font-size:20px;padding:0;cursor:pointer;touch-action:manipulation}'+
+    '#cozyP{position:fixed;z-index:70;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(42% + 50px);width:208px;max-height:52vh;overflow:auto;background:#fdf6e7;border:3px solid #a8703f;border-radius:14px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.3);font:500 13px/1.25 Kanit,system-ui,sans-serif;color:#4a3020}'+
+    '#cozyP[hidden]{display:none}#cozyP b{display:block;font-size:13px;margin:0 2px 6px}#cozyP .r{display:flex;gap:6px;margin-bottom:6px}'+
+    '#cozyP button{font:inherit;color:inherit;border:2px solid #d9c39a;background:#fffaf0;border-radius:9px;padding:6px 8px;min-height:34px;cursor:pointer;touch-action:manipulation}'+
+    '#cozyP .r button{flex:1;padding:6px 2px;border-color:#a8703f}#cozyP .t{display:block;width:100%;text-align:left;margin-bottom:5px}'+
+    '#cozyP .t[aria-pressed="true"]{background:#e8893a;border-color:#e8893a;color:#fff}#cozyP .h{background:#7a4e2d;color:#fdf6e7;user-select:none;-webkit-user-select:none;touch-action:none}'+
+    'body.studio #cozyBtn,body.studio #cozyP{display:none}';
+  document.head.appendChild(st);
+  const btn=document.createElement('button');btn.id='cozyBtn';btn.type='button';btn.textContent='🎬';btn.title='Cozy look lab';document.body.appendChild(btn);
+  const P=document.createElement('div');P.id='cozyP';P.hidden=true;document.body.appendChild(P);
+  const NAMES=[['sunset','แสงพระอาทิตย์ตก'],['soft','แสงธรรมชาตินุ่ม'],['grade','โทนสีอุ่น'],['shadow','เงานุ่ม'],['ao','เงาตามซอกมุม (AO)'],['fog','หมอกบรรยากาศ'],['dof','หน้าชัดหลังเบลอ'],['cam','กล้องแบบหนัง']];
+  P.innerHTML='<b>Cozy Look Lab</b><div class="r"><button data-a="1">เปิดหมด</button><button data-a="0">ปิดหมด</button></div><button class="t h" data-h="1">กดค้าง = แบบเดิม</button>'+NAMES.map(n=>'<button class="t" data-k="'+n[0]+'">'+n[1]+'</button>').join('');
+  function paint(){P.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S0[b.dataset.k]?'true':'false'));try{localStorage.setItem('qc-cozy-s',JSON.stringify(S0));}catch(e){}}
+  COZY.set=function(o){Object.assign(S0,o);paint();};
+  [btn,P].forEach(el=>['pointerdown','pointerup','touchstart','mousedown','click','wheel'].forEach(n=>el.addEventListener(n,e=>e.stopPropagation())));
+  btn.addEventListener('click',()=>{P.hidden=!P.hidden;});
+  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S0[b.dataset.k]=!S0[b.dataset.k];paint();}else if(b.dataset.a){const v=b.dataset.a==='1';NAMES.forEach(n=>{if(n[0]!=='cam'||!v)S0[n[0]]=v;});paint();}});
+  const hb=P.querySelector('[data-h]');hb.addEventListener('pointerdown',e=>{e.preventDefault();COZY.hold=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>{COZY.hold=false;}));hb.addEventListener('contextmenu',e=>e.preventDefault());
+  paint();
+})();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);

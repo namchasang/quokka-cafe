@@ -291,4 +291,5 @@
 188-serpentine-quests.js
 188-camper.js
 188-kookaburra.js
+188-cozy-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
