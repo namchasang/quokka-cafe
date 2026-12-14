@@ -95,10 +95,13 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     const C=EDGEMAP.make({id:'sdam',cx:4110,half:50,title:'Serpentine · Dam Lookout',eb:'The reservoir in the hills',bg:'#2f6a8a',palette:GREEN,sea:true,WL:-1.4,arrive:[-40,0],
       hAt:(lx,lz)=>{if(lx<DAMX-4)return 2+.3*Math.sin(lz*.1);if(lx<DAMX)return 2;const d=Math.hypot((lx-18)/1.1,lz/1.4)-30;return d<0?Math.max(-2.6,d*.2):Math.min(2.8,.15+d*.35);},
       paths:[{pts:[[-46,0],[DAMX-2,0]],w:1.6},{pts:[[-20,0],[DAMX-1,-16]],w:1.4}],
-      trees:scatter(51,70,['gum','pep','wattle'],(x,z)=>x>DAMX-6&&Math.hypot((x-18)/1.1,z/1.4)<34||Math.abs(z)<4&&x<-10,.8),fol:{tuft:.4,flower:.2,bush:.3,tree:0},life:{gull:2,pelican:2,flock:2,kayak:2},
-      build:(R,C)=>{/* fresh water: no floating kelp rafts or sea rocks from Water Life (Paul, 13 Dec 2026: 'แก้แผ่นน้ำตาลด้วย') */try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl&&wl.setLayer){wl.setLayer('kelp',false);wl.setLayer('searocks',false);}}catch(e){}
+      trees:scatter(51,70,['gum','pep','wattle'],(x,z)=>x>DAMX-6&&Math.hypot((x-18)/1.1,z/1.4)<34||Math.abs(z)<4&&x<-10||Math.abs(x-(DAMX-2))<5/* never on the dam wall crest */||Math.abs(x+30)<5.5&&Math.abs(z+12)<5/* nor through the Kayak Hire roof */,.8),fol:{tuft:.4,flower:.2,bush:.3,tree:0},life:{gull:2,pelican:2,flock:2,kayak:2},
+      build:(R,C)=>{/* a reservoir is fresh water (Paul, 13 Dec 2026: 'แก้แผ่นน้ำตาลด้วย'): no sea kelp rafts, sea rocks (the brown flat pieces on the water, Paul's screenshot 13 Dec 2026), jellyfish, stingrays or starfish */
+        try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl)['kelp','searocks','jellyfish','stingray','shells'].forEach(n=>wl.setLayer(n,false));}catch(e){}
         /* the dam wall: a long curved concrete face with a road on top */for(let z=-34;z<=34;z+=2){C.bx(R,4,3.4,2.1,'#c8c2b4',DAMX-2,-1.6,z);}C.deck(DAMX-4,-35,DAMX,35,.12);
-        {const m=C.planks(6,4,'#a8804e','#6e4e2e');C.bx(R,6,.2,4,m,DAMX+1,.1,2);C.deck(DAMX,0,DAMX+4,4,.15);[DAMX-1.9,DAMX+3.9].forEach(x=>C.bx(R,.1,.9,4,'#6e4e2e',x,.55,2));}
+        {const m=C.planks(6,4,'#a8804e','#6e4e2e');C.bx(R,6,.2,4,m,DAMX+1,.1,2);C.deck(DAMX,0,DAMX+4,4,.15);[DAMX-1.9,DAMX+3.9].forEach(x=>C.bx(R,.1,.9,4,'#6e4e2e',x,.55,2));
+          /* piles under the part of the lookout deck that stands out over the water, and rails along its two water sides */
+          [[DAMX+.6,.3],[DAMX+.6,3.7],[DAMX+3.7,.3],[DAMX+3.7,3.7]].forEach(([x,z])=>C.cy(R,.13,3,'#5e4430',x,-1.45,z,.15));C.bx(R,4,.9,.1,'#6e4e2e',DAMX+2,.55,3.95);C.bx(R,4,.9,.1,'#6e4e2e',DAMX+2,.55,.05);}
         C.bld({x:-30,z:-12,rot:0,w:6,d:4,floors:1,style:'cottage',wall:'#d8ccb0',roof:'gable',roofColor:'#4d6a4a',sign:'KAYAK HIRE'});sign(C,-36,4,['SERPENTINE','DAM LOOKOUT'],.2);
         [[DAMX+6,-6],[DAMX+5,8]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,-1.25,z);g.rotation.y=.4+i;R.add(g);const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:i?'#f2c230':'#e8402e'}));m.scale.set(2,.28,.45);g.add(m);});},
       targets:(TT,C)=>{TT.push({x:C.CX-30,z:-9.4,r:1.8,label:'🛶 Kayak race on the reservoir',act:daily('kayak',3,'My arms are done for today. Tomorrow!',()=>race('kayak race'))});

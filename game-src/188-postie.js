@@ -22,6 +22,8 @@ if(POSTIE.on){
         const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
         /* Paul, 13 Dec 2026 ('ย้าย postie ken กับตู้ไปรษณีย์ มาไว้ตรงที่ kip ยืนอยู่'): the seaward corner by the boardwalk, top of the screen (smallest z) */const sea=[[-A,B],[-A,-B]].map(q=>at(q[0],q[1]));return sea.sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
+    if(z==='srp'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.CK){/* Serpentine camp: on the open north-west side of the fire, not in front of the tent (Paul's tent check, 13 Dec 2026: the post box stood in the tent's doorway) */
+      const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;for(const [dx,dz] of [[-4.6,-4.4],[-5.4,-3.6],[-4,-6.4],[-6.2,-5.2]]){const x=f.x+dx,zz=f.z+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz))return[x,zz];}}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
     const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}

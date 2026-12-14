@@ -281,4 +281,7 @@
 188-postie.js
 188-hidehud.js
 188-timbertown-look-lab.js
+188-serpentine-quests.js
+188-camper.js
+188-kookaburra.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

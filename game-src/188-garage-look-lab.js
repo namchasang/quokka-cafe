@@ -48,6 +48,8 @@ function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if
 const GL=typeof GEMLOOK!=='undefined'&&GEMLOOK?GEMLOOK:null;/* part 188-gemlook: cruiser, scooter, conv, sail, coffeeboat, ds1..ds7 and p5 are sculpted in code, no GLB */
 function inst(id,skin,skin2){if(GL&&GL.has(id))return Promise.resolve(GL.make(id,skin));return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
+/* Kip's camper van can be bought here for 5,000 coins (Paul, 13 Dec 2026: 'ซื้อใน Garage 5,000 เหรียญ'); the dealer's camper counts too. Part 188-camper parks it. */
+GAR.ownsVan=()=>{try{return !!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));}catch(e){return false;}};
 // ---------- what is for sale ----------
 const RIDES=[
  {id:'bike',name:'Island bike',col:'#e8584a',free:1,d:'Kip’s own bike from day one: rack, mudguards, bell and a light.'},
@@ -61,7 +63,7 @@ const RIDES=[
  {id:'chopper',name:'Cruiser motorbike',col:'#b8322e',gem:650,d:'Long and low: raked forks, tall bars, white-wall tyres and leather saddlebags. Rides off the island like the big bike.'}];
 RIDES.forEach(r=>r.kind='ride');
 const CARSL=[
- {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
+ {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Kip’s own camper van, 5,000 coins (the story price). It waits at Fremantle Station: drive it to Serpentine Falls, park at the camp and rest in it. Decorate the bedroom inside.'},
  {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot. Drives like the Wren City Hatch on the mainland once the mainland roads open.'},
  {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'},
  {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack. Drives like the Wren City Hatch.'},
@@ -228,7 +230,7 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+' · '+(p.free?'free':paintOwn(p)?'✓':p.coin?COINI+' '+p.coin:GEMI+' '+p.gem)+'</button>').join('')+'</div>';
       if(!paintOwn(P))B.push(P.coin?'<button data-a="pbuy"'+((S.coins||0)<P.coin?' disabled':'')+'>Paint it · '+COINI+' '+P.coin+'</button>':'<button disabled>'+GEMI+' '+P.gem+' · gems coming soon</button>');}
     h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
-    B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else B.push('<button disabled>In the story · chapter 11</button>');}
+    B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else if(GAR.ownsVan())B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');else B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin.toLocaleString()+'</button>');}
   else if(KK==='dk'){const n=invN(it.k);h='<h3>'+it.ic+' '+it.name+'</h3><p>'+(it.room?'Furniture for the room inside your Quokka Shed at the farm.':'For the Café Builder: bought pieces go into storage and are placed free from the 📦 Stored tab.')+(n?' You have '+n+' in storage.':'')+'</p>';B.push('<button data-a="dkbuy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');}
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
@@ -251,7 +253,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
   if(a==='free'){S.ownBike='cruiser';G0().look='bike';toast('Your island bike is ready. Press B or the ride button to hop on.',3);}
-  if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}toast('Bought the '+sel.name+'!',2.4);}
+  if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}if(sel.id==='van'){if(GAR.ownsVan()){S.coins+=sel.coin;return;}G0().van=1;S.cars=S.cars||{retro:1};S.cars.camper=1;S.camper=S.camper||{at:'fre'};}
+    toast(sel.id==='van'?'Bought the '+sel.name+'! It’s parked at Fremantle Station: drive it to Serpentine Falls from there.':'Bought the '+sel.name+'!',sel.id==='van'?4.5:2.4);}
   if(a==='use'){G0().look=sel.id;GAR.trial=null;}
   if(a==='try'){GAR.trial=GAR.trial===sel.id?null:sel.id;if(GAR.trial&&!S.ownBike)toast('Test ride: get the free island bike first to hop on.',3);}
   if(a==='inside')inside=!inside;
