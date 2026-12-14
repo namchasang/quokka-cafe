@@ -9,7 +9,6 @@ function buildTargets(){const T=[];const ph=phase();
   if(ph==='explore'&&S.quest===1)SHELLS.forEach((s,i)=>{if(!S.shells[i])T.push({x:s.x,z:s.z,r:1.05,label:'Pick up shell',act:()=>pickShell(i)});});
   wilds.forEach(q=>T.push({x:q.x,z:q.z,r:1.1,label:'Say hi',act:()=>hiQuokka(q)}));
   BIZ.forEach(b=>{const st=bizState(b.id),L=LOTS[b.id];T.push({x:L.x,z:L.z+1.25,r:1.5,label:st.own?(st.till?'Collect '+st.till+' coins':b.short):'For sale \u00b7 '+b.price+' coins',act:()=>openBiz(b.id)});});
-  T.push({x:BEACH.x,z:BEACH.z+1.1,r:1.6,label:'Lie in the hammock',act:lieDown});
   T.push({...IW(7.4,2.2),r:1.4,label:player.bike?'Park bike':'Ride bike',act:()=>{player.bike=!player.bike;if(player.bike&&!S.rodeBike){S.rodeBike=true;toast('Riding! Twice as fast. Press the action button to hop off.');}}});
   PLOTS.forEach((pl,i)=>{const st=S.plots[i];const tx=pl.x,tz=pl.z+1.05;if(!st){T.push({x:tx,z:tz,r:.95,label:'Plant seeds',act:()=>openPlant(i)});return;}const C=CROPS[st.k];
     if(st.g>=C.days)T.push({x:tx,z:tz,r:.95,label:'Harvest '+C.name,act:()=>harvest(i)});else if(!st.w)T.push({x:tx,z:tz,r:.95,label:'Water '+C.name,act:()=>waterPlot(i)});else T.push({x:tx,z:tz,r:.95,label:C.name+' · day '+st.g+'/'+C.days,disabled:true});});

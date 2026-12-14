@@ -41,7 +41,7 @@ if(WPZ.on)(()=>{
     const sl=new THREE.Mesh(new THREE.BoxGeometry(DEP,1.2,WID),[M('#bfae8c'),M('#bfae8c'),new THREE.MeshLambertMaterial({map:tx}),M('#bfae8c'),M('#bfae8c'),M('#bfae8c')]);sl.position.y=-.6;sl.receiveShadow=true;G.add(sl);
     [-1,1].forEach(sd=>{const k=new THREE.Mesh(new THREE.BoxGeometry(DEP,.16,.28),M('#f0e8d6'));k.position.set(0,.04,sd*(WID/2-.14));k.receiveShadow=true;G.add(k);});
     const ro=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.5,DEP/2-.5),40),new THREE.MeshLambertMaterial({map:roseTex()}));ro.rotation.x=-Math.PI/2;ro.position.set(0,.012,0);ro.receiveShadow=true;G.add(ro);
-    slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;
+    slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;try{localStorage.setItem('qc-wpz-ib',JSON.stringify({c:c0,u:[ux,uz],dep:DEP,wid:WID}));}catch(e){}/* the Island Builder draws it too */
     /* the boardwalk's rope posts and ropes stop at the paving (Paul, 13 Dec 2026: 'เอารั้วของทางเดินไม้ wharf ที่ซ้อนกับพื้นของ wharf plaza ออก') */
     try{const WR=__WHARF2.W&&__WHARF2.W.root;if(WR){WR.updateMatrixWorld(true);const v=new THREE.Vector3();let n=0;
       WR.traverse(o=>{if(!o.isMesh||!o.geometry)return;const g=o.geometry,P=g.parameters||{};

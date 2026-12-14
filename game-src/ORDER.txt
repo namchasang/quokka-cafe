@@ -234,6 +234,7 @@
 188-garage-look-lab.js
 188-cafebuilder-look-lab.js
 188-cafemenu.js
+188-cafe-hammock.js
 188-howto-look-lab.js
 188-brickquests.js
 188-freo-ticketoffice.js
@@ -245,6 +246,7 @@
 188-qlock.js
 188-rod-from-gus.js
 188-gofish-quest.js
+188-woodquest.js
 188-garden-quest.js
 188-hud2-look-lab.js
 188-fixcam.js

@@ -35,7 +35,7 @@ if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
   function build(c){c=c||cfg();const p=place(c),len=Math.max(LEN,JETTY.x2-JETTY.x1+2)+(c.dl||0);if(!fits(p,len))return false;
     const stop=(x,z)=>{try{if(IBMAP.landD(x,z)>4.6)return true;const m=IBMAP.toMap(x,z);if(IBMAP.onPathMap(m[0],m[1],.1))return true;}catch(e){}try{return _bl0?_bl0(x,z):false;}catch(e){return false;}};
     const W=WHARF_ENGINE.create({gammaOut:true,heightAt:H,seaLevel:sea(),mirror:true,seed:7});
-    W.build({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,gulls:5,style:c.st,items:c.it});
+    W.build({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,gulls:5,style:c.st,items:c.it});try{localStorage.setItem('qc-wharf-ib',JSON.stringify({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,style:c.st,items:c.it,sea:sea()}));}catch(e){}/* the Island Builder draws the same wharf (Paul, 14 Dec 2026) */
     W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});if(WHARF2.W)scene.remove(WHARF2.W.root);scene.add(W.root);WHARF2.W=W;WHARF2.p=p;
     /* ferries tie up along the head: the berth side (away from the pontoon), the end face, then further out */
     try{const L=(lx,lz)=>[p.x+lx*Math.cos(p.a)-lz*Math.sin(p.a),p.z+lx*Math.sin(p.a)+lz*Math.cos(p.a)],r=-(c.da||0)*Math.PI/180;

@@ -18,6 +18,13 @@ if(CAFEB.on){
      Paul, 12 Dec 2026 'ทำเลย'): one source for the game, the lab and later the Island Builder */
   const DK=DECOKIT.create({gammaOut:true}),KINDS={};
   Object.keys(DECOKIT.KINDS).forEach(k=>{const K=Object.assign({},DECOKIT.KINDS[k]);if(K.src==='coin')K.shop=1;K.build=(g,c)=>{const q=DK.build(k,c);while(q.children.length)g.add(q.children[0]);};KINDS[k]=K;});
+  /* trees and shrubs from the Island Builder (Paul, 14 Dec 2026: 'เพิ่มหมวดต้นไม้ใน cafe builder ดึง asset ต้นไม้มาจาก island builder'): the same Tree
+     Engine trees the island grows, one shared engine (textures painted once), sizes like the island's foliage. Coins per placement. */
+  if(window.TreeEngine){let TE=null;const TR=[['t_gum','Gum tree','🌳','gum',9.6,6,90,.7],['t_pepper','Peppermint tree','🌳','pep',6.6,4.4,70,.6],['t_islandpine','Island pine','🌲','islandpine',8,5.6,80,.6],
+      ['t_norfolk','Norfolk pine','🌲','norfolk',15.5,9,140,.7],['t_fig','Fig tree','🌳','fig',9.5,6.5,120,.9],['t_palm','Palm tree','🌴','palm',8.4,5.5,90,.5],['t_teatree','Tea tree','🌿','teatree',4.4,3,50,.8],
+      ['t_wattle','Wattle','🌼','wattle',3.6,2.6,40,.8],['t_daisy','Daisy bush','🌸','bush',1.7,1.1,15,.7],['t_saltbush','Saltbush','🌿','saltbush',1,.9,15,.7]];
+    TR.forEach(([k,n,ic,kind,lab,h,p,w],i)=>{KINDS[k]={n,ic,p,def:'#5f8a45',col:[w,w],cat:'trees',tree:1,ring:Math.max(1.1,h*.25),
+      build:(g)=>{try{TE=TE||TreeEngine.create({gammaOut:true,wind:0});TE.plant(kind,0,0,0,(i*977+13)|0,h/lab);const q=TE.build();if(TE.info)TE.info.length=0;q.traverse(m=>{if(m.isMesh){m.castShadow=true;m.__pxSkip=1;}});q.__pxSkip=1;g.add(q);}catch(e){console.warn('cafeb tree',e);}}};});}
   const ringS=k=>(KINDS[k]&&KINDS[k].ring)||1.1;
   /* packs (Paul, 12 Dec 2026): themed sets sold together, cosmetic only. Owned packs in S.cafePacks {id:1}; real-money checkout is not built
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
@@ -107,7 +114,7 @@ if(CAFEB.on){
     (CB2?'<div class="cats"></div>':'')+'<div class="row"></div>';
   const msg=bar.querySelector('.msg'),row=bar.querySelector('.row'),acts=bar.querySelector('.acts'),sws=bar.querySelector('.sws'),cats=bar.querySelector('.cats');
   SW.forEach(c=>{const e=document.createElement('span');e.className='sw';e.style.background=c;e.dataset.c=c;sws.appendChild(e);});
-  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths &amp; floors',stored:'📦 Stored'};let cat='all';
+  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',trees:'🌳 Trees',paths:'🧱 Paths &amp; floors',stored:'📦 Stored'};let cat='all';
   if(cats)cats.innerHTML=Object.keys(CATN).map(c=>'<button data-c="'+c+'">'+CATN[c]+'</button>').join('');
   function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if(K.room)return;/* Quokka Shed furniture is placed in the shed room, not at the café */if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
       const n=CB2?invN(k):0,e=document.createElement('div');e.className='it';e.dataset.k=k;e.innerHTML='<b>'+K.ic+'</b>'+K.n+(n?'<small class="st">📦 '+n+' stored</small>':(K.pack?'<small class="st">'+DECOKIT.PACKS[K.pack].ic+' pack</small>':'<small>'+K.p+' coins</small>'));row.appendChild(e);});
