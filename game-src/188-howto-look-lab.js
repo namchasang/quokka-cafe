@@ -45,7 +45,7 @@ if(HOWTO.on){
   }catch(e){}return T;};
   /* ---------- 3. the chapter ---------- */
   const at=(x,z,label)=>({x,z,label});
-  const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
+  const vanAt=()=>{try{const C=window.__CAMPFISH;const n=C&&C.npc;if(n&&n.x!=null)return at(n.x,n.z,'Marlo’s van · ride to the camp');const r=C&&C.van&&(C.van.root||C.van);if(r&&r.position)return at(r.position.x,r.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};/* CF.npc is {x,z,m}, not a mesh (Paul, 14 Dec 2026: no pin on the Marlo step) */
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. First the café: hire a helper so it runs while you’re out. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
     outro:'That’s the lot! Café, staff, wood, building, decorating, the farm and the map. Fish and boats are waiting whenever you like: come see me. The island is yours to build, Kip. Off you go!',
@@ -54,7 +54,7 @@ if(HOWTO.on){
       /* Paul, 13 Dec 2026: core systems first: hire staff so the café runs while Kip explores, then wood + the Island Builder */
       ['Hire your first café staff at Café HQ (tap your coins at the top right)',{check:()=>(S.staff||0)>0,at:()=>({...IW(0,-1.65),label:'Café HQ · tap your coins'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something on the island with your wood (🏗️ Island Builder by the café)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>{try{const p=IW(-3.6,-.6);return at(p.x,p.z,'🏗️ Island Builder');}catch(e){return null;}}}],
+      ['Build something on the island with your wood (☰ Settings → Play → Island Builder)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>null}],
       /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waited for the Quokka Farm map (back 13 Dec 2026) */
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       /* Paul, 13 Dec 2026 'เปิด': the crop step is back now Quokka Farm is live: plant, water and harvest one crop in the farm */
@@ -85,7 +85,7 @@ if(HOWTO.on){
   const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
   {const _hv=harvest;harvest=function(i){const r=_hv.apply(this,arguments);try{if(curIs(/^Grow a crop/)&&!H().harvested){H().harvested=1;save();}}catch(e){}return r;};}
   function ibCount(){try{const D=IBMAP.doc;if(!D)return null;return['bld','biz','props','trees','paths','roads'].reduce((a,k)=>a+((D[k]||[]).length),0);}catch(e){return null;}}
-  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){const p=IW(-3.6,-.6);
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(false&&zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){/* Paul, 14 Dec 2026: the Island Builder opens from Settings, no tap point by the café */const p=IW(-3.6,-.6);
       T.push({x:p.x,z:p.z,r:2,label:'🏗️ Island Builder · build with your wood ('+woodGet()+')',act:()=>say([{who:'Gus',text:'The Island Builder is where Rottnest grows. Houses and shops cost coins and wood, paths and trees are cheap. Build one thing, then come back.'}],()=>{try{save();}catch(e){}location.href='./lib/engines/editor/player.html?from=game&slot='+SLOT;})});}}catch(e){}return T;};}
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldFree||(S.staff||0)<1||!S.storyIntro||!S.storyIntro['howto:0'])return;h.toldFree=1;save();
     say([{who:'Gus',text:'Your first helper is on the job! Staff take orders, make them and serve while you’re away, and the till keeps filling.'},{who:'Gus',text:'So the café is in good hands, Kip. Off you go and explore: the camp, the farm, and further once the story takes you.'}]);}catch(e){}},1500);

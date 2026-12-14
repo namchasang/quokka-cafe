@@ -64,11 +64,11 @@ const RIDES=[
 RIDES.forEach(r=>r.kind='ride');
 const CARSL=[
  {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Kip’s own camper van, 5,000 coins (the story price). It waits at Fremantle Station: drive it to Serpentine Falls, park at the camp and rest in it. Decorate the bedroom inside.'},
- {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot. Drives like the Wren City Hatch on the mainland once the mainland roads open.'},
- {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'},
- {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack. Drives like the Wren City Hatch.'},
- {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank. Drives like the Wren City Hatch.'},
- {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning. Drives like the Wren City Hatch.'}];
+ {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot.'},
+ {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack.'},
+ {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack.'},
+ {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank.'},
+ {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning.'}];
 CARSL.forEach(r=>r.kind='car');
 /* free paint for every vehicle (Paul, 14 Dec 2026: 'vehicles ให้เลือกสีได้ฟรี'); saved in S.garage.skin[id] */
 const VCOL=[['Island red','#e8584a'],['Coral','#ee7a68'],['Sunny yellow','#f2c63c'],['Mint','#7fcdbf'],['Teal','#1aa6a0'],['Sky','#76b6e6'],['Navy','#2f3f66'],['Lilac','#b9a0e2'],['Pastel pink','#f0a2b8'],['Forest','#3f7f5f'],['Sand','#d9b26b'],['Cream','#efe2c2'],['Charcoal','#3a3a3e'],['White','#f4f4f2']];
@@ -237,7 +237,7 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
   else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
-  else B.push('<button disabled>'+price(it)+(KK==='car'?' · drives once the mainland roads open':' · coming to the island soon')+'</button>');
+  else B.push('<button disabled>'+price(it)+(KK==='car'?' · look only for now':' · look only for now')+'</button>');
   if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
     const PS=PSKIN.filter(p=>p.c.toLowerCase()!==String(it.col).toLowerCase());if(PS.length&&(GL&&GL.has(it.id)||KK!=='boat')){h+='<p style="margin:6px 0 2px;font-weight:600">🖌️ Hand-painted skins · '+GEMI+' 120 each · one skin fits every vehicle and boat</p><div class="chips">'+PS.map(p=>'<button data-pskin="'+p.k+'" class="'+(cur.toLowerCase()===p.c.toLowerCase()?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+p.c+';border:1px solid #0002"></i>'+p.n+(srvOwn('skin_'+p.k)?' ✓':'')+'</button>').join('')+'</div>';
       const pp=pv&&pskinBy(pv);if(pp&&!srvOwn('skin_'+pp.k))B.push('<button data-a="skbuy">Buy the '+pp.n+' skin · '+GEMI+' 120</button>');}}

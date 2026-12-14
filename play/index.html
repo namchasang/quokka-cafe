@@ -2832,7 +2832,7 @@ function weatherTick(dt,t){const W=WEATHERS[(typeof S!=='undefined'&&S.wx)||0];c
   snorks.forEach((sn,i)=>{sn.m.position.y=-.27+Math.sin(t*2+i*1.7)*.04;});
   for(const tr of trees)tr.m.rotation.z=Math.sin(t*1.6+tr.x*.7)*(.01+.055*wxC.wind);
   /* on Rottnest the three gulls fly their own wide loops round the island instead of circling Kip (Paul, 7 Dec 2026) */const islG=camTarget.x<99.5&&camTarget.x>-260;
-  gulls.forEach((g,i)=>{const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
+  gulls.forEach((g,i)=>{/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
     const dx=-Math.sin(a)*rx,dz=Math.cos(a)*rz;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
 
 // ---------- night life: fairy lights, glowing plankton, butterflies ----------
@@ -5680,6 +5680,29 @@ function islandGround(){ISL.tg0=performance.now();
   [[shore,-.12],[foam,-.11],[terrain,0],[waves,-.1]].forEach(([m,y])=>{m.geometry.dispose();m.geometry=new THREE.PlaneGeometry(TWD,THT);m.position.set(TCX,y,TCZ);if(m.material.map)m.material.map.needsUpdate=true;});
   waveMat.uniforms.tD.value.dispose();waveMat.uniforms.tD.value=makeWaveTex();waveMat.uniforms.uB.value.set(TB.x1,TB.z1,TWD,THT);{const s=IW(82,11);waveMat.uniforms.uSurf.value.set(s.x,s.z);}
   clouds.geometry.dispose();clouds.geometry=new THREE.PlaneGeometry(TWD,THT);clouds.position.set(TCX,.19,TCZ);cloudTex.repeat.set(2*TWD/90,1.1*THT/48);}
+// ---------- Quest guidance follows the quest card (Paul, 14 Dec 2026) ----------
+// Paul's screenshots: during the Island life step 'Ride with Marlo…' the card's pin and Take me there pointed at a ready strawberry,
+// and in café hours at 'Café counter'. Now the pin follows the quest the HUD card shows (tracked quest, else the main goal, else the next
+// unfinished one): a story line's own step target wins; when that step has no spot, unrelated chores (café work, harvest, watering)
+// never fill in. Café work (Make / Serve / Café counter) is never a guidance target at all.
+// Also: one Rottnest seagull sits still on the wharf plaza (window.__GULLPERCH, used by part 033) so 'Catch a seagull on camera' can be
+// done, and the dialogue text uses the whole width of the box.
+(()=>{
+  const CAFEJOB=/^(Make |Serve |Café counter)/,CHORE=/^(Harvest |Water )/;
+  function cardQuest(){try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);
+    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){return null;}}
+  const _qt=questTarget;
+  questTarget=function(){const card=cardQuest();
+    if(card&&/^story_/.test(card.id)){let t=null;try{t=trackTarget(card.id);}catch(e){}if(t)return t;
+      const r=_qt.apply(this,arguments);return r&&!CAFEJOB.test(r.label||'')&&!CHORE.test(r.label||'')?r:null;}
+    const r=_qt.apply(this,arguments);return r&&CAFEJOB.test(r.label||'')?null:r;};
+  window.__GUIDECARD={cardQuest};
+  /* the perched gull: on the wharf plaza paving (inland lantern corner), else just in front of the café */
+  window.__GULLPERCH=()=>{try{if(zoneOf(player.x)!=='island')return null;const W=window.__WPZ,sl=W&&W.slab;
+      if(sl){const du=sl.DEP/2-1.1,dv=-(sl.WID/2-1.1);const x=sl.c0[0]+sl.ux*du+sl.vx*dv,z=sl.c0[1]+sl.uz*du+sl.vz*dv;return[x,z,(sl.top||groundY(x,z))+.38];}
+      const p=IW(2.6,4.2);return[p.x,p.z,groundY(p.x,p.z)+.38];}catch(e){return null;}};
+  try{const st=document.createElement('style');st.textContent='#dlg p{max-width:none!important}';document.head.appendChild(st);}catch(e){}
+})();
 // ---------- Island Scale: spread the island out (runs once, before the first frame) ----------
 function islandWarp(){if(ISL.done)return;const t0=performance.now();
   scene.updateMatrixWorld(true);const bx=new THREE.Box3(),inIsl=(x,z)=>x<99.5&&x>-45&&z>-30&&z<40;
@@ -24672,11 +24695,11 @@ const RIDES=[
 RIDES.forEach(r=>r.kind='ride');
 const CARSL=[
  {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Kip’s own camper van, 5,000 coins (the story price). It waits at Fremantle Station: drive it to Serpentine Falls, park at the camp and rest in it. Decorate the bedroom inside.'},
- {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot. Drives like the Wren City Hatch on the mainland once the mainland roads open.'},
- {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'},
- {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack. Drives like the Wren City Hatch.'},
- {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank. Drives like the Wren City Hatch.'},
- {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning. Drives like the Wren City Hatch.'}];
+ {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot.'},
+ {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack.'},
+ {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack.'},
+ {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank.'},
+ {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning.'}];
 CARSL.forEach(r=>r.kind='car');
 /* free paint for every vehicle (Paul, 14 Dec 2026: 'vehicles ให้เลือกสีได้ฟรี'); saved in S.garage.skin[id] */
 const VCOL=[['Island red','#e8584a'],['Coral','#ee7a68'],['Sunny yellow','#f2c63c'],['Mint','#7fcdbf'],['Teal','#1aa6a0'],['Sky','#76b6e6'],['Navy','#2f3f66'],['Lilac','#b9a0e2'],['Pastel pink','#f0a2b8'],['Forest','#3f7f5f'],['Sand','#d9b26b'],['Cream','#efe2c2'],['Charcoal','#3a3a3e'],['White','#f4f4f2']];
@@ -24845,7 +24868,7 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
   else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
-  else B.push('<button disabled>'+price(it)+(KK==='car'?' · drives once the mainland roads open':' · coming to the island soon')+'</button>');
+  else B.push('<button disabled>'+price(it)+(KK==='car'?' · look only for now':' · look only for now')+'</button>');
   if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
     const PS=PSKIN.filter(p=>p.c.toLowerCase()!==String(it.col).toLowerCase());if(PS.length&&(GL&&GL.has(it.id)||KK!=='boat')){h+='<p style="margin:6px 0 2px;font-weight:600">🖌️ Hand-painted skins · '+GEMI+' 120 each · one skin fits every vehicle and boat</p><div class="chips">'+PS.map(p=>'<button data-pskin="'+p.k+'" class="'+(cur.toLowerCase()===p.c.toLowerCase()?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+p.c+';border:1px solid #0002"></i>'+p.n+(srvOwn('skin_'+p.k)?' ✓':'')+'</button>').join('')+'</div>';
       const pp=pv&&pskinBy(pv);if(pp&&!srvOwn('skin_'+pp.k))B.push('<button data-a="skbuy">Buy the '+pp.n+' skin · '+GEMI+' 120</button>');}}
@@ -25223,7 +25246,7 @@ if(HOWTO.on){
   }catch(e){}return T;};
   /* ---------- 3. the chapter ---------- */
   const at=(x,z,label)=>({x,z,label});
-  const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
+  const vanAt=()=>{try{const C=window.__CAMPFISH;const n=C&&C.npc;if(n&&n.x!=null)return at(n.x,n.z,'Marlo’s van · ride to the camp');const r=C&&C.van&&(C.van.root||C.van);if(r&&r.position)return at(r.position.x,r.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};/* CF.npc is {x,z,m}, not a mesh (Paul, 14 Dec 2026: no pin on the Marlo step) */
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. First the café: hire a helper so it runs while you’re out. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
     outro:'That’s the lot! Café, staff, wood, building, decorating, the farm and the map. Fish and boats are waiting whenever you like: come see me. The island is yours to build, Kip. Off you go!',
@@ -25232,7 +25255,7 @@ if(HOWTO.on){
       /* Paul, 13 Dec 2026: core systems first: hire staff so the café runs while Kip explores, then wood + the Island Builder */
       ['Hire your first café staff at Café HQ (tap your coins at the top right)',{check:()=>(S.staff||0)>0,at:()=>({...IW(0,-1.65),label:'Café HQ · tap your coins'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something on the island with your wood (🏗️ Island Builder by the café)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>{try{const p=IW(-3.6,-.6);return at(p.x,p.z,'🏗️ Island Builder');}catch(e){return null;}}}],
+      ['Build something on the island with your wood (☰ Settings → Play → Island Builder)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>null}],
       /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waited for the Quokka Farm map (back 13 Dec 2026) */
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       /* Paul, 13 Dec 2026 'เปิด': the crop step is back now Quokka Farm is live: plant, water and harvest one crop in the farm */
@@ -25263,7 +25286,7 @@ if(HOWTO.on){
   const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
   {const _hv=harvest;harvest=function(i){const r=_hv.apply(this,arguments);try{if(curIs(/^Grow a crop/)&&!H().harvested){H().harvested=1;save();}}catch(e){}return r;};}
   function ibCount(){try{const D=IBMAP.doc;if(!D)return null;return['bld','biz','props','trees','paths','roads'].reduce((a,k)=>a+((D[k]||[]).length),0);}catch(e){return null;}}
-  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){const p=IW(-3.6,-.6);
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(false&&zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){/* Paul, 14 Dec 2026: the Island Builder opens from Settings, no tap point by the café */const p=IW(-3.6,-.6);
       T.push({x:p.x,z:p.z,r:2,label:'🏗️ Island Builder · build with your wood ('+woodGet()+')',act:()=>say([{who:'Gus',text:'The Island Builder is where Rottnest grows. Houses and shops cost coins and wood, paths and trees are cheap. Build one thing, then come back.'}],()=>{try{save();}catch(e){}location.href='./lib/engines/editor/player.html?from=game&slot='+SLOT;})});}}catch(e){}return T;};}
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldFree||(S.staff||0)<1||!S.storyIntro||!S.storyIntro['howto:0'])return;h.toldFree=1;save();
     say([{who:'Gus',text:'Your first helper is on the job! Staff take orders, make them and serve while you’re away, and the till keeps filling.'},{who:'Gus',text:'So the café is in good hands, Kip. Off you go and explore: the camp, the farm, and further once the story takes you.'}]);}catch(e){}},1500);
@@ -29736,7 +29759,7 @@ if(POSTIE.on){
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
-    if(id==='timber'&&!T(()=>EDGES.opened('timber')||(S.edgeOpen&&S.edgeOpen.sjar),false))return false;
+    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{

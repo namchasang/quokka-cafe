@@ -13,7 +13,7 @@ if(POSTIE.on){
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
-    if(id==='timber'&&!T(()=>EDGES.opened('timber')||(S.edgeOpen&&S.edgeOpen.sjar),false))return false;
+    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
