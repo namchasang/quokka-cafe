@@ -22265,8 +22265,8 @@ let cat='k2',tab='all',sel=null,trial=null,trialSet=null;/* trialSet = the new-K
 const say=(t)=>{const b=$('.bub');b.textContent=t;b.style.display='block';b.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260});};
 const TABS=[['all','All'],['casual','Casual'],['beach','Beach'],['adventure','Adventure'],['premium','Premium']];
 function drawCats(){$('.cats').innerHTML='';CATS.forEach(([k,t])=>{const b=document.createElement('button');b.className='cat'+(k===cat?' on':'');b.append(catIcon(k));b.append(t);b.onclick=()=>{cat=k;sel=null;drawAll();};$('.cats').append(b);});
-  /* the last tab is Kip's bag (Paul, 14 Dec 2026: 'อีก tab คือ bag'): it leaves this page and opens the bag panel */
-  {const b=document.createElement('button');b.className='cat';b.append(icon(BY.satchel,64));b.append('Bag');b.onclick=()=>{close();setTimeout(()=>{try{openBag();}catch(e){}},0);};$('.cats').append(b);}}
+  /* no Bag tab here any more (Paul, 14 Dec 2026: ลบปุ่ม bag); the bag stays in Settings and its own panel */
+}
 function drawTabs(){$('.tabs').innerHTML='';if(cat==='k2'){$('.tabs').innerHTML='<b style="padding:8px 6px">Whole outfits · free to try</b>';return;}if(cat==='sets'){$('.tabs').innerHTML='<b style="padding:8px 6px">Saved outfits</b>';return;}TABS.forEach(([k,t])=>{const b=document.createElement('button');b.className='tb'+(k===tab?' on':'');b.textContent=t;b.onclick=()=>{tab=k;drawGrid();drawTabs();};$('.tabs').append(b);});}
 const slotsOf=k=>(CATS.find(c=>c[0]===k)||[0,0,[]])[2];
 function list(){return CAT.filter(i=>slotsOf(cat).includes(i.slot)&&(tab==='all'||(tab==='premium'?!!i.price.g:i.tag===tab&&!i.price.g)));}
