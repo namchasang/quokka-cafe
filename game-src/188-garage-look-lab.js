@@ -49,6 +49,7 @@ const GL=typeof GEMLOOK!=='undefined'&&GEMLOOK?GEMLOOK:null;/* part 188-gemlook:
 function inst(id,skin,skin2){if(GL&&GL.has(id))return Promise.resolve(GL.make(id,skin));return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
 /* Kip's camper van can be bought here for 5,000 coins (Paul, 13 Dec 2026: 'ซื้อใน Garage 5,000 เหรียญ'); the dealer's camper counts too. Part 188-camper parks it. */
+GAR.ownsCar=id=>{try{return !!(AUTH.me&&AUTH.me.owned&&AUTH.me.owned['car_'+id]);}catch(e){return false;}};/* gem cars: the server's word only */
 GAR.ownsVan=()=>{try{return !!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));}catch(e){return false;}};
 // ---------- what is for sale ----------
 const RIDES=[
@@ -67,8 +68,8 @@ const CARSL=[
  {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot.'},
  {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack.'},
  {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack.'},
- {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank.'},
- {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning.'}];
+ {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,camper:1,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank. It waits at Fremantle Station: drive it to Serpentine Falls and sleep in it to fill up your stamina.'},
+ {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,camper:1,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning. It waits at Fremantle Station: drive it to Serpentine Falls and sleep in the trailer to fill up your stamina.'}];
 CARSL.forEach(r=>r.kind='car');
 /* free paint for every vehicle (Paul, 14 Dec 2026: 'vehicles ให้เลือกสีได้ฟรี'); saved in S.garage.skin[id] */
 const VCOL=[['Island red','#e8584a'],['Coral','#ee7a68'],['Sunny yellow','#f2c63c'],['Mint','#7fcdbf'],['Teal','#1aa6a0'],['Sky','#76b6e6'],['Navy','#2f3f66'],['Lilac','#b9a0e2'],['Pastel pink','#f0a2b8'],['Forest','#3f7f5f'],['Sand','#d9b26b'],['Cream','#efe2c2'],['Charcoal','#3a3a3e'],['White','#f4f4f2']];
@@ -134,7 +135,7 @@ let pollT=0;function poll(before){clearInterval(pollT);let n=0;pollT=setInterval
 async function spend(tab,it){const k=it.key||gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
   if(gemBal()<it.gem){toast('Not enough gems yet: '+it.name+' costs '+it.gem+'.',2.6);GAR.tab='gem';sel=GEMP[2];drawAll();stage();return;}
   try{const j=await acRpc('qc_gem_spend',{p_item:k});
-    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}else if(tab==='skin'&&sel){const g=G0();(g.skin||(g.skin={}))[sel.id]=it.c;GAR.pv=null;rideReset();}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':tab==='boat'?'. Take it out at the Main Jetty: talk to Gus.':'!'),3);}
+    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}else if(tab==='skin'&&sel){const g=G0();(g.skin||(g.skin={}))[sel.id]=it.c;GAR.pv=null;rideReset();}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':tab==='boat'?'. Take it out at the Main Jetty: talk to Gus.':tab==='car'?'. It’s parked at Fremantle Station: drive it to Serpentine Falls from there.':'!'),3.5);if(tab==='car'&&j.ok&&!j.already){S.camper=S.camper||{at:'fre'};S.camper.rig=it.id;try{save();}catch(er){}}}
     else toast(j&&j.reason==='gems'?'Not enough gems.':j&&j.reason==='signin'?'Please sign in again.':'Could not buy that right now.',2.6);}
   catch(e){toast('The shop could not be reached. Try again soon.',2.6);}drawAll();if(tab==='skin')stage();}
 function buyPack(it){const url=GEM_LINKS[it.id];if(!url)return;if(!SIGNED()){signIn('Sign in with Google first so the gems land on your account.');return;}
@@ -219,7 +220,7 @@ const invN=k=>(S.cafeInv&&S.cafeInv[k])||0;
 let sel=null,inside=false;
 const price=it=>it.free?'Free':it.coin?COINI+' '+it.coin.toLocaleString():it.gem?GEMI+' '+it.gem:it.aud?'A$'+it.aud:'';
 function drawTabs(){const cur=GAR.tab==='ride'||GAR.tab==='car'?'veh':GAR.tab;Q('.tabs').innerHTML=TABS.map(([k,n])=>'<button data-t="'+k+'" class="'+(cur===k?'on':'')+'">'+n+'</button>').join('');}
-function drawGrid(){Q('.grid').innerHTML=LIST().map(it=>{const k=KD(it),own=k==='ride'?ownsRide(it.id):k==='set'?srvOwn(gKey('deco',it.id)):false,n=k==='dk'?invN(it.k):0;
+function drawGrid(){Q('.grid').innerHTML=LIST().map(it=>{const k=KD(it),own=k==='ride'?ownsRide(it.id):k==='car'&&it.camper?GAR.ownsCar(it.id):k==='set'?srvOwn(gKey('deco',it.id)):false,n=k==='dk'?invN(it.k):0;
   return (it.head?'<h5>'+it.head+'</h5>':'')+'<button class="it'+(sel===it?' on':'')+'" data-id="'+it.id+'">'+(k==='dk'?'<span class="ic">'+it.ic+'</span>':'<img src="'+BASE+'thumbs/'+it.id+'.webp" alt="">')+'<b>'+it.name+'</b><s>'+(own?'✓ Yours':price(it))+(n?' · 📦 '+n:'')+'</s></button>';}).join('');}
 function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pick something to see it on the stand. Drag to turn it.</p>';return;}
   let h='<h3>'+it.name+'</h3><p>'+(it.d||it.note||'')+'</p>';const B=[];
@@ -236,6 +237,8 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='dk'){const n=invN(it.k);h='<h3>'+it.ic+' '+it.name+'</h3><p>'+(it.room?'Furniture for the room inside your Quokka Shed at the farm.':'For the Café Builder: bought pieces go into storage and are placed free from the 📦 Stored tab.')+(n?' You have '+n+' in storage.':'')+'</p>';B.push('<button data-a="dkbuy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');}
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
+  /* camper ute and ute + camper trailer (Paul, 14 Dec 2026: 'camper van, camper ute และ camper trailer สามารถนอนในรถได้เพื่อฟื้น stamina'): bought with gems, driven like Kip's camper van (part 188-camper) */
+  else if(KK==='car'&&it.camper){if(GAR.ownsCar(it.id)){const cur=window.__CAMPER&&__CAMPER.rig&&__CAMPER.rig()===it.id;B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');B.push('<button data-a="rig" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Your camper for the trip':'Take this one camping')+'</button>');}else B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
   else B.push('<button disabled>'+price(it)+(KK==='car'?' · look only for now':' · look only for now')+'</button>');
   if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
@@ -261,6 +264,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(a==='try'){GAR.trial=GAR.trial===sel.id?null:sel.id;if(GAR.trial&&!S.ownBike)toast('Test ride: get the free island bike first to hop on.',3);}
   if(a==='inside')inside=!inside;
   if(a==='skbuy'){const p=GAR.pv&&pskinBy(GAR.pv.c);if(p)spend('skin',{key:'skin_'+p.k,gem:p.gem,name:'the '+p.n+' skin',c:p.c});return;}
+  if(a==='rig'&&sel){S.camper=S.camper||{at:'fre'};S.camper.rig=sel.id;try{save();}catch(er){}toast('🚐 You’ll take the '+sel.name+' camping.',2.4);drawAll();return;}
   if(a==='gbuy'){spend(KD(sel)==='set'?'deco':KD(sel),sel);return;}
   if(a==='dkbuy'){if((S.coins||0)>=sel.coin){S.coins-=sel.coin;S.cafeOwn=S.cafeOwn||{};S.cafeOwn[sel.k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[sel.k]=invN(sel.k)+1;toast('📦 '+sel.name+' is in storage'+(sel.room?' · place it in the Quokka Shed':' · place it from the Café Builder'),2.4);}try{save();}catch(er){}drawAll();return;}
   if(a==='pack'){buyPack(sel);return;}
