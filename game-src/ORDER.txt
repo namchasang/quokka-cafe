@@ -212,6 +212,7 @@
 188-oldbits-off.js
 188-train-onrail.js
 188-style-studio-look-lab.js
+188-kipsets-look-lab.js
 188-rail2-look-lab.js
 188-ride2-look-lab.js
 188-campfun-look-lab.js

@@ -46,7 +46,8 @@ if(ANIME.on)(()=>{
      Big Mick's hard hat wins in Brick Town (C.__hard, set by part 188-brickquests2). Faces: while a line of Kip's own is on screen he looks
      happy (!), curious (?) or unsure (sorry, hmm, ...), otherwise normal; a short happy wave when coins or a quest reward pop up is left for later. */
   let exTxt=null,exE='normal';
-  function kip2Sync(C){if(!C||!C.kip2)return;try{const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
+  function kip2Sync(C){if(!C||!C.kip2)return;const KS=window.__KIPSETS,ks=KS&&KS.cur&&KS.cur();/* an outfit set from the Style Studio Look Lab (part 188-kipsets) wins over S.outfit */
+    if(ks){try{KS.apply(C,ks);}catch(e){}}else try{if(KS)KS.apply(C,null);const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
       const col=o.apron&&o.apron!=='green'&&A[o.apron]&&A[o.apron].col;C.wear({apron:col||true,hat:C.__hard?'hard':(o.hat||null),acc:o.acc||null});}catch(e){}
     try{let e='normal';if(ui.dlg&&!ui.dlg.hidden&&ui.dlgWho.textContent==='Kip'){const tx=ui.dlgTxt.textContent;if(tx!==exTxt){exTxt=tx;
           exE=/sorry|oh no|oops|uh[- ]oh|not sure|nervous|i hope|maybe|\.\.\.|…/i.test(tx)?'shy':/\?\s*$|\bhmm|wonder|\bwho\b|\bwhat\b|\bwhere\b|\bwhy\b/i.test(tx)?'curious':/!|thank|love|great|wow|yes/i.test(tx)?'happy':'normal';}e=exE;}else exTxt=null;

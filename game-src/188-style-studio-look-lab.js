@@ -52,11 +52,20 @@ const CAT=[
  ['bag','satchel_green','Green Satchel','adventure',{c:300},{satchel:'#4a7a4a',strap:'#3a2a1a'},'Room for snacks and maps.'],
 ].map(r=>({slot:r[0],id:r[1],name:r[2],tag:r[3],price:r[4],patch:r[5],note:r[6]}));
 const BY={};CAT.forEach(i=>BY[i.id]=i);
-const CATS=[['top','Tops',['top']],['bottom','Bottoms',['bottom']],['shoes','Shoes',['shoes']],['hat','Hats',['hat']],['acc','Accessories',['face','neck','bag']],['sets','Outfits',[]]];
+const CATS=[['k2','New Kip sets',[]],['top','Tops',['top']],['bottom','Bottoms',['bottom']],['shoes','Shoes',['shoes']],['hat','Hats',['hat']],['acc','Accessories',['face','neck','bag']],['sets','Outfits',[]]];
 // ---------- save ----------
-let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null]};
+// Outfit sets for the new Kip (part 188-kipsets): whole looks, free to try and wear in the Look Lab. D.set = the set Kip wears in the game
+// ('everyday' = his scarf and apron); null = the older clothes below, which still fit only the older Kip body.
+const K2I=[['everyday','neck','Everyday Kip','His red scarf and the café apron.',{scarf:'#C8553D',scarfTrim:'#F3EBDD'}],
+ ['island','top','Island Vibes · made in Blender','Flower straw hat, hibiscus shirt, palm tee, khaki shorts, blue sneakers.',{top:{k:'shirt',c:'#2a66c8',pat:'hibiscus',trim:'#ffffff',c2:'#f6f4ee'}}],
+ ['barista','top','Barista','The apron and a fresh cup, steam and all.',{top:{k:'tank',c:'#F3EBDD',pat:'plain',trim:'#8FA98A'}}],
+ ['daytrip','top','Island Day Trip','Straw hat, striped tee and a satchel.',{top:{k:'tee',c:'#F6F1E4',pat:'stripes',trim:'#4F7F8C'}}],
+ ['camp','top','Camping','Beanie, puffer vest, backpack and bedroll.',{top:{k:'jacket',c:'#D9822B',pat:'plain',trim:'#B5651D',c2:'#AD8259'}}],
+ ['brick','top','Brick Town','Hard hat and hi-vis vest.',{top:{k:'tank',c:'#F28C28',pat:'stripes',trim:'#EDEFEA'}}]].map(r=>({k2:true,sid:r[0],id:'k2_'+r[0],slot:r[1],name:r[2],note:r[3],patch:r[4],price:{c:0},tag:'k2'}));
+K2I.forEach(i=>BY[i.id]=i);const KS=()=>window.__KIPSETS;
+let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null],set:'everyday'};
 try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=Object.assign(D,j);}catch(e){}
-const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}};
+const store=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e){}try{if(KS())KS().id=D.set||null;}catch(e){}};
 const owns=id=>D.own.includes(id)||(BY[id]&&BY[id].price.c===0);
 // ---------- the spec: Kip's cast spec plus what he wears ----------
 function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip));delete sp.look;/* the studio's clothes fit the older Kip body until they are re-made for Kip 2 */const acc=Object.assign({},sp.acc);delete acc.scarf;delete acc.scarfPat;delete acc.scarfTrim;delete acc.satchel;delete acc.strap;delete sp.hat;
@@ -65,9 +74,10 @@ function specFor(wear){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip))
 ST.specFor=specFor;
 // ---------- Kip in the game wears what he owns and wears ----------
 function dressGame(){try{const A=window.__ANIME;if(!A||!A.list)return;const a=A.list.find(x=>x.id==='kip');if(!a||!a.C)return;
-  const old=a.C.root,C=ANIME_CHARS.create(specFor(D.wear),{gammaOut:true});
-  C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.__animeCast=1;
-  C.root.scale.copy(old.scale);C.root.position.copy(old.position);C.root.rotation.copy(old.rotation);C.root.visible=old.visible;
+  const k2=!!D.set&&!!KS();if(k2&&a.C.kip2)return;/* a set on the new Kip: kip2Sync (part 188-anime-cast) dresses him */
+  const old=a.C.root,C=ANIME_CHARS.create(k2?JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip)):specFor(D.wear),{gammaOut:true});try{if(KS())KS().apply(a.C,null);}catch(e){}
+  C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=!o.userData.noShadow;o.receiveShadow=!o.userData.noShadow;}});C.root.__islKeep=1;C.root.__animeCast=1;
+  C.root.scale.setScalar((k2?(typeof KIP2_H!=='undefined'?KIP2_H:1.305):2.3)*.95/(C.spec.h||1.55));C.root.position.copy(old.position);C.root.rotation.copy(old.rotation);C.root.visible=old.visible;
   if(C.hivis&&a.C.hivis)C.hivis.visible=a.C.hivis.visible;(old.parent||scene).add(C.root);if(old.parent)old.parent.remove(old);a.C=C;
   setTimeout(()=>old.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();}),0);}catch(e){console.warn('style dress',e);}}
 ST.dressGame=dressGame;
@@ -166,20 +176,24 @@ ov.innerHTML='<div class="sg"><b>Kip’s Style Studio</b><i>Look good. Feel grea
  '<div class="bub">Tap an item to try it on. Show off your style!</div>';
 document.body.appendChild(ov);
 const $=s=>ov.querySelector(s);
-let cat='top',tab='all',sel=null,trial=null;/* trial = what Kip wears on the podium (a copy of D.wear plus try-ons) */
+let cat='k2',tab='all',sel=null,trial=null,trialSet=null;/* trialSet = the new-Kip set on the podium (null = the older clothes) *//* trial = what Kip wears on the podium (a copy of D.wear plus try-ons) */
 const say=(t)=>{const b=$('.bub');b.textContent=t;b.style.display='block';b.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260});};
 const TABS=[['all','All'],['casual','Casual'],['beach','Beach'],['adventure','Adventure'],['premium','Premium']];
 function drawCats(){$('.cats').innerHTML='';CATS.forEach(([k,t])=>{const b=document.createElement('button');b.className='cat'+(k===cat?' on':'');b.append(catIcon(k));b.append(t);b.onclick=()=>{cat=k;sel=null;drawAll();};$('.cats').append(b);});}
-function drawTabs(){$('.tabs').innerHTML='';if(cat==='sets'){$('.tabs').innerHTML='<b style="padding:8px 6px">Saved outfits</b>';return;}TABS.forEach(([k,t])=>{const b=document.createElement('button');b.className='tb'+(k===tab?' on':'');b.textContent=t;b.onclick=()=>{tab=k;drawGrid();drawTabs();};$('.tabs').append(b);});}
+function drawTabs(){$('.tabs').innerHTML='';if(cat==='k2'){$('.tabs').innerHTML='<b style="padding:8px 6px">Outfit sets for the new Kip · free to try</b>';return;}if(cat==='sets'){$('.tabs').innerHTML='<b style="padding:8px 6px">Saved outfits</b>';return;}TABS.forEach(([k,t])=>{const b=document.createElement('button');b.className='tb'+(k===tab?' on':'');b.textContent=t;b.onclick=()=>{tab=k;drawGrid();drawTabs();};$('.tabs').append(b);});}
 const slotsOf=k=>(CATS.find(c=>c[0]===k)||[0,0,[]])[2];
 function list(){return CAT.filter(i=>slotsOf(cat).includes(i.slot)&&(tab==='all'||(tab==='premium'?!!i.price.g:i.tag===tab&&!i.price.g)));}
 function drawGrid(){const G=$('.grid');G.innerHTML='';G.style.display=cat==='sets'?'block':'';
   if(cat==='sets'){const box=document.createElement('div');box.className='sets';D.sets.forEach((s,i)=>{const r=document.createElement('div');r.className='set';
       r.innerHTML='<b>Outfit '+(i+1)+(s?' · '+Object.keys(s).length+' items':' · empty')+'</b>';
-      const w=document.createElement('button');w.textContent='Wear';w.disabled=!s;w.onclick=()=>{trial=Object.assign({},s);D.wear=Object.assign({},s);store();rebuild();say('Wearing outfit '+(i+1)+'.');};
+      const w=document.createElement('button');w.textContent='Wear';w.disabled=!s;w.onclick=()=>{trialSet=null;D.set=null;trial=Object.assign({},s);D.wear=Object.assign({},s);store();rebuild();say('Wearing outfit '+(i+1)+'.');};
       const sv=document.createElement('button');sv.className='s';sv.textContent='Save here';sv.onclick=()=>{D.sets[i]=Object.assign({},D.wear);store();drawGrid();say('Saved what Kip wears as outfit '+(i+1)+'.');};
       r.append(w,sv);box.append(r);});
     const n=document.createElement('p');n.style.cssText='font-size:12px;color:#7a5a3a;margin:4px 2px';n.textContent='Outfits save the clothes Kip owns and wears now (not try-ons).';box.append(n);G.append(box);return;}
+  if(cat==='k2'){K2I.forEach(it=>{const d=document.createElement('div');d.className='it'+(sel===it.id?' sel':'');d.append(icon(it));
+      if(trialSet===it.sid){const k=document.createElement('span');k.className='ck';k.textContent='✓';d.append(k);}
+      if(D.set===it.sid){const o=document.createElement('span');o.className='own';o.textContent='WEARING';d.append(o);}
+      d.onclick=()=>{sel=it.id;trialSet=it.sid;rebuild();drawGrid();drawCard();};G.append(d);});return;}
   list().forEach(it=>{const d=document.createElement('div');d.className='it'+(sel===it.id?' sel':'');d.append(icon(it));
     if(trial[it.slot]===it.id){const k=document.createElement('span');k.className='ck';k.textContent='✓';d.append(k);}
     if(owns(it.id)){const o=document.createElement('span');o.className='own';o.textContent='OWNED';d.append(o);}else if(it.price.g){const o=document.createElement('span');o.className='gm';o.textContent='💎'+it.price.g;d.append(o);}
@@ -187,6 +201,8 @@ function drawGrid(){const G=$('.grid');G.innerHTML='';G.style.display=cat==='set
 function drawCard(){const it=BY[sel],cv=$('.card canvas'),g=cv.getContext('2d');g.clearRect(0,0,96,96);const try_=$('.bt.try'),buy=$('.bt.buy');
   if(!it){$('.card b').textContent=cat==='sets'?'Outfits':'Pick an item';$('.card i').textContent=cat==='sets'?'Save up to three looks and switch in one tap.':'Every item can be tried on for free.';$('.card .pr').textContent='';try_.disabled=true;try_.textContent='👕 Try On';buy.disabled=true;buy.className='bt buy';buy.textContent='🛒 Buy';return;}
   g.drawImage(icon(it),0,0);$('.card b').textContent=it.name;$('.card i').textContent=it.note;
+  if(it.k2){const pr=$('.card .pr');pr.className='pr';pr.textContent='Free · Look Lab';try_.disabled=false;try_.textContent=trialSet===it.sid?'👕 On Kip now':'👕 Try On';
+    buy.className='bt buy wear';buy.disabled=false;buy.textContent=D.set===it.sid?'✓ Wearing in the game':'Wear in the game';return;}
   const pr=$('.card .pr');pr.className='pr'+(it.price.g?' g':'');pr.textContent=owns(it.id)?'Owned':it.price.g?'💎 '+it.price.g:'🪙 '+it.price.c.toLocaleString();
   const on=trial[it.slot]===it.id;try_.disabled=false;try_.textContent=on?'👕 Take off':'👕 Try On';
   buy.className='bt buy';
@@ -195,15 +211,17 @@ function drawCard(){const it=BY[sel],cv=$('.card canvas'),g=cv.getContext('2d');
   else{buy.disabled=false;buy.textContent='🛒 Buy · '+it.price.c.toLocaleString();}}
 function drawTop(){$('#styCoin').textContent=(S.coins||0).toLocaleString();$('#styGem').textContent='0';}
 function drawAll(){drawCats();drawTabs();drawGrid();drawCard();drawTop();}
-function tryOn(id){const it=BY[id];if(trial[it.slot]===id)delete trial[it.slot];else trial[it.slot]=id;rebuild();drawGrid();drawCard();}
+function tryOn(id){const it=BY[id];if(it.k2){trialSet=it.sid;rebuild();drawGrid();drawCard();return;}const was=trialSet;trialSet=null;if(was)trial=Object.assign({},D.wear);if(trial[it.slot]===id)delete trial[it.slot];else trial[it.slot]=id;rebuild();drawGrid();drawCard();}
 $('.bt.try').onclick=()=>{if(sel)tryOn(sel);};
 $('.bt.buy').onclick=()=>{const it=BY[sel];if(!it)return;
+  if(it.k2){D.set=it.sid;trialSet=it.sid;store();rebuild();drawGrid();drawCard();say('Kip wears '+it.name+' in the game now.');return;}
+  if(D.set){D.set=null;trialSet=null;}
   if(owns(it.id)){if(D.wear[it.slot]===it.id){delete D.wear[it.slot];delete trial[it.slot];}else{D.wear[it.slot]=it.id;trial[it.slot]=it.id;}store();rebuild();drawGrid();drawCard();return;}
   if(it.price.g)return;
   if((S.coins||0)<it.price.c){say('Not enough coins: '+it.name+' costs '+it.price.c.toLocaleString()+'.');return;}
   S.coins-=it.price.c;try{save();}catch(e){}D.own.push(it.id);D.wear[it.slot]=it.id;trial[it.slot]=it.id;store();rebuild();drawAll();say('Bought '+it.name+'! Kip is wearing it.');};
-$('.undo').onclick=()=>{trial=Object.assign({},D.wear);rebuild();drawGrid();drawCard();};
-$('.off').onclick=()=>{slotsOf(cat).forEach(s=>delete trial[s]);rebuild();drawGrid();drawCard();};
+$('.undo').onclick=()=>{trialSet=D.set||null;trial=Object.assign({},D.wear);rebuild();drawGrid();drawCard();};
+$('.off').onclick=()=>{if(cat==='k2')trialSet='everyday';slotsOf(cat).forEach(s=>delete trial[s]);rebuild();drawGrid();drawCard();};
 $('.x').onclick=()=>close();
 // ---------- the 3D podium ----------
 let SC=null,CAM=null,KIP=null,POD=null,yaw=-.35,spin=0,raf=0,lastT=0,drag=null;
@@ -217,11 +235,11 @@ function build(){SC=new THREE.Scene();CAM=new THREE.PerspectiveCamera(28,1,.1,80
   // round wooden podium
   const pm=new THREE.MeshToonMaterial({color:0xd8b08a}),pm2=new THREE.MeshToonMaterial({color:0xb8865a});
   POD=new THREE.Group();const top=new THREE.Mesh(new THREE.CylinderGeometry(.82,.86,.16,48),pm);top.position.y=-.09;const rim=new THREE.Mesh(new THREE.CylinderGeometry(.88,.9,.1,48),pm2);rim.position.y=-.2;POD.add(top,rim);SC.add(POD);}
-function rebuild(){if(!SC)return;if(KIP){SC.remove(KIP.root);KIP.root.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});}
-  KIP=ANIME_CHARS.create(specFor(trial),{gammaOut:true});const k=1.9/(KIP.spec.ah||1.25);KIP.root.scale.setScalar(k);SC.add(KIP.root);}
+function rebuild(){if(!SC)return;if(KIP){try{if(KS())KS().apply(KIP,null);}catch(e){}SC.remove(KIP.root);KIP.root.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});}
+  const k2=!!trialSet&&!!KS();if(k2)KS().preload(trialSet);KIP=ANIME_CHARS.create(k2?JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip)):specFor(trial),{gammaOut:true});const k=1.9/(KIP.spec.ah||1.25);KIP.root.scale.setScalar(k);SC.add(KIP.root);}
 function frame(now){if(!ST.open)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,((now||0)-lastT)/1000)||.016;lastT=now||0;
   const R=renderer,cw=R.domElement.clientWidth||innerWidth,ch=R.domElement.clientHeight||innerHeight,port=cw<ch;
-  if(spin>0){yaw+=dt*2.2;spin-=dt;}if(!drag)yaw+=0;KIP.root.rotation.y=yaw;KIP.update(dt,0);KIP.head.rotation.x+=-.05;
+  if(spin>0){yaw+=dt*2.2;spin-=dt;}if(!drag)yaw+=0;KIP.root.rotation.y=yaw;if(KIP.kip2&&trialSet&&KS())KS().apply(KIP,trialSet);KIP.update(dt,0);KIP.head.rotation.x+=-.05;
   CAM.aspect=cw/ch;const fx=port?.44:.39,fy=port?.27:.5;CAM.setViewOffset(cw,ch,(.5-fx)*cw,(.5-fy)*ch,cw,ch);CAM.fov=port?30:24;CAM.updateProjectionMatrix();
   CAM.position.set(0,1.6,port?10.6:8.6);CAM.lookAt(0,.95,0);
   const ac=R.autoClear;R.setRenderTarget(null);R.autoClear=true;R.render(SC,CAM);R.autoClear=ac;}
@@ -231,10 +249,10 @@ addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012;})
 ov.style.pointerEvents='auto';ov.style.touchAction='none';
 $('.rot').onclick=()=>{spin=Math.PI*2/2.2;};
 // ---------- open / close ----------
-function open(){if(typeof running!=='undefined'&&!running)return;try{hideOverlays();}catch(e){}if(!SC)build();trial=Object.assign({},D.wear);sel=null;
+function open(){if(typeof running!=='undefined'&&!running)return;try{hideOverlays();}catch(e){}if(!SC)build();trial=Object.assign({},D.wear);trialSet=D.set||null;sel=null;
   rebuild();ST.open=true;overlay='sty';ov.hidden=false;renderer.domElement.classList.add('styCv');document.body.classList.add('styOn');drawAll();lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
 function close(){ST.open=false;cancelAnimationFrame(raf);ov.hidden=true;document.body.classList.remove('styOn');if(overlay==='sty')overlay=null;dressGame();}
-ST.open_=open;ST.close=close;ST.D=()=>D;ST.CAT=CAT;ST.coins=n=>{if(n!=null)S.coins=n;return S.coins;};ST.running=()=>typeof running==='undefined'||!!running;/* QA handles */
+ST.open_=open;ST.close=close;ST.trySet=id=>{sel='k2_'+id;trialSet=id;rebuild();drawGrid();drawCard();};ST.wearSet=id=>{D.set=id;trialSet=id;store();rebuild();drawAll();};ST.yaw=v=>{yaw=v;};ST.D=()=>D;ST.CAT=CAT;ST.coins=n=>{if(n!=null)S.coins=n;return S.coins;};ST.running=()=>typeof running==='undefined'||!!running;/* QA handles */
 // ---------- way in (Look Lab): a Style button on the left; ?style opens it once the game runs ----------
 const b=document.createElement('button');b.id='styBtn';b.textContent='👕 Style';b.onclick=open;document.body.appendChild(b);
 setInterval(()=>{const v=(typeof running==='undefined'||running)&&!overlay;b.hidden=!v;},400);

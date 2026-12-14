@@ -341,7 +341,7 @@ function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,
   const smile=grp(head);[-1,1].forEach(sd=>P(new THREE.TorusGeometry(.03,.005,8,16,PI*.85),C.ink,smile,[.03*sd,.112,.259],null,[.35,.5*sd,PI+(sd>0?0:.47)],{flat:true}));bake(smile);
   const moG=sph();moG.scale(.03,.026,.01);const mouthO=one1(moG,flatM('#B5504A'),head,[0,.084,.25],[.45,0,0]);mouthO.visible=false;
   /* hats and face accessories: built the first time they are worn */
-  const dome=()=>new THREE.SphereGeometry(1,28,12,0,PI*2,0,PI/2);const HATS={},ACCS={};let hatK=null,accK=null;
+  const dome=()=>new THREE.SphereGeometry(1,28,12,0,PI*2,0,PI/2);const HATS={},ACCS={};let hatK=null,accK=null,bare=false;
   const HAT={hard(g){P(dome(),'#F4C430',g,[0,.255,0],[.2,.15,.195]);P(new THREE.CylinderGeometry(.215,.215,.014,28),'#F4C430',g,[0,.262,.03],[1,1,1.08]);P(new THREE.BoxGeometry(.03,.02,.3),'#E0A800',g,[0,.4,0],null,null,{noLine:true});},
     beanie(g){P(dome(),'#C8553D',g,[0,.25,-.005],[.2,.15,.19]);P(new THREE.TorusGeometry(.192,.022,10,28),'#F3EBDD',g,[0,.255,-.005],[1,1,.95],[PI/2,0,0]);P(sph(.04),'#F3EBDD',g,[0,.415,-.005]);},
     sun(g,c,b){const h=grp(g,0,.325,0);h.rotation.set(-.12,0,.06);P(new THREE.CylinderGeometry(.27,.27,.012,32),c||'#E3C27A',h);P(new THREE.CylinderGeometry(.12,.135,.1,24),c||'#E3C27A',h,[0,.05,0]);P(new THREE.CylinderGeometry(.137,.139,.03,24),b||C.scarf,h,[0,.022,0],null,null,{noLine:true});bake(h);},
@@ -351,10 +351,12 @@ function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,
   const ACC={shades(g){[-1,1].forEach(sd=>P(sph(),'#2A2A30',g,[.102*sd,.205,.176],[.042,.036,.012],[-.12,.5*sd,0],{noLine:true}));P(new THREE.CylinderGeometry(.006,.006,.12,6),'#2A2A30',g,[0,.212,.2],null,[0,0,PI/2],{noLine:true});},
     flowers(g){for(let i=0;i<9;i++){const a=i/9*PI*2;P(sph(.03),['#E79AB0','#FFFDF6','#F2C230'][i%3],g,[Math.cos(a)*.17,.325+Math.sin(a)*.012,Math.sin(a)*.155-.005],[1,.7,1]);}}};
   function wear(w){w=w||{};
-    if('hat' in w&&w.hat!==hatK){if(hatK&&HATS[hatK])HATS[hatK].visible=false;hatK=HAT[w.hat]?w.hat:null;if(hatK){if(!HATS[hatK]){const g=grp(head);HAT[hatK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;if(x.isMesh){x.castShadow=!x.userData.noShadow;x.receiveShadow=!x.userData.noShadow;}});HATS[hatK]=g;}HATS[hatK].visible=true;}tuft.visible=!hatK;}
+    if('hat' in w&&w.hat!==hatK){if(hatK&&HATS[hatK])HATS[hatK].visible=false;hatK=HAT[w.hat]?w.hat:null;if(hatK){if(!HATS[hatK]){const g=grp(head);HAT[hatK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;if(x.isMesh){x.castShadow=!x.userData.noShadow;x.receiveShadow=!x.userData.noShadow;}});HATS[hatK]=g;}HATS[hatK].visible=true;}}
     if('acc' in w&&w.acc!==accK){if(accK&&ACCS[accK])ACCS[accK].visible=false;accK=ACC[w.acc]?w.acc:null;if(accK){if(!ACCS[accK]){const g=grp(head);ACC[accK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;});ACCS[accK]=g;}ACCS[accK].visible=true;}}
     if('apron' in w){apron.visible=!!w.apron;if(w.apron)apronM.color.copy(k2col(w.apron===true?C.apron:w.apron,true));}
-    if(w.scarf)scarfM.color.copy(k2col(w.scarf,true));}
+    if(w.scarf)scarfM.color.copy(k2col(w.scarf,true));
+    /* bare: an outfit set brings its own hat (part 188-kipsets), so the head tuft hides without an engine hat */
+    if('bare' in w)bare=!!w.bare;tuft.visible=!hatK&&!bare;}
   let exp='normal';
   function setExp(e){if(e!=='happy'&&e!=='curious'&&e!=='shy')e='normal';if(e===exp)return;exp=e;const happy=e==='happy';
     eyes.forEach((m,i)=>{m.visible=!happy;m.position.x=.102*(i?1:-1)+(e==='shy'?-.012:0);m.scale.x=m.scale.z=(i===0&&e==='curious')?1.18:1;});shine.visible=!happy;arcs.visible=happy;
@@ -372,7 +374,7 @@ function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,
     const wave=exp==='happy'&&a<.2;arms[0].rotation.set(wave?0:-.75-sw*.4,0,wave?-2.3+Math.sin(t*8)*.3:.2);arms[1].rotation.set(-.95+sw*.4,0,-.2);}
   root.traverse(x=>{if(x.isMesh)x.castShadow=!x.userData.noShadow;});
   update(0,0);
-  return{root,update,spec:sp,head,body,hivis:hv,hipY:.115*S,setExp,wear,kip2:true,apron};}
+  return{root,update,spec:sp,head,body,hivis:hv,hipY:.115*S,setExp,wear,kip2:true,apron,arms,feet,tuft,kipG:kip};}
 /* the cast (fictional, from the story bible): Kip and his family are quokkas, Captain Gus a pelican, Bob a koala, Mina a gull,
    Old Hoot an owl, Skye an osprey, Remy a possum, Nonna Shell a sea turtle */
 const CAST={
