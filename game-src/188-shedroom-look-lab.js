@@ -28,7 +28,7 @@ if(QSHED.on)(()=>{try{
       if(z==='farm')return{x:FARM.CX,z:FARM.CZ+9.4,label:'Back to Rottnest'};}}catch(e){}return t;};}catch(e){console.warn('qshed questTarget',e);}
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
   const RW=4,RD=3,WH=2.6;/* room half sizes (floor x -4..4, z -3..3) and wall height */
-  const ARR=[CX-2.4,CZ+2.1];
+  let matArm=false;const ARR=[CX+2.4,CZ+1.5];/* Kip comes in by the door mat (Paul, 14 Dec 2026: 'shed ตรง cafe ไม่มีปุ่มให้กดออก') */
   const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,
     zone:{rects:[[CX-RW,CZ-RD,CX+RW,CZ+RD,T.bg]],labels:[[T.title,CX,CZ,1]]}};T.K=K;T.built=false;
   ZONE_DEF[k]={B:{x1:CX-RW-1,x2:CX+RW+1,z1:CZ-RD-1,z2:CZ+RD+1},title:T.title,eb:'Kip’s little home at the farm',bg:T.bg,rects:K.zone.rects,labels:K.zone.labels};SAFE_SPOTS[k]=[ARR];TOWN_NAME[k]=T.title;
@@ -148,7 +148,14 @@ if(QSHED.on)(()=>{try{
       TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:QSHED.exitTo?'🚪 Back to the café':'🚪 Back to the farm',act:leave});
       TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});
       try{FUN.targets(TT);}catch(e){console.warn('shed fun',e);}};
-    K.tick=dt=>{try{FUN.tick(dt);}catch(e){}};
+    /* EXIT door mat at the door spot, at the front edge of the room: walking onto its front half (or tapping the door button) leaves.
+       Armed once Kip has stepped 1.4 away from it after arriving, so coming in never sends him straight back out. */
+    {const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.fillStyle='#7a4a2a';x.fillRect(0,0,192,96);x.fillStyle='#c98a4a';x.fillRect(6,6,180,84);
+      x.fillStyle='#fff4dc';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('EXIT',96,36);x.beginPath();x.moveTo(78,58);x.lineTo(114,58);x.lineTo(96,84);x.closePath();x.fill();
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.rotation.x=-Math.PI/2;m.scale.x=-1;/* the scene is mirrored */m.position.set(2.4,.025,RD-.45);m.renderOrder=2;R.add(m);QSHED.mat=m;}
+    K.tick=dt=>{try{FUN.tick(dt);}catch(e){}
+      try{if(transit||overlay||(ED&&ED.on))return;const lx=player.x-CX-2.4,lz=player.z-CZ-(RD-.45);
+        if(Math.hypot(lx,lz)>1.4)matArm=true;else if(matArm&&Math.abs(lx)<.75&&lz>-.05){matArm=false;leave();}}catch(e){}};
     rebuild();console.log('QSHED room built');};
   /* ---------- placed pieces ---------- */
   const items=[];
@@ -158,7 +165,7 @@ if(QSHED.on)(()=>{try{
   QSHED.rebuild=rebuild;
   {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{if(T.built)rebuild();}catch(e){}return r;};}
   /* ---------- in and out ---------- */
-  function enter(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;
+  function enter(){if(transit||VISIT)return;try{matArm=false;}catch(e){}try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;
     setTimeout(()=>{player.bike=false;player.carry=null;player.x=ARR[0];player.z=ARR[1];try{player.mesh.position.set(player.x,0,player.z);}catch(e){}QSHED.ct=null;try{QSHED.prevYaw=yawT;yawT=yaw=0;}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;
       S.seenZ=S.seenZ||{};S.seenZ[k]=1;toast('🏠 Quokka Shed',2);if(!S.shedIntro){S.shedIntro=1;save();say([{who:'Kip',text:'My own little room at the farm! Kupt says I can make it cosy with things from the Deco Shop.'}]);}},700);}
   function leave(){if(transit||VISIT)return;closeEd();transit=true;fadeTarget=.95;

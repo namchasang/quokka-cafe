@@ -23,6 +23,11 @@ console.log('targets', await ev("buildTargets().map(t=>t.label).filter(l=>/Home/
 await ev("zm=1.6"); await pg.waitForTimeout(3500); await shot('home_wide');
 await ev("player.x=__KIPHOME.x;player.z=__KIPHOME.z-6;zm=2.6"); await pg.waitForTimeout(4000); await clr(); await shot('home_area');
 await ev("__KIPHOME.go()"); await pg.waitForTimeout(6000); await clr();
+console.log('door', await ev("(()=>{const o=[];for(const [dx,dz] of [[2.4,2.5],[3.2,2.6],[0,2.6],[2.4,1.8]]){player.x=__QSHED.CX+dx;player.z=__QSHED.CZ+dz;const t=findTarget();o.push(dx+','+dz+':'+(t&&t.label)+' walk:'+(TRIPS.qshed&&TRIPS.qshed.walk?TRIPS.qshed.walk(player.x,player.z):'?'));}player.x=__QSHED.CX+2.4;player.z=__QSHED.CZ+2.5;return o.join(' | ')})()"));
+await pg.waitForTimeout(2500); await shot('door');
+console.log('walkout', await ev("(()=>{player.x=__QSHED.CX+2.4;player.z=__QSHED.CZ+1.0;return 1})()")); await pg.waitForTimeout(1500);
+await ev("player.z=__QSHED.CZ+2.7"); await pg.waitForTimeout(4000); console.log('after walk-out zone', await ev("zoneOf(player.x)"));
+await ev("__KIPHOME.go()"); await pg.waitForTimeout(6000); await clr();
 console.log('in room', await ev("[zoneOf(player.x), buildTargets().map(t=>t.label).filter(l=>/Back/.test(l))]"));
 await shot('room');
 await ev("__QSHED.leave()"); await pg.waitForTimeout(5000); await clr();
