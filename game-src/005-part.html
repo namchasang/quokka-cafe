@@ -12,7 +12,7 @@ const THAI_READY=true;// the Thai lines are still being finished: until then the
    Japanese and Korean lines live in lang/<l>.json and are fetched only when picked. ?lang=zh|ja|ko|th|en forces one */
 /* Traditional Chinese (tw) and Indonesian (id) (Paul, 14 Dec 2026 'เพิ่มภาษาจีนตัวเต็มกับอินโดนีเซีย'; Look Lab: their buttons and browser
    detection only with LANG2_LIVE or ?lang2, ?lang=tw|id always works). tw.json is made from zh by OpenCC (s2twp) in tools/i18n/merge.py. */
-const LANG2_LIVE=false,LANG2_ON=LANG2_LIVE||/[?&#]lang2\b|[?&#]lang=(tw|id)\b/.test(location.search+location.hash);
+const LANG2_LIVE=true,LANG2_ON=LANG2_LIVE||/[?&#]lang2\b|[?&#]lang=(tw|id)\b/.test(location.search+location.hash);
 const LANGS=['en','th','zh','ja','ko','tw','id'],LANG_FILE={zh:1,ja:1,ko:1,tw:1,id:1},LANG_CJK={zh:1,ja:1,ko:1,tw:1},LANG_HTML={zh:'zh-Hans',tw:'zh-Hant'};
 let LANG='en';try{if(THAI_READY){const q=(/[?&#]lang=(\w+)/.exec(location.search+location.hash)||[])[1],navF=(navigator.language||'').toLowerCase(),nav=LANG2_ON&&/^zh-(tw|hk|mo|hant)/.test(navF)?'tw':LANG2_ON&&/^(id|ms)\b/.test(navF)?'id':navF.slice(0,2);LANG=q||localStorage.getItem('qc-lang')||(/[?&#]th\b/.test(location.search+location.hash)?'th':0)||(LANGS.includes(nav)?nav:'en');if(!LANGS.includes(LANG))LANG='en';}}catch(e){}
 const DICT={};const dict=l=>DICT[l]||(DICT[l]={m:{},w:[]});let TH=dict('th').m,TH_W=dict('th').w;
