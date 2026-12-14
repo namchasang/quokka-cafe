@@ -6,9 +6,12 @@ khaki shorts with a belt, blue sneakers). Paul, 14 Dec 2026: 'ปั้นเส
   /opt/bvenv/bin/python tools/blender/kip_outfit.py /tmp/kiptex assets/characters/kip/sets/island.glb
 
 Every piece is modelled in the local frame of the Anime Character Engine group it hangs on (lib/engines/characters/anime.js,
-quokka, ah 1.25), in the engine's own axes (y up, +z front); the node name says where it goes:
-  head_hat      -> C.head            body_top / body_bottom -> C.body
-  arm_sleeve    -> each arm's upper group      leg_short -> each leg's upper group      foot_shoe -> each leg's lower group
+Kip 2, look 'kip2', createKip2), in the engine's own axes (y up, +z front) and in Kip 2's own units (before its scale S = ah/.9);
+the node name says where it goes:
+  head_hat   -> C.head (head group, y .5 above the feet)      body_top / body_bottom -> C.body (at Kip's origin)
+  arm_sleeve -> each arm group (body child at (+-.15, .4, .05), the arm hangs down -y)
+  foot_shoe  -> each foot group (Kip child at (+-.105, .034, .085); the foot is an ellipsoid .06 x .034 x .145)
+Kip 2 has no separate legs: the shorts are one piece over the hips and haunches (body_bottom).
 """
 import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix
@@ -118,66 +121,104 @@ M_KHAKI = mat('Khaki', '#d9c08e'); M_KHAKI2 = mat('KhakiDark', '#bfa572'); M_BEL
 M_BLUE = mat('Blue', '#2a63c4'); M_BLUE2 = mat('BlueDark', '#1f4c9c'); M_WHITE = mat('White', '#f6f4ee'); M_SOLE = mat('Sole', '#fbfaf6')
 M_BAND = mat('Band', '#2a4fa0'); M_PETAL = mat('Petal', '#fff6e0'); M_YEL = mat('Yellow', '#f6c93a'); M_LEAF = mat('Leaf', '#4a9a5a'); M_BTN = mat('Button', '#fdfcf8')
 
-# ================= body_top: white tee (tucked) + open hibiscus shirt =================
-tee = lathe('tee', chaikin([(bw * 1.04, T * .22), (bw * 1.05, T * .32), (bw * 1.03, T * .45), (bw * .91, T * .66), (bw * .68, T * .86), (bw * .55, T * .935)]), M_TEE,
-            seg=48, zs=.97, uvs=(1, 1))
-neck = lathe('neck', chaikin([(bw * .57, T * .915), (bw * .60, T * .945), (bw * .545, T * .955)], 1), M_WHITE, seg=32, zs=.97)
-# the shirt hangs open: the gap is wide at the hem (the belt shows) and narrow at the collar; soft folds grow towards the hem
-sp = chaikin([(bw * 1.22, T * .10), (bw * 1.19, T * .2), (bw * 1.13, T * .42), (bw * .99, T * .66), (bw * .76, T * .86), (bw * .64, T * .93)])
-shirt = lathe('shirt', sp, M_SHIRT, seg=64, zs=.99, thick=.008, uvs=(4, 1.55),
-              gap=lambda t: .34 + .44 * (1 - t) ** 1.5,
-              rfun=lambda t, ph: 1 + (.035 * (1 - t) ** 2) * math.sin(ph * 7 + .6) + .012 * (1 - t) * math.sin(ph * 13))
-# collar: a rolled band whose front points drop onto the chest
-def col_y(t, ph):
-    d = min(ph, 2 * PI - ph)
-    return -T * .085 * math.exp(-((d - .36) / .34) ** 2) * t
-def col_r(t, ph):
-    d = min(ph, 2 * PI - ph)
-    return 1 + .16 * math.exp(-((d - .36) / .34) ** 2) * t
-collar = lathe('collar', chaikin([(bw * .60, T * .905), (bw * .63, T * .965), (bw * .72, T * .972), (bw * .82, T * .925), (bw * .86, T * .885)], 1), M_SHIRT,
-               seg=48, zs=.99, thick=.006, uvs=(3, .25), gap=lambda t: .36, yfun=col_y, rfun=col_r)
-# chest pocket on Kip's left (viewer's right), with a folded top
-pk = lathe('pocket', [(bw * 1.075, T * .50), (bw * 1.06, T * .56), (bw * 1.015, T * .64)], M_SHIRT, seg=6, ph0=.62, ph1=.98, zs=.99, thick=.006, uvs=(4, 1.55))
-pkt = lathe('pockettop', [(bw * 1.03, T * .625), (bw * 1.025, T * .65)], M_BLUE2, seg=6, ph0=.60, ph1=1.0, zs=.99, thick=.008)
-btns = []
-for k, tt in enumerate((.34, .52, .70)):
-    i = int(tt * (len(sp) - 1)); r, y = sp[i]; g = .34 + .44 * (1 - tt) ** 1.5 + .07
-    ph = 2 * PI - g
-    btns.append(blob('btn%d' % k, (r * 1.01 * math.sin(ph), y, r * 1.01 * math.cos(ph) * .99), .011, (1, 1, .45), M_BTN, rot=(0, ph, 0), seg=10))
-body_top = join('body_top', [tee, neck, shirt, collar, pk, pkt] + btns)
+# ---- Kip 2's body as ellipsoids (centre, radii), copied from createKip2 ----
+BODY = ((0, .29, 0), (.19, .235, .185))
+BELLY = ((0, .265, .04), (.14, .18, .155))
+HAUNCH = [((s * .115, .165, -.03), (.11, .135, .15)) for s in (-1, 1)]
 
-# ================= arm_sleeve: short flared sleeve with a turned cuff (arm upper group: shoulder at 0, arm runs down -y) =================
-sl = lathe('sleeve', chaikin([(.001, Ht * .034), (Ht * .028, Ht * .03), (Ht * .043, Ht * .012), (Ht * .046, -Ht * .02), (Ht * .05, -Ht * .058), (Ht * .052, -Ht * .066)]), M_SHIRT,
-           seg=24, thick=.006, uvs=(.9, .3), rfun=lambda t, ph: 1 + .03 * (1 - t) * math.sin(ph * 5))
-cuff = lathe('cuff', chaikin([(Ht * .0515, -Ht * .052), (Ht * .0555, -Ht * .058), (Ht * .0545, -Ht * .068), (Ht * .05, -Ht * .069)], 1), M_BLUE2, seg=24)
+def ray(y, ph, parts):
+    """How far a ray from the axis at height y, heading ph (0 = front), stays inside the union of the ellipsoids."""
+    dx, dz = math.sin(ph), math.cos(ph); best = 0.0
+    for (c, r) in parts:
+        a = (dx / r[0]) ** 2 + (dz / r[2]) ** 2
+        b = -2 * (dx * c[0] / r[0] ** 2 + dz * c[2] / r[2] ** 2)
+        k = (c[0] / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2 + (c[2] / r[2]) ** 2 - 1
+        d = b * b - 4 * a * k
+        if d >= 0: best = max(best, (-b + math.sqrt(d)) / (2 * a))
+    return best
+
+def shell(name, ys, off, parts, m, seg=64, gap=None, uv=(1, 1), thick=0, wob=None, lift=None):
+    """A sleeve of cloth round Kip: rows at heights ys, each point 'off' outside the body along its ray.
+    gap(t) = half-angle left open at the front (t 0 = bottom row .. 1 = top row); wob(t, ph) adds folds."""
+    V = []; U = []; F = []; n = len(ys)
+    for i, y in enumerate(ys):
+        t = i / (n - 1); a0, a1 = 0.0, 2 * PI
+        if gap: g = gap(t); a0, a1 = g, 2 * PI - g
+        for j in range(seg + 1):
+            ph = a0 + (a1 - a0) * j / seg
+            yy = y + (lift(t, ph) if lift else 0)
+            rr = max(ray(yy, ph, parts), .02) + (off(t) if callable(off) else off) + (wob(t, ph) if wob else 0)
+            V.append((rr * math.sin(ph), yy, rr * math.cos(ph)))
+            U.append(((ph / (2 * PI) + .5) if uv[0] == 1 else ph / (2 * PI) * uv[0], t * uv[1]))
+    for i in range(n - 1):
+        for j in range(seg):
+            a = i * (seg + 1) + j; F.append((a, a + 1, a + seg + 2, a + seg + 1))
+    return mesh(name, V, F, U, m, thick)
+
+def onsurf(y, ph, off, parts):
+    r = ray(y, ph, parts) + off; return (r * math.sin(ph), y, r * math.cos(ph))
+
+TORSO = [BODY, BELLY] + HAUNCH
+lin = lambda a, b, n: [a + (b - a) * k / (n - 1) for k in range(n)]
+
+# ================= body_top: white palm tee + the open hibiscus shirt (stops under the scarf) =================
+tee = shell('tee', lin(.2, .455, 14), .007, [BODY, BELLY], M_TEE, seg=56)
+SGAP = lambda t: .30 + .42 * (1 - t) ** 1.6
+shirt = shell('shirt', lin(.165, .462, 16), lambda t: .022 + .006 * (1 - t), TORSO, M_SHIRT, seg=72, gap=SGAP, uv=(4, 1.4), thick=.006,
+              wob=lambda t, ph: .012 * (1 - t) ** 2 * math.sin(ph * 7 + .6),
+              lift=lambda t, ph: .075 * (1 - t) * max(0, -math.cos(ph)) ** 1.5)  # hem curves up at the back, clear of the tail
+# collar: two lapels that fold back from the opening and drop onto the chest under the scarf
+lap = []
+for sd in (-1, 1):
+    V = []; U = []; F = []
+    rows = lin(.37, .455, 6)
+    for i, y in enumerate(rows):
+        t = i / (len(rows) - 1); g = SGAP((y - .165) / (.462 - .165))
+        w = .1 + .18 * t  # lapel width (radians) grows towards the top
+        for j in range(5):
+            ph = sd * (g + w * j / 4)
+            x, yy, z = onsurf(y, ph, .034 + .008 * (1 - j / 4), TORSO)
+            V.append((x, yy, z)); U.append((j / 4 * .2, t * .3))
+    for i in range(len(rows) - 1):
+        for j in range(4):
+            a = i * 5 + j; q = (a, a + 1, a + 6, a + 5); F.append(q if sd > 0 else q[::-1])
+    lap.append(mesh('lapel', V, F, U, M_SHIRT, thick=.005))
+# chest pocket on Kip's left, buttons on the right edge
+pk = []
+pc = onsurf(.34, .62, .03, TORSO); pk.append(box('pocket', pc, (.075, .07, .006), M_SHIRT, rot_y=.62, bev=.004))
+pk.append(box('pockettop', (pc[0], pc[1] + .033, pc[2] + .002), (.078, .014, .008), M_BLUE2, rot_y=.62, bev=.003))
+for k, y in enumerate((.25, .32, .39)):
+    ph = -(SGAP((y - .165) / (.462 - .165)) + .06)
+    pk.append(blob('btn%d' % k, onsurf(y, ph, .03, TORSO), .009, (1, 1, .45), M_BTN, rot=(0, ph, 0), seg=10))
+body_top = join('body_top', [tee, shirt] + lap + pk)
+
+# ================= arm_sleeve: short flared sleeve with a turned cuff (arm group; the arm is a capsule r .034 from y +.009 to -.139) =================
+sl = lathe('sleeve', chaikin([(.001, .03), (.03, .028), (.046, .012), (.048, -.03), (.052, -.075), (.053, -.082)]), M_SHIRT,
+           seg=24, thick=.005, uvs=(.9, .3), rfun=lambda t, ph: 1 + .03 * (1 - t) * math.sin(ph * 5))
+cuff = lathe('cuff', chaikin([(.052, -.072), (.056, -.076), (.055, -.09), (.05, -.091)], 1), M_BLUE2, seg=24)
 arm_sleeve = join('arm_sleeve', [sl, cuff])
 
-# ================= body_bottom: khaki shorts waist with belt, loops and buckle =================
-waist = lathe('waist', chaikin([(bw * .55, -T * .1), (bw * .86, -T * .06), (bw * 1.04, T * .0), (bw * 1.12, T * .1), (bw * 1.115, T * .2), (bw * 1.07, T * .262), (bw * 1.0, T * .268)]), M_KHAKI,
-              seg=48, zs=.95)
-belt = lathe('belt', chaikin([(bw * 1.105, T * .192), (bw * 1.135, T * .198), (bw * 1.135, T * .242), (bw * 1.1, T * .248)], 1), M_BELT, seg=48, zs=.95)
-bits = [waist, belt]
-for ph in (.55, -.55, 2.3, -2.3, PI):
-    bits.append(box('loop', (bw * 1.14 * math.sin(ph), T * .22, bw * 1.14 * math.cos(ph) * .95), (.018, T * .075, .008), M_KHAKI2, rot_y=ph, bev=.002))
-bits.append(box('buckle', (0, T * .22, bw * 1.14 * .95), (.05, .04, .012), M_GOLD, bev=.004))
-bits.append(box('buckle2', (0, T * .22, bw * 1.14 * .95 + .005), (.03, .022, .008), M_BELT, bev=.002))
-for s in (-1, 1):  # slanted pocket seams
-    bits.append(box('pocketseam', (s * bw * .78, T * .12, bw * .78 * .95), (.006, T * .14, .006), M_KHAKI2, rot_y=s * .78, bev=.002))
+# ================= body_bottom: khaki shorts over hips and haunches, belt, loops, buckle =================
+sh_rows = lin(.075, .245, 12)
+shorts = shell('shorts', sh_rows, .012, TORSO, M_KHAKI, seg=64, wob=lambda t, ph: .004 * (1 - t) * math.sin(ph * 9))
+hem = shell('hem', lin(.068, .092, 3), .02, TORSO, M_KHAKI2, seg=64)
+belt = shell('belt', lin(.212, .242, 3), .02, TORSO, M_BELT, seg=64)
+bits = [shorts, hem, belt]
+for ph in (.6, -.6):  # front loops only: the shirt covers the back
+    p = onsurf(.227, ph, .026, TORSO); bits.append(box('loop', p, (.016, .042, .008), M_KHAKI2, rot_y=ph, bev=.002))
+bp = onsurf(.227, 0, .03, TORSO)
+bits.append(box('buckle', bp, (.044, .036, .01), M_GOLD, bev=.004))
+bits.append(box('buckle2', (bp[0], bp[1], bp[2] + .004), (.026, .02, .008), M_BELT, bev=.002))
+for sd in (-1, 1):
+    p = onsurf(.17, sd * .95, .015, TORSO); bits.append(box('pocketseam', p, (.005, .07, .005), M_KHAKI2, rot_y=sd * .95, bev=.002))
 body_bottom = join('body_bottom', bits)
 
-# ================= leg_short: one shorts leg with a rolled cuff (leg upper group: hip at 0) =================
-lg = lathe('leg', chaikin([(Ht * .06, Ht * .03), (Ht * .08, Ht * .018), (Ht * .086, -Ht * .01), (Ht * .089, -Ht * .05), (Ht * .093, -Ht * .092)]), M_KHAKI, seg=28,
-           rfun=lambda t, ph: 1 + .025 * (1 - t) * math.sin(ph * 4 + 1))
-lc = lathe('legcuff', chaikin([(Ht * .092, -Ht * .074), (Ht * .098, -Ht * .078), (Ht * .098, -Ht * .094), (Ht * .09, -Ht * .097), (Ht * .07, -Ht * .095)], 1), M_KHAKI2, seg=28)
-leg_short = join('leg_short', [lg, lc])
-
-# ================= foot_shoe: sneaker (leg lower group; the paw sits at y -0.0925, z 0.075, ground at y -0.12) =================
+# ================= foot_shoe: sneaker on Kip 2's long hind foot (foot group; ground at y -.034, heel z -.145, toe z .145) =================
 def shoe_ring(y, zb, zf, hw, sq=2.6, n=28):
-    """A rounded footprint from heel zb to toe zf, half width hw."""
     cz = (zb + zf) / 2; hl = (zf - zb) / 2; pts = []
     for k in range(n):
         a = 2 * PI * k / n; c, s = math.cos(a), math.sin(a)
-        x = hw * (abs(s) ** (2 / sq)) * (1 if s >= 0 else -1) * (1 - .12 * max(0, c))  # a little narrower at the toe
+        x = hw * (abs(s) ** (2 / sq)) * (1 if s >= 0 else -1) * (1 - .1 * max(0, c))
         z = cz + hl * (abs(c) ** (2 / sq)) * (1 if c >= 0 else -1)
         pts.append((x, y, z))
     return pts
@@ -192,37 +233,35 @@ def loft(name, rings, m, cap_top=True, cap_bot=True):
     if cap_top: F.append(tuple(range((len(rings) - 1) * n, len(rings) * n))[::-1])
     return mesh(name, V, F, U, m)
 
-G = -.12; zb, zf, hw = -.078, .235, .064
-sole = loft('sole', [shoe_ring(G, zb + .006, zf - .006, hw * .97), shoe_ring(G + .006, zb, zf, hw * 1.03), shoe_ring(G + .024, zb, zf, hw * 1.03), shoe_ring(G + .028, zb + .004, zf - .004, hw)], M_SOLE)
-stripe = loft('stripe', [shoe_ring(G + .011, zb - .001, zf + .001, hw * 1.036), shoe_ring(G + .016, zb - .001, zf + .001, hw * 1.036)], M_BLUE, cap_top=False, cap_bot=False)
-upper = loft('upper', [shoe_ring(G + .026, zb + .004, zf - .006, hw * .98), shoe_ring(G + .046, zb + .002, zf - .016, hw * .97), shoe_ring(G + .06, zb + .004, zf - .05, hw * .92),
-                       shoe_ring(G + .072, zb + .008, .075, hw * .86), shoe_ring(G + .084, zb + .014, .03, hw * .8), shoe_ring(G + .088, zb + .022, .02, hw * .66)], M_BLUE)
-toe = blob('toe', (0, G + .04, zf - .04), .05, (1.12, .56, .92), M_SOLE, seg=18)
-heel = box('heel', (0, G + .062, zb + .004), (.03, .05, .008), M_SOLE, bev=.003)
-tongue = box('tongue', (0, G + .078, .078), (.06, .012, .07), M_WHITE, bev=.004)
+G = -.034; zb, zf, hw = -.158, .162, .068
+sole = loft('sole', [shoe_ring(G, zb + .006, zf - .006, hw * .97), shoe_ring(G + .005, zb, zf, hw * 1.03), shoe_ring(G + .019, zb, zf, hw * 1.03), shoe_ring(G + .022, zb + .004, zf - .004, hw)], M_SOLE)
+stripe = loft('stripe', [shoe_ring(G + .009, zb - .001, zf + .001, hw * 1.036), shoe_ring(G + .013, zb - .001, zf + .001, hw * 1.036)], M_BLUE, cap_top=False, cap_bot=False)
+upper = loft('upper', [shoe_ring(G + .02, zb + .004, zf - .006, hw * .98), shoe_ring(G + .038, zb + .004, zf - .014, hw * .96), shoe_ring(G + .054, zb + .01, zf - .04, hw * .88),
+                       shoe_ring(G + .066, zb + .018, .07, hw * .78), shoe_ring(G + .074, zb + .03, .02, hw * .66), shoe_ring(G + .077, zb + .045, -.01, hw * .5)], M_BLUE)
+toe = blob('toe', (0, G + .03, zf - .036), .046, (1.15, .55, .95), M_SOLE, seg=18)
+heel = box('heel', (0, G + .045, zb + .006), (.028, .04, .008), M_SOLE, bev=.003)
+tongue = box('tongue', (0, G + .066, .045), (.056, .012, .07), M_WHITE, bev=.004)
 parts = [sole, stripe, upper, toe, heel, tongue]
-for k, z in enumerate((.075, .105, .135)):
-    parts.append(box('lace%d' % k, (0, G + .071 - k * .0075, z), (.082 - k * .006, .008, .012), M_WHITE, bev=.003))
+for k, z in enumerate((.035, .065, .095)):
+    parts.append(box('lace%d' % k, (0, G + .064 - k * .007, z), (.078 - k * .006, .008, .011), M_WHITE, bev=.003))
 foot_shoe = join('foot_shoe', parts)
 
-# ================= head_hat: flower straw hat, tipped back a little (head group: the head is a sphere of radius R at 0) =================
-def brim_y(t, ph):
-    return 0
-bp = [(.001, R * .9)] + [(R * 1.66 * k / 8, R * .9 - R * .11 * (k / 8) ** 2 + (R * .045 if k == 8 else 0)) for k in range(1, 9)]
-brim = lathe('brim', bp, M_STRAW, seg=56, thick=.012, uvs=(3, 1), yfun=lambda t, ph: R * .05 * t * t * math.sin(ph * 3 + .8))
-crown = lathe('crown', chaikin([(R * .88, R * .86), (R * .9, R * 1.0), (R * .87, R * 1.3), (R * .74, R * 1.52), (R * .45, R * 1.63), (.001, R * 1.6)]), M_STRAW, seg=48, uvs=(3, .75))
-band = lathe('band', chaikin([(R * .9, R * .93), (R * .935, R * .95), (R * .925, R * 1.13), (R * .885, R * 1.15)], 1), M_BAND, seg=48)
+# ================= head_hat: flower straw hat, tipped back a little (head group; the head is an ellipsoid .215 x .185 x .2 at y .18) =================
+Y0 = .31
+bp_ = [(.001, Y0 + .012)] + [(.275 * k / 8, Y0 + .012 - .026 * (k / 8) ** 2 + (.01 if k == 8 else 0)) for k in range(1, 9)]
+brim = lathe('brim', bp_, M_STRAW, seg=56, thick=.012, uvs=(3, 1), yfun=lambda t, ph: .012 * t * t * math.sin(ph * 3 + .8))
+crown = lathe('crown', chaikin([(.152, Y0), (.156, Y0 + .04), (.15, Y0 + .1), (.12, Y0 + .14), (.07, Y0 + .158), (.001, Y0 + .155)]), M_STRAW, seg=48, uvs=(3, .75))
+band = lathe('band', chaikin([(.155, Y0 + .012), (.161, Y0 + .016), (.16, Y0 + .052), (.154, Y0 + .056)], 1), M_BAND, seg=48)
 hat = [brim, crown, band]
-fc = (R * .66, R * 1.08, R * .66)  # flower on the band, front right
-fa = math.atan2(fc[0], fc[2])
+fa = .62; fr = .165; fc = (fr * math.sin(fa), Y0 + .034, fr * math.cos(fa))
 for p in range(5):
-    a = p * 2 * PI / 5 + .3; ux, uz = math.cos(fa), -math.sin(fa)  # tangent of the band there
-    px, py = math.cos(a) * R * .2, math.sin(a) * R * .2
-    hat.append(blob('petal%d' % p, (fc[0] + ux * px + math.sin(fa) * R * .03, fc[1] + py, fc[2] + uz * px + math.cos(fa) * R * .03), R * .19, (1, 1, .28), M_PETAL, rot=(0, fa, 0), seg=14))
-hat.append(blob('stamen', (fc[0] + math.sin(fa) * R * .1, fc[1], fc[2] + math.cos(fa) * R * .1), R * .08, (1, 1, 1), M_YEL, seg=10))
-hat.append(blob('leaf', (fc[0] - math.cos(fa) * R * .3, fc[1] - R * .1, fc[2] + math.sin(fa) * R * .3 + R * .02), R * .2, (1.2, .5, .22), M_LEAF, rot=(0, fa, 0), seg=12))
+    a = p * 2 * PI / 5 + .3; ux, uz = math.cos(fa), -math.sin(fa)
+    px, py = math.cos(a) * .036, math.sin(a) * .036
+    hat.append(blob('petal%d' % p, (fc[0] + ux * px + math.sin(fa) * .006, fc[1] + py, fc[2] + uz * px + math.cos(fa) * .006), .034, (1, 1, .28), M_PETAL, rot=(0, fa, 0), seg=14))
+hat.append(blob('stamen', (fc[0] + math.sin(fa) * .018, fc[1], fc[2] + math.cos(fa) * .018), .014, (1, 1, 1), M_YEL, seg=10))
+hat.append(blob('leaf', (fc[0] - math.cos(fa) * .055, fc[1] - .016, fc[2] + math.sin(fa) * .055 + .004), .036, (1.2, .5, .22), M_LEAF, rot=(0, fa, 0), seg=12))
 head_hat = join('head_hat', hat)
-head_hat.data.transform(Matrix.Rotation(-.16, 4, 'X'))  # tip it back (engine x axis = Blender x axis)
+head_hat.data.transform(Matrix.Translation((0, 0, .18)) @ Matrix.Rotation(-.14, 4, 'X') @ Matrix.Translation((0, 0, -.18)))  # tip it back round the head's centre
 
 for o in bpy.data.objects: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_image_format='AUTO')
