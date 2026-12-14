@@ -3068,8 +3068,8 @@ function buildTargets(){const T=[];const ph=phase();
   if(S.wish.hammock)T.push({x:HAMMOCK.x,z:HAMMOCK.z+.9,r:1.4,label:ph==='explore'?'Nap · 1 hr':'Nap after noon',disabled:ph!=='explore',act:nap});
   waTargets(T);wbTargets(T);wcTargets(T);lkTargets(T);p8Targets(T);cbdTargets(T);return T;}
 function findTarget(){let best=null,bs=1e9;for(const t of buildTargets()){const d=Math.hypot(t.x-player.x,t.z-player.z);if(d>t.r)continue;const s=d+(t.disabled?5:0);if(s<bs){bs=s;best=t;}}if(player.lying)return S.juice===false?{label:'Get up',act:getUp}:{label:'Sip orange juice',act:drinkJuice};
-  if(!player.bike&&S.ownBike&&!best)return{label:'Ride your bike',act:()=>{player.bike=true;}};
-  if(player.bike&&(!best||best.disabled))return{label:'Hop off bike',act:()=>{player.bike=false;}};return best;}
+  /* Paul, 14 Dec 2026: no 'Ride your bike' / 'Hop off bike' on the action button; the Ride (V) button does it */
+  return best;}
 let lastAct='';
 let camReady=false,rideState='',frNear=null;
 function toggleRide(){if(!running||overlay||player.lying)return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
