@@ -52,7 +52,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
      Vehicle Engine trains (metro set on the loop, a repainted red railcar on the Brick Town line) and parked cars, Props on the street,
      Foliage + Tree Engine trees and tufts, Life Engine townsfolk on the footpath and passengers on the platform. */
   const LOOKS={
-    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',pave:'redbrick',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
+    fre:{canopy:'heritage',roof:'#3f6f5a',face:'brick',pave:'terracotta',lamp:'heritage',bld:{style:'heritage',wall:'#efe3c4',roof:'hip',roofColor:'#b34a32',trim:'#f8f2e2',verandah:true},
       side:{style:'cafe',wall:'#e8d8b8',roof:'flat',awning:'#3e7d5c',sign:'PLATFORM CAFE',verandah:true},back:'heritage',trees:['norfolk','pep','pep'],
       pal:{g0:'#6f8a3e',g1:'#7d9646',g2:'#8aa04e',g3:'#97aa58',g4:'#a3b262',dry:'#b8b070',path:'#cfc6b4',pathE:'#b8ae9a',gravel:'#a49c8e'}},
     cbd:{canopy:'modern',face:'concrete',lamp:'modern',bld:{style:'heritage',wall:'#e9dcc4',roof:'hip',roofColor:'#5a6a78',trim:'#ffffff',floors:2},
