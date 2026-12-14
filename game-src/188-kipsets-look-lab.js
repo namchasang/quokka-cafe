@@ -103,7 +103,7 @@ K.apply=function(C,id){if(!C||!C.kip2||!C.arms)return;const st=C.__ks||(C.__ks={
   st.ready=!st.pend.length;const hard=!!C.__hard;/* Big Mick's hard hat wins in Brick Town */
   C.wear({apron:st.r.apron,hat:hard?'hard':null,acc:null,bare:st.wantHat&&!hard&&!!st.hat,scarf:st.r.scarf});if(st.hat)st.hat.visible=!hard;
   if(st.steam){const t=performance.now()/1000;st.steam.forEach((m,i)=>{const k=(t*.5+i/3)%1;m.position.set(Math.sin(k*6+i)*.012,.07+k*.12,0);m.material.opacity=.7*(1-k);m.scale.setScalar(.7+k);});}};
-K.cur=()=>SETS[K.id]?K.id:(typeof K.id==='string'&&K.id.slice(0,2)==='w:'&&window.__STYLE?K.id:null);
+K.cur=()=>K.id==='everyday'?null/* everyday = Kip as the game dresses him (S.outfit: bought aprons, hats, the Supporter set) */:SETS[K.id]?K.id:(typeof K.id==='string'&&K.id.slice(0,2)==='w:'&&window.__STYLE?K.id:null);
 K.preload=id=>{try{resolve(id).look.forEach(l=>glb(FILE(l[0])));}catch(e){}};K.ready=(C)=>!!(C&&C.__ks&&C.__ks.ready);
 if(SETS[K.id])K.preload(K.id);
 console.log('KIP SETS (Look Lab) on',K.id);

@@ -248,15 +248,17 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   const pad=document.getElementById('movePad');if(pad){const nub=pad.querySelector('.nub');if(nub)nub.innerHTML=I.foot;}
   // ring menu
   const W=document.createElement('div');W.id='h2wheel';const R=150;
-  const items=[['quests','Quests',-90],['bag','Bag',-30],['radio','Radio',30],['shop','Shop',90],['gear','Settings',150],['map','Map',210]];
-  W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+I[k]+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
+  /* Paul, 14 Dec 2026: 'เปลี่ยนปุ่ม bag ให้เป็น outfit กดแล้วเข้าไปหน้า outfit ... อีก tab คือ bag': the Bag button is Outfit (the old Style Studio page, part 188-style-studio); the bag is its last tab */
+  const OUTFIT_IC='<svg viewBox="0 0 48 48"><path d="M17 7l-11 7 5 9 5-3v21h16V20l5 3 5-9-11-7c-1 4-4 6-7 6s-6-2-7-6z" fill="#3f8f8a" stroke="#7a4a22" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 7c1 4 4 6 7 6s6-2 7-6" fill="none" stroke="#f3ebdd" stroke-width="2.6"/></svg>';
+  const items=[['quests','Quests',-90],['bag',window.__STYLE?'Outfit':'Bag',-30],['radio','Radio',30],['shop','Shop',90],['gear','Settings',150],['map','Map',210]];
+  W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+(k==='bag'&&window.__STYLE?OUTFIT_IC:I[k])+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
   document.body.appendChild(W);
   const click=id=>{const b=document.getElementById(id);if(b){b.click();return true;}return false;};
   const openSheet=()=>{const mb=document.getElementById('menuBtn');if(mb)mb.click();};
   // Settings sheet: a Back button on top returns to the ring menu (Paul 12 Dec 2026)
   {const sh=document.getElementById('menuSheet');if(sh&&!sh.querySelector('.h2back')){const b=document.createElement('button');b.type='button';b.className='h2back';b.textContent='‹ Back';
     b.addEventListener('click',e=>{e.stopPropagation();sh.classList.remove('on');const mb=document.getElementById('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');setTimeout(()=>wheel(true),0);});sh.insertBefore(b,sh.firstChild);}}
-  const DO={bag:()=>click('bagBtn'),map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),shop:()=>{/* Paul, 13 Dec 2026: 'เปลี่ยนจากปุ่ม guide เป็น shop' (Guide stays in Settings → Play) *//* Paul, 14 Dec 2026: 'กดปุ่ม shop แล้วให้เข้ามาหน้าต่าง kip's garage and shop เลย' (no chooser in between) */try{if(window.__GARAGE&&window.__GARAGE.open_){if(!overlay)window.__GARAGE.open_('veh');}else{const c=window.__CAFEB;if(c&&c.shopAlone)c.shopAlone();}}catch(e){}},quests:()=>click('questBtn'),gear:()=>openSheet()};
+  const DO={bag:()=>{const st=window.__STYLE;if(st&&st.open_){if(!overlay)st.open_();}else click('bagBtn');},map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),shop:()=>{/* Paul, 13 Dec 2026: 'เปลี่ยนจากปุ่ม guide เป็น shop' (Guide stays in Settings → Play) *//* Paul, 14 Dec 2026: 'กดปุ่ม shop แล้วให้เข้ามาหน้าต่าง kip's garage and shop เลย' (no chooser in between) */try{if(window.__GARAGE&&window.__GARAGE.open_){if(!overlay)window.__GARAGE.open_('veh');}else{const c=window.__CAFEB;if(c&&c.shopAlone)c.shopAlone();}}catch(e){}},quests:()=>click('questBtn'),gear:()=>openSheet()};
   const wheel=on=>W.classList.toggle('on',on);
   W.addEventListener('click',e=>{const it=e.target.closest('.it');wheel(false);if(it&&DO[it.dataset.k])setTimeout(DO[it.dataset.k],0);});
   H.querySelector('#h2gear').addEventListener('click',()=>wheel(true));

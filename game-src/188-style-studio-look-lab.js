@@ -6,7 +6,7 @@
 // every item can be tried on for free. Coin items are bought with game coins now. Premium (💎) items can be tried on but not bought
 // yet: real-money gems (Stripe, Google sign-in) come in a later phase. Saved in localStorage 'qc-style' {own, wear, sets}.
 // It draws with the game's own renderer while overlay==='sty' (the main loop in part 069 rests), like the world map.
-var STYLE_LIVE=false;/* Look Lab until Paul approves: open the game with ?style */
+var STYLE_LIVE=!/[?&]nostyle\b/.test(location.search);/* live (Paul, 14 Dec 2026: 'จากนั้นขึ้นเกมได้'): the ring menu's Outfit button opens it; ?nostyle = off */
 if(STYLE_LIVE||/[?&#]style\b/.test(location.search+location.hash))(()=>{try{
 const ST={open:false};window.__STYLE=ST;
 // ---------- catalogue ----------
@@ -167,7 +167,7 @@ function icon(it,sz){const c=document.createElement('canvas');c.width=c.height=s
 const catIcon=k=>{const m={top:'tee_wave',bottom:'shorts_navy',shoes:'snk_blue',hat:'straw',acc:'shades'}[k];if(m)return icon(BY[m],64);const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.strokeStyle='#7a6a8a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(32,14);g.lineTo(32,22);g.lineTo(8,46);g.lineTo(56,46);g.lineTo(32,22);g.stroke();return c;};
 // ---------- the page ----------
 const ov=document.createElement('div');ov.id='styOv';ov.hidden=true;
-ov.innerHTML='<div class="sg"><b>Kip’s Style Studio</b><i>Look good. Feel great!</i></div><div class="lab">Look Lab · ?style</div>'+
+ov.innerHTML='<div class="sg"><b>Outfit</b><i>Look good. Feel great!</i></div>'+
  '<div class="cats"></div><div class="top"><div class="pill">💎 <span id="styGem">0</span></div><div class="pill">🪙 <span id="styCoin">0</span></div><button class="x" title="Close">✕</button></div>'+
  '<div class="pane"><div class="tabs"></div><div class="grid"></div></div>'+
  '<div class="card"><canvas width="96" height="96"></canvas><div class="t"><b></b><i></i></div><div class="pr"></div></div>'+
@@ -179,7 +179,9 @@ const $=s=>ov.querySelector(s);
 let cat='k2',tab='all',sel=null,trial=null,trialSet=null;/* trialSet = the new-Kip set on the podium (null = the older clothes) *//* trial = what Kip wears on the podium (a copy of D.wear plus try-ons) */
 const say=(t)=>{const b=$('.bub');b.textContent=t;b.style.display='block';b.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:260});};
 const TABS=[['all','All'],['casual','Casual'],['beach','Beach'],['adventure','Adventure'],['premium','Premium']];
-function drawCats(){$('.cats').innerHTML='';CATS.forEach(([k,t])=>{const b=document.createElement('button');b.className='cat'+(k===cat?' on':'');b.append(catIcon(k));b.append(t);b.onclick=()=>{cat=k;sel=null;drawAll();};$('.cats').append(b);});}
+function drawCats(){$('.cats').innerHTML='';CATS.forEach(([k,t])=>{const b=document.createElement('button');b.className='cat'+(k===cat?' on':'');b.append(catIcon(k));b.append(t);b.onclick=()=>{cat=k;sel=null;drawAll();};$('.cats').append(b);});
+  /* the last tab is Kip's bag (Paul, 14 Dec 2026: 'อีก tab คือ bag'): it leaves this page and opens the bag panel */
+  {const b=document.createElement('button');b.className='cat';b.append(icon(BY.satchel,64));b.append('Bag');b.onclick=()=>{close();setTimeout(()=>{try{openBag();}catch(e){}},0);};$('.cats').append(b);}}
 function drawTabs(){$('.tabs').innerHTML='';if(cat==='k2'){$('.tabs').innerHTML='<b style="padding:8px 6px">Whole outfits · free to try</b>';return;}if(cat==='sets'){$('.tabs').innerHTML='<b style="padding:8px 6px">Saved outfits</b>';return;}TABS.forEach(([k,t])=>{const b=document.createElement('button');b.className='tb'+(k===tab?' on':'');b.textContent=t;b.onclick=()=>{tab=k;drawGrid();drawTabs();};$('.tabs').append(b);});}
 const slotsOf=k=>(CATS.find(c=>c[0]===k)||[0,0,[]])[2];
 function list(){return CAT.filter(i=>slotsOf(cat).includes(i.slot)&&(tab==='all'||(tab==='premium'?!!i.price.g:i.tag===tab&&!i.price.g)));}
@@ -201,7 +203,7 @@ function drawGrid(){const G=$('.grid');G.innerHTML='';G.style.display=cat==='set
 function drawCard(){const it=BY[sel],cv=$('.card canvas'),g=cv.getContext('2d');g.clearRect(0,0,96,96);const try_=$('.bt.try'),buy=$('.bt.buy');
   if(!it){$('.card b').textContent=cat==='sets'?'Outfits':'Pick an item';$('.card i').textContent=cat==='sets'?'Save up to three looks and switch in one tap.':'Every item can be tried on for free.';$('.card .pr').textContent='';try_.disabled=true;try_.textContent='👕 Try On';buy.disabled=true;buy.className='bt buy';buy.textContent='🛒 Buy';return;}
   g.drawImage(icon(it),0,0);$('.card b').textContent=it.name;$('.card i').textContent=it.note;
-  if(it.k2){const pr=$('.card .pr');pr.className='pr';pr.textContent='Free · Look Lab';try_.disabled=false;try_.textContent=trialSet===it.sid?'👕 On Kip now':'👕 Try On';
+  if(it.k2){const pr=$('.card .pr');pr.className='pr';pr.textContent='Free';try_.disabled=false;try_.textContent=trialSet===it.sid?'👕 On Kip now':'👕 Try On';
     buy.className='bt buy wear';buy.disabled=false;buy.textContent=D.set===it.sid?'✓ Wearing in the game':'Wear in the game';return;}
   const pr=$('.card .pr');pr.className='pr'+(it.price.g?' g':'');pr.textContent=owns(it.id)?'Owned':it.price.g?'💎 '+it.price.g:'🪙 '+it.price.c.toLocaleString();
   const on=trial[it.slot]===it.id;try_.disabled=false;try_.textContent=on?'👕 Take off':'👕 Try On';
@@ -253,8 +255,7 @@ function open(){if(typeof running!=='undefined'&&!running)return;try{hideOverlay
 function close(){ST.open=false;cancelAnimationFrame(raf);ov.hidden=true;document.body.classList.remove('styOn');if(overlay==='sty')overlay=null;dressGame();}
 ST.BY=BY;ST.tryOn=id=>tryOn(id);ST.wearOnly=w=>{D.set=null;trialSet=null;D.wear=Object.assign({},w);trial=Object.assign({},w);store();rebuild();drawAll();};ST.open_=open;ST.close=close;ST.trySet=id=>{sel='k2_'+id;trialSet=id;rebuild();drawGrid();drawCard();};ST.wearSet=id=>{D.set=id;trialSet=id;store();rebuild();drawAll();};ST.yaw=v=>{yaw=v;};ST.D=()=>D;ST.CAT=CAT;ST.coins=n=>{if(n!=null)S.coins=n;return S.coins;};ST.running=()=>typeof running==='undefined'||!!running;/* QA handles */
 // ---------- way in (Look Lab): a Style button on the left; ?style opens it once the game runs ----------
-const b=document.createElement('button');b.id='styBtn';b.textContent='👕 Style';b.onclick=open;document.body.appendChild(b);
-setInterval(()=>{const v=(typeof running==='undefined'||running)&&!overlay;b.hidden=!v;},400);
+/* no HUD button: the ring menu's Outfit opens this page (part 188-hud2) */
 // dress Kip in the game once the anime cast exists, then open the studio for the lab link
 let tries=0;const t=setInterval(()=>{tries++;const A=window.__ANIME;if(A&&A.list&&A.list.some(x=>x.id==='kip'&&x.C)){clearInterval(t);dressGame();}if(tries>240)clearInterval(t);},500);
 console.log('STYLE studio (Look Lab) on');
