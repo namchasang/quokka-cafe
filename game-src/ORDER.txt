@@ -230,6 +230,7 @@
 188-bizfood.js
 188-takeme.js
 188-movepad.js
+188-gemlook.js
 188-garage-look-lab.js
 188-cafebuilder-look-lab.js
 188-cafemenu.js

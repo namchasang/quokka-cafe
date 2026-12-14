@@ -40,7 +40,8 @@ insert into public.qc_gem_items (item, gems, kind) values
   ('set_dx',400,'set'),('set_ds',350,'set'),('set_dw',400,'set'),('set_thai',400,'set'),
   ('car_conv',800,'car'),('car_fourwd',900,'car'),('int_beach',300,'bedroom'),('int_star',350,'bedroom'),('int_xmas',300,'bedroom'),
   ('ride_bigbike',700,'ride'),('ride_chopper',650,'ride'),('car_hatch',750,'car'),('car_camperute',950,'car'),('car_utetrailer',1100,'car'),
-  ('boat_row',300,'boat'),('boat_kayak',450,'boat'),('boat_sail',600,'boat'),('boat_glass',700,'boat'),('boat_coffeeboat',750,'boat')
+  ('boat_row',300,'boat'),('boat_kayak',450,'boat'),('boat_sail',600,'boat'),('boat_glass',700,'boat'),('boat_coffeeboat',750,'boat'),
+  ('skin_brick',120,'skin'),('skin_sea',120,'skin'),('skin_sage',120,'skin'),('skin_mustard',120,'skin'),('skin_coral',120,'skin')
 on conflict (item) do update set gems = excluded.gems, kind = excluded.kind;
 
 -- every gem movement (purchase credit or spend); ref = Stripe Checkout Session id, so a webhook sent twice credits once
