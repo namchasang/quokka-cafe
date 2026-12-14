@@ -10,7 +10,7 @@ if(POSTIE.on){
   const T=(f,d)=>{try{return f();}catch(e){return d;}};
   const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
   /* is this town open for this player right now (never the one Kip is in) */
-  function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;
+  function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
     /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
