@@ -16,7 +16,7 @@ const KOOKA={lab:/[?&#]kooka/.test(location.search+location.hash),now:/[?&#]kook
 KOOKA.on=(KOOKA_LIVE||KOOKA.lab)&&!/[?&#]nokooka\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined';
 window.__KOOKA=KOOKA;
 if(KOOKA.on)(()=>{try{
-  const MAPS=['sjar','srps','sdam','sscarp'];/* not at the camp (Paul, 14 Dec 2026: 'ย้ายนก kookaburra ออกไปจาก campsite') */
+  const MAPS=['srp','sjar','srps','sdam','sscarp'];/* srp: out in the forest, away from the camp clearing and the camper van (Paul, 14 Dec 2026: 'ให้ kookaburra อยู่ใน map แต่ไม่ใช่บริเวณที่ camper van อยู่ ให้ไปอยู่ในพื้นที่ป่า') */
   const lin=c=>new THREE.Color(c).convertSRGBToLinear();
   const MAT={};const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshToonMaterial({color:lin(c)}));
   const rnd=s=>()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};
@@ -66,8 +66,9 @@ if(KOOKA.on)(()=>{try{
       if(K&&K.van&&Math.hypot(x-K.van[0],z-K.van[1])<5)return false;return true;}catch(e){return true;}}
   function trees(k){const out=[];
     if(k==='srp'){const E=CAMPPARK.E;if(!E||!E.trees)return out;const S=E.root.scale.x,P=E.root.position;const f=CAMPPARK.CK?CAMPPARK.CK.root.position:{x:P.x,z:P.z};
-      E.trees.forEach(t=>{const x=P.x+t[0]*S,z=P.z+t[2]*S,ht=t[3]*S;const d=Math.hypot(x-f.x,z-f.z);if(d<6.5||d>15||z>f.z-2)return;/* the clearing's far (north) edge: the camera looks across the open camp at it */
-        out.push({x,z,gy:groundAt(x,z),ht,score:d,to:[f.x,f.z]});});}
+      E.trees.forEach(t=>{const x=P.x+t[0]*S,z=P.z+t[2]*S,ht=t[3]*S;const d=Math.hypot(x-f.x,z-f.z);if(d<20||d>48)return;/* forest only: 20+ from the camp fire, clear of the camper van, Marlo's motorhome and the arrival spot */
+        let away=true;try{const K=TRIPS.srp.K,v=window.__CAMPER&&__CAMPER.spot&&__CAMPER.spot();if(v&&Math.hypot(x-v[0],z-v[1])<16)away=false;if(K.van&&Math.hypot(x-K.van[0],z-K.van[1])<14)away=false;if(K.arrive&&Math.hypot(x-K.arrive[0],z-K.arrive[1])<12)away=false;}catch(e){}
+        if(away)out.push({x,z,gy:groundAt(x,z),ht,score:Math.abs(d-30)});});}
     else{const C=EDGES.maps&&EDGES.maps[k];if(!C||!C.d)return out;const A=C.d.arrive||[0,0];(C.d.trees||[]).forEach(t=>{const x=C.CX+t.x,z=(C.CZ||0)+t.z;const d=Math.hypot(t.x-A[0],t.z-A[1]);if(d<6||d>30)return;
         out.push({x,z,gy:groundAt(x,z),ht:null,score:d+Math.abs(t.z-A[1])*.3});});}
     return out.sort((a,b)=>a.score-b.score);}

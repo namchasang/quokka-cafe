@@ -291,5 +291,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-timbertown-look-lab.js | 29868-30347 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
 | 188-serpentine-quests.js | 30348-30496 | 19 | SERPQ_LIVE, SERPQ |
 | 188-camper.js | 30497-30563 | 8 | CAMPER_LIVE, CAMPER |
-| 188-kookaburra.js | 30564-30687 | 14 | KOOKA_LIVE, KOOKA |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30688-30700 | 2 | SHOT |
+| 188-kookaburra.js | 30564-30688 | 15 | KOOKA_LIVE, KOOKA |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30689-30701 | 2 | SHOT |
