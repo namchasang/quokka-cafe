@@ -11,7 +11,7 @@
 // Trees: srp = Stream & Falls Engine trunks (CAMPPARK.E.trees, engine units x .55), edge maps = their doc tree list (EDGES.maps[k].d.trees);
 // crown height from one ray down onto the map. Look Lab ?kooka (KOOKA_LIVE=false), ?kookanow = call at any hour, ?nokooka = off.
 // QA: __KOOKA.call(k) makes the nearest family laugh, __KOOKA.fam(k), __KOOKA.build(k).
-var KOOKA_LIVE=false;
+var KOOKA_LIVE=true;/* live 14 Dec 2026 (Paul: "ขึ้นเกมได้ แต่ร้องเสียงประมาณ 50%") */
 const KOOKA={lab:/[?&#]kooka/.test(location.search+location.hash),now:/[?&#]kookanow\b/.test(location.search+location.hash)};
 KOOKA.on=(KOOKA_LIVE||KOOKA.lab)&&!/[?&#]nokooka\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined';
 window.__KOOKA=KOOKA;
@@ -101,7 +101,7 @@ if(KOOKA.on)(()=>{try{
     return t-t0;}
   function call(k,fam){const c=ctx();const dPl=Math.hypot(player.x-(fam.base[0]),player.z-(fam.base[1]));const near=Math.max(0,1-dPl/42);
     let pan=0;try{const v=new THREE.Vector3(fam.base[0],fam.y,fam.base[1]).project(camera);pan=Math.max(-.8,Math.min(.8,v.x*(scene.scale.x<0?-1:1)));}catch(e){}
-    let len=3.2;if(c&&near>0){const out=c.createGain();out.gain.value=.16*near;let node=out;if(c.createStereoPanner){const sp=c.createStereoPanner();sp.pan.value=pan;out.connect(sp);node=sp;}node.connect(c.destination);
+    let len=3.2;if(c&&near>0){const out=c.createGain();out.gain.value=.08*near;/* 50% (Paul, 14 Dec 2026) */let node=out;if(c.createStereoPanner){const sp=c.createStereoPanner();sp.pan.value=pan;out.connect(sp);node=sp;}node.connect(c.destination);
       fam.birds.forEach((b,i)=>{const st=c.currentTime+.05+i*.35+Math.random()*.25;len=Math.max(len,laughSound(c,out,st,b.pitch,.5)+(st-c.currentTime));b.laugh=(st-c.currentTime);b.laughEnd=b.laugh+3.1;});}
     else fam.birds.forEach((b,i)=>{b.laugh=i*.35;b.laughEnd=b.laugh+3.1;});
     fam.t=0;fam.calling=len+.3;}

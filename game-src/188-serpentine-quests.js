@@ -9,7 +9,7 @@
 // Quests sit in SIDEQ (zone srp) but only this part moves them on (steps have chk:false and no 'at', so sqTick never touches them).
 // The camp cast are Anime Character Engine models drawn only while Kip is in their map. EDGES.lockMsg[id] tells a locked gate who to see.
 // Look Lab ?serpq (SERPQ_LIVE=false until Paul's OK), ?noserpq = off. QA: __SERPQ (talk(id), at(id), QA.to(zone,lx,lz)).
-var SERPQ_LIVE=false;/* Look Lab ?serpq (add &camppark to start at the camp) until Paul's OK */
+var SERPQ_LIVE=true;/* live 14 Dec 2026 (Paul: 'ขึ้นเกมได้'); ?noserpq = off */
 const SERPQ={on:(SERPQ_LIVE||/[?&#]serpq\b/.test(location.search+location.hash))&&!/[?&#]noserpq\b/.test(location.search+location.hash)&&typeof EDGES!=='undefined'&&EDGES.on&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on&&typeof ANIME_CHARS!=='undefined'};
 window.__SERPQ=SERPQ;
 if(SERPQ.on)(()=>{try{
