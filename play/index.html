@@ -3013,7 +3013,6 @@ function buildTargets(){const T=[];const ph=phase();
   if(ph==='explore'&&S.quest===1)SHELLS.forEach((s,i)=>{if(!S.shells[i])T.push({x:s.x,z:s.z,r:1.05,label:'Pick up shell',act:()=>pickShell(i)});});
   wilds.forEach(q=>T.push({x:q.x,z:q.z,r:1.1,label:'Say hi',act:()=>hiQuokka(q)}));
   BIZ.forEach(b=>{const st=bizState(b.id),L=LOTS[b.id];T.push({x:L.x,z:L.z+1.25,r:1.5,label:st.own?(st.till?'Collect '+st.till+' coins':b.short):'For sale \u00b7 '+b.price+' coins',act:()=>openBiz(b.id)});});
-  T.push({x:BEACH.x,z:BEACH.z+1.1,r:1.6,label:'Lie in the hammock',act:lieDown});
   T.push({...IW(7.4,2.2),r:1.4,label:player.bike?'Park bike':'Ride bike',act:()=>{player.bike=!player.bike;if(player.bike&&!S.rodeBike){S.rodeBike=true;toast('Riding! Twice as fast. Press the action button to hop off.');}}});
   PLOTS.forEach((pl,i)=>{const st=S.plots[i];const tx=pl.x,tz=pl.z+1.05;if(!st){T.push({x:tx,z:tz,r:.95,label:'Plant seeds',act:()=>openPlant(i)});return;}const C=CROPS[st.k];
     if(st.g>=C.days)T.push({x:tx,z:tz,r:.95,label:'Harvest '+C.name,act:()=>harvest(i)});else if(!st.w)T.push({x:tx,z:tz,r:.95,label:'Water '+C.name,act:()=>waterPlot(i)});else T.push({x:tx,z:tz,r:.95,label:C.name+' · day '+st.g+'/'+C.days,disabled:true});});
@@ -16594,7 +16593,7 @@ const K={
     cyl(G,.05,.05,.7,'#e8443a',.8,.35,.3,8);if(o.text!==false){const{t,a}=signTex([o.text||'BIKE FIX'],'#f2c230','#1d1d22');const s=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.0/a),new THREE.MeshLambertMaterial({map:t}));s.position.set(-.9,1.62,-.56);G.add(s);}
     G.userData.foot=[-1.5,-.8,1,.5];},
   lamp(G,o){cyl(G,.06,.09,3,'#2a2e33',0,1.5,0,8);cyl(G,.16,.2,.18,'#2a2e33',0,.09,0);const arm=box(G,.5,.06,.06,'#2a2e33',.22,2.95,0);const head=cyl(G,.04,.2,.28,'#2a2e33',.44,2.82,0,8);
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xfff1c0}));bulb.position.set(.44,2.66,0);G.add(bulb);const L=new THREE.PointLight(0xffd59a,0,9,2);L.position.set(.44,2.5,0);G.add(L);G.userData.lamp={bulb,L};G.userData.foot=[-.2,-.2,.2,.2];},
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xfff1c0}));bulb.position.set(.44,2.66,0);G.add(bulb);const L=new THREE.PointLight(0xffd59a,0,9,2);L.position.set(.44,2.5,0);G.add(L);const pool=new THREE.Mesh(new THREE.CircleGeometry(2.6,24),lampPoolM());pool.rotation.x=-Math.PI/2;pool.position.set(.44,.06,0);pool.renderOrder=2;G.add(pool);const halo=new THREE.Sprite(lampHaloM());halo.scale.set(1.1,1.1,1);halo.position.set(.44,2.62,0);G.add(halo);G.userData.lamp={bulb,L,pool,halo};G.userData.foot=[-.2,-.2,.2,.2];},
   bench(G,o){const wood=o.color||'#a8744a';for(let i=0;i<3;i++)box(G,1.6,.05,.12,wood,0,.45,-.18+i*.16);for(let i=0;i<2;i++)box(G,1.6,.12,.04,wood,0,.66+i*.16,-.27);[-.68,.68].forEach(x=>{box(G,.06,.45,.5,'#2f3438',x,.22,-.05);box(G,.06,.4,.06,'#2f3438',x,.65,-.28);});G.userData.foot=[-.85,-.35,.85,.3];},
   bin(G){cyl(G,.24,.21,.8,o2(G,'#3e7d5c'),0,.4,0,12);cyl(G,.26,.26,.06,'#2a5a40',0,.83,0,12);G.userData.foot=[-.25,-.25,.25,.25];},
   /* carved timber sign (Paul, 13 Dec 2026: the wooden sign from his farm-sign reference board, like Deco Kit signwood) */
@@ -16719,12 +16718,16 @@ const K={
   jetty(G,o){const L=o.lines||[[0,0],[0,10]],a=L[0],b=L[1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),w=o.width||2;const D=new THREE.Group();D.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);D.rotation.y=-ang;G.add(D);
     for(let k=0;k<len/.3;k++)box(D,.28,.08,w,k%2?'#a0764a':'#b08454',-len/2+.15+k*.3,.6,0);for(let k=0;k<=len/2;k++)[-w/2+.1,w/2-.1].forEach(z=>cyl(D,.09,.1,2.4,'#6a4a30',-len/2+k*2,-.4,z,8));G.userData.foot=null;}};
 function o2(G,c){return c;}
+/* lamp light at night: a warm additive pool on the ground and a soft halo round the bulb (Paul, 14 Dec 2026: 'เสาไฟใน map rottnest ไม่มีแสงสว่างตอนกลางคืน') */
+let _lpT=null;const lampGlowTex=()=>{if(_lpT)return _lpT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.45,'rgba(255,190,110,.5)');g.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_lpT=new THREE.CanvasTexture(c);return _lpT;};
+const lampPoolM=()=>new THREE.MeshBasicMaterial({map:lampGlowTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+const lampHaloM=()=>new THREE.SpriteMaterial({map:lampGlowTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
 function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()=>0),list=[];const api={night:0,list,
   add(kind,x,z,op){op=op||{};op.H=H;const G=new THREE.Group();(K[kind]||K.crate)(G,op);const flat=kind==='jetty'||kind==='fence'||kind==='boardwalk'||kind==='dunefence';const y=flat?0:H(x,z);if(!flat)G.position.set(x,y,z);
     G.rotation.y=op.rot||0;if(op.scale)G.scale.setScalar(op.scale);G.userData.prop={kind};G.traverse(q=>{q.__pxSkip=1;});(op.parent||scene).add(G);list.push(G);return G;},
   along(kind,pts,sp,op){op=op||{};let carry=sp/2;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let d=carry;
       while(d<L){const t=d/L,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,off=op.offset||0;api.add(kind,a[0]+(b[0]-a[0])*t+nx*off,a[1]+(b[1]-a[1])*t+nz*off,Object.assign({},op,{rot:-ang+(op.turn||0)}));d+=sp;}carry=d-L;}},
-  update(t){list.forEach((G,i)=>{if(G.userData.flows)G.userData.flows.forEach(f=>f.t.offset.y=t*f.spd);if(G.userData.foam)G.userData.foam.scale.setScalar(1+Math.sin(t*4+i)*.07);if(G.userData.cab)G.userData.cab.forEach(C=>{const q=(t*.03+C.userData.p)%1,u=q<.5?q*2:2-q*2,A=C.userData.a;C.position.set(A[0]+(A[2]-A[0])*u,A[1]+(A[3]-A[1])*u,C.userData.p?-.6:.6);});if(G.userData.fire){const f=G.userData.fire;f.scale.set(1+Math.sin(t*13+i)*.12,1+Math.sin(t*9+i)*.2,1);}const f=G.userData.flag;if(f){const p=f.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(x*3-t*5)*.12*x/1.5);}p.needsUpdate=true;}const l=G.userData.lamp;if(l){l.L.intensity=api.night*1.4;l.bulb.material.color.setRGB(.6+.4*api.night,.55+.4*api.night,.4+.35*api.night);}if(G.userData.bob){G.position.y=Math.sin(t*1.4+i)*.06-.05;G.rotation.z=Math.sin(t+i)*.08;}});}};return api;}
+  update(t){list.forEach((G,i)=>{if(G.userData.flows)G.userData.flows.forEach(f=>f.t.offset.y=t*f.spd);if(G.userData.foam)G.userData.foam.scale.setScalar(1+Math.sin(t*4+i)*.07);if(G.userData.cab)G.userData.cab.forEach(C=>{const q=(t*.03+C.userData.p)%1,u=q<.5?q*2:2-q*2,A=C.userData.a;C.position.set(A[0]+(A[2]-A[0])*u,A[1]+(A[3]-A[1])*u,C.userData.p?-.6:.6);});if(G.userData.fire){const f=G.userData.fire;f.scale.set(1+Math.sin(t*13+i)*.12,1+Math.sin(t*9+i)*.2,1);}const f=G.userData.flag;if(f){const p=f.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(x*3-t*5)*.12*x/1.5);}p.needsUpdate=true;}const l=G.userData.lamp;if(l){l.L.intensity=api.night*1.4;if(l.pool){l.pool.material.opacity=api.night*.55;l.pool.visible=api.night>.02;l.halo.material.opacity=api.night*.9;l.halo.visible=api.night>.02;}l.bulb.material.color.setRGB(.6+.4*api.night,.55+.4*api.night,.4+.35*api.night);}if(G.userData.bob){G.position.y=Math.sin(t*1.4+i)*.06-.05;G.rotation.z=Math.sin(t+i)*.08;}});}};return api;}
 g.PropsEngine={create,kinds:Object.keys(K),STYLE};})(typeof window!=='undefined'?window:this);
 // ---------- Vehicle Engine (Paul Perth Library, lib/engines/vehicle/vehicle.js), embedded for the engine-built maps. Re-embed after engine changes. ----------
 /* Vehicle Engine (Paul Perth Library, Nov 2026) — every vehicle in the games as real low-poly toon 3D for three.js r128.
@@ -20473,7 +20476,7 @@ function create(o){
     (doc.biz||[]).forEach((b,i)=>{const d=BIZ[b.t];if(!d)return;let grp=null;try{
       if(d.boat&&typeof VehicleEngine!=='undefined'){BQ.push({b,d,i});return;}/* Vehicle Engine boats, added with the vehicles below */
       if(d.boat){grp=boatMesh(d.boat);grp.position.set(b.x,SEA,b.z);grp.rotation.y=b.r||0;G.biz.add(grp);let R0=0;for(const R of[14,11,8,6,4]){let ok=true;for(let a=0;a<6.28&&ok;a+=.4)if(Hg(b.x+Math.cos(a)*R,b.z+Math.sin(a)*R)>SEA-.6)ok=false;if(ok){R0=R;break;}}E.biz.push({g:grp,b,R:R0,ph:i*1.7,sp:{fishing:.05,party:.035,ferry:.03}[d.boat]||.04});}
-      else if(d.prop){PB=PB||PropsEngine.create(Object.assign({scene:G.biz,heightAt:Hg},G0));grp=PB.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});}
+      else if(d.prop){PB=PB||PropsEngine.create(Object.assign({scene:G.biz,heightAt:Hg},G0));E.pb=PB;grp=PB.add(d.prop,b.x,b.z,{rot:b.r||0,sign:d.sign});}
       else{grp=BB.build(bopts(d,{x:b.x,z:b.z,rot:b.r||0}));if(grp){const G=grp,NB=(x,z)=>inFoot(x,z,.25);const pl=place45(G,b,NB);G.scale.setScalar(pl.k);if(pl.ox||pl.oz){const r=b.r||0,c=Math.cos(r),s=Math.sin(r);G.position.x+=pl.ox*c+pl.oz*s;G.position.z+=-pl.ox*s+pl.oz*c;}const bp={...b,x:grp.position.x,z:grp.position.z};const f=footOf(grp,bp);if(f)FP.push(f);}}}catch(e){console.warn('islandmap biz',b.t,e);}});}
   /* railway: sleepers, rails and a station at each end (the host may run its own train on it) */
   if(rail.length>1){const LM=c=>new THREE.MeshLambertMaterial({color:gam?new THREE.Color(c):new THREE.Color(c).convertSRGBToLinear()});const cv=new THREE.CatmullRomCurve3(rail.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),P=cv.getSpacedPoints(Math.ceil(cv.getLength()/1.2));
@@ -20517,7 +20520,7 @@ function create(o){
     try{E.wl=WaterLife.create(Object.assign({scene:G.wl,heightAt:o.seaBed||Hg,level:o.waterLevel!=null?o.waterLevel:SEA,bounds:o.seaBounds||[-60*CS,-60*CS,60*CS,60*CS]},G0));if(!o.searocks)E.wl.setLayer('searocks',false);}catch(e){console.warn('islandmap waterlife',e);}}
   const ms=Math.round(performance.now()-t0);
   return{doc,G,E,heightAt:Hg,rawHeight:Hfn,seaLevel:SEA,kindAt,solidAt:(x,z,m)=>inFoot(x,z,m||0)||inStation(x,z,0),onRail,footprints:FP,stations:ST,ms,
-    update(t,x,z,op){E.biz.forEach(q=>{if(!q.R)return;q.ph+=(1/60)*q.sp*14/q.R;const a=q.ph;q.g.position.set(q.b.x+Math.cos(a)*q.R,SEA+Math.sin(t*1.3+q.ph)*.05,q.b.z+Math.sin(a)*q.R);q.g.rotation.y=-a-Math.PI;});try{E.fol.update(t,x,z,op);}catch(e){}try{E.road.update&&E.road.update(t,1/60);E.bike.update&&E.bike.update(t,1/60);}catch(e){}try{E.terr.update&&E.terr.update(t);}catch(e){}const nt=(op&&op.night)||0;try{if(E.veh){E.veh.night=nt;E.veh.update(t,1/60);}}catch(e){}try{E.life&&E.life.update(t,1/60,{night:nt,near:o.lifeNear?[x,z,o.lifeNear]:null});}catch(e){}try{E.wl&&E.wl.update(t,1/60);}catch(e){}}};}
+    update(t,x,z,op){E.biz.forEach(q=>{if(!q.R)return;q.ph+=(1/60)*q.sp*14/q.R;const a=q.ph;q.g.position.set(q.b.x+Math.cos(a)*q.R,SEA+Math.sin(t*1.3+q.ph)*.05,q.b.z+Math.sin(a)*q.R);q.g.rotation.y=-a-Math.PI;});try{E.fol.update(t,x,z,op);}catch(e){}try{E.road.update&&E.road.update(t,1/60);E.bike.update&&E.bike.update(t,1/60);}catch(e){}try{E.terr.update&&E.terr.update(t);}catch(e){}const nt=(op&&op.night)||0;try{if(E.props&&E.props.update){E.props.night=nt;E.props.update(t);}if(E.pb&&E.pb.update){E.pb.night=nt;E.pb.update(t);}}catch(e){}try{if(E.veh){E.veh.night=nt;E.veh.update(t,1/60);}}catch(e){}try{E.life&&E.life.update(t,1/60,{night:nt,near:o.lifeNear?[x,z,o.lifeNear]:null});}catch(e){}try{E.wl&&E.wl.update(t,1/60);}catch(e){}}};}
 g.IslandMap={create,lineD,coastFix,gridH};
 })(typeof window!=='undefined'?window:globalThis);
 // ---------- Natural Rottnest ground and trees, the camp's recipe (Look Lab ?lushisland, Paul 28 Nov 2026: 'ลองเลย') ----------
@@ -21156,7 +21159,7 @@ BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLO
   const AMBK=Object.keys(AMB),AMB_V={kayak:1.2,canoe:1.4,sailboat:3,catamaran:3.5,jetski:9,pontoon:2.5,dinghy:2.5,banana:6,cruiser:5,gameboat:5.5,trawler:2.5,inflatable:4};
   // ---- Kip's boat: the chosen model rides inside the tour boat's group ----
   function useBoat(k){if(typeof BOAT==='undefined'||!BOAT.g)return;const g=BOAT.g;if(!BOATS.orig)BOATS.orig=g.children.slice();if(BOATS.cur){g.remove(BOATS.cur);BOATS.cur=null;}
-    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
+    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():(BOATS.mk&&BOATS.mk[k])?BOATS.mk[k]((()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})()):GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
   // ---- the shop on Fremantle's harbour, near the B-Shed ferry terminal ----
   function freeAt(x,z,hw,hd){if(typeof colliders!=='undefined')for(const c of colliders){if(c.x2>x-hw&&c.x1<x+hw&&c.z2>z-hd&&c.z1<z+hd)return false;}try{for(const [a,b] of[[0,0],[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]])if(blocked(x+a,z+b))return false;}catch(e){}return true;}
   function buildShop(){let p=null;for(let r=0;r<16&&!p;r+=1)for(let k=0;k<16&&!p;k++){const a=k/16*Math.PI*2,x=296+Math.cos(a)*r,z=-12+Math.sin(a)*r;if(freeAt(x,z,2.6,2))p=[x,z];}if(!p)p=[296,-12];
@@ -21191,9 +21194,30 @@ BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLO
     if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&(Object.keys(S.boats||{}).length||Object.keys(BOATS.gem).some(BOATS.gemOwn))){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
     if(BOATS.shopAt&&zoneOf(player.x)==='freo')T.push({x:BOATS.shopAt.x,z:BOATS.shopAt.z,r:1.6,label:'Freo Boat Sales · buy a boat',act:openShop});
     if(typeof BOAT==='undefined'||!BOAT.on||Math.abs(BOAT.v)>1.6)return;const k=BOAT.kind,deep=-landD(BOAT.x,BOAT.z);
-    if(k==='fishing'&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Fish from your fishing boat (rare fish)',act:()=>{BOAT.v=0;startFishing({name:'your fishing boat',zone:'island',boat:true,deep:true});}});}
+    if((k==='fishing'||(BOATS.gem[k]&&BOATS.gem[k].rare))&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:k==='fishing'?'Fish from your fishing boat (rare fish)':'Fish through the glass bottom (rare fish)',act:()=>{BOAT.v=0;startFishing({name:k==='fishing'?'your fishing boat':'your glass-bottom boat',zone:'island',boat:true,deep:true});}});}
     if(k==='house')T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Sleep aboard the houseboat until 7:00',act:()=>{BOAT.v=0;endDay();}});
     if(k==='yacht')T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Host guests on the yacht',act:()=>{const d=S.day||0;if(S.yachtDay===d){say([{who:'Kip',text:'The guests are still asleep in the sun. Maybe tomorrow.'}]);return;}S.yachtDay=d;const pay=rw(120);S.coins+=pay;save();popText('Guests had a lovely time! +'+pay+' coins',{x:BOAT.x,y:2.2,z:BOAT.z});say([{who:'Guests',text:pick(['Best cruise ever! And the coffee was better than the city!','We saw dolphins AND a quokka captain. Five stars.','Can we do this again next summer?'])}]);}});};
+})();
+// ---------- Garage boats you can really take out (Paul, 14 Dec 2026: 'ทำระบบเรือที่ซื้อแล้วใช้ได้จริงบน Rottnest') ----------
+// The Garage's Blender boats (row boat, two-seat kayak, glass-bottom boat; lib/models/shop/<id>.glb) join the gem boats of part
+// 188-gemlook: bought with gems in the Garage (server price boat_<id>, ownership only from qc_me), then listed in 'Your boats' at the
+// Main Jetty (talk to Gus) and driven round Rottnest like any boat. The model is the Garage GLB, laid along +x (bow), scaled to its length
+// and floated (BOATS.mk[k] returns a group at once and fills it when the file has loaded). ?nogemboats2 = off.
+(()=>{if(/[?&#]nogemboats2\b/.test(location.search+location.hash))return;if(typeof BOATS==='undefined')return;
+  const DEF={row:{name:'Timber row boat',gem:300,deck:.32,vmax:4.2,turn:2.8,L:3.2,flip:false,rot:0,note:'Oars, rope and a life jacket. Slow and steady.'},
+    kayak:{name:'Two-seat kayak',gem:450,deck:.22,vmax:4.8,turn:3.4,L:3.4,flip:false,note:'Light and quick to turn.'},
+    glass:{name:'Glass-bottom boat',gem:700,deck:.5,vmax:6,turn:2.2,L:5.2,flip:false,rare:true,note:'See the fish under the boat. Rare fish bite anywhere at sea.'}};
+  Object.keys(DEF).forEach(k=>{const d=DEF[k];BOATS.gem[k]={deck:d.deck,name:d.name,gem:d.gem,vmax:d.vmax,turn:d.turn,note:d.note,glb:1,rare:!!d.rare};});
+  BOATS.mk=BOATS.mk||{};
+  Object.keys(DEF).forEach(k=>{BOATS.mk[k]=skin=>{const g=new THREE.Group();g.__islKeep=1;g.userData.gem=true;
+    try{const G=window.__GARAGE;const p=G&&G.inst&&G.inst(k,skin||null);Promise.resolve(p).then(m=>{if(!m)return;m=m.clone?m:m;
+      m.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(m);const sz=b.getSize(new THREE.Vector3());
+      if(DEF[k].rot!=null)m.rotation.y=DEF[k].rot;else if(sz.z>sz.x)m.rotation.y=Math.PI/2;if(DEF[k].flip)m.rotation.y+=Math.PI;m.updateMatrixWorld(true);
+      b=new THREE.Box3().setFromObject(m);const L=Math.max(b.max.x-b.min.x,.01),s=DEF[k].L/L;m.scale.multiplyScalar(s);m.updateMatrixWorld(true);
+      b=new THREE.Box3().setFromObject(m);const c=b.getCenter(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y+.28;
+      m.traverse(o=>{o.__pxSkip=1;if(o.isMesh)o.castShadow=true;});g.add(m);}).catch(e=>console.warn('gemboats2',k,e));}catch(e){console.warn('gemboats2',e);}
+    return g;};});
+  window.__GEMBOATS2={DEF};
 })();
 // ---------- Boat race round Rottnest (Paul, 22 Nov 2026: "ทำมินิเกมแข่งเรือ/เจ็ตสกีบนแมป Rottnest") ----------
 // At the Main Jetty: race a hired jet ski (or one of your own boats) once round the island against two jet-ski riders.
@@ -24154,10 +24178,10 @@ const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PA
 const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
 const BOATSL=[
- {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
- {id:'kayak',name:'Two-seat kayak',gem:450,d:'Paddle with a friend. Handles like the Fishing boat.'},
+ {id:'row',name:'Timber row boat',gem:300,live:1,d:'Oars, rope and a life jacket. Slow and steady: row it round the bays from the Main Jetty.'},
+ {id:'kayak',name:'Two-seat kayak',gem:450,live:1,d:'Paddle with a friend. Light and quick to turn; take it out from the Main Jetty.'},
  {id:'sail',name:'Striped sailboat',col:'#C8553D',gem:600,live:1,d:'Striped mainsail, a jib, portholes and a life ring. Take it out from the Main Jetty; it handles like the Fishing boat.'},
- {id:'glass',name:'Glass-bottom boat',gem:700,d:'See the fish under the boat. Handles like the Fishing boat.'},
+ {id:'glass',name:'Glass-bottom boat',gem:700,live:1,d:'See the fish under the boat. Rare fish bite anywhere at sea, like the Fishing boat. Take it out from the Main Jetty.'},
  {id:'coffeeboat',name:'Floating café boat',col:'#C8553D',gem:750,live:1,d:'A coffee counter under a striped awning with a giant cup on top, bunting and string lights. Looks only (no selling at sea). Take it out from the Main Jetty; it handles like the Fishing boat.'}];
 const SETS=[
  {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},
@@ -24406,6 +24430,13 @@ if(CAFEB.on){
      Paul, 12 Dec 2026 'ทำเลย'): one source for the game, the lab and later the Island Builder */
   const DK=DECOKIT.create({gammaOut:true}),KINDS={};
   Object.keys(DECOKIT.KINDS).forEach(k=>{const K=Object.assign({},DECOKIT.KINDS[k]);if(K.src==='coin')K.shop=1;K.build=(g,c)=>{const q=DK.build(k,c);while(q.children.length)g.add(q.children[0]);};KINDS[k]=K;});
+  /* trees and shrubs from the Island Builder (Paul, 14 Dec 2026: 'เพิ่มหมวดต้นไม้ใน cafe builder ดึง asset ต้นไม้มาจาก island builder'): the same Tree
+     Engine trees the island grows, one shared engine (textures painted once), sizes like the island's foliage. Coins per placement. */
+  if(window.TreeEngine){let TE=null;const TR=[['t_gum','Gum tree','🌳','gum',9.6,6,90,.7],['t_pepper','Peppermint tree','🌳','pep',6.6,4.4,70,.6],['t_islandpine','Island pine','🌲','islandpine',8,5.6,80,.6],
+      ['t_norfolk','Norfolk pine','🌲','norfolk',15.5,9,140,.7],['t_fig','Fig tree','🌳','fig',9.5,6.5,120,.9],['t_palm','Palm tree','🌴','palm',8.4,5.5,90,.5],['t_teatree','Tea tree','🌿','teatree',4.4,3,50,.8],
+      ['t_wattle','Wattle','🌼','wattle',3.6,2.6,40,.8],['t_daisy','Daisy bush','🌸','bush',1.7,1.1,15,.7],['t_saltbush','Saltbush','🌿','saltbush',1,.9,15,.7]];
+    TR.forEach(([k,n,ic,kind,lab,h,p,w],i)=>{KINDS[k]={n,ic,p,def:'#5f8a45',col:[w,w],cat:'trees',tree:1,ring:Math.max(1.1,h*.25),
+      build:(g)=>{try{TE=TE||TreeEngine.create({gammaOut:true,wind:0});TE.plant(kind,0,0,0,(i*977+13)|0,h/lab);const q=TE.build();if(TE.info)TE.info.length=0;q.traverse(m=>{if(m.isMesh){m.castShadow=true;m.__pxSkip=1;}});q.__pxSkip=1;g.add(q);}catch(e){console.warn('cafeb tree',e);}}};});}
   const ringS=k=>(KINDS[k]&&KINDS[k].ring)||1.1;
   /* packs (Paul, 12 Dec 2026): themed sets sold together, cosmetic only. Owned packs in S.cafePacks {id:1}; real-money checkout is not built
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
@@ -24495,7 +24526,7 @@ if(CAFEB.on){
     (CB2?'<div class="cats"></div>':'')+'<div class="row"></div>';
   const msg=bar.querySelector('.msg'),row=bar.querySelector('.row'),acts=bar.querySelector('.acts'),sws=bar.querySelector('.sws'),cats=bar.querySelector('.cats');
   SW.forEach(c=>{const e=document.createElement('span');e.className='sw';e.style.background=c;e.dataset.c=c;sws.appendChild(e);});
-  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',paths:'🧱 Paths &amp; floors',stored:'📦 Stored'};let cat='all';
+  const CATN={all:'All',seats:'🪑 Seats',tables:'🍽️ Tables',shade:'⛱️ Shade',lights:'💡 Lights',decor:'🌿 Decor',trees:'🌳 Trees',paths:'🧱 Paths &amp; floors',stored:'📦 Stored'};let cat='all';
   if(cats)cats.innerHTML=Object.keys(CATN).map(c=>'<button data-c="'+c+'">'+CATN[c]+'</button>').join('');
   function renderRow(){const sl=row.scrollLeft;row.innerHTML='';Object.keys(KINDS).forEach(k=>{const K=KINDS[k];if(K.room)return;/* Quokka Shed furniture is placed in the shed room, not at the café */if((K.shop||K.pack)&&!CB2)return;if(CB2){if(!owned(k)&&!invN(k))return;if(cat==='stored'?!invN(k):(cat!=='all'&&K.cat!==cat))return;}
       const n=CB2?invN(k):0,e=document.createElement('div');e.className='it';e.dataset.k=k;e.innerHTML='<b>'+K.ic+'</b>'+K.n+(n?'<small class="st">📦 '+n+' stored</small>':(K.pack?'<small class="st">'+DECOKIT.PACKS[K.pack].ic+' pack</small>':'<small>'+K.p+' coins</small>'));row.appendChild(e);});
@@ -24629,6 +24660,23 @@ if(CAFEB.on){
     opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
   window.__CAFEMENU={open,MENU};
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(!VISIT&&zoneOf(player.x)==='island'){const p=IW(-2.4,1.4);T.push({x:p.x,z:p.z,r:1.6,label:'🍰 Café menu · eat & drink',act:open});}}catch(e){}return T;};
+})();
+// ---------- the hammock lives behind Kip's café (Paul, 14 Dec 2026: 'ลบปุ่ม lie in hammock ออก ให้วาด hammock ไปไว้ข้างหลังร้าน') ----------
+// The 'Lie in the hammock' tap point is gone (part 037). A Deco Kit hammock (striped canvas on two posts) stands on free island land
+// behind the café: café-local spots behind the building (IW, z < 0), off roads/paths and colliders, on land (IBMAP.landD). Decor only.
+// window.__CHAMMOCK, ?nocafehammock = no hammock
+(()=>{if(/[?&]nocafehammock\b/.test(location.search))return;const H=window.__CHAMMOCK={g:null,at:null};
+  const CAND=[[5.5,-5.2],[-5.5,-5.2],[6.5,-3.6],[-6.5,-3.6],[3.5,-6.6],[-3.5,-6.6],[0,-7],[7.5,-6],[-7.5,-6],[0,-9],[5,-9],[-5,-9]];
+  const free=(x,z)=>{try{if(IBMAP.landD(x,z)<2)return false;const m=IBMAP.toMap(x,z);if(IBMAP.onPathMap(m[0],m[1],1.2))return false;}catch(e){return false;}
+    for(const c of colliders)if(x>c.x1-1.9&&x<c.x2+1.9&&z>c.z1-.8&&z<c.z2+.8)return false;return true;};
+  function build(){try{if(!IBMAP.done)return false;}catch(e){return false;}const o=IW(0,0),u=IW(1,0),ang=Math.atan2(u.z-o.z,u.x-o.x);
+    let at=null;for(const[a,b]of CAND){const p=IW(a,b);if(free(p.x,p.z)){at=p;break;}}if(!at)return true;
+    const g=DECOKIT.create({gammaOut:true}).build('hammock','#e9d9b8');g.position.set(at.x,groundY(at.x,at.z),at.z);g.rotation.y=-ang;g.traverse(m=>{if(m.isMesh)m.castShadow=true;});g.__islKeep=1;scene.add(g);
+    const c=Math.abs(Math.cos(ang)),s=Math.abs(Math.sin(ang)),hx=1.7*c+.3*s,hz=1.7*s+.3*c;colliders.push({x1:at.x-hx,x2:at.x+hx,z1:at.z-hz,z2:at.z+hz,hammock:1});
+    try{IBMAP.keepClear&&IBMAP.keepClear(at.x,at.z,2.4);}catch(e){}H.g=g;H.at=at;return true;}
+  let n=0;(function wait(){if(typeof running!=='undefined'&&running&&build())return;if(++n<400)setTimeout(wait,1000);})();
+  /* the island rebuilds after the Island Builder: find the spot again */
+  try{const r0=IBMAP.reload;if(r0)IBMAP.reload=function(){if(H.g){scene.remove(H.g);H.g=null;for(let i=colliders.length-1;i>=0;i--)if(colliders[i].hammock)colliders.splice(i,1);}const r=r0.apply(this,arguments);n=0;setTimeout(function w(){if(build())return;if(++n<200)setTimeout(w,1000);},1500);return r;};}catch(e){}
 })();
 // ---------- How Rottnest works: an early main-story chapter that teaches the game (Look Lab ?howto, Paul 7 Dec 2026) ----------
 // Paul: 'เนื้อเรื่องช่วงต้น เพิ่ม quest หลักอธิบายแนวทางการเล่นเกมนี้': run the café and grow the island freely; building needs wood, chopped at
@@ -25926,6 +25974,44 @@ if(BRICKQ2.on)(()=>{
   const _tg=sqTarget;sqTarget=function(id){if(id!==ID)return _tg.apply(this,arguments);const s=Q.steps[(S.sq&&S.sq[ID])||0];const P=s&&s.tp();return P?{x:P[0],z:P[1],label:s.l}:null;};
   window.__GOFISH=Q;
 })();
+// ---------- Side quest 'What Wood Builds' (Paul, 14 Dec 2026: 'ควรมีเควสบอกว่า ไอเทมไหนบ้างที่สร้างโดยใช้ไม้ได้') ----------
+// Marlo (by her camper van) explains what the wood from the camp builds in the Island Builder: every house (8 wood) and every shop or
+// business on land (1 wood per 500 coins of its price, at least 4); boats, paths, roads, trees, props and decor need none; shops need
+// bricks too once Kip has met Ruby in Brick Town. Steps: ask Marlo, have 8 wood, build a house, build a shop. Moved on only by this part.
+// '🪵 What does wood build?' at Marlo is always there to read the list again. ?nowoodq = off, window.__WOODQ
+(()=>{if(/[?&#]nowoodq\b/.test(location.search+location.hash))return;
+  const ID='woodbuild',W=()=>{S.wq=S.wq||{};return S.wq;},wood=()=>{try{return Math.max(0,+localStorage.getItem('qc-wood')||0);}catch(e){return S.wood||0;}};
+  const marlo=()=>{try{const C=window.__CAMPFISH;return C&&C.npc?[C.npc.x,C.npc.z]:null;}catch(e){return null;}};
+  const hut=()=>{try{const p=IW(-3.6,-.6);return[p.x,p.z];}catch(e){return null;}};
+  const cnt=()=>{try{const D=IBMAP.doc;if(!D)return null;return{h:(D.bld||[]).length,b:(D.biz||[]).filter(o=>!/boat|ferry|jetski|kayak|sup/i.test(o.t||'')).length};}catch(e){return null;}};
+  const LIST=[{who:'Marlo',text:'Wood from the camp builds things in the Island Builder. Here’s the list, love.'},
+    {who:'Marlo',text:'🏠 Every house and holiday cottage: 8 wood each.'},
+    {who:'Marlo',text:'🏪 Every shop, café, kiosk or business on land: 1 wood for each 500 coins of its price, never less than 4. Once you’ve met Ruby in Brick Town, shops want bricks too.'},
+    {who:'Marlo',text:'🌳 Trees, 🛤️ paths, roads, benches, lamps, signs and boats need no wood at all, only builder money.'},
+    {who:'Marlo',text:'Chop a camp tree for 2 wood (each tree once a day). The Island Builder shows the 🪵 cost before you place anything.'}];
+  const Q={id:ID,title:'What Wood Builds',giver:'Marlo',coins:70,zone:'island',mood:'heart',
+    desc:'Marlo knows which things in the Island Builder are made with wood: houses (8 wood) and shops on land (1 wood per 500 coins, at least 4). Get some wood, then build a house and a shop.',
+    steps:[{l:'Ask Marlo what wood builds (by her camper van)',tp:marlo},{l:'Have 8 wood (chop camp trees at Serpentine Falls)',tp:marlo},{l:'Build a house with wood (🏗️ Island Builder)',tp:hut},{l:'Build a shop with wood (🏗️ Island Builder)',tp:hut}],
+    outro:'Marlo grins: “Told you, timber makes a town.” Houses take 8 wood, shops 1 per 500 coins.'};
+  Q.steps.forEach(s=>{s.zone='island';s.chk=()=>false;});SIDEQ.push(Q);
+  thLoad({'What Wood Builds':'ไม้สร้างอะไรได้บ้าง','🪵 What does wood build? · Marlo':'🪵 ไม้สร้างอะไรได้บ้าง · Marlo',
+    'Ask Marlo what wood builds (by her camper van)':'ถาม Marlo ว่าไม้สร้างอะไรได้บ้าง (ข้างรถแคมป์ของเธอ)','Have 8 wood (chop camp trees at Serpentine Falls)':'มีไม้ 8 ท่อน (ตัดต้นไม้ที่แคมป์ Serpentine Falls)',
+    'Build a house with wood (🏗️ Island Builder)':'สร้างบ้านด้วยไม้ (🏗️ Island Builder)','Build a shop with wood (🏗️ Island Builder)':'สร้างร้านด้วยไม้ (🏗️ Island Builder)',
+    'Wood from the camp builds things in the Island Builder. Here’s the list, love.':'ไม้จากแคมป์เอาไปสร้างของใน Island Builder ได้ นี่รายการจ้ะ',
+    '🏠 Every house and holiday cottage: 8 wood each.':'🏠 บ้านและบ้านพักตากอากาศทุกหลัง: หลังละ 8 ท่อน',
+    '🏪 Every shop, café, kiosk or business on land: 1 wood for each 500 coins of its price, never less than 4. Once you’ve met Ruby in Brick Town, shops want bricks too.':'🏪 ร้าน คาเฟ่ คีออสก์ หรือธุรกิจบนบกทุกแบบ: ใช้ไม้ 1 ท่อนต่อราคา 500 เหรียญ อย่างน้อย 4 ท่อน พอเจอ Ruby ที่ Brick Town แล้ว ร้านจะใช้อิฐด้วย',
+    '🌳 Trees, 🛤️ paths, roads, benches, lamps, signs and boats need no wood at all, only builder money.':'🌳 ต้นไม้ 🛤️ ทางเดิน ถนน ม้านั่ง เสาไฟ ป้าย และเรือ ไม่ใช้ไม้เลย ใช้แค่เงินในโหมดสร้าง',
+    'Chop a camp tree for 2 wood (each tree once a day). The Island Builder shows the 🪵 cost before you place anything.':'ตัดต้นไม้ที่แคมป์ได้ 2 ท่อน (ต้นละครั้งต่อวัน) Island Builder จะบอกจำนวน 🪵 ก่อนวางทุกครั้ง'});
+  const talk=()=>say(LIST,()=>{W().told=1;try{save();}catch(e){}});
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(zoneOf(player.x)==='island'){const m=marlo();if(m)T.push({x:m[0]+1.2,z:m[1]+.4,r:1.8,label:'🪵 What does wood build? · Marlo',act:talk});}}catch(e){}return T;};
+  const done=[()=>!!W().told,()=>wood()>=8||W().b0!=null,()=>{const c=cnt();if(!c)return false;if(W().h0==null){W().h0=c.h;W().b0=c.b;return false;}return c.h>W().h0;},()=>{const c=cnt();return !!c&&W().b0!=null&&c.b>W().b0;}];
+  setInterval(()=>{try{if(!running||VISIT)return;S.sq=S.sq||{};let i=S.sq[ID]||0;if(i>=Q.steps.length)return;let moved=false;
+    while(i<Q.steps.length&&done[i]()){i++;moved=true;}if(i>=2)done[2]();if(!moved)return;S.sq[ID]=i;
+    if(i>=Q.steps.length){const pay=rw(Q.coins);S.coins+=pay;if(S.track==='sq_'+ID)S.track=null;if(!overlay&&!dlgOpen())say([{who:'💛 Side quest complete',text:Q.title+' · +'+pay+' coins. '+Q.outro}]);else toast('Side quest complete: '+Q.title+' · +'+pay,3);}
+    save();}catch(e){}},1500);
+  const _tg=sqTarget;sqTarget=function(id){if(id!==ID)return _tg.apply(this,arguments);const s=Q.steps[(S.sq&&S.sq[ID])||0];const P=s&&s.tp();return P?{x:P[0],z:P[1],label:s.l}:null;};
+  window.__WOODQ=Q;
+})();
 // ---------- Main quest: Kip's garden (Paul, 13 Dec 2026: 'เพิ่ม main quest แนะนำการไปแปลงผักและระบบปลูกผักด้วย') ----------
 // Story line 'garden' (giver Gus), opens once 'Island life' is done, beside the Brick Town line: go to the garden beds, plant seeds,
 // water them, harvest when the crop sparkles (crops grow one stage a night when watered; Quick harvest counts too).
@@ -26654,7 +26740,7 @@ if(WHARF2.on&&typeof WHARF_ENGINE!=='undefined')(()=>{
   function build(c){c=c||cfg();const p=place(c),len=Math.max(LEN,JETTY.x2-JETTY.x1+2)+(c.dl||0);if(!fits(p,len))return false;
     const stop=(x,z)=>{try{if(IBMAP.landD(x,z)>4.6)return true;const m=IBMAP.toMap(x,z);if(IBMAP.onPathMap(m[0],m[1],.1))return true;}catch(e){}try{return _bl0?_bl0(x,z):false;}catch(e){return false;}};
     const W=WHARF_ENGINE.create({gammaOut:true,heightAt:H,seaLevel:sea(),mirror:true,seed:7});
-    W.build({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,gulls:5,style:c.st,items:c.it});
+    W.build({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,stop,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,gulls:5,style:c.st,items:c.it});try{localStorage.setItem('qc-wharf-ib',JSON.stringify({x:p.x,z:p.z,ang:p.a,len,width:WID,deck:.9,beach:6.5,head:{len:HL,width:HW},pontoon:c.it.pontoon!==0,boats:c.it.pontoon===0?0:2,style:c.st,items:c.it,sea:sea()}));}catch(e){}/* the Island Builder draws the same wharf (Paul, 14 Dec 2026) */
     W.root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});if(WHARF2.W)scene.remove(WHARF2.W.root);scene.add(W.root);WHARF2.W=W;WHARF2.p=p;
     /* ferries tie up along the head: the berth side (away from the pontoon), the end face, then further out */
     try{const L=(lx,lz)=>[p.x+lx*Math.cos(p.a)-lz*Math.sin(p.a),p.z+lx*Math.sin(p.a)+lz*Math.cos(p.a)],r=-(c.da||0)*Math.PI/180;
@@ -26809,7 +26895,7 @@ if(WPZ.on)(()=>{
     const sl=new THREE.Mesh(new THREE.BoxGeometry(DEP,1.2,WID),[M('#bfae8c'),M('#bfae8c'),new THREE.MeshLambertMaterial({map:tx}),M('#bfae8c'),M('#bfae8c'),M('#bfae8c')]);sl.position.y=-.6;sl.receiveShadow=true;G.add(sl);
     [-1,1].forEach(sd=>{const k=new THREE.Mesh(new THREE.BoxGeometry(DEP,.16,.28),M('#f0e8d6'));k.position.set(0,.04,sd*(WID/2-.14));k.receiveShadow=true;G.add(k);});
     const ro=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.5,DEP/2-.5),40),new THREE.MeshLambertMaterial({map:roseTex()}));ro.rotation.x=-Math.PI/2;ro.position.set(0,.012,0);ro.receiveShadow=true;G.add(ro);
-    slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;
+    slab={c0,ux,uz,vx,vz,DEP,WID,top};WPZ.slab=slab;try{localStorage.setItem('qc-wpz-ib',JSON.stringify({c:c0,u:[ux,uz],dep:DEP,wid:WID}));}catch(e){}/* the Island Builder draws it too */
     /* the boardwalk's rope posts and ropes stop at the paving (Paul, 13 Dec 2026: 'เอารั้วของทางเดินไม้ wharf ที่ซ้อนกับพื้นของ wharf plaza ออก') */
     try{const WR=__WHARF2.W&&__WHARF2.W.root;if(WR){WR.updateMatrixWorld(true);const v=new THREE.Vector3();let n=0;
       WR.traverse(o=>{if(!o.isMesh||!o.geometry)return;const g=o.geometry,P=g.parameters||{};
