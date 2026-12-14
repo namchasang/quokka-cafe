@@ -22394,7 +22394,7 @@ const SETS={
  barista:{look:[[W,'body_apron','body',{Main:'#F3EBDD',Trim:'#8FA98A'}],[W,'arm_cup','arm1']],steam:1},
  island:{look:[[I,'head_hat','hat'],[I,'body_top','body'],[I,'body_bottom','body'],[I,'arm_sleeve','arm'],[I,'foot_shoe','foot']]},
  daytrip:{look:[[W,'tee_top','body',{Main:['#F6F1E4','stripes','#4F7F8C'],Trim:'#4F7F8C'}],[W,'tee_sleeve','arm',{Main:['#F6F1E4','stripes','#4F7F8C'],Trim:'#4F7F8C'}],
-   [I,'body_bottom','body',{Khaki:'#4F7F8C',KhakiDark:'#3d6570'}],[W,'body_satchel','body',{Main:'#A8703F',Trim:'#8A5A3A',Strap:'#8A5A3A'}],[I,'head_hat','hat',{Band:'#C8553D'}],[W,'foot_sandal','foot',{Main:'#A8703F',Trim:'#8A5A3A'}]]},
+   [I,'body_bottom','body',{Khaki:'#4F7F8C',KhakiDark:'#3d6570'},1.13],[W,'body_satchel','body',{Main:'#A8703F',Trim:'#8A5A3A',Strap:'#8A5A3A'}],[I,'head_hat','hat',{Band:'#C8553D'}],[W,'foot_sandal','foot',{Main:'#A8703F',Trim:'#8A5A3A'}]]},
  camp:{look:[[W,'vest_top','body',{Main:'#D9822B',Trim:'#B5651D'}],[W,'cargo_bottom','body',{Main:'#6F7F4A',Dark:'#56633a'}],[W,'pants_cuff','foot',{Main:'#6F7F4A',Dark:'#56633a'}],
    [W,'body_pack','body',{Main:'#6F7F4A',Trim:'#56633a',Dark:'#3d4a2a',Roll:'#4F7F8C'}],[W,'head_beanie','hat',{Main:'#C8553D',Trim:'#F3EBDD',Pom:'#F3EBDD'}],[W,'foot_boot','foot',{Main:'#7a4a26',Trim:'#5a361c',Sole:'#3a2a1a'}]]},
  brick:{look:[[W,'tee_top','body',{Main:'#f6f4ee',Trim:'#dcd8cc'}],[W,'tee_sleeve','arm',{Main:'#f6f4ee',Trim:'#dcd8cc'}],[W,'hivis_top','body',{Main:'#F28C28',Trim:'#EDEFEA'}],[W,'pants_bottom','body',{Main:'#3a4a6a',Dark:'#28344c'}],[W,'pants_cuff','foot',{Main:'#3a4a6a',Dark:'#28344c'}],
@@ -22423,14 +22423,17 @@ function paint(n,q){if(!q)return;n.traverse(o=>{if(!o.isMesh||!o.material||o.mat
     if(Array.isArray(v)){const m=cloth(v[0],v[1],v[2]);if(m){o.material=m;return;}}const m=o.material.clone();m.name=o.material.name;m.color.copy(col(Array.isArray(v)?v[0]:v));if(o.material.name!=='Straw')m.map=null;o.material=m;});}
 function resolve(id){if(SETS[id])return{look:SETS[id].look,apron:!!SETS[id].apron,steam:!!SETS[id].steam,scarf:'#C8553D',acc:null};
   let w={};try{w=JSON.parse(id.slice(2))||{};}catch(e){}const out={look:[],apron:!w.top&&!w.bottom,scarf:'#C8553D',acc:null};/* the café apron only while Kip wears no top and no bottom */
-  Object.keys(w).forEach(slot=>{const it=itemOf(w[slot]);if(!it)return;if(it.patch&&it.patch.scarf){out.scarf=it.patch.scarf;return;}out.look=out.look.concat(lookOf(w[slot],it));});return out;}
+  Object.keys(w).forEach(slot=>{const it=itemOf(w[slot]);if(!it)return;if(it.patch&&it.patch.scarf){out.scarf=it.patch.scarf;return;}out.look=out.look.concat(lookOf(w[slot],it));});
+  /* trousers go over the top (Paul, 14 Dec 2026: 'แก้ให้กางเกงทับเสื้อ'): a closed top (tee, tank, sweater, hoodie) is tucked in, so the bottom is drawn a little wider round Kip's middle and hides the top's hem; open shirts and jackets still hang over */
+  const tp=w.top&&itemOf(w.top),tk=tp&&tp.patch&&tp.patch.top&&tp.patch.top.k;if(w.bottom&&tk&&TUCK[tk])out.look.forEach(l=>{if(l[2]==='body'&&/_bottom$/.test(l[1]))l[4]=TUCK[tk];});return out;}
+const TUCK={tee:1.13,tank:1.12,sweater:1.25,hoodie:1.22};
 K.apply=function(C,id){if(!C||!C.kip2||!C.arms)return;const st=C.__ks||(C.__ks={id:null,nodes:[]}),isW=typeof id==='string'&&id.slice(0,2)==='w:'&&!!window.__STYLE,want=SETS[id]||isW?id:null;
   if(st.id!==want){st.nodes.forEach(n=>{if(n.parent)n.parent.remove(n);});st.nodes=[];st.id=want;st.ready=false;st.steam=null;st.hat=null;st.r=null;st.pend=null;}
   if(!want){C.wear({bare:false,scarf:'#C8553D'});return;}
   if(!st.r){st.r=resolve(want);st.pend=st.r.look.slice();st.wantHat=st.r.look.some(l=>l[2]==='hat');}
   if(st.pend.length)st.pend=st.pend.filter(l=>{const F=glb(FILE(l[0]));if(!F.done)return true;const src=F.nodes[l[1]];if(!src)return false;
       const to=l[2]==='body'?[C.body]:l[2]==='arm'?C.arms:l[2]==='arm1'?[C.arms[1]]:l[2]==='foot'?C.feet:[C.head];
-      to.forEach(parent=>{const n=src.clone();paint(n,l[3]);mark(n);parent.add(n);st.nodes.push(n);if(l[2]==='hat')st.hat=n;
+      to.forEach(parent=>{const n=src.clone();if(l[4])n.scale.set(l[4],1,l[4]);paint(n,l[3]);mark(n);parent.add(n);st.nodes.push(n);if(l[2]==='hat')st.hat=n;
         if(l[1]==='arm_cup'&&st.r.steam){st.steam=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),new THREE.MeshBasicMaterial({color:0xFFFDF6,transparent:true,opacity:.7,depthWrite:false}));m.userData.noShadow=1;m.__pxSkip=1;const g=new THREE.Group();g.position.set(0,-.17,.035);g.rotation.x=1.1;g.add(m);parent.add(g);st.nodes.push(g);return m;});}});return false;});
   st.ready=!st.pend.length;const hard=!!C.__hard;/* Big Mick's hard hat wins in Brick Town */
   C.wear({apron:st.r.apron,hat:hard?'hard':null,acc:null,bare:st.wantHat&&!hard&&!!st.hat,scarf:st.r.scarf});if(st.hat)st.hat.visible=!hard;
