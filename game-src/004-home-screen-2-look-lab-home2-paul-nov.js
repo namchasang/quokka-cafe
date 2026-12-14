@@ -310,7 +310,7 @@ var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIV
       <h2>Paused</h2>
       <p class="bgE" id="pzInfo">Time is stopped. Kip, customers and the clock wait for you.</p>
       <div class="btns" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="pzResume" type="button">▶ Resume</button><button class="btn ghost" id="pzSave" type="button">Save</button><button class="btn ghost" id="pzGuide" type="button">Guide</button></div>
-      <div class="langRow" data-notr><button class="btn ghost langBtn" data-l="en" type="button">English</button><button class="btn ghost langBtn" data-l="th" type="button">ภาษาไทย</button><button class="btn ghost langBtn" data-l="zh" type="button">中文</button><button class="btn ghost langBtn" data-l="ja" type="button">日本語</button><button class="btn ghost langBtn" data-l="ko" type="button">한국어</button></div>
+      <div class="langRow" data-notr><button class="btn ghost langBtn" data-l="en" type="button">English</button><button class="btn ghost langBtn" data-l="th" type="button">ภาษาไทย</button><button class="btn ghost langBtn" data-l="zh" type="button">简体中文</button><button class="btn ghost langBtn lang2" data-l="tw" type="button">繁體中文</button><button class="btn ghost langBtn" data-l="ja" type="button">日本語</button><button class="btn ghost langBtn" data-l="ko" type="button">한국어</button><button class="btn ghost langBtn lang2" data-l="id" type="button">Bahasa Indonesia</button></div>
     </div>
   </div>
 
