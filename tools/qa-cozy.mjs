@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { let p = path.join(root, decodeURICompo
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-proxy-server', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 450, height: 800 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
-await pg.addInitScript(() => { try { localStorage.setItem('qc-gfx', 'high'); localStorage.setItem('qc-radio-tip', '1'); localStorage.removeItem('qc-cozy-s'); } catch (e) { } });
+await pg.addInitScript(() => { try { localStorage.setItem('qc-gfx', 'high'); localStorage.setItem('qc-radio-tip', '1'); localStorage.removeItem('qc-cozy-s2'); } catch (e) { } });
 await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?cozy&noprologue&nowelcome`, { waitUntil: 'commit', timeout: 120000 });
 await pg.waitForFunction(() => window.__t && window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"), null, { timeout: 300000, polling: 2000 });
 await pg.evaluate(() => { const T = window.__t; T.ev("try{localStorage.removeItem('qc-slot1')}catch(e){}"); T.startGame({}); T.ev("dlgQ=[];dlgDone=null;ui.dlg.hidden=true;"); });
