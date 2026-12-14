@@ -30154,7 +30154,7 @@ if(HIDEHUD.on){
    Shows itself once a day when the game is calm (no panel, no dialog, past the new-game cards); also '🎁 Daily gift' in the Shops menu.
    Saved in S.dg {n days claimed this month, last RDAY claimed, m months finished}. Look Lab ?daily (remembered qc-daily, ?nodaily clears),
    DAILY_LIVE. window.__DAILY: show(), claim(), qaNextDay() (moves last back a day), state(). */
-const DAILY_LIVE=false;
+const DAILY_LIVE=true;
 (()=>{const Q=location.search+location.hash;
   try{if(/[?&#]nodaily\b/.test(Q))localStorage.removeItem('qc-daily');else if(/[?&#]daily\b/.test(Q))localStorage.setItem('qc-daily','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-daily')==='1';}catch(e){}
