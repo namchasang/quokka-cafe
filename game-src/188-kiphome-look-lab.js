@@ -8,7 +8,7 @@ var KIPHOME_LIVE=false;
 (()=>{const Q=location.search+location.hash;try{if(/[?&#]nokiphome\b/.test(Q))localStorage.removeItem('qc-kiphome');else if(/[?&#]kiphome\b/.test(Q))localStorage.setItem('qc-kiphome','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-kiphome')==='1';}catch(e){}
   if(!(KIPHOME_LIVE||lab)||typeof QSHED==='undefined'||!QSHED.on)return;
-  const H=window.__KIPHOME={g:null,x:0,z:0,r:0,W:QSHED.HW,D:QSHED.HD};let E=null,signM=null;
+  const H=window.__KIPHOME={PREF:[68,-6.4],g:null,x:0,z:0,r:0,W:QSHED.HW,D:QSHED.HD};let E=null,signM=null;
   const onRoad=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.7);}catch(e){return false;}};
   const inland=(x,z)=>{try{return IBMAP.landD(x,z)>3.5;}catch(e){return false;}};
   const nearTree=(x,z)=>{try{const m=IBMAP.toMap(x,z);return (IBMAP.doc.trees||[]).some(t=>Math.hypot(t.x-m[0],t.z-m[1])<2.4);}catch(e){return false;}};
@@ -16,6 +16,10 @@ var KIPHOME_LIVE=false;
   /* footprint plus the front yard (fence/porch) must be free */
   const okAt=(x,z)=>{for(let i=-3;i<=3;i++)for(let j=-2;j<=4;j++){const px=x+i*.8,pz=z+j*.9;if(hitCol(px,pz)||onRoad(px,pz)||!inland(px,pz))return false;}return !nearTree(x,z);};
   function spot(){{const q=IBMAP.gp&&IBMAP.gp('gp_home');if(q)return[q.x,q.z,q.r,1];}
+    /* Paul's spot (14 Dec 2026: 'ย้าย shed มาไว้ตรงที่ kip ยืน'): the open lawn south of the path, in front of Marlo's van
+       (map ~68,-6.4); builder trees may stand close (foliage is cleared round it) but no road, path, collider or water */
+    {const P=H.PREF;for(const[dx,dz]of[[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5],[3,0],[-3,0],[0,3]]){try{const g=IBMAP.toGame(P[0]+dx,P[1]+dz);const x=g[0],z=g[1];
+      let ok=true;for(let i=-3;i<=3&&ok;i++)for(let j=-2;j<=4;j++){const px=x+i*.8,pz=z+j*.9;if(hitCol(px,pz)||onRoad(px,pz)||!inland(px,pz)){ok=false;break;}}if(ok)return[x,z,0,0];}catch(e){}}}
     /* café-local candidates beside and a little behind the café first, then rings further out */
     const C=[[-9,1.5],[9,1.5],[-10,-2],[10,-2],[-11,4],[11,4],[-8,-6],[8,-6],[-13,0],[13,0],[0,-10],[-6,-10],[6,-10]];
     for(const[a,b]of C){const p=IW(a,b);if(okAt(p.x,p.z))return[p.x,p.z,0,0];}

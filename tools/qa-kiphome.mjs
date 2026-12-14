@@ -21,6 +21,7 @@ console.log('home', JSON.stringify(h));
 await ev("const d=__KIPHOME.door();player.x=d.x+.5;player.z=d.z+1.6;"); await pg.waitForTimeout(5000); await clr(); await shot('home_front');
 console.log('targets', await ev("buildTargets().map(t=>t.label).filter(l=>/Home/.test(l))"));
 await ev("zm=1.6"); await pg.waitForTimeout(3500); await shot('home_wide');
+await ev("player.x=__KIPHOME.x;player.z=__KIPHOME.z-6;zm=2.6"); await pg.waitForTimeout(4000); await clr(); await shot('home_area');
 await ev("__KIPHOME.go()"); await pg.waitForTimeout(6000); await clr();
 console.log('in room', await ev("[zoneOf(player.x), buildTargets().map(t=>t.label).filter(l=>/Back/.test(l))]"));
 await shot('room');
