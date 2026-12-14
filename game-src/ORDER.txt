@@ -69,6 +69,7 @@
 066-overlays.js
 066-round-minimap.js
 067-maps-quest-guidance.js
+067b-guide-card.js
 068-island-scale-spread-island-out-runs-on.js
 069-camera-render.js
 070-island-scale-wave-a-settlement-heritag.js
@@ -280,4 +281,7 @@
 188-postie.js
 188-hidehud.js
 188-timbertown-look-lab.js
+188-serpentine-quests.js
+188-camper.js
+188-kookaburra.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

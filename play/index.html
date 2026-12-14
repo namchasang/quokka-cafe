@@ -2832,7 +2832,7 @@ function weatherTick(dt,t){const W=WEATHERS[(typeof S!=='undefined'&&S.wx)||0];c
   snorks.forEach((sn,i)=>{sn.m.position.y=-.27+Math.sin(t*2+i*1.7)*.04;});
   for(const tr of trees)tr.m.rotation.z=Math.sin(t*1.6+tr.x*.7)*(.01+.055*wxC.wind);
   /* on Rottnest the three gulls fly their own wide loops round the island instead of circling Kip (Paul, 7 Dec 2026) */const islG=camTarget.x<99.5&&camTarget.x>-260;
-  gulls.forEach((g,i)=>{const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
+  gulls.forEach((g,i)=>{/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
     const dx=-Math.sin(a)*rx,dz=Math.cos(a)*rz;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
 
 // ---------- night life: fairy lights, glowing plankton, butterflies ----------
@@ -3068,8 +3068,8 @@ function buildTargets(){const T=[];const ph=phase();
   if(S.wish.hammock)T.push({x:HAMMOCK.x,z:HAMMOCK.z+.9,r:1.4,label:ph==='explore'?'Nap · 1 hr':'Nap after noon',disabled:ph!=='explore',act:nap});
   waTargets(T);wbTargets(T);wcTargets(T);lkTargets(T);p8Targets(T);cbdTargets(T);return T;}
 function findTarget(){let best=null,bs=1e9;for(const t of buildTargets()){const d=Math.hypot(t.x-player.x,t.z-player.z);if(d>t.r)continue;const s=d+(t.disabled?5:0);if(s<bs){bs=s;best=t;}}if(player.lying)return S.juice===false?{label:'Get up',act:getUp}:{label:'Sip orange juice',act:drinkJuice};
-  if(!player.bike&&S.ownBike&&!best)return{label:'Ride your bike',act:()=>{player.bike=true;}};
-  if(player.bike&&(!best||best.disabled))return{label:'Hop off bike',act:()=>{player.bike=false;}};return best;}
+  /* Paul, 14 Dec 2026: no 'Ride your bike' / 'Hop off bike' on the action button; the Ride (V) button does it */
+  return best;}
 let lastAct='';
 let camReady=false,rideState='',frNear=null;
 function toggleRide(){if(!running||overlay||player.lying)return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
@@ -5680,6 +5680,29 @@ function islandGround(){ISL.tg0=performance.now();
   [[shore,-.12],[foam,-.11],[terrain,0],[waves,-.1]].forEach(([m,y])=>{m.geometry.dispose();m.geometry=new THREE.PlaneGeometry(TWD,THT);m.position.set(TCX,y,TCZ);if(m.material.map)m.material.map.needsUpdate=true;});
   waveMat.uniforms.tD.value.dispose();waveMat.uniforms.tD.value=makeWaveTex();waveMat.uniforms.uB.value.set(TB.x1,TB.z1,TWD,THT);{const s=IW(82,11);waveMat.uniforms.uSurf.value.set(s.x,s.z);}
   clouds.geometry.dispose();clouds.geometry=new THREE.PlaneGeometry(TWD,THT);clouds.position.set(TCX,.19,TCZ);cloudTex.repeat.set(2*TWD/90,1.1*THT/48);}
+// ---------- Quest guidance follows the quest card (Paul, 14 Dec 2026) ----------
+// Paul's screenshots: during the Island life step 'Ride with Marlo…' the card's pin and Take me there pointed at a ready strawberry,
+// and in café hours at 'Café counter'. Now the pin follows the quest the HUD card shows (tracked quest, else the main goal, else the next
+// unfinished one): a story line's own step target wins; when that step has no spot, unrelated chores (café work, harvest, watering)
+// never fill in. Café work (Make / Serve / Café counter) is never a guidance target at all.
+// Also: one Rottnest seagull sits still on the wharf plaza (window.__GULLPERCH, used by part 033) so 'Catch a seagull on camera' can be
+// done, and the dialogue text uses the whole width of the box.
+(()=>{
+  const CAFEJOB=/^(Make |Serve |Café counter)/,CHORE=/^(Harvest |Water )/;
+  function cardQuest(){try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);
+    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){return null;}}
+  const _qt=questTarget;
+  questTarget=function(){const card=cardQuest();
+    if(card&&/^story_/.test(card.id)){let t=null;try{t=trackTarget(card.id);}catch(e){}if(t)return t;
+      const r=_qt.apply(this,arguments);return r&&!CAFEJOB.test(r.label||'')&&!CHORE.test(r.label||'')?r:null;}
+    const r=_qt.apply(this,arguments);return r&&CAFEJOB.test(r.label||'')?null:r;};
+  window.__GUIDECARD={cardQuest};
+  /* the perched gull: on the wharf plaza paving (inland lantern corner), else just in front of the café */
+  window.__GULLPERCH=()=>{try{if(zoneOf(player.x)!=='island')return null;const W=window.__WPZ,sl=W&&W.slab;
+      if(sl){const du=sl.DEP/2-1.1,dv=-(sl.WID/2-1.1);const x=sl.c0[0]+sl.ux*du+sl.vx*dv,z=sl.c0[1]+sl.uz*du+sl.vz*dv;return[x,z,(sl.top||groundY(x,z))+.38];}
+      const p=IW(2.6,4.2);return[p.x,p.z,groundY(p.x,p.z)+.38];}catch(e){return null;}};
+  try{const st=document.createElement('style');st.textContent='#dlg p{max-width:none!important}';document.head.appendChild(st);}catch(e){}
+})();
 // ---------- Island Scale: spread the island out (runs once, before the first frame) ----------
 function islandWarp(){if(ISL.done)return;const t0=performance.now();
   scene.updateMatrixWorld(true);const bx=new THREE.Box3(),inIsl=(x,z)=>x<99.5&&x>-45&&z>-30&&z<40;
@@ -17714,15 +17737,43 @@ function vanTick(dt,night){awnK+=((VAN.awn?1:0)-awnK)*Math.min(1,dt*3);const d=.
 hot(van,'camp_van',()=>toggleDoor());ink(vb,.02);
 
 // ---------- 2. dome tent for two: pitch animation, blown away by the wind, 4 pegs ----------
-const TENT={up:1,goal:1,blown:0};
-const tent=new THREE.Group();tent.position.set(4.4,0,-3.2);tent.rotation.y=-.4;scene.add(tent);
+const TENT={up:1,goal:1,blown:0};const TENT_RY=-2.0;/* door turned towards the fire and the camera (was -.4) */
+const tent=new THREE.Group();tent.position.set(4.4,0,-3.2);tent.rotation.y=TENT_RY;scene.add(tent);
 const tentBody=new THREE.Group();tent.add(tentBody);
-const fly=mesh(new THREE.SphereGeometry(1.25,28,14,0,Math.PI*2,0,Math.PI/2),M(0xe8823a),0,0,0,tentBody);fly.scale.set(1.25,1.05,1);
-const tdoor=mesh(new THREE.CircleGeometry(.62,18,0,Math.PI),M(0x5a2f18,{side:THREE.DoubleSide}),1.5,.02,0,tentBody);tdoor.rotation.set(0,Math.PI/2,0);tdoor.rotation.order='YXZ';tdoor.rotation.x=-.28;tdoor.scale.y=1.25;// zipped door
-mesh(new THREE.SphereGeometry(1.27,20,8,0,Math.PI*2,0,.32),M(0x3d7fae),0,0,0,tentBody).scale.set(1.25,1.05,1);
-const poleM=M(0x2b2b30);[.78,-.78].forEach(r=>{const p=mesh(new THREE.TorusGeometry(1.3,.025,6,24,Math.PI),poleM,0,0,0,tentBody);p.rotation.y=r;p.scale.set(1.2,1.03,1);});
-const pegs=[];[[1.7,1.3],[-1.7,1.3],[1.7,-1.3],[-1.7,-1.3]].forEach(([x,z],i)=>{const p=mesh(new THREE.CylinderGeometry(.03,.01,.3,5),M(0xd8d8dc),x,.1,z,tent);p.rotation.z=.4*Math.sign(x);
-  const line=mesh(new THREE.CylinderGeometry(.008,.008,1,3),M(0xf0f0f0),x*.7,.45,z*.75,tentBody);line.lookAt(tent.localToWorld(new THREE.Vector3(x,.1,z)));line.rotateX(Math.PI/2);pegs.push({id:'peg_'+(i+1),p});});
+/* the tent, redesigned (Paul, 13 Dec 2026: 'ออกแบบ tent สีเหลืองใหม่' -> a camping dome): a cream inner tent with a mesh vent, an orange fly sheet that
+   stops short of the ground, cream seam tape over two crossing grey poles, a porch awning over the door on two little poles, the door flap rolled
+   up, a rolled sleeping bag and two boots in the doorway, a dark green groundsheet, guy ropes to pegs. The door faces local +x. */
+const FLYC=0xf08a2e,CREAM=0xf4ead2,TAPE=0xfff6e2;
+const MT=(c,o)=>M(GAMMA?new THREE.Color(c).convertSRGBToLinear().getHex():c,o);/* the host renders without an sRGB step: darken the tent's own colours so the fly reads orange, not pale yellow */
+const ground=mesh(new THREE.BoxGeometry(3.3,.03,2.7),MT(0x3f5a3a),.25,.015,0,tent);ground.receiveShadow=true;ground.castShadow=false;
+const inner=mesh(new THREE.SphereGeometry(1.12,28,14,0,Math.PI*2,0,Math.PI/2),MT(CREAM),0,0,0,tentBody);inner.scale.set(1.18,1.0,1);
+const fly=mesh(new THREE.SphereGeometry(1.2,28,14,0,Math.PI*2,0,1.12),MT(FLYC,{side:THREE.DoubleSide}),0,0,0,tentBody);fly.scale.set(1.2,1.02,1.04);
+/* scalloped hem: small cream triangles where the fly ends */
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.55)continue;const r=1.2*Math.sin(1.12),y=1.2*Math.cos(1.12)*1.02;
+  const t=mesh(new THREE.ConeGeometry(.07,.12,3),MT(TAPE),Math.cos(a)*r*1.2,y-.05,Math.sin(a)*r*1.04,tentBody);t.rotation.x=Math.PI;}
+/* poles crossing over the top, with cream tape along them */
+const poleM=M(0x50545c);[.78,-.78].forEach(r=>{const p=mesh(new THREE.TorusGeometry(1.24,.028,6,28,Math.PI),poleM,0,0,0,tentBody);p.rotation.y=r;p.scale.set(1.2,1.04,1.04);
+  const tp=mesh(new THREE.TorusGeometry(1.215,.05,4,28,Math.PI),MT(TAPE),0,0,0,tentBody);tp.rotation.y=r;tp.scale.set(1.2,1.04,1.04);});
+/* the door: a dark arch in the inner tent, its flap rolled up on top */
+const tdoor=mesh(new THREE.CircleGeometry(.6,20,0,Math.PI),MT(0x3a2a1e,{side:THREE.DoubleSide}),1.33,.02,0,tentBody);tdoor.rotation.set(0,Math.PI/2,0);tdoor.scale.y=1.3;
+const roll=mesh(new THREE.CylinderGeometry(.07,.07,.95,10),MT(FLYC),1.24,.86,0,tentBody);roll.rotation.x=Math.PI/2;
+[[-.22],[.22]].forEach(([z])=>mesh(new THREE.BoxGeometry(.02,.12,.03),MT(0x6e4a2e),1.27,.95,z,tentBody));
+const zip=mesh(new THREE.BoxGeometry(.015,.66,.02),MT(0xc9a24a),1.36,.33,.62,tentBody);zip.rotation.y=.2;
+/* a mesh vent at the back and a small window on each side */
+const vent=mesh(new THREE.CircleGeometry(.24,16),MT(0x2a4a52,{side:THREE.DoubleSide}),-1.24,.5,0,tentBody);vent.rotation.y=-Math.PI/2;
+[[1,-1]].forEach(()=>{[1,-1].forEach(sd=>{const w=mesh(new THREE.CircleGeometry(.17,14),MT(0x2a4a52,{side:THREE.DoubleSide}),-.15,.58,sd*1.0,tentBody);w.rotation.y=sd>0?0:Math.PI;w.scale.x=1.5;});});
+/* the porch awning: a sloped panel out over the door on two poles, cream trim along its edge */
+{const aw=new THREE.Group();aw.position.set(1.05,1.0,0);tentBody.add(aw);
+  const pnl=mesh(new THREE.BoxGeometry(1.15,.03,1.5),MT(FLYC),.55,0,0,aw);pnl.rotation.z=-.42;
+  const trim=mesh(new THREE.BoxGeometry(.05,.05,1.54),MT(TAPE),1.07,-.24,0,aw);
+  [-.72,.72].forEach(z=>{mesh(new THREE.CylinderGeometry(.022,.022,.8,6),poleM,1.08,-.62,z,aw);mesh(new THREE.SphereGeometry(.035,6,4),poleM,1.08,-.22,z,aw);});}
+/* a rolled sleeping bag and a pair of boots in the doorway */
+{const bag=mesh(new THREE.CylinderGeometry(.16,.16,.62,12),MT(0x3d78b8),1.6,.17,.22,tentBody);bag.rotation.x=Math.PI/2;bag.rotation.z=.35;
+  [[-.12],[.08]].forEach(([dz],i)=>{const b=mesh(new THREE.BoxGeometry(.24,.12,.1),MT(0x7a4a2a),1.75,.06,-.32+dz,tentBody);b.rotation.y=.2+i*.3;mesh(new THREE.BoxGeometry(.1,.14,.1),MT(0x7a4a2a),1.66,.13,-.32+dz,tentBody).rotation.y=.2+i*.3;});}
+/* guy ropes to pegs: four corners and the two awning poles */
+const pegs=[];[[1.75,1.35],[-1.75,1.35],[1.75,-1.35],[-1.75,-1.35],[2.75,1.2],[2.75,-1.2]].forEach(([x,z],i)=>{const p=mesh(new THREE.CylinderGeometry(.03,.01,.3,5),M(0xd8d8dc),x,.1,z,tent);p.rotation.z=.4*Math.sign(x);
+  const top=i<4?new THREE.Vector3(x*.62,.62,z*.66):new THREE.Vector3(2.13,.78,z*.6);const bot=new THREE.Vector3(x,.12,z);const d=bot.clone().sub(top),L=d.length();
+  const line=mesh(new THREE.CylinderGeometry(.008,.008,L,3),M(0xf4f0e4),0,0,0,i<4?tentBody:tent);line.position.copy(top).add(bot).multiplyScalar(.5);line.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());pegs.push({id:'peg_'+(i+1),p});});
 hot(tent,'camp_tent',()=>pitch());ink(tentBody,.02);
 let blowT=0;const snag=new THREE.Vector3(-11.5,0,3.5);// tent_snag: the bush the tent ends up in
 
@@ -17814,7 +17865,7 @@ mesh(new THREE.SphereGeometry(.11,12,10),M(0xffe07a),0,0,0,chick);mesh(new THREE
 if(o.sign){signText=o.sign;drawSign();}
 const TORCH={on:false};
 function setFire(s){FIRE.state=s;}function toggleDoor(v){VAN.door=v==null?!VAN.door:v;}function setAwn(v){VAN.awn=v==null?!VAN.awn:!!v;}function setLights(v){VAN.lights=v==null?!VAN.lights:v;}
-function pitch(v){TENT.blown=0;blowT=0;tent.position.set(4.4,0,-3.2);tent.rotation.set(0,-.4,0);TENT.goal=v==null?(TENT.goal?0:1):v;if(TENT.goal)TENT.up=Math.min(TENT.up,.02);}
+function pitch(v){TENT.blown=0;blowT=0;tent.position.set(4.4,0,-3.2);tent.rotation.set(0,TENT_RY,0);TENT.goal=v==null?(TENT.goal?0:1):v;if(TENT.goal)TENT.up=Math.min(TENT.up,.02);}
 function blow(){if(!TENT.up)pitch(1);TENT.blown=1;blowT=0;}
 function editSign(){}
 if(GAMMA){const seen=new Set();scene.traverse(c=>{const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{if(seen.has(m)||m===INK)return;seen.add(m);if(m.color)m.color.convertLinearToSRGB();});});}
@@ -17838,7 +17889,7 @@ function tick(dt,dark,camera){T+=dt;dark=dark||0;if(camera)CAM=camera;
   TENT.up+=((TENT.goal?1:0)-TENT.up)*Math.min(1,dt*1.6);const u=TENT.up;tentBody.scale.set(.3+.7*u,Math.max(.03,u*u*(3-2*u)),.3+.7*u);
   tentBody.rotation.z=W.windA*Math.sin(T*6)*.012;tentBody.scale.x*=1+W.windA*Math.sin(T*9)*.015;
   if(TENT.blown){blowT=Math.min(1,blowT+dt*.35);const p0=new THREE.Vector3(4.4,0,-3.2),e=blowT*blowT*(3-2*blowT);
-    tent.position.lerpVectors(p0,snag,e);tent.position.y=Math.sin(blowT*Math.PI)*2.2+e*.35;tent.rotation.z=Math.sin(blowT*Math.PI*2)*.6;tent.rotation.x=e*.5;tent.rotation.y=-.4+e*2.5;}
+    tent.position.lerpVectors(p0,snag,e);tent.position.y=Math.sin(blowT*Math.PI)*2.2+e*.35;tent.rotation.z=Math.sin(blowT*Math.PI*2)*.6;tent.rotation.x=e*.5;tent.rotation.y=TENT_RY+e*2.5;}
   }
 /* footprints on the camp floor (centre x, z, radius) so a host can keep walkers out of the van, tent, shelter and toilet */
 const solids=[[-6.4,-3.6,2.7],[4.4,-3.2,1.7],[0,0,1.0],[6.8,3.6,1.2],[10.5,-3,1.7],[-9,-8.2,1.0],[8.6,-6.6,.45],[-2.9,-.4,.5],[9.6,6.2,.4]];
@@ -18252,12 +18303,12 @@ window.ANIME_CHARS={create,CAST,rim:RIM,ink:INK};})();
 // animals), and Mum and Dad once they work at the café (the two family staff). Each model follows its toon entry (same spot, turn
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
-var ANIME_LIVE=true;var KIPBIG_LIVE=true;/* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
+var ANIME_LIVE=true;var KIPBIG_LIVE=true;var KIP2_H=1.305;/* Kip 2 walking = the seated Kip 2 on the bike (scale .8; Paul, 14 Dec 2026: 'แก้ kip ตอนปกติให้ขนาดเท่าตอนปั่นจักรยาน'); ?kipbig = the 2.3 size *//* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;
 if(ANIME.on)(()=>{
-  const want=()=>{const L=[];try{L.push(['kip',player.mesh,(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(location.search+location.hash))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
+  const want=()=>{const L=[];try{const qs=location.search+location.hash,k2=ANIME_CHARS.CAST.kip&&ANIME_CHARS.CAST.kip.look==='kip2'&&!/[?&#]kipold\b/.test(qs);L.push(['kip',player.mesh,k2&&!/[?&#]kipbig\b/.test(qs)?KIP2_H:(KIPBIG_LIVE&&!/[?&#]kipsmall\b/.test(qs))?2.3:1.15]);}catch(e){}try{L.push(['gus',gus.mesh,1.58]);}catch(e){}
     try{staff.forEach((st,i)=>{if(st.fam&&i<2)L.push([i?'dad':'mum',st.m,1.6]);/* Paul, 13 Dec 2026: as tall as the island folk (was 1.25) */});}catch(e){}return L;};
   function make(id,src,h,spec){let sp=spec||ANIME_CHARS.CAST[id];if(!sp)return null;if(sp.look&&/[?&#]kipold\b/.test(location.search+location.hash)){sp=JSON.parse(JSON.stringify(sp));delete sp.look;}/* ?kipold = the Kip before 14 Dec 2026, to compare */const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=!o.userData.noShadow;o.receiveShadow=!o.userData.noShadow;}});C.root.__islKeep=1;C.root.__animeCast=1;
@@ -24059,6 +24110,8 @@ function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if
 const GL=typeof GEMLOOK!=='undefined'&&GEMLOOK?GEMLOOK:null;/* part 188-gemlook: cruiser, scooter, conv, sail, coffeeboat, ds1..ds7 and p5 are sculpted in code, no GLB */
 function inst(id,skin,skin2){if(GL&&GL.has(id))return Promise.resolve(GL.make(id,skin));return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
+/* Kip's camper van can be bought here for 5,000 coins (Paul, 13 Dec 2026: 'ซื้อใน Garage 5,000 เหรียญ'); the dealer's camper counts too. Part 188-camper parks it. */
+GAR.ownsVan=()=>{try{return !!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));}catch(e){return false;}};
 // ---------- what is for sale ----------
 const RIDES=[
  {id:'bike',name:'Island bike',col:'#e8584a',free:1,d:'Kip’s own bike from day one: rack, mudguards, bell and a light.'},
@@ -24072,12 +24125,12 @@ const RIDES=[
  {id:'chopper',name:'Cruiser motorbike',col:'#b8322e',gem:650,d:'Long and low: raked forks, tall bars, white-wall tyres and leather saddlebags. Rides off the island like the big bike.'}];
 RIDES.forEach(r=>r.kind='ride');
 const CARSL=[
- {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
- {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot. Drives like the Wren City Hatch on the mainland once the mainland roads open.'},
- {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'},
- {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack. Drives like the Wren City Hatch.'},
- {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank. Drives like the Wren City Hatch.'},
- {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning. Drives like the Wren City Hatch.'}];
+ {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Kip’s own camper van, 5,000 coins (the story price). It waits at Fremantle Station: drive it to Serpentine Falls, park at the camp and rest in it. Decorate the bedroom inside.'},
+ {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot.'},
+ {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack.'},
+ {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack.'},
+ {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank.'},
+ {id:'utetrailer',name:'Ute + camper trailer',col:'#d9772f',gem:1100,d:'A ute towing a pop-top camper trailer with a kitchen hatch at the back and an awning.'}];
 CARSL.forEach(r=>r.kind='car');
 /* free paint for every vehicle (Paul, 14 Dec 2026: 'vehicles ให้เลือกสีได้ฟรี'); saved in S.garage.skin[id] */
 const VCOL=[['Island red','#e8584a'],['Coral','#ee7a68'],['Sunny yellow','#f2c63c'],['Mint','#7fcdbf'],['Teal','#1aa6a0'],['Sky','#76b6e6'],['Navy','#2f3f66'],['Lilac','#b9a0e2'],['Pastel pink','#f0a2b8'],['Forest','#3f7f5f'],['Sand','#d9b26b'],['Cream','#efe2c2'],['Charcoal','#3a3a3e'],['White','#f4f4f2']];
@@ -24129,7 +24182,9 @@ const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();ret
 const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='car'?'car_'+id:tab==='boat'?'boat_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
 /* Hand-painted skins (Paul, 14 Dec 2026): five colours, 120 gems each, for vehicles, cars and boats. One purchase (server item skin_<name>) unlocks that colour on every one of them.
    The 14 plain colours stay free. A paid colour shows in the world only while the server says it is owned. */
-const PSKIN=(GL?GL.SKINS:[]).map(([k,c,n])=>({k,c,n,gem:120})),pskinBy=c=>PSKIN.find(p=>p.c.toLowerCase()===String(c||'').toLowerCase());
+/* Paul, 14 Dec 2026 09:33: 'สีให้ฟรี เพราะจ่าย gem ซื้อพาหนะแล้ว' -> the five hand-painted colours are free too: they join the free colour dots and nothing is sold as a skin */
+if(GL)GL.SKINS.forEach(([k,c,n])=>{if(!VCOL.some(v=>v[1].toLowerCase()===c.toLowerCase()))VCOL.unshift([n,c]);});
+const PSKIN=[].map(([k,c,n])=>({k,c,n,gem:120})),pskinBy=c=>PSKIN.find(p=>p.c.toLowerCase()===String(c||'').toLowerCase());
 const skinOf=it=>{const c=(G0().skin||{})[it.id],p=c&&String(c).toLowerCase()!==String(it.col||'').toLowerCase()&&pskinBy(c);return c&&(!p||srvOwn('skin_'+p.k))?c:it.col;};
 const allIt=id=>RIDES.concat(CARSL,BOATSL).find(r=>r.id===id);GAR.skinFor=id=>{const it=allIt(id);return it?skinOf(it):null;};
 const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
@@ -24239,12 +24294,12 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='car'&&it.id==='van'){if(VPON){const P=paintOf();h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Paint</p><div class="chips">'+PAINT.map(p=>'<button data-paint="'+p.id+'" class="'+(P.id===p.id?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+(p.c2?'linear-gradient(180deg,'+p.c2+' 50%,'+p.c+' 50%)':p.c)+';border:1px solid #0002"></i>'+p.name+' · '+(p.free?'free':paintOwn(p)?'✓':p.coin?COINI+' '+p.coin:GEMI+' '+p.gem)+'</button>').join('')+'</div>';
       if(!paintOwn(P))B.push(P.coin?'<button data-a="pbuy"'+((S.coins||0)<P.coin?' disabled':'')+'>Paint it · '+COINI+' '+P.coin+'</button>':'<button disabled>'+GEMI+' '+P.gem+' · gems coming soon</button>');}
     h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
-    B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else B.push('<button disabled>In the story · chapter 11</button>');}
+    B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else if(GAR.ownsVan())B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');else B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin.toLocaleString()+'</button>');}
   else if(KK==='dk'){const n=invN(it.k);h='<h3>'+it.ic+' '+it.name+'</h3><p>'+(it.room?'Furniture for the room inside your Quokka Shed at the farm.':'For the Café Builder: bought pieces go into storage and are placed free from the 📦 Stored tab.')+(n?' You have '+n+' in storage.':'')+'</p>';B.push('<button data-a="dkbuy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');}
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
   else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
-  else B.push('<button disabled>'+price(it)+(KK==='car'?' · drives once the mainland roads open':' · coming to the island soon')+'</button>');
+  else B.push('<button disabled>'+price(it)+(KK==='car'?' · look only for now':' · look only for now')+'</button>');
   if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
     const PS=PSKIN.filter(p=>p.c.toLowerCase()!==String(it.col).toLowerCase());if(PS.length&&(GL&&GL.has(it.id)||KK!=='boat')){h+='<p style="margin:6px 0 2px;font-weight:600">🖌️ Hand-painted skins · '+GEMI+' 120 each · one skin fits every vehicle and boat</p><div class="chips">'+PS.map(p=>'<button data-pskin="'+p.k+'" class="'+(cur.toLowerCase()===p.c.toLowerCase()?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+p.c+';border:1px solid #0002"></i>'+p.n+(srvOwn('skin_'+p.k)?' ✓':'')+'</button>').join('')+'</div>';
       const pp=pv&&pskinBy(pv);if(pp&&!srvOwn('skin_'+pp.k))B.push('<button data-a="skbuy">Buy the '+pp.n+' skin · '+GEMI+' 120</button>');}}
@@ -24262,7 +24317,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
   if(a==='free'){S.ownBike='cruiser';G0().look='bike';toast('Your island bike is ready. Press B or the ride button to hop on.',3);}
-  if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}toast('Bought the '+sel.name+'!',2.4);}
+  if(a==='buy'&&sel.coin&&(S.coins||0)>=sel.coin){S.coins-=sel.coin;if(sel.id==='ebike'){S.ownBike='ebike';G0().look='ebike';}if(sel.id==='van'){if(GAR.ownsVan()){S.coins+=sel.coin;return;}G0().van=1;S.cars=S.cars||{retro:1};S.cars.camper=1;S.camper=S.camper||{at:'fre'};}
+    toast(sel.id==='van'?'Bought the '+sel.name+'! It’s parked at Fremantle Station: drive it to Serpentine Falls from there.':'Bought the '+sel.name+'!',sel.id==='van'?4.5:2.4);}
   if(a==='use'){G0().look=sel.id;GAR.trial=null;}
   if(a==='try'){GAR.trial=GAR.trial===sel.id?null:sel.id;if(GAR.trial&&!S.ownBike)toast('Test ride: get the free island bike first to hop on.',3);}
   if(a==='inside')inside=!inside;
@@ -24621,7 +24677,7 @@ if(HOWTO.on){
   }catch(e){}return T;};
   /* ---------- 3. the chapter ---------- */
   const at=(x,z,label)=>({x,z,label});
-  const vanAt=()=>{try{const C=window.__CAMPFISH;const m=C&&(C.npc||C.van);if(m&&m.position)return at(m.position.x,m.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};
+  const vanAt=()=>{try{const C=window.__CAMPFISH;const n=C&&C.npc;if(n&&n.x!=null)return at(n.x,n.z,'Marlo’s van · ride to the camp');const r=C&&C.van&&(C.van.root||C.van);if(r&&r.position)return at(r.position.x,r.position.z,'Marlo’s van · ride to the camp');}catch(e){}return null;};/* CF.npc is {x,z,m}, not a mesh (Paul, 14 Dec 2026: no pin on the Marlo step) */
   const CH={title:'How Rottnest works',giver:'Gus',coins:120,
     intro:'Kip, here’s how island life works. First the café: hire a helper so it runs while you’re out. Run your café and grow this island however you like. Building needs wood: Marlo drives up to the Serpentine Falls camp, chop trees there. New dishes open with quests, with crops you grow at Quokka Farm and with fish. And come see me: I’ll lend you a boat to go fishing, and the fishing boat out past the jetty buys your catch.',
     outro:'That’s the lot! Café, staff, wood, building, decorating, the farm and the map. Fish and boats are waiting whenever you like: come see me. The island is yours to build, Kip. Off you go!',
@@ -24630,7 +24686,7 @@ if(HOWTO.on){
       /* Paul, 13 Dec 2026: core systems first: hire staff so the café runs while Kip explores, then wood + the Island Builder */
       ['Hire your first café staff at Café HQ (tap your coins at the top right)',{check:()=>(S.staff||0)>0,at:()=>({...IW(0,-1.65),label:'Café HQ · tap your coins'})}],
       ['Ride with Marlo to Serpentine Falls and chop 6 wood',{check:()=>(H().woodTotal||0)>=6,at:()=>{if(zoneOf(player.x)==='srp'){const t=nearTreeAny();return t?at(t.x,t.z,'🪓 A big tree to chop'):null;}return vanAt();}}],
-      ['Build something on the island with your wood (🏗️ Island Builder by the café)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>{try{const p=IW(-3.6,-.6);return at(p.x,p.z,'🏗️ Island Builder');}catch(e){return null;}}}],
+      ['Build something on the island with your wood (☰ Settings → Play → Island Builder)',{check:()=>{const n=ibCount();if(n==null)return false;if(H().ib0==null){H().ib0=n;return false;}return n>H().ib0;},at:()=>null}],
       /* Paul, 12 Dec 2026: teach the Café Builder here instead of the Island Builder; the crop step waited for the Quokka Farm map (back 13 Dec 2026) */
       ['Decorate the café front with the Café Builder (tap 🎨 Café Builder at the café)',{check:()=>{const n=(S.cafeDeco||[]).length;if(H().cd0==null){H().cd0=n;return false;}return n>H().cd0;},at:()=>{try{const p=IW(4.2,-.6);return at(p.x,p.z,'🎨 Café Builder');}catch(e){return null;}}}],
       /* Paul, 13 Dec 2026 'เปิด': the crop step is back now Quokka Farm is live: plant, water and harvest one crop in the farm */
@@ -24661,7 +24717,7 @@ if(HOWTO.on){
   const curIs=re=>{try{if(((S.story||{}).howto||0)>0||!S.storyIntro||!S.storyIntro['howto:0'])return false;const c=storyChap('howto');const st=c&&chapSteps(c).find(x=>!stepDone(x));return !!(st&&re.test(st[0]));}catch(e){return false;}};
   {const _hv=harvest;harvest=function(i){const r=_hv.apply(this,arguments);try{if(curIs(/^Grow a crop/)&&!H().harvested){H().harvested=1;save();}}catch(e){}return r;};}
   function ibCount(){try{const D=IBMAP.doc;if(!D)return null;return['bld','biz','props','trees','paths','roads'].reduce((a,k)=>a+((D[k]||[]).length),0);}catch(e){return null;}}
-  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){const p=IW(-3.6,-.6);
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(false&&zoneOf(player.x)==='island'&&!VISIT&&curIs(/^Build something on the island/)){/* Paul, 14 Dec 2026: the Island Builder opens from Settings, no tap point by the café */const p=IW(-3.6,-.6);
       T.push({x:p.x,z:p.z,r:2,label:'🏗️ Island Builder · build with your wood ('+woodGet()+')',act:()=>say([{who:'Gus',text:'The Island Builder is where Rottnest grows. Houses and shops cost coins and wood, paths and trees are cheap. Build one thing, then come back.'}],()=>{try{save();}catch(e){}location.href='./lib/engines/editor/player.html?from=game&slot='+SLOT;})});}}catch(e){}return T;};}
   setInterval(()=>{try{if(!running||VISIT||overlay||transit||dlgOpen())return;const h=H();if(h.toldFree||(S.staff||0)<1||!S.storyIntro||!S.storyIntro['howto:0'])return;h.toldFree=1;save();
     say([{who:'Gus',text:'Your first helper is on the job! Staff take orders, make them and serve while you’re away, and the till keeps filling.'},{who:'Gus',text:'So the café is in good hands, Kip. Off you go and explore: the camp, the farm, and further once the story takes you.'}]);}catch(e){}},1500);
@@ -28212,10 +28268,13 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     const C=EDGEMAP.make({id:'sdam',cx:4110,half:50,title:'Serpentine · Dam Lookout',eb:'The reservoir in the hills',bg:'#2f6a8a',palette:GREEN,sea:true,WL:-1.4,arrive:[-40,0],
       hAt:(lx,lz)=>{if(lx<DAMX-4)return 2+.3*Math.sin(lz*.1);if(lx<DAMX)return 2;const d=Math.hypot((lx-18)/1.1,lz/1.4)-30;return d<0?Math.max(-2.6,d*.2):Math.min(2.8,.15+d*.35);},
       paths:[{pts:[[-46,0],[DAMX-2,0]],w:1.6},{pts:[[-20,0],[DAMX-1,-16]],w:1.4}],
-      trees:scatter(51,70,['gum','pep','wattle'],(x,z)=>x>DAMX-6&&Math.hypot((x-18)/1.1,z/1.4)<34||Math.abs(z)<4&&x<-10,.8),fol:{tuft:.4,flower:.2,bush:.3,tree:0},life:{gull:2,pelican:2,flock:2,kayak:2},
-      build:(R,C)=>{/* fresh water: no floating kelp rafts or sea rocks from Water Life (Paul, 13 Dec 2026: 'แก้แผ่นน้ำตาลด้วย') */try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl&&wl.setLayer){wl.setLayer('kelp',false);wl.setLayer('searocks',false);}}catch(e){}
+      trees:scatter(51,70,['gum','pep','wattle'],(x,z)=>x>DAMX-6&&Math.hypot((x-18)/1.1,z/1.4)<34||Math.abs(z)<4&&x<-10||Math.abs(x-(DAMX-2))<5/* never on the dam wall crest */||Math.abs(x+30)<5.5&&Math.abs(z+12)<5/* nor through the Kayak Hire roof */,.8),fol:{tuft:.4,flower:.2,bush:.3,tree:0},life:{gull:2,pelican:2,flock:2,kayak:2},
+      build:(R,C)=>{/* a reservoir is fresh water (Paul, 13 Dec 2026: 'แก้แผ่นน้ำตาลด้วย'): no sea kelp rafts, sea rocks (the brown flat pieces on the water, Paul's screenshot 13 Dec 2026), jellyfish, stingrays or starfish */
+        try{const wl=C.I&&C.I.E&&C.I.E.wl;if(wl)['kelp','searocks','jellyfish','stingray','shells'].forEach(n=>wl.setLayer(n,false));}catch(e){}
         /* the dam wall: a long curved concrete face with a road on top */for(let z=-34;z<=34;z+=2){C.bx(R,4,3.4,2.1,'#c8c2b4',DAMX-2,-1.6,z);}C.deck(DAMX-4,-35,DAMX,35,.12);
-        {const m=C.planks(6,4,'#a8804e','#6e4e2e');C.bx(R,6,.2,4,m,DAMX+1,.1,2);C.deck(DAMX,0,DAMX+4,4,.15);[DAMX-1.9,DAMX+3.9].forEach(x=>C.bx(R,.1,.9,4,'#6e4e2e',x,.55,2));}
+        {const m=C.planks(6,4,'#a8804e','#6e4e2e');C.bx(R,6,.2,4,m,DAMX+1,.1,2);C.deck(DAMX,0,DAMX+4,4,.15);[DAMX-1.9,DAMX+3.9].forEach(x=>C.bx(R,.1,.9,4,'#6e4e2e',x,.55,2));
+          /* piles under the part of the lookout deck that stands out over the water, and rails along its two water sides */
+          [[DAMX+.6,.3],[DAMX+.6,3.7],[DAMX+3.7,.3],[DAMX+3.7,3.7]].forEach(([x,z])=>C.cy(R,.13,3,'#5e4430',x,-1.45,z,.15));C.bx(R,4,.9,.1,'#6e4e2e',DAMX+2,.55,3.95);C.bx(R,4,.9,.1,'#6e4e2e',DAMX+2,.55,.05);}
         C.bld({x:-30,z:-12,rot:0,w:6,d:4,floors:1,style:'cottage',wall:'#d8ccb0',roof:'gable',roofColor:'#4d6a4a',sign:'KAYAK HIRE'});sign(C,-36,4,['SERPENTINE','DAM LOOKOUT'],.2);
         [[DAMX+6,-6],[DAMX+5,8]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,-1.25,z);g.rotation.y=.4+i;R.add(g);const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:i?'#f2c230':'#e8402e'}));m.scale.set(2,.28,.45);g.add(m);});},
       targets:(TT,C)=>{TT.push({x:C.CX-30,z:-9.4,r:1.8,label:'🛶 Kayak race on the reservoir',act:daily('kayak',3,'My arms are done for today. Tomorrow!',()=>race('kayak race'))});
@@ -29139,10 +29198,10 @@ if(POSTIE.on){
   const T=(f,d)=>{try{return f();}catch(e){return d;}};
   const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
   /* is this town open for this player right now (never the one Kip is in) */
-  function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;
+  function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
-    if(id==='timber'&&!T(()=>EDGES.opened('timber')||(S.edgeOpen&&S.edgeOpen.sjar),false))return false;
+    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
@@ -29151,6 +29210,11 @@ if(POSTIE.on){
         const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
         /* Paul, 13 Dec 2026 ('ย้าย postie ken กับตู้ไปรษณีย์ มาไว้ตรงที่ kip ยืนอยู่'): the seaward corner by the boardwalk, top of the screen (smallest z) */const sea=[[-A,B],[-A,-B]].map(q=>at(q[0],q[1]));return sea.sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
+    if(z==='srp'){/* beside the north gate to Jarrah Forest (Paul, 14 Dec 2026: 'ย้าย ken ไปไว้ข้างบนตรงทางเข้าไปอีก map ทางเหนือ') */
+      try{const E=window.EDGES||window.__EDGES,g=E&&E.gates.find(q=>q.k==='srp'&&q.to==='sjar'),at=g&&E.place&&E.place(g),K=TRIPS.srp.K;
+        if(at)for(const [dx,dz] of [[3,1.8],[-3,1.8],[3.6,3],[-3.6,3],[2.4,3.4],[-2.4,3.4]]){const x=at[0]+dx,zz=at[1]+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz)&&K.walk(x,zz+1))return[x,zz];}}catch(e){}}
+    if(z==='srp'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.CK){/* Serpentine camp: on the open north-west side of the fire, not in front of the tent (Paul's tent check, 13 Dec 2026: the post box stood in the tent's doorway) */
+      const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;for(const [dx,dz] of [[-4.6,-4.4],[-5.4,-3.6],[-4,-6.4],[-6.2,-5.2]]){const x=f.x+dx,zz=f.z+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz))return[x,zz];}}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
     const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}
@@ -29723,6 +29787,347 @@ if(TIMBER.on)(()=>{try{
     chop:chopAt,saw:sawmill,bench:workBench,steam:steamBox,talk,board,TT};
   console.log('Timber Town lab on');
 }catch(e){console.error('timber',e);}})();
+// ---------- Serpentine opening quests (Paul, 13 Dec 2026: 'ทำเควสเปิดแผนที่ละ 1 เควสจาก NPC ใน Serpentine ... sjar เควสต้องมาก่อน') ----------
+// The four Serpentine edge maps (sjar north, srps south, sdam east, sscarp west; part 188-edgemaps / 188-edgemaps2) are live but locked.
+// Each opens through one side quest from a person at the Serpentine Falls camp (zone srp). Accepting the quest calls EDGES.open(id),
+// so the gate walks through from then on; the rest of the quest happens in the new map, then Kip reports back at the camp.
+//   srp_jar   The Hiker on the North Track (Ranger Banjo, koala ranger)  -> sjar   (first: the way north to Timber Town)
+//   srp_ent   Penny's Powered Site            (Penny, possum camper)     -> srps   (needs srp_jar done)
+//   srp_dam   Dot's Lucky Paddle              (Dot, turtle paddler)      -> sdam   (needs srp_jar done)
+//   srp_scarp Can You See Home?               (Orla, owl stargazer)      -> sscarp (needs srp_jar done)
+// Quests sit in SIDEQ (zone srp) but only this part moves them on (steps have chk:false and no 'at', so sqTick never touches them).
+// The camp cast are Anime Character Engine models drawn only while Kip is in their map. EDGES.lockMsg[id] tells a locked gate who to see.
+// Look Lab ?serpq (SERPQ_LIVE=false until Paul's OK), ?noserpq = off. QA: __SERPQ (talk(id), at(id), QA.to(zone,lx,lz)).
+var SERPQ_LIVE=true;/* live 14 Dec 2026 (Paul: 'ขึ้นเกมได้'); ?noserpq = off */
+const SERPQ={on:(SERPQ_LIVE||/[?&#]serpq\b/.test(location.search+location.hash))&&!/[?&#]noserpq\b/.test(location.search+location.hash)&&typeof EDGES!=='undefined'&&EDGES.on&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on&&typeof ANIME_CHARS!=='undefined'};
+window.__SERPQ=SERPQ;
+if(SERPQ.on)(()=>{try{
+  const zone=()=>{try{return zoneOf(player.x);}catch(e){return null;}};
+  const step=id=>(S.sq&&S.sq[id])||0;
+  const QS={};const done=id=>!!QS[id]&&step(id)>=QS[id].steps.length;
+  const say1=(who,text,cb)=>say([{who,text}],cb);
+  const campOK=()=>!!(CAMPPARK.E&&CAMPPARK.CK);
+  const fire=()=>{const r=CAMPPARK.CK.root.position;return[r.x,r.z];};
+  const KW=k=>{try{return TRIPS[k].K.walk;}catch(e){return()=>true;}};
+  const MC=k=>{try{return EDGES.maps[k].CX;}catch(e){return 0;}};
+  /* ---------------- the cast ---------------- */
+  const NPC={};SERPQ.NPC=NPC;
+  const npc=(id,o)=>NPC[id]=Object.assign({id,h:1.5,C:null,x:null,z:null,cond:()=>true},o);
+  const re=o=>sp=>{Object.keys(o).forEach(k=>{sp[k]=(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))?Object.assign({},sp[k]||{},o[k]):o[k];});};
+  /* a free standing spot near (x,z) in map k: walkable round about, away from the others and the arrival spot */
+  function freeAt(k,x,z,away){const W=KW(k);const F=k==='srp'&&campOK()?fire():null;for(let r=0;r<8;r+=.5)for(let a=0;a<16;a++){const t=a/16*6.283+r,X=x+Math.cos(t)*r,Z=z+Math.sin(t)*r;
+      if(F&&Math.hypot(X-F[0],Z-F[1])>6.4)continue;/* stay in the open camp clearing (its edge trees hide anyone under their crowns) */
+      if(!(W(X,Z)&&W(X+.7,Z)&&W(X-.7,Z)&&W(X,Z+.7)&&W(X,Z-.7)))continue;if(Object.values(NPC).some(n=>n.x!=null&&n.k===k&&n!==away&&Math.hypot(n.x-X,n.z-Z)<2.4))continue;
+      try{const A=TRIPS[k].K.arrive;if(A&&Math.hypot(A[0]-X,A[1]-Z)<2.2)continue;}catch(e){}return[X,Z];}return[x,z];}
+  const ring=(dx,dz)=>()=>{const f=fire();return[f[0]+dx,f[1]+dz];};/* round the campfire, inside the clearing (radius ~6.6), on its far (north) side: the camera looks from +z over the south edge's tall crowns, which hide anyone standing in front of the fire */
+  npc('banjo',{k:'srp',name:'Ranger Banjo',cast:'bob',h:1.5,want:ring(.8,-3.4),
+    patch:re({name:'Ranger Banjo',fur:'#8c8e92',fur2:'#c4c6ca',hat:{k:'ranger',c:'#8a7a52',b:'#4a3a24'},acc:{shirt:null,pat:null,vest:'#a89a6a',vestPat:'ranger',vestTrim:'#6a5a3a',belt:'#3a2a1a',pouch:'#5a4a2a'},
+      cloth:{shirt:'#a89a6a',pat:'ranger',trim:'#6a5a3a',pants:'#5a5a3a',boots:'#4a3020',belt:'#3a2a1a',pouch:'#5a4a2a',shorts:false,long:true,longBoots:true},prop:null})});
+  npc('penny',{k:'srp',name:'Penny',cast:'remy',h:1.45,want:ring(1.4,-6),
+    patch:re({name:'Penny',fur:'#8a7a70',fur2:'#e4dcd4',hat:{k:'straw',c:'#e8d4a0',b:'#d8604a'},acc:{scarf:'#e8b84a'},cloth:{shirt:'#3a9ac8',pat:'floral',trim:'#f6e8c8',pants:'#e8dcc0',boots:'#6a4a32',apron:null,hood:null,shorts:true},prop:null})});
+  npc('dot',{k:'srp',name:'Dot',cast:'nonna',h:1.3,want:ring(2.9,-4.8),
+    patch:re({name:'Dot',fur:'#6aa078',fur2:'#d0e0b0',face:{glasses:null},prop:null,hat:{k:'cap',c:'#e8402e',b:'#f4f0e6'},acc:{scarf:null,vest:'#f08a2a',vestTrim:'#f4f0e6'},cloth:{shirt:'#2f8ac8',pat:'plain',trim:'#f4f0e6',pants:'#2a3a5a',boots:'#d8d4c8',long:false,shorts:true,scarf:null}})});
+  npc('orla',{k:'srp',name:'Orla',cast:'hoot',h:1.35,want:ring(-1.8,-5.2),
+    patch:re({name:'Orla',fur:'#6a5a6a',fur2:'#c8bcc8',face:{glasses:null},acc:{vest:'#2a3a6a',vestPat:'knit',vestTrim:'#f2c230',scarf:'#f2c230'},cloth:{shirt:'#2a3a6a',pat:'plain',trim:'#f2c230',pants:'#3a3a4a',boots:'#2a2a30',scarf:'#f2c230'}})});
+  /* the lost hiker, sitting it out beside the Jarrah Forest track until Kip finds him */
+  npc('hal',{k:'sjar',name:'Hal the hiker',cast:'mina',h:2,cond:()=>step('srp_jar')===1,want:()=>[MC('sjar')-.4,-27],/* in the open beside the track (the forest floor is in deep shade) */
+    patch:re({name:'Hal',fur:'#f2f0ea',fur2:'#ffffff',hat:{k:'bucket',c:'#6a8a4a',b:'#4a6a3a'},acc:{scarf:'#c84a3a',satchel:'#8a5a32',strap:'#5a3a22'},cloth:{shirt:'#c84a3a',pat:'plain',trim:'#f2e6c8',pants:'#5a5a3a',boots:'#6a4a32',shorts:true}})});
+  function mk(n){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[n.cast]));if(n.patch)n.patch(sp);const C=ANIME_CHARS.create(sp,{gammaOut:true});
+    C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.scale.setScalar(n.h*.95/(sp.h||1.6));return C;}
+  const at=id=>{const n=NPC[id];if(n.x==null){try{const w=n.want();const p=freeAt(n.k,w[0],w[1],n);n.x=p[0];n.z=p[1];}catch(e){return null;}}return[n.x,n.z];};
+  SERPQ.at=at;
+  let lt=performance.now();
+  setInterval(()=>{const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;const z=zone();
+    for(const k in NPC){const n=NPC[k];let want=false;try{want=running&&!VISIT&&z===n.k&&TRIPS[n.k]&&TRIPS[n.k].built&&(n.k!=='srp'||campOK())&&n.cond();}catch(e){}
+      if(want&&!n.C){const P=at(k);if(!P)continue;try{n.C=mk(n);}catch(e){console.warn('serpq npc',k,e);n.cond=()=>false;continue;}n.C.root.position.set(P[0],groundY(P[0],P[1]),P[1]);n.C.root.rotation.y=0;scene.add(n.C.root);}
+      else if(!want&&n.C){scene.remove(n.C.root);n.C=null;}
+      if(n.C){const dx=player.x-n.x,dz=player.z-n.z;if(Math.hypot(dx,dz)<7){const a=Math.atan2(dx,dz);const r=n.C.root.rotation.y,df=((a-r+Math.PI*3)%(Math.PI*2))-Math.PI;n.C.root.rotation.y=r+df*Math.min(1,dt*4);}
+        try{n.C.update(dt,0);}catch(e){}}}},50);
+  /* ---------------- quests ---------------- */
+  function quest(q){q.zone='srp';q.mood=q.mood||'heart';q.steps.forEach(s=>{s.chk=()=>false;});QS[q.id]=q;SIDEQ.push(q);return q;}
+  function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();
+    if(i===1&&q.opens){EDGES.open(q.opens);L.push({who:'🔓 New way open',text:q.openMsg});}
+    if(i>=q.steps.length){const pay=rw(q.coins);S.coins+=pay;L.push({who:(q.mood==='funny'?'\u{1F602} ':'\u{1F49B} ')+'Side quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});if(S.track==='sq_'+id)S.track=null;}
+    try{save();}catch(e){}say(L,cb);}
+  const FIRST='srp_jar';
+  quest({id:'srp_jar',opens:'sjar',title:'The Hiker on the North Track',giver:'Ranger Banjo',coins:70,
+    desc:'A hiker headed up the north track this morning and hasn’t radioed in. Ranger Banjo opens the Jarrah Forest track so Kip can go and look for him.',
+    openMsg:'The north track to the Jarrah Forest is open. Walk off the top of the camp map.',
+    steps:[{l:'Talk to Ranger Banjo at the camp',zone:'srp',tp:()=>at('banjo')},{l:'Find the lost hiker in the Jarrah Forest',zone:'sjar',tp:()=>at('hal')},{l:'Tell Ranger Banjo the hiker is safe',zone:'srp',tp:()=>at('banjo')}],
+    outro:'Banjo marks the Jarrah track open on the park board. Past the forest, the old timber road runs north over a valley towards Timber Town.'});
+  quest({id:'srp_ent',opens:'srps',title:'Penny’s Powered Site',giver:'Penny',coins:55,mood:'funny',
+    desc:'Penny’s caravan battery is flat again and the camp has no power. She wants a powered site at the Park Entrance camp park, but someone has to book it at the Ranger Station.',
+    openMsg:'The track south to the Park Entrance is open. Walk off the bottom of the camp map.',
+    steps:[{l:'Talk to Penny at the camp',zone:'srp',tp:()=>at('penny')},{l:'Book a powered site at the Ranger Station (Park Entrance)',zone:'srps',tp:()=>BOOK()},{l:'Tell Penny her site is booked',zone:'srp',tp:()=>at('penny')}],
+    outro:'Penny can finally run her kettle, her fairy lights and her tiny fridge all at once. She calls it “living the dream”.'});
+  quest({id:'srp_dam',opens:'sdam',title:'Dot’s Lucky Paddle',giver:'Dot',coins:60,
+    desc:'Dot has paddled the reservoir every summer with the same lucky paddle. She left it at the Kayak Hire last year and her old legs don’t do the hill any more.',
+    openMsg:'The track east to the Dam Lookout is open. Walk off the right side of the camp map.',
+    steps:[{l:'Talk to Dot at the camp',zone:'srp',tp:()=>at('dot')},{l:'Fetch Dot’s lucky paddle from the Kayak Hire (Dam Lookout)',zone:'sdam',tp:()=>PADDLE()},{l:'Bring the paddle back to Dot',zone:'srp',tp:()=>at('dot')}],
+    outro:'Dot hugs the paddle like an old friend. She says you can borrow it for the kayak race any time. (You can’t. She sleeps with it.)'});
+  quest({id:'srp_scarp',opens:'sscarp',title:'Can You See Home?',giver:'Orla',coins:60,
+    desc:'Orla the stargazer swears that on a clear day you can see Rottnest from the Scarp Lookout telescope. Kip has to see for himself.',
+    openMsg:'The track west to the Scarp Lookout is open. Walk off the left side of the camp map.',
+    steps:[{l:'Talk to Orla at the camp',zone:'srp',tp:()=>at('orla')},{l:'Look for Rottnest through the telescope at the Scarp Lookout',zone:'sscarp',tp:()=>SCOPE()},{l:'Tell Orla what you saw',zone:'srp',tp:()=>at('orla')}],
+    outro:'Orla writes “Kip saw home from here” in her sky book, next to a tiny drawing of the island.'});
+  const BOOK=()=>[MC('srps')+15.6,9.4],PADDLE=()=>[MC('sdam')-34,-9.4],SCOPE=()=>[MC('sscarp')-6,3.2];
+  /* the gate in map a that leads to map b */
+  const gate=(a,b)=>{try{const g=EDGES.gates.find(g=>g.k===a&&g.to===b);return g?EDGES.place(g):null;}catch(e){return null;}};
+  /* ---------------- talking ---------------- */
+  const WAIT={penny:'Penny',dot:'Dot',orla:'Orla'};
+  function talk(id){const n=NPC[id];
+    if(id==='banjo'){const s=step('srp_jar');
+      if(s===0){adv('srp_jar',[{who:'Ranger Banjo',text:'G’day, Kip. Ranger Banjo. Bit of a worry this morning: a hiker called Hal went up the north track at sunrise and hasn’t radioed in.'},
+        {who:'Ranger Banjo',text:'The Jarrah Forest track’s been shut since the storm, but I’ll open it for you. Find Hal for me? He wears a green bucket hat. Hard to miss, hard to shut up.'}]);return;}
+      if(s===1){say1('Ranger Banjo','Any sign of Hal? The forest is north, off the top of the camp. Follow the track.');return;}
+      if(s===2){adv('srp_jar',[{who:'Ranger Banjo',text:'Twisted ankle and a long chat with a kookaburra? That’s Hal all right. Thanks, Kip. I’ll walk him down myself.'},
+        {who:'Ranger Banjo',text:'The Jarrah track stays open now. Penny, Dot and Orla were all asking about the other tracks too. Go and have a yarn with them.'}]);return;}
+      say1('Ranger Banjo',['Past the Jarrah Forest the old timber road crosses a big valley. Timber Town is up there, in the mountains.','Fallen sticks only for the fire, mind. Never snap a branch off a living tree.','Saw a black cockatoo pair at dawn. Six-thirty, right on time.'][(S.day||0)%3]);return;}
+    const q={penny:'srp_ent',dot:'srp_dam',orla:'srp_scarp'}[id];const s=step(q);
+    if(s===0&&!done(FIRST)){say1(n.name,{penny:'Banjo’s asked everyone to stay off the side tracks till that lost hiker turns up. Help him first, love, then come and see me.',
+      dot:'Not today, dear. Banjo’s looking for a lost hiker and nobody goes up the tracks till he’s found. Give him a hand first.',
+      orla:'Banjo is worried about a hiker on the north track. Find him first. The stars can wait, they’ve waited a long time.'}[id]);return;}
+    if(id==='penny'){
+      if(s===0){adv(q,[{who:'Penny',text:'Kip! My caravan battery’s flat. Again. No kettle, no fairy lights, no tiny fridge. I’m roughing it here.'},{who:'Penny',text:'Down at the Park Entrance there’s a camp park with powered sites. Could you nip down and book me one at the Ranger Station? Ranger Wren runs the desk.'}]);return;}
+      if(s===1){say1('Penny','The Park Entrance is south, off the bottom of the camp. Ranger Station, the green-roofed one. Tell Wren it’s for Penny. She knows.');return;}
+      if(s===2){adv(q,[{who:'Penny',text:'Site 4, powered, next to the toilets? You beauty! Fairy lights tonight!'}]);return;}
+      say1('Penny','Kettle’s on down at site 4 whenever you’re passing. Bring your own mug, I only have the one.');return;}
+    if(id==='dot'){
+      if(s===0){adv(q,[{who:'Dot',text:'Hello, dear. Sixty summers I’ve paddled that reservoir with the same paddle. Then last year I left it at the Kayak Hire like a silly old thing.'},{who:'Dot',text:'The dam’s east of here, up the hill. My knees say no. Would you fetch it? Red blade, my name on the shaft.'}]);return;}
+      if(s===1){say1('Dot','East of the camp, dear, off the right-hand side. The Kayak Hire is the little cottage by the car track.');return;}
+      if(s===2){adv(q,[{who:'Dot',text:'Oh, there she is! Still got my initials. And a spider. Hello, spider.'}]);return;}
+      say1('Dot','Kayak race on the reservoir, three a day. I’d enter, but I’d win, and that’s not fair on the young ones.');return;}
+    if(id==='orla'){
+      if(s===0){adv(q,[{who:'Orla',text:'Kip! You live on Rottnest, yes? Then you must see this. From the Scarp Lookout telescope, on a clear day, you can see your island.'},{who:'Orla',text:'Nobody believes me. The lookout is west, at the edge of the hills. Go and look, then come back and tell me I’m right.'}]);return;}
+      if(s===1){say1('Orla','West of the camp, off the left side. The telescope is on the lookout deck at the hill’s edge.');return;}
+      if(s===2){adv(q,[{who:'Kip',text:'You were right! A thin blue line, then a little smudge with a lighthouse on it. That’s home.'},{who:'Orla',text:'HA! I knew it. Oh, I’m writing this down. “Kip saw home from here.”'}]);return;}
+      say1('Orla',(typeof NIGHT!=='undefined'&&NIGHT>.5)?'Look up! That fuzzy patch is the Small Magellanic Cloud. A whole other galaxy, just hanging there.':'Come back after dark. The Scarp Lookout has the best night sky in the hills.');return;}}
+  SERPQ.talk=talk;
+  /* step actions inside the new maps */
+  function halTalk(){if(step('srp_jar')!==1)return;adv('srp_jar',[{who:'Hal',text:'Oh! Hello! Are you from the camp? I sat down to watch a kookaburra and my ankle went funny. Then the kookaburra laughed at me. Rude.'},
+      {who:'Kip',text:'Ranger Banjo sent me. Can you walk?'},{who:'Hal',text:'Slowly, with a stick and a lot of complaining. Tell Banjo I’m fine. I’ll hobble back down the track.'}]);}
+  function book(){if(step('srp_ent')!==1)return;adv('srp_ent',[{who:'Ranger Wren',text:'A powered site for Penny? Again? Her battery is flatter than a pancake. Site 4, then. Here’s the tag for her van.'}]);}
+  function paddle(){if(step('srp_dam')!==1)return;adv('srp_dam',[{who:'Kip',text:'Red blade, “DOT” carved on the shaft, hanging behind the life jackets. Found it!'},{who:'Kayak hire',text:'Dot’s paddle? Take it, love. It’s been scaring the customers.'}]);}
+  function scope(){if(step('srp_scarp')!==1)return;adv('srp_scarp',[{who:'Kip',text:'Over the farms, past the city, a thin blue line... and there! A little island with a lighthouse. That’s Rottnest! That’s home!'}]);}
+  /* ---------------- tap points ---------------- */
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zone();
+      if(z==='srp'&&campOK())['banjo','penny','dot','orla'].forEach(id=>{const n=NPC[id];if(!n.C)return;const q={banjo:'srp_jar',penny:'srp_ent',dot:'srp_dam',orla:'srp_scarp'}[id];
+        const s=step(q),fresh=s===0&&(id==='banjo'||done(FIRST)),back=s===2;TT.push({x:n.x,z:n.z+1.1,r:1.7,label:(fresh?'❗ ':back?'✅ ':'💬 ')+'Talk to '+n.name,act:()=>talk(id)});});
+      if(z==='sjar'&&NPC.hal.C)TT.push({x:NPC.hal.x,z:NPC.hal.z+1.1,r:1.8,label:'🥾 Talk to Hal the hiker',act:halTalk});
+      if(z==='srps'&&step('srp_ent')===1){const p=BOOK();TT.push({x:p[0],z:p[1],r:1.8,label:'📋 Book Penny’s powered site',act:book});}
+      if(z==='sdam'&&step('srp_dam')===1){const p=PADDLE();TT.push({x:p[0],z:p[1],r:1.8,label:'🛶 Ask for Dot’s lucky paddle',act:paddle});}
+      if(z==='sscarp'&&step('srp_scarp')===1){const t=TT.find(t=>/Telescope/.test(t.label||''));if(t){const a0=t.act;t.label='🔭 Look for Rottnest through the telescope';t.act=()=>{scope();};}else{const p=SCOPE();TT.push({x:p[0],z:p[1],r:1.6,label:'🔭 Look for Rottnest through the telescope',act:scope});}}
+    }catch(e){}return TT;};
+  /* Take me there: the step's map, else the gate towards it, else Marlo's van on the island */
+  const _tg=sqTarget;sqTarget=function(id){const q=QS[id];if(!q)return _tg.apply(this,arguments);const s=q.steps[step(id)];if(!s)return null;const z=zone();
+    if(s.zone===z){const P=s.tp&&s.tp();return P?{x:P[0],z:P[1],label:s.l}:null;}
+    if(z==='srp'){const g=gate('srp',s.zone);return g?{x:g[0],z:g[1],label:'Walk to '+(TOWN_NAME[s.zone]||s.zone)}:null;}
+    if(['sjar','srps','sdam','sscarp'].includes(z)){const g=gate(z,'srp');return g?{x:g[0],z:g[1],label:'Walk back to Serpentine Falls'}:null;}
+    if(z==='island'){const C=window.__CAMPFISH,d=C&&(C.door||C.npc);return d?{x:d.x,z:d.z,label:'Ride to Serpentine Falls with Marlo'}:null;}return null;};
+  /* the quest list names the place */
+  const _sq=sqQuests;sqQuests=function(){return _sq().map(r=>{const id=String(r.id).replace(/^sq_/,'');if(QS[id])r.giver=QS[id].giver+' · Serpentine Falls';return r;});};
+  /* locked gates say who to see */
+  const MSG={sjar:()=>'🔒 The Jarrah Forest track is closed. Talk to Ranger Banjo at the camp.',
+    srps:()=>done(FIRST)?'🔒 The Park Entrance track is closed. Talk to Penny at the camp.':'🔒 The Park Entrance track is closed. Help Ranger Banjo at the camp first.',
+    sdam:()=>done(FIRST)?'🔒 The Dam Lookout track is closed. Talk to Dot at the camp.':'🔒 The Dam Lookout track is closed. Help Ranger Banjo at the camp first.',
+    sscarp:()=>done(FIRST)?'🔒 The Scarp Lookout track is closed. Talk to Orla at the camp.':'🔒 The Scarp Lookout track is closed. Help Ranger Banjo at the camp first.'};
+  Object.keys(MSG).forEach(id=>{try{Object.defineProperty(EDGES.lockMsg,id,{get:MSG[id],enumerable:true,configurable:true});}catch(e){}});
+  /* QA */
+  SERPQ.QS=QS;SERPQ.step=step;SERPQ.QA={to:(k,lx,lz)=>{try{tripEnsure(k);}catch(e){}const x=(TRIPS[k].x1+TRIPS[k].x2)/2+lx;player.x=x;player.z=lz;try{player.mesh.position.set(x,groundY(x,lz),lz);}catch(e){}updateCamera(0,true);},
+    halTalk,book,paddle,scope};
+}catch(e){console.error('serpq',e);}})();
+// ---------- Kip's own camper van: park at Fremantle Station, drive to Serpentine Falls (Paul, 13 Dec 2026) ----------
+// 'ทำระบบรองรับกรณีผู้เล่นซื้อ campervan แล้วขับมาจอดใน serpentine' + his picks: bought in the Garage for 5,000 coins, it waits in the
+// Fremantle Station street (Rottnest has no private cars: Kip takes the ferry to the station, then drives), and no driving map: a fade
+// 'Driving to Serpentine Falls…' like Marlo's ride (a ride scene like the train's can come later).
+// The van is the Garage's own Blender model (GAR.inst('van') + 'vanshell'), so it looks like the one bought. State S.camper {at:'fre'|'srp'}.
+//   Fremantle Station: the van in the kerb lane just past the footpath (local x 11, z 9.8; tap spot 4.6, 5.8); '🚐 Your campervan · drive to
+//   Serpentine Falls' on the forecourt in front of it.
+//   Serpentine Falls camp: parked on the open north side of the clearing (spot searched round the fire, clear of the camp kit, the camp
+//   people and the arrival spot), solid to walk into; '🚐 Drive back to Fremantle Station' and '🛏️ Rest in your campervan' (full stamina, 90 min).
+// Look Lab ?camper: shows the van as owned without buying. live 14 Dec 2026 (Paul: 'ทำเลยลองดู'). ?nocamper = off. QA: __CAMPER.
+var CAMPER_LIVE=true;
+const CAMPER={lab:/[?&#]camper\b/.test(location.search+location.hash)};
+CAMPER.on=(CAMPER_LIVE||CAMPER.lab)&&!/[?&#]nocamper\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.on;
+window.__CAMPER=CAMPER;
+if(CAMPER.on)(()=>{try{
+  const owns=()=>CAMPER.lab||!!(window.__GARAGE&&__GARAGE.ownsVan&&__GARAGE.ownsVan());
+  const st=()=>S.camper||(S.camper={at:'fre'});
+  const zone=()=>{try{return zoneOf(camTarget.x);}catch(e){return null;}};
+  const FRE=()=>{try{return RAIL2.STATIONS.fre.x;}catch(e){return 2125;}};
+  const FRE_VAN=[11,9.8],FRE_TAP=[4.6,5.8];/* the kerb lane nearest the forecourt, beside (not below) the tap spot so its roof never hides Kip; clear of the bus stop, bike rack and bench */
+  const LEN=5.0;/* the van's length in game units (Kip stands ~1.9) */
+  /* ---------- the model: Garage GLB, sized and turned so its length runs along local x ---------- */
+  function model(){const g=new THREE.Group();g.__islKeep=1;g.__pxSkip=1;g.visible=false;scene.add(g);
+    if(!window.__GARAGE||!__GARAGE.inst){const b=new THREE.Mesh(new THREE.BoxGeometry(LEN,2.2,2),new THREE.MeshLambertMaterial({color:'#e3c27e'}));b.position.y=1.1;g.add(b);return g;}
+    Promise.all([__GARAGE.inst('van','#e3c27e'),__GARAGE.inst('vanshell','#e3c27e')]).then(([v,sh])=>{const p=new THREE.Group();p.add(v,sh);
+      let bb=new THREE.Box3().setFromObject(p);const sz=bb.getSize(new THREE.Vector3());if(sz.z>sz.x)p.rotation.y=Math.PI/2;p.scale.setScalar(LEN/Math.max(sz.x,sz.z));
+      p.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(p);const c=bb.getCenter(new THREE.Vector3());p.position.set(-c.x,-bb.min.y,-c.z);CAMPER.w=Math.min(sz.x,sz.z)*LEN/Math.max(sz.x,sz.z);
+      p.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});g.add(p);}).catch(e=>console.warn('camper model',e));return g;}
+  const VAN={fre:null,srp:null};CAMPER.VAN=VAN;
+  /* ---------- the camp spot: open ground on the clearing's far (north) side, clear of everything ---------- */
+  let SPOT=null;CAMPER.spot=()=>SPOT;
+  function campSpot(){if(SPOT)return SPOT;if(!CAMPPARK.CK)return null;const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;const W=K.walk;
+    const npc=()=>{try{return Object.values(window.__SERPQ&&__SERPQ.NPC||{}).filter(n=>n.x!=null&&n.k==='srp').map(n=>[n.x,n.z]);}catch(e){return[];}};
+    const C=[[7,-7.5],[7.5,-5.5],[-8,-7.5],[5,-9.5],[9,-3],[-9,-4.5],[0,-10],[10,-8]];
+    for(const r of [0,1,2])for(const [dx,dz] of C)for(const rot of [.15,-.15,.6,-.6]){const x=f.x+dx+(r?Math.cos(r*2)*r:0),z=f.z+dz+(r?Math.sin(r*2)*r:0);let ok=true;
+      const cs=Math.cos(rot),sn=Math.sin(rot);for(let a=-3;a<=3&&ok;a+=.75)for(let b=-1.6;b<=1.6&&ok;b+=.8){const X=x+a*cs+b*sn,Z=z-a*sn+b*cs;if(!W(X,Z))ok=false;}
+      if(!ok)continue;if(Math.hypot(K.arrive[0]-x,K.arrive[1]-z)<4.5||Math.hypot(K.van[0]-x,K.van[1]-z)<5)continue;if(npc().some(p=>Math.hypot(p[0]-x,p[1]-z)<4))continue;
+      /* Kip steps out on the side towards the fire */const sx=x+(f.x-x)/Math.max(1,Math.hypot(f.x-x,f.z-z))*2.6,sz=z+(f.z-z)/Math.max(1,Math.hypot(f.x-x,f.z-z))*2.6;
+      return SPOT={x,z,rot,out:W(sx,sz)?[sx,sz]:[x,z+2.6]};}
+    return null;}
+  /* the van at the camp is solid */
+  let walkWrapped=false;function wrapWalk(){if(walkWrapped||!TRIPS.srp||!TRIPS.srp.K)return;walkWrapped=true;const K=TRIPS.srp.K,w0=K.walk;
+    K.walk=function(x,z){if(SPOT&&st().at==='srp'&&owns()){const dx=x-SPOT.x,dz=z-SPOT.z,cs=Math.cos(SPOT.rot),sn=Math.sin(SPOT.rot);const a=dx*cs-dz*sn,b=dx*sn+dz*cs;if(Math.abs(a)<LEN/2+.2&&Math.abs(b)<1.25)return false;}return w0.apply(this,arguments);};}
+  /* ---------- show the right van where Kip is ---------- */
+  function tick(){const z=zone(),o=owns(),at=st().at;
+    if(z==='r2fre'&&o&&at==='fre'){if(!VAN.fre){VAN.fre=model();const X=FRE()+FRE_VAN[0];VAN.fre.position.set(X,0,FRE_VAN[1]);VAN.fre.rotation.y=Math.PI;}VAN.fre.visible=true;}else if(VAN.fre)VAN.fre.visible=false;
+    if(z==='srp'&&o&&at==='srp'&&CAMPPARK.CK){wrapWalk();const P=campSpot();if(P){if(!VAN.srp){VAN.srp=model();}VAN.srp.position.set(P.x,groundY(P.x,P.z),P.z);VAN.srp.rotation.y=P.rot;VAN.srp.visible=true;}}else if(VAN.srp)VAN.srp.visible=false;}
+  setInterval(()=>{try{if(running)tick();}catch(e){}},300);
+  /* ---------- driving: a fade, like Marlo's ride ---------- */
+  function hop(x,z,msg,mins,after){transit=true;fadeTarget=.95;toast(msg,1.8);
+    setTimeout(()=>{try{after&&after();}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=x();player.z=z();try{player.mesh.position.set(player.x,groundY(player.x,player.z),player.z);}catch(e){}
+      S.time+=mins;S.seenZ=S.seenZ||{};S.seenZ[zoneOf(player.x)]=1;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;try{save();}catch(e){}tick();},900);}
+  function driveOut(){if(transit||VISIT)return;st().at='srp';try{tripEnsure('srp');}catch(e){}
+    hop(()=>{const P=campSpot();return P?P.out[0]:TRIPS.srp.K.arrive[0];},()=>{const P=campSpot();return P?P.out[1]:TRIPS.srp.K.arrive[1];},'🚐 Driving to Serpentine Falls…',55,()=>{try{tripEnsure('srp');}catch(e){}});
+    setTimeout(()=>{if(!S.camper.toldCamp){S.camper.toldCamp=1;say([{who:'Kip',text:'My own van, parked at the falls. Bed in the back, kettle in the cupboard. This is the life.'},{who:'Kip',text:'When I’m done here I can drive back to Fremantle Station, or rest in the van first.'}]);}},1900);}
+  function driveBack(){if(transit||VISIT)return;st().at='fre';try{tripEnsure('r2fre');}catch(e){}
+    hop(()=>FRE()+FRE_TAP[0],()=>5.2,'🚐 Driving back to Fremantle Station…',55,()=>{try{tripEnsure('r2fre');}catch(e){}});}
+  function rest(){if(transit)return;transit=true;fadeTarget=.97;setTimeout(()=>{const MX=typeof STAM_MAX!=='undefined'?STAM_MAX:100;S.stamina=MX;S.time+=90;fadeTarget=0;transit=false;try{save();}catch(e){}
+      say([{who:'Kip',text:(typeof NIGHT!=='undefined'&&NIGHT>.5)?'A little nap to the sound of the falls and the frogs. Ready to go again.':'A cuppa and a nap in the van. Full of beans again.'}]);},1300);}
+  CAMPER.driveOut=driveOut;CAMPER.driveBack=driveBack;CAMPER.rest=rest;
+  /* ---------- tap points ---------- */
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{if(!owns())return TT;const z=zoneOf(player.x),at=st().at;
+      if(z==='r2fre'&&at==='fre')TT.push({x:FRE()+FRE_TAP[0],z:FRE_TAP[1],r:2.2,label:'🚐 Your campervan · drive to Serpentine Falls',act:driveOut});
+      if(z==='srp'&&at==='srp'){const P=campSpot();if(P){TT.push({x:P.out[0],z:P.out[1],r:2,label:'🚐 Drive your campervan back to Fremantle Station',act:driveBack});
+        TT.push({x:P.out[0]+(P.x-P.out[0])*.2+1.4,z:P.out[1]+(P.z-P.out[1])*.2,r:1.6,label:'🛏️ Rest in your campervan',act:rest});}}}catch(e){}return TT;};
+  CAMPER.tick=tick;CAMPER.owns=owns;
+}catch(e){console.error('camper',e);}})();
+// ---------- Kookaburra families in the Serpentine trees (Paul, 14 Dec 2026: 'อยากเพิ่มนก kookaburra ให้เกาะตามต้นไม้เป็นครอบครัว และส่งเสียงร้องตอนเช้า') ----------
+// Two families of 3-5 laughing kookaburras per Serpentine map (srp camp, sjar Jarrah Forest, srps Park Entrance, sdam Dam Lookout, sscarp Scarp
+// Lookout), each sitting in a row on a low dead limb (about 3 units up) that reaches out from a real tree's trunk past its crown's edge towards
+// the open camp or the camera side (anything high in a crown is hidden by the 45-degree camera); at the camp only trees on the clearing's far
+// (north) edge, which the camera sees across the open ground. Toon 3D birds made here: cream head and belly, dark eye stripe, brown back, blue-flecked wings, barred rufous tail,
+// big two-tone bill; juveniles a little smaller and duller. They look about, shuffle, bob their tails.
+// Morning chorus: between 5:30 and 8:30 game time each family laughs every 25-45 real seconds (first one 2 s after Kip arrives): heads go back,
+// bills open, bodies bounce, tails cock up, and every bird calls with its own pitch and start, so it sounds like a family. The call is made in
+// code (WebAudio, like the game's music): low chuckles, a rising 'koo-koo-ka-ka', the loud 'ha-ha-ha' peak, then falling chuckles; louder
+// the nearer Kip is, panned left/right by where the family is on screen. Ambient, so it plays even with the radio off.
+// Trees: srp = Stream & Falls Engine trunks (CAMPPARK.E.trees, engine units x .55), edge maps = their doc tree list (EDGES.maps[k].d.trees);
+// crown height from one ray down onto the map. Look Lab ?kooka (KOOKA_LIVE=false), ?kookanow = call at any hour, ?nokooka = off.
+// QA: __KOOKA.call(k) makes the nearest family laugh, __KOOKA.fam(k), __KOOKA.build(k).
+var KOOKA_LIVE=true;/* live 14 Dec 2026 (Paul: "ขึ้นเกมได้ แต่ร้องเสียงประมาณ 50%") */
+const KOOKA={lab:/[?&#]kooka/.test(location.search+location.hash),now:/[?&#]kookanow\b/.test(location.search+location.hash)};
+KOOKA.on=(KOOKA_LIVE||KOOKA.lab)&&!/[?&#]nokooka\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined';
+window.__KOOKA=KOOKA;
+if(KOOKA.on)(()=>{try{
+  const MAPS=['srp','sjar','srps','sdam','sscarp'];/* srp: out in the forest, away from the camp clearing and the camper van (Paul, 14 Dec 2026: 'ให้ kookaburra อยู่ใน map แต่ไม่ใช่บริเวณที่ camper van อยู่ ให้ไปอยู่ในพื้นที่ป่า') */
+  const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+  const MAT={};const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshToonMaterial({color:lin(c)}));
+  const rnd=s=>()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};
+  /* ---------- one bird; feet at the origin, facing +z ---------- */
+  function bird(juv,seed){const r=rnd(seed),g=new THREE.Group(),C={cream:juv?'#e4d8bc':'#f2e8d2',back:juv?'#7a5a3e':'#6a4a30',wing:'#5c4028',blue:juv?'#6f8fa8':'#4f86b8',tail:'#a5542a',bar:'#3a2418',eye:'#2a1a12',bill:'#2c2a28',low:'#d8c8a2'};
+    const M=(geo,c,x,y,z,p)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);(p||g).add(m);m.castShadow=true;return m;};
+    const body=new THREE.Group();body.position.y=.17;g.add(body);
+    const belly=M(new THREE.SphereGeometry(.19,14,10),C.cream,0,.02,.02,body);belly.scale.set(.95,1.15,.9);
+    const back=M(new THREE.SphereGeometry(.185,14,10),C.back,0,.05,-.045,body);back.scale.set(1.02,1.1,.86);
+    [-1,1].forEach(sd=>{const w=M(new THREE.SphereGeometry(.13,10,8),C.wing,sd*.15,.03,-.05,body);w.scale.set(.42,1.15,1.1);
+      for(let i=0;i<4;i++){const f=M(new THREE.SphereGeometry(.018,6,4),C.blue,sd*.205,-.04+i*.045,.02-i*.025,body);}});
+    const tail=new THREE.Group();tail.position.set(0,-.1,-.13);body.add(tail);const tl=M(new THREE.BoxGeometry(.1,.04,.3),C.tail,0,0,-.13,tail);
+    for(let i=0;i<4;i++)M(new THREE.BoxGeometry(.102,.042,.02),C.bar,0,0,-.04-i*.07,tail);tail.rotation.x=.75;
+    const head=new THREE.Group();head.position.set(0,.25,.03);body.add(head);
+    const hs=M(new THREE.SphereGeometry(.13,14,10),C.cream,0,0,0,head);hs.scale.set(1,1,1.05);
+    const crown=M(new THREE.SphereGeometry(.105,12,8,0,Math.PI*2,0,1.2),C.back,0,.035,-.025,head);crown.scale.set(1.05,.8,1.1);
+    [-1,1].forEach(sd=>{const st=M(new THREE.BoxGeometry(.02,.035,.15),C.eye,sd*.118,.01,.0,head);st.rotation.y=sd*.12;M(new THREE.SphereGeometry(.024,8,6),'#141010',sd*.108,.02,.055,head);
+      M(new THREE.SphereGeometry(.009,6,4),'#ffffff',sd*.118,.03,.068,head);});
+    const up=M(new THREE.ConeGeometry(.045,.22,8),C.bill,0,-.005,.2,head);up.rotation.x=Math.PI/2;up.scale.set(1,1,.7);
+    const jaw=new THREE.Group();jaw.position.set(0,-.03,.1);head.add(jaw);const lo=M(new THREE.ConeGeometry(.038,.19,8),C.low,0,0,.09,jaw);lo.rotation.x=Math.PI/2;lo.scale.set(1,1,.55);
+    [-1,1].forEach(sd=>{M(new THREE.CylinderGeometry(.012,.012,.08,5),'#6a6a6a',sd*.05,.04,0);M(new THREE.BoxGeometry(.05,.014,.06),'#6a6a6a',sd*.05,.004,.01);});
+    const s=(juv?.82:1)*(1+(r()-.5)*.08)*1.45;g.scale.setScalar(s);
+    return {g,body,head,jaw,tail,ph:r()*6.28,look:0,lookT:r()*3,laugh:0,pitch:(juv?1.12:1)*(1+(r()-.5)*.12),juv};}
+  /* ---------- a family on a limb ---------- */
+  const FAM={};KOOKA.fam=k=>FAM[k];
+  /* a dead snag standing out in the open in front of the tree line: grey trunk, a bare cross branch running left-right so the family sits in a row facing the camera (+z) */
+  function limb(G,base,gy,y,len,seed){const r=rnd(seed),g=new THREE.Group();g.position.set(base[0],gy,base[1]);g.rotation.y=(r()-.5)*.5;G.add(g);const wood=mat('#8a8278'),dark=mat('#6e665c'),h=y-gy;
+    const tr=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,h+.9,7),wood);tr.position.y=(h+.9)/2;tr.rotation.z=(r()-.5)*.08;tr.castShadow=true;g.add(tr);
+    const top=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,6),dark);top.position.set(0,h+1.15,0);top.rotation.z=.25;g.add(top);
+    const br=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,len,7),wood);br.rotation.z=Math.PI/2;br.position.set(0,h,0);br.castShadow=true;g.add(br);
+    [[-1,.6],[1,-.5]].forEach(([sd,a])=>{const tw=new THREE.Mesh(new THREE.CylinderGeometry(.02,.04,.6,5),dark);tw.position.set(sd*len*.42,h+.22,0);tw.rotation.z=a;g.add(tw);});
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.5,5),dark);st.position.set(.02,h*.55,0);st.rotation.set(0,0,1.1);g.add(st);
+    for(let i=0;i<3;i++){const tf=new THREE.Mesh(new THREE.ConeGeometry(.12,.35,5),mat('#7a8a4a'));tf.position.set((r()-.5)*.6,.15,(r()-.5)*.6);g.add(tf);}
+    g.userData.h=h;return g;}
+  function family(G,base,gy,y,n,seed){const len=.55+n*.42,L=limb(G,base,gy,y,len,seed),birds=[];const r=rnd(seed+5);
+    for(let i=0;i<n;i++){const juv=i>=n-(n>3?2:1);const b=bird(juv,seed*7+i*13);const x=-len*.42+len*.84*(i+.5)/n;b.g.position.set(x,L.userData.h+.06,(r()-.5)*.03);
+      b.g.rotation.y=(i%2?-1:1)*(.65+r()*.3);/* three-quarter turns so the brown back, blue wing and eye stripe show from the camera */L.add(b.g);birds.push(b);}
+    return {L,birds,next:2+Math.random()*3,dir:[0,1],base:[base[0],base[1]],y};}
+  /* ---------- trees per map ---------- */
+  const groundAt=(x,z)=>{try{return groundY(x,z);}catch(e){return 0;}};
+  const ray=new THREE.Raycaster();
+  function crownTop(G,x,z,gy){try{ray.set(new THREE.Vector3(x,gy+60,z),new THREE.Vector3(0,-1,0));ray.far=80;ray.camera=camera;const h=ray.intersectObject(G,true).find(q=>q.object.visible&&!q.object.isSprite&&q.point.y>gy+2.5);return h?h.point.y:null;}catch(e){return null;}}
+  /* the game camera can see the perch: nothing between the birds and the camera (it looks from +z, about 45 degrees down) */
+  function seen(G,x,y,z){try{const d=new THREE.Vector3(0,CAM_DIR.y,CAM_DIR.z).normalize(),D=Math.min(52,camDist);
+      for(const ox of [-.7,0,.7]){ray.set(new THREE.Vector3(x+ox,y+.25,z),d);ray.far=D;ray.camera=camera;const h=ray.intersectObject(G,true).find(q=>q.object.visible&&!q.object.isSprite&&q.distance>.4);if(h)return false;}return true;}catch(e){return true;}}
+  function clearAt(k,x,z){try{const K=TRIPS[k]&&TRIPS[k].K;if(K&&K.walk&&!K.walk(x,z))return false;if(K&&K.arrive&&Math.hypot(x-K.arrive[0],z-K.arrive[1])<3.5)return false;
+      if(K&&K.van&&Math.hypot(x-K.van[0],z-K.van[1])<5)return false;return true;}catch(e){return true;}}
+  function trees(k){const out=[];
+    if(k==='srp'){const E=CAMPPARK.E;if(!E||!E.trees)return out;const S=E.root.scale.x,P=E.root.position;const f=CAMPPARK.CK?CAMPPARK.CK.root.position:{x:P.x,z:P.z};
+      E.trees.forEach(t=>{const x=P.x+t[0]*S,z=P.z+t[2]*S,ht=t[3]*S;const d=Math.hypot(x-f.x,z-f.z);if(d<20||d>48)return;/* forest only: 20+ from the camp fire, clear of the camper van, Marlo's motorhome and the arrival spot */
+        let away=true;try{const K=TRIPS.srp.K,v=window.__CAMPER&&__CAMPER.spot&&__CAMPER.spot();if(v&&Math.hypot(x-v[0],z-v[1])<16)away=false;if(K.van&&Math.hypot(x-K.van[0],z-K.van[1])<14)away=false;if(K.arrive&&Math.hypot(x-K.arrive[0],z-K.arrive[1])<12)away=false;}catch(e){}
+        if(away)out.push({x,z,gy:groundAt(x,z),ht,score:Math.abs(d-30)});});}
+    else{const C=EDGES.maps&&EDGES.maps[k];if(!C||!C.d)return out;const A=C.d.arrive||[0,0];(C.d.trees||[]).forEach(t=>{const x=C.CX+t.x,z=(C.CZ||0)+t.z;const d=Math.hypot(t.x-A[0],t.z-A[1]);if(d<6||d>30)return;
+        out.push({x,z,gy:groundAt(x,z),ht:null,score:d+Math.abs(t.z-A[1])*.3});});}
+    return out.sort((a,b)=>a.score-b.score);}
+  /* one world-space group per map in the scene (trip groups sit at their own offsets), shown only while Kip is in that map */
+  const ROOT={};const R=k=>{if(!ROOT[k]){const g=new THREE.Group();g.name='kooka:'+k;g.__islKeep=1;g.__pxSkip=1;g.visible=false;scene.add(g);ROOT[k]=g;}return ROOT[k];};
+  const TRY={};/* an empty try (camp not set up yet, foliage chunks not loaded) is retried every 2 s, up to 15 times */
+  function build(k){if(FAM[k])return FAM[k];const T=TRIPS[k];if(!T||!T.built||!T.G)return null;const nw=performance.now();if(TRY[k]&&(nw-TRY[k].t<2000||TRY[k].n>15))return null;TRY[k]={t:nw,n:(TRY[k]?TRY[k].n:0)+1};const list=trees(k);const fams=[];let seed=k.length*977+31;
+    for(const t of list){if(fams.length>=2)break;if(fams.some(f=>Math.hypot(f.base[0]-t.x,f.base[1]-t.z)<9))continue;
+      let ht=t.ht;if(ht==null){const top=crownTop(T.G,t.x,t.z,t.gy);if(top==null)continue;ht=top-t.gy;}if(ht<4.5)continue;
+      /* step out from the trunk towards the open ground (the fire, else the camera) until no crown hangs over the spot */
+      let dir;if(t.to){const dx=t.to[0]-t.x,dz=t.to[1]-t.z,l=Math.hypot(dx,dz)||1;dir=[dx/l,dz/l];}else{const a=(seed%2?.45:-.45);dir=[Math.sin(a),Math.cos(a)];}
+      let spot=null;for(let d=2.5;d<=12;d+=.75){const x=t.x+dir[0]*d,z=t.z+dir[1]*d,gy=groundAt(x,z);if(t.to&&Math.hypot(x-t.to[0],z-t.to[1])<4)break;if(!clearAt(k,x,z))continue;
+        if(seen(T.G,x,gy+2.3,z)){spot={x,z,gy};break;}}
+      if(!spot)continue;if(fams.some(f=>Math.hypot(f.base[0]-spot.x,f.base[1]-spot.z)<7))continue;
+      const n=3+(seed%3);fams.push(family(R(k),[spot.x,spot.z],spot.gy,spot.gy+2.3,n,seed));seed+=101;}
+    if(!fams.length)return null;FAM[k]=fams;return fams;}
+  KOOKA.build=build;
+  /* ---------- the call (WebAudio) ---------- */
+  let AC=null;function ctx(){try{AC=AC||(typeof RADIO!=='undefined'&&RADIO.ctx)||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){AC=null;}return AC;}
+  function note(c,out,t,f,len,vol){const o=c.createOscillator(),o2=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o2.type='square';
+    o.frequency.setValueAtTime(f*.82,t);o.frequency.linearRampToValueAtTime(f*1.06,t+len*.35);o.frequency.linearRampToValueAtTime(f*.9,t+len);o2.frequency.setValueAtTime(f*.41,t);o2.frequency.linearRampToValueAtTime(f*.5,t+len*.4);
+    bp.type='bandpass';bp.frequency.value=f*1.6;bp.Q.value=2.2;const g2=c.createGain();g2.gain.value=.25;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(vol*.35,t+len*.55);g.gain.exponentialRampToValueAtTime(.0005,t+len);
+    o.connect(bp);o2.connect(g2);g2.connect(bp);bp.connect(g);g.connect(out);o.start(t);o2.start(t);o.stop(t+len+.02);o2.stop(t+len+.02);}
+  /* low chuckle -> rising koo-ka -> loud ha-ha peak -> falling chuckle; returns the call's length in seconds */
+  function laughSound(c,out,t0,p,vol){let t=t0;const r=Math.random;
+    for(let i=0;i<6;i++){note(c,out,t,(560+r()*60)*p,.075,vol*.35);t+=.085+r()*.02;}
+    for(let i=0;i<10;i++){const hi=i%2;note(c,out,t,(hi?1250:880)*p*(1+i*.015),.07,vol*(.45+i*.04));t+=.075;}
+    for(let i=0;i<16;i++){const hi=i%2;note(c,out,t,(hi?1580:1120)*p*(1+(r()-.5)*.04),.06,vol);t+=.064+(r()-.5)*.01;}
+    for(let i=0;i<9;i++){note(c,out,t,(1000-i*48)*p,.08,vol*(.8-i*.08));t+=.1+i*.008;}
+    return t-t0;}
+  function call(k,fam){const c=ctx();const dPl=Math.hypot(player.x-(fam.base[0]),player.z-(fam.base[1]));const near=Math.max(0,1-dPl/42);
+    let pan=0;try{const v=new THREE.Vector3(fam.base[0],fam.y,fam.base[1]).project(camera);pan=Math.max(-.8,Math.min(.8,v.x*(scene.scale.x<0?-1:1)));}catch(e){}
+    let len=3.2;if(c&&near>0){const out=c.createGain();out.gain.value=.08*near;/* 50% (Paul, 14 Dec 2026) */let node=out;if(c.createStereoPanner){const sp=c.createStereoPanner();sp.pan.value=pan;out.connect(sp);node=sp;}node.connect(c.destination);
+      fam.birds.forEach((b,i)=>{const st=c.currentTime+.05+i*.35+Math.random()*.25;len=Math.max(len,laughSound(c,out,st,b.pitch,.5)+(st-c.currentTime));b.laugh=(st-c.currentTime);b.laughEnd=b.laugh+3.1;});}
+    else fam.birds.forEach((b,i)=>{b.laugh=i*.35;b.laughEnd=b.laugh+3.1;});
+    fam.t=0;fam.calling=len+.3;}
+  KOOKA.laughSound=laughSound;
+  KOOKA.call=k=>{const f=(FAM[k]||[]).slice().sort((a,b)=>Math.hypot(player.x-a.base[0],player.z-a.base[1])-Math.hypot(player.x-b.base[0],player.z-b.base[1]))[0];if(f)call(k,f);return !!f;};
+  /* ---------- tick ---------- */
+  const zone=()=>{try{return zoneOf(player.x);}catch(e){return null;}};
+  const morning=()=>{if(KOOKA.now)return true;const h=(S.time/60)%24;return h>=5.5&&h<8.5;};
+  let lt=performance.now(),inK=null;
+  setInterval(()=>{try{tickK();}catch(e){}},33);KOOKA.tick=()=>tickK();
+  function tickK(){const nw=performance.now(),dt=Math.min(.1,(nw-lt)/1000);lt=nw;if(typeof running!=='undefined'&&!running)return;const k=zone();for(const m in ROOT)ROOT[m].visible=m===k;if(!MAPS.includes(k)){inK=null;return;}
+    const fams=build(k);if(!fams)return;if(inK!==k){inK=k;fams.forEach((f,i)=>f.next=2+i*6);}
+    const mo=morning();
+    fams.forEach(f=>{if(f.calling>0){f.calling-=dt;f.t+=dt;}else if(mo){f.next-=dt;if(f.next<=0){f.next=25+Math.random()*20;call(k,f);}}
+      f.birds.forEach(b=>{b.ph+=dt;const L=f.calling>0&&f.t>=b.laugh&&f.t<b.laughEnd;const tt=f.t-b.laugh;
+        if(L){/* head back, bill open, body bounce, tail cocked */const w=Math.sin(tt*28);b.head.rotation.x=-.55+w*.08;b.jaw.rotation.x=.35+.25*Math.max(0,w);b.body.position.y=.17+Math.abs(Math.sin(tt*14))*.03;b.tail.rotation.x=.2+Math.sin(tt*14)*.15;}
+        else{b.lookT-=dt;if(b.lookT<=0){b.look=(Math.random()-.5)*1.6;b.lookT=1.5+Math.random()*4;}b.head.rotation.y+=(b.look-b.head.rotation.y)*Math.min(1,dt*4);
+          b.head.rotation.x+=(Math.sin(b.ph*.7)*.08-b.head.rotation.x)*Math.min(1,dt*5);b.jaw.rotation.x*=.8;b.body.position.y=.17;b.tail.rotation.x=.75+Math.sin(b.ph*1.3)*.06;}});});}
+  /* the ⏰ morning hint, once per save, the first time a family calls near Kip */
+}catch(e){console.error('kooka',e);}})();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);
