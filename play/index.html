@@ -24416,19 +24416,30 @@ try{if(typeof DECOKIT!=='undefined'){const IC={dx:'🎄',ds:'🏖️',dw:'🌼'}
   const _cr=DECOKIT.create;DECOKIT.create=function(o){const K=_cr(o),_b=K.build;K.build=function(k,c,x){if(/^g_/.test(k)){const q=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(DSCALE);q.add(hold);
       inst(k.slice(2),GL&&GL.has(k.slice(2))?c:undefined).then(m=>hold.add(m)).catch(e=>console.warn('garage deco',e));return q;}return _b.call(this,k,c,x);};return K;};}}catch(e){console.warn('garage decokit',e);}
 // ---------- Kip's ride on Rottnest: swap the bike under the toon Kip (part 188-critters kipBike) ----------
-const SEAT={bike:[-.22,.91],ebike:[-.22,.91],cruiser:[-.22,.9],scooter:[-.07,.23],cargo:[-.47,.91],tandem:[.18,.91],quad:[-.2,.79],bigbike:[-.36,1.08],chopper:[-.3,.9]},BS=.8,OFFISLE={quad:1,bigbike:1,chopper:1};
-function rideLook(){let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]){const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';if(!/^(brk|outpost|bdig|bsalt)$/.test(z))id='bike';}if(id!==GAR.trial&&!ownsRide(id))id='bike';return id;}
+const CARS_S=1.2;/* a car a little over twice Kip's length */const SEAT={conv:[-.1,.62],bike:[-.22,.91],ebike:[-.22,.91],cruiser:[-.22,.9],scooter:[-.07,.23],cargo:[-.47,.91],tandem:[.18,.91],quad:[-.2,.79],bigbike:[-.36,1.08],chopper:[-.3,.9]},BS=.8,OFFISLE={quad:1,bigbike:1,chopper:1};
+/* cars you drive (Paul, 14 Dec 2026: 'รถใน garage ควรทำปุ่มให้เลือกใช้รถคันนี้ แล้วเวลาเรากด v ในเกมก็จะได้รถคันนี้มาใช้' + 'ให้ขับรถได้นอก Rottnest อย่างเดียว'):
+   G0().car = the car picked with 'Drive this one'; V gives it on every outdoor map off Rottnest (towns, edge maps, camp), the bike look on Rottnest,
+   the farm, station maps, the train and indoor halls. Quad and motorbikes follow the same map rule. */
+const DRIVE_LIVE=false,DRIVEON=DRIVE_LIVE||/[?&#]drive\b/.test(location.search+location.hash);/* Look Lab ?drive until Paul says go */GAR.driveOn=DRIVEON;
+const NODRIVE=/^(island|farm|qshed|r2|fmkt|airarr)/;
+const driveZone=()=>{try{const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';return !!z&&!NODRIVE.test(z);}catch(e){return false;}};GAR.driveZone=driveZone;
+const ownsCarAny=id=>id==='van'?GAR.ownsVan():srvOwn('car_'+id);GAR.ownsCarAny=id=>ownsCarAny(id);
+const isCar=id=>CARSL.some(c=>c.id===id);
+function rideLook(){const dz=driveZone(),c=G0().car;if(DRIVEON&&dz&&c&&!GAR.trial&&ownsCarAny(c))return c;let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]&&!dz)id='bike';if(id!==GAR.trial&&!ownsRide(id))id='bike';return id;}
+GAR.rideLook=()=>rideLook();
 /* the basket bike and the e-scooter ride at 2.3 times walking speed once owned (part 065 asks; a test ride keeps bike speed) */
-window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
+window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);if(isCar(id))return 3.4*3.2;/* cars: a bit faster than the fast bikes */return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
 function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'||!player.bikeMesh)return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(!e)return;
-  const id=rideLook();if(e.__gar===id)return;e.__gar=id;const M=e.model;
+  const id=rideLook(),gk=id+'|'+(id==='van'&&GAR.paintNow&&GAR.paintNow()?GAR.paintNow().id:'')+'|'+(isCar(id)?skinOf(CARSL.find(r=>r.id===id)):'');if(e.__gar===gk)return;e.__gar=gk;const M=e.model;
   if(!e.__kip){M.children.forEach(c=>{if(c.type==='Group'&&Math.abs(c.rotation.x-.18)<1e-3)e.__kip=c;});if(e.__kip){e.__ky=e.__kip.position.y;e.__kz=e.__kip.position.z;}}
   if(e.__gy==null){try{M.updateMatrixWorld(true);const b=new THREE.Box3();M.children.forEach(c=>{if(c!==e.__kip&&c.name!=='__garBike')b.expandByObject(c);});const sy=M.matrixWorld.elements[5]||1;e.__gy=isFinite(b.min.y)?(b.min.y-M.matrixWorld.elements[13])/sy:0;}catch(er){e.__gy=0;}}
   M.children.forEach(c=>{if(c!==e.__kip&&c.name!=='__garBike')c.visible=false;});
-  const old=M.getObjectByName('__garBike');const col=skinOf(RIDES.find(r=>r.id===id)||{id});
-  inst(id,col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
+  const old=M.getObjectByName('__garBike');const car=isCar(id),col=skinOf(RIDES.find(r=>r.id===id)||CARSL.find(r=>r.id===id)||{id});
+  const mk=()=>{if(id!=='van')return inst(id,col);const P=GAR.paintNow?GAR.paintNow():null,c=P?P.c:col,o2=P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:undefined;
+    return Promise.all([inst('van',c,o2),inst('vanshell',c,o2)]).then(ms=>{const g=new THREE.Group();ms.forEach(x=>g.add(x));return g;});};
+  mk().then(m=>{if(e.__gar!==gk)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(car?CARS_S:BS);M.add(m);
     let dy=0;try{M.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),sy=M.matrixWorld.elements[5]||1,lo=(b.min.y-M.matrixWorld.elements[13])/sy;dy=(e.__gy||0)-lo;m.position.y+=dy;}catch(er){}GAR.rideDy=dy;
-    const k=e.__kip;if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS+dy;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
+    const k=e.__kip;if(k)k.visible=!car||id==='conv';/* inside a closed car Kip is out of sight; the convertible shows him at the wheel */if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS+dy;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
 /* Kip 2 on the bike (Paul, 14 Dec 2026): the rider under the handlebars is the new Kip too: the old toon rider's pieces are hidden and a seated
    Kip 2 of the same height sits in its place, wearing what the walking Kip wears. */
 function rider2(){try{if(typeof ANIME_CHARS==='undefined'||ANIME_CHARS.CAST.kip.look!=='kip2')return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh),k=e&&e.__kip;if(!k)return;
@@ -24501,7 +24512,9 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   /* camper ute and ute + camper trailer (Paul, 14 Dec 2026: 'camper van, camper ute และ camper trailer สามารถนอนในรถได้เพื่อฟื้น stamina'): bought with gems, driven like Kip's camper van (part 188-camper) */
   else if(KK==='car'&&it.camper){if(GAR.ownsCar(it.id)){const cur=window.__CAMPER&&__CAMPER.rig&&__CAMPER.rig()===it.id;B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');B.push('<button data-a="rig" class="alt"'+(cur?' disabled':'')+'>'+(cur?'Your camper for the trip':'Take this one camping')+'</button>');}else B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
-  else B.push('<button disabled>'+price(it)+(KK==='car'?' · look only for now':' · look only for now')+'</button>');
+  else if(KK==='car'&&DRIVEON){if(ownsCarAny(it.id))B.push('<button disabled>✓ Yours</button>');else B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
+  else B.push('<button disabled>'+price(it)+' · look only for now</button>');
+  if(DRIVEON&&KK==='car'&&ownsCarAny(it.id)){const cur=G0().car===it.id;B.push('<button data-a="drive" class="alt">'+(cur?'Back to the bike off Rottnest':'Drive this one')+'</button>');h+='<p>'+(cur?'🚗 Press V (or Ride) to drive it on every map off Rottnest. On Rottnest Kip rides his bike: the island has no private cars.':'Pick it and press V (or Ride) to drive it off Rottnest. Rottnest stays bikes only.')+'</p>';}
   if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
     const PS=PSKIN.filter(p=>p.c.toLowerCase()!==String(it.col).toLowerCase());if(PS.length&&(GL&&GL.has(it.id)||KK!=='boat')){h+='<p style="margin:6px 0 2px;font-weight:600">🖌️ Hand-painted skins · '+GEMI+' 120 each · one skin fits every vehicle and boat</p><div class="chips">'+PS.map(p=>'<button data-pskin="'+p.k+'" class="'+(cur.toLowerCase()===p.c.toLowerCase()?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+p.c+';border:1px solid #0002"></i>'+p.n+(srvOwn('skin_'+p.k)?' ✓':'')+'</button>').join('')+'</div>';
       const pp=pv&&pskinBy(pv);if(pp&&!srvOwn('skin_'+pp.k))B.push('<button data-a="skbuy">Buy the '+pp.n+' skin · '+GEMI+' 120</button>');}}
@@ -24515,6 +24528,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pskin&&sel){const p=PSKIN.find(x=>x.k===b.dataset.pskin);if(!p)return;if(srvOwn('skin_'+p.k)){GAR.pv=null;const g=G0();(g.skin||(g.skin={}))[sel.id]=p.c;rideReset();boatReset();try{save();}catch(er){}}else GAR.pv={id:sel.id,c:p.c};/* not owned: a look on the stand only */drawCard();stage();return;}
   if(b.dataset.id){GAR.pv=null;sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
   if(b.dataset.int){G0().int=b.dataset.int;inside=true;drawCard();stage();return;}
+  if(b.dataset.a==='drive'&&sel){const g=G0();g.car=g.car===sel.id?null:sel.id;try{save();}catch(e){}toast(g.car?'🚗 Press V off Rottnest to drive the '+sel.name+'.':'🚲 Kip rides his bike everywhere again.',2.6);drawCard();return;}
   if(b.dataset.paint){G0().paint=b.dataset.paint;try{save();}catch(e){}inside=false;drawCard();stage();return;}
   if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
   const a=b.dataset.a;if(!a||!sel)return;
@@ -24545,7 +24559,7 @@ async function stage(){if(!SC)return;const n=++stageN;setBg(BG[KD(sel)]||'shop-j
     const KK=KD(it),SK=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:skinOf(it);
     if(KK==='ride'){const m=add(await inst(it.id,SK));m.scale.setScalar(DSCALE);if(K){K.root.position.set(.2,0,1.25);K.root.rotation.y=-.3;add(K.root);}}
     else if(KK==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const P=(VPON&&it.id==='van'&&(id==='van'||id==='vanshell'))?paintOf():null;const m=add(await inst(id,P?P.c:SK,P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:null));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
-    else if(KK==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const gl=GL&&GL.has(it.id),m=add(await inst(it.id,gl?SK:it.col));m.scale.setScalar(DSCALE);m.position.y=gl?.42-GL.wl(it.id)*DSCALE:.45;}
+    else if(KK==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const gl=GL&&GL.has(it.id),m=add(await inst(it.id,gl?SK:it.col));m.scale.setScalar(DSCALE);if(gl)m.position.y=.42-GL.wl(it.id)*DSCALE;else{/* Blender boats (row, kayak, glass): keel a little under the water disc, not the model's centre (Paul, 14 Dec 2026: 'เรือจมน้ำ') */m.position.y=0;m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),hh=bb.max.y-bb.min.y;m.position.y=.42-bb.min.y-Math.min(.2,hh*.22);}}
     else if(KK==='dk'&&typeof DECOKIT!=='undefined'){const DK=DECOKIT.create({gammaOut:true}),g=DK.build(it.k);if(g){g.scale.multiplyScalar(1.15);add(g);}if(K){K.root.position.set(1.1,0,.9);K.root.rotation.y=-.5;add(K.root);}}
     else if(KK==='set'){const P=[[-1.2,-.6,.7],[1.2,-.6,-.7],[-1,.8,1.2],[1.1,.8,-1.2]];
       if(it.parts){for(let i=0;i<it.parts.length;i++){const pid=it.parts[i][0],m=add(await inst(pid)),L=GL&&GL.has(pid)&&GL.LAYOUT[pid];m.scale.setScalar(DSCALE);if(L)m.position.set(L[0]*2.05,0,L[1]*2.05);else{m.position.set(P[i%4][0],0,P[i%4][1]);m.rotation.y=P[i%4][2];}}}
