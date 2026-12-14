@@ -25331,10 +25331,37 @@ if(QSHED.on)(()=>{try{
     const gain=n=>{try{eat(n);}catch(e){S.stamina=Math.min(100,(S.stamina||0)+n);}};
     function fade(fn){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:#1b1530;opacity:0;transition:opacity .45s;z-index:40;pointer-events:none';document.body.appendChild(v);
       requestAnimationFrame(()=>v.style.opacity='1');setTimeout(()=>{try{fn();}catch(e){console.warn(e);}setTimeout(()=>{v.style.opacity='0';setTimeout(()=>v.remove(),500);},250);},520);}
-    function sleepBed(it){const night=S.time>=1200||S.time<300;
-      fade(()=>{standUp();if(night){if(S.time>=1200){S.time=1440+360;newDay();}else S.time=360;}else{S.time+=120;if(S.time>=1440)newDay();}
+    /* sleeping (Paul, 14 Dec 2026: 'พอกดนอนแล้วให้ขึ้นไปนอน มีเครื่องหมาย zzz ขึ้นมา มีปุ่มให้ skip ได้'):
+       Kip lies on his back on the bed (head at the headboard), Z's float up, the clock runs fast for SLEEP_SECS real seconds
+       (a nap = 2 h, after 20:00 until 6:00), '⏭ Skip' jumps to the end; then he gets up beside the bed with full stamina. */
+    let SLEEP=null,skipBtn=null;const SLEEP_SECS=6;
+    function sleepBed(it){if(SLEEP)return;standUp();const night=S.time>=1200||S.time<300;
+      const mins=night?((S.time>=1200?1440+360:360)-S.time):120;
+      SLEEP={it,night,mins,left:mins,t:0,z:0};player.moving=false;
+      if(!skipBtn){skipBtn=document.createElement('button');skipBtn.id='qsSkip';skipBtn.textContent='⏭ Skip';
+        skipBtn.style.cssText='position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;font:700 16px/1 inherit;padding:12px 26px;border-radius:999px;border:3px solid #7a4a26;background:#fff4dc;color:#5a3418;box-shadow:0 4px 0 #7a4a26;cursor:pointer';
+        skipBtn.onclick=e=>{e.stopPropagation();wake(true);};document.body.appendChild(skipBtn);}
+      skipBtn.style.display='';try{ui.act.hidden=true;}catch(e){}
+      toast(night?'😴 Kip snuggles into bed · good night':'😴 Kip lies down for a nap',2);}
+    function addMins(m){S.time+=m;while(S.time>=1440)newDay();}
+    function wake(skip){if(!SLEEP)return;const sl=SLEEP;
+      const fin=()=>{if(sl.left>0)addMins(sl.left);sl.left=0;SLEEP=null;if(skipBtn)skipBtn.style.display='none';
+        const a=kipA();if(a){a.C.root.rotation.x=0;a.C.root.rotation.z=0;}
+        const r=sl.it.d.r||0;player.x=CX+sl.it.d.x+Math.cos(r)*1.1;player.z=CZ+sl.it.d.z-Math.sin(r)*1.1+.2;
+        player.x=Math.max(CX-RW+.5,Math.min(CX+RW-.5,player.x));player.z=Math.max(CZ-RD+.5,Math.min(CZ+RD-.5,player.z));if(sl.it.d.x+Math.cos(r)*1.1>RW-.5)player.x=CX+sl.it.d.x-Math.cos(r)*1.1;
         S.stamina=STAM_MAX;S.stamWarn=0;try{applyTime();}catch(e){}save();
-        toast(night?'😴 Kip slept in his own bed · good morning! Stamina 100%':'😴 A cosy nap in the shed · stamina 100%',3);});}
+        toast(sl.night?'☀️ Good morning! Kip slept in his own bed · stamina 100%':'😊 What a cosy nap · stamina 100%',3);};
+      if(skip)fade(fin);else fin();}
+    function sleepTick(dt){const sl=SLEEP;if(zoneOf(player.x)!==k){wake(false);return;}
+      sl.t+=dt;const step=Math.min(sl.left,sl.mins*dt/SLEEP_SECS);if(step>0){addMins(step);sl.left-=step;}
+      const it=sl.it,r=it.d.r||0,fx=-Math.sin(r)*.5,fz=-Math.cos(r)*.5;/* feet half a metre towards the foot end */
+      player.x=CX+it.d.x-fx;player.z=CZ+it.d.z-fz;player.moving=false;
+      sl.z-=dt;if(sl.z<=0){sl.z=.9;try{popText(['z','Z','z z'][Math.floor(sl.t)%3],{x:CX+it.d.x-Math.sin(r)*.6,y:1.2,z:CZ+it.d.z-Math.cos(r)*.6},'sad');}catch(e){}}
+      if(sl.left<=0&&sl.t>=SLEEP_SECS)wake(false);}
+    /* lying pose: after the anime cast has placed Kip each frame (SEA4.pre runs just before the render) */
+    (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);
+      if(!SLEEP)return;try{const a=kipA();if(!a)return;const R=a.C.root,it=SLEEP.it,r=it.d.r||0;a.C.root.userData.sit=false;
+        R.rotation.order='YXZ';R.rotation.set(-Math.PI/2,r,0);R.position.set(CX+it.d.x+Math.sin(r)*.55,(QSHED.LIEY!=null?QSHED.LIEY:.62),CZ+it.d.z+Math.cos(r)*.55);}catch(e){}};})();
     function sitOn(it){const w=new THREE.Vector3();it.g.getWorldPosition(w);/* the piece's own spot, a touch towards the camera */
       SIT={x:CX+it.d.x,z:CZ+it.d.z+.15,it,t:0};player.x=SIT.x;player.z=SIT.z;player.moving=false;const a=kipA();if(a)a.C.root.userData.sit=true;
       toast((it.d.k==='hammock'?'Kip swings in the hammock':'Kip sits down')+' · stamina comes back while he rests',2);}
@@ -25355,16 +25382,16 @@ if(QSHED.on)(()=>{try{
     function coffee(){const D=day();if(D.coffee>=3){toast('Three coffees is plenty for one day',2);return;}D.coffee++;gain(10);toast('☕ Kip makes himself a flat white · '+(3-D.coffee)+' left today',2.2);save();}
     function water(){gain(3);toast('💧 A glass of cold water',1.6);save();}
     const ACT={kfridge:['🧊 Open the fridge',fridge],kstove:['🍳 Cook on the range',cook],kcoffee:['☕ Make a flat white',coffee],ksink:['💧 Drink some water',water]};
-    function targets(TT){if(!ON||ED.on)return;if(SIT){TT.push({x:player.x,z:player.z,r:9,label:'🚶 Stand up',act:standUp});return;}
+    function targets(TT){if(!ON||ED.on)return;if(SLEEP)return;if(SIT){TT.push({x:player.x,z:player.z,r:9,label:'🚶 Stand up',act:standUp});return;}
       for(const it of items){const k=it.d.k,x=CX+it.d.x,z=CZ+it.d.z;
         if(BED.has(k))TT.push({x,z,r:1.9,label:'🛏️ '+((S.time>=1200||S.time<300)?'Sleep till morning':'Take a nap')+' · '+(DECOKIT.KINDS[k]?DECOKIT.KINDS[k].n:'bed'),act:()=>sleepBed(it)});
         else if(SEAT.has(k))TT.push({x,z,r:1.5,label:'🛋️ Sit on the '+(DECOKIT.KINDS[k]?DECOKIT.KINDS[k].n.toLowerCase():'seat'),act:()=>sitOn(it)});
         else if(ACT[k])TT.push({x,z,r:1.5,label:ACT[k][0],act:ACT[k][1]});}}
-    function tick(dt){if(!SIT)return;if(zoneOf(player.x)!==k||ED.on){standUp();return;}
+    function tick(dt){if(SLEEP){sleepTick(dt);return;}if(!SIT)return;if(zoneOf(player.x)!==k||ED.on){standUp();return;}
       let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(q=>keys.has(q))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
       if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a)a.C.root.userData.sit=true;try{const e=player.mesh.__toon;if(e)e.yaw=e.yawT=(SIT.it.d.r||0)+(QSHED.SITYAW||0);}catch(e){}
       SIT.t+=dt;if(SIT.t>2){SIT.t=0;if((S.stamina==null?100:S.stamina)<STAM_MAX){S.stamina=Math.min(STAM_MAX,(S.stamina||0)+2);}}}
-    return{ON,targets,tick,sleepBed,sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT};
+    return{ON,targets,tick,sleepBed,wake,get sleeping(){return SLEEP;},sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT};
   })();
   QSHED.FUN=FUN;
 

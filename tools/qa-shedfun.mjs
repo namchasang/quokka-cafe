@@ -37,7 +37,9 @@ console.log('sitting', await ev("!!__QSHED.FUN.sit"), 'stamina', await ev("Math.
 await ev("__QSHED.FUN.standUp()"); await ev("__QSHED.FUN.fridge()"); await pg.waitForTimeout(1200); await shot('fridge_menu');
 await ev("document.getElementById('go-sf1').click()"); await pg.waitForTimeout(500); console.log('after lemonade', await ev("[Math.round(S.stamina),S.shedEat.fridge]"));
 await clr(); await ev("S.plots.forEach((p,i)=>{});__QSHED.FUN.cook()"); await pg.waitForTimeout(1000); await shot('cook_menu'); await clr();
-await ev("S.time=1290;S.stamina=20;const it=__QSHED.items.find(i=>i.d.k==='ttbed');__QSHED.FUN.sleepBed(it)"); await pg.waitForTimeout(2500);
+await ev("S.time=1290;S.stamina=20;const it=__QSHED.items.find(i=>i.d.k==='ttbed');__QSHED.FUN.sleepBed(it)"); await pg.waitForTimeout(2500); await shot('sleeping');
+console.log('sleeping', await ev("[!!__QSHED.FUN.sleeping, Math.round(S.time), getComputedStyle(document.getElementById('qsSkip')).display]"));
+await ev("document.getElementById('qsSkip').click()"); await pg.waitForTimeout(2500);
 console.log('after sleep', await ev("[Math.round(S.time),Math.round(S.stamina),S.day]"));
 await shot('after_sleep');
 console.log('errors', errs.slice(0, 8)); await b.close(); srv.close();
