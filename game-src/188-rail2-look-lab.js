@@ -97,8 +97,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     let FB=null;/* Fremantle: a walkable pedestrian overpass to Platform 2 (Paul, 12 Dec 2026) */
     if(P2){SK.nameboard(-4,-8,S0.sign,{sub:'Platform 2 · Brick Town line',w:3.4,bg:'#8a2a1e'});FB=SK.footbridge(11,-8,-.4,{h:4.4,walk:true}).userData.walk;SK.nameboard(13.4,-4,'BRICK TOWN LINE',{sub:'Platform 2 · over the bridge',w:3.2,bg:'#8a2a1e',ry:-Math.PI/2});}
     (P2?[-7.5,-3,3.5]:[-11,-3,3.5,11]).forEach((x,i)=>SK.bench(x,.85,{ry:Math.PI}));(P2?[-5.2,1.5]:[-7,7]).forEach(x=>SK.bin(x,.9));SK.clock(-1.2,-1.6,{ry:0});
-    if(!UG)for(let x=-12;x<=12;x+=6){if(P2&&x>5)continue;SK.lamp(x,-2.2,{style:LK.lamp});}if(P2)for(let x=-10;x<=10;x+=6.5){if(x>5)continue;SK.lamp(x,-8,{style:LK.lamp});}
-    const boards=S0.tracks.map(t=>({t,b:SK.board(t.p2?1:-9.5,t.p2?-8.6:.45,{ry:0})}));
+    if(!UG)for(let x=-12;x<=12;x+=6){if(P2&&x>5)continue;SK.lamp(x,-2.2,{style:LK.lamp});}if(P2)for(let x=-8.5;x<=10;x+=6.5){if(x>5)continue;SK.lamp(x,-8,{style:LK.lamp});}
+    /* Paul, 14 Dec 2026: Platform 2 board left of the canopy, easy to read */const boards=S0.tracks.map(t=>({t,b:SK.board(t.p2?-11.3:-9.5,t.p2?-8.6:.45,{ry:0})}));
     /* the train network map board (Paul, 13 Dec 2026): tap it to see every line, open towns and future stops */
     {const mb=new THREE.Group();mb.position.set(-5.3,0,1.45);R0.add(mb);const pm=new THREE.MeshLambertMaterial({color:0x2f3a44});
       [-.75,.75].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.08,1.9,.08),pm);p.position.set(x,.95,0);mb.add(p);});

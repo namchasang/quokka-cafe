@@ -141,7 +141,9 @@ function init(RAIL2){try{
     if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a){a.C.root.userData.sit=true;const e=player.mesh.__toon;if(e){e.yaw=e.yawT=SIT.yaw;}a.C.root.rotation.y=SIT.yaw;}}
   function unsit(){if(SIT){SIT=null;const a=kipA();if(a)a.C.root.userData.sit=false;}}
   /* ===== the ride ===== */
-  const V=16,TA=2,TD=2.6,TLEG=8,TC=TLEG-TA-TD,DL=V*(TA/2+TC+TD/2),TDW=3.2;
+  const V=16,TA=2,TD=2.6,TDW=3.2;let TLEG=8,TC=TLEG-TA-TD,DL=V*(TA/2+TC+TD/2);
+  /* the red Brick Town line rides ~10 s so Brick Town has time to load (Paul, 14 Dec 2026) */
+  const legFor=line=>{TLEG=line==='BR'?10:8;TC=TLEG-TA-TD;DL=V*(TA/2+TC+TD/2);};
   const sAt=t=>{if(t<TA)return V*t*t/(2*TA);let s=V*TA/2;if(t<TA+TC)return s+V*(t-TA);s+=V*TC;const u=Math.min(TD,t-TA-TC);return s+V*u-V*u*u/(2*TD);};
   const styleFor=(line,to)=>line==='BR'?'outback':to==='cbd'?'city':to==='air'?'airport':'suburb';
   let RD=null,raf=0,skipBtn=null;
@@ -153,7 +155,7 @@ function init(RAIL2){try{
   function fade(fn,ms){fadeTarget=.95;setTimeout(()=>{try{fn();}catch(e){console.error('ride2',e);finish();}},ms||700);}
   function start(from,to,line,mins){if(RD||transit||VISIT)return false;const L=RAIL2[line];if(!L||!ST[from]||!ST[to])return false;
     const n=L.ids.length,i=L.ids.indexOf(from),j=L.ids.indexOf(to),steps=((j-i)%n+n)%n||n,stops=[];for(let s=1;s<=steps;s++)stops.push(L.ids[(i+s)%n]);
-    RD={from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
+    legFor(line);if(line==='BR')setTimeout(()=>{try{tripEnsure('r2'+to);if(to==='brk')tripEnsure('brk');}catch(e){}},3000);/* build the Brick Town maps while riding */RD={from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
     if(typeof rideLog==='function')try{rideLog('train',to);}catch(e){}skipUI(true);
     /* step 1: at this station, if its train is at the platform */
     const S0=ST[from],tr=S0.trains&&S0.trains.find(o=>o.t.line===line&&o.v),here=(()=>{try{return zoneOf(player.x)===S0.z;}catch(e){return false;}})();
