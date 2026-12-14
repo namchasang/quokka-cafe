@@ -2,7 +2,7 @@
 // When Kip waters a bed (waterPlot), he turns to the bed, a Garden Engine watering can appears in front of him, tips over the bed
 // and pours a stream of drops onto the soil (about 1.4 s), then goes away. Works on the farm and the old island beds.
 // Look Lab: WATERCAN_LIVE=false, ?watercan = on, ?nowatercan = off. window.__WCAN.play(i) for QA.
-var WATERCAN_LIVE=false;
+var WATERCAN_LIVE=true;
 (()=>{const Q=location.search+location.hash;if(/[?&#]nowatercan\b/.test(Q))return;if(!(WATERCAN_LIVE||/[?&#]watercan\b/.test(Q)))return;
   let E=null,can=null,drops=null,busy=0;const N=36;
   function eng(){if(E)return E;try{E=(typeof FARM!=='undefined'&&FARM.E)||GARDEN_ENGINE.create({gammaOut:renderer.outputEncoding!==THREE.sRGBEncoding,quality:1});}catch(e){E=null;}return E;}

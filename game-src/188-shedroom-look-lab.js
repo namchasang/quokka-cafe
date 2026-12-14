@@ -11,7 +11,7 @@
 //   window trim, cross bars and shutters, door colour, porch (deck / verandah), and the yard (picket or rustic fence, lattice screens, flower beds).
 //   Colours are free; each structural piece is bought once (S.shedOwn). Saved in S.shedLook. Kupt's menu opens it on the farm.
 // Look Lab: SHEDROOM_LIVE=false, ?shedroom (on), ?qshed (drops Kip in the room). window.__QSHED
-var SHEDFUN_LIVE=false;/* shed furniture you can use (Look Lab ?shedfun) */
+var SHEDFUN_LIVE=true;/* shed furniture you can use (Look Lab ?shedfun) */
 var SHEDROOM_LIVE=true;/* live: Paul, 13 Dec 2026 "ขึ้นเกมได้: qshed" */
 const QSHED={on:(SHEDROOM_LIVE||/[?&#](shedroom|qshed)\b/.test(location.search+location.hash))&&typeof FARM!=='undefined'&&FARM.on&&typeof DECOKIT!=='undefined',
   drop:/[?&#]qshed\b/.test(location.search+location.hash),CX:9000,CZ:0,HX:-9.8,HZ:1.1,HW:3.6,HD:2.8};

@@ -4,7 +4,7 @@
 // (QSHED.exitTo sends Kip back here on leaving; the farm door still leads back to the farm). Solid, keeps foliage off (IBMAP.keepClear),
 // rebuilt after IBMAP.reload. The spot is saved for the Island Builder as game piece gp_home (move/turn only there; IBMAP.gp reads it back).
 // Look Lab: KIPHOME_LIVE=false, ?kiphome (remembered qc-kiphome, ?nokiphome clears). window.__KIPHOME
-var KIPHOME_LIVE=false;
+var KIPHOME_LIVE=true;
 (()=>{const Q=location.search+location.hash;try{if(/[?&#]nokiphome\b/.test(Q))localStorage.removeItem('qc-kiphome');else if(/[?&#]kiphome\b/.test(Q))localStorage.setItem('qc-kiphome','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-kiphome')==='1';}catch(e){}
   if(!(KIPHOME_LIVE||lab)||typeof QSHED==='undefined'||!QSHED.on)return;
