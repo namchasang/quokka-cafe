@@ -92,10 +92,10 @@ const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PA
 const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
 const BOATSL=[
- {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
- {id:'kayak',name:'Two-seat kayak',gem:450,d:'Paddle with a friend. Handles like the Fishing boat.'},
+ {id:'row',name:'Timber row boat',gem:300,live:1,d:'Oars, rope and a life jacket. Slow and steady: row it round the bays from the Main Jetty.'},
+ {id:'kayak',name:'Two-seat kayak',gem:450,live:1,d:'Paddle with a friend. Light and quick to turn; take it out from the Main Jetty.'},
  {id:'sail',name:'Striped sailboat',col:'#C8553D',gem:600,live:1,d:'Striped mainsail, a jib, portholes and a life ring. Take it out from the Main Jetty; it handles like the Fishing boat.'},
- {id:'glass',name:'Glass-bottom boat',gem:700,d:'See the fish under the boat. Handles like the Fishing boat.'},
+ {id:'glass',name:'Glass-bottom boat',gem:700,live:1,d:'See the fish under the boat. Rare fish bite anywhere at sea, like the Fishing boat. Take it out from the Main Jetty.'},
  {id:'coffeeboat',name:'Floating café boat',col:'#C8553D',gem:750,live:1,d:'A coffee counter under a striped awning with a giant cup on top, bunting and string lights. Looks only (no selling at sea). Take it out from the Main Jetty; it handles like the Fishing boat.'}];
 const SETS=[
  {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},

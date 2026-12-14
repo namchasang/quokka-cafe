@@ -21159,7 +21159,7 @@ BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLO
   const AMBK=Object.keys(AMB),AMB_V={kayak:1.2,canoe:1.4,sailboat:3,catamaran:3.5,jetski:9,pontoon:2.5,dinghy:2.5,banana:6,cruiser:5,gameboat:5.5,trawler:2.5,inflatable:4};
   // ---- Kip's boat: the chosen model rides inside the tour boat's group ----
   function useBoat(k){if(typeof BOAT==='undefined'||!BOAT.g)return;const g=BOAT.g;if(!BOATS.orig)BOATS.orig=g.children.slice();if(BOATS.cur){g.remove(BOATS.cur);BOATS.cur=null;}
-    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
+    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():(BOATS.mk&&BOATS.mk[k])?BOATS.mk[k]((()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})()):GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
   // ---- the shop on Fremantle's harbour, near the B-Shed ferry terminal ----
   function freeAt(x,z,hw,hd){if(typeof colliders!=='undefined')for(const c of colliders){if(c.x2>x-hw&&c.x1<x+hw&&c.z2>z-hd&&c.z1<z+hd)return false;}try{for(const [a,b] of[[0,0],[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]])if(blocked(x+a,z+b))return false;}catch(e){}return true;}
   function buildShop(){let p=null;for(let r=0;r<16&&!p;r+=1)for(let k=0;k<16&&!p;k++){const a=k/16*Math.PI*2,x=296+Math.cos(a)*r,z=-12+Math.sin(a)*r;if(freeAt(x,z,2.6,2))p=[x,z];}if(!p)p=[296,-12];
@@ -21194,9 +21194,30 @@ BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLO
     if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&(Object.keys(S.boats||{}).length||Object.keys(BOATS.gem).some(BOATS.gemOwn))){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
     if(BOATS.shopAt&&zoneOf(player.x)==='freo')T.push({x:BOATS.shopAt.x,z:BOATS.shopAt.z,r:1.6,label:'Freo Boat Sales · buy a boat',act:openShop});
     if(typeof BOAT==='undefined'||!BOAT.on||Math.abs(BOAT.v)>1.6)return;const k=BOAT.kind,deep=-landD(BOAT.x,BOAT.z);
-    if(k==='fishing'&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Fish from your fishing boat (rare fish)',act:()=>{BOAT.v=0;startFishing({name:'your fishing boat',zone:'island',boat:true,deep:true});}});}
+    if((k==='fishing'||(BOATS.gem[k]&&BOATS.gem[k].rare))&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:k==='fishing'?'Fish from your fishing boat (rare fish)':'Fish through the glass bottom (rare fish)',act:()=>{BOAT.v=0;startFishing({name:k==='fishing'?'your fishing boat':'your glass-bottom boat',zone:'island',boat:true,deep:true});}});}
     if(k==='house')T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Sleep aboard the houseboat until 7:00',act:()=>{BOAT.v=0;endDay();}});
     if(k==='yacht')T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Host guests on the yacht',act:()=>{const d=S.day||0;if(S.yachtDay===d){say([{who:'Kip',text:'The guests are still asleep in the sun. Maybe tomorrow.'}]);return;}S.yachtDay=d;const pay=rw(120);S.coins+=pay;save();popText('Guests had a lovely time! +'+pay+' coins',{x:BOAT.x,y:2.2,z:BOAT.z});say([{who:'Guests',text:pick(['Best cruise ever! And the coffee was better than the city!','We saw dolphins AND a quokka captain. Five stars.','Can we do this again next summer?'])}]);}});};
+})();
+// ---------- Garage boats you can really take out (Paul, 14 Dec 2026: 'ทำระบบเรือที่ซื้อแล้วใช้ได้จริงบน Rottnest') ----------
+// The Garage's Blender boats (row boat, two-seat kayak, glass-bottom boat; lib/models/shop/<id>.glb) join the gem boats of part
+// 188-gemlook: bought with gems in the Garage (server price boat_<id>, ownership only from qc_me), then listed in 'Your boats' at the
+// Main Jetty (talk to Gus) and driven round Rottnest like any boat. The model is the Garage GLB, laid along +x (bow), scaled to its length
+// and floated (BOATS.mk[k] returns a group at once and fills it when the file has loaded). ?nogemboats2 = off.
+(()=>{if(/[?&#]nogemboats2\b/.test(location.search+location.hash))return;if(typeof BOATS==='undefined')return;
+  const DEF={row:{name:'Timber row boat',gem:300,deck:.32,vmax:4.2,turn:2.8,L:3.2,flip:false,rot:0,note:'Oars, rope and a life jacket. Slow and steady.'},
+    kayak:{name:'Two-seat kayak',gem:450,deck:.22,vmax:4.8,turn:3.4,L:3.4,flip:false,note:'Light and quick to turn.'},
+    glass:{name:'Glass-bottom boat',gem:700,deck:.5,vmax:6,turn:2.2,L:5.2,flip:false,rare:true,note:'See the fish under the boat. Rare fish bite anywhere at sea.'}};
+  Object.keys(DEF).forEach(k=>{const d=DEF[k];BOATS.gem[k]={deck:d.deck,name:d.name,gem:d.gem,vmax:d.vmax,turn:d.turn,note:d.note,glb:1,rare:!!d.rare};});
+  BOATS.mk=BOATS.mk||{};
+  Object.keys(DEF).forEach(k=>{BOATS.mk[k]=skin=>{const g=new THREE.Group();g.__islKeep=1;g.userData.gem=true;
+    try{const G=window.__GARAGE;const p=G&&G.inst&&G.inst(k,skin||null);Promise.resolve(p).then(m=>{if(!m)return;m=m.clone?m:m;
+      m.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(m);const sz=b.getSize(new THREE.Vector3());
+      if(DEF[k].rot!=null)m.rotation.y=DEF[k].rot;else if(sz.z>sz.x)m.rotation.y=Math.PI/2;if(DEF[k].flip)m.rotation.y+=Math.PI;m.updateMatrixWorld(true);
+      b=new THREE.Box3().setFromObject(m);const L=Math.max(b.max.x-b.min.x,.01),s=DEF[k].L/L;m.scale.multiplyScalar(s);m.updateMatrixWorld(true);
+      b=new THREE.Box3().setFromObject(m);const c=b.getCenter(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y+.28;
+      m.traverse(o=>{o.__pxSkip=1;if(o.isMesh)o.castShadow=true;});g.add(m);}).catch(e=>console.warn('gemboats2',k,e));}catch(e){console.warn('gemboats2',e);}
+    return g;};});
+  window.__GEMBOATS2={DEF};
 })();
 // ---------- Boat race round Rottnest (Paul, 22 Nov 2026: "ทำมินิเกมแข่งเรือ/เจ็ตสกีบนแมป Rottnest") ----------
 // At the Main Jetty: race a hired jet ski (or one of your own boats) once round the island against two jet-ski riders.
@@ -24157,10 +24178,10 @@ const paintOf=()=>{const g=S.garage||{};return PAINT.find(p=>p.id===g.paint)||PA
 const paintOwn=p=>p.free||((S.garage||{}).paints||{})[p.id];
 const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',name:'Beach bedroom',gem:300},{id:'int_star',name:'Starry-lights bedroom',gem:350},{id:'int_xmas',name:'Christmas bedroom',gem:300,note:'December only'}];
 const BOATSL=[
- {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
- {id:'kayak',name:'Two-seat kayak',gem:450,d:'Paddle with a friend. Handles like the Fishing boat.'},
+ {id:'row',name:'Timber row boat',gem:300,live:1,d:'Oars, rope and a life jacket. Slow and steady: row it round the bays from the Main Jetty.'},
+ {id:'kayak',name:'Two-seat kayak',gem:450,live:1,d:'Paddle with a friend. Light and quick to turn; take it out from the Main Jetty.'},
  {id:'sail',name:'Striped sailboat',col:'#C8553D',gem:600,live:1,d:'Striped mainsail, a jib, portholes and a life ring. Take it out from the Main Jetty; it handles like the Fishing boat.'},
- {id:'glass',name:'Glass-bottom boat',gem:700,d:'See the fish under the boat. Handles like the Fishing boat.'},
+ {id:'glass',name:'Glass-bottom boat',gem:700,live:1,d:'See the fish under the boat. Rare fish bite anywhere at sea, like the Fishing boat. Take it out from the Main Jetty.'},
  {id:'coffeeboat',name:'Floating café boat',col:'#C8553D',gem:750,live:1,d:'A coffee counter under a striped awning with a giant cup on top, bunting and string lights. Looks only (no selling at sea). Take it out from the Main Jetty; it handles like the Fishing boat.'}];
 const SETS=[
  {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},

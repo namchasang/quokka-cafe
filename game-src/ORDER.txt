@@ -196,6 +196,7 @@
 188-bmlook-look-lab.js
 188-open-sea-ships-and-captain-ned.js
 188-boat-shop-and-wandering-boats.js
+188-gemboats2.js
 188-boat-race.js
 188-boat-home.js
 188-island-transport-fix.js
