@@ -73,7 +73,9 @@ def join_by_material(prefix=''):
     for (g,m),objs in groups.items():
         for o in objs:
             bpy.context.view_layer.objects.active=o
-            for mod in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=mod.name)
+            for mod in list(o.modifiers):
+                try: bpy.ops.object.modifier_apply(modifier=mod.name)
+                except RuntimeError: o.modifiers.remove(mod)   # a zero-width bevel is disabled and cannot be applied
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.select_set(True)
         bpy.context.view_layer.objects.active=objs[0]

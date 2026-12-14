@@ -245,6 +245,7 @@
 188-farmpaint-look-lab.js
 188-watercan-look-lab.js
 188-kiphome-look-lab.js
+188-housesets-look-lab.js
 188-haul-look-lab.js
 188-brickquests2.js
 188-qlock.js

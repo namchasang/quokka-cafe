@@ -24282,7 +24282,7 @@ const BASE='lib/models/shop/';
 const PAL={Body:'#e8584a',Dark:'#2b2b2e',Grip:'#3a3a3a',Tyre:'#232326',TyreDark:'#1b1b1e',Rim:'#c9ccd1',Spoke:'#d8dadd',Chain:'#4a4a4e',Cable:'#2b2b2e',Saddle:'#5a3a26',Battery:'#2f3338',Chrome:'#dfe3e8',Wicker:'#d2a866',WickerDark:'#a8783f',Fur:'#9b6a43',Muzzle:'#d9b48a',Eye:'#1a110b',Gold:'#f4c542',Brake:'#2b2b2e',
  Wood:'#a8784a',WoodLight:'#d2a874',WoodDark:'#7a5236',Gauge:'#f6efe2',Cup:'#fffaf0',Flower:'#f19bb8',Engine:'#7d8288',Stitch:'#f6efe2',Amber:'#f2a33a',Seam:'#3a2f28',Awning:'#e98a5a',Soft:'#f2e6cc',Seat:'#f6efe2',White:'#ffffff',Cream:'#f6efe2',Navy:'#2f3f66',Red:'#d63c3c',Teal:'#1aa6a0',Green:'#2f7d4f',Blue:'#5a7fc2',BlueDark:'#3f5f9a',Orange:'#ef8a3a',
  Chalk:'#2e4a3c',ChalkLine:'#f6efe2',Sheet:'#fffaf0',Quilt:'#e9a86b',Rug:'#c96a54',Sand:'#efdcb0',Crate:'#b98552',Sail:'#fffaf0',GlassBlue:'#9fe3ef',Rope:'#d9c39a',Pot:'#c8704a',PotDark:'#a3532f',Trunk:'#7a5236',Pine:'#2f7d4f',ShellPink:'#f6c7d4',ShellCream:'#fff3dc',Wire:'#3a3a3a',
- Fluff:'#ffffff',Leaf:'#6aa75e',Stem:'#4f8a4a',Soil:'#5a3d2b',PetalPink:'#f19bb8',PetalWhite:'#ffffff',PetalYellow:'#f4d35e',Sack:'#b98552',ChestWood:'#8a5a35',Iron:'#5b5f66',Gift:'#ef7a4e',Ribbon:'#f4c542'};
+ Fluff:'#ffffff',Stucco:'#f1e3c8',Terracotta:'#c96a42',TerracottaDark:'#a4522f',StoneGrey:'#bdb6a8',ShutterBlue:'#5b8fbf',ShutterBlueDark:'#41709c',Window:'#a9d6e4',Lavender:'#9c88cc',Bougain:'#d9528f',Whitewash:'#f5f0e4',Thatch:'#b9904f',ThatchDark:'#8f6a35',DoorGreen:'#3f6e52',DoorGreenDark:'#2e5640',Rose:'#e46f86',Sage:'#9fb88c',Weatherboard:'#f3eedb',WeatherboardShade:'#d9d2bb',Stump:'#8f8c84',RoofRed:'#b8463c',RoofRedDark:'#963530',Render:'#f4f3ee',Cladding:'#b5824f',CladdingDark:'#8f6236',Concrete:'#c9c5bc',Charcoal:'#4a4a50',Stone:'#d8d2c6',Ochre:'#d39a3c',Net:'#f7f5ee',GreenDark:'#2b5f3f',Leaf:'#6aa75e',Stem:'#4f8a4a',Soil:'#5a3d2b',PetalPink:'#f19bb8',PetalWhite:'#ffffff',PetalYellow:'#f4d35e',Sack:'#b98552',ChestWood:'#8a5a35',Iron:'#5b5f66',Gift:'#ef7a4e',Ribbon:'#f4c542'};
 const GLOW={Light:'#fff6c9',Screen:'#46cbd9',LED:'#5cf28a',Tail:'#ff5a4e',Reflector:'#ff7a4a',BulbRed:'#ff6b6b',BulbGold:'#ffd166',BulbBlue:'#6ec6ff',BulbGreen:'#8be38b',Sparkle:'#ffffff'};
 const grad=(()=>{const d=new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
 const MC={},TM=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Color(c),gradientMap:grad}));
@@ -24312,6 +24312,7 @@ const GL=typeof GEMLOOK!=='undefined'&&GEMLOOK?GEMLOOK:null;/* part 188-gemlook:
 function inst(id,skin,skin2){if(GL&&GL.has(id))return Promise.resolve(GL.make(id,skin));return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
 /* Kip's camper van can be bought here for 5,000 coins (Paul, 13 Dec 2026: 'ซื้อใน Garage 5,000 เหรียญ'); the dealer's camper counts too. Part 188-camper parks it. */
+GAR.houseNow=()=>{if(GAR.housePv)return GAR.housePv;const h=G0().house;return h&&srvOwn('set_'+h)?h:null;};
 GAR.ownsCar=id=>{try{return !!(AUTH.me&&AUTH.me.owned&&AUTH.me.owned['car_'+id]);}catch(e){return false;}};/* gem cars: the server's word only */
 GAR.ownsVan=()=>{try{return !!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));}catch(e){return false;}};
 // ---------- what is for sale ----------
@@ -24362,10 +24363,24 @@ const BOATSL=[
  {id:'sail',name:'Striped sailboat',col:'#C8553D',gem:600,live:1,d:'Striped mainsail, a jib, portholes and a life ring. Take it out from the Main Jetty; it handles like the Fishing boat.'},
  {id:'glass',name:'Glass-bottom boat',gem:700,live:1,d:'See the fish under the boat. Rare fish bite anywhere at sea, like the Fishing boat. Take it out from the Main Jetty.'},
  {id:'coffeeboat',name:'Floating café boat',col:'#C8553D',gem:750,live:1,d:'A coffee counter under a striped awning with a giant cup on top, bunting and string lights. Looks only (no selling at sea). Take it out from the Main Jetty; it handles like the Fishing boat.'}];
+/* Kip's home styles (Paul, 14 Dec 2026: 'ทำ shed แบบต่างๆ ขายเป็น gem มีทรงหลายๆ แบบ ... แต่ละเซทขายรวมเฟอนิเจอเข้าชุด'): a Blender house that replaces the
+   Quokka Shed / Kip's Home outside (part 188-housesets) + its furniture for the room. Part meta: [id, name, {cat, fun bed|seat|fridge|stove|coffee, col:[w,d]}] */
+const HOUSES_LIVE=false,HOUSES_ON=HOUSES_LIVE||/[?&#]housesets\b/.test(location.search+location.hash);GAR.housesOn=HOUSES_ON;
+const HOUSESETS=[
+ {id:'hs_riviera',house:1,name:'French Riviera villa',gem:1200,head:'🏡 Kip’s home styles',d:'Cream stucco, terracotta tiles, blue shutters, an iron balcony and bougainvillea round the door.',
+  parts:[['rv_bed','Iron daybed with a striped cover',{fun:'bed',col:[1.3,2.1]}],['rv_bistro','Wrought-iron bistro set',{fun:'seat',col:[1.7,.8]}],['rv_buffet','Provence buffet',{col:[1.5,.5]}],['rv_lemon','Lemon tree in a terracotta pot',{col:[.7,.7]}],['rv_lavender','Lavender trough',{col:[1.2,.4]}]]},
+ {id:'hs_cottage',house:1,name:'English cottage',gem:1000,d:'Whitewashed stone under a thatched roof, roses round the door, small-pane windows and a chimney.',
+  parts:[['ec_bed','Brass bed with a patchwork quilt',{fun:'bed',col:[1.3,2.1]}],['ec_armchair','Floral wingback chair',{fun:'seat',col:[.9,.85]}],['ec_range','Cottage range cooker',{fun:'stove',col:[1.2,.7]}],['ec_dresser','Welsh dresser with blue plates',{col:[1.4,.5]}]]},
+ {id:'hs_queenslander',house:1,name:'Queenslander',gem:1200,d:'Weatherboards up on stumps, a wraparound verandah with lattice and fretwork, a red iron roof and front steps.',
+  parts:[['ql_bed','Four-poster with a mosquito net',{fun:'bed',col:[1.3,2.1]}],['ql_lounge','Cane lounge',{fun:'seat',col:[1.6,.8]}],['ql_rocker','Cane rocking chair',{fun:'seat',col:[.7,.7]}],['ql_fan','Pedestal fan',{col:[.5,.5]}],['ql_icebox','Old timber ice chest',{fun:'fridge',col:[.8,.55]}]]},
+ {id:'hs_townhouse',house:1,name:'Modern townhouse',gem:1100,d:'Two storeys: white render below, timber cladding above, big black-framed glass, a glass balcony and a flat roof.',
+  parts:[['mt_bed','Low platform bed',{fun:'bed',col:[1.3,2.1]}],['mt_sofa','Modular sofa',{fun:'seat',col:[2.0,.9]}],['mt_island','Kitchen island with stools',{fun:'coffee',col:[1.7,.8]}],['mt_lamp','Arc floor lamp',{col:[.5,.5]}],['mt_plant','Fiddle-leaf fig',{col:[.6,.6]}]]}];
+GAR.HOUSESETS=HOUSESETS;
 const SETS=[
  {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},
  {id:'ds',name:'Beach shack',gem:350,parts:[['ds1','Striped deck chair'],['ds2','Straw umbrella'],['ds3','Surfboard'],['ds4','Hammock'],['ds5','Beach ball'],['ds6','Bucket and spade'],['ds7','Side table with a drink']]},
  {id:'dw',name:'Wildflower garden',gem:400,parts:[['dw1','Wildflower pot'],['dw2','Garden arch'],['dw3','Painted bench'],['dw4','Chalk sign']]}];
+if(HOUSES_ON){SETS[0].head='🎁 Decor sets';SETS.unshift(...HOUSESETS);}else HOUSESETS.forEach(h=>h.hidden=1);
 if(typeof DECOKIT!=='undefined'&&DECOKIT.PACKS&&DECOKIT.PACKS.thai)SETS.push({id:'pk_thai',name:DECOKIT.PACKS.thai.n,gem:400,dk:DECOKIT.PACKS.thai.items,note:'Was A$2.99; now 400 gems in the gem shop'});
 /* Deco Shop pieces in the Decor tab (Paul, 14 Dec 2026: gem decor sets first, then the other Deco Shop pieces, bought with coins into storage) */
 const DECO_CAT=[['seats','🪑 Seats'],['tables','🍽️ Tables'],['shade','⛱️ Shade'],['lights','💡 Lights'],['decor','🌿 Decor'],['paths','🧱 Paths & floors'],['home','🏠 Quokka Shed furniture']];
@@ -24393,7 +24408,7 @@ const allIt=id=>RIDES.concat(CARSL,BOATSL).find(r=>r.id===id);GAR.skinFor=id=>{c
 const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
 async function refreshMe(){try{if(SIGNED())await authRefreshMe();}catch(e){}syncOwned();if(GAR.open)drawAll();}
 /* gem decor sets follow the server (qc_me owned) only: a set the account does not own is taken back out of the local save */
-function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;else delete S.cafePacks[k];});}catch(e){}}
+function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].concat(HOUSESETS.map(h=>h.id)).forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;else delete S.cafePacks[k];});}catch(e){}}
 setInterval(syncOwned,3000);
 let pollT=0;function poll(before){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;await refreshMe();if(gemBal()>before){clearInterval(pollT);toast('💎 '+(gemBal()-before).toLocaleString()+' gems added. Thank you!',3.2);}else if(n>45)clearInterval(pollT);},4000);}
 async function spend(tab,it){const k=it.key||gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
@@ -24415,9 +24430,9 @@ try{if(typeof DEALER_STOCK!=='undefined')DEALER_STOCK.forEach(r=>{if(r[0]==='cam
 try{if(typeof PACKS!=='undefined'&&PACKS.supporter){PACKS.supporter.coins=0;PACKS.supporter.gems=330;PACKS.supporter.desc='Gold supporter apron, a captain’s cap, 330 gems and a ★ next to your name on the world ranking. Thank you!';}}catch(e){}
 // ---------- the new decor sets in the Deco Kit (pack pieces; placed with ?decopack until checkout exists) ----------
 const DSCALE=1.46;/* models were built beside a 1.3-tall Kip; the game's Kip and the Deco Kit stand ~1.9 */
-try{if(typeof DECOKIT!=='undefined'){const IC={dx:'🎄',ds:'🏖️',dw:'🌼'};
-  SETS.forEach(s=>{if(!s.parts)return;DECOKIT.PACKS[s.id]={n:s.name,ic:IC[s.id],price:'💎 '+s.gem,desc:s.parts.map(p=>p[1]).join(', ')+'.',items:s.parts.map(p=>'g_'+p[0])};
-    s.parts.forEach(([pid,n])=>{DECOKIT.KINDS['g_'+pid]={n,ic:IC[s.id],p:0,def:GL&&GL.col(pid)||'#ffffff',cat:pid==='ds1'?'seats':pid==='ds2'?'shade':'decor',src:'pack',pack:s.id};});});
+try{if(typeof DECOKIT!=='undefined'){const IC={dx:'🎄',ds:'🏖️',dw:'🌼',hs_riviera:'🏡',hs_cottage:'🏡',hs_queenslander:'🏡',hs_townhouse:'🏡'};
+  SETS.concat(HOUSES_ON?[]:HOUSESETS).forEach(s=>{if(!s.parts)return;DECOKIT.PACKS[s.id]={n:s.name,ic:IC[s.id],price:'💎 '+s.gem,desc:s.parts.map(p=>p[1]).join(', ')+'.',items:s.parts.map(p=>'g_'+p[0])};
+    s.parts.forEach(([pid,n,m])=>{const K2=DECOKIT.KINDS['g_'+pid]={n,ic:IC[s.id],p:0,def:GL&&GL.col(pid)||'#ffffff',cat:pid==='ds1'?'seats':pid==='ds2'?'shade':'decor',src:'pack',pack:s.id};if(s.house){K2.cat='home';K2.room=1;K2.fun=m&&m.fun;if(m&&m.col)K2.col=m.col;}});});
   const _cr=DECOKIT.create;DECOKIT.create=function(o){const K=_cr(o),_b=K.build;K.build=function(k,c,x){if(/^g_/.test(k)){const q=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(DSCALE);q.add(hold);
       inst(k.slice(2),GL&&GL.has(k.slice(2))?c:undefined).then(m=>hold.add(m)).catch(e=>console.warn('garage deco',e));return q;}return _b.call(this,k,c,x);};return K;};}}catch(e){console.warn('garage decokit',e);}
 // ---------- Kip's ride on Rottnest: swap the bike under the toon Kip (part 188-critters kipBike) ----------
@@ -24512,6 +24527,9 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
     h+='<p style="margin:6px 0 2px;font-weight:600">🛏 Bedroom</p><div class="chips">'+INT.map(i=>'<button data-int="'+i.id+'" class="'+(G0().int===i.id?'on':'')+'">'+i.name+' · '+(i.free?'free':GEMI+' '+i.gem)+'</button>').join('')+'</div>';
     B.push('<button data-a="inside" class="alt">'+(inside?'Close the van':'Look inside')+'</button>');const ii=INT.find(i=>i.id===G0().int);if(ii&&ii.gem)B.push('<button disabled>'+GEMI+' '+ii.gem+' · gems coming soon</button>');else if(GAR.ownsVan())B.push('<button disabled>✓ Yours · parked at Fremantle Station</button>');else B.push('<button data-a="buy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin.toLocaleString()+'</button>');}
   else if(KK==='dk'){const n=invN(it.k);h='<h3>'+it.ic+' '+it.name+'</h3><p>'+(it.room?'Furniture for the room inside your Quokka Shed at the farm.':'For the Café Builder: bought pieces go into storage and are placed free from the 📦 Stored tab.')+(n?' You have '+n+' in storage.':'')+'</p>';B.push('<button data-a="dkbuy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');}
+  else if(KK==='set'&&it.house){const own=srvOwn(gKey('deco',it.id)),cur=GAR.houseNow&&GAR.houseNow()===it.id,pv=GAR.housePv===it.id;
+    h='<h3>🏡 '+it.name+'</h3><p>'+it.d+'</p><p><b>Furniture:</b> '+it.parts.map(p=>p[1]).join(' · ')+'</p><p>The house replaces the outside of Kip’s Home by the café and the Quokka Shed at the farm (same room inside). The furniture goes into the room’s decorator.</p>';
+    if(own)B.push('<button data-a="house">'+(cur?'✓ Kip lives here · back to the Quokka Shed':'Make it Kip’s home')+'</button>');else{B.push('<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');B.push('<button data-a="hpv" class="alt">'+(pv?'Stop the preview':'👀 Preview on Kip’s home')+'</button>');}}
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
   /* camper ute and ute + camper trailer (Paul, 14 Dec 2026: 'camper van, camper ute และ camper trailer สามารถนอนในรถได้เพื่อฟื้น stamina'): bought with gems, driven like Kip's camper van (part 188-camper) */
@@ -24545,6 +24563,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(a==='inside')inside=!inside;
   if(a==='skbuy'){const p=GAR.pv&&pskinBy(GAR.pv.c);if(p)spend('skin',{key:'skin_'+p.k,gem:p.gem,name:'the '+p.n+' skin',c:p.c});return;}
   if(a==='rig'&&sel){S.camper=S.camper||{at:'fre'};S.camper.rig=sel.id;try{save();}catch(er){}toast('🚐 You’ll take the '+sel.name+' camping.',2.4);drawAll();return;}
+  if(a==='house'&&sel){const g=G0();g.house=g.house===sel.id?null:sel.id;GAR.housePv=null;try{save();}catch(e){}try{GAR.onHouse&&GAR.onHouse();}catch(e){}toast(g.house?'🏡 Kip’s home is now a '+sel.name+'.':'🏠 Back to the Quokka Shed.',2.4);drawCard();return;}
+  if(a==='hpv'&&sel){GAR.housePv=GAR.housePv===sel.id?null:sel.id;try{GAR.onHouse&&GAR.onHouse();}catch(e){}toast(GAR.housePv?'👀 Preview on (this visit only): close the shop to look.':'Preview off',2.4);drawCard();return;}
   if(a==='gbuy'){spend(KD(sel)==='set'?'deco':KD(sel),sel);return;}
   if(a==='dkbuy'){if((S.coins||0)>=sel.coin){S.coins-=sel.coin;S.cafeOwn=S.cafeOwn||{};S.cafeOwn[sel.k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[sel.k]=invN(sel.k)+1;toast('📦 '+sel.name+' is in storage'+(sel.room?' · place it in the Quokka Shed':' · place it from the Café Builder'),2.4);}try{save();}catch(er){}drawAll();return;}
   if(a==='pack'){buyPack(sel);return;}
@@ -24566,6 +24586,9 @@ async function stage(){if(!SC)return;const n=++stageN;setBg(BG[KD(sel)]||'shop-j
     else if(KK==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const P=(VPON&&it.id==='van'&&(id==='van'||id==='vanshell'))?paintOf():null;const m=add(await inst(id,P?P.c:SK,P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:null));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
     else if(KK==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const gl=GL&&GL.has(it.id),m=add(await inst(it.id,gl?SK:it.col));m.scale.setScalar(DSCALE);if(gl)m.position.y=.42-GL.wl(it.id)*DSCALE;else{/* Blender boats (row, kayak, glass): keel a little under the water disc, not the model's centre (Paul, 14 Dec 2026: 'เรือจมน้ำ') */m.position.y=0;m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),hh=bb.max.y-bb.min.y;m.position.y=.42-bb.min.y-Math.min(.2,hh*.22);}}
     else if(KK==='dk'&&typeof DECOKIT!=='undefined'){const DK=DECOKIT.create({gammaOut:true}),g=DK.build(it.k);if(g){g.scale.multiplyScalar(1.15);add(g);}if(K){K.root.position.set(1.1,0,.9);K.root.rotation.y=-.5;add(K.root);}}
+    else if(KK==='set'&&it.house){const hm=add(await inst(it.id));hm.position.set(0,0,-1.6);const n2=it.parts.length;
+      for(let i=0;i<n2;i++){const pid=it.parts[i][0],m=add(await inst(pid));m.scale.setScalar(DSCALE);m.position.set((i-(n2-1)/2)*1.55,0,1.9);m.rotation.y=(i-(n2-1)/2)*-.18;}
+      if(K){K.root.position.set(1.0,0,.4);K.root.rotation.y=-.3;add(K.root);}}
     else if(KK==='set'){const P=[[-1.2,-.6,.7],[1.2,-.6,-.7],[-1,.8,1.2],[1.1,.8,-1.2]];
       if(it.parts){for(let i=0;i<it.parts.length;i++){const pid=it.parts[i][0],m=add(await inst(pid)),L=GL&&GL.has(pid)&&GL.LAYOUT[pid];m.scale.setScalar(DSCALE);if(L)m.position.set(L[0]*2.05,0,L[1]*2.05);else{m.position.set(P[i%4][0],0,P[i%4][1]);m.rotation.y=P[i%4][2];}}}
       else if(it.dk&&typeof DECOKIT!=='undefined'){const DK=DECOKIT.create({gammaOut:true}),nn=it.dk.length;it.dk.forEach((k,i)=>{const a=i/nn*Math.PI*2,g=DK.build(k);if(!g)return;g.position.set(Math.cos(a)*1.6,0,Math.sin(a)*1.6);g.rotation.y=-a-Math.PI/2;add(g);});}
@@ -25592,7 +25615,7 @@ if(QSHED.on)(()=>{try{
       let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(q=>keys.has(q))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
       if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a)a.C.root.userData.sit=true;try{const e=player.mesh.__toon;if(e)e.yaw=e.yawT=(SIT.it.d.r||0)+(QSHED.SITYAW||0);}catch(e){}
       SIT.t+=dt;if(SIT.t>2){SIT.t=0;if((S.stamina==null?100:S.stamina)<STAM_MAX){S.stamina=Math.min(STAM_MAX,(S.stamina||0)+2);}}}
-    return{ON,targets,tick,sleepBed,wake,get sleeping(){return SLEEP;},sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT};
+    return{ON,targets,tick,sleepBed,wake,get sleeping(){return SLEEP;},sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT,ACT};
   })();
   QSHED.FUN=FUN;
 
@@ -25987,6 +26010,39 @@ var KIPHOME_LIVE=true;
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(H.g&&!VISIT&&zoneOf(player.x)==='island'){const d=door();T.push({x:d.x,z:d.z,r:1.6,label:'🏠 Kip’s Home · bed, kitchen, decorate',act:go});}}catch(e){}return T;};
   let n=0;(function wait(){if(typeof running!=='undefined'&&running&&(n>8||!window.__CHAMMOCK||window.__CHAMMOCK.g)&&build())return;if(++n<400)setTimeout(wait,1000);})();
   try{const r0=IBMAP.reload;if(r0)IBMAP.reload=function(){if(H.g){scene.remove(H.g);H.g=null;}clearCol();const ret=r0.apply(this,arguments);n=0;setTimeout(function w(){if(build())return;if(++n<200)setTimeout(w,1000);},1500);return ret;};}catch(e){}
+})();
+// ---------- Kip's home styles (gem house sets) ----------
+// Paul, 14 Dec 2026: 'ทำ shed แบบต่างๆ ขายเป็น gem มีทรงหลายๆ แบบ ทั้ง french riviera, english cottage, queenslanders house หรือ australian modern
+// townhouse ลองใช้ engine กับ blender ช่วยกันออกแบบ แต่ละเซทขายรวมเฟอนิเจอเข้าชุด'. Look Lab `?housesets` (HOUSES_LIVE in part 188-garage).
+// Four Blender houses (tools/blender/house-sets.py -> lib/models/shop/hs_*.glb, game units, body 3.6 x 2.8 like the shed) replace the
+// Garden Engine shed wherever it is built as a home (prop('shed',{home:true}): the Quokka Shed at the farm and Kip's Home by the café),
+// so the room, the door, the sign and the collider stay the same. The house shown = `GAR.houseNow()` (owned choice S.garage.house from the
+// server's set_hs_* rows, or the session preview GAR.housePv). Each set's furniture is Deco Kit 'g_' pieces (part 188-garage) for the room;
+// beds, seats, the cottage range, the ice chest and the kitchen island work like the room's own pieces (QSHED.FUN). window.__HOUSES
+(function(){
+  if(typeof GARDEN_ENGINE==='undefined'||!GARDEN_ENGINE.create)return;
+  const G=()=>window.__GARAGE;
+  const HS=window.__HOUSES={built:0};
+  const cur=()=>{try{return G()&&G().houseNow?G().houseNow():null;}catch(e){return null;}};HS.cur=cur;
+  const _create=GARDEN_ENGINE.create;
+  GARDEN_ENGINE.create=function(o){const E=_create.apply(this,arguments),_prop=E.prop;
+    E.prop=function(kind,op){const id=kind==='shed'&&op&&op.home?cur():null;if(!id||!G()||!G().inst)return _prop.apply(this,arguments);
+      const g=new THREE.Group();g.name='house:'+id;g.userData.house=id;const sc=(op.w||3.6)/3.6;
+      G().inst(id).then(m=>{m.scale.setScalar(sc);m.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh&&!q.userData.ink){q.castShadow=true;q.receiveShadow=true;}});g.add(m);HS.built++;}).catch(e=>console.warn('house',e));
+      return g;};
+    return E;};
+  /* rebuild both doors' outsides when the choice changes */
+  function rebuild(){try{QSHED.buildShed&&QSHED.buildShed();}catch(e){}try{const H=window.__KIPHOME;if(H&&H.g&&H.build)H.build();}catch(e){}}
+  HS.rebuild=rebuild;
+  const wait=()=>{if(!G()){setTimeout(wait,500);return;}const prev=G().onHouse;G().onHouse=()=>{try{prev&&prev();}catch(e){}rebuild();};
+    /* an owned house shows once the server says so (qc_me arrives after the island is built) */
+    let last=null;setInterval(()=>{const c=cur();if(c!==last){const was=last;last=c;if(was!==null||c)rebuild();}},2000);};
+  wait();
+  /* the furniture works like the room's own pieces */
+  const funs=()=>{try{const F=QSHED.FUN,K=DECOKIT.KINDS;if(!F||!F.BED){setTimeout(funs,800);return;}
+    Object.keys(K).forEach(k=>{const f=K[k].fun;if(!f)return;if(f==='bed')F.BED.add(k);else if(f==='seat')F.SEAT.add(k);
+      else if(F.ACT){const A={fridge:'kfridge',stove:'kstove',coffee:'kcoffee'}[f];if(A&&F.ACT[A])F.ACT[k]=F.ACT[A];}});}catch(e){setTimeout(funs,800);}};
+  setTimeout(funs,1500);
 })();
 // ---------- Brick Town haul job (Paul, 12 Dec 2026: 'mining town เพิ่ม mini game เช่น ขับรถ dump truck ขนดินไปส่งที่โรงงาน หรือขับรถตักดินใส่ในกระบะของรถ truck') ----------
 // Look Lab ?haul (HAUL_LIVE=false until Paul approves; ?brick&haul drops Kip in Brick Town). One job in two parts, driven with the normal

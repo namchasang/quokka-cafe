@@ -110,7 +110,7 @@ if(QSHED.on)(()=>{try{
       let mv=false;try{mv=['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(q=>keys.has(q))||(joyId!==null&&Math.hypot(joyV.x,joyV.y)>.3);}catch(e){}
       if(mv){standUp();return;}player.x=SIT.x;player.z=SIT.z;const a=kipA();if(a)a.C.root.userData.sit=true;try{const e=player.mesh.__toon;if(e)e.yaw=e.yawT=(SIT.it.d.r||0)+(QSHED.SITYAW||0);}catch(e){}
       SIT.t+=dt;if(SIT.t>2){SIT.t=0;if((S.stamina==null?100:S.stamina)<STAM_MAX){S.stamina=Math.min(STAM_MAX,(S.stamina||0)+2);}}}
-    return{ON,targets,tick,sleepBed,wake,get sleeping(){return SLEEP;},sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT};
+    return{ON,targets,tick,sleepBed,wake,get sleeping(){return SLEEP;},sitOn,standUp,fridge,cook,coffee,water,get sit(){return SIT;},BED,SEAT,ACT};
   })();
   QSHED.FUN=FUN;
 
