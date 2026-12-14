@@ -187,8 +187,15 @@ if(FARM.on)(()=>{try{
   {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{migrate();refreshPlots();}catch(e){}return r;};}
   (function wait(){if(!relocate())setTimeout(wait,700);})();
   /* ---- on Rottnest: the garden hut at the old garden, with three small planted beds ---- */
-  function buildHut(g){if(!g)return;const hx=(g.x1+g.x2)/2,hz=(g.z1+g.z2)/2;FARM.HUT={x:hx,z:hz+1.6};
-    const H=new THREE.Group();H.position.set(hx,0,hz-.6);H.__islKeep=1;scene.add(H);
+  function buildHut(g){if(!g)return;let hx=(g.x1+g.x2)/2,hz=(g.z1+g.z2)/2;
+    /* Paul, 14 Dec 2026 'ย้ายบ้านขึ้นไปทางซ้ายไม่ให้วางขวางทางเดิน': the hut + its two beds (about 7.4 x 3 incl. a margin) must not stand on a builder road or path;
+       search outwards, preferring up and to the left on screen (the scene is mirrored, so screen-left is +x, up is -z) */
+    try{const onR=(x,z)=>{try{const m=IBMAP.toMap(x,z);return IBMAP.onPathMap(m[0],m[1],.6);}catch(e){return false;}},land=(x,z)=>{try{return !IBMAP.landD||IBMAP.landD(x,z)>2.5;}catch(e){return true;}};
+      const ok=(x,z)=>{for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){const px=x+i*.95,pz=z-.6+j*.8;if(onR(px,pz)||!land(px,pz))return false;}return true;};
+      if(!ok(hx,hz)){let best=null,bs=1e9;for(let r=1;r<=16;r+=.75)for(let a=0;a<24;a++){const t=a/24*6.2832,dx=Math.cos(t)*r,dz=Math.sin(t)*r,x=hx+dx,z=hz+dz;if(!ok(x,z))continue;const sc=r-dx*.3+dz*.3;if(sc<bs){bs=sc;best=[x,z];}}
+        if(best){FARM.hutMoved=[+(best[0]-hx).toFixed(2),+(best[1]-hz).toFixed(2)];hx=best[0];hz=best[1];}}}catch(e){}
+    FARM.HUT={x:hx,z:hz+1.6};
+    const H=new THREE.Group();let hy=0;try{hy=groundY(hx,hz-.6);if(!isFinite(hy))hy=0;}catch(e){}H.position.set(hx,hy,hz-.6);H.__islKeep=1;scene.add(H);
     const L=c=>new THREE.MeshLambertMaterial({color:c});const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;H.add(m);return m;};
     try{const E=GE();const sh=E.prop('shed',{w:3,d:2.2,h:2.1,door:1.1,shelf:false});H.add(sh);[-2.6,2.6].forEach((ox,i)=>{const b=E.bed(1.4,1,{seed:30+i,quiet:true});b.position.set(ox,0,.6);H.add(b);const c=E.crop(i?'tom':'lettuce',2,{w:1.1,d:.7,sparkle:false,seed:i+4});c.position.set(ox,b.soilY,.6);H.add(c);});}
     catch(e){console.warn('farm hut',e);bx(3,2.1,2.2,'#c8935a',0,1.05,0);}

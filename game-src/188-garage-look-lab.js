@@ -177,7 +177,9 @@ function rider2(){try{if(typeof ANIME_CHARS==='undefined'||ANIME_CHARS.CAST.kip.
   if(!k.__k2){k.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(k),ws=k.getWorldScale(new THREE.Vector3()),wp=k.getWorldPosition(new THREE.Vector3());if(!isFinite(b.min.y)||b.max.y-b.min.y<.05)return;
     const C=ANIME_CHARS.create(JSON.parse(JSON.stringify(ANIME_CHARS.CAST.kip)),{gammaOut:true}),h=(b.max.y-b.min.y)/ws.y;C.root.scale.setScalar(h/(C.spec.ah||1.25));C.root.position.y=(b.min.y-wp.y)/ws.y;C.root.userData.sit=true;
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});k.children.forEach(c=>{c.visible=false;});k.add(C.root);k.__k2=C;}
-  const C=k.__k2;k.children.forEach(c=>{if(c!==C.root&&c.visible)c.visible=false;});if(window.__ANIME&&window.__ANIME.kip2Sync)window.__ANIME.kip2Sync(C);C.update(.5,0);C.head.rotation.x-=.3;}catch(er){}}
+  const C=k.__k2;k.children.forEach(c=>{if(c!==C.root&&c.visible)c.visible=false;});if(window.__ANIME&&window.__ANIME.kip2Sync)window.__ANIME.kip2Sync(C);}catch(er){}}
+/* Paul, 14 Dec 2026 'จักรยานสั่นตลอด': the seated Kip 2 was updated twice a second with a half-second step, so the pose jumped; now every frame */
+{let lt=performance.now();const r2f=()=>{const n=performance.now(),dt=Math.min(.05,(n-lt)/1000);lt=n;try{const e=player&&player.bike&&CRIT3.list.find(x=>x.src===player.bikeMesh),k=e&&e.__kip,C=k&&k.__k2;if(C){C.update(dt,0);C.head.rotation.x-=.3;}}catch(er){}requestAnimationFrame(r2f);};requestAnimationFrame(r2f);}
 setInterval(()=>{try{rider2();}catch(er){}try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
 // ---------- the showroom ----------
 const css=document.createElement('style');css.textContent=`
@@ -325,7 +327,8 @@ document.head.appendChild(css2);
 sm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==sm)return;sm.hidden=true;if(!b)return;const k=b.dataset.s;
   if(k==='deco'){try{const c=window.__CAFEB;if(c&&c.shopAlone&&!c.shopAlone())toast('The Deco Shop opens once the café is set up.',2.4);}catch(er){}}
   else if(k==='ride')open('veh');else if(k==='sets')open('deco');else if(k==='gem')open('gem');});
-GAR.shopMenu=()=>{if(typeof running!=='undefined'&&!running)return;if(overlay)return;sm.hidden=false;};
+/* Paul, 14 Dec 2026: Shop goes straight into Kip's Garage & Shop (Deco Shop is the Decor tab) */
+GAR.shopMenu=()=>{if(typeof running!=='undefined'&&!running)return;if(overlay)return;open();};
 setInterval(()=>{const box=document.getElementById('cfDeco');if(box&&!box.querySelector('.garHq')){const b=document.createElement('button');b.className='garHq';b.textContent='🚲 Garage & Shop';b.onclick=()=>open();box.appendChild(b);}},400);
 if(/#garage\b/.test(location.hash)){const t=setInterval(()=>{if(typeof running!=='undefined'&&running&&!overlay){clearInterval(t);open();}},700);}
 }catch(err){console.warn('garage',err);}})();
