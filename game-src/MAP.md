@@ -285,10 +285,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cer2-look-lab.js | 29316-29455 | 19 | CER2_LIVE |
 | 188-perthdense-look-lab.js | 29456-29530 | 9 | PERTHDENSE_LIVE, PDENSE |
 | 188-worldmap2-look-lab.js | 29531-29723 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 29724-29809 | 10 | POSTIE |
-| 188-hidehud.js | 29810-29841 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 29842-30321 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-serpentine-quests.js | 30322-30470 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 30471-30537 | 8 | CAMPER_LIVE, CAMPER |
-| 188-kookaburra.js | 30538-30661 | 14 | KOOKA_LIVE, KOOKA |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30662-30674 | 2 | SHOT |
+| 188-postie.js | 29724-29812 | 11 | POSTIE |
+| 188-hidehud.js | 29813-29844 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 29845-30324 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-serpentine-quests.js | 30325-30473 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 30474-30540 | 8 | CAMPER_LIVE, CAMPER |
+| 188-kookaburra.js | 30541-30664 | 14 | KOOKA_LIVE, KOOKA |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 30665-30677 | 2 | SHOT |

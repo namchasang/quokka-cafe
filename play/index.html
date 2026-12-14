@@ -29745,6 +29745,9 @@ if(POSTIE.on){
         const at=(du,dv)=>[sl.c0[0]+sl.ux*du+sl.vx*dv,sl.c0[1]+sl.uz*du+sl.vz*dv],A=sl.DEP/2-1.05,B=sl.WID/2-1.2,first=at(A,B);
         /* Paul, 13 Dec 2026 ('ย้าย postie ken กับตู้ไปรษณีย์ มาไว้ตรงที่ kip ยืนอยู่'): the seaward corner by the boardwalk, top of the screen (smallest z) */const sea=[[-A,B],[-A,-B]].map(q=>at(q[0],q[1]));return sea.sort((p,q)=>p[1]-q[1])[0];}
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
+    if(z==='srp'){/* beside the north gate to Jarrah Forest (Paul, 14 Dec 2026: 'ย้าย ken ไปไว้ข้างบนตรงทางเข้าไปอีก map ทางเหนือ') */
+      try{const E=window.EDGES||window.__EDGES,g=E&&E.gates.find(q=>q.k==='srp'&&q.to==='sjar'),at=g&&E.place&&E.place(g),K=TRIPS.srp.K;
+        if(at)for(const [dx,dz] of [[3,1.8],[-3,1.8],[3.6,3],[-3.6,3],[2.4,3.4],[-2.4,3.4]]){const x=at[0]+dx,zz=at[1]+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz)&&K.walk(x,zz+1))return[x,zz];}}catch(e){}}
     if(z==='srp'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.CK){/* Serpentine camp: on the open north-west side of the fire, not in front of the tent (Paul's tent check, 13 Dec 2026: the post box stood in the tent's doorway) */
       const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;for(const [dx,dz] of [[-4.6,-4.4],[-5.4,-3.6],[-4,-6.4],[-6.2,-5.2]]){const x=f.x+dx,zz=f.z+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz))return[x,zz];}}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
@@ -30553,7 +30556,7 @@ const KOOKA={lab:/[?&#]kooka/.test(location.search+location.hash),now:/[?&#]kook
 KOOKA.on=(KOOKA_LIVE||KOOKA.lab)&&!/[?&#]nokooka\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined';
 window.__KOOKA=KOOKA;
 if(KOOKA.on)(()=>{try{
-  const MAPS=['srp','sjar','srps','sdam','sscarp'];
+  const MAPS=['sjar','srps','sdam','sscarp'];/* not at the camp (Paul, 14 Dec 2026: 'ย้ายนก kookaburra ออกไปจาก campsite') */
   const lin=c=>new THREE.Color(c).convertSRGBToLinear();
   const MAT={};const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshToonMaterial({color:lin(c)}));
   const rnd=s=>()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};

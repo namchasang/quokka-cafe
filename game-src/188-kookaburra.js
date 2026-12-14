@@ -16,7 +16,7 @@ const KOOKA={lab:/[?&#]kooka/.test(location.search+location.hash),now:/[?&#]kook
 KOOKA.on=(KOOKA_LIVE||KOOKA.lab)&&!/[?&#]nokooka\b/.test(location.search+location.hash)&&typeof TRIPS!=='undefined';
 window.__KOOKA=KOOKA;
 if(KOOKA.on)(()=>{try{
-  const MAPS=['srp','sjar','srps','sdam','sscarp'];
+  const MAPS=['sjar','srps','sdam','sscarp'];/* not at the camp (Paul, 14 Dec 2026: 'ย้ายนก kookaburra ออกไปจาก campsite') */
   const lin=c=>new THREE.Color(c).convertSRGBToLinear();
   const MAT={};const mat=c=>MAT[c]||(MAT[c]=new THREE.MeshToonMaterial({color:lin(c)}));
   const rnd=s=>()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};
