@@ -281,9 +281,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-edgemaps2-look-lab.js | 28306-28527 | 35 |  |
 | 188-freoedges-look-lab.js | 28528-28693 | 21 |  |
 | 188-airport-look-lab.js | 28694-28898 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-perthdense-look-lab.js | 28899-28973 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 28974-29166 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 29167-29250 | 10 | POSTIE |
-| 188-hidehud.js | 29251-29282 | 3 | HIDEHUD |
-| 188-timbertown-look-lab.js | 29283-29762 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29763-29775 | 2 | SHOT |
+| 188-cer2-look-lab.js | 28899-29038 | 19 | CER2_LIVE |
+| 188-perthdense-look-lab.js | 29039-29113 | 9 | PERTHDENSE_LIVE, PDENSE |
+| 188-worldmap2-look-lab.js | 29114-29306 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 29307-29390 | 10 | POSTIE |
+| 188-hidehud.js | 29391-29422 | 3 | HIDEHUD |
+| 188-timbertown-look-lab.js | 29423-29902 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 29903-29915 | 2 | SHOT |

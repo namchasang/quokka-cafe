@@ -13,7 +13,7 @@ var EDGES_LIVE=false;
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
 const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
-const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2|airport)\b/.test(location.search+location.hash);
+const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2|airport|cer2)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
 window.__EDGES=EDGES;
@@ -82,7 +82,7 @@ if(EDGES.on)(()=>{try{
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;
         try{C.I&&C.I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
-        try{C.V&&C.V.update&&C.V.update(dt||.016,{night:nt});}catch(e){}try{C.P&&(C.P.night=nt,C.P.update&&C.P.update(t));}catch(e){}try{d.tick&&d.tick(dt||.016,t,C,nt);}catch(e){}};
+        try{if(C.V&&C.V.update){C.V.night=nt;C.V.update(t,dt||.016);}}catch(e){}try{C.P&&(C.P.night=nt,C.P.update&&C.P.update(t));}catch(e){}try{d.tick&&d.tick(dt||.016,t,C,nt);}catch(e){}};
       K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide|^Ferry/.test(TT[i].label||''))TT.splice(i,1);try{d.targets&&d.targets(TT,C);}catch(e){}};
       console.log('EDGEMAP built '+k);};
     return C;};
