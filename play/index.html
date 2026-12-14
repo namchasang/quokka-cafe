@@ -5378,7 +5378,7 @@ function updatePlayer(dt){let mx=0,mz=0;
   if(player.brewing>0){player.brewing-=dt;m=0;if(player.brewing<=0){player.brewing=0;player.carry=player.brewKey;popText(ITEMS[player.brewKey].name+' ready',{x:player.x,y:1.9,z:player.z});}}
   if(player.lying){if(m>.3)getUp();else{m=0;mx=0;mz=0;player.zzT=(player.zzT||0)-dt;if(player.zzT<=0){player.zzT=1.3;popText('z',{x:BEACH.x+.3,y:1.6,z:BEACH.z},'sad');}}}
   player.moving=m>.08;
-  if(player.moving){const sp=(player.bike?(S.ownBike==='ebike'?9.2:6.8):3.4)*(S.refreshed?1.2:1)*dt;const cy=Math.cos(yaw),sy=Math.sin(yaw);const wx=mx*cy+mz*sy,wz=-mx*sy+mz*cy;const nx=player.x+wx*sp,nz=player.z+wz*sp;const stuck=blocked(player.x,player.z);if(stuck||!blocked(nx,player.z))player.x=nx;if(stuck||!blocked(player.x,nz))player.z=nz;if(Math.abs(mx)>.1)player.face=mx>0?1:-1;player.walkT+=dt*m;}
+  if(player.moving){const sp=(player.bike?Math.max(window.__rideSpeed?window.__rideSpeed():0,S.ownBike==='ebike'?9.2:6.8):3.4)*(S.refreshed?1.2:1)*dt;const cy=Math.cos(yaw),sy=Math.sin(yaw);const wx=mx*cy+mz*sy,wz=-mx*sy+mz*cy;const nx=player.x+wx*sp,nz=player.z+wz*sp;const stuck=blocked(player.x,player.z);if(stuck||!blocked(nx,player.z))player.x=nx;if(stuck||!blocked(player.x,nz))player.z=nz;if(Math.abs(mx)>.1)player.face=mx>0?1:-1;player.walkT+=dt*m;}
   const gy=groundY(player.x,player.z);
   player.mesh.visible=!player.bike&&!player.lying;player.lieMesh.visible=!!player.lying;if(player.lying)player.lieMesh.position.set(BEACH.x,.42,BEACH.z+.08);if(juiceMesh)juiceMesh.scale.y=S.juice===false?.1:1;player.bikeMesh.visible=!!player.bike;if(player.bike){player.bikeMesh.position.set(player.x,gy+(player.moving?Math.abs(Math.sin(player.walkT*16))*.03:0),player.z);player.bikeMesh.scale.x=player.face;}
   setFrame(player.mesh,player.moving?1+(Math.floor(player.walkT/.14)%2):0);
@@ -21521,6 +21521,10 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   speed:{deck:.3,name:'Speed boat',price:6000,vmax:13,turn:3.2,note:'Twice as fast as the tour boat. Hold on to your hat.'},
   house:{deck:.5,name:'Houseboat',price:12000,vmax:4,turn:1.8,note:'Slow and cosy. Sleep aboard anywhere at sea.'},
   yacht:{deck:.9,name:'Yacht',price:40000,vmax:9,turn:2,note:'The island’s smartest boat. Host guests on deck once a day.'}},models:{},wander:[]};
+/* Gem boats (Paul, 14 Dec 2026): looks from the gem shop (part 188-gemlook), bought with gems in the Garage, handling = the Fishing boat.
+   Owned only when the server says so (qc_me owned boat_<id>), never from the local save. */
+BOATS.gem={sail:{deck:.52,name:'Striped sailboat',gem:600,vmax:6,turn:2.4,note:'Striped sails and a jib. Handles like the Fishing boat.'},coffeeboat:{deck:.56,name:'Floating café boat',gem:750,vmax:6,turn:2.4,note:'A coffee counter under a striped awning. Looks only. Handles like the Fishing boat.'}};
+BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLOOK&&AUTH.me&&AUTH.me.owned&&AUTH.me.owned['boat_'+k]);}catch(e){return false;}};
 (function(){
   const M=c=>new THREE.MeshLambertMaterial({color:c}),add=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
   function hull(L,W,H,c,flat){const s=new THREE.Shape(),b=L/2;s.moveTo(-b,-W/2);s.lineTo(b-W*(flat?.3:.9),-W/2);s.quadraticCurveTo(b,-W*.3,b,0);s.quadraticCurveTo(b,W*.3,b-W*(flat?.3:.9),W/2);s.lineTo(-b,W/2);s.lineTo(-b,-W/2);
@@ -21559,7 +21563,7 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   const AMBK=Object.keys(AMB),AMB_V={kayak:1.2,canoe:1.4,sailboat:3,catamaran:3.5,jetski:9,pontoon:2.5,dinghy:2.5,banana:6,cruiser:5,gameboat:5.5,trawler:2.5,inflatable:4};
   // ---- Kip's boat: the chosen model rides inside the tour boat's group ----
   function useBoat(k){if(typeof BOAT==='undefined'||!BOAT.g)return;const g=BOAT.g;if(!BOATS.orig)BOATS.orig=g.children.slice();if(BOATS.cur){g.remove(BOATS.cur);BOATS.cur=null;}
-    const st=k&&BOATS.shop[k];BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]();m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
+    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
   // ---- the shop on Fremantle's harbour, near the B-Shed ferry terminal ----
   function freeAt(x,z,hw,hd){if(typeof colliders!=='undefined')for(const c of colliders){if(c.x2>x-hw&&c.x1<x+hw&&c.z2>z-hd&&c.z1<z+hd)return false;}try{for(const [a,b] of[[0,0],[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]])if(blocked(x+a,z+b))return false;}catch(e){}return true;}
   function buildShop(){let p=null;for(let r=0;r<16&&!p;r+=1)for(let k=0;k<16&&!p;k++){const a=k/16*Math.PI*2,x=296+Math.cos(a)*r,z=-12+Math.sin(a)*r;if(freeAt(x,z,2.6,2))p=[x,z];}if(!p)p=[296,-12];
@@ -21568,9 +21572,9 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
     {const m=MK.speed();m.position.set(p[0],3.6,p[1]);m.scale.setScalar(.6);scene.add(m);}
     BOATS.shopAt={x:p[0],z:p[1]+2.2};try{col(p[0]-2.3,p[1]-1.6,p[0]+2.3,p[1]+1.6);}catch(e){}}
   function openShop(){const own=S.boats||{};openTravel('Freo Boat Sales','Buy a boat to take out from the Rottnest jetty. Each one is yours to keep.',Object.keys(BOATS.shop).map(k=>{const b=BOATS.shop[k];
-      return own[k]?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:b.name,note:b.note,fare:b.price,btn:'Buy',ride:()=>{S.boats=S.boats||{};S.boats[k]=1;save();say([{who:'Freo Boat Sales',text:'She’s all yours! We’ll have her waiting at the Rottnest Main Jetty. Pick her from the jetty when you head out.'}]);}};}),'Close');}
-  function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]);const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BOATS.shop[k].name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
-    openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BOATS.shop[k].name,note:BOATS.shop[k].note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
+      return own[k]?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:b.name,note:b.note,fare:b.price,btn:'Buy',ride:()=>{S.boats=S.boats||{};S.boats[k]=1;save();say([{who:'Freo Boat Sales',text:'She’s all yours! We’ll have her waiting at the Rottnest Main Jetty. Pick her from the jetty when you head out.'}]);}};}).concat(typeof GEMLOOK!=='undefined'&&GEMLOOK&&window.__GARAGE?Object.keys(BOATS.gem).map(k=>{const b=BOATS.gem[k];return BOATS.gemOwn(k)?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:'💎 '+b.name+' · '+b.gem+' gems',note:b.note+' Bought with gems in the Garage.',fare:0,btn:'See it',ride:()=>{try{window.__GARAGE.open_('boat');window.__GARAGE.sel(k);}catch(e){}}};}):[]),'Close');}
+  function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]).concat(Object.keys(BOATS.gem).filter(BOATS.gemOwn));const BK=k=>BOATS.shop[k]||BOATS.gem[k];const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BK(k).name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
+    openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BK(k).name,note:BK(k).note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
   // ---- wandering boats ----
   /* keep off the shore (Paul, 12 Dec 2026: 'เรือไม่วิ่งเข้าหาชายหาดและเกาะ ให้เว้นระยะจากชายฝั่ง'): the coast is the Island Builder island's
      (IBMAP.landD), not the old island's landD; targets sit 14+ units out and the straight run to them stays 8+ units off any shore */
@@ -21591,7 +21595,7 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   // ---- interactions: the shop in Fremantle, the fleet at the jetty, and each boat's own perk out at sea ----
   const _tg=cbdTargets;cbdTargets=function(T){
     _tg(T);
-    if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&Object.keys(S.boats||{}).length){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
+    if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&(Object.keys(S.boats||{}).length||Object.keys(BOATS.gem).some(BOATS.gemOwn))){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
     if(BOATS.shopAt&&zoneOf(player.x)==='freo')T.push({x:BOATS.shopAt.x,z:BOATS.shopAt.z,r:1.6,label:'Freo Boat Sales · buy a boat',act:openShop});
     if(typeof BOAT==='undefined'||!BOAT.on||Math.abs(BOAT.v)>1.6)return;const k=BOAT.kind,deep=-landD(BOAT.x,BOAT.z);
     if(k==='fishing'&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Fish from your fishing boat (rare fish)',act:()=>{BOAT.v=0;startFishing({name:'your fishing boat',zone:'island',boat:true,deep:true});}});}
@@ -24220,6 +24224,249 @@ if(MOVEPAD.on){
       const v=pid!==null?joyV:{x:0,y:0};Object.keys(K).forEach(k=>{const on=K[k][3].some(q=>keys.has(q))||(k==='w'&&v.y<-.4)||(k==='s'&&v.y>.4)||(k==='a'&&v.x<-.4)||(k==='d'&&v.x>.4);el[k].classList.toggle('on',on);});}catch(e){}
     requestAnimationFrame(loop);})();
 }
+// ---------- Gem Look: the hand-painted gem-shop items, sculpted in code (Paul, 14 Dec 2026: 'ขึ้นเกมได้: ไอเทมเพชรลุคใหม่ 7 ชิ้น') ----------
+// From the Gem Shop Look Lab (artifact VukyKgVGaFB2DN3VkQT2Pw, project doc claude/quokka-cafe-gem-shop-look-lab.md): basket bike `cruiser`,
+// e-scooter `scooter`, vintage convertible `conv`, striped sailboat `sail`, floating café boat `coffeeboat`, the Beach shack decor set
+// (`ds1`..`ds7`) and the 3,000-gem treasure chest `p5`. No model files: each item is built from three.js shapes once, then baked into a
+// handful of merged meshes (skin colour, vertex-coloured toon, two-sided toon, flat colours, one ink outline) so a whole item is ~5 draw calls.
+// Look: soft painted colours, 3-step toon shading, brown ink outline #5A3D2B pushed out along the normals of a BackSide copy.
+// window.GEMLOOK: has(id), make(id, skinColour) -> THREE.Group in the garage's model units (front +x, y up, ground at 0), tick(group,t,night),
+// SKINS (the five paid skin colours), LAYOUT (where the beach pieces stand as a set), wl(id) (boat waterline height).
+var GEMLOOK=(()=>{try{
+const V3=THREE.Vector3,PI=Math.PI;
+const gm=(()=>{const t=new THREE.DataTexture(new Uint8Array([150,150,150,255,208,208,208,255,255,255,255,255]),3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
+const INKC=0x5A3D2B,OUT=.011;
+// The game adds its sun and sky light without tone mapping (a sunlit face gets about 1.6x its colour), so lit colours are stored darker:
+// LIT brings a sunlit face back to the painted colour of the Look Lab. Flat (unlit) colours are kept as painted.
+const LIT=.62,litC=(c,t)=>{t.set(c);return t.multiplyScalar(LIT);};
+const push=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*'+OUT.toFixed(4)+';');};m.customProgramCacheKey=()=>'gemlook-ink';return m;};
+const MAT={toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm}),toon2:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,side:THREE.DoubleSide}),
+  flat:new THREE.MeshBasicMaterial({vertexColors:true}),gem:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,flatShading:true,emissive:0x1c4a4e}),
+  line:push(new THREE.MeshBasicMaterial({color:INKC,side:THREE.BackSide})),gemline:new THREE.MeshBasicMaterial({color:0x2E7F8A,side:THREE.BackSide})};
+const C={ink:'#4A3528',cream:'#F3EBDD',wood:'#A8703F',straw:'#E3C27A',wicker:'#C99A5B',sage:'#8FA98A',sea:'#4F7F8C',brick:'#C8553D',gold:'#E0A82E',steel:'#E9E4D8',fur:'#AD8259',lamp:'#FFE9A8'};
+const M={isM:1},skin=c=>({c,two:1}),toon=c=>c;
+// part(geometry, colour | M | skin(colour), parent, position, scale, rotation, opts{flat,op,two,noLine,keep,name})
+function part(g,col,parent,p,s,r,o){p=p||[0,0,0];s=s||[1,1,1];r=r||[0,0,0];o=o||{};g.scale(s[0],s[1],s[2]);
+  const m=new THREE.Mesh(g);m.position.set(p[0],p[1],p[2]);m.rotation.set(r[0],r[1],r[2]);
+  m.userData.gl={kind:col===M?'skin':o.flat?(o.op?'flatT':'flat'):(o.two||col.two)?'toon2':o.gem?'gem':'toon',col:col===M?null:(col.c||col),op:o.op,line:!o.flat&&!o.noLine&&!o.gem,keep:o.keep,name:o.name};
+  parent.add(m);return m;}
+const sph=rad=>new THREE.SphereGeometry(rad==null?1:rad,24,16);
+// rounded box: a 6x6x6 box whose outer two rows on each side are bent onto the corner radius
+function rbox(w,h,d,rad){const g=new THREE.BoxGeometry(w,h,d,6,6,6),P=g.attributes.position,N=g.attributes.normal,H=[w/2,h/2,d/2];rad=Math.min(rad,H[0],H[1],H[2]);
+  const lv=(v,hf)=>{const k=Math.round((v/hf+1)*3),in_=hf-rad;return [-hf,-in_-rad*.55,-in_,0,in_,in_+rad*.55,hf][k];};
+  const a=new V3(),c=new V3();for(let i=0;i<P.count;i++){a.set(lv(P.getX(i),H[0]),lv(P.getY(i),H[1]),lv(P.getZ(i),H[2]));
+    c.set(Math.max(-H[0]+rad,Math.min(H[0]-rad,a.x)),Math.max(-H[1]+rad,Math.min(H[1]-rad,a.y)),Math.max(-H[2]+rad,Math.min(H[2]-rad,a.z)));
+    a.sub(c);if(a.lengthSq()>1e-12){a.normalize();N.setXYZ(i,a.x,a.y,a.z);c.addScaledVector(a,rad);}P.setXYZ(i,c.x,c.y,c.z);}return g;}
+const up=new V3(0,1,0);
+function tube(a,b,rad,col,parent,o){const A=new V3(a[0],a[1],a[2]),B=new V3(b[0],b[1],b[2]);
+  const m=part(new THREE.CylinderGeometry(rad,rad,A.distanceTo(B),10),col,parent,[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2],[1,1,1],[0,0,0],o);
+  m.quaternion.setFromUnitVectors(up,B.sub(A).normalize());return m;}
+function wheel(g,x,y,z,Rw,t,o){o=o||{};
+  part(new THREE.TorusGeometry(Rw-t,t,10,24),C.ink,g,[x,y,z]);
+  if(o.white)part(new THREE.TorusGeometry(Rw-t*2.2,t*.55,8,24),C.cream,g,[x,y,z],[1,1,1.5],[0,0,0],{noLine:true});
+  if(o.spokes)for(let i=0;i<6;i++)part(new THREE.CylinderGeometry(.004,.004,2*(Rw-t),5),C.steel,g,[x,y,z],[1,1,1],[0,0,i*PI/6],{noLine:true});
+  else part(new THREE.CylinderGeometry(Rw-t*1.7,Rw-t*1.7,t*1.3,20),o.hub||C.cream,g,[x,y,z],[1,1,1],[PI/2,0,0],{noLine:true});
+  part(sph(t*.8),o.cap||C.gold,g,[x,y,z],[1,1,1.25],[0,0,0],{noLine:true});}
+const hullG=()=>new THREE.SphereGeometry(1,28,14,0,PI*2,PI/2,PI/2);
+function hull(g,L,H,W,main){part(hullG(),C.cream,g,[0,H,0],[L,H,W]);part(sph(),C.wicker,g,[0,H,0],[L*.94,.02,W*.9],[0,0,0],{noLine:true});
+  part(new THREE.TorusGeometry(1,.05,8,36),main,g,[0,H,0],[L,W,1],[PI/2,0,0]);}
+const gemG=r=>new THREE.LatheGeometry([[0,-r],[r,.12*r],[.62*r,.48*r],[0,.48*r]].map(p=>new THREE.Vector2(p[0],p[1])),8);
+const GEMC=['#5FD0D8','#7BE0C8','#6FB6F2'];
+function gem(g,r,ci,p,rot,o){return part(gemG(r),GEMC[ci],g,p,[1,1,1],rot,Object.assign({gem:1},o||{}));}
+function porthole(g,x,y,z){part(new THREE.TorusGeometry(.03,.009,6,16),C.gold,g,[x,y,z],[1,1,1],[0,0,0],{noLine:true});part(sph(.026),'#35505A',g,[x,y,z-Math.sign(z)*.004],[1,1,.2],[0,0,0],{flat:1});}
+const outline=(g,geo,p)=>{const m=new THREE.Mesh(geo);m.position.set(p[0],p[1],p[2]);m.userData.gl={kind:'lineonly'};g.add(m);};
+
+const BUILD={
+cruiser(g){
+  wheel(g,-.42,.27,0,.27,.022,{spokes:1});wheel(g,.42,.27,0,.27,.022,{spokes:1});
+  [-.42,.42].forEach(x=>part(new THREE.TorusGeometry(.3,.016,6,20,PI*.8),M,g,[x,.27,0],[1,1,2.2],[0,0,x<0?.35:.1]));
+  [[[-.42,.27,0],[-.08,.25,0]],[[-.08,.25,0],[-.17,.66,0]],[[-.42,.27,0],[-.16,.58,0]],[[-.08,.25,0],[.31,.52,0]],[[-.15,.5,0],[.31,.6,0]],[[.3,.48,0],[.33,.74,0]],[[.33,.72,0],[.42,.27,0]]].forEach(ab=>tube(ab[0],ab[1],.02,M,g));
+  tube([.33,.72,0],[.27,.86,0],.014,C.steel,g);tube([.25,.86,-.2],[.25,.86,.2],.015,C.steel,g);
+  [-.2,.2].forEach(z=>part(sph(.026),C.wood,g,[.25,.86,z],[1,1,1.6]));
+  part(sph(),C.wood,g,[-.18,.69,0],[.11,.035,.065]);
+  part(rbox(.26,.02,.13,.008),C.cream,g,[-.44,.6,0]);tube([-.42,.27,.05],[-.5,.6,.05],.008,C.steel,g,{noLine:true});tube([-.42,.27,-.05],[-.5,.6,-.05],.008,C.steel,g,{noLine:true});
+  part(new THREE.CylinderGeometry(.055,.055,.02,16),C.cream,g,[-.08,.25,.03],[1,1,1],[PI/2,0,0]);tube([-.08,.25,-.08],[-.08,.25,.09],.01,C.ink,g,{noLine:true});
+  part(new THREE.CylinderGeometry(.15,.115,.17,18,1,true),C.wicker,g,[.52,.64,0],[1,1,1],[0,0,0],{two:1});
+  part(new THREE.CylinderGeometry(.115,.115,.01,18),C.wicker,g,[.52,.56,0],[1,1,1],[0,0,0],{noLine:true});
+  [.6,.67].forEach((y,i)=>part(new THREE.TorusGeometry(.128+i*.016,.008,6,22),C.wood,g,[.52,y,0],[1,1,1],[PI/2,0,0],{noLine:true}));
+  const q=new THREE.Group();q.position.set(.52,.76,0);q.rotation.y=.5;g.add(q);
+  part(sph(),C.fur,q,[0,0,0],[.085,.075,.08]);[-1,1].forEach(s=>{part(sph(),C.fur,q,[.06*s,.065,0],[.026,.026,.014]);part(sph(.008),'#3A2A24',q,[.034*s,.012,.072],[1,1.2,.6],[0,0,0],{flat:1});});
+  part(sph(),C.cream,q,[0,-.02,.055],[.04,.028,.035],[0,0,0],{noLine:true});part(sph(.012),'#3A2A24',q,[0,-.008,.088],[1,.75,.7],[0,0,0],{flat:1});
+  part(sph(.024),C.gold,g,[.25,.885,.11]);
+  part(rbox(.3,.07,.014,.006),C.cream,g,[-.25,.265,.04],[1,1,1],[0,0,-.04]);
+  [[.19,.09],[.31,-.09]].forEach(yz=>{tube([-.08,.25,yz[1]*.8],[-.08,yz[0],yz[1]*.8],.008,C.steel,g,{noLine:true});part(rbox(.075,.016,.045,.006),C.ink,g,[-.08,yz[0],yz[1]]);});
+  part(sph(.036),C.steel,g,[.44,.47,0]);part(sph(.026),C.lamp,g,[.468,.47,0],[.5,1,1],[0,0,0],{flat:1});
+  part(sph(.022),'#E7754F',g,[-.585,.6,0],[.6,1,1.4]);
+  tube([-.14,.26,.03],[-.22,.02,.11],.008,C.steel,g,{noLine:true});
+  [[.63,.8,.06],[.6,.83,-.07],[.44,.79,-.09]].forEach((v,i)=>{tube([v[0]-.03,.66,v[2]*.7],v,.005,'#6F8F52',g,{noLine:true});part(sph(.03),i===1?'#E7A6A0':'#FFFDF6',g,v,[1,.45,1]);part(sph(.012),C.gold,g,[v[0],v[1]+.012,v[2]],[1,.6,1],[0,0,0],{noLine:true});});
+  [-1,1].forEach(sd=>part(sph(.02),'#8A6440',q,[.035*sd,-.065,.1],[1,.8,1]));
+  [-.42,.42].forEach(x=>part(new THREE.TorusGeometry(.235,.006,6,28),C.steel,g,[x,.27,0],[1,1,1],[0,0,0],{noLine:true}));},
+scooter(g){
+  wheel(g,-.38,.11,0,.11,.04,{hub:M});wheel(g,.38,.11,0,.11,.04,{hub:M});
+  part(rbox(.56,.055,.19,.025),M,g,[-.02,.15,0]);part(rbox(.46,.012,.14,.005),C.ink,g,[-.03,.182,0],[1,1,1],[0,0,0],{noLine:true});
+  part(new THREE.TorusGeometry(.135,.022,6,16,PI*.6),M,g,[-.38,.11,0],[1,1,2.6],[0,0,.75]);
+  tube([.38,.11,0],[.3,.34,0],.03,M,g);tube([.3,.3,0],[.2,.96,0],.024,C.cream,g);
+  tube([.2,.96,-.21],[.2,.96,.21],.018,C.steel,g);[-.21,.21].forEach(z=>part(sph(.028),C.ink,g,[.2,.96,z],[1,1,1.9]));
+  part(sph(.045),M,g,[.25,.8,0]);part(sph(.03),C.lamp,g,[.285,.8,0],[.6,1,1],[0,0,0],{flat:1});
+  part(sph(.022),C.gold,g,[.2,.99,.1]);part(sph(),'#8FE3E0',g,[-.02,.012,0],[.42,.004,.2],[0,0,0],{flat:1,op:.55,keep:1,name:'glow'});
+  part(rbox(.46,.014,.028,.005),C.cream,g,[-.03,.184,0],[1,1,1],[0,0,0],{noLine:true});
+  part(new THREE.TorusGeometry(.135,.02,6,16,PI*.5),M,g,[.38,.11,0],[1,1,2.4],[0,0,.5]);
+  part(sph(.022),'#E7754F',g,[-.515,.2,0],[.6,1,1.6]);
+  part(new THREE.TorusGeometry(.03,.011,8,16),C.gold,g,[.294,.34,0],[1,1,1],[PI/2,0,.15]);
+  [-.15,.15].forEach(z=>tube([.2,.96,z],[.245,.93,z*1.25],.007,C.ink,g,{noLine:true}));
+  tube([-.1,.13,.08],[-.16,.01,.15],.008,C.steel,g,{noLine:true});
+  part(rbox(.07,.045,.05,.012),C.ink,g,[.215,.9,0]);part(sph(.012),'#8FE3E0',g,[.215,.925,0],[1,.4,1],[0,0,0],{flat:1});
+  [-.1,.1].forEach(z=>part(sph(),'#8FE3E0',g,[-.02,.125,z],[.24,.008,.006],[0,0,0],{flat:1}));},
+conv(g){
+  [[.44,.31],[.44,-.31],[-.44,.31],[-.44,-.31]].forEach(v=>wheel(g,v[0],.16,v[1],.16,.05,{white:1,hub:C.steel}));
+  part(rbox(1.42,.24,.6,.11),M,g,[0,.31,0]);part(rbox(1.3,.04,.615,.018),C.cream,g,[0,.27,0],[1,1,1],[0,0,0],{noLine:true});
+  part(rbox(.52,.12,.52,.06),M,g,[.42,.42,0]);part(rbox(.44,.1,.52,.05),M,g,[-.47,.42,0]);
+  [-.26,.26].forEach(z=>part(rbox(.24,.07,.04,.018),M,g,[-.6,.465,z],[1,1,1],[0,0,-.14]));
+  part(rbox(.44,.03,.47,.012),C.ink,g,[-.03,.425,0],[1,1,1],[0,0,0],{noLine:true});
+  [-.12,.12].forEach(z=>part(rbox(.13,.2,.2,.05),C.cream,g,[-.14,.5,z],[1,1,1],[0,0,.16]));
+  part(new THREE.TorusGeometry(.058,.011,8,18),C.ink,g,[.09,.53,.12],[1,1,1],[0,PI/2,.35],{noLine:true});
+  [-.26,.26].forEach(z=>tube([.19,.44,z],[.13,.65,z],.013,C.steel,g));tube([.13,.65,-.26],[.13,.65,.26],.013,C.steel,g);
+  part(new THREE.BoxGeometry(.008,.2,.5),'#CFEFF2',g,[.16,.545,0],[1,1,1],[0,0,.28],{flat:1,op:.45,keep:1});
+  [.73,-.73].forEach(x=>part(rbox(.06,.06,.64,.028),C.steel,g,[x,.23,0]));
+  [-.2,.2].forEach(z=>{part(sph(.06),'#FFF3C4',g,[.69,.37,z],[.7,1,1]);part(sph(.035),'#E7754F',g,[-.705,.37,z*1.1],[.6,1,1],[0,0,0],{noLine:true});});
+  part(rbox(.03,.07,.22,.014),C.steel,g,[.71,.33,0],[1,1,1],[0,0,0],{noLine:true});
+  [-1,1].forEach(sd=>{const z=.303*sd;
+    [.44,-.44].forEach(x=>part(new THREE.TorusGeometry(.185,.02,6,18,PI),C.steel,g,[x,.17,z],[1,1,1.2],[0,0,0],{noLine:true}));
+    tube([-.24,.22,z],[-.24,.42,z],.005,C.ink,g,{noLine:true});tube([.17,.22,z],[.17,.42,z],.005,C.ink,g,{noLine:true});
+    part(rbox(.06,.014,.014,.005),C.steel,g,[-.16,.37,z+.004*sd],[1,1,1],[0,0,0],{noLine:true});
+    tube([.2,.44,.27*sd],[.22,.5,.33*sd],.007,C.steel,g,{noLine:true});part(sph(.032),C.steel,g,[.22,.51,.34*sd],[.5,1,1]);
+    part(new THREE.TorusGeometry(.058,.012,6,16),C.steel,g,[.7,.37,.2*sd],[1,1,1],[0,PI/2,0],{noLine:true});});
+  for(let i=0;i<5;i++)part(rbox(.014,.075,.016,.005),C.ink,g,[.728,.33,-.08+i*.04],[1,1,1],[0,0,0],{noLine:true});
+  part(rbox(.5,.008,.06,.003),C.cream,g,[.42,.482,0],[1,1,1],[0,0,0],{noLine:true});part(sph(.02),C.gold,g,[.66,.49,0],[1.6,1,1]);
+  part(rbox(.06,.06,.48,.02),M,g,[.15,.455,0]);
+  part(rbox(.19,.1,.14,.025),C.wicker,g,[-.48,.52,0]);part(new THREE.TorusGeometry(.055,.009,6,14,PI),C.wood,g,[-.48,.57,0],[1,1,1],[0,0,0],{noLine:true});
+  part(rbox(.2,.012,.15,.005),'#E7A6A0',g,[-.48,.575,0],[1,1,1],[0,.2,0],{noLine:true});
+  part(rbox(.012,.05,.16,.004),C.cream,g,[-.765,.27,0],[1,1,1],[0,0,0],{noLine:true});tube([-.7,.19,.18],[-.8,.19,.18],.016,C.steel,g);},
+sail(g,world){
+  hull(g,.64,.25,.25,M);
+  const ms0=new THREE.Group();ms0.position.x=.06;ms0.rotation.y=world?.5:0;g.add(ms0);const ms=new THREE.Group();ms.position.x=-.06;ms0.add(ms);/* the mainsail and boom swing out in the world so Kip can sit at the stern */
+  tube([.06,.2,0],[.06,1.3,0],.018,C.wood,g);tube([.06,.38,0],[-.52,.38,0],.014,C.wood,ms);
+  const xe=y=>.04-.54*(1.22-y)/.8;
+  for(let i=0;i<5;i++){const y0=.42+i*.16,y1=y0+.16,s=new THREE.Shape();s.moveTo(.04,y0);s.lineTo(xe(y0),y0);s.lineTo(xe(y1),y1);s.lineTo(.04,y1);
+    part(new THREE.ShapeGeometry(s),i%2?skin(C.cream):M,ms,[0,0,0],[1,1,1],[0,0,0],{noLine:true});}
+  const j=new THREE.Shape();j.moveTo(.09,1.12);j.lineTo(.09,.36);j.lineTo(.58,.31);part(new THREE.ShapeGeometry(j),skin(C.cream),g,[0,0,0],[1,1,1],[0,0,0],{noLine:true});
+  tube([.09,1.12,0],[.58,.31,0],.006,C.wood,g,{noLine:true});tube([.04,1.22,0],[-.5,.42,0],.006,C.wood,ms,{noLine:true});
+  const f=new THREE.Shape();f.moveTo(.06,1.3);f.lineTo(.06,1.22);f.lineTo(-.1,1.26);part(new THREE.ShapeGeometry(f),M,g,[0,0,0],[1,1,1],[0,0,0],{noLine:true});
+  part(rbox(.2,.05,.3,.02),C.wood,g,[-.3,.27,0]);part(rbox(.035,.16,.02,.008),C.wood,g,[-.63,.2,0]);
+  [-1,1].forEach(sd=>{porthole(g,.2,.165,.226*sd);porthole(g,-.05,.165,.238*sd);porthole(g,-.3,.165,.212*sd);});
+  tube([-.62,.3,0],[-.42,.35,.04],.011,C.wood,g);part(sph(.018),C.gold,g,[-.42,.35,.04]);
+  part(rbox(.16,.03,.26,.012),M,g,[-.3,.305,0]);
+  part(new THREE.TorusGeometry(.045,.014,6,16),C.cream,g,[.33,.275,.07],[1,1,1],[PI/2,0,0]);part(new THREE.TorusGeometry(.028,.012,6,14),C.cream,g,[.33,.295,.07],[1,1,1],[PI/2,0,0],{noLine:true});
+  part(sph(.026),C.gold,g,[.06,1.31,0]);
+  for(let i=0;i<4;i++)part(new THREE.TorusGeometry(.05,.016,6,8,PI/2),i%2?toon(C.cream):M,g,[-.12,.33,-.13],[1,1,1],[.5,0,i*PI/2],{noLine:i%2});
+  part(rbox(.11,.08,.09,.02),C.sea,g,[-.1,.31,.1]);part(rbox(.115,.02,.095,.008),C.cream,g,[-.1,.355,.1],[1,1,1],[0,0,0],{noLine:true});
+  [.52,.42].forEach((x,i)=>tube([x,.26,-.1+i*.03],[x,.36,-.1+i*.03],.006,C.steel,g,{noLine:true}));tube([.52,.36,-.1],[.42,.36,-.07],.006,C.steel,g,{noLine:true});
+  for(let i=1;i<5;i++){const y=.42+i*.16;tube([.04,y,0],[xe(y),y,0],.004,C.wood,ms,{noLine:true});}},
+coffeeboat(g){
+  hull(g,.76,.27,.38,M);
+  part(rbox(.52,.2,.2,.03),C.sage,g,[0,.37,.06]);part(rbox(.57,.03,.25,.012),C.cream,g,[0,.485,.06]);
+  part(rbox(.15,.13,.11,.025),C.steel,g,[-.14,.565,.05]);part(sph(.018),C.gold,g,[-.14,.59,.11],[1,1,1],[0,0,0],{noLine:true});
+  [.06,.15,.105].forEach((x,i)=>part(new THREE.CylinderGeometry(.026,.02,.05,12),C.cream,g,[x,i<2?.525:.575,.08]));
+  [[-.32,-.2],[.32,-.2],[-.32,.24],[.32,.24]].forEach(v=>tube([v[0],.25,v[1]],[v[0],v[1]<0?.95:.86,v[1]],.014,C.wood,g));
+  const aw=new THREE.Group();aw.position.set(0,.92,.02);aw.rotation.x=.2;g.add(aw);
+  for(let i=0;i<6;i++)part(rbox(.128,.024,.6,.01),i%2?toon(C.cream):M,aw,[-.32+i*.128,0,0]);
+  for(let i=0;i<7;i++)part(sph(.02),C.lamp,g,[-.33+i*.11,.82-Math.sin(i/6*PI)*.03,.3],[1,1,1],[0,0,0],{flat:1});
+  for(let i=0;i<4;i++)part(new THREE.TorusGeometry(.07,.024,8,8,PI/2),i%2?toon(C.cream):M,g,[.5,.33,.27],[1,1,1],[0,.5,i*PI/2],{noLine:i%2});
+  part(rbox(.13,.17,.016,.006),C.ink,g,[-.47,.4,.14],[1,1,1],[-.2,-.5,0]);part(rbox(.07,.012,.004,.001),C.cream,g,[-.466,.42,.151],[1,1,1],[-.2,-.5,0],{noLine:true});
+  part(new THREE.CylinderGeometry(.05,.05,.14,12),C.wood,g,[.42,.34,-.1]);part(new THREE.CylinderGeometry(.065,.065,.025,14),C.cream,g,[.42,.42,-.1]);
+  for(let i=0;i<6;i++)part(sph(),i%2?toon(C.cream):M,aw,[-.32+i*.128,-.022,.3],[.064,.05,.012]);
+  part(new THREE.CylinderGeometry(.1,.1,.014,18),M,aw,[0,.03,-.12]);part(new THREE.CylinderGeometry(.075,.055,.11,16),C.cream,aw,[0,.09,-.12]);
+  part(new THREE.TorusGeometry(.034,.012,6,14),C.cream,aw,[.085,.09,-.12]);part(new THREE.CylinderGeometry(.062,.062,.006,16),'#6B4A33',aw,[0,.146,-.12],[1,1,1],[0,0,0],{noLine:true});
+  [0,1,2].forEach(i=>part(sph(.022),'#FFFDF6',aw,[(i-1)*.03,.22+i*.05,-.12],[1,1,1],[0,0,0],{flat:1,op:.75,keep:1,name:'steam'}));
+  part(new THREE.CylinderGeometry(.06,.06,.008,14),C.cream,g,[.2,.504,.01],[1,1,1],[0,0,0],{noLine:true});
+  [[.18,.02],[.225,0],[.2,-.03]].forEach(v=>{part(rbox(.036,.03,.036,.006),'#6B4A33',g,[v[0],.523,v[1]]);part(rbox(.03,.006,.03,.002),'#FFFDF6',g,[v[0],.54,v[1]],[1,1,1],[0,0,0],{noLine:true});});
+  for(let i=0;i<7;i++){const t=new THREE.Shape();t.moveTo(-.035,0);t.lineTo(.035,0);t.lineTo(0,-.08);part(new THREE.ShapeGeometry(t),[M,skin(C.cream),skin(C.sage)][i%3],g,[-.27+i*.09,.84-Math.sin(i/6*PI)*.04,-.2],[1,1,1],[0,0,0],{noLine:true});}
+  [-1,1].forEach(sd=>{porthole(g,.3,.17,.33*sd);porthole(g,-.3,.17,.33*sd);porthole(g,0,.17,.362*sd);});
+  part(new THREE.CylinderGeometry(.05,.036,.07,12),'#C97B4A',g,[.6,.31,0]);[[0,.4,0],[.035,.38,.02],[-.03,.385,-.02]].forEach(v=>part(sph(.04),'#7A9A78',g,[.6+v[0],v[1],v[2]]));
+  [-.07,.07].forEach(x=>{part(new THREE.CylinderGeometry(.008,.008,.1,6),C.wood,g,[x+.05,.32,.26],[1,1,1],[0,0,0],{noLine:true});part(new THREE.CylinderGeometry(.04,.04,.018,12),M,g,[x+.05,.375,.26]);});
+  part(rbox(.09,.006,.004,.001),C.cream,g,[-.463,.39,.156],[1,1,1],[-.2,-.5,0],{noLine:true});part(rbox(.05,.006,.004,.001),C.cream,g,[-.46,.362,.161],[1,1,1],[-.2,-.5,0],{noLine:true});},
+// ---- Beach shack set, one piece each (origin at the piece's foot) ----
+ds1(g){/* deck chair */ const ch=new THREE.Group();ch.rotation.y=.4;g.add(ch);
+  [-.17,.17].forEach(z=>{tube([-.22,.02,z],[.14,.56,z],.014,C.wood,ch);tube([.2,.02,z],[-.12,.34,z],.014,C.wood,ch);});
+  tube([.14,.56,-.17],[.14,.56,.17],.012,C.wood,ch);tube([-.22,.02,-.17],[-.22,.02,.17],.012,C.wood,ch);tube([-.12,.34,-.17],[-.12,.34,.17],.012,C.wood,ch);
+  [[.07,.39,1.18,.38],[-.06,.28,-.785,.18]].forEach(v=>{const cv=new THREE.Group();cv.position.set(v[0],v[1],0);cv.rotation.z=v[2];ch.add(cv);
+    for(let i=0;i<5;i++)part(rbox(v[3],.014,.064,.005),i%2?toon(C.cream):M,cv,[0,0,-.128+i*.064]);});},
+ds2(g){/* straw umbrella */ tube([0,0,0],[0,1,0],.02,C.wood,g);
+  part(new THREE.ConeGeometry(.56,.14,16,1,true),'#CFA95E',g,[0,.9,0],[1,1,1],[0,0,0],{two:1});part(new THREE.ConeGeometry(.5,.3,16),C.straw,g,[0,1.02,0]);
+  for(let i=0;i<8;i++){const a=i*PI/4;tube([0,1.17,0],[Math.cos(a)*.5,.875,Math.sin(a)*.5],.006,'#B98F45',g,{noLine:true});}
+  part(sph(.03),C.wood,g,[0,1.19,0]);},
+ds3(g){/* surfboard */ part(sph(),M,g,[0,.5,0],[.1,.5,.022],[.05,.3,-.12]);part(sph(),C.cream,g,[0,.5,0],[.022,.5,.025],[.05,.3,-.12],{noLine:true});
+  part(sph(),C.gold,g,[0,.5,0],[.06,.06,.024],[.05,.3,-.12],{noLine:true});},
+ds4(g){/* hammock between two posts */ tube([-.4,0,.06],[-.4,.58,.06],.022,C.wood,g);tube([.4,0,-.06],[.4,.58,-.06],.022,C.wood,g);
+  const hm=new THREE.Group();hm.position.set(0,.54,0);hm.rotation.y=.149;g.add(hm);
+  part(hullG(),C.cream,hm,[0,-.04,0],[.31,.17,.13],[0,0,0],{two:1});
+  [-1,1].forEach(sd=>{tube([.4*sd,.04,0],[.29*sd,-.05,0],.008,C.wood,hm,{noLine:true});tube([.4*sd,.04,0],[.26*sd,-.06,.06],.006,C.wood,hm,{noLine:true});tube([.4*sd,.04,0],[.26*sd,-.06,-.06],.006,C.wood,hm,{noLine:true});});
+  [-.18,-.06,.06,.18].forEach(x=>{const k=Math.sqrt(1-(x/.31)*(x/.31)),tg=new THREE.TorusGeometry(1,.09,6,14,PI);tg.rotateZ(PI);part(tg,M,hm,[x,-.04,0],[.135*k,.176*k,.28],[0,PI/2,0],{noLine:true});});
+  part(sph(),M,hm,[-.17,-.07,0],[.075,.035,.07]);},
+ds5(g){/* beach ball */ for(let i=0;i<6;i++)part(new THREE.SphereGeometry(.11,6,12,i*PI/3,PI/3),[M,toon(C.cream),toon(C.gold)][i%3],g,[0,.11,0],[1,1,1],[.4,0,.3],{noLine:true});outline(g,sph(.11),[0,.11,0]);},
+ds6(g){/* bucket and spade */ part(new THREE.CylinderGeometry(.065,.048,.1,14),C.gold,g,[-.05,.05,.05]);part(new THREE.TorusGeometry(.06,.007,6,14,PI),C.cream,g,[-.05,.1,.05],[1,1,1],[0,.6,0],{noLine:true});
+  tube([.05,0,-.05],[.09,.2,-.08],.008,C.wood,g);part(rbox(.05,.07,.012,.005),C.brick,g,[.095,.23,-.082],[1,1,1],[0,0,-.2]);},
+ds7(g){/* side table with a drink */ part(new THREE.CylinderGeometry(.1,.1,.016,14),C.wood,g,[0,.2,0]);tube([0,0,0],[0,.2,0],.014,C.wood,g);
+  part(new THREE.CylinderGeometry(.03,.024,.07,12),'#FBD9A0',g,[0,.245,0]);tube([0,.24,0],[.03,.33,.01],.004,C.brick,g,{noLine:true});part(sph(.018),'#E7754F',g,[-.025,.285,0],[1,1,.3],[0,0,0],{noLine:true});},
+p5(g){
+  part(rbox(.72,.32,.46,.05),C.wood,g,[0,.19,0]);
+  [.06,.33].forEach(y=>part(rbox(.74,.05,.48,.02),C.gold,g,[0,y,0]));[-.23,.23].forEach(x=>part(rbox(.07,.33,.48,.02),C.gold,g,[x,.19,0],[1,1,1],[0,0,0],{noLine:true}));
+  part(rbox(.1,.12,.04,.015),C.gold,g,[0,.27,.235]);part(sph(.016),C.ink,g,[0,.26,.258],[1,1.4,.5],[0,0,0],{flat:1});
+  const lid=new THREE.Group();lid.position.set(0,.36,-.23);lid.rotation.x=-1.15;g.add(lid);
+  part(rbox(.72,.16,.46,.075),C.wood,lid,[0,.08,.23]);[-.23,.23].forEach(x=>part(rbox(.07,.17,.48,.075),C.gold,lid,[x,.08,.23],[1,1,1],[0,0,0],{noLine:true}));
+  const pos=[[-.22,.42,.06],[0,.44,.1],[.22,.42,.05],[-.1,.44,-.08],[.13,.44,-.1],[-.25,.42,-.1],[.26,.41,-.08],[-.1,.5,.02],[.12,.5,.03],[-.56,.09,.3],[.52,.09,.36],[.64,.07,.08],[-.4,.06,.45]];
+  pos.forEach((p,i)=>gem(g,.075+(i%4)*.012,i%3,p,[i<9?(i%3-1)*.5:2.2+i,i*1.3,(i%2-.5)*.7]));
+  gem(g,.15,0,[.02,.72,0],[.25,0,.1],{keep:1,name:'hero'});
+  [-.115,.115].forEach(x=>part(rbox(.006,.2,.466,.002),C.ink,g,[x,.195,0],[1,1,1],[0,0,0],{noLine:true}));
+  [-.23,.23].forEach(x=>[.06,.33].forEach(y=>[-1,1].forEach(sd=>part(sph(.02),'#F6D36B',g,[x,y,.243*sd],[1,1,.6],[0,0,0],{noLine:true}))));
+  [-1,1].forEach(sd=>part(new THREE.TorusGeometry(.055,.013,6,14,PI),C.gold,g,[.372*sd,.21,0],[1,1,1],[0,PI/2,PI]));
+  part(rbox(.64,.02,.38,.008),'#B5504A',lid,[0,.004,.23],[1,1,1],[0,0,0],{noLine:true});
+  part(rbox(.66,.03,.4,.01),'#3A2A24',g,[0,.345,0],[1,1,1],[0,0,0],{noLine:true});
+  [[-.32,.72,.1],[.3,.8,0],[.02,1,-.02],[.55,.28,.35],[-.5,.3,.3],[-.2,.95,.05]].forEach(p=>part(new THREE.OctahedronGeometry(.03),'#FFFDF6',g,p,[1,1.8,1],[0,0,0],{flat:1,keep:1,name:'spark'}));}};
+// default colour, scale to the garage's model units (the old Blender models' size), boat waterline (lab units)
+const DEF={cruiser:[C.sage,1.25],scooter:[C.sea,1.22],conv:[C.brick,1.85],sail:[C.brick,1.6,.1],coffeeboat:[C.brick,1.56,.1],p5:[null,1.2],
+  ds1:[C.sea,1.25],ds2:[C.sea,1.25],ds3:[C.sea,1.25],ds4:[C.sea,1.25],ds5:[C.sea,1.25],ds6:[C.sea,1.25],ds7:[C.sea,1.25]};
+// ---- bake: merge every part into a few meshes ----
+function bake(root){root.updateMatrixWorld(true);const B={},col=new THREE.Color(),nm=new THREE.Matrix3(),v=new V3(),n=new V3();
+  const put=(k,geo,mw,c)=>{const b=B[k]||(B[k]={p:[],n:[],c:[]}),g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position,N=g.attributes.normal;nm.getNormalMatrix(mw);if(c)col.set(c);
+    const lit=k!=='flat'&&k!=='flatT';if(c&&lit)col.multiplyScalar(LIT);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(mw);b.p.push(v.x,v.y,v.z);n.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();b.n.push(n.x,n.y,n.z);if(c)b.c.push(col.r,col.g,col.b);else b.c.push(1,1,1);}};
+  const gone=[],keep=[];root.traverse(m=>{if(!m.isMesh||!m.userData.gl)return;const u=m.userData.gl;
+    if(u.keep){keep.push(m);return;}gone.push(m);
+    if(u.kind==='lineonly'){put('line',m.geometry,m.matrixWorld);return;}
+    put(u.kind,m.geometry,m.matrixWorld,u.col);
+    if(u.kind==='gem'){const mw=m.matrixWorld.clone().multiply(new THREE.Matrix4().makeScale(1.09,1.09,1.09));put('gemline',m.geometry,mw);}
+    else if(u.line)put('line',m.geometry,m.matrixWorld);});
+  keep.forEach(m=>{const u=m.userData.gl;m.name=u.name||'';
+    if(u.kind==='gem'){m.material=MAT.gem;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,c=new Float32Array(g.attributes.position.count*3);litC(u.col,col);for(let i=0;i<c.length;i+=3){c[i]=col.r;c[i+1]=col.g;c[i+2]=col.b;}g.setAttribute('color',new THREE.BufferAttribute(c,3));m.geometry=g;
+      const l=new THREE.Mesh(g,MAT.gemline);l.scale.setScalar(1.09);m.add(l);}
+    else{m.material=new THREE.MeshBasicMaterial({color:new THREE.Color(u.col),transparent:!!u.op,opacity:u.op||1,depthWrite:!u.op});if(u.op)m.renderOrder=2;}});
+  gone.forEach(m=>m.parent.remove(m));
+  Object.keys(B).forEach(k=>{const b=B[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
+    if(k!=='line'&&k!=='gemline'&&k!=='skin')g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
+    const m=new THREE.Mesh(g,k==='skin'?null:MAT[k]);m.name='gl_'+k;m.castShadow=k!=='line'&&k!=='gemline'&&k!=='flat';root.add(m);});
+  return root;}
+const TPL={};
+function tpl(id,world){const k=id+(world?'@w':'');if(TPL[k])return TPL[k];const g=new THREE.Group();BUILD[id](g,world);bake(g);return TPL[k]=g;}
+function make(id,colour,world){const d=DEF[id];if(!d)return null;const inner=tpl(id,world&&id==='sail').clone(true),root=new THREE.Group();inner.scale.setScalar(d[1]);root.add(inner);
+  const sk=inner.getObjectByName('gl_skin');if(sk)sk.material=new THREE.MeshToonMaterial({color:litC(colour||d[0]||'#ffffff',new THREE.Color()),gradientMap:gm,side:THREE.DoubleSide});
+  root.userData.gemlook=id;root.userData.anim=[];inner.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;if(o.name==='spark'||o.name==='hero'||o.name==='steam'||o.name==='glow')root.userData.anim.push(o);});root.__islKeep=1;root.__pxSkip=1;return root;}
+function setSkin(root,colour){const sk=root.getObjectByName('gl_skin');if(sk&&colour)litC(colour,sk.material.color);}
+// sparkles twinkle, the big gem turns, steam puffs; the scooter's under-deck glow shows only after dark (night 0..1; pass 1 in the showroom)
+function tick(root,t,night){const A=root&&root.userData.anim;if(!A)return;A.forEach((o,i)=>{
+  if(o.name==='spark'){const k=Math.max(0,Math.sin(t*2.4+i*1.7));o.scale.setScalar(.2+k);o.rotation.y=t;}
+  else if(o.name==='steam'){const k=Math.max(0,Math.sin(t*2.4+i*1.7));o.scale.setScalar(.7+k*.5);}
+  else if(o.name==='hero'){o.rotation.y=t*.8;o.position.y=.72+Math.sin(t*1.8)*.02;}
+  else if(o.name==='glow'){o.visible=(night==null?1:night)>.35;}});}
+const SKINS=[['brick','#C8553D','Brick red'],['sea','#4F7F8C','Sea blue'],['sage','#8FA98A','Sage green'],['mustard','#D99A2B','Mustard'],['coral','#E7A6A0','Coral pink']];
+// where the beach pieces stand when shown together (lab layout, lab units): [x, z]
+// a gem boat ready for the sea: bow +x, waterline at y 0, Kip's spot (stern seat / behind the counter) at the origin
+const BOATW={sail:{s:2.15,x:.36,z:0,deck:.52},coffeeboat:{s:2.1,x:0,z:.22,deck:.56}};
+function boat(id,colour){const w=BOATW[id],m=make(id,colour,true);if(!w||!m)return null;const k=DEF[id][1]*w.s;m.scale.setScalar(w.s);m.position.set(w.x*k,-DEF[id][2]*k,w.z*k);const g=new THREE.Group();g.add(m);g.userData.gem=m;g.__islKeep=1;return g;}
+const LAYOUT={ds1:[-.05,.42],ds2:[.5,-.05],ds3:[.92,.1],ds4:[-.5,-.56],ds5:[.42,.7],ds6:[-.45,.1],ds7:[-.42,.62]};
+return{has:id=>!!DEF[id],make,boat,BOATW,setSkin,tick,SKINS,LAYOUT,DEF,col:id=>DEF[id]&&DEF[id][0],wl:id=>DEF[id]&&DEF[id][2]?DEF[id][2]*DEF[id][1]:0,scale:id=>DEF[id]?DEF[id][1]:1};
+}catch(e){console.warn('gemlook',e);return null;}})();
+window.GEMLOOK=GEMLOOK;
 // ---------- Kip's Garage & Shop (Look Lab ?garage / #garage; Paul, 13 Dec 2026: 'ทำเลย เอาเข้าเกมทั้งหมดยกเว้นแต่งตัว') ----------
 // Round 1 of the gem shop (design doc claude/quokka-cafe-diamond-shop.md, preview artifact RNF2YKLswYEA89nYS61EHv):
 // a showroom on the game's renderer (like Kip's Style Studio: overlay 'gar', the main loop in part 069 rests) with tabs
@@ -24267,14 +24514,15 @@ function readGLB(buf,car){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0
   (json.scenes[json.scene||0].nodes||[]).forEach(n=>node(n,root));root.traverse(o=>{o.__islKeep=1;o.__pxSkip=1;});return root;}
 const CACHE={},CARS_GLASS={van:1,vanshell:1,conv:1,fourwd:1,hatch:1,camperute:1,utetrailer:1};
 function load(id){return CACHE[id]||(CACHE[id]=fetch(BASE+id+'.glb').then(r=>{if(!r.ok)throw new Error(id+' '+r.status);return r.arrayBuffer();}).then(b=>readGLB(b,CARS_GLASS[id])));}
-function inst(id,skin,skin2){return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
+const GL=typeof GEMLOOK!=='undefined'&&GEMLOOK?GEMLOOK:null;/* part 188-gemlook: cruiser, scooter, conv, sail, coffeeboat, ds1..ds7 and p5 are sculpted in code, no GLB */
+function inst(id,skin,skin2){if(GL&&GL.has(id))return Promise.resolve(GL.make(id,skin));return load(id).then(g=>{const c=g.clone(true);if(skin||skin2)c.traverse(o=>{if(!o.isMesh||!o.material||o.userData.ink)return;if(skin&&o.userData.body)o.material=TM(skin);else if(skin2&&skin2.w&&o.material===TM(PAL.White))o.material=TM(skin2.w);else if(skin2&&skin2.r&&o.material===TM(PAL.Cream))o.material=TM(skin2.r);});return c;});}
 GAR.load=load;GAR.inst=inst;
 // ---------- what is for sale ----------
 const RIDES=[
  {id:'bike',name:'Island bike',col:'#e8584a',free:1,d:'Kip’s own bike from day one: rack, mudguards, bell and a light.'},
  {id:'ebike',name:'E-bike',col:'#1aa6a0',coin:600,d:'Battery, hub motor and a little screen. About a third faster than the island bike.'},
- {id:'cruiser',name:'Vintage cruiser',col:'#8fc4a8',gem:350,d:'White-wall tyres, chrome mudguards and a wicker basket with a tiny quokka in it.'},
- {id:'scooter',name:'E-scooter',col:'#f2c14e',gem:450,d:'Stand up and glide. Lights under the deck at night.'},
+ {id:'cruiser',name:'Vintage basket bike',col:'#8FA98A',gem:350,fast:1,d:'A hand-painted vintage bike: wicker basket with a tiny quokka and flowers, brass bell and a timber saddle. Rides 2.3 times walking speed.'},
+ {id:'scooter',name:'E-scooter',col:'#4F7F8C',gem:450,fast:1,d:'Stand up and glide at 2.3 times walking speed. The deck glows underneath after dark.'},
  {id:'cargo',name:'Coffee cargo bike',col:'#5a7fc2',gem:550,d:'A coffee cart up front with a striped umbrella. Looks only: no selling on the road.'},
  {id:'tandem',name:'Tandem bike',col:'#e98fb0',gem:600,d:'A bike for two, flowers on the frame.'},
  {id:'quad',name:'Quad bike',col:'#d9772f',gem:650,d:'Rides in Brick Town, Brick Outpost and the Lancelin dunes. On Rottnest Kip takes his bike.'},
@@ -24283,7 +24531,7 @@ const RIDES=[
 RIDES.forEach(r=>r.kind='ride');
 const CARSL=[
  {id:'van',name:'Kip’s camper van',col:'#e3c27e',coin:5000,story:1,d:'Bought in the story (chapter 11) at the Victoria Park dealer for 5,000 coins. Decorate the bedroom inside.'},
- {id:'conv',name:'Vintage convertible',col:'#45b0c2',gem:800,d:'Top down, chrome trim and little tail fins. Drives like the Wren City Hatch.'},
+ {id:'conv',name:'Vintage convertible',col:'#C8553D',gem:800,d:'Top down, white-wall tyres, chrome bumpers, little tail fins and a picnic basket on the boot. Drives like the Wren City Hatch on the mainland once the mainland roads open.'},
  {id:'fourwd',name:'Camping 4WD',col:'#d9b26b',gem:900,d:'Big tyres, bull bar and a surfboard on the roof rack. Drives like the Wren City Hatch.'},
  {id:'hatch',name:'Little round hatch',col:'#c8323a',gem:750,d:'A tiny two-door with a white roof, round headlights, bonnet stripes and a roof rack. Drives like the Wren City Hatch.'},
  {id:'camperute',name:'Camper ute',col:'#3f7f5f',gem:950,d:'A ute with a slide-on camper on the tray: bed over the cab, solar panel, awning and a water tank. Drives like the Wren City Hatch.'},
@@ -24313,12 +24561,12 @@ const INT=[{id:'int_wood',name:'Dad’s timber bedroom',free:1},{id:'int_beach',
 const BOATSL=[
  {id:'row',name:'Timber row boat',gem:300,d:'Oars, rope and a life jacket. Handles like the Fishing boat.'},
  {id:'kayak',name:'Two-seat kayak',gem:450,d:'Paddle with a friend. Handles like the Fishing boat.'},
- {id:'sail',name:'Striped sailboat',gem:600,d:'Red-striped sails and a jib. Handles like the Fishing boat.'},
+ {id:'sail',name:'Striped sailboat',col:'#C8553D',gem:600,live:1,d:'Striped mainsail, a jib, portholes and a life ring. Take it out from the Main Jetty; it handles like the Fishing boat.'},
  {id:'glass',name:'Glass-bottom boat',gem:700,d:'See the fish under the boat. Handles like the Fishing boat.'},
- {id:'coffeeboat',name:'Floating café boat',col:'#5a7fc2',gem:750,d:'Coffee counter, bunting and fenders. Looks only. Handles like the Fishing boat.'}];
+ {id:'coffeeboat',name:'Floating café boat',col:'#C8553D',gem:750,live:1,d:'A coffee counter under a striped awning with a giant cup on top, bunting and string lights. Looks only (no selling at sea). Take it out from the Main Jetty; it handles like the Fishing boat.'}];
 const SETS=[
  {id:'dx',name:'Summer Christmas',gem:400,parts:[['dx1','Shell-decorated pine'],['dx2','Shopfront string lights'],['dx3','Stockings on the counter'],['dx4','Star umbrella']],note:'December only'},
- {id:'ds',name:'Beach shack',gem:350,parts:[['ds1','Deck chair'],['ds2','Straw umbrella'],['ds3','Surfboard by the wall'],['ds4','Hammock']]},
+ {id:'ds',name:'Beach shack',gem:350,parts:[['ds1','Striped deck chair'],['ds2','Straw umbrella'],['ds3','Surfboard'],['ds4','Hammock'],['ds5','Beach ball'],['ds6','Bucket and spade'],['ds7','Side table with a drink']]},
  {id:'dw',name:'Wildflower garden',gem:400,parts:[['dw1','Wildflower pot'],['dw2','Garden arch'],['dw3','Painted bench'],['dw4','Chalk sign']]}];
 if(typeof DECOKIT!=='undefined'&&DECOKIT.PACKS&&DECOKIT.PACKS.thai)SETS.push({id:'pk_thai',name:DECOKIT.PACKS.thai.n,gem:400,dk:DECOKIT.PACKS.thai.items,note:'Was A$2.99; now 400 gems in the gem shop'});
 /* Deco Shop pieces in the Decor tab (Paul, 14 Dec 2026: gem decor sets first, then the other Deco Shop pieces, bought with coins into storage) */
@@ -24336,24 +24584,32 @@ const G0=()=>S.garage||(S.garage={look:'bike',int:'int_wood',own:{}});
 const GEM_LINKS={p1:'https://buy.stripe.com/28E5kD8JC8EKfSl2ZIcwg02',p2:'https://buy.stripe.com/4gM4gze3W1cidKdfMucwg03',p3:'https://buy.stripe.com/bJe5kDf807AGbC543Mcwg04',p4:'https://buy.stripe.com/28E8wP7Fy08e9tXeIqcwg05',p5:'https://buy.stripe.com/6oU7sL6Bu08e49DgQycwg06',pw:'https://buy.stripe.com/8x24gz2le3kqbC58k2cwg07'};/* Stripe Payment Link URLs (https://buy.stripe.com/...), filled in once Paul makes them */
 const ME=()=>{try{return AUTH.me||null;}catch(e){return null;}},SIGNED=()=>{try{return !!(AUTH.s&&AUTH.user&&AUTH.user.id);}catch(e){return false;}};
 const gemBal=()=>{const m=ME();return m&&m.gems||0;},srvOwn=k=>{const m=ME();return !!(m&&m.owned&&m.owned[k]);};
-const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='car'?'car_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
+const gKey=(tab,id)=>tab==='ride'?'ride_'+id:tab==='car'?'car_'+id:tab==='boat'?'boat_'+id:tab==='deco'?'set_'+(id==='pk_thai'?'thai':id):null;
+/* Hand-painted skins (Paul, 14 Dec 2026): five colours, 120 gems each, for vehicles, cars and boats. One purchase (server item skin_<name>) unlocks that colour on every one of them.
+   The 14 plain colours stay free. A paid colour shows in the world only while the server says it is owned. */
+const PSKIN=(GL?GL.SKINS:[]).map(([k,c,n])=>({k,c,n,gem:120})),pskinBy=c=>PSKIN.find(p=>p.c.toLowerCase()===String(c||'').toLowerCase());
+const skinOf=it=>{const c=(G0().skin||{})[it.id],p=c&&String(c).toLowerCase()!==String(it.col||'').toLowerCase()&&pskinBy(c);return c&&(!p||srvOwn('skin_'+p.k))?c:it.col;};
+const allIt=id=>RIDES.concat(CARSL,BOATSL).find(r=>r.id===id);GAR.skinFor=id=>{const it=allIt(id);return it?skinOf(it):null;};
 const signIn=why=>{toast(why||'Sign in with Google first: your gems are kept on your account.',3);setTimeout(()=>{try{close();openAcct();}catch(e){}},400);};
 async function refreshMe(){try{if(SIGNED())await authRefreshMe();}catch(e){}syncOwned();if(GAR.open)drawAll();}
-function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;});}catch(e){}}
+/* gem decor sets follow the server (qc_me owned) only: a set the account does not own is taken back out of the local save */
+function syncOwned(){try{S.cafePacks=S.cafePacks||{};['dx','ds','dw','thai'].forEach(k=>{if(srvOwn('set_'+k))S.cafePacks[k]=1;else delete S.cafePacks[k];});}catch(e){}}
 setInterval(syncOwned,3000);
 let pollT=0;function poll(before){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;await refreshMe();if(gemBal()>before){clearInterval(pollT);toast('💎 '+(gemBal()-before).toLocaleString()+' gems added. Thank you!',3.2);}else if(n>45)clearInterval(pollT);},4000);}
-async function spend(tab,it){const k=gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
+async function spend(tab,it){const k=it.key||gKey(tab,it.id);if(!k)return;if(!SIGNED()){signIn();return;}
   if(gemBal()<it.gem){toast('Not enough gems yet: '+it.name+' costs '+it.gem+'.',2.6);GAR.tab='gem';sel=GEMP[2];drawAll();stage();return;}
   try{const j=await acRpc('qc_gem_spend',{p_item:k});
-    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}else if(tab==='car'){}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':'!'),2.8);}
+    if(j&&j.ok){AUTH.me=AUTH.me||{};AUTH.me.gems=j.gems;AUTH.me.owned=j.owned;syncOwned();if(tab==='ride'){G0().look=it.id;GAR.trial=null;}else if(tab==='skin'&&sel){const g=G0();(g.skin||(g.skin={}))[sel.id]=it.c;GAR.pv=null;rideReset();}try{save();}catch(e){}toast((j.already?'Already yours: ':'Bought ')+it.name+(tab==='deco'?'. Place it from the Café Builder.':tab==='boat'?'. Take it out at the Main Jetty: talk to Gus.':'!'),3);}
     else toast(j&&j.reason==='gems'?'Not enough gems.':j&&j.reason==='signin'?'Please sign in again.':'Could not buy that right now.',2.6);}
-  catch(e){toast('The shop could not be reached. Try again soon.',2.6);}drawAll();}
+  catch(e){toast('The shop could not be reached. Try again soon.',2.6);}drawAll();if(tab==='skin')stage();}
 function buyPack(it){const url=GEM_LINKS[it.id];if(!url)return;if(!SIGNED()){signIn('Sign in with Google first so the gems land on your account.');return;}
   const u=AUTH.user,q='client_reference_id='+encodeURIComponent(u.id)+(u.email?'&prefilled_email='+encodeURIComponent(u.email):'');
   let w=null;try{w=window.open(url+(url.includes('?')?'&':'?')+q,'_blank');if(w)w.opener=null;}catch(e){}if(!w)location.href=url+(url.includes('?')?'&':'?')+q;
   toast('Finish paying in the new tab. Your gems arrive here a few seconds after.',3.4);poll(gemBal());}
 addEventListener('focus',()=>{if(GAR.open)refreshMe();});
-const ownsRide=id=>id==='bike'?!!S.ownBike:id==='ebike'?S.ownBike==='ebike':(!!G0().own[id]||srvOwn('ride_'+id));
+const boatReset=()=>{try{if(BOAT.kind&&BOATS.gem&&BOATS.gem[BOAT.kind]&&!BOAT.on)BOATS.use(BOAT.kind);}catch(er){}};
+const ownsRide=id=>id==='bike'?!!S.ownBike:id==='ebike'?S.ownBike==='ebike':srvOwn('ride_'+id);/* gem rides: the server's word only, never the local save */
+const rideReset=()=>{try{const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(e)e.__gar=null;}catch(er){}};
 // ---------- prices and packs that change while the shop is on (Paul's decisions, 13 Dec 2026) ----------
 try{if(typeof DEALER_STOCK!=='undefined')DEALER_STOCK.forEach(r=>{if(r[0]==='camper')r[1]=5000;});}catch(e){}
 try{if(typeof PACKS!=='undefined'&&PACKS.supporter){PACKS.supporter.coins=0;PACKS.supporter.gems=330;PACKS.supporter.desc='Gold supporter apron, a captain’s cap, 330 gems and a ★ next to your name on the world ranking. Thank you!';}}catch(e){}
@@ -24361,22 +24617,24 @@ try{if(typeof PACKS!=='undefined'&&PACKS.supporter){PACKS.supporter.coins=0;PACK
 const DSCALE=1.46;/* models were built beside a 1.3-tall Kip; the game's Kip and the Deco Kit stand ~1.9 */
 try{if(typeof DECOKIT!=='undefined'){const IC={dx:'🎄',ds:'🏖️',dw:'🌼'};
   SETS.forEach(s=>{if(!s.parts)return;DECOKIT.PACKS[s.id]={n:s.name,ic:IC[s.id],price:'💎 '+s.gem,desc:s.parts.map(p=>p[1]).join(', ')+'.',items:s.parts.map(p=>'g_'+p[0])};
-    s.parts.forEach(([pid,n])=>{DECOKIT.KINDS['g_'+pid]={n,ic:IC[s.id],p:0,def:'#ffffff',cat:'decor',src:'pack',pack:s.id};});});
+    s.parts.forEach(([pid,n])=>{DECOKIT.KINDS['g_'+pid]={n,ic:IC[s.id],p:0,def:GL&&GL.col(pid)||'#ffffff',cat:pid==='ds1'?'seats':pid==='ds2'?'shade':'decor',src:'pack',pack:s.id};});});
   const _cr=DECOKIT.create;DECOKIT.create=function(o){const K=_cr(o),_b=K.build;K.build=function(k,c,x){if(/^g_/.test(k)){const q=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(DSCALE);q.add(hold);
-      inst(k.slice(2)).then(m=>hold.add(m)).catch(e=>console.warn('garage deco',e));return q;}return _b.call(this,k,c,x);};return K;};}}catch(e){console.warn('garage decokit',e);}
+      inst(k.slice(2),GL&&GL.has(k.slice(2))?c:undefined).then(m=>hold.add(m)).catch(e=>console.warn('garage deco',e));return q;}return _b.call(this,k,c,x);};return K;};}}catch(e){console.warn('garage decokit',e);}
 // ---------- Kip's ride on Rottnest: swap the bike under the toon Kip (part 188-critters kipBike) ----------
-const SEAT={bike:[-.22,.91],ebike:[-.22,.91],cruiser:[-.27,.91],scooter:[-.08,.2],cargo:[-.47,.91],tandem:[.18,.91],quad:[-.2,.79],bigbike:[-.36,1.08],chopper:[-.3,.9]},BS=.8,OFFISLE={quad:1,bigbike:1,chopper:1};
-function rideLook(){let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]){const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';if(!/^(brk|outpost|bdig|bsalt)$/.test(z))id='bike';}return id;}
+const SEAT={bike:[-.22,.91],ebike:[-.22,.91],cruiser:[-.22,.9],scooter:[-.07,.23],cargo:[-.47,.91],tandem:[.18,.91],quad:[-.2,.79],bigbike:[-.36,1.08],chopper:[-.3,.9]},BS=.8,OFFISLE={quad:1,bigbike:1,chopper:1};
+function rideLook(){let id=GAR.trial||G0().look||'bike';if(OFFISLE[id]){const z=typeof zoneOf==='function'&&typeof player!=='undefined'?zoneOf(player.x):'';if(!/^(brk|outpost|bdig|bsalt)$/.test(z))id='bike';}if(id!==GAR.trial&&!ownsRide(id))id='bike';return id;}
+/* the basket bike and the e-scooter ride at 2.3 times walking speed once owned (part 065 asks; a test ride keeps bike speed) */
+window.__rideSpeed=()=>{try{const id=rideLook(),r=RIDES.find(x=>x.id===id);return r&&r.fast&&ownsRide(id)?3.4*2.3:0;}catch(e){return 0;}};
 function applyRide(){if(typeof CRIT3==='undefined'||typeof player==='undefined'||!player.bikeMesh)return;const e=CRIT3.list.find(x=>x.src===player.bikeMesh);if(!e)return;
   const id=rideLook();if(e.__gar===id)return;e.__gar=id;const M=e.model;
   if(!e.__kip){M.children.forEach(c=>{if(c.type==='Group'&&Math.abs(c.rotation.x-.18)<1e-3)e.__kip=c;});if(e.__kip){e.__ky=e.__kip.position.y;e.__kz=e.__kip.position.z;}}
   if(e.__gy==null){try{M.updateMatrixWorld(true);const b=new THREE.Box3();M.children.forEach(c=>{if(c!==e.__kip&&c.name!=='__garBike')b.expandByObject(c);});const sy=M.matrixWorld.elements[5]||1;e.__gy=isFinite(b.min.y)?(b.min.y-M.matrixWorld.elements[13])/sy:0;}catch(er){e.__gy=0;}}
   M.children.forEach(c=>{if(c!==e.__kip&&c.name!=='__garBike')c.visible=false;});
-  const old=M.getObjectByName('__garBike');const col=(RIDES.find(r=>r.id===id)||{}).col;
-  inst(id,G0().skin&&G0().skin[id]||col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
+  const old=M.getObjectByName('__garBike');const col=skinOf(RIDES.find(r=>r.id===id)||{id});
+  inst(id,col).then(m=>{if(e.__gar!==id)return;if(old)M.remove(old);m.name='__garBike';m.rotation.y=-Math.PI/2;m.scale.setScalar(BS);M.add(m);
     let dy=0;try{M.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),sy=M.matrixWorld.elements[5]||1,lo=(b.min.y-M.matrixWorld.elements[13])/sy;dy=(e.__gy||0)-lo;m.position.y+=dy;}catch(er){}GAR.rideDy=dy;
     const k=e.__kip;if(k){const s=SEAT[id]||SEAT.bike;k.position.z=s[0]*BS;k.position.y=e.__ky+(s[1]-.91)*BS+dy;k.rotation.x=id==='scooter'?0:.18;}}).catch(er=>console.warn('garage ride',er));}
-setInterval(()=>{try{applyRide();}catch(er){}},500);
+setInterval(()=>{try{applyRide();if(GL){const e=CRIT3.list.find(x=>x.src===player.bikeMesh),m=e&&e.model.getObjectByName('__garBike');if(m)GL.tick(m,performance.now()/1000,typeof NIGHT==='number'?NIGHT:0);}}catch(er){}},500);
 // ---------- the showroom ----------
 const css=document.createElement('style');css.textContent=`
 #garOv{position:fixed;inset:0;z-index:60;font:14px/1.35 Kanit,system-ui,sans-serif;color:#4a2f1d;pointer-events:none}
@@ -24436,16 +24694,20 @@ function drawCard(){const it=sel;const C=Q('.gcard');if(!it){C.innerHTML='<p>Pic
   else if(KK==='dk'){const n=invN(it.k);h='<h3>'+it.ic+' '+it.name+'</h3><p>'+(it.room?'Furniture for the room inside your Quokka Shed at the farm.':'For the Café Builder: bought pieces go into storage and are placed free from the 📦 Stored tab.')+(n?' You have '+n+' in storage.':'')+'</p>';B.push('<button data-a="dkbuy"'+((S.coins||0)<it.coin?' disabled':'')+'>Buy · '+COINI+' '+it.coin+'</button>');}
   else if(KK==='set'){h='<h3>'+it.name+' set</h3><p>'+(it.parts?it.parts.map(p=>p[1]).join(' · '):(it.dk||[]).map(k=>DECOKIT.KINDS[k]&&DECOKIT.KINDS[k].n).join(' · '))+'</p>'+(it.note?'<p>'+it.note+'</p>':'');B.push(srvOwn(gKey('deco',it.id))?'<button disabled>✓ Yours · place it from the Café Builder</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');}
   else if(KK==='gem'){h='<h3>'+it.name+' · '+it.n.toLocaleString()+' gems</h3><p>'+(it.note||'Gems buy looks only: rides, boats, cars, decor sets and outfits. Never coins or upgrades.')+'</p>';B.push(GEM_LINKS[it.id]?'<button data-a="pack">Buy · A$'+it.aud+'</button>':'<button disabled>A$'+it.aud+' · checkout coming soon</button>');if(!SIGNED())h+='<p>Sign in with Google (Menu → Account) to buy gems.</p>';}
-  else B.push('<button disabled>'+price(it)+' · coming to the island soon</button>');
-  if((KK==='ride'||KK==='car')&&!(KK==='car'&&it.id==='van'&&VPON)){const cur=(G0().skin||{})[it.id]||it.col;h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';}
+  else if(KK==='boat'&&it.live&&GL)B.push(srvOwn(gKey('boat',it.id))?'<button disabled>✓ Yours · take it out at the Main Jetty (talk to Gus)</button>':'<button data-a="gbuy">Buy · '+GEMI+' '+it.gem+'</button>');
+  else B.push('<button disabled>'+price(it)+(KK==='car'?' · drives once the mainland roads open':' · coming to the island soon')+'</button>');
+  if((KK==='ride'||KK==='car'||(KK==='boat'&&GL&&GL.has(it.id)))&&!(KK==='car'&&it.id==='van'&&VPON)){const pv=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:null,cur=pv||skinOf(it);h+='<p style="margin:6px 0 2px;font-weight:600">🎨 Colour · free</p><div class="chips sw">'+[['Factory',it.col]].concat(VCOL).map(([n,c])=>'<button data-col="'+c+'" title="'+n+'" class="'+(cur===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
+    const PS=PSKIN.filter(p=>p.c.toLowerCase()!==String(it.col).toLowerCase());if(PS.length&&(GL&&GL.has(it.id)||KK!=='boat')){h+='<p style="margin:6px 0 2px;font-weight:600">🖌️ Hand-painted skins · '+GEMI+' 120 each · one skin fits every vehicle and boat</p><div class="chips">'+PS.map(p=>'<button data-pskin="'+p.k+'" class="'+(cur.toLowerCase()===p.c.toLowerCase()?'on':'')+'"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px;background:'+p.c+';border:1px solid #0002"></i>'+p.n+(srvOwn('skin_'+p.k)?' ✓':'')+'</button>').join('')+'</div>';
+      const pp=pv&&pskinBy(pv);if(pp&&!srvOwn('skin_'+pp.k))B.push('<button data-a="skbuy">Buy the '+pp.n+' skin · '+GEMI+' 120</button>');}}
   C.innerHTML=h+'<div class="row">'+B.join('')+'</div>';}
 function drawBal(){Q('.bal').textContent=COINI+' '+(S.coins||0).toLocaleString()+'   '+GEMI+' '+gemBal().toLocaleString();}
 function drawAll(){drawTabs();drawGrid();drawCard();drawBal();}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('x')){close();return;}
   if(b.dataset.t){GAR.tab=b.dataset.t;sel=LIST()[0];inside=false;drawAll();stage();return;}
-  if(b.dataset.col&&sel){const g=G0();(g.skin||(g.skin={}))[sel.id]=b.dataset.col;if(KD(sel)==='ride'){const e=(()=>{try{return CRIT3.list.find(x=>x.src===player.bikeMesh);}catch(er){return null;}})();if(e)e.__gar=null;}try{save();}catch(er){}drawCard();stage();return;}
-  if(b.dataset.id){sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
+  if(b.dataset.col&&sel){GAR.pv=null;const g=G0();(g.skin||(g.skin={}))[sel.id]=b.dataset.col;rideReset();boatReset();try{save();}catch(er){}drawCard();stage();return;}
+  if(b.dataset.pskin&&sel){const p=PSKIN.find(x=>x.k===b.dataset.pskin);if(!p)return;if(srvOwn('skin_'+p.k)){GAR.pv=null;const g=G0();(g.skin||(g.skin={}))[sel.id]=p.c;rideReset();boatReset();try{save();}catch(er){}}else GAR.pv={id:sel.id,c:p.c};/* not owned: a look on the stand only */drawCard();stage();return;}
+  if(b.dataset.id){GAR.pv=null;sel=LIST().find(i=>i.id===b.dataset.id);inside=false;drawGrid();drawCard();stage();return;}
   if(b.dataset.int){G0().int=b.dataset.int;inside=true;drawCard();stage();return;}
   if(b.dataset.paint){G0().paint=b.dataset.paint;inside=false;drawCard();stage();return;}
   if(b.dataset.a==='pbuy'){const P=paintOf();if(P.coin&&(S.coins||0)>=P.coin&&!paintOwn(P)){S.coins-=P.coin;const g=G0();(g.paints||(g.paints={}))[P.id]=1;toast('Your van is now '+P.name+'!',2.4);try{save();}catch(e){}}drawCard();return;}
@@ -24455,6 +24717,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(a==='use'){G0().look=sel.id;GAR.trial=null;}
   if(a==='try'){GAR.trial=GAR.trial===sel.id?null:sel.id;if(GAR.trial&&!S.ownBike)toast('Test ride: get the free island bike first to hop on.',3);}
   if(a==='inside')inside=!inside;
+  if(a==='skbuy'){const p=GAR.pv&&pskinBy(GAR.pv.c);if(p)spend('skin',{key:'skin_'+p.k,gem:p.gem,name:'the '+p.n+' skin',c:p.c});return;}
   if(a==='gbuy'){spend(KD(sel)==='set'?'deco':KD(sel),sel);return;}
   if(a==='dkbuy'){if((S.coins||0)>=sel.coin){S.coins-=sel.coin;S.cafeOwn=S.cafeOwn||{};S.cafeOwn[sel.k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[sel.k]=invN(sel.k)+1;toast('📦 '+sel.name+' is in storage'+(sel.room?' · place it in the Quokka Shed':' · place it from the Café Builder'),2.4);}try{save();}catch(er){}drawAll();return;}
   if(a==='pack'){buyPack(sel);return;}
@@ -24471,21 +24734,21 @@ function kipModel(){if(KIP||typeof ANIME_CHARS==='undefined')return KIP;try{KIP=
 let stageN=0;
 async function stage(){if(!SC)return;const n=++stageN;setBg(BG[KD(sel)]||'shop-jetty');if(ITEM){STAND.remove(ITEM);}ITEM=new THREE.Group();STAND.add(ITEM);const it=sel;if(!it)return;const add=m=>{if(n===stageN)ITEM.add(m);return m;};
   try{const K=kipModel();
-    const KK=KD(it),SK=(G0().skin||{})[it.id]||it.col;
+    const KK=KD(it),SK=GAR.pv&&GAR.pv.id===it.id?GAR.pv.c:skinOf(it);
     if(KK==='ride'){const m=add(await inst(it.id,SK));m.scale.setScalar(DSCALE);if(K){K.root.position.set(.2,0,1.25);K.root.rotation.y=-.3;add(K.root);}}
     else if(KK==='car'){const ids=it.id==='van'?[it.id].concat(inside?[]:['vanshell'],[G0().int]):[it.id];for(const id of ids){const P=(VPON&&it.id==='van'&&(id==='van'||id==='vanshell'))?paintOf():null;const m=add(await inst(id,P?P.c:SK,P&&P.id!=='p_cream'?{w:P.c,r:P.c2||P.c}:null));m.scale.setScalar(DSCALE);}if(K){K.root.position.set(.4,0,1.75);K.root.rotation.y=-.3;add(K.root);}}
-    else if(KK==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const m=add(await inst(it.id,it.col));m.scale.setScalar(DSCALE);m.position.y=.45;}
+    else if(KK==='boat'){const w=new THREE.Mesh(new THREE.CircleGeometry(2.25,64),new THREE.MeshBasicMaterial({color:0x4fc3c8,transparent:true,opacity:.8}));w.rotation.x=-Math.PI/2;w.position.y=.42;add(w);const gl=GL&&GL.has(it.id),m=add(await inst(it.id,gl?SK:it.col));m.scale.setScalar(DSCALE);m.position.y=gl?.42-GL.wl(it.id)*DSCALE:.45;}
     else if(KK==='dk'&&typeof DECOKIT!=='undefined'){const DK=DECOKIT.create({gammaOut:true}),g=DK.build(it.k);if(g){g.scale.multiplyScalar(1.15);add(g);}if(K){K.root.position.set(1.1,0,.9);K.root.rotation.y=-.5;add(K.root);}}
     else if(KK==='set'){const P=[[-1.2,-.6,.7],[1.2,-.6,-.7],[-1,.8,1.2],[1.1,.8,-1.2]];
-      if(it.parts){for(let i=0;i<it.parts.length;i++){const m=add(await inst(it.parts[i][0]));m.scale.setScalar(DSCALE);m.position.set(P[i][0],0,P[i][1]);m.rotation.y=P[i][2];}}
+      if(it.parts){for(let i=0;i<it.parts.length;i++){const pid=it.parts[i][0],m=add(await inst(pid)),L=GL&&GL.has(pid)&&GL.LAYOUT[pid];m.scale.setScalar(DSCALE);if(L)m.position.set(L[0]*2.05,0,L[1]*2.05);else{m.position.set(P[i%4][0],0,P[i%4][1]);m.rotation.y=P[i%4][2];}}}
       else if(it.dk&&typeof DECOKIT!=='undefined'){const DK=DECOKIT.create({gammaOut:true}),nn=it.dk.length;it.dk.forEach((k,i)=>{const a=i/nn*Math.PI*2,g=DK.build(k);if(!g)return;g.position.set(Math.cos(a)*1.6,0,Math.sin(a)*1.6);g.rotation.y=-a-Math.PI/2;add(g);});}
-      if(K){K.root.position.set(0,0,.3);K.root.rotation.y=0;add(K.root);}}
+      if(K){if(it.id==='ds')K.root.position.set(1.15,0,-1.45);else K.root.position.set(0,0,.3);K.root.rotation.y=0;add(K.root);}}
     else if(KK==='gem'){const m=add(await inst(it.id));m.scale.setScalar(2.6);}
   }catch(e){console.warn('garage stage',e);}
   if(n!==stageN)return;const bx=new THREE.Box3().setFromObject(ITEM),sz=new THREE.Vector3();bx.getSize(sz);fit=Math.max(sz.x,sz.z,sz.y*1.3,1.5);fitY=Math.max(.6,sz.y*.42);}
 function frame(now){if(!GAR.open)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,((now||0)-lastT)/1000)||.016;lastT=now||0;
   const R=renderer,cw=R.domElement.clientWidth||innerWidth,ch=R.domElement.clientHeight||innerHeight,port=cw<ch;
-  if(!drag&&performance.now()-(GAR.lastDrag||0)>2500)yaw+=dt*.3;STAND.rotation.y=yaw;if(KIP&&KIP.root.parent)KIP.update(dt,0);
+  if(!drag&&performance.now()-(GAR.lastDrag||0)>2500)yaw+=dt*.3;STAND.rotation.y=yaw;if(KIP&&KIP.root.parent)KIP.update(dt,0);if(GL&&ITEM)ITEM.children.forEach(c=>GL.tick(c,(now||0)/1000,1));
   CAM.aspect=cw/ch;const fx=port?.5:.33,fy=port?.27:.5;CAM.setViewOffset(cw,ch,(.5-fx)*cw,(.5-fy)*ch,cw,ch);CAM.fov=port?34:28;CAM.updateProjectionMatrix();
   const D=fit*(port?2.4:2.0)+2.5;CAM.position.set(0,fitY+D*.36,D);CAM.lookAt(0,fitY,0);
   const ac=R.autoClear;R.setRenderTarget(null);R.autoClear=true;R.render(SC,CAM);R.autoClear=ac;}
@@ -24543,7 +24806,7 @@ if(CAFEB.on){
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
   var DECOPACK_LIVE=true;/* live 13 Dec 2026 (Paul: 'ชุดตกแต่ง Thai Night Market ขึ้นเกมได้'); bought with gems in the Garage's Decor sets tab */
   const PACK_PREVIEW=/[?&#]decopack\b/.test(location.search+location.hash);
-  const packOwned=id=>PACK_PREVIEW||!!(S.cafePacks&&S.cafePacks[id]);
+  const packOwned=id=>(PACK_PREVIEW&&(()=>{try{return isGM();}catch(e){return false;}})())||!!(S.cafePacks&&S.cafePacks[id]);/* packs are sold for gems now (14 Dec 2026): the ?decopack preview is for GM accounts only */
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48'];
   const O=()=>IW(0,0);
   const gy=(x,z)=>{try{if(IBMAP.done)return Math.max(0,IBMAP.groundAt(x,z));}catch(e){}return 0;};

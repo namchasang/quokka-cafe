@@ -23,7 +23,7 @@ if(CAFEB.on){
      yet, so the shop shows them as 'coming soon'; ?decopack (or #decopack) unlocks every pack for a preview */
   var DECOPACK_LIVE=true;/* live 13 Dec 2026 (Paul: 'ชุดตกแต่ง Thai Night Market ขึ้นเกมได้'); bought with gems in the Garage's Decor sets tab */
   const PACK_PREVIEW=/[?&#]decopack\b/.test(location.search+location.hash);
-  const packOwned=id=>PACK_PREVIEW||!!(S.cafePacks&&S.cafePacks[id]);
+  const packOwned=id=>(PACK_PREVIEW&&(()=>{try{return isGM();}catch(e){return false;}})())||!!(S.cafePacks&&S.cafePacks[id]);/* packs are sold for gems now (14 Dec 2026): the ?decopack preview is for GM accounts only */
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48'];
   const O=()=>IW(0,0);
   const gy=(x,z)=>{try{if(IBMAP.done)return Math.max(0,IBMAP.groundAt(x,z));}catch(e){}return 0;};

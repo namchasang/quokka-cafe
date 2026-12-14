@@ -7,6 +7,10 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   speed:{deck:.3,name:'Speed boat',price:6000,vmax:13,turn:3.2,note:'Twice as fast as the tour boat. Hold on to your hat.'},
   house:{deck:.5,name:'Houseboat',price:12000,vmax:4,turn:1.8,note:'Slow and cosy. Sleep aboard anywhere at sea.'},
   yacht:{deck:.9,name:'Yacht',price:40000,vmax:9,turn:2,note:'The island’s smartest boat. Host guests on deck once a day.'}},models:{},wander:[]};
+/* Gem boats (Paul, 14 Dec 2026): looks from the gem shop (part 188-gemlook), bought with gems in the Garage, handling = the Fishing boat.
+   Owned only when the server says so (qc_me owned boat_<id>), never from the local save. */
+BOATS.gem={sail:{deck:.52,name:'Striped sailboat',gem:600,vmax:6,turn:2.4,note:'Striped sails and a jib. Handles like the Fishing boat.'},coffeeboat:{deck:.56,name:'Floating café boat',gem:750,vmax:6,turn:2.4,note:'A coffee counter under a striped awning. Looks only. Handles like the Fishing boat.'}};
+BOATS.gemOwn=k=>{try{return !!(BOATS.gem[k]&&typeof GEMLOOK!=='undefined'&&GEMLOOK&&AUTH.me&&AUTH.me.owned&&AUTH.me.owned['boat_'+k]);}catch(e){return false;}};
 (function(){
   const M=c=>new THREE.MeshLambertMaterial({color:c}),add=(g,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
   function hull(L,W,H,c,flat){const s=new THREE.Shape(),b=L/2;s.moveTo(-b,-W/2);s.lineTo(b-W*(flat?.3:.9),-W/2);s.quadraticCurveTo(b,-W*.3,b,0);s.quadraticCurveTo(b,W*.3,b-W*(flat?.3:.9),W/2);s.lineTo(-b,W/2);s.lineTo(-b,-W/2);
@@ -45,7 +49,7 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   const AMBK=Object.keys(AMB),AMB_V={kayak:1.2,canoe:1.4,sailboat:3,catamaran:3.5,jetski:9,pontoon:2.5,dinghy:2.5,banana:6,cruiser:5,gameboat:5.5,trawler:2.5,inflatable:4};
   // ---- Kip's boat: the chosen model rides inside the tour boat's group ----
   function useBoat(k){if(typeof BOAT==='undefined'||!BOAT.g)return;const g=BOAT.g;if(!BOATS.orig)BOATS.orig=g.children.slice();if(BOATS.cur){g.remove(BOATS.cur);BOATS.cur=null;}
-    const st=k&&BOATS.shop[k];BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]();m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
+    if(k&&BOATS.gem[k]&&!BOATS.gemOwn(k)&&!BOATS.qaGem)k=null;const st=k&&(BOATS.shop[k]||BOATS.gem[k]);BOATS.orig.forEach(c=>{c.visible=!st;});if(st){const m=MK[k]?MK[k]():GEMLOOK.boat(k,(()=>{try{return window.__GARAGE.skinFor(k);}catch(e){return null;}})());m.rotation.y=0;g.add(m);BOATS.cur=m;}BOAT.vmax=st?st.vmax:7;BOAT.deckY=st?st.deck:.34;BOAT.turn=st?st.turn:2.4;BOAT.kind=k||null;S.boatSel=k||null;}
   // ---- the shop on Fremantle's harbour, near the B-Shed ferry terminal ----
   function freeAt(x,z,hw,hd){if(typeof colliders!=='undefined')for(const c of colliders){if(c.x2>x-hw&&c.x1<x+hw&&c.z2>z-hd&&c.z1<z+hd)return false;}try{for(const [a,b] of[[0,0],[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]])if(blocked(x+a,z+b))return false;}catch(e){}return true;}
   function buildShop(){let p=null;for(let r=0;r<16&&!p;r+=1)for(let k=0;k<16&&!p;k++){const a=k/16*Math.PI*2,x=296+Math.cos(a)*r,z=-12+Math.sin(a)*r;if(freeAt(x,z,2.6,2))p=[x,z];}if(!p)p=[296,-12];
@@ -54,9 +58,9 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
     {const m=MK.speed();m.position.set(p[0],3.6,p[1]);m.scale.setScalar(.6);scene.add(m);}
     BOATS.shopAt={x:p[0],z:p[1]+2.2};try{col(p[0]-2.3,p[1]-1.6,p[0]+2.3,p[1]+1.6);}catch(e){}}
   function openShop(){const own=S.boats||{};openTravel('Freo Boat Sales','Buy a boat to take out from the Rottnest jetty. Each one is yours to keep.',Object.keys(BOATS.shop).map(k=>{const b=BOATS.shop[k];
-      return own[k]?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:b.name,note:b.note,fare:b.price,btn:'Buy',ride:()=>{S.boats=S.boats||{};S.boats[k]=1;save();say([{who:'Freo Boat Sales',text:'She’s all yours! We’ll have her waiting at the Rottnest Main Jetty. Pick her from the jetty when you head out.'}]);}};}),'Close');}
-  function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]);const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BOATS.shop[k].name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
-    openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BOATS.shop[k].name,note:BOATS.shop[k].note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
+      return own[k]?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:b.name,note:b.note,fare:b.price,btn:'Buy',ride:()=>{S.boats=S.boats||{};S.boats[k]=1;save();say([{who:'Freo Boat Sales',text:'She’s all yours! We’ll have her waiting at the Rottnest Main Jetty. Pick her from the jetty when you head out.'}]);}};}).concat(typeof GEMLOOK!=='undefined'&&GEMLOOK&&window.__GARAGE?Object.keys(BOATS.gem).map(k=>{const b=BOATS.gem[k];return BOATS.gemOwn(k)?{id:'boat_'+k,name:b.name,note:b.note,lock:'Owned ✓ · waiting for you at the Rottnest jetty'}:{id:'boat_'+k,name:'💎 '+b.name+' · '+b.gem+' gems',note:b.note+' Bought with gems in the Garage.',fare:0,btn:'See it',ride:()=>{try{window.__GARAGE.open_('boat');window.__GARAGE.sel(k);}catch(e){}}};}):[]),'Close');}
+  function openFleet(){const own=Object.keys(S.boats||{}).filter(k=>BOATS.shop[k]).concat(Object.keys(BOATS.gem).filter(BOATS.gemOwn));const BK=k=>BOATS.shop[k]||BOATS.gem[k];const go=k=>()=>{useBoat(k);BOAT.on=true;BOAT.v=0;popText((k?BK(k).name:'Tour boat')+' · drive with the joystick',{x:BOAT.x,y:2,z:BOAT.z});};
+    openTravel('Your boats','Main Jetty · pick a boat to take out',[{id:'boat_tour',name:'Tour boat',note:'The island’s old tour boat. Always free.',fare:0,btn:'Take out',ride:go(null)}].concat(own.map(k=>({id:'boat_'+k,name:BK(k).name,note:BK(k).note,fare:0,btn:'Take out',ride:go(k)}))),'Close');}
   // ---- wandering boats ----
   /* keep off the shore (Paul, 12 Dec 2026: 'เรือไม่วิ่งเข้าหาชายหาดและเกาะ ให้เว้นระยะจากชายฝั่ง'): the coast is the Island Builder island's
      (IBMAP.landD), not the old island's landD; targets sit 14+ units out and the straight run to them stays 8+ units off any shore */
@@ -77,7 +81,7 @@ const BOATS={shop:{fishing:{deck:.4,name:'Fishing boat',price:1500,vmax:6,turn:2
   // ---- interactions: the shop in Fremantle, the fleet at the jetty, and each boat's own perk out at sea ----
   const _tg=cbdTargets;cbdTargets=function(T){
     _tg(T);
-    if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&Object.keys(S.boats||{}).length){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
+    if(typeof BOAT!=='undefined'&&BOAT.g&&!BOAT.on&&zoneOf(player.x)==='island'&&BOAT.dock&&(Object.keys(S.boats||{}).length||Object.keys(BOATS.gem).some(BOATS.gemOwn))){for(let i=T.length-1;i>=0;i--)if(/^Take the tour boat/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.dock.x,z:BOAT.dock.z,r:1.6,label:'Take a boat out (tour boat or your own)',act:openFleet});}
     if(BOATS.shopAt&&zoneOf(player.x)==='freo')T.push({x:BOATS.shopAt.x,z:BOATS.shopAt.z,r:1.6,label:'Freo Boat Sales · buy a boat',act:openShop});
     if(typeof BOAT==='undefined'||!BOAT.on||Math.abs(BOAT.v)>1.6)return;const k=BOAT.kind,deep=-landD(BOAT.x,BOAT.z);
     if(k==='fishing'&&(deep>4||landD(BOAT.x,BOAT.z)===-9)){for(let i=T.length-1;i>=0;i--)if(/^Fish here for rare/.test(T[i].label||''))T.splice(i,1);T.push({x:BOAT.x,z:BOAT.z,r:3,label:'Fish from your fishing boat (rare fish)',act:()=>{BOAT.v=0;startFishing({name:'your fishing boat',zone:'island',boat:true,deep:true});}});}
