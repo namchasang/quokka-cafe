@@ -287,6 +287,7 @@
 188-worldmap2-look-lab.js
 188-postie.js
 188-hidehud.js
+188-daily-gift.js
 188-timbertown-look-lab.js
 188-serpentine-quests.js
 188-camper.js

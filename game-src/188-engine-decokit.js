@@ -300,6 +300,20 @@ function make(){
       const w=new THREE.Mesh(new THREE.BoxGeometry(2,1,.24),[pl,pl,pl,pl,face,face]);w.position.y=.5;w.castShadow=w.receiveShadow=true;g.add(w);box(g,2.12,.08,.34,'#b5603c',0,1.04,0);box(g,2.08,.06,.3,'#9a5032',0,.03,0);}}});
   const CATS={seats:['sofa','stool','chairp','chairm','pouf','bean','icebox','hammock'],tables:['ctable','bistro','picnic'],shade:['umbw','umbn','pergola'],lights:['lights','lantern'],decor:['deck','fence','planter','palm','chalk','surf','bikes','flowers']};
   Object.keys(CATS).forEach(c=>CATS[c].forEach(k=>{if(KINDS[k]&&!KINDS[k].cat)KINDS[k].cat=c;}));
+  /* Daily gift monthly specials (Paul, 14 Dec 2026: 'login daily reward ... ของพิเศษเมื่อครบเดือน'): day 28 of each gift month, never sold */
+  Object.assign(KINDS,{
+    mquokka:{n:'Golden quokka statue',ic:'🏆',p:300,def:'#e0b23a',col:[.8,.8],quest:1,daily:1,cat:'decor',build:(g,c)=>{box(g,.8,.3,.8,'#e8dcc4',0,.15,0);box(g,.86,.06,.86,'#cbbd9f',0,.33,0);box(g,.66,.04,.66,'#cbbd9f',0,.02,0);
+      const b=sph(g,.26,c,0,.62,0);b.scale.set(1,1.2,.9);const h=sph(g,.19,c,0,.98,.05);h.scale.set(1.15,1,1);sph(g,.08,c,0,.93,.22);
+      [-.15,.15].forEach(x=>{sph(g,.07,c,x,1.16,0);sph(g,.065,c,x*.85,.47,.18).scale.set(1,.6,1.6);sph(g,.045,c,x*.9,.72,.2);});sph(g,.025,'#4a3018',-.07,1.01,.21);sph(g,.025,'#4a3018',.07,1.01,.21);
+      const t=cyl(g,.06,.02,.42,c,0,.42,-.3,8);t.rotation.x=1.25;box(g,.4,.08,.02,'#c9a46a',0,.2,.41);}},
+    mshell:{n:'Shell fountain',ic:'⛲',p:300,def:'#8fc7d4',col:[1.2,1.2],quest:1,daily:1,cat:'decor',build:(g,c)=>{cyl(g,.62,.66,.32,'#e8dcc4',0,.16,0,20);cyl(g,.54,.54,.04,c,0,.31,0,20);
+      cyl(g,.1,.14,.6,'#e8dcc4',0,.6,0,12);cyl(g,.34,.12,.12,'#e8dcc4',0,.92,0,16);cyl(g,.29,.29,.03,c,0,.98,0,16);
+      for(let i=0;i<7;i++){const a=-.9+i*.3,r=box(g,.06,.03,.34,'#f2c9b4',Math.sin(a)*.12,1.18,-.05+Math.cos(a)*.12);r.rotation.y=a;r.rotation.x=-.9;}
+      const w=new THREE.Mesh(new THREE.CylinderGeometry(.02,.06,.22,8),new THREE.MeshBasicMaterial({color:COL('#d8f2f8'),transparent:true,opacity:.75}));w.position.set(0,1.1,.1);g.add(w);
+      [0,1,2,3].forEach(i=>{const a=i*Math.PI/2+.4;sph(g,.06,['#f2c9b4','#e8a07a','#f4ecd8','#c9a0d8'][i],Math.cos(a)*.6,.34,Math.sin(a)*.6);});}},
+    mbell:{n:'Ship’s bell post',ic:'🔔',p:300,def:'#d4a23a',col:[.7,.5],quest:1,daily:1,cat:'decor',build:(g,c)=>{box(g,.5,.12,.4,'#6a4a30',0,.06,0);cyl(g,.06,.07,1.6,'#7a5232',-.15,.9,0,8);cyl(g,.04,.04,.6,'#7a5232',.1,1.62,0,6).rotation.z=Math.PI/2;
+      const b=cyl(g,.08,.2,.28,c,.3,1.36,0,16);cyl(g,.05,.05,.06,shade(c,.8),.3,1.53,0,8);cyl(g,.21,.21,.03,shade(c,.85),.3,1.22,0,16);sph(g,.04,shade(c,.7),.3,1.17,0);
+      cyl(g,.012,.012,.5,'#e8dcc4',.3,.92,0,4);ring(g,.12,.025,'#e8dcc4',-.15,1.1,0,Math.PI/2);ring(g,.12,.025,'#c8344a',-.15,1.1,0,0);}}});
   /* ring: size of the placing ring under a piece (1.1 small, bigger for wide pieces) */const RING={tterra:1.6,tcheck:1.6,ttalav:1.6,ttalcol:1.6,tterrazzo:1.6,tmint:1.6,toak:1.6,tpalm:1.6,twall:1.4,signhang:1.4,signwood:1.4,rug:1.4,ttbed:1.6,tttable:1.4,bookcase:1.3,walkplank:1.4,walkbrick:1.4,deck:2.4,pergola:2.4,lights:2.4,pouf:2.4,hammock:2.4,picnic:1.6,thailant:2.4,flags:2.2,tuktuk:2,stall:1.6,street:1.3};
   Object.keys(KINDS).forEach(k=>{const K=KINDS[k];K.ring=RING[k]||1.1;K.src=K.pack?'pack':K.quest?'quest':K.shop?'coin':K.src||'free';if(K.pack)K.p=0;});
   return KINDS;}
