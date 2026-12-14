@@ -25495,7 +25495,7 @@ if(QSHED.on)(()=>{try{
       if(z==='qshed')return{x:CX+2.4,z:CZ+RD-.5,label:QSHED.exitTo?'Back to the café':'Back to the farm'};
       if(z==='farm')return{x:FARM.CX,z:FARM.CZ+9.4,label:'Back to Rottnest'};}}catch(e){}return t;};}catch(e){console.warn('qshed questTarget',e);}
   const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
-  const RW=4,RD=3,WH=2.6;/* room half sizes (floor x -4..4, z -3..3) and wall height */
+  const RW=4,RD=3,WH=2.6; const BAGX=3.0;/* the bag chest of drawers, back wall, right of the window *//* room half sizes (floor x -4..4, z -3..3) and wall height */
   let matArm=false;const ARR=[CX+2.4,CZ+1.5];/* Kip comes in by the door mat (Paul, 14 Dec 2026: 'shed ตรง cafe ไม่มีปุ่มให้กดออก') */
   const K={id:k,x1:T.x1,x2:T.x2,z1:T.z1,z2:T.z2,walk:()=>false,h:()=>0,arrive:ARR,van:ARR,targets:null,tick:null,
     zone:{rects:[[CX-RW,CZ-RD,CX+RW,CZ+RD,T.bg]],labels:[[T.title,CX,CZ,1]]}};T.K=K;T.built=false;
@@ -25610,11 +25610,18 @@ if(QSHED.on)(()=>{try{
       const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));p.position.set(-1.6,1.75,.1);WALLS.back.add(p);bx(1.0,.7,.03,trim,-1.6,1.75,.08,WALLS.back);}
     {const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.05,20),L('#f8f2e2'));c.rotation.x=Math.PI/2;c.position.set(-.2,2.0,.12);WALLS.back.add(c);bx(.03,.16,.02,'#2a2a2a',-.2,2.05,.15,WALLS.back);bx(.12,.03,.02,'#2a2a2a',-.16,2.0,.15,WALLS.back);}
     try{const pl=new THREE.PointLight(0xffd9a0,.55,12,1.5);pl.position.set(0,2.4,0);R.add(pl);}catch(e){}
+    /* chest of drawers = Kip's bag (Paul, 14 Dec 2026: 'bag ของเดิม เปิดได้ที่ตู้ลิ้นชักใน shed'): built into every room, never moved, removed or sold */
+    {const dg=new THREE.Group();dg.position.set(BAGX,0,-RD+.4);const wood=L('#b9835a'),dark=L('#8a5a36'),front=L('#c9955f'),knob=L('#f2d58a');
+      bx(1.3,.9,.5,wood,0,.45,0,dg);bx(1.4,.06,.56,dark,0,.93,0,dg);bx(1.3,.06,.5,dark,0,.03,0,dg);
+      [.18,.45,.72].forEach(y=>{bx(1.14,.22,.03,front,0,y,.26,dg);bx(.12,.04,.04,knob,0,y,.29,dg);});
+      bx(.4,.28,.04,L('#f4ead2'),-.4,1.1,-.1,dg);bx(.2,.18,.2,L('#c8603a'),.4,1.05,.0,dg);
+      dg.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});R.add(dg);}
     R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
-    K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx<-RW+.3||lx>RW-.3||lz<-RD+.35||lz>RD-.25)return false;for(const it of items)if(it.col&&lx>it.col[0]&&lx<it.col[2]&&lz>it.col[1]&&lz<it.col[3])return false;return true;};
+    K.walk=(x,z)=>{const lx=x-CX,lz=z-CZ;if(lx<-RW+.3||lx>RW-.3||lz<-RD+.35||lz>RD-.25)return false;if(lx>BAGX-.8&&lx<BAGX+.8&&lz<-RD+1.0)return false;for(const it of items)if(it.col&&lx>it.col[0]&&lx<it.col[2]&&lz>it.col[1]&&lz<it.col[3])return false;return true;};
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       TT.push({x:CX+2.4,z:CZ+RD-.5,r:1.2,label:QSHED.exitTo?'🚪 Back to the café':'🚪 Back to the farm',act:leave});
       TT.push({x:CX+0,z:CZ+.4,r:3.2,label:'🎨 Decorate the Quokka Shed',act:openEd});
+      TT.push({x:CX+BAGX,z:CZ-RD+1.5,r:1.3,label:'🎒 Open your bag · chest of drawers',act:()=>{try{openBag();}catch(e){}}});
       try{FUN.targets(TT);}catch(e){console.warn('shed fun',e);}};
     /* EXIT door mat at the door spot, at the front edge of the room: walking onto its front half (or tapping the door button) leaves.
        Armed once Kip has stepped 1.4 away from it after arriving, so coming in never sends him straight back out. */
@@ -25678,7 +25685,7 @@ if(QSHED.on)(()=>{try{
   const SW=['#f8f6ef','#efe2c8','#24305a','#7fb8e0','#9fe0d6','#f0b7b0','#e8704a','#f2c230','#b07a4a','#3a3e48','#7a9a6a','#c8604a'];
   let dg=null;const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.05,36),new THREE.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;ring.renderOrder=5;R.add(ring);
   function boxOf(d){const K2=KD[d.k];if(!K2.col)return null;const c=Math.cos(d.r||0),s=Math.sin(d.r||0),hw=Math.abs(c)*K2.col[0]/2+Math.abs(s)*K2.col[1]/2,hd=Math.abs(s)*K2.col[0]/2+Math.abs(c)*K2.col[1]/2;return [d.x-hw,d.z-hd,d.x+hw,d.z+hd];}
-  function okAt(d,skip){const b=boxOf(d)||[d.x-.2,d.z-.2,d.x+.2,d.z+.2];if(b[0]<-RW+.15||b[2]>RW-.15||b[1]<-RD+.15||b[3]>RD-.15)return false;if(Math.abs(d.x-2.4)<.9&&d.z>RD-1.3)return false;/* keep the door clear */
+  function okAt(d,skip){const b=boxOf(d)||[d.x-.2,d.z-.2,d.x+.2,d.z+.2];if(b[0]<-RW+.15||b[2]>RW-.15||b[1]<-RD+.15||b[3]>RD-.15)return false;if(Math.abs(d.x-2.4)<.9&&d.z>RD-1.3)return false;if(Math.abs(d.x-BAGX)<1.2&&d.z<-RD+1.5)return false;/* keep the bag chest clear *//* keep the door clear */
     if(!boxOf(d))return true;for(const it of items){if(it===skip||!it.col)continue;if(b[0]<it.col[2]&&b[2]>it.col[0]&&b[1]<it.col[3]&&b[3]>it.col[1])return false;}return true;}
   function drawDraft(){const D=ED.draft;if(dg){R.remove(dg);dg=null;}ring.visible=false;if(!D)return;dg=DK.build(D.d.k,D.d.c||KD[D.d.k].def);dg.position.set(D.d.x,.02,D.d.z);dg.rotation.y=D.d.r||0;dg.traverse(o=>{o.__pxSkip=1;});R.add(dg);
     D.ok=okAt(D.d,D.orig);ring.visible=true;ring.position.set(D.d.x,.03,D.d.z);ring.material.color.set(D.ok?'#ffd34d':'#e8443a');ring.scale.setScalar((KD[D.d.k].ring||1.1));}
