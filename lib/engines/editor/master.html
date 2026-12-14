@@ -1150,8 +1150,7 @@ function create(o){GAMMA=!!(o&&o.gammaOut);const scene=o.scene,H=o.heightAt||(()
       /* lane arrows: in the approach lane, past the zebra crossing so nothing overlaps */J.forEach(j=>(j.exits||[]).forEach(e=>{if(e.k!==ri||r.type==='lane'||r.type==='island')return;const sd2=e.dir,t2=e.t+sd2*5.2/L;if(t2<.01||t2>.99)return;const lane=t.lw*(t.lanes/4+.5);const P=at(r,t2,lane*(sd2>0?1:-1)*-1);decal('arrows',M.arrow,.45,1.4,P,sd2>0?-Math.PI/2:Math.PI/2,.05);}));
       /* skid marks near junctions on arterials */
       if(r.type==='arterial'||r.type==='highway')for(let d=10;d<L-10;d+=30+rnd()*25){const P=at(r,d/L,(rnd()-.5)*W*.5);decal('skids',M.skid,3+rnd()*2,.35,P,(rnd()-.5)*.2,.048);}
-      /* parking bays beside streets with a footpath */
-      if(t.foot&&r.type==='street'&&!r.bridge){for(let d=8;d<L-8;d+=2.6){const P=at(r,d/L,W/2-1.1);if(nearJ(J,P,W/2+6))continue;decal('parking',M.bay,2.6,2.0,P,0,.049);}}
+      /* no parking-bay lines on streets (Paul, 14 Dec 2026: 'เส้นสีขาวที่เป็นช่องจอดรถบนถนนให้เอาออกจากเกมเลย') */
       /* gutter leaves along kerbs */
       if(t.kerb)for(let d=3;d<L-3;d+=3+rnd()*6){[-1,1].forEach(sg=>{if(rnd()<.5)return;const P=at(r,d/L,sg*(W/2-.35));decal('leaves',M.leaf,.9+rnd()*.8,.5,P,rnd()*.6,.052);});}
       /* cat's eyes: small studs on the centre line that glow at night */

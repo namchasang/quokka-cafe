@@ -76,7 +76,7 @@ if(AIR.on)(()=>{const G=new THREE.Group();G.name='airport';G.userData.airG=1;sce
   {const bs=new THREE.Group();bs.position.set(744,0,-.45);G.add(bs);put(B(6,.06,.9),M('#e8eaec'),0,2.3,0,null,bs);[-2.8,2.8].forEach(o=>put(B(.08,2.3,.08),M('#3a3e44'),o,1.15,-.3,null,bs));sign(['TRAIN & BUS','CITY  ·  FREMANTLE'],'#1d3a6e','#ffffff',1.6,.6,-1.5,1.8,-.4,0,bs);}
   // ===== kerbside pick-up and drop-off bays on the terminal side of the road =====
   {const WH=M('#f3f3ea');const bays=[[718,736],[751,769],[775,788],[793,811]];
-    bays.forEach(([b1,b2])=>{paint(b2-b1,.8,asphMat(b2-b1,.8),(b1+b2)/2,.05,.024);const n=Math.floor((b2-b1)/1.8);for(let k=0;k<=n;k++)paint(.05,.8,WH,b1+k*(b2-b1)/n,.05,.03);
+    bays.forEach(([b1,b2])=>{paint(b2-b1,.8,asphMat(b2-b1,.8),(b1+b2)/2,.05,.024);const n=Math.floor((b2-b1)/1.8);/* no white bay lines (Paul, 14 Dec 2026) */
       for(let k=0;k<n;k++){if(r()<.3)continue;const x=b1+(k+.5)*(b2-b1)/n;const c=r()<.3&&CDET.retroCar?CDET.retroCar():CDET.makeCar?CDET.makeCar(pick(['sedan','hatch','taxi','ute','van']),pick(['#f6f6f0','#2a2a30','#9aa4ac','#c8344a','#2f6fb0','#f1c64a'])):null;if(!c)continue;c.g.position.set(x,0,.05);c.g.rotation.y=Math.PI;G.add(c.g);col(x-c.len/2,.05-c.wid/2,x+c.len/2,.05+c.wid/2);}
       sign(['PICK UP · DROP OFF','5 MIN'],'#1d3a6e','#ffffff',1.1,.42,b1+.6,1.75,-.55,0);put(C(.03,.03,1.6,5),M('#9aa0a6'),b1+.6,.8,-.58);});}
   // traffic on the kerb road (one way, heading west), a shuttle bus that stops at the bus bays

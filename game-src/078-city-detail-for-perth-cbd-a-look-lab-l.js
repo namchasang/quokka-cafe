@@ -41,7 +41,7 @@ if(CDET.on)(()=>{
   for(let x=626,i=0;x<700;x+=9,i++)paint(.62,.3,bikeTex,x,i%2?4.43:4.07,.035,i%2?Math.PI:0);
   // parking bays on the river side
   const BAYS=[[622.6,635.9],[660.4,668.3],[670.7,674],[682,699.6]],PARKED=[];
-  BAYS.forEach(([a,b])=>{paint(b-a,.8,asph,(a+b)/2,6.55,.028);const n=Math.floor((b-a)/1.9);for(let k=0;k<=n;k++)paint(.04,.8,WHITE,a+k*(b-a)/n,6.55,.034);for(let k=0;k<n;k++)PARKED.push(a+(k+.5)*(b-a)/n);});
+  BAYS.forEach(([a,b])=>{paint(b-a,.8,asph,(a+b)/2,6.55,.028);const n=Math.floor((b-a)/1.9);/* no white bay lines (Paul, 14 Dec 2026) */for(let k=0;k<n;k++)PARKED.push(a+(k+.5)*(b-a)/n);});
   // signalised junctions on St Georges Terrace: zebra crossings, stop lines, and the lights
   const J=[[639.1,-3.1],[667.3,-3.1]];
   const zebraH=(x,z1,z2,w)=>{for(let z=z1+.18;z<z2-.05;z+=.38)paint(w||.9,.2,WHITE,x,z,.036);};// across an east-west road
