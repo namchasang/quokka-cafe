@@ -184,7 +184,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-engine-life.js | 17050-17200 | 28 | GAMMA, lin, msh, SPH, SKIN, FOLK, FOLK_ON, folkHead, HIVIS, person |
 | 188-engine-waterlife.js | 17201-17246 | 8 | GAMMA, lin, rnd, create |
 | 188-engine-sky.js | 17247-17320 | 11 | C, WX, create |
-| 188-engine-streams.js | 17321-17696 | 49 | create, ENC, root, rnd, hash, vn, fbm, N, scarpZ, baseH |
+| 188-engine-streams.js | 17321-17696 | 50 | create, ENC, root, rnd, hash, vn, fbm, N, scarpZ, baseH |
 | 188-engine-campkit.js | 17697-17957 | 30 | create, W, grad, MC, INK, mesh, ink, cnv, pick, hot |
 | 188-engine-anime.js | 17958-18361 | 57 | GAMMA, V, grad, RIM, cel, INK, cnv, part, SPH, lathe |
 | 188-anime-cast.js | 18362-18432 | 9 | ANIME_LIVE, ANIME_FOLK_LIVE, ANIME |
@@ -293,16 +293,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-roadtrip-look-lab.js | 29613-29968 | 53 | ROADTRIP_LIVE |
 | 188-perthdense-look-lab.js | 29969-30043 | 9 | PERTHDENSE_LIVE, PDENSE |
 | 188-worldmap2-look-lab.js | 30044-30236 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 30237-30325 | 11 | POSTIE |
-| 188-hidehud.js | 30326-30357 | 3 | HIDEHUD |
-| 188-daily-gift.js | 30358-30450 | 10 | DAILY_LIVE |
-| 188-timbertown-look-lab.js | 30451-30930 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-serpentine-quests.js | 30931-31079 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 31080-31157 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 31158-31202 | 6 |  |
-| 188-kookaburra.js | 31203-31327 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 31328-31349 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 31350-31410 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 31411-31577 | 23 | COZY_LIVE, COZY |
-| 188-treesee.js | 31578-31589 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31590-31602 | 2 | SHOT |
+| 188-postie.js | 30237-30329 | 12 | POSTIE |
+| 188-hidehud.js | 30330-30361 | 3 | HIDEHUD |
+| 188-daily-gift.js | 30362-30454 | 10 | DAILY_LIVE |
+| 188-timbertown-look-lab.js | 30455-30934 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-serpentine-quests.js | 30935-31083 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 31084-31161 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 31162-31206 | 6 |  |
+| 188-kookaburra.js | 31207-31331 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 31332-31353 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 31354-31414 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 31415-31581 | 23 | COZY_LIVE, COZY |
+| 188-treesee.js | 31582-31593 | 0 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31594-31606 | 2 | SHOT |
