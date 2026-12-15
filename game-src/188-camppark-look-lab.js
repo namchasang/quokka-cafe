@@ -17,7 +17,7 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
   TRIP_BUILD[k]=function(G,K){const S=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;
     const lite=typeof GFX!=='undefined'&&GFX&&GFX.level==='low';
     /* the land: Stream & Falls Engine with a levelled camp clearing (Paul 23 Nov 2026: the Camp Kit goes on this map) */
-    const E=CAMPPARK.E=STREAMS_ENGINE.create({gammaOut:true,lite,camp:{r:12},lush:CAMPPARK.F2,treeEngine:(CAMPPARK.F2&&window.TreeEngine)?window.TreeEngine.create({gammaOut:true,firBare:.42}):null});E.root.scale.setScalar(S);E.root.position.set(CX,0,CZ);E.root.traverse(o=>{o.__pxSkip=1;});G.add(E.root);G.__pxSkip=1;
+    const E=CAMPPARK.E=STREAMS_ENGINE.create({gammaOut:true,lite,camp:{r:12},lush:CAMPPARK.F2,treeEngine:(CAMPPARK.F2&&window.TreeEngine)?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});E.root.scale.setScalar(S);E.root.position.set(CX,0,CZ);E.root.traverse(o=>{o.__pxSkip=1;});G.add(E.root);G.__pxSkip=1;
     /* mist round the map (Paul 23 Nov 2026: "พื้นที่นอก map เปลี่ยนจากฉากสีฟ้า เป็นหมอกเทาๆ ขาวๆ ให้ทึบมองไม่เห็น"): an opaque grey-white
        wall of mist just past the edge Kip can reach and mist ground outside (thin veils inside it looked like glass panels, so none) */
     {const H0=-20,H1=140,half=79*S,mk2=(hw,op)=>{const g=new THREE.PlaneGeometry(hw*2,H1-H0,1,8);const c=[],P=g.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xc9ced2).lerp(new THREE.Color(0xf1f3f4),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}

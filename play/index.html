@@ -17548,12 +17548,15 @@ function cards(tex,list,size){const g=new THREE.PlaneGeometry(size,size).transla
     const wv=ns.p?Math.max(0,1-(ns.d-ns.p.w*.5)/7):0;if(wv>.25&&rnd()<wv){(rnd()<.5?wet:sed).push([x,z,.8+rnd()*.8]);}else if(rnd()<.35)dry.push([x,z,.6+rnd()*.7]);}
   cards(fernT,wet,1.4);cards(sedgeT,sed,1.1);cards(shrubT,dry,1.2);})();
 // granite: boulders in rapids, round pools, on steep ground; big rounded tors on the domes
-(()=>{const geo=new THREE.DodecahedronGeometry(1,1);const L=[];
+(()=>{const geo=new THREE.DodecahedronGeometry(1,LUSH?0:1);const L=[];
   ST.forEach(S=>S.forEach((p,i)=>{if(i%2)return;if(p.cls==='rap'&&rnd()<.6){const s=rnd()<.5?-1:1;L.push([p.x+s*p.w*(.2+rnd()*.5),p.z+(rnd()-.5),.3+rnd()*.5]);}if(p.cls==='casc'&&rnd()<.35){const s=rnd()<.5?-1:1;L.push([p.x+s*(p.w*.6+.6+rnd()),p.z,.6+rnd()*.9]);}}));
   plunge.forEach(q=>{for(let k=0;k<12;k++){const a=k/12*Math.PI*2+rnd()*.3;L.push([q.x+Math.cos(a)*q.r*1.05,q.z+Math.sin(a)*q.r*1.05,.5+rnd()*.7]);}});
+  if(LUSH){/* angular stacked mossy rocks along the banks and falls (Paul, 15 Dec 2026 forest2) */
+    const extra=[];ST.forEach(S=>S.forEach((p,i)=>{if(i%3)return;if(rnd()<.55){const sd=rnd()<.5?-1:1,off=p.w*.5+.5+rnd()*1.4;extra.push([p.x+sd*off,p.z+(rnd()-.5)*1.5,.5+rnd()*.8]);}}));
+    extra.forEach(r=>{L.push(r);if(r[2]>.7){L.push([r[0]+(rnd()-.5)*.6,r[1]+(rnd()-.5)*.6,r[2]*.55,1]);}if(rnd()<.5)L.push([r[0]+(rnd()-.5)*1.6,r[1]+(rnd()-.5)*1.6,r[2]*.45]);});}
   for(let t=0;t<900&&L.length<420;t++){const x=-78+rnd()*156,z=-78+rnd()*156;if(inCamp(x,z,1))continue;if(slopeAt(x,z)>.55&&rnd()<.5)L.push([x,z,.5+rnd()*1.6]);}
-  const im=new THREE.InstancedMesh(geo,M(0xa39e93),L.length),d=new THREE.Object3D();L.forEach(([x,z,s],i)=>{d.position.set(x,gAt(x,z)+s*.15,z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*(1+rnd()*.5),s*.6,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
-  im.castShadow=im.receiveShadow=true;rockL.add(im);})();
+  const im=new THREE.InstancedMesh(geo,M(0xa39e93),L.length),d=new THREE.Object3D();L.forEach(([x,z,s,top],i)=>{d.position.set(x,gAt(x,z)+s*.15+(top?s*1.1:0),z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*(1+rnd()*.5),s*.6,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+  if(LUSH){im.material.flatShading=true;im.material.needsUpdate=true;}im.castShadow=im.receiveShadow=true;rockL.add(im);})();
 
 
 // ---------- 7. ground detail (Paul, 23 Nov 2026: the ground needs more real detail) ----------
@@ -18726,8 +18729,8 @@ function saltbush(x,z,s){/* coastal saltbush: a low silver-grey mound */
   INFO.push({kind:'saltbush',x,z,h:1,w:2});}
 function fir(x,z,s){/* a mountain fir / spruce (Paul, 13 Dec 2026, Timber Town: 'ต้นสนสูงแบบ fir/spruce'): a tall straight trunk, a narrow
      spire of short drooping boughs from near the ground to a sharp tip, dark blue-green */
-  const r=rng(s),B=SP.fir,H=11+r()*4,BARE=o.firBare||0;let prev=V(x,0,z);
-  for(let k=1;k<=6;k++){const t=k/6,p=V(x+Math.sin(t*2+s)*.05,H*t,z);limb(B.bark,prev,p,.3*(1-(k-1)/6)+.04,.3*(1-k/6)+.04);prev=p;}
+  const r=rng(s),B=SP.fir,H=11+r()*4,BARE=o.firBare||0,THIN=o.firThin||1;let prev=V(x,0,z);
+  for(let k=1;k<=6;k++){const t=k/6,p=V(x+Math.sin(t*2+s)*.05,H*t,z);limb(B.bark,prev,p,(.3*(1-(k-1)/6)+.04)*THIN,(.3*(1-k/6)+.04)*THIN,o.firThin?10:7);prev=p;}
   const tiers=Math.round(H*1.05);
   for(let t=0;t<tiers;t++){const f=t/(tiers-1),y=.8+H*BARE+(H-1.1-H*BARE)*f,L=(1-f)*2.5*(.85+r()*.3)+.3,arms=f>.85?3:5+(r()<.5?1:0),a0=r()*6.28,c0=V(x,y,z),nc=V(x,y-1,z);
     for(let a=0;a<arms;a++){const ang=a0+a/arms*6.2832+(r()-.5)*.4,dir=V(Math.cos(ang),-.22-.12*r(),Math.sin(ang)).normalize();
@@ -21537,7 +21540,7 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
   TRIP_BUILD[k]=function(G,K){const S=CAMPPARK.S,CX=CAMPPARK.CX,CZ=CAMPPARK.CZ;
     const lite=typeof GFX!=='undefined'&&GFX&&GFX.level==='low';
     /* the land: Stream & Falls Engine with a levelled camp clearing (Paul 23 Nov 2026: the Camp Kit goes on this map) */
-    const E=CAMPPARK.E=STREAMS_ENGINE.create({gammaOut:true,lite,camp:{r:12},lush:CAMPPARK.F2,treeEngine:(CAMPPARK.F2&&window.TreeEngine)?window.TreeEngine.create({gammaOut:true,firBare:.42}):null});E.root.scale.setScalar(S);E.root.position.set(CX,0,CZ);E.root.traverse(o=>{o.__pxSkip=1;});G.add(E.root);G.__pxSkip=1;
+    const E=CAMPPARK.E=STREAMS_ENGINE.create({gammaOut:true,lite,camp:{r:12},lush:CAMPPARK.F2,treeEngine:(CAMPPARK.F2&&window.TreeEngine)?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});E.root.scale.setScalar(S);E.root.position.set(CX,0,CZ);E.root.traverse(o=>{o.__pxSkip=1;});G.add(E.root);G.__pxSkip=1;
     /* mist round the map (Paul 23 Nov 2026: "พื้นที่นอก map เปลี่ยนจากฉากสีฟ้า เป็นหมอกเทาๆ ขาวๆ ให้ทึบมองไม่เห็น"): an opaque grey-white
        wall of mist just past the edge Kip can reach and mist ground outside (thin veils inside it looked like glass panels, so none) */
     {const H0=-20,H1=140,half=79*S,mk2=(hw,op)=>{const g=new THREE.PlaneGeometry(hw*2,H1-H0,1,8);const c=[],P=g.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xc9ced2).lerp(new THREE.Color(0xf1f3f4),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
