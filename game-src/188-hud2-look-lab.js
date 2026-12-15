@@ -206,11 +206,12 @@ body.hud2 .card.h2rpg>*:not(.h2tab):not(.h2rp):not(.h2x){display:none!important}
 @media (max-height:520px){.h2rp{--h2u:.78px}.h2rp .pic{height:calc(var(--h2u)*96)}.h2rp .row .ic{width:calc(var(--h2u)*38);height:calc(var(--h2u)*38);font-size:calc(var(--h2u)*20)}.h2rp .row{padding:calc(var(--h2u)*7) calc(var(--h2u)*10)}}
 @media (max-width:640px){.h2rp{grid-template-columns:1fr;grid-template-rows:auto minmax(0,.8fr) minmax(0,1.2fr)}}
 /* menu sheet (Settings) as a cream card in the middle */
-body.hud2 #menuSheet{left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 30px))!important;background:linear-gradient(#fffaf0,#f7ebd1)!important;border:4px solid #c09060!important;border-radius:22px!important;
+body.hud2 #menuSheet{left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%);width:min(900px,calc(100vw - 30px))!important;overflow-x:hidden!important;box-sizing:border-box!important;background:linear-gradient(#fffaf0,#f7ebd1)!important;border:4px solid #c09060!important;border-radius:22px!important;
   box-shadow:inset 0 0 0 3px #fffdf6,0 6px 0 #8a5a30,0 12px 30px rgba(0,0,0,.35)!important;padding:16px!important}
 body.hud2 #menuSheet .h2back{position:sticky;top:0;z-index:2;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:8px 18px;border-radius:999px;border:2px solid #c9a77a;background:#fffaf0;color:#6e4220;font:700 15px Fredoka,Mitr,sans-serif;box-shadow:0 3px 0 #c9a77a;cursor:pointer}
 .h2back{display:none}
-body.hud2 #menuSheet .grid{grid-template-columns:repeat(3,1fr)!important}
+body.hud2 #menuSheet .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.hud2 #menuSheet .hudBtn{min-width:0!important;box-sizing:border-box!important}
 body.hud2 #menuSheet h4{color:#7a4a22!important;font:700 15px Fredoka,Mitr,sans-serif!important}
 body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc49b!important;border-radius:14px!important;color:#4a3020!important;font:600 13px Fredoka,Mitr,sans-serif!important;box-shadow:0 2px 0 #dcc49b!important}
 /* ring menu round Kip */

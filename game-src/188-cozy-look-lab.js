@@ -123,7 +123,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       const r=document.createElement('div');r.className='panel hudBtn more';r.id='dofRow';r.style.cssText='display:flex;align-items:center;gap:10px';
       r.innerHTML='<span style="flex:none">Background blur</span><input id="dofSl" type="range" min="0" max="160" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="dofVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
       const SW=[['light','Golden light'],['glow','Lamp glow'],['grade','Warm colours'],['ao','Soft shadows'],['haze','Haze'],['cam','Low camera']];
-      const g=document.createElement('div');g.id='cineSub';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
+      const g=document.createElement('div');g.id='cineSub';g.style.cssText='display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';
       g.innerHTML=SW.map(x=>'<button type="button" class="panel hudBtn more cineS" data-k="'+x[0]+'" role="switch"><span>'+x[1]+'</span><i></i></button>').join('');
       const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=subOf(q.dataset.k)!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;};
       ['click','pointerdown','touchstart'].forEach(n=>g.addEventListener(n,e=>e.stopPropagation()));
