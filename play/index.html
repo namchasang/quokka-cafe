@@ -25990,7 +25990,7 @@ var KIPHOME_LIVE=true;
     const L2=QSHED.look?QSHED.look():{wall:'#e9dcc0',roof:'#7a8b8c',trim:'#fff',door:'#6a8f6a'};
     const g=new THREE.Group();g.name='kips-home';
     const sh=E.prop('shed',{w:H.W,d:H.D,h:2.2,door:1.2,home:true,shelf:false,col:L2.wall,roof:L2.roof,roofType:L2.roofType,trim:L2.trim,win:L2.win,shutters:L2.shutters,doorCol:L2.door,porch:L2.porch,seed:43});g.add(sh);
-    g.add(sign(L2));
+    /* no KIP’S HOME sign (Paul, 15 Dec 2026: 'เอาป้าย kip home ออก') */
     const hw=H.W/2+.3,z0=H.D/2+.3,z1=H.D/2+2.4;
     if(L2.fence){const st=L2.fence==='picket'?'picket':'rustic';[[[-hw,z0],[-hw,z1],[-.95,z1]],[[.75,z1],[hw,z1],[hw,z0]]].forEach((ln,i)=>g.add(E.prop('fence',{lines:ln,style:st,col:st==='picket'?L2.trim:undefined,seed:80+i})));}
     if(L2.flowers){g.add(E.prop('flowers',{lines:[[-hw+.35,z1-.4],[-1.2,z1-.4]],seed:90}));g.add(E.prop('flowers',{lines:[[1.0,z1-.4],[hw-.35,z1-.4]],seed:91}));}
