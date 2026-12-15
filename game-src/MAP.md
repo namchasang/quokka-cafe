@@ -300,6 +300,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-serpentine-quests.js | 30878-31026 | 19 | SERPQ_LIVE, SERPQ |
 | 188-camper.js | 31027-31104 | 10 | CAMPER_LIVE, CAMPER |
 | 188-kookaburra.js | 31105-31229 | 15 | KOOKA_LIVE, KOOKA |
-| 188-cozy-look-lab.js | 31230-31363 | 17 | COZY_LIVE, COZY |
-| 188-treesee.js | 31364-31375 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31376-31388 | 2 | SHOT |
+| 188-cozy-look-lab.js | 31230-31371 | 18 | COZY_LIVE, COZY |
+| 188-treesee.js | 31372-31383 | 0 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31384-31396 | 2 | SHOT |

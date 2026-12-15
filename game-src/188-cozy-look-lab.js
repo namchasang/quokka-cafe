@@ -20,6 +20,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
      (no post pass), nothing on Rottnest and everywhere else. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine). */
   const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
   COZY.MAPS={timber:FULL,tlow:FULL,tgorge:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
+  COZY.dofK=1;try{const q=parseFloat(localStorage.getItem('qc-dof'));if(q>=0&&q<=1.6)COZY.dofK=q;}catch(e){}
   COZY.cine=true;try{COZY.cine=localStorage.getItem('qc-cine')!=='0';}catch(e){}
   const prof=()=>{if(COZY.lab)return S0;if(!COZY.cine)return NONE;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
   const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
@@ -87,7 +88,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   renderer.render=function(s,c){
     if(s!==scene||c!==camera||this.getRenderTarget()!==null)return R0.call(this,s,c);
     try{camTick();if(COZY.lab){fogTick();shadowType(COZY.hold?true:!!S0.shadow);}}catch(e){}
-    const ao=on('ao'),dof=on('dof'),gr=on('grade'),hz=on('fog'),bl=on('glow');
+    const ao=on('ao'),dof=on('dof')&&COZY.dofK>.02,gr=on('grade'),hz=on('fog'),bl=on('glow');
     if(!(ao||dof||gr||hz||bl)||overlay==='title'||overlay==='slots')return R0.call(this,s,c);
     this.getDrawingBufferSize(sz);if(rtA.width!==sz.x||rtA.height!==sz.y){rtA.setSize(sz.x,sz.y);rtB.setSize(sz.x,sz.y);rtH.setSize(sz.x>>1,sz.y>>1);rtQ.setSize(sz.x>>2,sz.y>>2);rtQ2.setSize(sz.x>>2,sz.y>>2);}
     this.setRenderTarget(rtA);R0.call(this,s,c);
@@ -97,7 +98,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       quad.material=blMat;const bu=blMat.uniforms;for(let i=0;i<2;i++){const k=(i+1)*1.4;bu.tDiffuse.value=i?rtQ2.texture:rtH.texture;bu.d.value.set(k/rtQ.width,0);this.setRenderTarget(rtQ);R0.call(this,qScene,qCam);bu.tDiffuse.value=rtQ.texture;bu.d.value.set(0,k/rtQ.height);this.setRenderTarget(rtQ2);R0.call(this,qScene,qCam);}}
     const u=fin.uniforms;u.tDiffuse.value=src;u.tBloom.value=rtQ2.texture;u.bloom.value=bl?(COZY.bloomK||.5):0;u.tilt.value=COZY.tilt==null?.9:COZY.tilt;u.res.value.copy(sz);u.nf.value.set(c.near,c.far);
     kp.set(MIR?-camTarget.x:camTarget.x,camTarget.y,camTarget.z);u.focus.value=c.position.distanceTo(kp);
-    u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||4.2)*sz.y/720;
+    u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||4.2)*COZY.dofK*sz.y/720;
     const wk=on('sunset')?gk():0,ss=wk>.5;u.warm.value=.3+.7*wk;try{u.tint.value.copy(post.uniforms.tint.value);}catch(e){}
     try{HZ.copy(scene.fog.color);if(ss)HZ.lerp(_c.setRGB(1,.74,.52),.55);u.haze.value.set(HZ.r,HZ.g,HZ.b);u.hz.value.set(u.focus.value*1.15,COZY.hazeD||.02,ss?.5:.36);}catch(e){}
     quad.material=fin;this.setRenderTarget(null);R0.call(this,qScene,qCam);};
@@ -107,7 +108,14 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
     COZY.setCine=function(v){COZY.cine=!!v;try{localStorage.setItem('qc-cine',v?'1':'0');}catch(e){}const b=document.getElementById('cineBtn');if(b)paintC(b);};
     (function addBtn(n){const u=document.getElementById('tiltBtn')||(n>8?document.getElementById('unstuckBtn'):null);if(!u)return setTimeout(()=>addBtn((n||0)+1),500);
       const b=document.createElement('button');b.className='panel hudBtn more';b.id='cineBtn';b.type='button';b.setAttribute('role','switch');b.innerHTML='<span>Cinematic mode</span><i></i>';
-      b.onclick=e=>{e.stopPropagation();COZY.setCine(!COZY.cine);try{toast(COZY.cine?'🎬 Cinematic mode on':'🎬 Cinematic mode off',1.6);}catch(e){}};u.parentNode.insertBefore(b,u.nextSibling);paintC(b);})(0);}
+      b.onclick=e=>{e.stopPropagation();COZY.setCine(!COZY.cine);try{toast(COZY.cine?'🎬 Cinematic mode on':'🎬 Cinematic mode off',1.6);}catch(e){}};u.parentNode.insertBefore(b,u.nextSibling);paintC(b);
+      /* Paul, 15 Dec 2026: 'DOF สามารถตั้งค่าแบบ slider ได้ไม๊': blur strength 0-160% (0 = no depth of field), saved qc-dof */
+      const r=document.createElement('div');r.className='panel hudBtn more';r.id='dofRow';r.style.cssText='display:flex;align-items:center;gap:10px';
+      r.innerHTML='<span style="flex:none">Background blur</span><input id="dofSl" type="range" min="0" max="160" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="dofVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
+      b.parentNode.insertBefore(r,b.nextSibling);const sl=r.querySelector('#dofSl'),vl=r.querySelector('#dofVal');sl.value=Math.round(COZY.dofK*100);
+      const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();
+      ['click','pointerdown','touchstart'].forEach(n=>r.addEventListener(n,e=>e.stopPropagation()));
+      sl.addEventListener('input',()=>{COZY.dofK=sl.value/100;try{localStorage.setItem('qc-dof',String(COZY.dofK));}catch(e){}shw();});})(0);}
   if(COZY.lab){
   /* ---------- the panel ---------- */
   const st=document.createElement('style');
