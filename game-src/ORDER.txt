@@ -292,6 +292,7 @@
 188-timbertown-look-lab.js
 188-serpentine-quests.js
 188-camper.js
+188-campshop.js
 188-kookaburra.js
 188-cozy-look-lab.js
 188-treesee.js
