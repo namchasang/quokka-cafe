@@ -5771,7 +5771,7 @@ let MIR=false,flipT=0;
 function updateMirror(){const m=(!running&&!h3Away())||zoneOf(player.x)==='island';flipT-=1/60;if(m&&flipT<=0&&typeof flipIslandSigns==='function'){flipT=2;flipIslandSigns();}if(m!==MIR){MIR=m;scene.scale.x=m?-1:1;scene.updateMatrixWorld(true);}if(typeof waveMat!=='undefined')waveMat.uniforms.uMir.value=MIR?-1:1;}
 function updateCamera(dt,snap){updateMirror();tmpV.set(player.x,.6+(player.x>840?groundY(player.x,player.z):0),player.z);if((overlay==='title'||overlay==='slots')&&!h3Cam(dt)){const tt=H3===undefined?0:performance.now()/1000/9;/* while the game is still loading, hold the café shot so the camera never has to run back to it (Paul) */const tt0=tt,i=Math.floor(tt)%TITLE_SHOTS.length,f=tt%1,A=TITLE_SHOTS[i],B=TITLE_SHOTS[(i+1)%TITLE_SHOTS.length],e=f<.7?0:(f-.7)/.3;const k=e*e*(3-2*e);tmpV.set(lerp(A[0],B[0],k)+f*.8,.6,lerp(A[2],B[2],k));yawT=lerp(A[3],B[3],k)+f*.12;zm=lerp(A[4],B[4],k);S.time=1050;}
   if(CINE&&RIDE){const f=CINE.focus;if(f){tmpV.x=lerp(player.x,f.x,.7);tmpV.z=lerp(player.z,f.z,.7);}yawT+=dt*.06*(MIR?-1:1);zm+=((f?2.1:1.6)-zm)*(1-Math.exp(-dt*1.2));}
-  camTarget.lerp(tmpV,snap?1:1-Math.exp(-dt*(CINE?2:5)));yaw+=(yawT-yaw)*(snap?1:1-Math.exp(-dt*8));camOff.set(Math.sin(yaw)*CAM_DIR.z,CAM_DIR.y,Math.cos(yaw)*CAM_DIR.z);camera.position.copy(camTarget).addScaledVector(camOff,Math.min(52,camDist*zm));for(let i=0;i<BB.length;i++)BB[i].rotation.y=yaw;dir4Tick();if(MIR){camera.position.x=-camera.position.x;camera.lookAt(-camTarget.x,camTarget.y,camTarget.z);}else camera.lookAt(camTarget);
+  camTarget.lerp(tmpV,snap?1:1-Math.exp(-dt*(CINE?2:5)));yaw+=(yawT-yaw)*(snap?1:1-Math.exp(-dt*8));camOff.set(Math.sin(yaw)*CAM_DIR.z,CAM_DIR.y,Math.cos(yaw)*CAM_DIR.z);camera.position.copy(camTarget).addScaledVector(camOff,Math.min(52,camDist*zm));for(let i=0;i<BB.length;i++)BB[i].rotation.y=yaw;dir4Tick();if(MIR){camera.position.x=-camera.position.x;camera.lookAt(-camTarget.x,camTarget.y,camTarget.z);}else camera.lookAt(camTarget);if(window.QuokkaCinematic)QuokkaCinematic.hook();/* cinematic route writes the camera last (part 191) */
   tmpV.set(MIR?-camTarget.x:camTarget.x,.8,camTarget.z).project(camera);post.uniforms.focus.value=clamp((tmpV.y+1)/2,.25,.75);{const zq=zoneOf(player.x);const bk={island:.45,sp:.3,hi:.45,vp:.55,freo:.45,cbd:.5}[zq]||.5;post.uniforms.bloomK.value+=(bk-post.uniforms.bloomK.value)*.1;post.uniforms.blurK.value+=((zq==='sp'?.75:1)-post.uniforms.blurK.value)*.1;}}
 function ambient(dt,t){weatherTick(dt,t);if(typeof WA!=='undefined'&&WA.fly)WA.fly(t);if(water.material.map){water.material.map.offset.x=(t*.012)%1;water.material.map.offset.y=(Math.sin(t*.4)*.02);}
   {const nb=Math.min(4,1+(S.jetty||0)),nx=FERRY_ARR.find(a=>S.time<a+14);ferries.forEach((f,i)=>{if(i>=nb){f.visible=false;return;}const D=DOCKS[i];let fx=D[0],fz=D[1],vis=true;const ox=D[0]-14,oz=D[1]+(D[1]>5?3.2:-3.2);
@@ -31641,6 +31641,72 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       a.set(player.x,groundY(player.x,player.z)+.9,player.z);scene.updateMatrixWorld();scene.localToWorld(a);camera.getWorldPosition(b);
       window.TreeEngine.setSee(a,b,true,SEETREE.min);}catch(e){}
   })();
+})();
+// ---------- Cinematic showcase (Paul, 15 Dec 2026; ?cine / key C): moves the real game camera and records the real canvas ----------
+// Module: lib/cinematic/191-cinematic-camera.js (separate file, loaded on demand). The only edit elsewhere is one line at the end of
+// updateCamera() in part 069 (QuokkaCinematic.hook()). Routes only for scenes that exist in this build; no scenery is made here.
+const CINE_LIVE=/[?&#]cine\b/.test(location.search+location.hash)||localStorage.getItem('qc-cine')==='1';
+if(/[?&#]cine\b/.test(location.search+location.hash))try{localStorage.setItem('qc-cine','1');}catch(e){}
+if(/[?&#]nocine\b/.test(location.search+location.hash))try{localStorage.removeItem('qc-cine');}catch(e){}
+window.__CINE={on:false,routes:{},walk:null};
+if(CINE_LIVE&&!/[?&#]nocine\b/.test(location.search+location.hash))(function(){
+  const C=window.__CINE;
+  const tap=re=>{const t=(typeof buildTargets==='function'?buildTargets():[]).find(x=>re.test(x.label||''));if(t&&t.act){t.act();return true;}return false;};
+  const hasT=re=>(typeof buildTargets==='function'?buildTargets():[]).some(x=>re.test(x.label||''));
+  /* walk Kip with the real walk stick (joyV), never by setting x/z: stops within 0.4 of the spot */
+  let wt=null;
+  C.walk=(x,z)=>{wt={x,z};if(!C._iv)C._iv=setInterval(()=>{if(!wt||!running){joyId=null;joyV={x:0,y:0};return;}
+      const dx=wt.x-player.x,dz=wt.z-player.z,d=Math.hypot(dx,dz);if(d<.4){wt=null;joyId=null;joyV={x:0,y:0};return;}
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),wx=dx/d,wz=dz/d;let mx=wx*cy-wz*sy,mz=wx*sy+wz*cy;if(MIR)mx=-mx;joyId='cine';joyV={x:mx,y:mz};},50);};
+  C.stopWalk=()=>{wt=null;joyId=null;joyV={x:0,y:0};};
+  C.arrived=()=>!wt;
+  const P=()=>({x:player.x,y:player.y||0,z:player.z});
+  const install=()=>{
+    const Q=window.QuokkaCinematic;
+    Q.init({camera,renderer,mirror:()=>MIR,player:P,uiSelectors:[],
+      onStart:()=>{C.studio0=document.body.classList.contains('studio');document.body.classList.add('studio');},
+      onRestore:()=>{C.stopWalk();if(!C.studio0&&!STUDIO)document.body.classList.remove('studio');}});
+    const R=C.routes;
+    Object.keys(R).forEach(k=>Q.define(k,R[k]));
+    C.on=true;
+  };
+  const s=document.createElement('script');s.src='lib/cinematic/191-cinematic-camera.js';s.onload=()=>{const w=setInterval(()=>{if(running&&typeof camera!=='undefined'){clearInterval(w);try{install();}catch(e){console.warn('[cine]',e);}}},500);};document.head.appendChild(s);
+  C.R=(name,label,status,shots,extra)=>{C.routes[name]=Object.assign({label,status,shots},extra||{});};
+  C.tap=tap;C.hasT=hasT;
+})();
+/* ---- routes: game coordinates measured in the live build (15 Dec 2026); a route with no shots stays disabled ---- */
+if(window.__CINE&&window.__CINE.R)(function(){
+  const C=window.__CINE,R=C.R;
+  const cafeC=()=>{const o=IW(0,2.9);return[o.x,0,o.z];};
+  const homeC=()=>{const K=window.__KIPHOME;return[K.x,0,K.z];};
+  const roomC=()=>{const Q=window.__QSHED;return[Q.CX,0,Q.CZ];};
+  R('rottnest','Rottnest Island · Kip’s café and the jetty','IMPLEMENTED',[
+    {name:'Café reveal',duration:9000,orbit:{center:cafeC,radius:21,from:215,to:150,height:7,lookY:2.2},fov:32},
+    {name:'Along the front',duration:8000,orbit:{center:cafeC,radius:11,from:150,to:95,height:4.5,lookY:1.2},fov:34},
+    {name:'Kip at the café',duration:7000,follow:{offset:[5,5,9],look:[0,1,0]},fov:34}]);
+  R('theShedExterior','Kip’s Home (Quokka Shed) · exterior','IMPLEMENTED',[
+    {name:'Reveal',duration:8000,orbit:{center:homeC,radius:13,from:-55,to:10,height:5.5,lookY:1.4},fov:34},
+    {name:'Door and porch',duration:7000,orbit:{center:homeC,radius:8,from:10,to:-30,height:3,lookY:1.3},fov:36}]);
+  R('theShedInterior','Quokka Shed · walk in and look round','IMPLEMENTED',[
+    {name:'Kip walks to the house',duration:5000,until:()=>C.arrived(),maxWait:45000,follow:{offset:[5,5,9],look:[0,1,0]},fov:34,do:()=>{const d=window.__KIPHOME.door();C.walk(d.x,d.z+1.4);}},
+    {name:'Kip goes inside',duration:3000,until:()=>zoneOf(player.x)==='qshed',maxWait:25000,follow:{offset:[4,4.5,7],look:[0,1,0]},fov:34,do:()=>{C.tap(/Kip.s Home/);}},
+    {name:'Room',duration:8000,orbit:{center:roomC,radius:8,from:-20,to:25,height:6,lookY:.8},fov:36},
+    {name:'Slow turn',duration:8000,orbit:{center:roomC,radius:6.5,from:25,to:-40,height:5,lookY:.9},fov:36}],
+    {after:()=>{try{if(zoneOf(player.x)==='qshed')window.__QSHED.leave();}catch(e){}}});
+  R('theShedDecorating','Quokka Shed · decorating','PARTIAL',[]);
+  R('fremantleTrain','Fremantle Station · gate, platform and boarding','IMPLEMENTED',[
+    {name:'Forecourt',duration:5000,until:()=>zoneOf(player.x)==='r2fre',maxWait:40000,follow:{offset:[4,5,9],look:[0,1,0]},fov:34,do:()=>{try{RAIL2.enter('fre');}catch(e){}}},
+    {name:'Tap on at the gate',duration:4000,until:()=>player.z<1,maxWait:20000,follow:{offset:[4,4.5,8],look:[0,1,0]},fov:34,do:()=>{C.tap(/Gate/);}},
+    {name:'Onto the platform',duration:5000,until:()=>C.arrived(),maxWait:20000,follow:{offset:[5,4.5,8],look:[0,1,0]},fov:34,do:()=>{C.walk(2123,-.6);}},
+    {name:'Waiting for the train',duration:4000,until:()=>C.hasT(/Board/),maxWait:150000,follow:{offset:[7,4,9],look:[0,1,0]},fov:34},
+    {name:'Boarding and the ride',duration:12000,until:()=>zoneOf(player.x)==='r2vp',maxWait:90000,follow:{offset:[5,4,8],look:[0,1,0]},fov:34,do:()=>{try{RAIL2.trip('fre','vp');}catch(e){console.warn(e);}}}],
+    {});
+  R('toadtrip','Toadtrip · outfit customisation','NOT IMPLEMENTED',[]);
+  R('vehicleDriving','Vehicle driving','PARTIAL',[]);
+  R('fishing','Fishing','PARTIAL',[]);
+  R('timbertown','Timbertown','PARTIAL',[]);
+  R('followKip','Follow Kip (you play, the camera follows)','IMPLEMENTED',[
+    {name:'Follow Kip · 60 s',duration:60000,follow:{offset:[6,6,10],look:[0,1,0]},fov:34}]);
 })();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.

@@ -306,4 +306,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-quadcreek.js | 31405-31465 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 31466-31632 | 23 | COZY_LIVE, COZY |
 | 188-treesee.js | 31633-31644 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31645-31657 | 2 | SHOT |
+| 191-cinematic-loader.js | 31645-31710 | 5 | CINE_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31711-31723 | 2 | SHOT |

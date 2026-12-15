@@ -299,4 +299,5 @@
 188-quadcreek.js
 188-cozy-look-lab.js
 188-treesee.js
+191-cinematic-loader.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
