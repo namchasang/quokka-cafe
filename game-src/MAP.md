@@ -274,7 +274,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 27444-27518 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 27519-27561 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 27562-27587 | 4 |  |
-| 188-i18n-more.js | 27588-27589 | 29 | embedded data, do not open |
+| 188-i18n-more.js | 27588-27589 | 30 | embedded data, do not open |
 | 188-map2.js | 27590-27794 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 27795-27821 | 3 |  |
 | 188-theme-intro.js | 27822-27868 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -303,6 +303,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-kookaburra.js | 31186-31310 | 15 | KOOKA_LIVE, KOOKA |
 | 188-fishsign.js | 31311-31332 | 2 | FISHSIGN_LIVE, FISHSIGN |
 | 188-quadcreek.js | 31333-31393 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 31394-31535 | 18 | COZY_LIVE, COZY |
-| 188-treesee.js | 31536-31547 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31548-31560 | 2 | SHOT |
+| 188-cozy-look-lab.js | 31394-31545 | 20 | COZY_LIVE, COZY |
+| 188-treesee.js | 31546-31557 | 0 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31558-31570 | 2 | SHOT |

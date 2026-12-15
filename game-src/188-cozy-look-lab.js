@@ -17,13 +17,16 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const S0=Object.assign({},DEF);try{Object.assign(S0,JSON.parse(localStorage.getItem('qc-cozy-s2')||'{}'));}catch(e){}
   COZY.S=S0;COZY.hold=false;COZY.HOUR=17.2;COZY.GLOWH=19.7;
   /* live (Paul, 14 Dec 2026): Cinematic mode by map. Full set in Timber Town and Serpentine (and their side maps), golden light + long shadows only in Brick Town
-     (no post pass), Rottnest (Paul, 15 Dec 2026: the full set there too) and nothing elsewhere. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine). */
+     (no post pass), Rottnest (Paul, 15 Dec 2026: the full set there too) and nothing elsewhere. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine), six part switches (qc-cine-s) and the blur slider (qc-dof). */
   const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
   COZY.MAPS={island:FULL,timber:FULL,tlow:FULL,tgorge:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
   COZY.dofK=1;try{const q=parseFloat(localStorage.getItem('qc-dof'));if(q>=0&&q<=1.6)COZY.dofK=q;}catch(e){}
   COZY.cine=true;try{COZY.cine=localStorage.getItem('qc-cine')!=='0';}catch(e){}
+  /* Paul, 15 Dec 2026: 'แยกสวิตช': each part of the look has its own switch in Settings (saved qc-cine-s); the Background blur slider is the dof one */
+  COZY.sub={light:1,glow:1,grade:1,ao:1,haze:1,cam:1};try{Object.assign(COZY.sub,JSON.parse(localStorage.getItem('qc-cine-s')||'{}'));}catch(e){}
+  const SUBK={sunset:'light',soft:'light',glow:'glow',grade:'grade',ao:'ao',fog:'haze',cam:'cam'};
   const prof=()=>{if(COZY.lab)return S0;if(!COZY.cine)return NONE;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
-  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
+  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(!COZY.lab&&SUBK[k]&&COZY.sub[SUBK[k]]===0)return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
   /* golden hour holds through the day (6:36-17:12 game time), then the real evening and night take over: k = how much of the golden look is on */
   const gk=()=>{const h=S.time/60,H=COZY.HOUR;return h<6.6||h>=18.6?0:h<7.6?h-6.6:h<H?1:1-(h-H)/(18.6-H);};COZY.gk=gk;const _v=new THREE.Vector3();
   /* ---------- light: the day cycle drawn at sunset, softer fill ---------- */
@@ -35,7 +38,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       if(sf){hemi.intensity*=1+.3*k;sun.intensity*=1-.07*k;hemi.groundColor.lerp(_c.set(g?0xb98a78:0xb8a888),.5*k);}}catch(e){}};}
   const _c=new THREE.Color();
   /* lamps, windows and fairy lights switch on as if it were evening (only the night value, not the clock) */
-  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(on('sunset')&&on('glow'))||h<6.6||h>=COZY.GLOWH)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
+  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(prof().sunset&&on('glow'))||h<6.6||h>=COZY.GLOWH)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
   /* ---------- shadows: soft (the game's own) or hard ---------- */
   let shSoft=true;
   function shadowType(soft){if(soft===shSoft)return;shSoft=soft;renderer.shadowMap.type=soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
@@ -103,16 +106,23 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
     try{HZ.copy(scene.fog.color);if(ss)HZ.lerp(_c.setRGB(1,.74,.52),.55);u.haze.value.set(HZ.r,HZ.g,HZ.b);u.hz.value.set(u.focus.value*1.15,COZY.hazeD||.02,ss?.5:.36);}catch(e){}
     quad.material=fin;this.setRenderTarget(null);R0.call(this,qScene,qCam);};
   /* ---------- Settings: Cinematic mode switch (next to Graphics / Camera tilt) ---------- */
-  {const st2=document.createElement('style');st2.textContent='#cineBtn{display:flex;align-items:center;justify-content:space-between;gap:10px}#cineBtn i{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:#b9a88c;transition:background .15s}#cineBtn i::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fffaf0;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}#cineBtn.on i{background:#e8893a}#cineBtn.on i::after{left:18px}';document.head.appendChild(st2);
+  {const st2=document.createElement('style');st2.textContent='#cineBtn{display:flex;align-items:center;justify-content:space-between;gap:10px}#cineBtn i{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:#b9a88c;transition:background .15s}#cineBtn i::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fffaf0;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}#cineBtn.on i{background:#e8893a}#cineBtn.on i::after{left:18px}#cineSub .cineS{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;font-size:13px}#cineSub .cineS i{flex:none;position:relative;width:30px;height:18px;border-radius:9px;background:#b9a88c}#cineSub .cineS i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fffaf0;transition:left .15s}#cineSub .cineS.on i{background:#e8893a}#cineSub .cineS.on i::after{left:14px}';document.head.appendChild(st2);
     const paintC=b=>{b.classList.toggle('on',!!COZY.cine);b.setAttribute('aria-pressed',COZY.cine?'true':'false');};
-    COZY.setCine=function(v){COZY.cine=!!v;try{localStorage.setItem('qc-cine',v?'1':'0');}catch(e){}const b=document.getElementById('cineBtn');if(b)paintC(b);};
+    COZY.setCine=function(v){COZY.cine=!!v;try{localStorage.setItem('qc-cine',v?'1':'0');}catch(e){}const b=document.getElementById('cineBtn');if(b)paintC(b);if(COZY.paintSub)COZY.paintSub();};
     (function addBtn(n){const u=document.getElementById('tiltBtn')||(n>8?document.getElementById('unstuckBtn'):null);if(!u)return setTimeout(()=>addBtn((n||0)+1),500);
       const b=document.createElement('button');b.className='panel hudBtn more';b.id='cineBtn';b.type='button';b.setAttribute('role','switch');b.innerHTML='<span>Cinematic mode</span><i></i>';
       b.onclick=e=>{e.stopPropagation();COZY.setCine(!COZY.cine);try{toast(COZY.cine?'🎬 Cinematic mode on':'🎬 Cinematic mode off',1.6);}catch(e){}};u.parentNode.insertBefore(b,u.nextSibling);paintC(b);
       /* Paul, 15 Dec 2026: 'DOF สามารถตั้งค่าแบบ slider ได้ไม๊': blur strength 0-160% (0 = no depth of field), saved qc-dof */
       const r=document.createElement('div');r.className='panel hudBtn more';r.id='dofRow';r.style.cssText='display:flex;align-items:center;gap:10px';
       r.innerHTML='<span style="flex:none">Background blur</span><input id="dofSl" type="range" min="0" max="160" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="dofVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-      b.parentNode.insertBefore(r,b.nextSibling);const sl=r.querySelector('#dofSl'),vl=r.querySelector('#dofVal');sl.value=Math.round(COZY.dofK*100);
+      const SW=[['light','Golden light'],['glow','Lamp glow'],['grade','Warm colours'],['ao','Soft shadows'],['haze','Haze'],['cam','Low camera']];
+      const g=document.createElement('div');g.id='cineSub';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
+      g.innerHTML=SW.map(x=>'<button type="button" class="panel hudBtn more cineS" data-k="'+x[0]+'" role="switch"><span>'+x[1]+'</span><i></i></button>').join('');
+      const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=COZY.sub[q.dataset.k]!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;};
+      ['click','pointerdown','touchstart'].forEach(n=>g.addEventListener(n,e=>e.stopPropagation()));
+      g.addEventListener('click',e=>{const q=e.target.closest('.cineS');if(!q)return;const k=q.dataset.k;COZY.sub[k]=COZY.sub[k]===0?1:0;try{localStorage.setItem('qc-cine-s',JSON.stringify(COZY.sub));}catch(e2){}paintS();});
+      COZY.paintSub=paintS;paintS();
+      b.parentNode.insertBefore(g,b.nextSibling);      b.parentNode.insertBefore(r,g.nextSibling);const sl=r.querySelector('#dofSl'),vl=r.querySelector('#dofVal');sl.value=Math.round(COZY.dofK*100);
       const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();
       ['click','pointerdown','touchstart'].forEach(n=>r.addEventListener(n,e=>e.stopPropagation()));
       sl.addEventListener('input',()=>{COZY.dofK=sl.value/100;try{localStorage.setItem('qc-dof',String(COZY.dofK));}catch(e){}shw();});})(0);}
