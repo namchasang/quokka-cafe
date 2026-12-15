@@ -7,6 +7,19 @@
    TreeEngine.create({gammaOut}) -> {plant(kind,x,y,z,seed,scale), build() -> THREE.Group (one leaf mesh + one bark mesh per species),
    update(time), kinds}. Units: the lab's (a quokka about 1.5 tall); scale fits them to a host. gammaOut: the host renders with no sRGB step. */
 (function(){'use strict';
+/* see-through trees (Paul, 15 Dec 2026: 'ถ้าต้นไม้บัง kip ให้ปรับเป็นโปร่งแสงทั้งต้น'): every vertex knows its tree (aTC = crown centre, aTR = crown radius + half height);
+   a tree whose crown stands between the walker and the camera is drawn as a screen-door dither (about 80% holes at its centre line), the whole tree together,
+   crown + trunk + boughs. The shadow stays. TreeEngine.setSee(walkerWorldPos, cameraWorldPos, on) is shared by every engine instance; off by default. */
+const SEE={uA:{value:new THREE.Vector3()},uB:{value:new THREE.Vector3()},uOn:{value:0},uMin:{value:.2}};
+function seeify(mat,key){const prev=mat.onBeforeCompile;const pk=mat.customProgramCacheKey;
+  mat.onBeforeCompile=function(s){if(prev)prev.call(this,s);Object.assign(s.uniforms,SEE);
+    s.vertexShader='attribute vec3 aTC;attribute vec2 aTR;uniform vec3 uA;uniform vec3 uB;uniform float uOn;uniform float uMin;varying float vSee;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+
+      'vSee=1.;if(uOn>.5){float sc=length(modelMatrix[0].xyz);vec3 ab=uB-uA;float L2=max(dot(ab,ab),1e-4);float dm=1e9;'+
+      'for(int k=-1;k<=1;k++){vec3 q=(modelMatrix*vec4(aTC+vec3(0.,aTR.y*float(k)*.7,0.),1.)).xyz;float t=clamp(dot(q-uA,ab)/L2,0.,1.);dm=min(dm,length(q-(uA+ab*t)));}'+
+      'float R=aTR.x*sc;vSee=mix(uMin,1.,smoothstep(R*.5,R*1.05,dm));}');
+    s.fragmentShader='varying float vSee;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+
+      'if(vSee<.999){vec2 bp=mod(floor(gl_FragCoord.xy),4.);float bi=mod(bp.x*4.+bp.y*9.+floor(bp.y*.5)*5.,16.);float th=(bi+.5)/16.;if(vSee<th)discard;}');};
+  mat.customProgramCacheKey=()=>(pk?pk.call(mat):'')+'see'+key;return mat;}
 function create(o){o=o||{};const GAMMA=!!o.gammaOut,ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding,hex=c=>new THREE.Color(c);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -38,7 +51,7 @@ function windify(mat,foliage){
 
 /* ---------- geometry batcher: leaf cards + limbs merged per species ---------- */
 class Batch{
-  constructor(){this.p=[];this.n=[];this.u=[];this.w=[];this.i=[];}
+  constructor(){this.p=[];this.n=[];this.u=[];this.w=[];this.i=[];this.tc=[];this.tr=[];}
   get v(){return this.p.length/3;}
   card(c,face,upH,w,h,roll,cell,nc,sway,nUp){
     if(DENS<1){CK+=.6180339;if(CK%1>DENS)return;}/* o.density: keep this share of leaf cards (phones); the kept ones grow so the crown stays full */w*=GROW;h*=GROW;
@@ -68,6 +81,8 @@ class Batch{
     g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));
     g.setAttribute('aW',new THREE.Float32BufferAttribute(this.w,1));
+    while(this.tc.length<this.p.length)this.tc.push(0);while(this.tr.length<this.p.length/3*2)this.tr.push(1,1);
+    g.setAttribute('aTC',new THREE.Float32BufferAttribute(this.tc,3));g.setAttribute('aTR',new THREE.Float32BufferAttribute(this.tr,2));
     g.setIndex(this.i);g.computeBoundingSphere();return g;
   }
 }
@@ -336,13 +351,18 @@ function fir(x,z,s){/* a mountain fir / spruce (Paul, 13 Dec 2026, Timber Town: 
   for(let k=0;k<3;k++){const a=k*2.1+r();B.leaf.card(V(x,H-.2,z),V(Math.cos(a),.3,Math.sin(a)),UP,.45,1.2,0,(r()*4)|0,V(x,H-1.4,z),.6,.5);}
   INFO.push({kind:'fir',x,z,h:H,w:5.4});}
 const BUILD={pine,pep,gum,bush,bottle,islandpine,teatree,fig,norfolk,palm,wattle,saltbush,fir};
-function plant(kind,x,y,z,seed,scale){const f=BUILD[kind];if(!f)return null;BX=x;BY=y;BZ=z;SC=scale||1;const n=INFO.length;f(x,z,seed|0);BX=BY=BZ=0;SC=1;return INFO[n];}
+function plant(kind,x,y,z,seed,scale){const f=BUILD[kind];if(!f)return null;BX=x;BY=y;BZ=z;SC=scale||1;const n=INFO.length;
+  const st=[];for(const k in SP){st.push([SP[k].leaf,SP[k].leaf.v],[SP[k].bark,SP[k].bark.v]);}
+  f(x,z,seed|0);const inf=INFO[n],sc=SC;
+  if(inf)st.forEach(([b,v0])=>{const v1=b.v;const hh=inf.h*.5*sc,r=Math.max(inf.w*.5*sc,.6);while(b.tc.length<v0*3)b.tc.push(0);while(b.tr.length<v0*2)b.tr.push(1,1);
+    for(let i=v0;i<v1;i++){b.tc.push(x,y+hh,z);b.tr.push(r,hh);}});
+  BX=BY=BZ=0;SC=1;return INFO[n];}
 function build(){const G=new THREE.Group();G.name='treeEngine';
-  for(const k of Object.keys(SP)){if(SP[k].leaf.v){const mat=windify(new THREE.MeshLambertMaterial({map:LEAF[k],alphaTest:.45,side:THREE.DoubleSide,emissive:hex('#050a04')}),true);
+  for(const k of Object.keys(SP)){if(SP[k].leaf.v){const mat=seeify(windify(new THREE.MeshLambertMaterial({map:LEAF[k],alphaTest:.45,side:THREE.DoubleSide,emissive:hex('#050a04')}),true),'L');
       const dep=windify(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAF[k],alphaTest:.45}),false);
       const m=new THREE.Mesh(SP[k].leaf.build(),mat);m.castShadow=m.receiveShadow=true;m.customDepthMaterial=dep;m.name='leaf_'+k;G.add(m);}
-    if(SP[k].bark.v){const b=new THREE.Mesh(SP[k].bark.build(),new THREE.MeshLambertMaterial({map:BARK[k]}));b.castShadow=b.receiveShadow=true;b.name='bark_'+k;G.add(b);}
+    if(SP[k].bark.v){const b=new THREE.Mesh(SP[k].bark.build(),seeify(new THREE.MeshLambertMaterial({map:BARK[k]}),'B'));b.castShadow=b.receiveShadow=true;b.name='bark_'+k;G.add(b);}
     SP[k]={leaf:new Batch(),bark:new Batch()};}
   return G;}
 return{plant,build,update(t){U.time.value=t;},setWind(w){U.wind.value=w;},info:INFO,kinds:Object.keys(BUILD)};}
-window.TreeEngine={create};})();
+window.TreeEngine={create,setSee(a,b,on,min){SEE.uA.value.copy(a);SEE.uB.value.copy(b);SEE.uOn.value=on?1:0;if(min!=null)SEE.uMin.value=min;},SEE};})();
