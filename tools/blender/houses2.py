@@ -52,6 +52,25 @@ def tri_wall(x, y0, y1, z0, z1, mat, t=0.05):
 def ico(r, loc, mat, sub=2):
     bpy.ops.mesh.primitive_ico_sphere_add(radius=r, subdivisions=sub, location=loc); return finish(bpy.context.object, mat, smooth=sub > 1)
 
+def leaf(r, loc, mat, rot, sc):
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=r, subdivisions=1, location=loc, rotation=rot); o = bpy.context.object
+    o.scale = sc; bpy.ops.object.transform_apply(scale=True); return finish(o, mat, smooth=False)
+
+def pbush(x, y, z, r, flower=None, seed=1):
+    """a potted bush sitting on z: a dark core, leaves you can see all over it, flowers with yellow eyes on top (Paul, 15 Dec 2026)"""
+    R = random.Random(seed); c = Vector((x, y, z + r * .8))
+    ico(r * .78, tuple(c), 'GreenDark', 2)
+    def d():
+        while True:
+            v = Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-.35, 1)))
+            if .2 < v.length <= 1: return v.normalized()
+    for i in range(int(34 * max(.6, r / .2))):
+        v = d(); leaf(r * .34, tuple(c + v * r * .8), ('Leaf', 'LeafLight', 'Leaf', 'Stem')[i % 4], (R.uniform(0, 6.3), R.uniform(0, 6.3), R.uniform(0, 6.3)), (.5, 1, .16))
+    if flower:
+        for i in range(int(11 * max(.6, r / .2))):
+            v = d(); v.z = abs(v.z) * .8 + .2; v.normalize(); p = c + v * r * 1.02
+            leaf(r * .17, tuple(p), flower, (0, 0, 0), (1, 1, .7)); leaf(r * .07, tuple(p + v * r * .12), 'PetalYellow' if flower != 'PetalYellow' else 'Orange', (0, 0, 0), (1, 1, 1))
+
 def bush(x, y, z, r, mat='Leaf', n=5, flower=None, seed=1):
     R = random.Random(seed)
     for i in range(n):
@@ -149,13 +168,13 @@ for k in range(4): torus(.045, .008, FR.pt(.8 + k * .21, -.33, 1.26), 'Iron', ro
 FR.box((.05, .12, .05), (-.62, -.06, 2.2), 'Iron'); FR.box((.13, .13, .2), (-.62, -.14, 2.08), 'Light'); FR.box((.17, .17, .03), (-.62, -.14, 2.2), 'Iron')
 tube((X1 - .08, Y0 - .05, 2.85), (X1 - .08, Y0 - .05, .3), .035, 'Copper', verts=8)
 # bougainvillea up the left corner and over the door, lavender pots, a lemon tree in a pot
-bush(X0 + .05, Y0 - .1, .4, .26, 'Leaf', n=6, flower='Bougain', seed=2); bush(X0 + .08, Y0 - .1, 1.2, .28, 'Leaf', n=6, flower='Bougain', seed=3)
-bush(X0 + .3, Y0 - .1, 2.1, .3, 'Leaf', n=7, flower='Bougain', seed=4); bush(-.9, Y0 - .1, 2.5, .22, 'Leaf', n=5, flower='Bougain', seed=5)
+
+
 for x in (-.95, .95):
     cone(.17, .2, .3, (x, Y0 - .5, .15), 'Pot', verts=14)
-    for k in range(9): cone(.02, .004, .3, (x - .1 + (k % 3) * .1, Y0 - .5 + (k // 3 - 1) * .07, .45), 'Lavender', verts=5)
+    pbush(x, Y0 - .5, .3, .2, 'Lavender', seed=int(x * 10) + 40)
 cone(.2, .24, .36, (1.6, Y0 - .55, .18), 'Pot', verts=14); tube((1.6, Y0 - .55, .3), (1.6, Y0 - .55, 1.0), .03, 'Trunk', verts=6)
-bush(1.6, Y0 - .5, 1.05, .26, 'GreenDark', n=6, flower='PetalYellow', seed=7)
+pbush(1.6, Y0 - .55, .95, .3, 'PetalYellow', seed=7)
 
 # =================== English cottage: red brick, stone quoins and lintels, thatch, leaded windows, roses ===================
 CUR[0] = 'hs_cottage'
@@ -181,16 +200,16 @@ for s in (-1, 1):
 for dx in (-1.13, 1.13):
     window(FR, dx, 1.5, .66, .7, frame='White', panes=(2, 1), glass='TxLead', lintel='TxStone')
     FR.box((.8, .2, .17), (dx, -.14, 1.02), 'WoodDark')
-    for k in range(8): sphere(.05, FR.pt(dx - .32 + k * .09, -.16, 1.14 + (k % 2) * .03), ('Rose', 'PetalWhite', 'PetalYellow', 'PetalPink')[k % 4], seg=6)
-    for k in range(5): sphere(.06, FR.pt(dx - .3 + k * .15, -.2, 1.08), 'Leaf', seg=6)
+
+    for k in range(3): pbush(dx - .24 + k * .24, Y0 - .16, 1.08, .13, ('Rose', 'PetalYellow', 'PetalPink')[k], seed=50 + k + int(dx * 10))
 for F_ in (RT, LF): window(F_, -.25, 1.5, .62, .7, frame='White', panes=(2, 1), glass='TxLead', lintel='TxStone')
 window(BK, 0, 1.5, .66, .7, frame='White', panes=(2, 1), glass='TxLead', lintel='TxStone')
 FR.box((.05, .12, .05), (.62, -.06, 2.02), 'Iron'); FR.box((.12, .12, .18), (.62, -.14, 1.9), 'Light')
-bush(-.66, Y0 - .1, .5, .2, 'Leaf', n=5, flower='Rose', seed=11); bush(-.68, Y0 - .08, 1.25, .2, 'Leaf', n=5, flower='Rose', seed=12)
-bush(-.7, Y0 - .08, 1.95, .18, 'Leaf', n=4, flower='Rose', seed=18)
-bush(X1 - .1, Y0 - .1, .5, .24, 'Leaf', n=6, flower='PetalWhite', seed=13); bush(X1 - .05, Y0 - .08, 1.3, .24, 'Leaf', n=6, flower='PetalWhite', seed=14)
-bush(X1 - .1, Y0 - .06, 2.1, .2, 'Leaf', n=5, flower='PetalWhite', seed=15)
-bush(-1.5, Y0 - .45, .1, .3, 'Leaf', n=6, flower='Lavender', seed=16); bush(1.45, Y0 - .5, .1, .28, 'Leaf', n=6, flower='PetalPink', seed=17)
+
+
+
+
+
 for k in range(4): sb((.4, .3, .05), (.05 * (k % 2) - .02, Y0 - .62 - k * .4, .025), 'TxStone', rot=(0, 0, .25 * (k % 2) - .12))
 tube((X0 + .08, Y0 - .05, 2.5), (X0 + .08, Y0 - .05, .4), .03, 'Iron', verts=8)
 
@@ -250,10 +269,10 @@ for k in range(4): sb((1.1, .27, .05), (0, -2.2 - k * .27, FL - .02 - (k + 1) * 
 for s in (-1, 1):
     o = sb((.05, 1.3, .16), (s * .58, -2.62, FL / 2 - .05), 'White'); o.rotation_euler = (-.53, 0, 0)
     tube((s * .62, -2.0, FL + .86), (s * .62, -3.2, .86), .028, 'White', verts=6); sb((.07, .07, .86), (s * .62, -3.2, .43), 'White')
-cone(.14, .17, .28, (1.55, -1.7, FL + .19), 'Pot', verts=12); bush(1.55, -1.7, FL + .42, .2, 'Leaf', n=5, flower='Bougain', seed=23)
-cone(.14, .17, .28, (-1.55, -1.7, FL + .19), 'Pot', verts=12); bush(-1.55, -1.7, FL + .42, .2, 'GreenDark', n=5, seed=24)
-tube((-1.3, -2.0, FL + 1.95), (-1.3, -2.0, FL + 1.6), .008, 'Iron', verts=4); bush(-1.3, -2.0, FL + 1.4, .17, 'Leaf', n=6, seed=25)
-bush(-2.35, -2.35, .1, .3, 'Leaf', n=6, flower='PetalYellow', seed=21); bush(2.35, -2.35, .1, .3, 'GreenDark', n=6, flower='Bougain', seed=22)
+cone(.14, .17, .28, (1.55, -1.7, FL + .19), 'Pot', verts=12); pbush(1.55, -1.7, FL + .33, .22, 'Bougain', seed=23)
+cone(.14, .17, .28, (-1.55, -1.7, FL + .19), 'Pot', verts=12); pbush(-1.55, -1.7, FL + .33, .22, 'PetalYellow', seed=24)
+tube((-1.3, -2.0, FL + 1.95), (-1.3, -2.0, FL + 1.62), .008, 'Iron', verts=4); cone(.07, .11, .1, (-1.3, -2.0, FL + 1.57), 'Pot', verts=10); pbush(-1.3, -2.0, FL + 1.56, .16, 'PetalPink', seed=25)
+
 
 # =================== Modern townhouse: render + dark brick below, timber cladding above, black steel, a seamed metal roof ===================
 CUR[0] = 'hs_townhouse'
@@ -293,10 +312,10 @@ window(Face(X0 - .1, UY, -1), 0, 3.5, .5, 1.3, frame='Dark', panes=(1, 1), sill=
 window(Face(X1 + .1, UY, 1), 0, 3.5, .5, 1.3, frame='Dark', panes=(1, 1), sill=None, fw=.04)
 # planters with grasses, a small tree, a letterbox
 sb((1.0, .4, .42), (-1.25, Y0 - .62, .21), 'TxConcrete')
-for k in range(12): cone(.03, .0, .5, (-1.65 + (k % 6) * .16, Y0 - .68 + (k // 6) * .13, .64), 'Leaf', verts=4, rot=(.2 * (k % 2) - .1, .18 * (k % 3 - 1), 0))
+for k in range(3): pbush(-1.57 + k * .32, Y0 - .62, .42, .18, ('PetalWhite', 'Lavender', 'PetalWhite')[k], seed=60 + k)
 sb((.45, .45, .45), (2.1, Y0 - .5, .225), 'TxConcrete'); tube((2.1, Y0 - .5, .45), (2.1, Y0 - .5, 1.5), .035, 'Trunk', verts=6)
-for k in range(12):
-    a = k * 2.4; sphere(.17, (2.1 + math.cos(a) * .22, Y0 - .5 + math.sin(a) * .22, 1.5 + k * .055), 'GreenDark', scale=(1, .5, 1.25), seg=8)
+pbush(2.1, Y0 - .5, 1.4, .34, 'PetalPink', seed=66)
+
 sb((.06, .06, .9), (.25, Y0 - 1.5, .45), 'Dark'); sb((.3, .2, .2), (.25, Y0 - 1.5, .95), 'Charcoal')
 
 # ============================ subdivide, bake AO, project UVs, export ============================
@@ -344,7 +363,7 @@ def bake(objs):
                         d = t * r.x + bt * r.y + n * r.z
                         h = T.ray_cast(c, d, .75)
                         if h[0] is not None: occ += (1 - h[3] / .75) * r.z
-                    a = 1 - occ / sum(r.z for r in RAYS); a = round(.5 + .5 * max(0, min(1, a * 1.15)), 2); cache[key] = a
+                    a = 1 - occ / sum(r.z for r in RAYS); a = round(.58 + .42 * max(0, min(1, a * 1.15)), 2); cache[key] = a
                 col.data[li].color = (a, a, a, 1)
 def uvs(o):
     me = o.data

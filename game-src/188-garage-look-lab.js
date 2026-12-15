@@ -16,7 +16,7 @@ if((GARAGE_LIVE&&!/[?&#]nogarage\b/.test(location.search+location.hash))||/[?&#]
 const GAR={open:false,trial:null,tab:'veh'};window.__GARAGE=GAR;
 const BASE='lib/models/shop/';
 // ---------- colours by material name ----------
-const PAL={Copper:'#8a6a4a',Body:'#e8584a',Dark:'#2b2b2e',Grip:'#3a3a3a',Tyre:'#232326',TyreDark:'#1b1b1e',Rim:'#c9ccd1',Spoke:'#d8dadd',Chain:'#4a4a4e',Cable:'#2b2b2e',Saddle:'#5a3a26',Battery:'#2f3338',Chrome:'#dfe3e8',Wicker:'#d2a866',WickerDark:'#a8783f',Fur:'#9b6a43',Muzzle:'#d9b48a',Eye:'#1a110b',Gold:'#f4c542',Brake:'#2b2b2e',
+const PAL={LeafLight:'#9bd46a',Copper:'#8a6a4a',Body:'#e8584a',Dark:'#2b2b2e',Grip:'#3a3a3a',Tyre:'#232326',TyreDark:'#1b1b1e',Rim:'#c9ccd1',Spoke:'#d8dadd',Chain:'#4a4a4e',Cable:'#2b2b2e',Saddle:'#5a3a26',Battery:'#2f3338',Chrome:'#dfe3e8',Wicker:'#d2a866',WickerDark:'#a8783f',Fur:'#9b6a43',Muzzle:'#d9b48a',Eye:'#1a110b',Gold:'#f4c542',Brake:'#2b2b2e',
  Wood:'#a8784a',WoodLight:'#d2a874',WoodDark:'#7a5236',Gauge:'#f6efe2',Cup:'#fffaf0',Flower:'#f19bb8',Engine:'#7d8288',Stitch:'#f6efe2',Amber:'#f2a33a',Seam:'#3a2f28',Awning:'#e98a5a',Soft:'#f2e6cc',Seat:'#f6efe2',White:'#ffffff',Cream:'#f6efe2',Navy:'#2f3f66',Red:'#d63c3c',Teal:'#1aa6a0',Green:'#2f7d4f',Blue:'#5a7fc2',BlueDark:'#3f5f9a',Orange:'#ef8a3a',
  Chalk:'#2e4a3c',ChalkLine:'#f6efe2',Sheet:'#fffaf0',Quilt:'#e9a86b',Rug:'#c96a54',Sand:'#efdcb0',Crate:'#b98552',Sail:'#fffaf0',GlassBlue:'#9fe3ef',Rope:'#d9c39a',Pot:'#c8704a',PotDark:'#a3532f',Trunk:'#7a5236',Pine:'#2f7d4f',ShellPink:'#f6c7d4',ShellCream:'#fff3dc',Wire:'#3a3a3a',
  Fluff:'#ffffff',Stucco:'#f1e3c8',Terracotta:'#c96a42',TerracottaDark:'#a4522f',StoneGrey:'#bdb6a8',ShutterBlue:'#5b8fbf',ShutterBlueDark:'#41709c',Window:'#a9d6e4',Lavender:'#9c88cc',Bougain:'#d9528f',Whitewash:'#f5f0e4',Thatch:'#b9904f',ThatchDark:'#8f6a35',DoorGreen:'#3f6e52',DoorGreenDark:'#2e5640',Rose:'#e46f86',Sage:'#9fb88c',Weatherboard:'#f3eedb',WeatherboardShade:'#d9d2bb',Stump:'#8f8c84',RoofRed:'#b8463c',RoofRedDark:'#963530',Render:'#f4f3ee',Cladding:'#b5824f',CladdingDark:'#8f6236',Concrete:'#c9c5bc',Charcoal:'#4a4a50',Stone:'#d8d2c6',Ochre:'#d39a3c',Net:'#f7f5ee',GreenDark:'#2b5f3f',Leaf:'#6aa75e',Stem:'#4f8a4a',Soil:'#5a3d2b',PetalPink:'#f19bb8',PetalWhite:'#ffffff',PetalYellow:'#f4d35e',Sack:'#b98552',ChestWood:'#8a5a35',Iron:'#5b5f66',Gift:'#ef7a4e',Ribbon:'#f4c542'};
@@ -31,11 +31,11 @@ INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_v
 // A GLB whose materials are named Tx* (tools/blender/houses2.py) is drawn without toon bands or ink: every Tx name gets a tiling texture
 // painted here (1 UV = 1 game unit), every mesh is Lambert, darkened by HLIT (the game adds sun + sky light with no tone mapping) and
 // multiplied by the ambient occlusion baked into its vertex colours.
-const HLIT=.82;
-const HTX={TxStucco:['plaster','#e2c48c'],TxRender:['plaster','#e6e2d8'],TxConcrete:['plaster','#b4b0a7'],TxBrick:['brick','#a8573d','#d9cfbe'],TxBrickDark:['brick','#5b5653','#3c3937'],
-  TxStone:['stone','#c9bda4'],TxWBoard:['lap','#e8e2cf',6],TxDeck:['plank','#9c7550',7],TxClad:['vboard','#a9743f',8],TxDoorWood:['vboard','#b98a55',10],TxDoorBlue:['vboard','#4d7fa8',5],TxDoorGreen:['vboard','#3f6b50',5],TxDoorTeal:['vboard','#2c8f8a',1],
-  TxBarrel:['barrel','#c26a41'],TxSlate:['slate','#6d7178'],TxThatch:['thatch','#ab8f58'],TxThatchDark:['thatch','#8a7042'],TxCorr:['corr','#a9463c'],TxSeam:['seam','#4a4f55'],TxSolar:['solar'],
-  TxLouvreBlue:['louvre','#5b8cb8'],TxLattice:['lattice','#efeadb'],TxLead:['lead']};
+const HLIT=.93;
+const HTX={TxStucco:['plaster','#f2cd78'],TxRender:['plaster','#f6f2e6'],TxConcrete:['plaster','#b4b0a7'],TxBrick:['brick','#c85a3a','#e6dcc8'],TxBrickDark:['brick','#6a6460','#464240'],
+  TxStone:['stone','#dccfae'],TxWBoard:['lap','#f6f1dc',6],TxDeck:['plank','#bb8650',7],TxClad:['vboard','#c98338',8],TxDoorWood:['vboard','#d49a50',10],TxDoorBlue:['vboard','#3f8fd0',5],TxDoorGreen:['vboard','#3f9462',5],TxDoorTeal:['vboard','#1fb0a6',1],
+  TxBarrel:['barrel','#e06a36'],TxSlate:['slate','#6d7178'],TxThatch:['thatch','#d2ad55'],TxThatchDark:['thatch','#ad8a40'],TxCorr:['corr','#d2443a'],TxSeam:['seam','#4a4f55'],TxSolar:['solar'],
+  TxLouvreBlue:['louvre','#4a96d8'],TxLattice:['lattice','#efeadb'],TxLead:['lead']};
 const hsh=(c,f)=>{const n=parseInt(c.slice(1),16);return 'rgb('+Math.min(255,(n>>16)*f|0)+','+Math.min(255,((n>>8)&255)*f|0)+','+Math.min(255,(n&255)*f|0)+')';};
 const HP={
   speck(x,S,R,n,a){for(let i=0;i<n;i++){x.fillStyle=R()<.5?'rgba(0,0,0,'+a+')':'rgba(255,255,255,'+a+')';x.fillRect(R()*S,R()*S,1+R()*2.5,1+R()*2.5);}},
