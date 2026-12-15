@@ -71,9 +71,113 @@ def cottage():
         fb((.6, .03, .55), (x, -.26, .4), 'TxOak', b=.02); fb((.5, .01, .45), (x, -.28, .4), 'TxWalnut', b=.01); fs(.03, (x + .2, -.29, .45), 'Gold', seg=8)
     fcy(.07, .16, (.55, .06, .96), 'White'); fcy(.05, .02, (.55, .06, 1.05), 'ShutterBlue')      # a jug on the counter
 
-PIECES = {'cottage': cottage}
+
+def bed2(base, sheet, quilt, pill='TxLinen', w=1.3, l=2.1):
+    fb((w, l, .22), (0, 0, .3), base); fb((w - .06, l - .1, .18), (0, -.02, .5), sheet, b=.06)
+    fb((w - .02, l * .62, .08), (0, -l * .18, .6), quilt, b=.04)
+    for s in (-1, 1): fb((w * .38, .32, .12), (s * w * .22, l / 2 - .3, .64), pill, b=.05)
+
+def riviera():
+    CUR[0] = 'rv_bed'                                   # iron daybed, blue-striped cover
+    bed2('Iron', 'TxLinen', 'TxStripe')
+    for s in (-1, 1):
+        ft((s * .66, 1.05, .1), (s * .66, 1.05, 1.15), .035, 'Iron'); ft((s * .66, -1.05, .1), (s * .66, -1.05, .75), .035, 'Iron')
+        fs(.06, (s * .66, 1.05, 1.18), 'Gold'); fs(.05, (s * .66, -1.05, .78), 'Gold')
+    ft((-.66, 1.05, 1.0), (.66, 1.05, 1.0), .03, 'Iron'); ft((-.66, -1.05, .7), (.66, -1.05, .7), .03, 'Iron')
+    for k in range(4): ftor(.12, .02, (-.36 + k * .24, 1.05, .82), 'Iron', rot=(math.pi / 2, 0, 0))
+    CUR[0] = 'rv_bistro'                                # bistro set (a seat)
+    fcy(.36, .04, (0, 0, .74), 'TxTile'); ft((0, 0, .1), (0, 0, .72), .04, 'Iron'); ftor(.2, .025, (0, 0, .05), 'Iron')
+    for s in (-1, 1):
+        fcy(.2, .04, (s * .62, 0, .46), 'Iron')
+        for a in range(4): ft((s * .62 + .14 * math.cos(a * 1.57 + .78), .14 * math.sin(a * 1.57 + .78), .44), (s * .62 + .17 * math.cos(a * 1.57 + .78), .17 * math.sin(a * 1.57 + .78), 0), .018, 'Iron', v=6)
+        ftor(.18, .02, (s * .78, 0, .82), 'Iron', rot=(0, math.pi / 2, 0)); ft((s * .8, -.12, .46), (s * .8, -.12, .72), .015, 'Iron', v=6); ft((s * .8, .12, .46), (s * .8, .12, .72), .015, 'Iron', v=6)
+        fb((.36, .36, .05), (s * .62, 0, .5), 'TxStripe', b=.02)
+    CUR[0] = 'rv_buffet'                                # painted Provence buffet
+    fb((1.5, .5, .85), (0, 0, .45), 'TxPaintBlue', b=.04); fb((1.6, .56, .06), (0, 0, .9), 'TxOak', b=.02)
+    for x in (-.5, 0, .5): fb((.42, .03, .6), (x, -.26, .45), 'TxPaintBlue', b=.02); fs(.03, (x + .15, -.29, .5), 'Gold')
+    for k in range(3): fcy(.14, .02, (-.4 + k * .4, .1, 1.08), 'White'); fcy(.1, .022, (-.4 + k * .4, .1, 1.08), 'ShutterBlue')
+    for k in range(3): fb((.03, .2, .3), (-.4 + k * .4, .16, 1.08), 'White', b=.01)
+    fc(.08, .06, .22, (.62, 0, 1.04), 'Terracotta')
+    for k in range(6): fc(.015, .004, .25, (.6 + (k % 3) * .02, (k // 3) * .03, 1.25), 'Lavender', v=5)
+    CUR[0] = 'rv_lemon'                                 # lemon tree in a pot
+    fc(.3, .36, .5, (0, 0, .25), 'TxTile'); ftor(.36, .04, (0, 0, .5), 'TerracottaDark'); fcy(.32, .04, (0, 0, .47), 'Soil')
+    ft((0, 0, .5), (0, 0, 1.3), .05, 'Trunk')
+    for k in range(9): fs(.26, (RR.uniform(-.25, .25), RR.uniform(-.25, .25), 1.45 + RR.uniform(-.15, .2)), 'Leaf', seg=10)
+    for k in range(9): fs(.06, (RR.uniform(-.38, .38), RR.uniform(-.45, -.1), 1.35 + RR.uniform(-.2, .3)), 'Gold', scale=(1, 1, 1.25), seg=8)
+    CUR[0] = 'rv_lavender'                              # lavender trough
+    fb((1.2, .38, .35), (0, 0, .18), 'TxStone', b=.05); fb((1.12, .3, .04), (0, 0, .34), 'Soil', b=0)
+    for k in range(30):
+        x = -.5 + (k % 10) * .11; y = -.1 + (k // 10) * .1
+        ft((x, y, .34), (x + RR.uniform(-.04, .04), y, .72), .008, 'Stem', v=4); fc(.025, .008, .14, (x, y, .76), 'Lavender', v=5)
+
+def queenslander():
+    CUR[0] = 'ql_bed'                                   # timber four-poster with a net
+    bed2('TxPine', 'TxLinen', 'TxSageFab')
+    for s in (-1, 1):
+        for t in (-1, 1): ft((s * .66, t * 1.05, .1), (s * .66, t * 1.05, 2.0), .04, 'TxPine')
+    for (a, b2) in (((-.66, -1.05), (.66, -1.05)), ((-.66, 1.05), (.66, 1.05)), ((-.66, -1.05), (-.66, 1.05)), ((.66, -1.05), (.66, 1.05))):
+        ft((a[0], a[1], 2.0), (b2[0], b2[1], 2.0), .03, 'TxPine', v=8)
+    fc(.95, .2, .5, (0, 0, 2.15), 'Net', v=24)
+    for s in (-1, 1):
+        for t in (-1, 1): fc(.16, .04, 1.4, (s * .6, t * .98, 1.3), 'Net', v=10)
+    fb((1.3, .08, .6), (0, 1.05, .9), 'TxPine', b=.03)
+    CUR[0] = 'ql_lounge'                                # cane lounge (a seat)
+    fb((1.6, .75, .32), (0, 0, .3), 'TxCane', b=.08); fb((1.5, .62, .12), (0, -.04, .5), 'TxSageFab', b=.05)
+    fb((1.6, .16, .55), (0, .32, .65), 'TxCane', b=.07)
+    for s in (-1, 1): fb((.15, .72, .35), (s * .78, 0, .55), 'TxCane', b=.06)
+    for x in (-.4, .4): fb((.5, .14, .36), (x, .22, .74), 'TxLinen', b=.06)
+    for s in (-1, 1):
+        for t in (-1, 1): fc(.035, .03, .14, (s * .7, t * .3, .07), 'TxPine', v=8)
+    CUR[0] = 'ql_rocker'                                # cane rocking chair (a seat)
+    fb((.62, .6, .1), (0, 0, .5), 'TxCane', b=.04); fb((.62, .1, .75), (0, .3, .9), 'TxCane', b=.04, rot=(-.2, 0, 0))
+    for s in (-1, 1):
+        o = ftor(.6, .035, (s * .3, 0, .62), 'TxPine', rot=(0, math.pi / 2, 0)); cut(o, lambda c: c.z > .2 * F)
+        ft((s * .3, -.25, .12), (s * .3, -.25, .5), .025, 'TxPine', v=8); ft((s * .3, .25, .12), (s * .3, .25, .5), .025, 'TxPine', v=8)
+        ft((s * .32, -.3, .75), (s * .32, .3, .75), .03, 'TxPine', v=8)
+    fb((.5, .5, .08), (0, -.02, .57), 'TxLinen', b=.03)
+    CUR[0] = 'ql_fan'                                   # pedestal fan
+    fcy(.22, .04, (0, 0, .02), 'TxCharcoal'); ft((0, 0, .04), (0, 0, 1.2), .025, 'Chrome', v=8)
+    fs(.1, (0, .05, 1.25), 'Cream', scale=(1, 1.4, 1)); ftor(.32, .012, (0, -.12, 1.25), 'Chrome', rot=(math.pi / 2, 0, 0))
+    for k in range(3):
+        a = k * 2.094; fb((.1, .02, .26), (math.sin(a) * .15, -.1, 1.25 + math.cos(a) * .15), 'Teal', b=.01, rot=(0, a, 0))
+    for k in range(6): ftor(.08 + k * .045, .006, (0, -.13, 1.25), 'Chrome', rot=(math.pi / 2, 0, 0))
+    CUR[0] = 'ql_icebox'                                # old timber ice chest
+    fb((.8, .55, .95), (0, 0, .55), 'TxPine', b=.04); fb((.86, .6, .05), (0, 0, 1.04), 'TxWalnut', b=.02)
+    for z in (.35, .78): fb((.66, .03, .32), (0, -.28, z), 'TxOak', b=.02); fb((.06, .05, .1), (.25, -.31, z), 'Chrome', b=.01)
+    for s in (-1, 1):
+        for t in (-1, 1): fc(.04, .03, .1, (s * .34, t * .22, .05), 'TxWalnut', v=8)
+
+def townhouse():
+    CUR[0] = 'mt_bed'                                   # low platform bed
+    bed2('TxOak', 'TxLinen', 'TxCharcoal', pill='TxLinen')
+    fb((1.7, .1, .8), (0, 1.1, .55), 'TxCharcoal', b=.04)
+    for s in (-1, 1): fb((.4, .4, .38), (s * .95, .85, .19), 'TxOak', b=.03); fcy(.06, .2, (s * .95, .85, .5), 'Cream')
+    fb((1.2, .5, .02), (0, -.6, .63), 'TxLinen', b=0)
+    CUR[0] = 'mt_sofa'                                  # modular sofa (a seat)
+    fb((2.0, .9, .32), (0, 0, .2), 'TxCharcoal', b=.06)
+    for x in (-.65, 0, .65): fb((.62, .72, .15), (x, -.04, .43), 'TxStoneFab', b=.06); fb((.62, .2, .45), (x, .36, .6), 'TxStoneFab', b=.07)
+    for s in (-1, 1): fb((.16, .9, .42), (s * 1.02, 0, .4), 'TxCharcoal', b=.06)
+    for x in (-.6, .6): fb((.38, .12, .32), (x, .22, .72), 'TxOchre', b=.05)
+    fb((2.4, 1.4, .02), (0, -.5, .01), 'TxRug', b=0)
+    CUR[0] = 'mt_island'                                # kitchen island (makes coffee)
+    fb((1.6, .7, .9), (0, 0, .45), 'TxWhitePaint', b=.03); fb((1.7, .8, .06), (0, 0, .93), 'TxConcrete', b=.02)
+    for k in range(3): fb((.48, .02, .8), (-.52 + k * .52, .36, .45), 'TxOak', b=.01)
+    fcy(.09, .14, (-.5, 0, 1.03), 'Chrome'); fb((.22, .18, .3), (.5, .1, 1.11), 'Dark', b=.03); fcy(.04, .08, (.45, -.01, 1.0), 'Cup')
+    for x in (-.4, .4):
+        fcy(.17, .05, (x, -.65, .68), 'TxOchre'); ft((x, -.65, .1), (x, -.65, .66), .025, 'Dark', v=8); ftor(.14, .015, (x, -.65, .3), 'Dark')
+    CUR[0] = 'mt_lamp'                                  # arc floor lamp
+    fcy(.18, .06, (0, 0, .03), 'TxCharcoal'); ctube([(0, 0, .06), (0, 0, 1.2), (0, -.3, 1.75), (0, -.7, 1.8), (0, -.95, 1.6)], .02 * F, 'Chrome')
+    fc(.18, .06, .22, (0, -.95, 1.5), 'Charcoal', v=20); fs(.06, (0, -.95, 1.4), 'Light', seg=10)
+    CUR[0] = 'mt_plant'                                 # fiddle-leaf fig in a white pot
+    fc(.24, .2, .5, (0, 0, .25), 'TxWhitePaint'); fcy(.22, .03, (0, 0, .49), 'Soil')
+    ft((0, 0, .5), (.04, 0, 1.55), .035, 'Trunk')
+    for k in range(14):
+        z = .8 + k * .06; a = k * 2.4
+        fs(.14, (math.cos(a) * .2, math.sin(a) * .2, z + .1), 'Leaf', scale=(1, .35, 1.3), seg=10)
+
+PIECES = {'cottage': cottage, 'riviera': riviera, 'queenslander': queenslander, 'townhouse': townhouse}
 want = [a for a in sys.argv[sys.argv.index('--') + 1:] if a in PIECES] if '--' in sys.argv else [a for a in sys.argv[1:] if a in PIECES]
-for k in (want or ['cottage']): PIECES[k]()
+for k in (want or ['cottage','riviera','queenslander','townhouse']): PIECES[k]()
 
 # ---------------------------------------------------------------- join, subdivide, bake AO, project UVs, export --------------------------------
 join_by_material()
@@ -81,7 +185,7 @@ for o in bpy.data.objects:
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-UVS = {'TxWalnut': 2.4, 'TxOak': 2.4, 'TxFloral': 1.5, 'TxQuilt': .95, 'TxLinen': 2.6, 'TxStone': 1.6}
+UVS = {'TxPine':2.4,'TxCane':3.0,'TxStripe':1.2,'TxTile':2.0,'TxPaintBlue':1.0,'TxSageFab':1.5,'TxCharcoal':2.2,'TxStoneFab':2.2,'TxOchre':2.2,'TxRug':1.0,'TxWhitePaint':1.0,'TxConcrete':1.0,'TxWalnut': 2.4, 'TxOak': 2.4, 'TxFloral': 1.5, 'TxQuilt': .95, 'TxLinen': 2.6, 'TxStone': 1.6}
 NOSUB = ('Gold', 'Chrome', 'Dark', 'White', 'ShutterBlue', 'Cream', 'Red', 'Cup')
 def subdivide(o, L=.13):
     bm = bmesh.new(); bm.from_mesh(o.data)
