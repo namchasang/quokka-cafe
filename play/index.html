@@ -27582,8 +27582,8 @@ const MAP2={on:MAP2_LIVE&&!/[?&#]nomap2\b/.test(location.search+location.hash),p
 if(MAP2.on)(()=>{
   const CAT={cafe:['☕','#c8793a',"Kip's café"],quest:['❗','#e2463c','New quest'],npc:['💬','#f2a93b','People to talk to'],shop:['🛍️','#3fa36b','Shops and food'],
     ferry:['⛴️','#2f86b0','Ferries and boats'],train:['🚆','#6b5bd6','Train station'],bus:['🚌','#3d6ea8','Bus stop'],ride:['🚐','#8a5a33','Rides and roads out'],
-    sight:['📷','#d4563a','Sights and plaques'],act:['🎣','#1f9a95','Things to do'],farm:['🌱','#5f9e3f','Veggie plots'],lot:['🏠','#9a7b5a','For sale'],mail:['✉️','#b05a8a','Mailbox']};
-  const ORDER=['cafe','train','ferry','quest','shop','npc','sight','act','ride','lot','mail'],NOLABEL=new Set(['bus','farm']);
+    sight:['📷','#d4563a','Sights and plaques'],fish:['🎣','#2a7fd0','Fishing spots'],act:['🎣','#1f9a95','Things to do'],farm:['🌱','#5f9e3f','Veggie plots'],lot:['🏠','#9a7b5a','For sale'],mail:['✉️','#b05a8a','Mailbox']};
+  const ORDER=['cafe','train','ferry','quest','shop','npc','sight','fish','act','ride','lot','mail'],NOLABEL=new Set(['bus','farm']);
   let hidden=new Set(['bus']);try{const h=JSON.parse(localStorage.getItem('qc-map2-hide')||'null');if(Array.isArray(h))hidden=new Set(h);}catch(e){}
   const saveHide=()=>{try{localStorage.setItem('qc-map2-hide',JSON.stringify([...hidden]));}catch(e){}};
   const NAMES={island:'Rottnest Island',freo:'Fremantle',srp:'Serpentine Falls',brk:'Brick Town',farm:'Quokka Farm'};
@@ -27591,6 +27591,7 @@ if(MAP2.on)(()=>{
   /* ---- which kind of sign a tap target is, and a short name for it ---- */
   function cat(l){const L=l.toLowerCase();
     if(/^say hi|litter|café builder|wants a |restoration board|^ride bike|^walk|^stop the|^nap|^cast/.test(L))return null;
+    if(/^🎣|^fish /.test(L))return 'fish';/* fishing pins: the Serpentine camp sign marks its group (part 188-fishsign) */
     if(/^make |café hq/.test(L))return 'cafe';if(l.startsWith('❗'))return 'quest';
     if(L.startsWith('talk to'))return /gus/.test(L)?'ferry':'npc';
     if(/bus stop|quokka express/.test(L))return 'bus';if(/station|train/.test(L))return 'train';
@@ -27629,8 +27630,8 @@ if(MAP2.on)(()=>{
   let marks=[],markT=0,markZ=null;
   function readMarks(z,p){const B=p.B;let T=[];try{T=buildTargets();}catch(e){}const M=[],farm=[],cafe=[];
     T.forEach(t=>{if(!t||!isFinite(t.x)||t.x<B.x1||t.x>B.x2||t.z<B.z1||t.z>B.z2)return;const l=String(typeof t.label==='function'?'':t.label||'');const c=cat(l);if(!c)return;
-      const [X,Y]=P(p,t.x,t.z);if(c==='farm'){farm.push([X,Y]);return;}if(c==='cafe'){cafe.push([X,Y]);return;}
-      const n=c==='bus'?'Bus stop':nm(l);if(!n)return;if(M.some(m=>m.c===c&&m.n===n&&Math.abs(m.x-X)+Math.abs(m.y-Y)<30))return;M.push({c,n,x:X,y:Y});});
+      if(c==='fish'&&window.__FISHSIGN&&!__FISHSIGN.show(z))return;const [X,Y]=P(p,t.x,t.z);if(c==='farm'){farm.push([X,Y]);return;}if(c==='cafe'){cafe.push([X,Y]);return;}
+      const n=c==='bus'?'Bus stop':c==='fish'&&window.__FISHSIGN?__FISHSIGN.name(l):nm(l);if(!n)return;if(M.some(m=>m.c===c&&m.n===n&&Math.abs(m.x-X)+Math.abs(m.y-Y)<30))return;M.push({c,n,x:X,y:Y});});
     const avg=(L,c,n)=>{if(L.length)M.push({c,n,x:L.reduce((a,q)=>a+q[0],0)/L.length,y:L.reduce((a,q)=>a+q[1],0)/L.length});};
     avg(cafe,'cafe',"Kip's Quokka Cafe");avg(farm,'farm','Veggie plots');return M;}
   function curMarks(z,p){const n=performance.now();if(markZ!==z||n-markT>2000){marks=readMarks(z,p);markT=n;markZ=z;}return marks;}
@@ -27772,7 +27773,7 @@ if(MAP2.on)(()=>{
       MAP2.busy=true;try{picOf(z,true);markZ=null;}finally{MAP2.busy=false;}}catch(e){MAP2.busy=false;}},1500);
   if(!mountMini()){let n=0;const t=setInterval(()=>{if(mountMini()||++n>40)clearInterval(t);},500);}
   (function loop(){try{if(running&&!overlay)drawMini();}catch(e){}setTimeout(loop,120);})();
-  MAP2.show=show;MAP2.bake=picOf;MAP2.hidden=hidden;
+  MAP2.show=show;MAP2.marks=z=>{const p=picOf(z,true);return p?readMarks(z,p):[];};MAP2.bake=picOf;MAP2.hidden=hidden;
 })();
 // ---------- How to play card for new players (Paul, 13 Dec 2026: 'เปิดเกมมาสำหรับคนเล่นใหม่ มีคำอธิบายบอกไว้ว่า ให้เล่นตาม main quest และสำรวจโลกเพื่อรับ side quest และเปิด map และเนื้อเรื่องใหม่เพิ่มเติม') ----------
 // Once per save (S.welcomeCard), on a new game: after the radio tip (part 188-theme-intro wraps openQuest outside this one) and before
@@ -31290,6 +31291,28 @@ if(KOOKA.on)(()=>{try{
           b.head.rotation.x+=(Math.sin(b.ph*.7)*.08-b.head.rotation.x)*Math.min(1,dt*5);b.jaw.rotation.x*=.8;b.body.position.y=.17;b.tail.rotation.x=.75+Math.sin(b.ph*1.3)*.06;}});});}
   /* the ⏰ morning hint, once per save, the first time a family calls near Kip */
 }catch(e){console.error('kooka',e);}})();
+// ---------- Camp sign: fishing spots (Paul, 15 Dec 2026: 'เพิ่ม feature ให้คุยกับป้าย serpentine camp เพื่อให้ marking จุดตกปลาใน map') ----------
+// The Serpentine Falls camp sign becomes a tap point ('🪧 Camp sign · fishing board'). Reading it lists the fishing spots of the Serpentine group
+// and, when Kip is done, marks them on the big map and the minimap (Map 2 kind 'fish', 🎣). Until then the Serpentine fishing spots stay off the map.
+// Spots elsewhere (Rottnest, Fremantle) are not gated. State: S.fsign (1 = marked). ?nofishsign = off. window.__FISHSIGN
+var FISHSIGN_LIVE=true;
+const FISHSIGN={on:FISHSIGN_LIVE&&!/[?&#]nofishsign\b/.test(location.search+location.hash),GATED:['srp','srps','sjar','sdam','sscarp']};window.__FISHSIGN=FISHSIGN;
+if(FISHSIGN.on)(()=>{
+  const NAMES=[[/falls pool/i,'Falls pool'],[/granite creek/i,'Granite creek'],[/fern creek/i,'Fern creek'],[/creek/i,'Park creek'],[/lookout|reservoir/i,'Dam lookout (deep water)']];
+  FISHSIGN.name=l=>{l=String(l||'');for(const [re,n] of NAMES)if(re.test(l))return 'Fishing: '+n;return 'Fishing spot';};
+  FISHSIGN.marked=()=>!!(S&&S.fsign);
+  /* the map asks per zone whether fishing pins may show */
+  FISHSIGN.show=z=>FISHSIGN.GATED.indexOf(z)<0||FISHSIGN.marked();
+  const LINES=[
+    {who:'Camp sign',text:'🎣 SERPENTINE FALLS FISHING BOARD. Redfin perch and western minnows, best at dawn and dusk. Catch and release is the camp way.'},
+    {who:'Camp sign',text:'At the camp: the falls pool, Granite creek and Fern creek. Down the tracks: the park creek by the Ranger Station, and deep water off the Dam Lookout deck.'},
+    {who:'Kip',text:'Handy. I’ll pin them all on my map so I can find them again.'}];
+  function pos(){try{const w=new THREE.Vector3();CAMPPARK.CK.POINTS.sign.getWorldPosition(w);return[w.x,w.z];}catch(e){return null;}}
+  function read(){if(!running||overlay)return;const first=!FISHSIGN.marked();
+    say(first?LINES:[LINES[0],LINES[1]],()=>{if(!FISHSIGN.marked()){S.fsign=1;try{toast('🎣 Fishing spots marked on your map',2.6);}catch(e){}}});}
+  FISHSIGN.read=read;
+  const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{if(zoneOf(player.x)==='srp'){const p=pos();if(p)TT.push({x:p[0],z:p[1],r:2.4,label:'🪧 Camp sign · '+(FISHSIGN.marked()?'fishing board':'read the fishing board'),act:read});}}catch(e){}return TT;};
+})();
 /* ===== Cozy cinematic look (Paul, 14 Dec 2026: 'ลองกับฉากจริงในเกม' + 'ขอดูทุก map หลักที่เปิดตอนนี้') =====
    Look Lab: ?cozy (remembered on the device as qc-cozy until ?nocozy). COZY_LIVE=false. window.__COZY
    Eight switches on the real game, every map, in a small panel (the clapper button on the left edge):

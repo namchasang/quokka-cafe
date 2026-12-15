@@ -10,8 +10,8 @@ const MAP2={on:MAP2_LIVE&&!/[?&#]nomap2\b/.test(location.search+location.hash),p
 if(MAP2.on)(()=>{
   const CAT={cafe:['☕','#c8793a',"Kip's café"],quest:['❗','#e2463c','New quest'],npc:['💬','#f2a93b','People to talk to'],shop:['🛍️','#3fa36b','Shops and food'],
     ferry:['⛴️','#2f86b0','Ferries and boats'],train:['🚆','#6b5bd6','Train station'],bus:['🚌','#3d6ea8','Bus stop'],ride:['🚐','#8a5a33','Rides and roads out'],
-    sight:['📷','#d4563a','Sights and plaques'],act:['🎣','#1f9a95','Things to do'],farm:['🌱','#5f9e3f','Veggie plots'],lot:['🏠','#9a7b5a','For sale'],mail:['✉️','#b05a8a','Mailbox']};
-  const ORDER=['cafe','train','ferry','quest','shop','npc','sight','act','ride','lot','mail'],NOLABEL=new Set(['bus','farm']);
+    sight:['📷','#d4563a','Sights and plaques'],fish:['🎣','#2a7fd0','Fishing spots'],act:['🎣','#1f9a95','Things to do'],farm:['🌱','#5f9e3f','Veggie plots'],lot:['🏠','#9a7b5a','For sale'],mail:['✉️','#b05a8a','Mailbox']};
+  const ORDER=['cafe','train','ferry','quest','shop','npc','sight','fish','act','ride','lot','mail'],NOLABEL=new Set(['bus','farm']);
   let hidden=new Set(['bus']);try{const h=JSON.parse(localStorage.getItem('qc-map2-hide')||'null');if(Array.isArray(h))hidden=new Set(h);}catch(e){}
   const saveHide=()=>{try{localStorage.setItem('qc-map2-hide',JSON.stringify([...hidden]));}catch(e){}};
   const NAMES={island:'Rottnest Island',freo:'Fremantle',srp:'Serpentine Falls',brk:'Brick Town',farm:'Quokka Farm'};
@@ -19,6 +19,7 @@ if(MAP2.on)(()=>{
   /* ---- which kind of sign a tap target is, and a short name for it ---- */
   function cat(l){const L=l.toLowerCase();
     if(/^say hi|litter|café builder|wants a |restoration board|^ride bike|^walk|^stop the|^nap|^cast/.test(L))return null;
+    if(/^🎣|^fish /.test(L))return 'fish';/* fishing pins: the Serpentine camp sign marks its group (part 188-fishsign) */
     if(/^make |café hq/.test(L))return 'cafe';if(l.startsWith('❗'))return 'quest';
     if(L.startsWith('talk to'))return /gus/.test(L)?'ferry':'npc';
     if(/bus stop|quokka express/.test(L))return 'bus';if(/station|train/.test(L))return 'train';
@@ -57,8 +58,8 @@ if(MAP2.on)(()=>{
   let marks=[],markT=0,markZ=null;
   function readMarks(z,p){const B=p.B;let T=[];try{T=buildTargets();}catch(e){}const M=[],farm=[],cafe=[];
     T.forEach(t=>{if(!t||!isFinite(t.x)||t.x<B.x1||t.x>B.x2||t.z<B.z1||t.z>B.z2)return;const l=String(typeof t.label==='function'?'':t.label||'');const c=cat(l);if(!c)return;
-      const [X,Y]=P(p,t.x,t.z);if(c==='farm'){farm.push([X,Y]);return;}if(c==='cafe'){cafe.push([X,Y]);return;}
-      const n=c==='bus'?'Bus stop':nm(l);if(!n)return;if(M.some(m=>m.c===c&&m.n===n&&Math.abs(m.x-X)+Math.abs(m.y-Y)<30))return;M.push({c,n,x:X,y:Y});});
+      if(c==='fish'&&window.__FISHSIGN&&!__FISHSIGN.show(z))return;const [X,Y]=P(p,t.x,t.z);if(c==='farm'){farm.push([X,Y]);return;}if(c==='cafe'){cafe.push([X,Y]);return;}
+      const n=c==='bus'?'Bus stop':c==='fish'&&window.__FISHSIGN?__FISHSIGN.name(l):nm(l);if(!n)return;if(M.some(m=>m.c===c&&m.n===n&&Math.abs(m.x-X)+Math.abs(m.y-Y)<30))return;M.push({c,n,x:X,y:Y});});
     const avg=(L,c,n)=>{if(L.length)M.push({c,n,x:L.reduce((a,q)=>a+q[0],0)/L.length,y:L.reduce((a,q)=>a+q[1],0)/L.length});};
     avg(cafe,'cafe',"Kip's Quokka Cafe");avg(farm,'farm','Veggie plots');return M;}
   function curMarks(z,p){const n=performance.now();if(markZ!==z||n-markT>2000){marks=readMarks(z,p);markT=n;markZ=z;}return marks;}
@@ -200,5 +201,5 @@ if(MAP2.on)(()=>{
       MAP2.busy=true;try{picOf(z,true);markZ=null;}finally{MAP2.busy=false;}}catch(e){MAP2.busy=false;}},1500);
   if(!mountMini()){let n=0;const t=setInterval(()=>{if(mountMini()||++n>40)clearInterval(t);},500);}
   (function loop(){try{if(running&&!overlay)drawMini();}catch(e){}setTimeout(loop,120);})();
-  MAP2.show=show;MAP2.bake=picOf;MAP2.hidden=hidden;
+  MAP2.show=show;MAP2.marks=z=>{const p=picOf(z,true);return p?readMarks(z,p):[];};MAP2.bake=picOf;MAP2.hidden=hidden;
 })();
