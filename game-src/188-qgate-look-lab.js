@@ -23,6 +23,6 @@ if(QGATE.on){
   QUESTS=function(){const L=_Q();return L.map(q=>{if(!q.open||MAIN(q.id)||ALWAYS.has(q.id)||S.track===q.id)return q;
     const f=RULE[q.id]||started;return f(q)?q:Object.assign({},q,{open:false});});};
   // a quest that joins the log says so once (kept in the save so it is not repeated)
-  setInterval(()=>{try{if(!running||VISIT||!S)return;S.qgSeen=S.qgSeen||{};const vis=QUESTS().filter(q=>q.open);let first=!Object.keys(S.qgSeen).length;
+  setInterval(()=>{try{if(!running||VISIT||!S)return;S.qgSeen=S.qgSeen||{};if(dlgOpen()||overlay||transit)return;/* Paul, 15 Dec 2026: wait for the talk box to close before announcing a side quest */const vis=QUESTS().filter(q=>q.open);let first=!Object.keys(S.qgSeen).length;
     vis.forEach(q=>{if(S.qgSeen[q.id])return;S.qgSeen[q.id]=1;if(!first&&!MAIN(q.id))toast('📜 New quest: '+q.title.replace(/^[^A-Za-z]+/,''),3.5);});}catch(e){}},2000);
 }
