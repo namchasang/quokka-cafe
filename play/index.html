@@ -31695,13 +31695,32 @@ if(window.__CINE&&window.__CINE.R)(function(){
     {after:()=>{try{if(zoneOf(player.x)==='qshed')window.__QSHED.leave();}catch(e){}}});
   R('theShedDecorating','Quokka Shed · decorating','PARTIAL',[]);
   R('fremantleTrain','Fremantle Station · gate, platform and boarding','IMPLEMENTED',[
-    {name:'Forecourt',duration:5000,until:()=>zoneOf(player.x)==='r2fre',maxWait:40000,follow:{offset:[4,5,9],look:[0,1,0]},fov:34,do:()=>{try{RAIL2.enter('fre');}catch(e){}}},
+    {name:'Forecourt',duration:5000,until:()=>zoneOf(player.x)==='r2fre',maxWait:40000,follow:{offset:[4,5,9],look:[0,1,0]},fov:34,do:()=>{C.clearDlg();try{RAIL2.enter('fre');}catch(e){}}},
     {name:'Tap on at the gate',duration:4000,until:()=>player.z<1,maxWait:20000,follow:{offset:[4,4.5,8],look:[0,1,0]},fov:34,do:()=>{C.tap(/Gate/);}},
     {name:'Onto the platform',duration:5000,until:()=>C.arrived(),maxWait:20000,follow:{offset:[5,4.5,8],look:[0,1,0]},fov:34,do:()=>{C.walk(2123,-.6);}},
     {name:'Waiting for the train',duration:4000,until:()=>C.hasT(/Board/),maxWait:150000,follow:{offset:[7,4,9],look:[0,1,0]},fov:34},
     {name:'Boarding and the ride',duration:12000,until:()=>zoneOf(player.x)==='r2vp',maxWait:90000,follow:{offset:[5,4,8],look:[0,1,0]},fov:34,do:()=>{try{RAIL2.trip('fre','vp');}catch(e){console.warn(e);}}}],
     {});
-  R('toadtrip','Toadtrip · outfit customisation','NOT IMPLEMENTED',[]);
+  C.clearDlg=()=>{let n=0;const iv=setInterval(()=>{const d=document.getElementById('dlg');if(!d||getComputedStyle(d).display==='none'||++n>40){clearInterval(iv);return;}d.click();window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space'}));},300);};
+  const gateTo=to=>{const g=(window.__EDGES&&__EDGES.gates||[]).find(x=>x.k===zoneOf(player.x)&&x.to===to);return g&&(g.at||g.pos);};
+  const viaGate=(a,re)=>{C.stopWalk();C.walk(a[0],a[1]);let n=0;const iv=setInterval(()=>{if(!running||++n>600){clearInterval(iv);return;}if(Math.hypot(player.x-a[0],player.z-a[1])<3.5&&C.hasT(re)){clearInterval(iv);C.stopWalk();C.tap(re);}},400);};
+  const goGate=(to,re)=>()=>{const a=gateTo(to);if(a)viaGate(a,re);};
+  R('roadtrip','Road trip north · Fremantle, Coast Road, Lancelin, Pinnacles','IMPLEMENTED',[
+    {name:'Fremantle Station forecourt',duration:5000,until:()=>zoneOf(player.x)==='r2fre',maxWait:40000,follow:{offset:[5,5,10],look:[0,1,0]},fov:34,do:()=>{C.clearDlg();try{RAIL2.enter('fre');}catch(e){}}},
+    {name:'Onto the Coast Road',duration:5000,until:()=>zoneOf(player.x)==='rcoast',maxWait:40000,follow:{offset:[6,6,11],look:[0,1,0]},fov:34,do:()=>{viaGate([2134,4.2],/Coast Road/);}},
+    {name:'Coast Road',duration:6000,until:()=>zoneOf(player.x)==='lan2',maxWait:120000,follow:{offset:[7,7,13],look:[0,1,0]},fov:36,do:goGate('lan2',/Lancelin/)},
+    {name:'Lancelin',duration:6000,until:()=>zoneOf(player.x)==='pin2',maxWait:120000,follow:{offset:[7,7,13],look:[0,1,0]},fov:36,do:goGate('pin2',/Pinnacles/)},
+    {name:'The Pinnacles',duration:9000,orbit:{center:'player',radius:15,from:20,to:-40,height:6,lookY:1.2},fov:34,do:()=>{C.stopWalk();}}],
+    {setup:()=>{C.clearDlg();['rcoast','lan2','pin2'].forEach(k=>{try{__EDGES.open(k);}catch(e){}});},after:()=>{C.stopWalk();}});
+  R('studio','Outfit studio · Kip tries on sets','IMPLEMENTED',[
+    {name:'Open the studio',duration:2500,passive:true,do:()=>{try{__STYLE.open_();}catch(e){console.warn(e);}}},
+    {name:'Island set',duration:4500,passive:true,do:()=>{__STYLE.trySet('island');}},
+    {name:'Barista set',duration:4500,passive:true,do:()=>{__STYLE.trySet('barista');}},
+    {name:'Day trip set',duration:4500,passive:true,do:()=>{__STYLE.trySet('daytrip');}},
+    {name:'Camp set',duration:4500,passive:true,do:()=>{__STYLE.trySet('camp');}},
+    {name:'Brick Town set',duration:4500,passive:true,do:()=>{__STYLE.trySet('brick');}},
+    {name:'Everyday Kip',duration:3000,passive:true,do:()=>{__STYLE.trySet('everyday');}}],
+    {after:()=>{try{__STYLE.close();}catch(e){}}});
   R('vehicleDriving','Vehicle driving','PARTIAL',[]);
   R('fishing','Fishing','PARTIAL',[]);
   R('timbertown','Timbertown','PARTIAL',[]);
