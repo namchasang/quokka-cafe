@@ -37,12 +37,13 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
     /* Kip: anywhere on the land, across the streams (he wades through), not into the deep plunge pools, up cliffs, through trunks or camp things */
     K.walk=(x,z)=>{const [lx,lz]=L(x,z);if(Math.abs(lx)>77||Math.abs(lz)>77)return false;if(!CAMPPARK.F2&&E.deepAt(lx,lz))return false;if(E.slopeAt(lx,lz)>1.05)return false;if(trunk(lx,lz))return false;
       for(const c of solid)if(Math.hypot(x-c[0],z-c[1])<c[2])return false;return true;};
+    CAMPPARK.waterY=(x,z)=>{try{const [lx,lz]=L(x,z);return E.inWater(lx,lz)&&E.levelAt?S*E.levelAt(lx,lz):null;}catch(e){return null;}};/* surface height at a world spot (the quad floats on it) */
     const [ax,az]=P(-2.6,1.6);K.arrive=[ax,az];const [vx,vz]=P(-4.6,-2.2);K.van=[vx,vz];
     K.zone.labels=[[T.title,kx,kz-5,1]];SAFE_SPOTS[k]=[K.arrive];
     const _pa=new THREE.Vector3();K.tick=(dt,t)=>{E.update(dt);_pa.set(player.x,groundY(player.x,player.z)+.8,player.z);E.setCut(_pa,camera.position,0);/* Paul 28 Nov 2026: 'ไม่ต้องซ่อนต้นไม้แล้ว': every tree stays drawn */CK.tick(dt,typeof NIGHT!=='undefined'?NIGHT:0,camera);};
     /* swimming (Paul, 15 Dec 2026: 'ตอนอยู่ในน้ำให้ลอยแบบว่ายน้ำ'): in a stream or pool Kip floats at the surface, upright with only his head above the water, bobbing; set after the anime cast has placed him each frame */
     {let sw=0,tt=0;(function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);
-      try{if(zoneOf(player.x)!=='srp'){sw=0;return;}const [lx,lz]=L(player.x,player.z),inW=E.inWater(lx,lz);tt+=.016;sw+=((inW?1:0)-sw)*.12;if(sw<.02)return;
+      try{if(zoneOf(player.x)!=='srp'||(window.__ATV&&__ATV.on)){sw=0;return;}const [lx,lz]=L(player.x,player.z),inW=E.inWater(lx,lz);tt+=.016;sw+=((inW?1:0)-sw)*.12;if(sw<.02)return;
         const a=ANIME.list.find(q=>q.id==='kip');if(!a)return;const R=a.C.root;/* Paul, 15 Dec 2026: 'ให้เป็นลอยตัวหัวโผล่พ้นน้ำ': upright, sunk to the neck, bobbing */const wl=E.levelAt?E.levelAt(lx,lz):null;R.rotation.order='YXZ';R.rotation.x=-.1*sw;const ty=(wl==null?R.position.y-.4:S*wl-(CAMPPARK.SWIMY||.55))+Math.sin(tt*2.4)*.035;R.position.y+=(ty-R.position.y)*sw;}catch(e){}};})();}
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);/* no tour van here: Kip drove */
       TT.push({x:vx,z:vz,r:1.8,label:'Ride home with Marlo · back to Rottnest',act:()=>campHome()});

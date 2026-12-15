@@ -238,7 +238,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
   function sit(){if(!CAR.g)return;CAR.g.position.set(CAR.x,gY(CAR.x,CAR.z),CAR.z);CAR.g.rotation.y=CAR.h;}
   const onRoad=(x,z)=>{const M=RT.maps[zoneOf(x)];if(!M)return false;const lx=x-M.C.CX,lz=z-M.C.CZ;return M.roads.some(r=>segD(lx,lz,r.pts)<r.w/2+.4);};
   const fourWD=()=>{const g=garCar();return g?/fourwd|camperute|utetrailer/.test(g):/rangerlux|ute|suv/.test(ST().car||CAR.kind);};/* a Garage 4WD counts too */
-  RT.speed=(x,z)=>onRoad(x,z)?1.5:fourWD()?1.4:.8;/* x bike speed: 1.5 on a road, .8 on sand (Paul, 14 Dec 2026: 'รถเช่าวิ่ง 1.5 เท่าบนถนน 0.8 บนทราย'); the Garage car uses the same factors here (part 188-garage) */
+  RT.speed=(x,z)=>onRoad(x,z)?1:fourWD()?1:.8;/* x bike speed: 1.5 on a road, .8 on sand (Paul, 14 Dec 2026: 'รถเช่าวิ่ง 1.5 เท่าบนถนน 0.8 บนทราย'); the Garage car uses the same factors here (part 188-garage) */
   function kipShow(v){try{player.mesh.visible=v;}catch(e){}try{player.blob.visible=v;}catch(e){}}
   /* the car Kip drives: the one picked in the Garage ('Drive this one', owned) wins; else the free hire car chosen here (S.rt.car) */
   const garCar=()=>{try{const G=window.__GARAGE;if(!G||!G.driveOn)return null;const c=S.garage&&S.garage.car;return c&&G.ownsCarAny&&G.ownsCarAny(c)?c:null;}catch(e){return null;}};RT.garCar=garCar;
@@ -251,7 +251,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     if(quiet)return;const sx=-Math.sin(CAR.h),sz=-Math.cos(CAR.h);let p=[CAR.x+sx*1.4,CAR.z+sz*1.4];try{p=freeNear(p[0],p[1]);}catch(e){}player.x=p[0];player.z=p[1];toast('🅿️ Parked',1.4);}
   RT.mount=mount;RT.park=park;
   /* driving: the normal movement at bike speed, then stretched by the road/sand factor; the car turns the way it goes */
-  const _up=updatePlayer;updatePlayer=function(dt){if(!CAR.on)return _up.apply(this,arguments);const px=player.x,pz=player.z;player.bike=true;const r=_up.apply(this,arguments);
+  const _up=updatePlayer;updatePlayer=function(dt){if(!CAR.on)return _up.apply(this,arguments);const px=player.x,pz=player.z;player.bike=true;player.veh=true;const r=_up.apply(this,arguments);player.veh=false;
     try{player.bikeMesh.visible=false;}catch(e){}kipShow(false);let dx=player.x-px,dz=player.z-pz;const d=Math.hypot(dx,dz);
     if(d>1e-4){const M=RT.speed(px,pz);const tx=px+dx*M,tz=pz+dz*M;if(M<=1||!blocked(tx,tz)){player.x=tx;player.z=tz;}dx=player.x-px;dz=player.z-pz;
       const t=Math.atan2(-dz,dx);let a=t-CAR.h;a=Math.atan2(Math.sin(a),Math.cos(a));CAR.h+=a*Math.min(1,(dt||.016)*7);}
