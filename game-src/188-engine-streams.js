@@ -206,10 +206,12 @@ function crownGeo(cx,cy,cz,rx,ry,n,s,P,Nn,U,I,TC){for(let i=0;i<n;i++){const v=n
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,c])=>{const w=p.clone().addScaledVector(ax,a*ss/2).addScaledVector(ay,c*ss/2);P.push(cx+w.x,cy+w.y,cz+w.z);if(TC)TC.push(cx,cy,cz,rx);Nn.push(nr.x,nr.y,nr.z);U.push(u0+(a+1)/4,v0+(c+1)/4);});I.push(b,b+1,b+2,b,b+2,b+3);}}
 const TREES=[];/* [x,h,z,ht,marri] for the ground layers under the crowns */
 const treeL=layer('trees','ต้นไม้สูง'),gtL=layer('grasstrees','ต้นหญ้าดำ'),underL=layer('under','ไม้พุ่ม เฟิร์น กก'),rockL=layer('rocks','หินแกรนิต');
+const FIRTE=(LUSH&&o.treeEngine&&window.TreeEngine)?o.treeEngine:null;
 (()=>{const P=[],Nn=[],U=[],I=[],TC=[];const trunks=[];let n=0;
   for(let t=0;t<2600&&n<240;t++){const x=-78+rnd()*156,z=-78+rnd()*156,sl=slopeAt(x,z),ns=nearS(x,z);if(inCamp(x,z,3))continue;if(sl>.75||(ns.p&&ns.d<ns.p.w+2.5))continue;
     const plat=1/(1+Math.exp((z-scarpZ(x))/6));if(rnd()>.35+plat*.55)continue;/* open woodland on the plain, denser forest up top */
-    const h=gAt(x,z),ht=12+rnd()*10,marri=rnd()<.35;trunks.push([x,h,z,ht,marri]);TREES.push([x,h,z,ht,marri]);crownGeo(x,h+ht*.78,z,ht*.28,ht*.2,110,ht*.16,P,Nn,U,I,TC);n++;}
+    const h=gAt(x,z),ht=12+rnd()*10,marri=rnd()<.35;TREES.push([x,h,z,ht,marri]);if(FIRTE){FIRTE.plant(rnd()<.18?'teatree':'fir',x,h,z,(rnd()*9999)|0,ht/13);n++;continue;}trunks.push([x,h,z,ht,marri]);crownGeo(x,h+ht*.78,z,ht*.28,ht*.2,110,ht*.16,P,Nn,U,I,TC);n++;}
+  if(FIRTE){const fg=FIRTE.build();treeL.add(fg);return;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aTC',new THREE.Float32BufferAttribute(TC,4));g.setIndex(I);
   const cm=new THREE.Mesh(g,leafMat);cm.customDepthMaterial=leafDepth;cm.castShadow=cm.receiveShadow=true;treeL.add(cm);
   const tg=new THREE.CylinderGeometry(.22,.4,1,7);tg.translate(0,.5,0);const jar=new THREE.InstancedMesh(tg,M(LUSH?0x6d6050:0x5a3f2c),trunks.length),d=new THREE.Object3D();

@@ -324,10 +324,10 @@ function saltbush(x,z,s){/* coastal saltbush: a low silver-grey mound */
   INFO.push({kind:'saltbush',x,z,h:1,w:2});}
 function fir(x,z,s){/* a mountain fir / spruce (Paul, 13 Dec 2026, Timber Town: 'ต้นสนสูงแบบ fir/spruce'): a tall straight trunk, a narrow
      spire of short drooping boughs from near the ground to a sharp tip, dark blue-green */
-  const r=rng(s),B=SP.fir,H=11+r()*4;let prev=V(x,0,z);
+  const r=rng(s),B=SP.fir,H=11+r()*4,BARE=o.firBare||0;let prev=V(x,0,z);
   for(let k=1;k<=6;k++){const t=k/6,p=V(x+Math.sin(t*2+s)*.05,H*t,z);limb(B.bark,prev,p,.3*(1-(k-1)/6)+.04,.3*(1-k/6)+.04);prev=p;}
   const tiers=Math.round(H*1.05);
-  for(let t=0;t<tiers;t++){const f=t/(tiers-1),y=.8+(H-1.1)*f,L=(1-f)*2.5*(.85+r()*.3)+.3,arms=f>.85?3:5+(r()<.5?1:0),a0=r()*6.28,c0=V(x,y,z),nc=V(x,y-1,z);
+  for(let t=0;t<tiers;t++){const f=t/(tiers-1),y=.8+H*BARE+(H-1.1-H*BARE)*f,L=(1-f)*2.5*(.85+r()*.3)+.3,arms=f>.85?3:5+(r()<.5?1:0),a0=r()*6.28,c0=V(x,y,z),nc=V(x,y-1,z);
     for(let a=0;a<arms;a++){const ang=a0+a/arms*6.2832+(r()-.5)*.4,dir=V(Math.cos(ang),-.22-.12*r(),Math.sin(ang)).normalize();
       const side=new THREE.Vector3().crossVectors(dir,UP).normalize(),n=Math.max(1,Math.round(L/.5));
       for(let k=0;k<n;k++){const tt=(k+.6)/n,c=c0.clone().addScaledVector(dir,L*tt);c.y-=tt*tt*.35;const sz=.85+L*.22*(1-tt*.4),sw=(.2+.6*tt)*Math.min(1,L/2.4);
