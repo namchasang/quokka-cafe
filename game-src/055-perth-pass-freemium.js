@@ -45,7 +45,7 @@ function openPause(){if(!running||overlay)return;$('#pzInfo').textContent='Time 
 function togglePause(){if(overlay==='pause'){hideOverlays();return;}openPause();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!overlay&&!VISIT&&!transit)openPause();});
 let PORTRAIT_LOCK=false;
-const ORIENT_LOCK=false;/* portrait and landscape both allowed */
-function checkOrient(){if(!ORIENT_LOCK){PORTRAIT_LOCK=false;$('#rotateOv').hidden=true;return;}const mobile=isTouch&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<900;const port=mobile&&innerHeight>innerWidth;if(port!==PORTRAIT_LOCK){PORTRAIT_LOCK=port;$('#rotateOv').hidden=!port;}}
-addEventListener('resize',checkOrient);addEventListener('orientationchange',()=>setTimeout(checkOrient,120));
+const ORIENT_LOCK=true;/* Paul, 15 Dec 2026: phones and tablets play in landscape only (`?portrait` = off) */
+function checkOrient(){if(!ORIENT_LOCK||/[?&]portrait\b/.test(location.search)){PORTRAIT_LOCK=false;$('#rotateOv').hidden=true;return;}const mobile=isTouch&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<1100;const port=mobile&&innerHeight>innerWidth;if(port!==PORTRAIT_LOCK){PORTRAIT_LOCK=port;$('#rotateOv').hidden=!port;}}
+addEventListener('resize',checkOrient);setTimeout(checkOrient,0);addEventListener('orientationchange',()=>setTimeout(checkOrient,120));
 function tryLandscape(){try{if(screen.orientation&&screen.orientation.lock){const go=()=>screen.orientation.lock('landscape').catch(()=>{});if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&isTouch){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go).catch(go);}else go();}}catch(e){}}
