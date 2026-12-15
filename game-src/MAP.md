@@ -299,10 +299,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-timbertown-look-lab.js | 30451-30930 | 69 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
 | 188-serpentine-quests.js | 30931-31079 | 19 | SERPQ_LIVE, SERPQ |
 | 188-camper.js | 31080-31157 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 31158-31201 | 5 |  |
-| 188-kookaburra.js | 31202-31326 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 31327-31348 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 31349-31409 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 31410-31576 | 23 | COZY_LIVE, COZY |
-| 188-treesee.js | 31577-31588 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31589-31601 | 2 | SHOT |
+| 188-campshop.js | 31158-31202 | 6 |  |
+| 188-kookaburra.js | 31203-31327 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 31328-31349 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 31350-31410 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 31411-31577 | 23 | COZY_LIVE, COZY |
+| 188-treesee.js | 31578-31589 | 0 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31590-31602 | 2 | SHOT |

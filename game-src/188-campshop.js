@@ -2,7 +2,7 @@
 // Look Lab: ?campshop (also on with ?forest2); CAMPSHOP_LIVE=false; ?nocampshop = off; window.__CAMPSHOP.
 // The camp's plain Camp Kit pieces are swapped for the very models the shop sells: Deco Kit campchair x4, picnic, bbqshelter, camploo,
 // icebox (the food box) and a Deco Kit campfire ring under the engine's live flames; Marlo's motorhome is the Garage camper van and the
-// quad bike is the Garage quad. The camp sign carries a '!!' mark until Kip reads it: a short intro of the place that ends with the shop line.
+// quad bike is the Garage quad. The camp sign carries a '!!' mark, shown only while Kip stands within ~3 units of it, until he reads it: a short intro of the place that ends with the shop line.
 (()=>{const CAMPSHOP_LIVE=true;const q=location.search+location.hash;
   if(typeof CAMPPARK==='undefined'||!CAMPPARK.on||typeof DECOKIT==='undefined'||/[?&#]nocampshop\b/.test(q))return;
   if(!(CAMPSHOP_LIVE||/[?&#](campshop|forest2)\b/.test(q)))return;
@@ -40,5 +40,6 @@
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(zoneOf(player.x)!=='srp')return T;dress();quad();const CK=CAMPPARK.CK;if(!CK||!CS.done)return T;
       const r=CK.root,sg=CK.POINTS.sign,sx=r.position.x+sg.position.x*r.scale.x,sz=r.position.z+sg.position.z*r.scale.x,p=freeNear(sx,sz+.9);
       T.push({x:p[0],z:p[1],r:2,label:(seen()?'📖 ':'‼️ ')+'Serpentine Falls Camp · about this place',act:read});}catch(e){console.warn('campshop',e);}return T;};
-  (function loop(){requestAnimationFrame(loop);const m=CS.mark;if(!m)return;m.visible=!seen();if(m.visible)m.position.y=3.1+Math.sin(performance.now()/260)*.12;})();
+  (function loop(){requestAnimationFrame(loop);const m=CS.mark;if(!m)return;let near=false;try{const CK=CAMPPARK.CK,r=CK.root,sg=CK.POINTS.sign;if(zoneOf(player.x)==='srp'){const sx=r.position.x+sg.position.x*r.scale.x,sz=r.position.z+sg.position.z*r.scale.x;near=Math.hypot(player.x-sx,player.z-sz)<(m.visible?3.8:3.2);}}catch(e){}
+    m.visible=!seen()&&near;if(m.visible)m.position.y=3.1+Math.sin(performance.now()/260)*.12;})();
 })();
