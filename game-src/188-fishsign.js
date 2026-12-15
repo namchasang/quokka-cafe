@@ -5,7 +5,7 @@
 var FISHSIGN_LIVE=true;
 const FISHSIGN={on:FISHSIGN_LIVE&&!/[?&#]nofishsign\b/.test(location.search+location.hash),GATED:['srp','srps','sjar','sdam','sscarp']};window.__FISHSIGN=FISHSIGN;
 if(FISHSIGN.on)(()=>{
-  const NAMES=[[/falls pool/i,'Falls pool'],[/granite creek/i,'Granite creek'],[/fern creek/i,'Fern creek'],[/creek/i,'Park creek'],[/lookout|reservoir/i,'Dam lookout (deep water)']];
+  const NAMES=[[/plank bridge/i,"Plank bridge"],[/falls pool/i,'Falls pool'],[/granite creek/i,'Granite creek'],[/fern creek/i,'Fern creek'],[/creek/i,'Park creek'],[/lookout|reservoir/i,'Dam lookout (deep water)']];
   FISHSIGN.name=l=>{l=String(l||'');for(const [re,n] of NAMES)if(re.test(l))return 'Fishing: '+n;return 'Fishing spot';};
   FISHSIGN.marked=()=>!!(S&&S.fsign);
   /* the map asks per zone whether fishing pins may show */

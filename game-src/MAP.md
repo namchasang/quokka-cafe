@@ -302,6 +302,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-campshop.js | 31142-31185 | 5 |  |
 | 188-kookaburra.js | 31186-31310 | 15 | KOOKA_LIVE, KOOKA |
 | 188-fishsign.js | 31311-31332 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-cozy-look-lab.js | 31333-31474 | 18 | COZY_LIVE, COZY |
-| 188-treesee.js | 31475-31486 | 0 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31487-31499 | 2 | SHOT |
+| 188-quadcreek.js | 31333-31393 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 31394-31535 | 18 | COZY_LIVE, COZY |
+| 188-treesee.js | 31536-31547 | 0 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 31548-31560 | 2 | SHOT |
