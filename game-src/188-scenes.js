@@ -17,7 +17,7 @@ if(SCENES.on)(()=>{
   const NAME={island:'Rottnest Island',freo:'Fremantle',r2fre:'Fremantle Station',cbd:'Perth City',sp:'South Perth',hi:'Heirisson Island',r2cbd:'Perth Station',
     srp:'Serpentine Falls',brk:'Brick Town',r2brk:'Brick Town Station',vp:'Victoria Park',r2vp:'Victoria Park Station',air:'Perth Airport',r2air:'Airport Central'};
   const night=()=>{try{return S.time<360||S.time>1110;}catch(e){return false;}};
-  SCENES.pick=z=>{const L=IMG[z];if(!L)return null;if(L.length>1&&(z==='cbd'||z==='sp'))return L[night()?1:0];return L[Math.floor(Math.random()*L.length)];};
+  SCENES.pick=z=>{const L=IMG[z];if(!L)return SCENES.any?POOL[Math.floor(Math.random()*POOL.length)]:null;if(L.length>1&&(z==='cbd'||z==='sp'))return L[night()?1:0];return L[Math.floor(Math.random()*L.length)];};
   /* preload the paintings a little after start so the first card is instant */
   setTimeout(()=>{[...new Set(Object.values(IMG).flat().concat(POOL))].forEach(u=>{const i=new Image();i.src=u;});},12000);
 
@@ -26,11 +26,12 @@ if(SCENES.on)(()=>{
   card.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .6s;background:#1c2a38 center/cover no-repeat;display:none';
   card.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;padding:18px 22px 22px;background:linear-gradient(transparent,rgba(20,28,40,.72));color:#fff8ea;font:700 26px Fredoka,Mitr,system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.45)"><span></span><small style="display:block;font:500 14px Fredoka,Mitr,system-ui,sans-serif;opacity:.85;margin-top:2px"></small></div>';
   document.body.appendChild(card);let hideT=0;
-  SCENES.show=function(z,ms){const u=SCENES.pick(z);if(!u)return;SCENES.shown++;
+  SCENES.show=function(z,ms,any){SCENES.any=!!any;const u=SCENES.pick(z);SCENES.any=false;if(!u)return;SCENES.shown++;
     card.style.backgroundImage='url('+u+')';card.querySelector('span').textContent=(typeof trS==='function'?trS(NAME[z]||''):NAME[z]||'');
     card.querySelector('small').textContent=(typeof trS==='function'?trS('Arriving…'):'Arriving…');
     card.style.display='block';card.style.transition='none';card.style.opacity='1';void card.offsetWidth;card.style.transition='opacity .6s';
     clearTimeout(hideT);hideT=setTimeout(()=>{card.style.opacity='0';hideT=setTimeout(()=>{card.style.display='none';},650);},ms||1400);};
+  SCENES.hide=function(ms){clearTimeout(hideT);hideT=setTimeout(()=>{card.style.opacity='0';hideT=setTimeout(()=>{card.style.display='none';},650);},ms||0);};
   let lz=null,lx=null,lzz=null;
   setInterval(()=>{try{if(!running||VISIT){lz=null;return;}const z=zoneOf(player.x);
     if(lz!==null&&z!==lz&&Math.hypot(player.x-lx,player.z-lzz)>30&&IMG[z])SCENES.show(z);

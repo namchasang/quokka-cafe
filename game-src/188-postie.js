@@ -71,13 +71,13 @@ if(POSTIE.on){
       {who:POSTIE.name,text:'For '+POSTIE.fare+' coins you can ride along with the mailbags and be there in a jiffy. Where to?'}],show);else show();}
   POSTIE.open=open;
   /* landing: same arrival spots the towns use */
-  function go(t){const nm=nameOf(t);transit=true;fadeTarget=.95;setTimeout(()=>{try{
-      if(t==='brk'&&window.__BRICK&&__BRICK.enter){fadeTarget=0;transit=false;__BRICK.enter();return;}
+  function go(t){const nm=nameOf(t);transit=true;fadeTarget=.95;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show(t==='brk'?'brk':t,9000,true);}catch(e){}/* Paul, 15 Dec 2026: painting while the new map loads */setTimeout(()=>{try{
+      if(t==='brk'&&window.__BRICK&&__BRICK.enter){fadeTarget=0;transit=false;__BRICK.enter();try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}return;}
       let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
       else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];}
       else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
       player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
-      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
+      S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
     fadeTarget=0;transit=false;toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},900);}
   POSTIE.go=go;POSTIE.canGo=canGo;
   /* tap point */
