@@ -79,7 +79,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const R0=renderer.render;let tC=0,camBase=null,camLast=performance.now();
   function camTick(){const now=performance.now(),dt=Math.min(.1,(now-camLast)/1000);camLast=now;const c=on('cam')&&running&&!overlay;
     if(c){if(!camBase)camBase={yaw:yawT,zm:zm,dir:CAM_DIR.clone(),t:0};camBase.t+=dt;const r=(COZY.TILT||36)*Math.PI/180;CAM_DIR.set(0,Math.sin(r),Math.cos(r));
-      zm+=(Math.min(camBase.zm,COZY.ZM||.72)-zm)*(1-Math.exp(-dt*2.5));}
+      if(camBase.t<1.6)zm+=(Math.min(camBase.zm,COZY.ZM||.72)-zm)*(1-Math.exp(-dt*2.5));/* only the first moments: afterwards the player's own zoom stays (Paul, 15 Dec 2026: 'ทำไมซูมออกไม่ได้') */}
     else if(camBase){CAM_DIR.copy(camBase.dir);zm=camBase.zm;camBase=null;}}
   function fogTick(){const f=scene.fog;if(!f||f.near===undefined)return;const off=!on('fog')&&!COZY.hold;
     if(off){if(!fogKeep.over||f.far<5000){fogKeep.n=f.near;fogKeep.f=f.far;}f.near=9000;f.far=9900;fogKeep.over=true;}
