@@ -25,8 +25,15 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   /* Paul, 15 Dec 2026: 'แยกสวิตช': each part of the look has its own switch in Settings (saved qc-cine-s); the Background blur slider is the dof one */
   COZY.sub={light:1,glow:1,grade:1,ao:1,haze:1,cam:1};try{Object.assign(COZY.sub,JSON.parse(localStorage.getItem('qc-cine-s')||'{}'));}catch(e){}
   const SUBK={sunset:'light',soft:'light',glow:'glow',grade:'grade',ao:'ao',fog:'haze',cam:'cam'};
+  /* Paul, 15 Dec 2026: 'ที่ rottnest map ให้ปิด golden light, low camera, warm colour นอกนั้นเปิดไว้ และตั้ง blur 20% ... default เฉพาะ map นี้': per-map defaults (COZY.DEFS by zone);
+     what a player picks in Settings is kept per map (qc-cine-m) and beats the default; other maps use the old global values */
+  COZY.DEFS={island:{light:0,grade:0,cam:0,dof:.2}};COZY.mem={};try{COZY.mem=JSON.parse(localStorage.getItem('qc-cine-m')||'{}')||{};}catch(e){}
+  const zn=()=>{let z=null;try{z=zoneOf(player.x);}catch(e){}return z;};COZY.zn=zn;
+  const subOf=k=>{const z=zn(),M=COZY.mem[z],D=COZY.DEFS[z];if(M&&M[k]!=null)return M[k];if(D&&D[k]!=null)return D[k];return COZY.sub[k];};COZY.subOf=subOf;
+  const dofNow=()=>{const z=zn(),M=COZY.mem[z],D=COZY.DEFS[z];if(M&&M.dof!=null)return M.dof;if(D&&D.dof!=null)return D.dof;return COZY.dofK;};COZY.dofNow=dofNow;
+  const memSet=(k,v)=>{const z=zn();if(!z)return;(COZY.mem[z]=COZY.mem[z]||{})[k]=v;try{localStorage.setItem('qc-cine-m',JSON.stringify(COZY.mem));}catch(e){}};
   const prof=()=>{if(COZY.lab)return S0;if(!COZY.cine)return NONE;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
-  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(!COZY.lab&&SUBK[k]&&COZY.sub[SUBK[k]]===0)return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
+  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(!COZY.lab&&SUBK[k]&&subOf(SUBK[k])===0)return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
   /* golden hour holds through the day (6:36-17:12 game time), then the real evening and night take over: k = how much of the golden look is on */
   const gk=()=>{const h=S.time/60,H=COZY.HOUR;return h<6.6||h>=18.6?0:h<7.6?h-6.6:h<H?1:1-(h-H)/(18.6-H);};COZY.gk=gk;const _v=new THREE.Vector3();
   /* ---------- light: the day cycle drawn at sunset, softer fill ---------- */
@@ -91,7 +98,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   renderer.render=function(s,c){
     if(s!==scene||c!==camera||this.getRenderTarget()!==null)return R0.call(this,s,c);
     try{camTick();if(COZY.lab){fogTick();shadowType(COZY.hold?true:!!S0.shadow);}}catch(e){}
-    const ao=on('ao'),dof=on('dof')&&COZY.dofK>.02,gr=on('grade'),hz=on('fog'),bl=on('glow');
+    const ao=on('ao'),dof=on('dof')&&dofNow()>.02,gr=on('grade'),hz=on('fog'),bl=on('glow');
     if(!(ao||dof||gr||hz||bl)||overlay==='title'||overlay==='slots')return R0.call(this,s,c);
     this.getDrawingBufferSize(sz);if(rtA.width!==sz.x||rtA.height!==sz.y){rtA.setSize(sz.x,sz.y);rtB.setSize(sz.x,sz.y);rtH.setSize(sz.x>>1,sz.y>>1);rtQ.setSize(sz.x>>2,sz.y>>2);rtQ2.setSize(sz.x>>2,sz.y>>2);}
     this.setRenderTarget(rtA);R0.call(this,s,c);
@@ -101,7 +108,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       quad.material=blMat;const bu=blMat.uniforms;for(let i=0;i<2;i++){const k=(i+1)*1.4;bu.tDiffuse.value=i?rtQ2.texture:rtH.texture;bu.d.value.set(k/rtQ.width,0);this.setRenderTarget(rtQ);R0.call(this,qScene,qCam);bu.tDiffuse.value=rtQ.texture;bu.d.value.set(0,k/rtQ.height);this.setRenderTarget(rtQ2);R0.call(this,qScene,qCam);}}
     const u=fin.uniforms;u.tDiffuse.value=src;u.tBloom.value=rtQ2.texture;u.bloom.value=bl?(COZY.bloomK||.5):0;u.tilt.value=COZY.tilt==null?.9:COZY.tilt;u.res.value.copy(sz);u.nf.value.set(c.near,c.far);
     kp.set(MIR?-camTarget.x:camTarget.x,camTarget.y,camTarget.z);u.focus.value=c.position.distanceTo(kp);
-    u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||4.2)*COZY.dofK*sz.y/720;
+    u.dofOn.value=dof?1:0;u.gradeOn.value=gr?1:0;u.hazeOn.value=hz?1:0;u.maxBlur.value=(COZY.blur||4.2)*dofNow()*sz.y/720;
     const wk=on('sunset')?gk():0,ss=wk>.5;u.warm.value=.3+.7*wk;try{u.tint.value.copy(post.uniforms.tint.value);}catch(e){}
     try{HZ.copy(scene.fog.color);if(ss)HZ.lerp(_c.setRGB(1,.74,.52),.55);u.haze.value.set(HZ.r,HZ.g,HZ.b);u.hz.value.set(u.focus.value*1.15,COZY.hazeD||.02,ss?.5:.36);}catch(e){}
     quad.material=fin;this.setRenderTarget(null);R0.call(this,qScene,qCam);};
@@ -118,14 +125,22 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       const SW=[['light','Golden light'],['glow','Lamp glow'],['grade','Warm colours'],['ao','Soft shadows'],['haze','Haze'],['cam','Low camera']];
       const g=document.createElement('div');g.id='cineSub';g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
       g.innerHTML=SW.map(x=>'<button type="button" class="panel hudBtn more cineS" data-k="'+x[0]+'" role="switch"><span>'+x[1]+'</span><i></i></button>').join('');
-      const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=COZY.sub[q.dataset.k]!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;};
+      const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=subOf(q.dataset.k)!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;};
       ['click','pointerdown','touchstart'].forEach(n=>g.addEventListener(n,e=>e.stopPropagation()));
-      g.addEventListener('click',e=>{const q=e.target.closest('.cineS');if(!q)return;const k=q.dataset.k;COZY.sub[k]=COZY.sub[k]===0?1:0;try{localStorage.setItem('qc-cine-s',JSON.stringify(COZY.sub));}catch(e2){}paintS();});
+      g.addEventListener('click',e=>{const q=e.target.closest('.cineS');if(!q)return;const k=q.dataset.k;memSet(k,subOf(k)===0?1:0);paintS();});
       COZY.paintSub=paintS;paintS();
-      b.parentNode.insertBefore(g,b.nextSibling);      b.parentNode.insertBefore(r,g.nextSibling);const sl=r.querySelector('#dofSl'),vl=r.querySelector('#dofVal');sl.value=Math.round(COZY.dofK*100);
+      b.parentNode.insertBefore(g,b.nextSibling);      b.parentNode.insertBefore(r,g.nextSibling);const sl=r.querySelector('#dofSl'),vl=r.querySelector('#dofVal');sl.value=Math.round(dofNow()*100);
       const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();
       ['click','pointerdown','touchstart'].forEach(n=>r.addEventListener(n,e=>e.stopPropagation()));
-      sl.addEventListener('input',()=>{COZY.dofK=sl.value/100;try{localStorage.setItem('qc-dof',String(COZY.dofK));}catch(e){}shw();});})(0);}
+      sl.addEventListener('input',()=>{memSet('dof',sl.value/100);shw();});
+      /* Paul, 15 Dec 2026: 'แถบเลื่อน Outline': ink outline strength 0-100% (100 = the old width and colour; default 60), saved qc-outline */
+      if(window.OLU){const o=document.createElement('div');o.className='panel hudBtn more';o.id='olRow';o.style.cssText='display:flex;align-items:center;gap:10px';
+        o.innerHTML='<span style="flex:none">Outline</span><input id="olSl" type="range" min="0" max="100" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="olVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
+        r.parentNode.insertBefore(o,r.nextSibling);const os=o.querySelector('#olSl'),ov=o.querySelector('#olVal');os.value=Math.round(OLU.uK.value*100);
+        const sh2=()=>{ov.textContent=os.value==0?'Off':os.value+'%';};sh2();['click','pointerdown','touchstart'].forEach(n=>o.addEventListener(n,e=>e.stopPropagation()));
+        os.addEventListener('input',()=>{OLU.set(os.value/100);sh2();});}
+      /* the switches and the slider follow the map Kip is in */
+      let lz=null;setInterval(()=>{const z=zn();if(z===lz)return;lz=z;paintS();sl.value=Math.round(dofNow()*100);shw();},700);})(0);}
   if(COZY.lab){
   /* ---------- the panel ---------- */
   const st=document.createElement('style');

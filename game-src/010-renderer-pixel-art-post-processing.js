@@ -50,3 +50,19 @@ function resize(){
 }
 new ResizeObserver(resize).observe(stage);resize();
 
+
+/* Outline control (Paul, 15 Dec 2026: 'เส้นขอบดำๆ ... ชัดและไม่กลืนเข้ากับ map'): one strength for every ink outline of the 3D cast.
+   OLU.uK = width factor (1 = the old width; default .6 = 40% thinner), the line fades with camera distance (full under 25 units, 20% past 75),
+   and colour goes from the old dark brown (slider 100%) to a warm green-brown at .6 and below. Slider in Settings (part 188-cozy), saved qc-outline. */
+window.OLU=(function(){const U={uK:{value:.6},list:[],soft:0x5C5232};
+  try{const v=parseFloat(localStorage.getItem('qc-outline'));if(isFinite(v))U.uK.value=Math.max(0,Math.min(1,v));}catch(e){}
+  const FADE='(uOK*mix(1.,.2,smoothstep(25.,75.,length((modelViewMatrix*vec4(position,1.)).xyz))))';
+  U.vs=src=>{let n=src;n=n.replace(/(transformed\s*\+=\s*normalize\(normal\)\s*\*)\s*([\d.]+)/,'$1('+'$2*'+FADE+')');n=n.replace(/(transformed\s*\+=\s*normal\s*\*\s*)([\d.]+)(?=;)/,'$1($2*'+FADE+')');n=n.replace(/(transformed\s*\+=\s*normal\s*\*\s*)uOut/,'$1uOut*'+FADE);n=n.replace(/normal\*uW/,'normal*uW*'+FADE);return n===src?src:'uniform float uOK;\n'+n;};
+  U.paint=()=>{const k=U.uK.value,s=Math.max(0,Math.min(1,(1-k)/.4));U.list.forEach(r=>{r.c.copy(r.old).lerp(r.soft,s);});};
+  U.set=k=>{U.uK.value=Math.max(0,Math.min(1,k));U.paint();try{localStorage.setItem('qc-outline',String(U.uK.value));}catch(e){}};
+  /* register an ink material: m = MeshBasicMaterial (colour .color) or the anime ShaderMaterial (uC); lin = colour was converted to linear by hand */
+  U.reg=(m,lin)=>{if(!m||m.__olu)return m;m.__olu=1;const col=m.isShaderMaterial?m.uniforms.uC.value:m.color;const soft=new THREE.Color(U.soft);if(lin)soft.convertSRGBToLinear();U.list.push({c:col,old:col.clone(),soft});
+    if(m.isShaderMaterial){m.uniforms.uOK=U.uK;m.vertexShader=U.vs(m.vertexShader);m.needsUpdate=true;}
+    else{const o=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(s,r){if(o)o.call(this,s,r);s.uniforms.uOK=U.uK;s.vertexShader=U.vs(s.vertexShader);};m.customProgramCacheKey=function(){return (key?key.call(this):'')+'ol';};m.needsUpdate=true;}
+    U.paint();return m;};
+  return U;})();

@@ -16,7 +16,7 @@ const LIT=.62,litC=(c,t)=>{t.set(c);return t.multiplyScalar(LIT);};
 const push=m=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*'+OUT.toFixed(4)+';');};m.customProgramCacheKey=()=>'gemlook-ink';return m;};
 const MAT={toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm}),toon2:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,side:THREE.DoubleSide}),
   flat:new THREE.MeshBasicMaterial({vertexColors:true}),gem:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,flatShading:true,emissive:0x1c4a4e}),
-  line:push(new THREE.MeshBasicMaterial({color:INKC,side:THREE.BackSide})),gemline:new THREE.MeshBasicMaterial({color:0x2E7F8A,side:THREE.BackSide})};
+  line:(m=>{if(window.OLU)OLU.reg(m,false);return m;})(push(new THREE.MeshBasicMaterial({color:INKC,side:THREE.BackSide}))),gemline:new THREE.MeshBasicMaterial({color:0x2E7F8A,side:THREE.BackSide})};
 const C={ink:'#4A3528',cream:'#F3EBDD',wood:'#A8703F',straw:'#E3C27A',wicker:'#C99A5B',sage:'#8FA98A',sea:'#4F7F8C',brick:'#C8553D',gold:'#E0A82E',steel:'#E9E4D8',fur:'#AD8259',lamp:'#FFE9A8'};
 const M={isM:1},skin=c=>({c,two:1}),toon=c=>c;
 // part(geometry, colour | M | skin(colour), parent, position, scale, rotation, opts{flat,op,two,noLine,keep,name})

@@ -26,7 +26,7 @@ const MC={},TM=c=>MC[c]||(MC[c]=new THREE.MeshToonMaterial({color:new THREE.Colo
 const GLOWM={},GEMM={Gem:new THREE.MeshPhongMaterial({color:0x34c3d4,specular:0xffffff,shininess:140,flatShading:true,emissive:0x0a3b44}),GemLight:new THREE.MeshPhongMaterial({color:0x9ff0f5,specular:0xffffff,shininess:160,flatShading:true,emissive:0x16555c})};
 const TINT=new THREE.MeshPhongMaterial({color:0x1c262c,specular:0xcfe8f0,shininess:110,transparent:true,opacity:.6,depthWrite:false});/* car windows: 60% tint film (Paul, 13 Dec 2026) */
 const INK=new THREE.MeshBasicMaterial({color:0x2a1a14,side:THREE.BackSide});
-INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normal*0.013;');};
+INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normal*0.013;');};if(window.OLU)OLU.reg(INK,false);
 // ---------- real-material houses (Paul, 15 Dec 2026: 'ตึกมีพื้นผิวตามวัสดุ ... ให้แสงเงาที่กระทบดูไม่สว่างฟุ้งจนเกินไป') ----------
 // A GLB whose materials are named Tx* (tools/blender/houses2.py) is drawn without toon bands or ink: every Tx name gets a tiling texture
 // painted here (1 UV = 1 game unit), every mesh is Lambert, darkened by HLIT (the game adds sun + sky light with no tone mapping) and

@@ -52,7 +52,7 @@ const TOON={on:TOON_LIVE||TOON_ON,list:[]};
   const GEO=new Map();
   function model(info,h){const u={uSw:{value:0}},isQ=info.k==='quokka';let ck;try{ck=JSON.stringify(info);}catch(e){ck=null;}let R=ck&&GEO.get(ck);if(!R){const r=isQ?quokka(info):human(info.v||{});R={geo:r.B.build(),top:r.top};if(ck)GEO.set(ck,R);}const geo=R.geo;
     const body=new THREE.Mesh(geo,inject(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad}),u,OUT0));
-    const ink=new THREE.Mesh(geo,inject(new THREE.MeshBasicMaterial({color:'#2b1d14',side:THREE.BackSide}),u,{value:.016}));
+    const ink=new THREE.Mesh(geo,(m=>{if(window.OLU)OLU.reg(m,false);return m;})(inject(new THREE.MeshBasicMaterial({color:'#2b1d14',side:THREE.BackSide}),u,{value:.016})));
     body.castShadow=true;body.receiveShadow=true;body.customDepthMaterial=inject(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),u,OUT0);
     const g=new THREE.Group();g.add(body,ink);g.scale.setScalar(h*(isQ?.86:.84)/R.top);return{g,u,isQ};}
   // hide the sprite (materials invisible, so clicks still hit it) and show the model, or the other way round

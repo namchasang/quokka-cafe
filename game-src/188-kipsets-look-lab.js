@@ -16,7 +16,7 @@ K.wearKey=w=>'w:'+JSON.stringify(Object.keys(w||{}).sort().reduce((o,k)=>(o[k]=w
 try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&'set' in j)K.id=j.set||K.wearKey(j.wear);}catch(e){}
 const gm=new THREE.DataTexture(new Uint8Array([150,150,150,255,208,208,208,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
 const col=c=>new THREE.Color(c).multiplyScalar(LIT);
-const INK=new THREE.MeshBasicMaterial({color:0x5A3D2B,side:THREE.BackSide});INK.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};INK.customProgramCacheKey=()=>'kipsets-ink';
+const INK=new THREE.MeshBasicMaterial({color:0x5A3D2B,side:THREE.BackSide});INK.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};INK.customProgramCacheKey=()=>'kipsets-ink';if(window.OLU)OLU.reg(INK,false);
 const TM={};const toon=(c,two)=>TM[c+(two?'|2':'')]||(TM[c+(two?'|2':'')]=new THREE.MeshToonMaterial(Object.assign({color:col(c),gradientMap:gm,emissive:0x1a120c},two?{side:THREE.DoubleSide}:{shadowSide:THREE.BackSide})));
 const ink=g=>{const l=new THREE.Mesh(g,INK);l.userData.noShadow=1;return l;};
 // ---------- pattern cloth ----------
