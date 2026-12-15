@@ -303,17 +303,23 @@ const tuftL=layer('tufts','กอหญ้า');
   L.forEach(([x,z,s,c],i)=>{d.position.set(x,gAt(x,z)-.04,z);d.rotation.set((Math.random()-.5)*.15,Math.random()*3,(Math.random()-.5)*.15);d.scale.set(s*(1+Math.random()*.4),s,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c);});
   im.receiveShadow=true;tuftL.add(im);})();
 // 7b2. lush look (o.lush): the whole ground turns meadow green except steep granite and the stream beds
+const OL=new THREE.Color(0xb2a45e),CL=new THREE.Color(0x7b8a68);L2(OL);L2(CL);
 if(LUSH)(()=>{const g=LAY.ground.children[0].geometry,P=g.attributes.position,C=g.attributes.color,c=new THREE.Color(),a=new THREE.Color(),b=new THREE.Color(),gr=new THREE.Color();
   for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k);if(wetAt(x,z).inWater)continue;c.fromBufferAttribute(C,k);const gran=Math.min(1,Math.max(0,(slopeAt(x,z)-.7)*2.2));
-    const n=fbm(x*.09,z*.09,3),n2=fbm(x*.4+5,z*.4,2);a.set(0x5d9c3b);b.set(0x8cc24e);L2(a);L2(b);gr.copy(a).lerp(b,Math.min(1,Math.max(0,n*1.2-.1)*.9+n2*.2));
-    c.lerp(gr,(1-gran)*.82);C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();
+    const n=fbm(x*.09,z*.09,3),n2=fbm(x*.4+5,z*.4,2);a.set(0x6c9a48);b.set(0x9bbb5c);L2(a);L2(b);gr.copy(a).lerp(b,Math.min(1,Math.max(0,n*1.2-.1)*.9+n2*.2));
+    const n3=fbm(x*.05+30,z*.05,2),sm=Math.min(1,Math.max(0,(n3-.52)/.25));gr.lerp(OL,sm*.28);/* olive, straw patches so the meadow is not one green */
+    c.lerp(gr,(1-gran)*.8);c.lerp(CL,gran*.6);C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();
+// 7b4. soft light rays through the canopy near the biggest falls (o.lush, not on lite)
+if(LUSH&&!LITE&&plunge.length){const rl=layer('rays','ลำแสง');const rc=document.createElement('canvas');rc.width=32;rc.height=128;const rg=rc.getContext('2d'),gd=rg.createLinearGradient(0,0,0,128);gd.addColorStop(0,'rgba(255,240,190,0)');gd.addColorStop(.25,'rgba(255,240,190,.9)');gd.addColorStop(1,'rgba(255,240,190,0)');rg.fillStyle=gd;rg.fillRect(0,0,32,128);const hg=rg.createLinearGradient(0,0,32,0);hg.addColorStop(0,'rgba(0,0,0,1)');hg.addColorStop(.5,'rgba(0,0,0,0)');hg.addColorStop(1,'rgba(0,0,0,1)');rg.globalCompositeOperation='destination-out';rg.fillStyle=hg;rg.fillRect(0,0,32,128);
+  const rt=new THREE.CanvasTexture(rc),rm=new THREE.MeshBasicMaterial({map:rt,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  const q0=plunge.slice().sort((a,b)=>b.r-a.r)[0];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4+Math.random()*1.8,22+Math.random()*8),rm);const a=Math.random()*6.28,r=3+Math.random()*9;m.position.set(q0.x+Math.cos(a)*r,gAt(q0.x,q0.z)+10,q0.z+Math.sin(a)*r);m.rotation.set(0,Math.random()*3,.32);m.renderOrder=3;rl.add(m);}}
 // 7b3. wildflowers (o.lush): little clusters of white, pink, lilac and butter-yellow flowers in drifts over the meadow
 if(LUSH){const flL=layer('flowers','ดอกไม้ป่า');
   const T=cnv(128,128,(g,w,h)=>{const heads=[[30,52],[62,34],[94,58],[46,78],[80,82],[20,88]];heads.forEach(([x,y],i)=>{g.strokeStyle='#5a6a50';g.lineWidth=2;g.beginPath();g.moveTo(x+(i%2?4:-4),h-2);g.quadraticCurveTo(x,y+30,x,y+3);g.stroke();
       g.fillStyle='#fff';for(let q=0;q<5;q++){const a=q*1.2566;g.beginPath();g.arc(x+Math.cos(a)*6,y+Math.sin(a)*6,5,0,7);g.fill();}g.fillStyle='#fff2a8';g.beginPath();g.arc(x,y,3.2,0,7);g.fill();});});
-  const cols=[0xffffff,0xffffff,0xffc4d6,0xffa6c4,0xd7c6ff,0xffe680],L=[];const NF=Math.round(6500*DN);
+  const cols=[0xffffff,0xffffff,0xffc4d6,0xffa6c4,0xd7c6ff,0xffe680,0x8fb4ff,0x7aa0f0,0x8fb4ff],L=[];const NF=Math.round(12000*DN);
   for(let t=0;t<NF*3&&L.length<NF;t++){const x=-79+Math.random()*158,z=-79+Math.random()*158;if(slopeAt(x,z)>.65||inCamp(x,z,1.5))continue;const W=wetAt(x,z);if(W.inWater)continue;
-    if(fbm(x*.17+11,z*.17,2)<.46&&Math.random()>.1)continue;L.push([x,z,.5+Math.random()*.45,new THREE.Color(cols[Math.random()*cols.length|0])]);}
+    if(fbm(x*.17+11,z*.17,2)<.46&&Math.random()>.1)continue;L.push([x,z,.65+Math.random()*.55,new THREE.Color(cols[Math.random()*cols.length|0])]);}
   const g0=new THREE.PlaneGeometry(1,1).translate(0,.5,0),g1=g0.clone().rotateY(Math.PI/2),pos=[],uv=[],nr=[],ix=[];let o2=0;[g0,g1].forEach(q=>{pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);for(let i=0;i<q.attributes.position.count;i++)nr.push(0,1,0);const qi=q.index.array;for(let i=0;i<qi.length;i+=3)ix.push(qi[i]+o2,qi[i+1]+o2,qi[i+2]+o2,qi[i]+o2,qi[i+2]+o2,qi[i+1]+o2);o2+=q.attributes.position.count;});
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gg.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));gg.setIndex(ix);
   const im=new THREE.InstancedMesh(gg,new THREE.MeshLambertMaterial({map:T,alphaTest:.5}),L.length),d=new THREE.Object3D();
@@ -351,6 +357,7 @@ const gravL=layer('gravel','กรวด หินก้อนเล็ก');
 (()=>{const im=rockL.children[0];if(!im||!im.isInstancedMesh)return;const m=new THREE.Matrix4(),p=new THREE.Vector3(),c=new THREE.Color();
   for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);p.setFromMatrixPosition(m);const f=nearFalls(p.x,p.z),W=wetAt(p.x,p.z);
     c.set(0xffffff).offsetHSL(0,0,(Math.random()-.5)*.12);if(Math.random()<.25)c.lerp(new THREE.Color(0xd8d0a8),.35);/* pale lichen */
+    if(LUSH)c.lerp(new THREE.Color(0x5f9a38),.8);/* moss on the angular rocks */
     if(f<6)c.lerp(new THREE.Color(0x6f8a52),.55*(1-f/6)).multiplyScalar(.8);else if(W.w>.5)c.multiplyScalar(.85);/* wet, mossy by the spray; darker by the water */
     im.setColorAt(i,c);}if(im.instanceColor)im.instanceColor.needsUpdate=true;})();
 
