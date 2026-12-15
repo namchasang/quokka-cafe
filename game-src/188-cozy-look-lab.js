@@ -15,7 +15,7 @@ window.__COZY=COZY;
 if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const DEF={sunset:true,glow:true,soft:true,grade:true,shadow:true,ao:true,fog:true,dof:true,cam:true};
   const S0=Object.assign({},DEF);try{Object.assign(S0,JSON.parse(localStorage.getItem('qc-cozy-s2')||'{}'));}catch(e){}
-  COZY.S=S0;COZY.hold=false;COZY.HOUR=17.2;COZY.GLOWH=19.7;COZY.LAMPDAY0=['island'];
+  COZY.S=S0;COZY.hold=false;COZY.HOUR=17.2;COZY.GLOWH=19.7;
   /* live (Paul, 14 Dec 2026): Cinematic mode by map. Full set in Timber Town and Serpentine (and their side maps), golden light + long shadows only in Brick Town
      (no post pass), Rottnest (Paul, 15 Dec 2026: the full set there too) and nothing elsewhere. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine), six part switches (qc-cine-s) and the blur slider (qc-dof). */
   const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
@@ -45,7 +45,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       if(sf){hemi.intensity*=1+.3*k;sun.intensity*=1-.07*k;hemi.groundColor.lerp(_c.set(g?0xb98a78:0xb8a888),.5*k);}}catch(e){}};}
   const _c=new THREE.Color();
   /* lamps, windows and fairy lights switch on as if it were evening (only the night value, not the clock) */
-  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(prof().sunset&&on('glow'))||h<6.6||h>=COZY.GLOWH||(COZY.LAMPDAY0&&COZY.LAMPDAY0.indexOf(zn())>=0&&h<17.5))return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
+  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(prof().sunset&&on('glow'))||h<6.6||h>=COZY.GLOWH||h<17.5)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
   /* ---------- shadows: soft (the game's own) or hard ---------- */
   let shSoft=true;
   function shadowType(soft){if(soft===shSoft)return;shSoft=soft;renderer.shadowMap.type=soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
