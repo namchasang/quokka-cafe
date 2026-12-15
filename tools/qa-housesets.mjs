@@ -2,7 +2,7 @@ import { chromium } from 'playwright'; import http from 'node:http'; import fs f
 const root='/home/claude/quokka-cafe';
 const srv = http.createServer((q, r) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); r.end(fs.readFileSync(p)); }).listen(0);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-proxy-server', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const pg = await b.newPage({ viewport: process.env.WIDE ? { width: 1280, height: 720 } : { width: 390, height: 844 }, deviceScaleFactor: process.env.WIDE ? 1 : 2 });
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
 await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?nofixcam&gfx=high&housesets`, { waitUntil: 'commit' });
 await pg.waitForFunction(() => window.__t && window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"), null, { timeout: 300000, polling: 2000 });

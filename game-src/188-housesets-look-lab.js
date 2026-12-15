@@ -15,7 +15,7 @@
   GARDEN_ENGINE.create=function(o){const E=_create.apply(this,arguments),_prop=E.prop;
     E.prop=function(kind,op){const id=kind==='shed'&&op&&op.home?cur():null;if(!id||!G()||!G().inst)return _prop.apply(this,arguments);
       const g=new THREE.Group();g.name='house:'+id;g.userData.house=id;const sc=(op.w||3.6)/3.6;
-      G().inst(id).then(m=>{m.scale.setScalar(sc);m.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh&&!q.userData.ink){q.castShadow=true;q.receiveShadow=true;}});g.add(m);HS.built++;}).catch(e=>console.warn('house',e));
+      G().inst(id).then(m=>{m.scale.set(-sc,sc,sc);/* the game scene is mirrored: turn the house back so it stands as in the showroom */m.traverse(q=>{q.__pxSkip=1;q.__islKeep=1;if(q.isMesh&&!q.userData.ink){q.castShadow=true;q.receiveShadow=true;}});g.add(m);HS.built++;}).catch(e=>console.warn('house',e));
       return g;};
     return E;};
   /* rebuild both doors' outsides when the choice changes */
