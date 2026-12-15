@@ -33,7 +33,7 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
        toilet, bin, sign, lantern, torch, blanket, snack basket) */
     const C0=E.camp||{x:0,z:0,y:E.gAt(0,0)};const CK=CAMPPARK.CK=CAMPKIT_ENGINE.create({gammaOut:true,sign:'Serpentine Falls Camp',camera});
     const [kx,kz]=W(C0.x,C0.z);CK.root.position.set(kx,S*C0.y,kz);CK.root.scale.setScalar(S);CK.root.traverse(o=>{o.__pxSkip=1;});G.add(CK.root);
-    const P=(lx,lz)=>[kx+lx*S,kz+lz*S];const solid=CK.solids.map(([x,z,r])=>{const [a,b]=P(x,z);return[a,b,r*S+.15];});
+    const P=(lx,lz)=>[kx+lx*S,kz+lz*S];CK.POINTS.tent.visible=false;/* Paul, 15 Dec 2026: 'เอาเต้นท์ออก เพราะมี campervan' */const solid=CK.solids.filter((q,i)=>i!==1).map(([x,z,r])=>{const [a,b]=P(x,z);return[a,b,r*S+.15];});
     /* Kip: anywhere on the land, across the streams (he wades through), not into the deep plunge pools, up cliffs, through trunks or camp things */
     K.walk=(x,z)=>{const [lx,lz]=L(x,z);if(Math.abs(lx)>77||Math.abs(lz)>77)return false;if(!CAMPPARK.F2&&E.deepAt(lx,lz))return false;if(E.slopeAt(lx,lz)>1.05)return false;if(trunk(lx,lz))return false;
       for(const c of solid)if(Math.hypot(x-c[0],z-c[1])<c[2])return false;return true;};
@@ -48,7 +48,6 @@ if(CAMPPARK.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof STREAMS_ENGINE!=='un
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);/* no tour van here: Kip drove */
       TT.push({x:vx,z:vz,r:1.8,label:'Ride home with Marlo · back to Rottnest',act:()=>campHome()});
       {const [fx,fz]=P(0,0);TT.push({x:fx,z:fz,r:1.6,label:'Campfire',act:()=>{const st=CK.fireState=((CK.fireState==null?1:CK.fireState)+1)%3;CK.setFire(st);toast(['\u{1F525} Fire out','\u{1F525} The fire is burning','\u{1F525} Glowing embers'][st],2);}});}
-      {const [tx,tz]=P(4.4,-3.2);TT.push({x:tx,z:tz,r:1.6,label:'Tent',act:()=>{CK.pitch();toast('⛺ Tent',1.5);}});}
       const qq=E.big;if(qq){const [px,pz]=W(qq.land?qq.land.x:qq.x,qq.land?qq.land.z:qq.z);TT.push({x:px,z:pz,r:5,label:'Serpentine Falls',act:()=>toast('\u{1F4A6} Serpentine Falls: the water slides down polished granite into the pool.',3)});}};
     window.__CAMPPARK=CAMPPARK;};
   function campHome(){transit=true;fadeTarget=.95;setTimeout(()=>{const sp=(CAMPPARK.homeSpot&&CAMPPARK.homeSpot())||freeNear(...SAFE_SPOTS.island[0]);player.x=sp[0];player.z=sp[1];S.time+=30;updateCamera(0,true);fadeTarget=0;transit=false;toast('Back on Rottnest',2);save();},700);}

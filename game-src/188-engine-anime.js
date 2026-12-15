@@ -18,7 +18,7 @@ function cel(col,o){o=o||{};const m=new THREE.MeshToonMaterial({color:L2(new THR
   m.customProgramCacheKey=()=>'animecel';return m;}
 const INK=new THREE.ShaderMaterial({uniforms:{uW:{value:.011},uC:{value:new THREE.Color(0x2a1a14)}},side:THREE.BackSide,
   vertexShader:'uniform float uW;void main(){vec3 p=position+normal*uW;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}'});
+  fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}'});if(window.OLU)OLU.reg(INK,false);
 function cnv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;t.__c=c;return t;}
 /* parts: every mesh also gets an ink hull (skipped for tiny bits) */
 function part(parent,geo,mat,x,y,z,o){o=o||{};const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(o.s)m.scale.set(...o.s);if(o.r)m.rotation.set(...o.r);m.castShadow=true;m.receiveShadow=true;parent.add(m);
@@ -283,7 +283,7 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
 const K2C={fur:'#AD8259',shade:'#8A6440',cream:'#EAD3B0',ear:'#D9998A',ink:'#3A2A24',apron:'#F3EBDD',blush:'#E79C8C',scarf:'#C8553D',line:0x5A3D2B};
 const K2M={};
 function k2mats(){const k=GAMMA?'g':'l';if(K2M[k])return K2M[k];const gm=new THREE.DataTexture(new Uint8Array([150,150,150,255,208,208,208,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
-  const line=new THREE.MeshBasicMaterial({color:K2C.line,side:THREE.BackSide});if(!GAMMA)line.color.convertSRGBToLinear();line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};line.customProgramCacheKey=()=>'kip2-ink';
+  const line=new THREE.MeshBasicMaterial({color:K2C.line,side:THREE.BackSide});if(!GAMMA)line.color.convertSRGBToLinear();line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};line.customProgramCacheKey=()=>'kip2-ink';if(window.OLU)OLU.reg(line,!GAMMA);
   return K2M[k]={gm,line,toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,shadowSide:THREE.BackSide,emissive:GAMMA?0x1a120c:0x030201}),cloth:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,side:THREE.DoubleSide,emissive:GAMMA?0x1a120c:0x030201}),flat:new THREE.MeshBasicMaterial({vertexColors:true})};}
 /* the game adds sun and sky light with no tone mapping (a sunlit face gets ~1.6x its colour): lit colours are stored darker there */
 const k2col=(c,lit)=>{const k=new THREE.Color(c);if(GAMMA){if(lit)k.multiplyScalar(.62);}else k.convertSRGBToLinear();return k;};

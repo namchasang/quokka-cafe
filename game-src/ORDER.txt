@@ -293,6 +293,7 @@
 188-serpentine-quests.js
 188-camper.js
 188-campshop.js
+188-campbbq.js
 188-kookaburra.js
 188-fishsign.js
 188-quadcreek.js

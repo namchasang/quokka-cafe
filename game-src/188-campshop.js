@@ -36,7 +36,8 @@
   function read(){say([{who:'Serpentine Falls Camp',text:'A quiet clearing in the tall forest, beside the creek and just below the falls.'},
       {who:'Serpentine Falls Camp',text:'Swim in the falls pool, fish the creek, toast a marshmallow at the fire and watch the stars after dark.'},
       {who:'Serpentine Falls Camp',text:'Tracks lead on to the Jarrah Forest, the Dam Lookout, the Scarp Lookout and the Park Entrance.'},
-      {who:'Serpentine Falls Camp',text:'The cars and camping gear you see here can all be bought in the game’s Shop.'}],()=>{try{S.campSign=1;save&&save();}catch(e){}});}
+      {who:'Serpentine Falls Camp',text:'The camper van and the camping gear you see here can all be bought in the Shop.'},
+      {who:'Serpentine Falls Camp',text:'Use them to decorate your home and café, and take the camper van on a road trip.'}],()=>{try{S.campSign=1;save&&save();}catch(e){}});}
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(zoneOf(player.x)!=='srp')return T;dress();quad();const CK=CAMPPARK.CK;if(!CK||!CS.done)return T;
       const r=CK.root,sg=CK.POINTS.sign,sx=r.position.x+sg.position.x*r.scale.x,sz=r.position.z+sg.position.z*r.scale.x,p=freeNear(sx,sz+.9);
       T.push({x:p[0],z:p[1],r:2,label:(seen()?'📖 ':'‼️ ')+'Serpentine Falls Camp · about this place',act:read});}catch(e){console.warn('campshop',e);}return T;};
