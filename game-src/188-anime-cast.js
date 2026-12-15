@@ -33,13 +33,14 @@ if(ANIME.on)(()=>{
     if(sp.hat&&sp.hat.k==='captain')sp.hat.k='sun';
     sp.h=t.k==='quokka'?1.4:1.5;specCache.set(key,sp);return sp;}
   const fixedSrc=()=>{const S=new Set();try{S.add(player.mesh);S.add(gus.mesh);staff.forEach((st,i)=>{if(st.fam&&i<2)S.add(st.m);});}catch(e){}return S;};
-  ANIME.folkSpec=folkSpec;ANIME.make=make;let folkT=0;const FOLK=new Map();ANIME.folk=FOLK;/* src -> anime entry */
+  ANIME.folkSpec=folkSpec;ANIME.make=make;let folkT=0;const FOLK=new Map(),FOLKC=new Map();ANIME.folk=FOLK;/* src -> anime entry */
   function folkPick(){const gq=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),N=gq.startsWith('l')?8:gq.startsWith('m')?12:16,R2=26*26;
     const fx=fixedSrc(),C=[];for(const e of TOON.list){const s=e.src;if(!e.on||!s.parent||!s.visible||fx.has(s)||s===player.mesh)continue;/* hidden pooled customers are not folk */const t=infoOf(s);if(!t)continue;if(t.k==='quokka'&&!t.apron)continue;/* wild quokkas stay */
       const dx=s.position.x-player.x,dz=s.position.z-player.z,d=dx*dx+dz*dz;if(d<R2)C.push([d,e,t]);}
     C.sort((a,b)=>a[0]-b[0]);const keep=new Set(C.slice(0,N).map(c=>c[1].src));
-    for(const [src,a] of FOLK)if(!keep.has(src)){scene.remove(a.C.root);a.C.root.parent&&a.C.root.parent.remove(a.C.root);try{a.src.__toon.g.children.forEach(c=>c.visible=true);}catch(e){}FOLK.delete(src);}
-    let made=0;for(const [d,e,t] of C.slice(0,N))if(!FOLK.has(e.src)&&made<2){made++;/* two new models per half second: no hitch when a crowd walks in */const gp=e.src.geometry&&e.src.geometry.parameters;const h=gp?gp.height*Math.abs(e.src.scale.y):1.5;
+    for(const [src,a] of FOLK)if(!keep.has(src)){scene.remove(a.C.root);a.C.root.parent&&a.C.root.parent.remove(a.C.root);try{a.src.__toon.g.children.forEach(c=>c.visible=true);}catch(e){}FOLK.delete(src);FOLKC.set(src,a);/* kept for when Kip walks back (Paul, 15 Dec 2026: walking to and fro rebuilt every model) */}
+    while(FOLKC.size>24){const k=FOLKC.keys().next().value,o=FOLKC.get(k);FOLKC.delete(k);try{o.C.root.traverse(m=>{if(m.geometry)m.geometry.dispose();});}catch(e){}}
+    let made=0;for(const [d,e,t] of C.slice(0,N))if(!FOLK.has(e.src)){const old=FOLKC.get(e.src);if(old){FOLKC.delete(e.src);FOLK.set(e.src,old);continue;}if(made>=2)continue;made++;/* two new models per half second: no hitch when a crowd walks in */const gp=e.src.geometry&&e.src.geometry.parameters;const h=gp?gp.height*Math.abs(e.src.scale.y):1.5;
       const a=make('folk',e.src,(t.k==='quokka'&&t.apron)?Math.max(h,1.6):h,folkSpec(t));/* waiters as tall as the other folk (Paul, 13 Dec 2026) */if(a){a.folk=1;FOLK.set(e.src,a);}}}
   /* Kip 2 (Paul, 14 Dec 2026): what Kip wears and the face he makes. Apron colour, hat and face accessory follow the outfit the player picked
      (S.outfit, WARD: the green café apron is the plain cream one now; the Supporter Pack's gold apron and captain's cap fit the new shape);
