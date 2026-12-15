@@ -28,14 +28,14 @@ var QUADCREEK_LIVE=false;
     const L2=c=>c.convertSRGBToLinear();const root=new THREE.Group();root.name='quadcreek';root.__pxSkip=1;E.root.add(root);
     const geo=new THREE.CircleGeometry(1,40);geo.rotateX(-Math.PI/2);const wp=geo.attributes.position;
     for(let i=0;i<wp.count;i++){const x=QC.CX+wp.getX(i)*QC.RX*1.04,z=QC.CZ+wp.getZ(i)*QC.RZ*1.04;wp.setXYZ(i,x,wl(z)+.02,z);}
-    const wm=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:L2(new THREE.Color(0x2fa7a6)),transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));wm.renderOrder=3;root.add(wm);
-    const rg=new THREE.Group();root.add(rg);QC.rings=[];
+    const wm=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:L2(new THREE.Color(0x2fa7a6)),transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));wm.renderOrder=3;root.add(wm);QC.sheet=wm;wm.visible=!!QC.SHEET;/* Paul, 15 Dec 2026: the blue disc under the bridge; the engine's own water shows through */
+    const rg=new THREE.Group();root.add(rg);rg.visible=!!QC.SHEET;QC.rings=[];
     for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.9,1,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.renderOrder=4;rg.add(r);QC.rings.push(r);}
     /* 3. bridge */
     const deckY=lx=>{const gA=E.gAt(QC.BX0,QC.BZ),gB=E.gAt(QC.BX1,QC.BZ),mid=wl(QC.BZ)+.55,e0=QC.BX0+4.5,e1=QC.BX1-4.5;
       if(lx<e0)return gA+(mid-gA)*sm(Math.max(0,(lx-QC.BX0)/(e0-QC.BX0)));if(lx>e1)return gB+(mid-gB)*sm(Math.max(0,(QC.BX1-lx)/(QC.BX1-e1)));return mid;};
     QC.deckY=deckY;
-    const wood=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0xc8975a))}),wood2=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0x7a5230))}),rope=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0xd9c9a0))});
+    const wood=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0xb08a62))}),wood2=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0x9a8468))}),rope=new THREE.MeshLambertMaterial({color:L2(new THREE.Color(0xd9c9a0))});
     const br=new THREE.Group();br.name='plankBridge';root.add(br);const pl=new THREE.BoxGeometry(.4,.1,QC.BW*2),post=new THREE.BoxGeometry(.12,.9,.12),rail=new THREE.BoxGeometry(1,.06,.06);
     const n=Math.round((QC.BX1-QC.BX0)/.44);const mp=new THREE.InstancedMesh(pl,wood,n);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),U=new THREE.Vector3(1,1,1);
     for(let i=0;i<n;i++){const x=QC.BX0+(i+.5)*(QC.BX1-QC.BX0)/n,y=deckY(x),sl=(deckY(x+.2)-deckY(x-.2))/.4;Q.setFromAxisAngle(new THREE.Vector3(0,0,1),Math.atan(sl));V.set(x,y,QC.BZ+((i*7)%5-2)*.012);mp.setMatrixAt(i,M.compose(V,Q,U));}
@@ -48,7 +48,7 @@ var QUADCREEK_LIVE=false;
      const lamp=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,.28),new THREE.MeshBasicMaterial({color:0xffd37a}));lamp.position.set(mx+1.4,my+1.62,QC.BZ-QC.BW-.05);br.add(lamp);QC.lamp=lamp;}
     /* 4. walking: the pond blocks everything except the planks */
     const onBr=(lx,lz)=>lx>=QC.BX0-.2&&lx<=QC.BX1+.2&&Math.abs(lz-QC.BZ)<=QC.BW+.15;
-    QC.onBr=onBr;const _w=K.walk;K.walk=(x,z)=>{const lx=(x-CAMPPARK.CX)/S,lz=(z-CAMPPARK.CZ)/S;if(ell(lx,lz,1.03)<1&&!onBr(lx,lz))return false;return _w(x,z);};
+    QC.onBr=onBr;/* Paul, 15 Dec 2026 'สะพานเดินแล้วตก': the swim float reads E.inWater, so the deck is dry */{const _iw=E.inWater;E.inWater=function(lx,lz){if(onBr(lx,lz))return false;return _iw.apply(this,arguments);};}const _w=K.walk;K.walk=(x,z)=>{const lx=(x-CAMPPARK.CX)/S,lz=(z-CAMPPARK.CZ)/S;if(ell(lx,lz,1.03)<1&&!onBr(lx,lz))return false;return _w(x,z);};
     const _h=K.h;K.h=(x,z)=>{const lx=(x-CAMPPARK.CX)/S,lz=(z-CAMPPARK.CZ)/S;if(onBr(lx,lz)&&ell(lx,lz,1.2)<1)return S*deckY(lx);const h=hole(lx,lz);if(h!=null)return S*Math.min(h,E.gAt(lx,lz));return _h(x,z);};
     /* 5. fishing spot in the middle of the bridge */
     const [fx,fz]=[CAMPPARK.CX+QC.CX*S,CAMPPARK.CZ+QC.BZ*S];QC.spot={x:fx,z:fz,zone:'srp',name:'the plank bridge',creek:true};

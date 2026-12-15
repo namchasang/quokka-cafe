@@ -24,6 +24,10 @@ if(POSTIE.on){
       const p=IW(3.6,4.6);const f=freeNear(p.x,p.z);return[f[0],f[1]];}
     if(z==='srp'){/* beside the north gate to Jarrah Forest (Paul, 14 Dec 2026: 'ย้าย ken ไปไว้ข้างบนตรงทางเข้าไปอีก map ทางเหนือ') */
       try{const E=window.EDGES||window.__EDGES,g=E&&E.gates.find(q=>q.k==='srp'&&q.to==='sjar'),at=g&&E.place&&E.place(g),K=TRIPS.srp.K;
+        /* Paul, 15 Dec 2026: 'ให้ ken ไปยืนทางซ้ายของป้าย jarrah forest': screen-left of the sign, whichever world side that is (the scene is mirrored) */
+        const sx=(x,zz)=>{try{const v=new THREE.Vector3(x,0,zz).applyMatrix4(scene.matrixWorld).project(camera);return v.x;}catch(e){return 0;}};
+        if(at){const b=sx(at[0],at[1]),c=[[3,1.2],[-3,1.2],[4,2.4],[-4,2.4],[2.4,3.4],[-2.4,3.4]].sort((p,q)=>sx(at[0]+p[0],at[1]+p[1])-sx(at[0]+q[0],at[1]+q[1]));
+        for(const [dx,dz] of c){const x=at[0]+dx,zz=at[1]+dz;if(sx(x,zz)>=b-.01)continue;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz)&&K.walk(x,zz+1))return[x,zz];}}
         if(at)for(const [dx,dz] of [[3,1.8],[-3,1.8],[3.6,3],[-3.6,3],[2.4,3.4],[-2.4,3.4]]){const x=at[0]+dx,zz=at[1]+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz)&&K.walk(x,zz+1))return[x,zz];}}catch(e){}}
     if(z==='srp'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.CK){/* Serpentine camp: on the open north-west side of the fire, not in front of the tent (Paul's tent check, 13 Dec 2026: the post box stood in the tent's doorway) */
       const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;for(const [dx,dz] of [[-4.6,-4.4],[-5.4,-3.6],[-4,-6.4],[-6.2,-5.2]]){const x=f.x+dx,zz=f.z+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz))return[x,zz];}}

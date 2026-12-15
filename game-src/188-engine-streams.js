@@ -142,7 +142,7 @@ function buildWater(){waterL.clear();
   // the water level at each fine vertex comes from its nearest stream point; vertices a little past the bank get the same level, so the
   // surface meets the bank where the ground rises through it (no ribbon edges, junctions merge into one surface)
   const lv=new Float32Array(FN*FN).fill(NaN),fo=new Float32Array(FN*FN),fx=new Float32Array(FN*FN),fz=new Float32Array(FN*FN);
-  for(let j=0;j<FN;j++)for(let i=0;i<FN;i++){const k=fidx(i,j),np=NP[k];if(np<0)continue;const q=PTS[np],d=ND[k],x=X0+i*FC,z=X0+j*FC;if(inPool(x,z))continue;
+  for(let j=0;j<FN;j++)for(let i=0;i<FN;i++){const k=fidx(i,j),np=NP[k];if(np<0)continue;const q=PTS[np],d=ND[k],x=X0+i*FC,z=X0+j*FC;/* Paul, 15 Dec 2026 'น้ำตก ลำธาร แอ่งน้ำไม่กลืนเป็นน้ำเดียวกัน': only the pool's core is left to its own shader; the stream sheet runs on under the ragged rim so no square gap shows */if(plunge.some(pp=>Math.hypot(x-pp.x,z-pp.z)<pp.r*.5))continue;
     const casc=q.cls==='casc',rap=q.cls==='rap';const hw=casc?Math.max(SEASON?1.1:.6,q.w*.5*(SEASON?1:.35)):q.w*.5;/* a cascade is never narrower than two grid steps, so its sheet has no gaps */if(d>hw+1.2)continue;const g=G[k];
     let L;if(casc)L=d<hw?g+(SEASON?.2:.12):g-.2;else if(q.cls==='pool')L=q.lvl;else L=q.y+depthOf(q.acc)*(SEASON?.75:.28);
     lv[k]=L;fo[k]=casc?1:rap?(SEASON?.6:.3):Math.min(.25,Math.max(0,q.sl||0)*1.5);fx[k]=q.tx;fz[k]=q.tz;}
