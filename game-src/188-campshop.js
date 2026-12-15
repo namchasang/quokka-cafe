@@ -3,7 +3,7 @@
 // The camp's plain Camp Kit pieces are swapped for the very models the shop sells: Deco Kit campchair x4, picnic, bbqshelter, camploo,
 // icebox (the food box) and a Deco Kit campfire ring under the engine's live flames; Marlo's motorhome is the Garage camper van and the
 // quad bike is the Garage quad. The camp sign carries a '!!' mark until Kip reads it: a short intro of the place that ends with the shop line.
-(()=>{const CAMPSHOP_LIVE=false;const q=location.search+location.hash;
+(()=>{const CAMPSHOP_LIVE=true;const q=location.search+location.hash;
   if(typeof CAMPPARK==='undefined'||!CAMPPARK.on||typeof DECOKIT==='undefined'||/[?&#]nocampshop\b/.test(q))return;
   if(!(CAMPSHOP_LIVE||/[?&#](campshop|forest2)\b/.test(q)))return;
   const CS=window.__CAMPSHOP={done:false,mark:null,VAN_COL:'#7fc4b8',QUAD_COL:'#d9772f'};let DK=null;
