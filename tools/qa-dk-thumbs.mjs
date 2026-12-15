@@ -13,7 +13,8 @@ const ev = c => pg.evaluate(c2 => window.__t.ev(c2), c);
 /* Deco Kit thumbnails for the Garage Decor tab: node tools/qa-dk-thumbs.mjs <out> (then convert the PNGs to lib/models/shop/thumbs/dk/<kind>.webp) */
 const out = process.argv[2] || '/tmp/dkthumbs'; fs.mkdirSync(out, { recursive: true });
 await ev("S.time=600;__GARAGE.open_('deco')"); await pg.waitForTimeout(2500);
-const ids = await ev("JSON.stringify([...document.querySelectorAll('#garOv [data-id]')].map(e=>e.dataset.id).filter(i=>/^dk_/.test(i)))");
+const ONLY = process.env.ONLY || '.';
+const ids = await ev(`JSON.stringify([...document.querySelectorAll('#garOv [data-id]')].map(e=>e.dataset.id).filter(i=>/^dk_/.test(i)&&new RegExp(${JSON.stringify(ONLY)}).test(i)))`);
 for (const id of JSON.parse(ids)) {
   await ev(`(()=>{const e=[...document.querySelectorAll('#garOv [data-id]')].find(e=>e.dataset.id==='${id}');e&&e.click()})()`);
   await pg.waitForTimeout(1800);
