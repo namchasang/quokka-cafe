@@ -65,6 +65,144 @@ if(FERN.on)(()=>{try{
       M4.compose(new THREE.Vector3(r.x,r.y+r.sy*.72,r.z),q,new THREE.Vector3(r.sx*.86,r.sy*.32,r.sz*.86));b.setMatrixAt(i,M4);});
     [a,b].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.__pxSkip=1;m.__islKeep=1;R.add(m);});}
 
+  // Static joinery and painted surfaces shared by the hall and the verandah.
+  // Flatten the static hotel shell once. Keep lit glass on its original
+  // material, and leave the lace, roof and brick texture samplers intact.
+  function packHotel(root){
+    if(!root)return;
+    const batches=new Map(),pt=new THREE.Vector3(),n=new THREE.Vector3();
+    root.updateMatrixWorld(true);
+    const inv=root.matrixWorld.clone().invert();
+    root.traverseVisible(o=>{
+      if(!o.isMesh||o.isInstancedMesh||o.material.map||o.material.transparent||!o.material.isMeshLambertMaterial)return;
+      const g=o.geometry,m=o.material,a=g.attributes;
+      if(!a.normal||!a.position||a.color)return;
+      const lit=m.emissive.getHex()!==0,key=lit?m.uuid:'paint';
+      if(!batches.has(key))batches.set(key,{p:[],c:[],n:[],idx:[],parts:[],mat:lit?m:new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})});
+      const b=batches.get(key),offset=b.p.length/3;
+      const transform=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),normal=new THREE.Matrix3().getNormalMatrix(transform);
+      for(let i=0;i<a.position.count;i++){
+        pt.fromBufferAttribute(a.position,i).applyMatrix4(transform);
+        n.fromBufferAttribute(a.normal,i).applyMatrix3(normal).normalize();
+        b.p.push(pt.x,pt.y,pt.z);b.n.push(n.x,n.y,n.z);
+        if(!lit)b.c.push(m.color.r,m.color.g,m.color.b);
+      }
+      if(g.index)for(const i of g.index.array)b.idx.push(offset+i);
+      else for(let i=0;i<a.position.count;i++)b.idx.push(offset+i);
+      b.parts.push(o);
+    });
+    for(const b of batches.values()){
+      if(b.parts.length<2)continue;
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));
+      geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));
+      if(b.c.length)geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
+      geo.setIndex(b.idx);geo.computeBoundingSphere();
+      const mesh=new THREE.Mesh(geo,b.mat);mesh.receiveShadow=true;mesh.castShadow=!!b.c.length;
+      mesh.userData.packedParts=b.parts.length;
+      for(const part of b.parts)part.parent.remove(part);
+      root.add(mesh);
+    }
+  }
+  const surfaces=new Map();
+  function joinery(R,C){
+    const honey='#e4ab51',oak='#70391e',cream='#fff0cf',iron='#442a23',leaf='#35663b';
+    const glow=new THREE.MeshBasicMaterial({color:0xffdd83});
+    const B=(x,y,z,w,h,d,c)=>C.bx(R,w,h,d,c,x,y,z);
+    const Y=(x,y,z,r,h,c,r2)=>C.cy(R,r,h,c,x,y,z,r2);
+    const beam=(a,b,w,c)=>{
+      const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),m=B(...a,w,v.length(),w,c);
+      m.position.addScaledVector(v,.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m;
+    };
+    function tile(kind,u,v){
+      const id=[kind,u,v].join();if(surfaces.has(id))return surfaces.get(id);
+      const r=rnd(740),map=C.tex(512,512,g=>{
+        g.fillStyle=kind==='brick'?'#e1a878':kind==='oak'?'#67351d':'#f3d5ab';g.fillRect(0,0,512,512);
+        if(kind!=='lime')for(let j=0;j<16;j++){
+          const w=kind==='brick'?64:256,off=kind==='brick'?32*(j%2):Math.floor(r()*256);
+          for(let i=-1;i<512/w;i++){
+            const x=w*i+off,y=j*32;
+            g.fillStyle=kind==='brick'?'hsl('+(10+r()*9)+',54%,'+(37+r()*14)+'%)':'hsl('+(24+r()*5)+',54%,'+(47+r()*12)+'%)';
+            g.fillRect(x+1,y+1,w-2,30);g.fillStyle='#ffc8857d';g.fillRect(x+2,y+1,w-4,2);
+            if(kind==='oak')for(let k=0;k<15;k++){
+              const f=y+3+r()*25;g.strokeStyle=k%2?'#712c121e':'#ffe7a329';g.beginPath();g.moveTo(x+3,f);g.quadraticCurveTo(x+130,f+6*r()-3,x+w-3,f);g.stroke();
+            }
+          }
+        }
+        for(let i=0;i<18000;i++){g.fillStyle=i%2?'#fffad218':'#39161316';g.fillRect(r()*512,r()*512,r()*4,1+r()*2)}
+      },u,v);
+      const mat=new THREE.MeshLambertMaterial({map,color:kind==='lime'?0xb5927e:kind==='oak'?0xbea39a:0xe2c9be});surfaces.set(id,mat);return mat;
+    }
+    function painted(x,y,z,w,h,rot,draw){
+      const m=sign(R,w,h,draw,x,y,z,rot,true);m.material.alphaTest=.35;return m;
+    }
+    function arch(x,y,z,w,h,rot){
+      if(C.glass){const m=C.glass.clone();m.position.set(x,y,z);m.scale.set(w/C.glass.geometry.parameters.width,h/C.glass.geometry.parameters.height,1);m.rotation.y=rot;R.add(m);return m;}
+      const m=C.glass=painted(x,y,z,w,h,rot,(g,W,H)=>{
+        const r=W/2;
+        g.beginPath();g.arc(r,r,r-3,Math.PI,2*Math.PI);g.lineTo(W-3,H);g.lineTo(3,H);g.closePath();g.clip();
+        const a=g.createLinearGradient(0,0,0,H);a.addColorStop(0,'#80cdef');a.addColorStop(.68,'#fff4bb');a.addColorStop(1,'#72a663');g.fillStyle=a;g.fillRect(0,0,W,H);
+        const rand=rnd(11);for(let i=0;i<100;i++){g.fillStyle=['#a6c765','#698f4d','#d7d761'][i%3];g.beginPath();g.arc(rand()*W,H*(.78+rand()*.27),rand()*27,0,7);g.fill()}
+        for(const [c,d] of [['#fff3cf',42],['#985126',12]]){g.strokeStyle=c;g.lineWidth=d;g.beginPath();g.moveTo(10,H);g.arc(r,r,r-10,Math.PI,2*Math.PI);g.lineTo(W-10,H);g.stroke()}
+        g.strokeStyle='#815335';g.lineWidth=6;g.beginPath();
+        for(let i=1;i<6;i++){g.moveTo(r,r);g.lineTo(r+r*Math.cos(i*Math.PI/6),r-r*Math.sin(i*Math.PI/6))}
+        for(let i=1;i<4;i++){g.moveTo(W*i/4,r);g.lineTo(W*i/4,H)}
+        for(const a of [r,(H+r)/2,H-6]){g.moveTo(0,a);g.lineTo(W,a)}g.stroke();
+      });return m;
+    }
+    const haze=C.tex(128,128,g=>{const a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#fff');a.addColorStop(.6,'#ffffff65');a.addColorStop(1,'#ffffff00');g.fillStyle=a;g.fillRect(0,0,128,128)});
+    function pool(x,y,z,w,d,warm=false){
+      const mat=new THREE.MeshBasicMaterial({map:haze,color:warm?0xffbe52:0x391508,transparent:true,opacity:warm?.34:.53,depthWrite:false,blending:warm?THREE.AdditiveBlending:THREE.NormalBlending});
+      C.plane(R,w,d,mat,x,y,z);
+    }
+    function lantern(x,y,z,top){
+      Y(x,(top+y+.35)/2,z,.029,top-y-.35,iron);
+      Y(x,y+.32,z,.08,.2,iron,.35);Y(x,y,z,.254,.47,glow,.19);Y(x,y-.26,z,.24,.09,iron);
+      for(const s of [-1,1])for(const t of [-1,1])beam([x+s*.175,y+.24,z+t*.175],[x+s*.135,y-.24,z+t*.135],.034,iron);
+      Y(x,y-.35,z,.07,.11,honey);
+    }
+    function plant(x,y,z,s,flower){
+      Y(x,y+.23*s,z,.34*s,.46*s,'#296261',.24*s);Y(x,y+.45*s,z,.36*s,.06*s,honey);
+      for(let i=0;i<(gq()?10:5);i++){
+        const a=i*2.4,t=s*(.18+.04*(i%7)),u=x+Math.sin(a)*t,v=z+Math.cos(a)*t;
+        const m=Y(u,y+(.48+.07*(i%4))*s,v,.012*s,.65*s,i%2?leaf:'#7b9c37',.152*s);
+        m.rotation.z=-Math.sin(a)*1.2;m.rotation.x=Math.cos(a)*1.2;
+        if(i%3===0){const f=Y(u,y+.85*s,v,.015*s,.13*s,flower,.142*s);f.rotation.z=Math.sin(a);}
+      }
+    }
+    function flags(x,z,w,y){
+      const n=Math.round(w/.56);
+      for(let i=0;i<n;i++){
+        const u=(i+.5)/n,h=y-.48*Math.sin(Math.PI*u),a=x+w*u;
+        B(a,h,z,w/n+.03,.035,.04,honey).rotation.z=-1.5*Math.cos(Math.PI*u)/w;
+        Y(a,h-.25,z,.255,.48,['#c74d31','#164866','#e8af40','#fff1d2','#18665b'][i%5],.01).scale.z=.09;
+      }
+    }
+    // Batch rigid primitives only. Animated flames, portraits and characters stay separate.
+    function batch(){
+      const groups=new Map();
+      for(const o of R.children){
+        if(!o.isMesh||o.material.transparent||o.material.map||o.isInstancedMesh)continue;
+        const k=o.geometry.type;if(k!=='BoxGeometry'&&k!=='CylinderGeometry')continue;
+        const a=o.geometry.parameters,key=[o.material.type,k,o.castShadow,o.receiveShadow,k==='CylinderGeometry'?(a.radiusBottom/a.radiusTop).toFixed(4):0].join('/');
+        if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);
+      }
+      for(const list of groups.values()){
+        if(list.length<2)continue;
+        const m=list[0],a=m.geometry.parameters,box=a.width!==undefined;
+        // The pointed leaves, petals and pennants only need a silhouette.
+        const ratio=box?1:a.radiusBottom/a.radiusTop,thin=ratio>8||ratio<.06;
+        const sides=thin?3:[5,7,9][gq()];
+        const geom=box?new THREE.BoxGeometry():new THREE.CylinderGeometry(thin&&ratio>8?0:1,thin&&ratio<.06?0:ratio,1,sides);
+        const base=m.material.clone();base.color.set(0xffffff);
+        const mesh=new THREE.InstancedMesh(geom,base,list.length);mesh.userData.packedParts=list.length;
+        list.forEach((o,i)=>{const b=o.geometry.parameters;o.updateMatrix();
+          mesh.setColorAt(i,o.material.color);mesh.setMatrixAt(i,o.matrix.clone().scale(box?new THREE.Vector3(b.width,b.height,b.depth):new THREE.Vector3(b.radiusTop,b.height,b.radiusTop)));R.remove(o)});
+        if(mesh.computeBoundingSphere)mesh.computeBoundingSphere();else mesh.frustumCulled=false;mesh.castShadow=m.castShadow;mesh.receiveShadow=m.receiveShadow;R.add(mesh);
+      }
+    }
+    return {B,Y,beam,painted,arch,lantern,plant,flags,tile,pool,batch,oak,cream,iron,honey,glow};
+  }
   /* ======================= 1. Fern Falls (outside) ======================= */
   const CX=7020,WL=-1.4,zc=lx=>-30+2*Math.sin(lx*.07)/* cliff foot */,RAMP=[-34,-26];
   const POOL={x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
@@ -88,8 +226,66 @@ if(FERN.on)(()=>{try{
     walk:(lx,lz)=>{const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
+      if(window.__COZY?.MAPS)__COZY.MAPS.fern=__COZY.MAPS.timber;
+      if(!navigator.connection?.saveData)JOBS.forEach(([k])=>portrait(k));
       /* the pub (Building Kit, gold-rush corner hotel: two storeys, cast-iron lace verandahs), front to the camera */
-      C.PUBG=C.bld({x:PUB.x,z:PUB.z,rot:0,w:PUB.w,d:PUB.d,floors:2,style:'goldhotel',cornerSide:'r',wall:'#b8583e',sign:'ADVENTURER PUB',vroof:'#2f5a4a',post:'#f3e8cf',lace:'#f3e8cf',domeCol:'#8a4a2e'});
+      C.PUBG=C.bld({x:PUB.x,z:PUB.z,rot:0,w:PUB.w,d:PUB.d,floors:2,vd:1.8,ped:'flat',gtower:false,style:'goldhotel',cornerSide:'r',brick:true,wall:'#883f32',sign:'',vroof:'#733b32',post:'#ddc7b4',lace:'#e3cfbf',domeCol:'#8a4a2e'});
+      // Leave a clear bay for the double doors under the central sign.
+      if(C.PUBG)for(const o of C.PUBG.children){
+        if(Math.abs(o.position.x)<.65&&Math.abs(o.position.z-6.2)<.02&&o.geometry?.parameters?.width!==undefined&&o.geometry.parameters.width<.3)o.position.x=-1.52;
+        if(Math.abs(o.position.x)<.65&&Math.abs(o.position.z-6.2)<.02&&o.geometry?.type==='CylinderGeometry')o.position.x=-1.52;
+      }
+      packHotel(C.PUBG);
+      // Verandah trim lives in one local group so the building kit retains its door and bounds.
+      {const trim=new THREE.Group();trim.position.y=C.gH(0,-2);R.add(trim);C.trim=trim;C.trimRange=[25,37,54][q];
+        const {B,Y,beam,painted,flags,plant,lantern,pool,cream,honey,oak,batch}=joinery(trim,C);
+        for(const x of [-6.43,-4.29,-2.14,2.14,4.29,6.43]){
+          B(x,1.68,2.59,.065,1.82,.07,oak);
+          B(x,2.02,2.59,1.76,.07,.07,oak);
+          B(x,.74,2.6,1.86,.09,.2,cream);
+        }
+        for(const x of [-5.36,-1.55,2.25,5.94]){
+          B(x,7.36,2.75,3.5,1.09,.2,'#813522');
+          for(const d of [-1,1]){
+            beam([x+d*1.85,7.85,2.83],[x,8.75,2.83],.18,cream);
+            B(x+d*1.62,7.53,2.91,.19,1.18,.17,cream);
+            Y(x+d*1.62,8.19,2.91,.135,.24,honey);
+          }
+          painted(x,7.79,2.93,3.4,1.85,0,(g,w,h)=>{
+            g.fillStyle='#873723';g.beginPath();g.moveTo(0,h/2);g.lineTo(w/2,2);g.lineTo(w,h/2);g.fill();
+            for(let i=-1;i<=1;i++){
+              const a=w/2+i*80,b=i?135:100;
+              g.beginPath();g.arc(a,b,32,Math.PI,2*Math.PI);g.lineTo(a+32,193);g.lineTo(a-32,193);g.closePath();
+              g.fillStyle='#40211d';g.fill();g.strokeStyle='#fbe3bc';g.lineWidth=9;g.stroke();
+              g.fillStyle='#dfaf6b';g.fillRect(a-3,b,6,92);
+            }
+          });
+        }
+        B(0,.055,3.55,16,.13,2.55,'#ae876e');
+        B(0,.05,4.99,3.55,.1,.4,'#cfaa88');
+        for(const side of [-1,1]){
+          flags(side<0?-7.6:1.5,4.22,6.1,5.91);
+          for(const u of [2.45,5.45,7.3]){
+            const x=u*side;
+            plant(x,3.8,4.3,.83,u===5.45?'#f97685':'#ffcb41');
+            if(u!==5.45)lantern(x,2.24,4.48,3.14);
+            for(const s of [-1,1])beam([x,5.22,4.16],[x+s*.65,5.94,4.16],.085,cream);
+          }
+          plant(side*1.88,0,4.47,1.28,'#ffbc38');pool(side*1.88,.055,4.47,2,1.3);
+          B(side*.65,1.18,2.67,1.28,2.36,.18,'#174640');
+          for(const h of [.48,1.62])B(side*.65,h,2.79,1,h===.48?.65:1.16,.05,h===.48?'#296055':'#d5964f');
+          B(side*.65,1.64,2.83,.065,1.18,.06,oak);B(side*.65,1.64,2.84,1.03,.065,.06,oak);
+          Y(side*.15,.99,2.89,.06,.25,honey);
+        }
+        painted(0,3.5,4.58,5.7,2.04,0,(g,w,h)=>{
+          g.translate(w/2,0);g.fillStyle='#4b2519';g.strokeStyle='#ffce6e';g.lineWidth=7;
+          g.beginPath();g.moveTo(-334,222);g.lineTo(-334,103);g.quadraticCurveTo(-180,95,-106,32);g.quadraticCurveTo(0,-18,106,32);g.quadraticCurveTo(180,95,334,103);g.lineTo(334,222);g.closePath();g.fill();g.stroke();
+          g.textAlign='center';g.fillStyle='#ffdb84';g.font='bold 74px Georgia';g.fillText('Quokka Café',0,166);
+          g.fillRect(-205,181,410,66);g.fillStyle='#45231a';g.font='bold 44px Georgia';g.fillText('Adventurer Pub',0,228);
+          g.beginPath();g.arc(0,42,32,0,Math.PI);g.fillStyle='#f9c553';g.fill();g.strokeRect(29,46,13,13);g.fillRect(-39,78,78,5);
+        });
+        batch();
+      }
       /* the cliff: grey rock faces with moss on top, two stacks either side of the fall, boulders round the pool */
       const RK=[];for(let x=-48;x<=48;x+=2.6){if(x>RAMP[0]-1&&x<RAMP[1]+1)continue;if(Math.abs(x-FALL.x)<FALL.w/2+.6)continue;const c=zc(x),sy=3.2+r()*1.2;RK.push({x:x+r()*.8,z:c-1.2-r()*.6,y:sy*.8+(Math.abs(x-FALL.x)<10?-.6:0),sx:1.8+r()*.8,sy,sz:1.6+r()*.6,ry:r()*3,rx:(r()-.5)*.3});}
       [-1,1].forEach(s=>{for(let i=0;i<4;i++){const x=FALL.x+s*(FALL.w/2+.9+r()*.3),c=zc(x);RK.push({x,z:c+.4-i*.5,y:-.6+i*2,sx:1.2+r()*.3,sy:1.05,sz:1.1+r()*.3,ry:r()*2});}});
@@ -118,7 +314,7 @@ if(FERN.on)(()=>{try{
           if(PATHS.some(P=>segD(x,z,P)<1.6)||(Math.abs(x-PUB.x)<9&&z>-8&&z<11)||poolQ(x,z)<1.15||segD(x,z,OUT)<2||Math.hypot(x-ARR[0],z-ARR[1])<3)continue;if(Math.abs(z-zc(x))<2.6&&!(x>RAMP[0]&&x<RAMP[1]))continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);}
       /* Timber Kit: lanterns along the path, signposts, barrels and a fence round the beer garden; the lookout bench */
-      const K=kitIn(C);[[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-2,6.6],[2,6.6]].forEach(([x,z])=>K.lantern(x,z));
+      const K=kitIn(C);[[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));
       K.signpost('SALT LAKE  ←',-40,11.2,.1);K.signpost('MILL LAKE  →',40,10.6,-.1);K.signpost('FERN FALLS',-3,16,.15);K.signpost('PLATEAU  ↑',-27,-12,.2);
       K.barrel(7.6,4.6);K.barrel(8.4,5.2);K.crate(-8.4,4.4);K.bench(LOOK[0],LOOK[1],-.6);K.bench(13,-15.6,-.4);
       K.fence([[-19,5],[-19,14],[-9.5,14]]);K.logs(-38,-6,{n:3,rows:2,len:2.4,rot:.3});kitDone(R,C);
@@ -137,6 +333,10 @@ if(FERN.on)(()=>{try{
       (C.FOAM||[]).forEach((f,i)=>{f.rotation.z+=dt*(.15+i*.1)*(i%2?-1:1);f.material.opacity=(.75-i*.18)*(1-n*.5)+Math.sin(t*3+i)*.06;});
       (C.MIST||[]).forEach(s=>{const u=s.userData;s.position.y=WL+.6+((t*.35+u.p)%2.4);s.position.x=u.x+Math.sin(t*.7+u.p)*.4;s.material.opacity=.42*(1-((t*.35+u.p)%2.4)/2.4)*(1-n*.6);});
       try{C.KIT&&C.KIT.tick(dt,{dark:n,wind:.4});}catch(e){}if(C.DOORL)C.DOORL.intensity=.35*n;
+      if(C.trim){
+        const r=C.trimRange,dx=player.x-CX,dz=player.z-PUB.z;
+        C.trim.visible=dx*dx+dz*dz<r*r;
+      }
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
       if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');setTimeout(()=>{try{toast('🍺 Fern Falls found! Postie Ken can bring you here for free.',4);}catch(e){}},1600);}},
     targets:(TT,C)=>{TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:board});
@@ -153,66 +353,171 @@ if(FERN.on)(()=>{try{
 
   /* ======================= 2. The Adventurer Pub (inside) ======================= */
   const PX=7140,RW=30,RD2=22,X1=-15,X2=15,Z1=-11,Z2=11,MEZ={x1:8,x2:15,z1:-11,z2:4,y:3},ST={x1:9.1,x2:10.9,z1:4,z2:9},NST=8;
+  FERN.BEDS=[-8,-1.2].map(z=>({x:PX+13.2,z,y:MEZ.y,wakeX:PX+10.45}));
   const JOBS=[['guardian','Guardian','Shield and acorn armour. The Guardian holds the line so friends can work behind him.'],
     ['ranger','Ranger','Leafy hood and a trusty boomerang. Quick on his feet, sharp-eyed, best from a distance.'],
     ['tidemage','Tide Mage','A shell staff and sea magic from the island. Waves push monsters back and wash friends well again.'],
     ['brewmaster','Brewmaster','Coffee pot and café apron. Brews that lift the whole team and patch them up between fights.']];
+  const portraits=new Map();
+  function portrait(k){
+    if(!portraits.has(k))portraits.set(k,new THREE.TextureLoader().load('art/jobs/kip-job-'+k+'.webp',undefined,()=>portraits.delete(k)));
+    return portraits.get(k);
+  }
   const P=EDGEMAP.make({id:'fernpub',cx:PX,half:26,title:'Fern Falls · Adventurer Pub',eb:'Grand hall · rooms upstairs',bg:'#a8784a',indoor:true,arrive:[0,8.6],hAt:()=>2,
     note:'Rest upstairs, eat at the bar, read the adventure board. Tap the door at the front to step out.',
     walk:(lx,lz)=>{if(!(lx>X1+.6&&lx<X2-.6&&lz>Z1+.6&&lz<Z2-.4))return false;
       /* under the mezzanine is a wall at ground level: only the stairs lead up */if(lx>MEZ.x1-.4&&lz<MEZ.z2+.4&&lz>MEZ.z2-.4&&!(lx>ST.x1&&lx<ST.x2))return false;
       if(lx>MEZ.x1-.4&&lx<MEZ.x1+.4&&lz<MEZ.z2)return false;if(lz>MEZ.z2&&lz<ST.z2+.3&&((lx>ST.x1-.5&&lx<ST.x1)||(lx>ST.x2&&lx<ST.x2+.5)))return false;return true;},
     build:(R,P)=>{const q=gq();
+      if(window.__COZY?.MAPS)__COZY.MAPS.fernpub=__COZY.MAPS.timber;
+      const {B,Y,beam,painted,arch,lantern,plant,flags,tile,pool,batch,oak,cream,iron,honey,glow}=joinery(R,P);
+      for(const z of [-8,-3.4,1.2,5.8]){
+        arch(-14.68,5.1,z,3.38,3.45,Math.PI/2);
+        B(-14.5,3.38,z,.56,.16,3.65,cream);
+        if(q)plant(-14.33,3.46,z-.94,.71,'#ffcc45');
+        B(-14.53,5,z+2.1,.31,4,.28,oak);
+        beam([-14.45,5.7,z+2.1],[-12.86,7.12,z+2.1],.22,oak);
+        B(-12.85,7.14,z+2.1,3.9,.26,.29,oak);
+        lantern(-11.33,5.54,z+2.1,7);
+      }
+      P.WIN=P.glass.material;
+      for(const x of [-10.5,-3.7,3.1]){
+        arch(x,5.8,-10.67,2.65,2.22,0);B(x,4.64,-10.5,3,.15,.45,cream);
+      }
+      B(0,7,-10.41,30,.4,.48,oak);B(0,4.45,-10.55,30,.14,.24,oak);
+      for(const x of [-14,-7,0,7,14]){
+        B(x,3.54,-10.4,.34,7.1,.37,oak);
+        for(const side of [-1,1])beam([x,5.13,-10.34],[x+side*1.78,6.95,-10.34],.24,oak);
+        lantern(x,3.45,-9.97,4.49);
+        if(x<14)flags(x,-10.03,7,6.96);
+      }
+      for(const z of [-9.8,-4.5,3.8]){
+        B(8.08,5.08,z,.2,4.14,.2,cream);B(11.38,7.05,z,6.8,.26,.26,oak);
+        for(const x of [8.08,14.46])beam([x,5.71,z],[x+(x<10?1.4:-1.4),7,z],.23,oak);
+        lantern(11.45,5.92,z,7);
+      }
+      B(8.09,7, -3.45,.32,.3,14.6,oak);
+      B(14.58,5,-3.38,.12,4,14.65,tile('lime',1,1));
+      for(const {z} of FERN.BEDS){
+        B(12.45,3.018,z,3.8,.01,3.13,'#803532');B(12.45,3.026,z,3.6,.005,2.94,honey);B(12.45,3.031,z,3.48,.004,2.83,'#255456');
+        B(13.99,3.92,z,.14,1.64,1.78,oak);
+        for(const d of [-1,1]){
+          Y(14,3.95,z+d*.89,.09,1.72,iron);Y(14,4.87,z+d*.89,.107,.11,honey);
+          B(13.55,3.76,z+d*.39,.54,.24,.68,cream);
+        }
+        B(11.31,3.34,z,1.05,.54,1.19,oak);
+        for(const d of [-1,1])B(11.31,3.35,z+d*.42,1.08,.59,.056,honey);
+        B(10.76,3.41,z,.05,.16,.19,honey);
+        pool(12.5,3.04,z,5,3.4);plant(13.9,3,z+1.75,1.2,'#ffe688');
+        painted(14.45,5.37,z,2.23,1.44,-Math.PI/2,(g,w,h)=>{
+          for(const [i,c] of ['#552611','#e7a748','#663621','#ffcf80','#a1c8cf'].entries()){
+            g.fillStyle=c;g.fillRect(5*i,5*i,w-10*i,h-10*i);
+          }
+          g.fillStyle='#377786';g.fillRect(20,105,w-40,h-125);
+          g.fillStyle='#873b1c';g.fillRect(90,106,100,15);g.fillRect(143,36,4,77);
+          g.fillStyle='#fff0cd';g.beginPath();g.moveTo(139,42);g.lineTo(139,100);g.lineTo(77,100);g.fill();g.beginPath();g.moveTo(153,53);g.lineTo(153,99);g.lineTo(200,99);g.fill();
+        });
+      }
+      for(let i=0;i<24;i++){
+        const z=-10.53+i*.6;
+        for(const s of [-1,1])beam([8,3.12,z],[8,3.51,z+s*.25],.042,cream);
+        Y(8,3.67,z,.075,.15,cream);
+      }
+      for(const x of [9,11])for(let i=0;i<9;i++){
+        const y=i*3/8,z=9-i*5/8;
+        Y(x,y+.51,z,.077,.22,cream,.045);Y(x,y+.81,z,.074,.075,honey);
+        if(i===0||i===8)B(x,y+.5,z,.23,1,.23,oak);
+      }
+      for(const z of [-6.5,4.5]){
+        Y(-11,.55,z,.5,1.1,oak);Y(-11,1.15,z,.65,.095,oak);
+      }
+      for(let z=-6.4;z<4.5;z+=.85)B(-10.47,.58,z,.07,.96,.075,'#ad6230');
+      B(-10.34,1.11,-1,.08,.07,11.2,honey);
+      for(const z of [-3,1,3]){
+        Y(-10.62,1.39,z,.14,.37,cream);Y(-10.62,1.58,z,.123,.017,'#713817');
+        B(-10.47,1.39,z,.1,.19,.08,honey);
+      }
+      for(const z of [6.2,7.42]){
+        Y(-13.8,.68,z,.56,1.34,oak);
+        for(const y of [.17,.97,1.23])Y(-13.8,y,z,.578,.085,iron);
+      }
+      // A three-masted cutter above the casks.
+      B(-14,1.65,7.1,1,.14,3.2,oak);B(-13.9,1.89,7.1,.57,.34,2.38,iron);
+      for(let i=-1;i<=1;i++){
+        Y(-13.9,2.66,7.1+i*.68,.04,1.58,oak);
+        B(-13.85,2.72,7.1+i*.68,.1,1.13-Math.abs(i)*.33,.57,cream).rotation.y=.28;
+      }
+      for(const [x,z] of [[-4.5,4.5],[3,6.2],[-5,-2.5],[1.5,-1]]){
+        pool(x,.034,z,3.8,3.1);Y(x,1.09,z,.108,.34,glow);Y(x,1.28,z,.127,.07,iron);
+      }
+      for(const [x,z] of [[-4.5,4.5],[3,6.2],[-5,-2.5],[1.5,-1]]){
+        Y(x,.83,z,.84,.086,oak);
+        for(const d of [-1,1]){
+          const u=x+1.12*d;
+          Y(u,.48,z,.35,.09,'#19514b');B(u+d*.29,.83,z,.09,.62,.53,oak);B(u+d*.235,.87,z,.03,.41,.43,'#225752');
+          for(const a of [-1,1])for(const b of [-1,1])B(u+a*.22,.24,z+b*.22,.071,.48,.071,oak);
+          Y(x+d*.46,1,z,.11,.24,cream);Y(x+d*.46,1.125,z,.09,.01,iron);
+        }
+      }
+      for(const x of [-8,5.88])plant(x,0,-9,1.47,'#f7b330');
+      pool(-11,.03,-1,5.2,16);pool(6.6,.038,-5.5,6,4,true);
+      for(const s of [-1,1])for(let j=0;j<5;j++)B(7.1,.23+j*.44,-5.5+s*1.15,.36,.41,.64,j%2?'#bd8662':'#d6aa88');
+      if(q){
+        // One additive light cookie for all four fanlights.
+        const map=P.tex(256,512,g=>{
+          const grad=g.createLinearGradient(0,0,256,0);grad.addColorStop(0,'#ffeaaa00');grad.addColorStop(.34,'#ffeaaa88');grad.addColorStop(1,'#ffeaaa00');g.fillStyle=grad;
+          g.transform(1,.14,0,1,0,0);
+          for(let j=0;j<4;j++)for(let a=0;a<4;a++)for(let b=0;b<4;b++)g.fillRect(b*64,j*118+a*24,57,21);
+        });
+        P.sunPatch=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+        P.plane(R,10,19.8,P.sunPatch,-6,.043,-.2);
+      }
       /* floor: warm planks; a lawn outside the walls so no sky shows */
-      P.plane(R,RW,RD2,P.planks(RW,RD2,'#a8703e','#7a4a26'),0,.01,0);
+      P.plane(R,RW,RD2,tile('oak',5,4),0,.01,0);
       {const m=new THREE.Mesh(new THREE.PlaneGeometry(90,90),L('#6a8a4a'));m.rotation.x=-Math.PI/2;m.position.y=-.03;m.receiveShadow=true;R.add(m);}
       /* walls: red brick, two storeys at the back and sides, low at the front (cut-away) with the doorway */
-      const brick=new THREE.MeshLambertMaterial({map:P.tex(128,128,(x)=>{x.fillStyle='#9a4a32';x.fillRect(0,0,128,128);for(let j=0;j<16;j++)for(let i=0;i<5;i++){x.fillStyle=`hsl(${12+((i*7+j*3)%6)},${44+(i+j)%3*5}%,${34+((i*5+j*11)%9)}%)`;x.fillRect(i*26+(j%2)*13-13,j*8+1,24,6);}},4,2)});
+      const brick=tile('brick',5,1.3);
       const H2=7.2;P.bx(R,RW,H2,.5,brick,0,H2/2,Z1);P.bx(R,.5,H2,RD2,brick,X1,H2/2,0);P.bx(R,.5,H2,RD2,brick,X2,H2/2,0);
       P.bx(R,RW/2-1.8,.8,.5,brick,-(RW/4+.9),.4,Z2);P.bx(R,RW/2-1.8,.8,.5,brick,RW/4+.9,.4,Z2);
       /* the doorway: two low cream posts only (the camera looks in over the front wall) and a door mat */
       [-1,1].forEach(s=>{P.bx(R,.4,1.1,.6,'#e9dcc0',s*1.8,.55,Z2);});P.bx(R,2.6,.02,1.2,'#7a3a2a',0,.02,Z2-1.1);
       P.bx(R,RW,.3,.6,'#e9dcc0',0,H2,Z1);P.bx(R,.6,.3,RD2,'#e9dcc0',X1,H2,0);P.bx(R,.6,.3,RD2,'#e9dcc0',X2,H2,0);
-      /* arched windows high on the west wall (glow in the evening) and on the back wall upstairs */
-      const winM=new THREE.MeshBasicMaterial({color:0xcfe8f0});P.WIN=winM;
-      [-6,0,6].forEach(z=>{const w=P.bx(R,.12,2.4,1.8,winM,X1+.3,4.9,z);const a=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.12,16,1,false,0,Math.PI),winM);a.rotation.z=Math.PI/2;a.rotation.y=Math.PI/2;a.position.set(X1+.3,6.1,z);R.add(a);P.bx(R,.18,2.6,.14,'#e9dcc0',X1+.32,4.9,z);});
-      [-11,-5,1].forEach(x=>{P.bx(R,1.6,1.8,.12,winM,x,5.6,Z1+.3);P.bx(R,1.8,.14,.2,'#e9dcc0',x,4.66,Z1+.32);});
       /* the long bar on the west side: counter with a brass rail, taps, stools, shelves of bottles, the pub's chalk sign */
       {const bz1=-6.5,bz2=4.5,bx=-11;P.bx(R,1,1.1,bz2-bz1,'#7a4a28',bx,.55,(bz1+bz2)/2);P.bx(R,1.3,.1,bz2-bz1+.3,'#5a3418',bx,1.15,(bz1+bz2)/2);P.cy(R,.04,bz2-bz1,'#d8b040',bx+.62,.3,(bz1+bz2)/2).rotation.x=Math.PI/2;
         for(let z=bz1+1.5;z<bz2-1;z+=1.1){P.cy(R,.05,.45,'#d8b040',bx-.2,1.42,z);P.bx(R,.14,.12,.14,'#2f2a26',bx-.2,1.68,z);}
         P.solid(bx-.7,bz1-.2,bx+.7,bz2+.2);for(let z=bz1+1;z<bz2;z+=1.6)deco(R,'stool',bx+1.3,z,0,'#2f6a5a');
         P.bx(R,.5,3.2,bz2-bz1+1,'#6a3e22',X1+.5,1.6,(bz1+bz2)/2);const bcol=['#3a6a3a','#8a3a2a','#c8a040','#2a4a6a','#e8e0c8','#5a2a4a'];
-        for(let sh=0;sh<3;sh++){P.bx(R,.6,.06,bz2-bz1+.8,'#5a3418',X1+.7,.9+sh*.9,(bz1+bz2)/2);for(let z=bz1;z<bz2;z+=.34)P.cy(R,.07,.32+((z*7|0)%3)*.06,bcol[((z*13|0)+sh)%6],X1+.72,1.1+sh*.9,z);}
+        for(let sh=0;sh<3;sh++){P.bx(R,.6,.06,bz2-bz1+.8,'#5a3418',X1+.7,.9+sh*.9,(bz1+bz2)/2);for(let z=bz1;z<bz2;z+=.34)P.cy(R,.07,.32+((z*7|0)%3)*.06,bcol[((z*13|0)+sh+120)%6],X1+.72,1.1+sh*.9,z);}
         P.solid(X1,bz1-.5,X1+1,bz2+.5);
-        sign(R,3,1.3,(x,w,h)=>{x.fillStyle='#5a3a22';x.fillRect(0,0,w,h);x.fillStyle='#2a3a32';x.fillRect(12,12,w-24,h-24);x.fillStyle='#f4ecd8';x.textAlign='center';x.font='italic 56px Georgia';x.fillText('Quokka Cafe’s',w/2,h*.43);x.font='bold 62px Georgia';x.fillText('Adventurer Pub',w/2,h*.78);},X1+.55,3.9,(bz1+bz2)/2,Math.PI/2);
+        sign(R,3,1.3,(x,w,h)=>{x.fillStyle='#5a3a22';x.fillRect(0,0,w,h);x.fillStyle='#2a3a32';x.fillRect(12,12,w-24,h-24);x.fillStyle='#f4ecd8';x.textAlign='center';x.font='italic 56px Georgia';x.fillText('Quokka Cafe’s',w/2,h*.43,w-36);x.font='bold 48px Georgia';x.fillText('Adventurer Pub',w/2,h*.78,w-36);},X1+1.08,2.18,(bz1+bz2)/2,Math.PI/2);
         deco(R,'flags',-9,-1,Math.PI/2);deco(R,'lights',-6,0,Math.PI/2);}
       /* tables in the hall */
       [[-4.5,4.5],[3,6.2],[-5,-2.5],[1.5,-1]].forEach(([x,z],i)=>{deco(R,'bistro',x,z,i*.7,'#6a3e22');P.solid(x-.6,z-.6,x+.6,z+.6);});
       /* the fireplace on the wall under the mezzanine, armchairs and a rug */
-      {const fx=MEZ.x1-.3,fz=-5.5;P.bx(R,1,2.6,3.2,'#a09484',fx,1.3,fz);P.bx(R,.7,1.2,1.6,'#2a1a12',fx-.2,.65,fz);P.bx(R,1.3,.2,3.6,'#7a5a3a',fx-.1,2.7,fz);
-        const fm=new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.9});P.FIRE=[];for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.22-i*.04,.7-i*.12,6),fm.clone());c.position.set(fx-.45,.45,fz-.35+i*.35);R.add(c);P.FIRE.push(c);}
+      {const fx=MEZ.x1-.3,fz=-5.5;P.bx(R,1,2.6,3.2,'#a09484',fx,1.3,fz);P.bx(R,.7,1.2,1.6,'#2a1a12',fx-.35,.65,fz);P.bx(R,1.3,.2,3.6,'#7a5a3a',fx-.1,2.7,fz);
+        const fm=new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.9});P.FIRE=[];for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.22-i*.04,.7-i*.12,6),fm.clone());c.position.set(fx-.78,.49,fz-.35+i*.35);R.add(c);P.FIRE.push(c);}
         try{const pl=new THREE.PointLight(0xff9a50,.35,9,2);pl.position.set(fx-1.4,1.2,fz);R.add(pl);P.FIREL=pl;}catch(e){}
         P.solid(fx-.6,fz-1.7,fx+.6,fz+1.7);deco(R,'rug',fx-2.6,fz,Math.PI/2,'#8a3a3a');deco(R,'armchair',fx-3.4,fz-1.6,Math.PI*.7,'#2f6a5a');deco(R,'armchair',fx-3.4,fz+1.6,Math.PI*.3,'#2f6a5a');
         P.solid(fx-4,fz-2.2,fx-2.8,fz-1);P.solid(fx-4,fz+1,fx-2.8,fz+2.2);}
       /* the mezzanine: deck at y 3 over the east side, white lace railing, two guest rooms; stairs up from the hall */
-      P.deck(MEZ.x1,MEZ.z1,MEZ.x2,MEZ.z2,MEZ.y);{const fl=P.plane(R,MEZ.x2-MEZ.x1,MEZ.z2-MEZ.z1,P.planks(MEZ.x2-MEZ.x1,MEZ.z2-MEZ.z1,'#a8703e','#7a4a26'),(MEZ.x1+MEZ.x2)/2,MEZ.y+.01,(MEZ.z1+MEZ.z2)/2);
-        P.bx(R,MEZ.x2-MEZ.x1,.3,MEZ.z2-MEZ.z1,'#6a3e22',(MEZ.x1+MEZ.x2)/2,MEZ.y-.15,(MEZ.z1+MEZ.z2)/2);P.bx(R,.3,MEZ.y,MEZ.z2-MEZ.z1,brick,MEZ.x1+.15,MEZ.y/2,(MEZ.z1+MEZ.z2)/2);P.bx(R,MEZ.x2-MEZ.x1,MEZ.y,.3,brick,(MEZ.x1+MEZ.x2)/2,MEZ.y/2,MEZ.z2-.15);
+      P.deck(MEZ.x1,MEZ.z1,MEZ.x2,MEZ.z2,MEZ.y);{const fl=P.plane(R,MEZ.x2-MEZ.x1,MEZ.z2-MEZ.z1,tile('oak',1.2,3),(MEZ.x1+MEZ.x2)/2,MEZ.y+.01,(MEZ.z1+MEZ.z2)/2);
+        P.bx(R,MEZ.x2-MEZ.x1,.3,MEZ.z2-MEZ.z1,'#6a3e22',(MEZ.x1+MEZ.x2)/2,MEZ.y-.15,(MEZ.z1+MEZ.z2)/2);P.bx(R,.3,MEZ.y-.3,MEZ.z2-MEZ.z1,tile('brick',2.5,.57),MEZ.x1+.15,(MEZ.y-.3)/2,(MEZ.z1+MEZ.z2)/2);P.bx(R,MEZ.x2-MEZ.x1,MEZ.y-.3,.3,tile('brick',1.15,.57),(MEZ.x1+MEZ.x2)/2,(MEZ.y-.3)/2,MEZ.z2-.15);
         const lace=new THREE.MeshLambertMaterial({color:0xf4efe2});const rail=(x1,z1,x2,z2)=>{const L2=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.round(L2/.32)),ang=Math.atan2(z2-z1,x2-x1);const b=P.bx(R,L2,.08,.1,lace,(x1+x2)/2,MEZ.y+1,(z1+z2)/2,-ang);
           for(let i=0;i<=n;i++){const t=i/n;const p=new THREE.Mesh(new THREE.BoxGeometry(.05,.95,.05),lace);p.position.set(x1+(x2-x1)*t,MEZ.y+.5,z1+(z2-z1)*t);R.add(p);}};
         rail(MEZ.x1+.05,MEZ.z1,MEZ.x1+.05,MEZ.z2);rail(MEZ.x1,MEZ.z2-.05,ST.x1,MEZ.z2-.05);rail(ST.x2,MEZ.z2-.05,MEZ.x2,MEZ.z2-.05);
         [-9.5,-4,1.5].forEach(z=>P.cy(R,.12,MEZ.y,'#f4efe2',MEZ.x1+.25,MEZ.y/2,z));
         /* rooms: a partition, two beds, chests, lamps, a framed ship, the rest sign */
         P.bx(R,MEZ.x2-MEZ.x1-2.2,2.4,.14,'#e9dcc0',(MEZ.x2+MEZ.x1+2.2)/2,MEZ.y+1.2,-4.5);P.solid(MEZ.x1+2.2,-4.6,MEZ.x2,-4.4);
-        [[-8,'#2f7a7a'],[-1.2,'#2f7a7a']].forEach(([z,c])=>{deco(R,'ttbed',13.2,z,-Math.PI/2,c,MEZ.y);deco(R,'ttchest',11.3,z,-Math.PI/2,'#8a5a32',MEZ.y);deco(R,'flamp',14,z-1.7,0,null,MEZ.y);P.solid(12,z-1.2,15,z+1.2);});
-        sign(R,2.6,1.2,(x,w,h)=>{x.fillStyle='#e8d6a8';x.fillRect(0,0,w,h);x.strokeStyle='#8a5a32';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#3a2414';x.textAlign='center';x.font='bold 52px Georgia';x.fillText('Rest · 20 coins',w/2,h*.45);x.font='38px Georgia';x.fillText('Full HP + Stamina ♥',w/2,h*.8);},X2-.3,MEZ.y+3,-4.6,-Math.PI/2);}
+        FERN.BEDS.forEach(({x,z})=>{const c='#2f7a7a';deco(R,'ttbed',x-PX,z,-Math.PI/2,c,MEZ.y);deco(R,'ttchest',11.3,z,-Math.PI/2,'#8a5a32',MEZ.y);deco(R,'flamp',14,z-1.7,0,null,MEZ.y);P.solid(12,z-1.2,15,z+1.2);});
+        sign(R,2.6,1.2,(x,w,h)=>{x.fillStyle='#e8d6a8';x.fillRect(0,0,w,h);x.strokeStyle='#8a5a32';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#3a2414';x.textAlign='center';x.font='bold 52px Georgia';x.fillText('Rest · 20 coins',w/2,h*.45,w-30);x.font='38px Georgia';x.fillText('Full HP + Stamina ♥',w/2,h*.8,w-30);},X2-.62,MEZ.y+3,-4.6,-Math.PI/2);}
       /* the staircase: real steps (each its own deck height), cream balusters, brass newel caps */
       for(let i=0;i<NST;i++){const z2=ST.z2-i*(ST.z2-ST.z1)/NST,z1=z2-(ST.z2-ST.z1)/NST,y=(i+1)*MEZ.y/NST;P.deck(ST.x1,z1,ST.x2,z2,y);P.bx(R,ST.x2-ST.x1,y,z2-z1,'#8a5430',(ST.x1+ST.x2)/2,y/2,(z1+z2)/2);P.bx(R,ST.x2-ST.x1+.06,.05,z2-z1+.04,'#a86a3a',(ST.x1+ST.x2)/2,y+.02,(z1+z2)/2);}
       [ST.x1-.1,ST.x2+.1].forEach(x=>{for(let i=0;i<=NST;i++){const z=ST.z2-i*(ST.z2-ST.z1)/NST,y=i*MEZ.y/NST;const p=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),L('#f4efe2'));p.position.set(x,y+.45,z);R.add(p);}
         const ang=Math.atan2(MEZ.y,ST.z2-ST.z1),len=Math.hypot(MEZ.y,ST.z2-ST.z1);const hr=P.bx(R,.1,.1,len,'#7a4a28',x,MEZ.y/2+.92,(ST.z1+ST.z2)/2);hr.rotation.x=ang;
         P.cy(R,.1,1.1,'#7a4a28',x,.55,ST.z2+.1);const k=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),L('#d8b040'));k.position.set(x,1.18,ST.z2+.1);R.add(k);});
       /* the back wall: Paul's four Kip job portraits in gold frames, a name plaque each; the adventure board beside them */
-      {const TL=new THREE.TextureLoader();P.JOBP=[];JOBS.forEach(([k,n],i)=>{const x=-12.2+i*3.4,y=2.75,z=Z1+.3;P.bx(R,1.82,2.82,.1,'#c8a040',x,y,z);P.bx(R,1.62,2.62,.12,'#7a5418',x,y,z+.01);
-          const t=TL.load('art/jobs/kip-job-'+k+'.webp');const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.5),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));m.position.set(x,y,z+.08);R.add(m);
+      {P.JOBP=[];JOBS.forEach(([k,n],i)=>{const x=-12.2+i*3.4,y=2.75,z=Z1+.3;P.bx(R,1.82,2.82,.1,'#c8a040',x,y,z);P.bx(R,1.62,2.62,.12,'#7a5418',x,y,z+.01);
+          const t=portrait(k);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.5),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));m.position.set(x,y,z+.08);R.add(m);
           const lmp=P.bx(R,.5,.08,.24,'#d8b040',x,y+1.55,z+.2);const lg=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffe4a0}));lg.position.set(x,y+1.5,z+.32);R.add(lg);
           P.JOBP.push({k,n,x,z});});
         const bx=3.4;P.bx(R,3,2.1,.16,'#6a4228',bx,2.4,Z1+.3);sign(R,2.7,1.8,(x,w,h)=>{x.fillStyle='#8a5e36';x.fillRect(0,0,w,h);for(let i=0;i<7;i++){const a=20+(i%4)*84,b=20+(i>>2)*108;x.fillStyle=i%2?'#f2e2b6':'#f6ecd2';x.fillRect(a,b,70,90);x.fillStyle='#8a6a4a';for(let j=0;j<5;j++)x.fillRect(a+8,b+16+j*13,50-(j%2)*14,3);x.fillStyle='#c83a2a';x.beginPath();x.arc(a+35,b+6,5,0,6.3);x.fill();}
@@ -222,6 +527,9 @@ if(FERN.on)(()=>{try{
       /* plants, a ship model, a ship's wheel on the west wall */
       deco(R,'palm',-13.6,9.6,0);deco(R,'palm',6.6,9.6,0);deco(R,'planter',-13.6,-9.8,0);deco(R,'bookcase',6.2,-10.2,0,'#6a3e22');P.solid(5.2,-10.8,7.2,-9.6);
       {const wh=new THREE.Mesh(new THREE.TorusGeometry(.6,.06,6,16),L('#7a4a28'));wh.position.set(X1+.35,3.9,8);wh.rotation.y=Math.PI/2;R.add(wh);for(let i=0;i<8;i++){const sp=P.bx(R,.05,1.5,.05,'#7a4a28',X1+.35,3.9,8);sp.rotation.x=i*Math.PI/8;}}
+      batch();
+      // The furniture is static. The guests are added afterwards.
+      for(const child of R.children)if(child.isGroup)packHotel(child);
       /* warm lights */try{[[-6,4.6,2],[2,4.6,-3],[11.5,5.6,-4]].forEach(([x,y,z])=>{const l=new THREE.PointLight(0xffc488,.3,16,2);l.position.set(x,y,z);R.add(l);});}catch(e){}
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       /* people: Barkeep Moss (quokka) behind the bar, adventurers round the tables */
@@ -231,13 +539,20 @@ if(FERN.on)(()=>{try{
       try{P.npc(R,'remy',{name:'Adventurer',prop:'cup',hat:{k:'bucket',c:'#6a7a3a',b:'#4a5a2a'},acc:{scarf:'#3a6a3a'}},4.2,7.2,-Math.PI*.7);}catch(e){}
       try{P.npc(R,'hoot',{name:'Adventurer',prop:'lantern'},MEZ.x1-3.6,-8.2,Math.PI*.6);}catch(e){}},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
-      if(P.WIN){const n=nt();P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
+      if(P.WIN){const n=nt();if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
       TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:board});
       (P.JOBP||[]).forEach((j,i)=>TT.push({x:PX+j.x,z:Z1+1.6,r:1.3,label:'🖼 '+j.n+' · Kip’s job',act:()=>job(i)}));
       TT.push({x:PX+12,z:-3.4,r:2,label:'🛏️ Rest upstairs · 20 coins',act:rest});
       TT.push({x:PX+MEZ.x1-2.2,z:-5.5,r:1.6,label:'🔥 Warm up by the fire',act:()=>say1('Kip',nt()>.5?'The fire crackles, the rain taps the big windows, someone at the bar is telling a tall tale about a giant echidna.':'Even in summer they keep a little fire going. It smells like gum leaves and toast.')});}});
+  // No payment or time skip on defeat. Wake on the clear side of the chest.
+  FERN.wakeAtPub=function(index=0){
+    const b=FERN.BEDS[index]||FERN.BEDS[0];
+    tripEnsure('fernpub');player.bike=false;player.lying=false;
+    player.x=b.wakeX;player.z=b.z;player.mesh.position.set(player.x,b.y,b.z);
+    updateCamera(0,true);
+  };
   FERN.P=P;P.K.door=[PX,Z2-.4];
   reg({id:'fernpub',zone:'fernpub',kind:'submap',parent:'fern',name:{en:'Fern Falls · Adventurer Pub',th:'ผับนักผจญภัย'},safe:true});
   EDGES.door('fern',[CX+DOOR[0],DOOR[1]],'fernpub',{in:'🍺 Enter the Adventurer Pub',out:'🚪 Back out to Fern Falls'});
@@ -259,9 +574,11 @@ if(FERN.on)(()=>{try{
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);
   /* travel from the world map (free once Kip has walked in; GMs always) */
   FERN.canTravel=()=>{try{return EDGES.gm()||(FERN_LIVE&&!!(S.edgeOpen&&S.edgeOpen.fern));}catch(e){return false;}};
-  FERN.travel=()=>{if(!FERN.canTravel()||transit)return;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show('fern',9000,true);}catch(e){}
+  FERN.travel=()=>{if(!FERN.canTravel()||transit)return;
+    const cold=!TRIPS.fern.built&&window.__SCENES?.on;
+    if(cold)setTimeout(()=>{if(transit&&!TRIPS.fern.built)__SCENES.show('fern',12000,false,'art/scenes/serpentine.webp','Fern Falls');},320);
     transit=true;fadeTarget=.95;setTimeout(()=>{try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;player.bike=false;player.carry=null;player.lying=false;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}
-      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ.fern=1;try{save();}catch(e){}try{window.__SCENES&&__SCENES.hide&&__SCENES.hide(1400);}catch(e){}}catch(e){console.warn('fern travel',e);}fadeTarget=0;transit=false;toast('🍺 Fern Falls',2);},800);};
+      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ.fern=1;try{save();}catch(e){}try{cold&&requestAnimationFrame(()=>requestAnimationFrame(()=>__SCENES.hide()));}catch(e){}}catch(e){console.warn('fern travel',e);}fadeTarget=0;transit=false;toast('🍺 Fern Falls',2);},800);};
   FERN.bar=bar;FERN.rest=rest;FERN.board=board;FERN.job=job;
   /* Postie Ken: a post box in Fern Falls, and the trip here is free once Kip has walked in */
   try{if(window.__POSTIE&&!__POSTIE.TOWNS.includes('fern'))__POSTIE.TOWNS.push('fern');}catch(e){}

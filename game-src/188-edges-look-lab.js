@@ -129,10 +129,38 @@ if(EDGES.on)(()=>{try{
     const post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.2,.12),L('#5e4430'));post.position.set(-1.05,1.1,-.02);post.castShadow=true;M.add(post);const p2=post.clone();p2.position.x=1.05;M.add(p2);
     const side=Math.abs(dx)>0?(dx>0?1:-1):0;M.position.x+=side*0;T.G.add(M);g.mk=M;}
   /* walking onto a gate takes Kip through (armed only after he has stepped away from the gate he arrived at) */
-  function go(g){if(EDGES.lockFn){let m=null;try{m=EDGES.lockFn(g);}catch(e){}if(m){toast(m,3);g.armed=false;return;}}const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
+  // Warm only a nearby destination. A cold build is synchronous, so paint
+  // the scene during the existing crossing fade, before tripEnsure blocks.
+  const gateArt=new Map();
+  function warmGate(k){
+    if(!TRIPS[k]||TRIPS[k].built||!window.__SCENES?.on)return;
+    const url=__SCENES.pick(k)||(/^(fern|tlow|tgorge|timber|sjar|sdam|sscarp|srps)$/.test(k)?'art/scenes/serpentine.webp':'art/scenes/brick-town.webp');
+    if(!gateArt.has(url)){
+      const img=new Image();img.decoding='async';img.fetchPriority='low';
+      img.src=url;gateArt.set(url,img);
+      if(gateArt.size>3)gateArt.delete(gateArt.keys().next().value);
+    }
+    return url;
+  }
+  function go(g){if(transit)return;if(EDGES.lockFn){let m=null;try{m=EDGES.lockFn(g);}catch(e){}if(m){toast(m,3);g.armed=false;return;}}const p=g.peer;
+    const art=warmGate(p.k);
+    if(art){
+      transit=true;fadeTarget=.95;
+      setTimeout(()=>{
+        if(TRIPS[p.k].built){cross(g,p,430);return;}
+        __SCENES.show(p.k,12000,false,art,g.label);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>cross(g,p,350,true)));
+      },320);
+    }else cross(g,p,750);
+  }
+  function cross(g,p,delay,covered){
+    try{tripEnsure(p.k);}catch(e){}
+    if(!place(p)){transit=false;fadeTarget=0;if(covered)__SCENES.hide();toast('That way is not open yet.',2);return;}
     transit=true;fadeTarget=.95;toast('→ '+g.label,1.6);
     setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.carry=null;player.lying=false;player.x=sx;player.z=sz;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(sx)));/* Paul, 16 Dec 2026: keep riding (V) from map to map */
-      try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
+      try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}
+      if(covered)requestAnimationFrame(()=>requestAnimationFrame(()=>__SCENES.hide()));
+    },delay);}
   EDGES.go=go;
   /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
      until its opening quest calls EDGES.open(id) (saved in S.edgeOpen). The Look Lab (?edges) walks through everything.
@@ -149,7 +177,7 @@ if(EDGES.on)(()=>{try{
     return EDGES.lockMsg[g.to]||('🔒 '+g.label+' is closed for now. Ask '+(PAR_HINT[g.k]||'around town')+' (coming soon).');};
   setInterval(()=>{try{if(!running||overlay||transit||VISIT)return;const z=zoneOf(player.x);const t=performance.now()/1000;
       EDGES.gates.forEach(g=>{if(g.k!==z)return;if(!place(g))return;if(g.arrow)g.arrow.material.opacity=.45+Math.sin(t*3)*.3;
-        const d=Math.hypot(player.x-g.at[0],player.z-g.at[1]);if(g.armed===false){if(d>2.6)g.armed=true;return;}if(d<1.25)go(g);});}catch(e){}},120);
+        const d=Math.hypot(player.x-g.at[0],player.z-g.at[1]);if(g.armed===false){if(d>2.6)g.armed=true;return;}if(d<1.25)go(g);else if(d<8&&!g.warmed&&!navigator.connection?.saveData){g.warmed=true;warmGate(g.peer.k);}});}catch(e){}},120);
   /* Take me there / map signs see the gates */
   const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.gates.forEach(g=>{if(g.k===z&&g.at)TT.push({x:g.at[0],z:g.at[1],r:.1,label:(EDGES.lockFn&&EDGES.lockFn(g)?'🔒 ':'🚶 ')+'Walk to '+g.label,act:()=>go(g),edge:1});});}catch(e){}return TT;};
   EDGES.place=place;
