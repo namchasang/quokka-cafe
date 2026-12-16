@@ -209,6 +209,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       else GW={t:0,t0:now(),T:.45,lane,walk:false,done};};
     /* tap points: board, wait, stairs between platforms, the gate out */
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
+      if(brewAllowed()&&((k==='fre'&&BW01.stage()===0)||(k==='brk'&&BW01.stage()===2)))
+        TT.push({x:CX+2,z:k==='fre'?4.2:-1.5,r:2.8,label:k==='fre'?'BW01 · นายสถานี Fremantle':'BW01 · Ned',act:()=>BW01.log()});
       for(const o of trains){const t=o.t,r=S0.state(t),v=r.vis,L=RAIL2[t.line];
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}
@@ -266,7 +268,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>RAIL2.ride(k,d,line,s*L.mins)});}
     openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
-    fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}
+    const bwOwner=S;
+    fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;BW01.arrived(from,to,line,bwOwner);});}
   /* ===== stations open, towns may be locked (Paul, 12 Dec 2026: 'train station ทุกสถานีสามารถไปได้ แต่เข้าเมืองไม่ได้ถ้ายัง lock อยู่') =====
      The Brick Town line starts the ferry to Fremantle: a player whose Fremantle is still locked (no Perth Pass, or the ferry company not
      bought) rides the ferry straight into Fremantle Station for the trains; the station's gate says the town is locked; a ferry back to

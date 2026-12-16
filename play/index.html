@@ -3393,14 +3393,83 @@ function brewAllowed(){
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
     AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
 }
+// BW01. Keep tutorial drops separate from crops and normal battle rewards.
+const BW01={
+  stage:()=>S.bw01?.stage??0,
+  unlocked:()=>S.bw01?.stage===9,
+  step(from,to){
+    if(!brewAllowed()||this.stage()!==from||to!==from+1)return false;
+    const before=S.bw01;
+    S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
+    save();
+    if(readSlot(SLOT)?.bw01?.stage!==to){S.bw01=before;toast('Save unavailable',3);return false}
+    return true;
+  },
+  arrived(from,to,line,owner){
+    if(owner!==S||from!=='fre'||to!=='brk'||line!=='BR'||this.stage()!==1)return;
+    // fadeTo still owns transit here. Check again once the train has stopped.
+    queueMicrotask(()=>{if(owner===S&&zoneOf(player.x)==='r2brk'&&this.step(1,2))toast('BW01 · คุยกับ Ned ที่สถานี Brick Town',4)});
+  },
+  log(){
+    if(!brewAllowed()||brewActive)return;
+    const n=this.stage(),z=zoneOf(player.x),owner=S;
+    if(n===9){hideOverlays();bagTab='bag';openBag();return}
+    const row=(name,note,act)=>{
+      hideOverlays();
+      openTravel('BW01 · กาแฟแก้วแรกหลังการเดินทาง','Adventurer → Brewmaster',[{
+        id:'bw01',name,note,fare:0,btn:'เลือก',ride:()=>{
+          if(owner===S&&brewAllowed()&&this.stage()===n&&!brewActive)act()
+        }}],'เลือกเริ่มเควสได้เมื่อพร้อม · ปิดเพื่อกลับไปเล่นคาเฟ่');
+      const b=document.getElementById('go-bw01');if(b)b.textContent='เลือก';
+    };
+    const talk=(who,text)=>say([{who,text}]);
+    if(!n&&z!=='r2fre')return row('Fremantle Station','ไปพบนายสถานีเพื่อเลือกเส้นทางนักผจญภัย',()=>RAIL2.enter('fre'));
+    if(!n)return row('คุยกับนายสถานี · เลือก Adventurer','เรียนชงกาแฟกับ Mara และฝึกสู้ โดยยังดูแลคาเฟ่ได้',()=>{
+      if(this.step(0,1))talk('นายสถานี Fremantle','ไป Brick Town ใช่ไหม? ขึ้นรถไฟสายสีแดงที่ชานชาลา 2 แล้วคุยกับ Ned เมื่อถึงสถานี เปิด Bag ดูเส้นทางได้เสมอ')
+    });
+    if(n===1){
+      if(z!=='r2fre')return row('กลับไป Fremantle Station','ต้องขึ้นรถไฟจากชานชาลา 2',()=>RAIL2.enter('fre'));
+      return row('รถไฟสายสีแดง → Brick Town','ค่าโดยสาร '+HUBS.train.fare+' เหรียญ · หรือเดินขึ้นรถไฟที่ชานชาลา 2',()=>RAIL2.trip('fre','brk'));
+    }
+    if(n===2&&z!=='r2brk')return row('กลับสถานี Brick Town','ตามหา Ned ที่สถานี',()=>RAIL2.enter('brk'));
+    if(n===2)return row('คุยกับ Ned','นายสถานี Brick Town',()=>{
+      if(this.step(2,3))talk('Ned','ยินดีต้อนรับ! Mara รออยู่ที่กระดานงานใน Adventurer Pub ที่ Fern Falls เปิด Bag เพื่อไปที่นั่นได้เลย')
+    });
+    if(n>=4&&n<=6)return row('ฝึกสู้ที่ Valley Bridge','กำจัด Threadling · Bitter Bean '+(n-4)+'/3 · ใช้ปุ่มถ้วยหรือ J โจมตี',()=>{
+      bagTab='bag';openBag();document.getElementById('bw-trial')?.click()
+    });
+    if(z==='fern')return row('เข้า Adventurer Pub','ไปที่กระดานงานข้างบันไดในผับ',()=>{tripEnsure('fernpub');player.x=7140;player.z=7;updateCamera(0,true)});
+    if(z!=='fernpub')return row('ไป Adventurer Pub · Fern Falls','พบ Mara ที่กระดานงานในผับ',()=>FERN.travel());
+    if(n===3)return row('พบ Mara · รับงานฝึกหัด','Threadling 3 ตัว · รับ Bitter Bean แน่นอนตัวละ 1 เมล็ด',()=>{
+      if(this.step(3,4))talk('Mara','ที่นี่เราเตรียมเครื่องดื่มให้คนออกเดินทาง เปิด Bag แล้วฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean สามเมล็ดกลับมา ฉันจะสอนชงกาแฟแก้วแรก')
+    });
+    if(n===7)return row('ส่ง Bitter Bean ×3 ให้ Mara','ครบแล้ว 3/3',()=>{
+      if(this.step(7,8))talk('Mara','กลิ่นหอมใช้ได้! กลับมาที่กระดานแล้วลองชง Beginner Flat White สักแก้ว')
+    });
+    if(n===8)return row('ชง Beginner Flat White','ใช้เมล็ดที่ส่งให้ Mara · ปลดล็อก Brewmaster',()=>{
+      if(this.step(8,9))talk('Mara','กาแฟแก้วแรกพร้อมแล้ว! ยินดีต้อนรับ Brewmaster เปิด Bag หรือกระดานเพื่อออกล่าและใช้สมุดต่อสู้ได้เลย')
+    });
+  }
+};
+
+
 function brewBag(B,sec){
   if(!brewAllowed())return;
+  const trial=BW01.stage()>=4&&BW01.stage()<=6;
+  if(!BW01.unlocked()){
+    const log=document.createElement('button');log.className='qtab on';log.id='bw-log';
+    log.textContent='BW01 · '+['เริ่มเส้นทาง Adventurer','รถไฟไป Brick Town','คุยกับ Ned','พบ Mara ในผับ','ลานฝึก · 0/3','ลานฝึก · 1/3','ลานฝึก · 2/3','ส่ง Bitter Bean ×3','ชง Beginner Flat White'][BW01.stage()];
+    log.onclick=()=>BW01.log();B.append(log);
+    if(!trial)return;
+  }
   const keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
   const button=document.createElement('button');
   button.id='brew-open';button.className='qtab on';button.textContent='Brewmaster · Valley Bridge (GM)';
-  B.prepend(button);
+  if(trial){button.id='bw-trial';button.hidden=true;B.append(button)}else B.prepend(button);
   sec('Adventurer Guild',keys.map((k,i)=>[['Caps','Leaves','Honey','Silk'][i],'× '+(S.fernRun?.bag?.[i]||0)]),'');
   button.onclick=async()=>{
+    const startStage=BW01.stage();
+    if(trial?startStage<4||startStage>6:!BW01.unlocked())return;
     if(brewActive||!brewAllowed()||overlay!=='bag')return;
     const owner=S,slot=SLOT,user=AUTH.user;
     const dialog=document.createElement('dialog'),host=document.createElement('div');
@@ -3439,20 +3508,23 @@ function brewBag(B,sec){
       const valid=current();
       try{if(valid&&!error)game?.flush()}catch(e){error=e}
       abort.abort();clearInterval(timer);dialog.close();dialog.remove();clearBrewInput();brewActive=false;
-      if(valid&&defeat){hideOverlays();FERN.wakeAtPub(0)}
+      if(valid&&(defeat||(trial&&BW01.stage()===7))){hideOverlays();FERN.wakeAtPub(0)}
       else if(overlay==='bag'&&game)hideOverlays();else if(overlay==='bag')renderBag();
       if(error){console.warn('Brewmaster',error);toast('Brewmaster · '+error.message,4)}
     }
     dialog.oncancel=e=>{e.preventDefault();leave()};
     try{
       if(await acRpc('qc_is_gm')!==true||!current())throw Error('GM verification required');
-      const {mount}=await import(new URL('game-src/brewmaster/scene.js',document.baseURI).href);
-      if(!current())return leave();
+      const {mount}=await import(new URL('game-src/brewmaster/scene.js?bw01=1',document.baseURI).href);
+      if(!current()||BW01.stage()!==startStage)return leave();
       const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
       state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
       const world=brewWorld(dialog,signal);
-      game=mount(host,THREE,signal,{world,read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
+      game=mount(host,THREE,signal,{world,trial,beans:startStage-4,
+        earnBean:next=>{
+          if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');
+        },read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
       timer=setInterval(()=>{if(!current())leave()},1000);
@@ -22909,6 +22981,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       else GW={t:0,t0:now(),T:.45,lane,walk:false,done};};
     /* tap points: board, wait, stairs between platforms, the gate out */
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
+      if(brewAllowed()&&((k==='fre'&&BW01.stage()===0)||(k==='brk'&&BW01.stage()===2)))
+        TT.push({x:CX+2,z:k==='fre'?4.2:-1.5,r:2.8,label:k==='fre'?'BW01 · นายสถานี Fremantle':'BW01 · Ned',act:()=>BW01.log()});
       for(const o of trains){const t=o.t,r=S0.state(t),v=r.vis,L=RAIL2[t.line];
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}
@@ -22966,7 +23040,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     const opts=[];for(let s=1;s<n;s++){const d=L.ids[(i+s)%n];opts.push({id:'r2'+d,name:ST[d].title,note:'About '+(s*L.mins)+' min'+(n>2?' · '+s+(s>1?' stops':' stop'):''),fare:H.fare,lock:null,ride:()=>RAIL2.ride(k,d,line,s*L.mins)});}
     openTravel('Where to?',ST[k].title+' · '+L.name,opts,line==='LOOP'?'One fare, any stop on the loop. The train keeps going round.':'The Brick Town line runs between Fremantle and Brick Town.');}
   function ride(from,to,line,mins){const D=ST[to],t=D.tracks.find(t=>t.line===line);if(typeof rideLog==='function')rideLog('train',to);toast('Doors closing…',1.4);
-    fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;});}
+    const bwOwner=S;
+    fadeTo(D.x-2+Math.random()*4,t.pz+(t.p2?.6:.4),D.title+' · mind the gap!',()=>{try{tripEnsure(D.z);}catch(e){}S.time+=mins;RAIL2.ov[to+line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;BW01.arrived(from,to,line,bwOwner);});}
   /* ===== stations open, towns may be locked (Paul, 12 Dec 2026: 'train station ทุกสถานีสามารถไปได้ แต่เข้าเมืองไม่ได้ถ้ายัง lock อยู่') =====
      The Brick Town line starts the ferry to Fremantle: a player whose Fremantle is still locked (no Perth Pass, or the ferry company not
      bought) rides the ferry straight into Fremantle Station for the trains; the station's gate says the town is locked; a ferry back to
@@ -23152,7 +23227,7 @@ function init(RAIL2){try{
   function fade(fn,ms){fadeTarget=.95;setTimeout(()=>{try{fn();}catch(e){console.error('ride2',e);finish();}},ms||700);}
   function start(from,to,line,mins){if(RD||transit||VISIT)return false;const L=RAIL2[line];if(!L||!ST[from]||!ST[to])return false;
     const n=L.ids.length,i=L.ids.indexOf(from),j=L.ids.indexOf(to),steps=((j-i)%n+n)%n||n,stops=[];for(let s=1;s<=steps;s++)stops.push(L.ids[(i+s)%n]);
-    legFor(line);if(line==='BR')setTimeout(()=>{try{tripEnsure('r2'+to);if(to==='brk')tripEnsure('brk');}catch(e){}},3000);/* build the Brick Town maps while riding */RD={from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
+    legFor(line);if(line==='BR')setTimeout(()=>{try{tripEnsure('r2'+to);if(to==='brk')tripEnsure('brk');}catch(e){}},3000);/* build the Brick Town maps while riding */RD={bwOwner:S,from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
     if(typeof rideLog==='function')try{rideLog('train',to);}catch(e){}skipUI(true);
     /* step 1: at this station, if its train is at the platform */
     const S0=ST[from],tr=S0.trains&&S0.trains.find(o=>o.t.line===line&&o.v),here=(()=>{try{return zoneOf(player.x)===S0.z;}catch(e){return false;}})();
@@ -23175,7 +23250,7 @@ function init(RAIL2){try{
     fade(()=>{try{tripEnsure(D.z);}catch(e){}S.time+=R0.mins;RAIL2.ov[R0.to+R0.line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;
       if(RAIL2.ov[R0.from+R0.line]&&RAIL2.ov[R0.from+R0.line].board)delete RAIL2.ov[R0.from+R0.line];
       player.x=D.x-2+Math.random()*4;player.z=t.pz+(t.p2?.6:.4);if(player.mesh)player.mesh.visible=true;updateCamera(0,true);hideOverlays();
-      finish();toast(D.title+' · mind the gap!',2.2);save();});}
+      finish();BW01.arrived(R0.from,R0.to,R0.line,R0.bwOwner);toast(D.title+' · mind the gap!',2.2);save();});}
   function finish(){unsit();if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
   function loop(){raf=0;if(!RD)return;const tn=now(),dt=Math.min(.25,tn-RD.last);RD.last=tn;try{step(dt);}catch(e){console.error('ride2',e);finish();return;}if(RD)raf=requestAnimationFrame(loop);}
   function step(dt){if(RD.ending){unsit();lock();return;}
@@ -31919,9 +31994,9 @@ FERN.authorize=async function(user,gm){
       {who:'Moss',text:'Rooms are upstairs, twenty coins for a full night’s rest. The board by the stairs has the jobs, and those four portraits? Those are the four paths an adventurer can take.'},
       {who:'Kip',text:'They all look a lot like me.'},{who:'Moss',text:'Funny, that. Must be a quokka thing.'}]);return;}
     const L2=['No monsters in here, mate. Fern Falls is safe ground. Leave your worries at the door with your boots.','The trails up past the falls are getting busy. Rest up before you go.','Tide Mage tip: never cast a wave near the bar. Ask me how I know.'];say1('Moss',L2[RD()%L2.length]);}
-  function board(){try{if(window.__COMBAT&&__COMBAT.board){__COMBAT.board();return;}}catch(e){}
+  function board(){if(brewAllowed())return BW01.log();try{if(window.__COMBAT&&__COMBAT.board){__COMBAT.board();return;}}catch(e){}
     say([{who:'Adventure board',text:'MONSTER HUNTS · coming soon. Trails out of Brick Town and Timber Town are being scouted.'},{who:'Kip',text:'Fern Falls is the meeting point, then. I’d better learn a job first.'}]);}
-  function job(i){const j=JOBS[i];say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}
+  function job(i){const j=JOBS[i];if(j[0]==='brewmaster'&&brewAllowed())return BW01.log();say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}
   function rest(){if((S.coins||0)<20){toast('Rest costs 20 coins',1.8);return;}S.coins-=20;transit=true;fadeTarget=.95;toast('🛏️ Resting upstairs…',2);
     setTimeout(()=>{try{S.stamina=typeof STAM_MAX!=='undefined'?STAM_MAX:100;S.time+=120;}catch(e){}try{window.__COMBAT&&__COMBAT.healFull&&__COMBAT.healFull();}catch(e){}try{save();}catch(e){}fadeTarget=0;transit=false;
       say1('Kip','Clean sheets, a soft pillow and the sound of the falls. Full of beans again!');},1600);}

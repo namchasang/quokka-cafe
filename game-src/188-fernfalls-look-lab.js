@@ -759,9 +759,9 @@ FERN.authorize=async function(user,gm){
       {who:'Moss',text:'Rooms are upstairs, twenty coins for a full night’s rest. The board by the stairs has the jobs, and those four portraits? Those are the four paths an adventurer can take.'},
       {who:'Kip',text:'They all look a lot like me.'},{who:'Moss',text:'Funny, that. Must be a quokka thing.'}]);return;}
     const L2=['No monsters in here, mate. Fern Falls is safe ground. Leave your worries at the door with your boots.','The trails up past the falls are getting busy. Rest up before you go.','Tide Mage tip: never cast a wave near the bar. Ask me how I know.'];say1('Moss',L2[RD()%L2.length]);}
-  function board(){try{if(window.__COMBAT&&__COMBAT.board){__COMBAT.board();return;}}catch(e){}
+  function board(){if(brewAllowed())return BW01.log();try{if(window.__COMBAT&&__COMBAT.board){__COMBAT.board();return;}}catch(e){}
     say([{who:'Adventure board',text:'MONSTER HUNTS · coming soon. Trails out of Brick Town and Timber Town are being scouted.'},{who:'Kip',text:'Fern Falls is the meeting point, then. I’d better learn a job first.'}]);}
-  function job(i){const j=JOBS[i];say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}
+  function job(i){const j=JOBS[i];if(j[0]==='brewmaster'&&brewAllowed())return BW01.log();say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}
   function rest(){if((S.coins||0)<20){toast('Rest costs 20 coins',1.8);return;}S.coins-=20;transit=true;fadeTarget=.95;toast('🛏️ Resting upstairs…',2);
     setTimeout(()=>{try{S.stamina=typeof STAM_MAX!=='undefined'?STAM_MAX:100;S.time+=120;}catch(e){}try{window.__COMBAT&&__COMBAT.healFull&&__COMBAT.healFull();}catch(e){}try{save();}catch(e){}fadeTarget=0;transit=false;
       say1('Kip','Clean sheets, a soft pillow and the sound of the falls. Full of beans again!');},1600);}

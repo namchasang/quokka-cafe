@@ -473,7 +473,9 @@ const fallsMap={move,ground,route:(a,b)=>new V(b.x-a.x,0,b.z-a.z).normalize(),
 const kip=ANIME_CHARS.create({...ANIME_CHARS.CAST.kip},{gammaOut:true}),hero=kip.root;scene.add(hero);hero.scale.setScalar(1.05);
 const shadow=g=>{let m=fallsMap.shadow(0,.045,0,1.45,.83);g.add(m);return m};
 shadow(hero);
-const types=['Capy Mushroom','Leaf Boar','Honeybee','Queen Weaver'],drops=['Caps','Leaves','Honey','Silk'];
+const trial=cafeLink.trial;
+let beans=cafeLink.beans;
+const types=trial?['Threadling']:['Capy Mushroom','Leaf Boar','Honeybee','Queen Weaver'],drops=['Caps','Leaves','Honey','Silk'];
 function ring(color,opacity=.85,inner=.89){
 let m=new T.Mesh(new T.RingGeometry(inner,1,48),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));m.rotation.x=-pi/2;scene.add(m);m.visible=false;return m}
 function show(m,p,r){m.visible=true;m.position.copy(p);m.position.y+=.13;m.rotation.order="ZXY";m.rotation.z=Math.abs(p.x)<4?-.168*Math.sin(p.x*.39):0;m.scale.setScalar(r)}
@@ -536,7 +538,7 @@ function pose(e,i,moving){
  parts.head.rotation.x=.035*b+w*.32-(e.rush>0?.25:0);
  parts.head.rotation.z=.046*Math.sin(time*2+i)*(1-w);
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
- if(k===0)parts.cap.scale.setScalar(1+.28*w+.026*b);
+ if(k===0&&!trial)parts.cap.scale.setScalar(1+.28*w+.026*b);
  if(k===2)for(const s of [-1,1])parts['wing'+s].rotation.z=s*Math.sin(time*36)*.53;
  if(k===3){parts.crown.position.y=.34+.026*b+.15*w;g.rotation.x=-w*.16}
 }
@@ -645,7 +647,11 @@ function enemyStep(e,i,dt){
  for(const a of foes)if(a!==e&&a.hp>0&&e.p.distanceTo(a.p)<1.26)fallsMap.move(e.p,new V().subVectors(e.p,a.p).normalize(),dt*1.6)
 }
 
-const foes=[0,0,1,1,2,2,3].map(creature),p=hero.position,saveKey='qc.brewmaster.looklab.1';
+function threadling(){
+ const e=creature(3);e.parts.crown.visible=false;e.root.scale.setScalar(.48);
+ e.k=0;return e;
+}
+const foes=trial?Array.from({length:3-beans},threadling):[0,0,1,1,2,2,3].map(creature),p=hero.position,saveKey='qc.brewmaster.looklab.1';
 
 // core/save.js
 let data={lv:1,xp:0,bag:[0,0,0,0]},saved=true;
@@ -729,11 +735,12 @@ function spawn(e,x,z){
      if(world.K.walk(origin.x+x*f,origin.z+z*f)){x*=f;z*=f;break}}
  }
  e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
+if(trial)e.max=e.hp=36;
 e.elite=!practice&&e===foes[3];
 if(e.elite){e.hp=e.max=Math.round(e.max*1.6);e.root.scale.setScalar(1.25)}}
 function reset(){quitHazards();mark.visible=false;
 p.set(-.72,0,1.65);fallsMap.ground(p);hero.visible=true;hero.rotation.y=.48;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
-foes.forEach((e,i)=>{e.warn.visible=e.edge.visible=false;e.hp=0;e.el.hidden=true;e.root.visible=false;if(i<6)spawn(e,...[[-3.25,1.55],[3.35,1.65],[6.05,3.45],[-6.1,3.75],[-5.7,-.6],[5.7,-.75]][i])});
+foes.forEach((e,i)=>{e.warn.visible=e.edge.visible=false;e.hp=0;e.el.hidden=true;e.root.visible=false;if(trial)spawn(e,...[[-3.25,1.55],[3.35,1.65],[0,-1.8]][i]);else if(i<6)spawn(e,...[[-3.25,1.55],[3.35,1.65],[6.05,3.45],[-6.1,3.75],[-5.7,-.6],[5.7,-.75]][i])});
 $('modal').hidden=true;setAuto(false)}
 function popup(q,str,color='#fff9bd'){let el=tag();el.style.cssText='font-size:18px;color:'+color;el.textContent=str;texts.push({el,q:q.clone(),t:.88})}
 function fx(q,r,c){let m=ring(c);show(m,q,r);effects.push({m,r,t:.32})}
@@ -741,10 +748,19 @@ function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}k
 function menu(title='Paused',msg=zone!=='field'?'WASD / stick · E to interact. Bar changes jobs. Guardian reduces damage, Ranger extends Strike, Tide Mage widens Bloom, Brewmaster throws ceramic cups. Climb the stairs from the front right.':'Move with WASD or the left stick. Hold J to attack. Brewmaster uses 1–4 for skills and L for settings. Dodge out of red circles.'){
 $('replay').hidden=!ended;paused=true;clear();$('title').textContent=title;$('msg').textContent=msg+'  Lv. '+data.lv+' · '+drops.map((s,i)=>data.bag[i]+' '+s).join(' · ')+(saved?'':' · Session only');$('resume').textContent=ended?'LookLab':'Resume';$('modal').hidden=false}
 function resume(){if(ended){lobby()}else{paused=false;$('modal').hidden=true}}
-function gain(e){if(practice||e.el.hidden||ended)return;e.hp=0;rewardEnemy(e);data.coins+=e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
+function gain(e){if(practice||e.el.hidden||ended)return;e.hp=0;
+if(trial){
+ clearPattern(e);e.root.visible=false;e.el.hidden=true;
+ try{cafeLink.earnBean(++beans)}catch(err){ended=true;cafeLink.exit(false,err);return}
+ popup(e.p,'Bitter Bean '+beans+'/3');
+ if(beans===3){ended=true;queueMicrotask(()=>cafeLink.exit())}
+ return
+}
+rewardEnemy(e);data.coins+=e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
 e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;data.bag[e.k]++;let xp=[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+drops[e.k]);if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
-if(data.lv===50)data.xp=0;save();if(count===6){world.boss(p);spawn(foes[6],0,0);popup(foes[6].p,'Queen Weaver!')}if(count===7)finish(true)}
+if(data.lv===50)data.xp=0;save();if(count===6&&data.lv<20){ended=true;menu('Trail cleared!','Queen Weaver · Lv. 20');return}
+if(count===6){world.boss(p);spawn(foes[6],0,0);popup(foes[6].p,'Queen Weaver!')}if(count===7)finish(true)}
 
 // ai/combat.js
 function nearest(){return foes.filter(e=>e.hp>0).sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0]}
@@ -829,7 +845,7 @@ function hud(dt){
 
 $('lv').textContent=data.lv;$('hp').textContent='♥ '+hp+'/'+max();$('life').style.width=hp/max()*100+'%';$('energy').style.width=energy+'%';$('exp').textContent='XP '+(data.lv===50?'MAX':data.xp+' / '+need())+'   ·   STA '+Math.floor(energy);$('xp').style.width=(data.lv===50?100:data.xp/need()*100)+'%';
 
-$('goal').textContent=practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6?'Defeat Queen Weaver':'Trail cleared';$('loot').textContent='Loot  × '+data.bag.reduce((a,b)=>a+b,0);
+$('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=20?'Defeat Queen Weaver':'Trail cleared';$('loot').textContent='Loot  × '+data.bag.reduce((a,b)=>a+b,0);
 
 buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
@@ -871,6 +887,52 @@ for(let i=0;i<4;i++){
  if(i===2){shape(hat,3,c,0,.44,0,.45,.39,.45);ball(hat,cream,0,.63,0,.075,.075,.075)}
  if(i===3){for(let j=-1;j<=1;j++)ball(hat,cream,.128*j,.375,0,.241,.19,.32)}
 }
+function equipmentFor(actor,gamma=false){
+ const T=THREE,cache=new Map();
+ const anchors={body:actor.body,arm0:actor.arms[0],arm1:actor.arms[1]};
+ // Read the static, tightly packed single-node GLBs exported by parts.py.
+ function part(file){
+  if(cache.has(file))return cache.get(file);
+  const g=new T.Group();g.name=file;cache.set(file,g);
+  fetch(new URL('./gear/'+file+'.glb',import.meta.url),{signal}).then(r=>{
+    if(!r.ok)throw Error(file);return r.arrayBuffer()
+  }).then(buf=>{
+  if(signal.aborted)return;
+
+  const length=new DataView(buf).getUint32(12,true);
+  const gl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,length)));
+  function attr(id){
+   const a=gl.accessors[id],view=gl.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
+   const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array}[a.componentType];
+   return new T.BufferAttribute(new Type(buf,28+length+(view.byteOffset||0)+(a.byteOffset||0),n*a.count),n);
+  }
+  for(const p of gl.meshes[0].primitives){
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
+   const color=new T.Color().fromArray(gl.materials[p.material].pbrMetallicRoughness.baseColorFactor||[1,1,1]);
+   if(gamma)color.convertLinearToSRGB().multiplyScalar(.62);
+   const mesh=new T.Mesh(geo,new T.MeshToonMaterial({color,side:T.DoubleSide}));
+   mesh.castShadow=true;g.add(mesh);
+  }
+  anchors[gl.nodes[0].extras.socket].add(g);
+  }).catch(err=>{if(!signal.aborted){console.warn('Equipment unavailable',file,err);if(file==='01-Apron')fallback=true}});
+  return g;
+ }
+ let fallback=false;
+ return function equip(level,hidden=new Set(),casting=false){
+  const tier=[46,41,36,31,26,21,1].find(v=>level>=v);
+  actor.apron.visible=fallback||!cache.get('01-Apron')?.parent;
+  cache.forEach(g=>g.visible=false);
+  if(!tier)return;
+  for(const slot of ['Shirt','LeftSleeve','RightSleeve','Apron','Belt','Satchel','Towel','Cape','Kettle','Steam']){
+   if(hidden.has(slot)||slot==='Cape'&&tier===1)continue;
+   if(['Kettle','Steam'].includes(slot)&&(casting||hidden.has('Kettle')))continue;
+   const v=['Cape','Kettle','Steam'].includes(slot)?tier:1;
+   part(String(v).padStart(2,'0')+'-'+slot).visible=true;
+  }
+ };
+}
+
 const brewLooks=['Café Rookie','Barista Apprentice','Skilled Brewer','Guild Brewmaster','Espresso Scout','Botanical Brewer','Amber Alchemist','Midnight Brewer','Royal Roaster','Golden Grandmaster'];
 const firstBrewLook=3;
 if(campaign.brewLook!=null && campaign.brewLook<firstBrewLook)delete campaign.brewLook;
@@ -879,53 +941,13 @@ function currentLook(){
  const pick=campaign.brewLook;
  return Number.isInteger(pick)&&pick>=firstBrewLook&&pick<=unlockedLook()?pick:unlockedLook();
 }
-const wardrobe=new Map();
-function makeLook(i){
- const g=group(0,0,0,outfits[3]);
- const wine=[0xba6247,0xac4030,0x902d39][i]??0x811d36;
- const trim=i<2?cream:gold;
- ball(g,cream,0,.294,0,.436,.385,.442);
- box(g,wine,0,.215,.203,.298,.185,.051);
- box(g,wine,0,.205,.233,.133,.078,.012);
- rod(g,i<2?cream:0x57301e,0,.26,0,.46,.037,.47);
- if(i){
-  box(g,wine,0,.347,.205,.212,.158,.055);
-  for(const s of [-1,1])box(g,i<2?cream:0x64331d,s*.112,.395,.188,.034,.145,.045,-s*.3);
-  ball(g,trim,0,.35,.237,.087,.059,.02);
-  ball(g,trim,.045,.356,.237,.038,.034,.018);
-  box(g,trim,0,.313,.237,.098,.009,.012);
-  box(g,cream,.15,.194,.192,.065,.162,.04,-.15);
- }
- if(i>=2){
-  box(g,gold,0,.263,.245,.066,.044,.016);
-  ball(g,i===2?0xd8a463:0x783e20,-.19,.208,.12,.143,.154,.145);
-  ball(g,gold,-.19,.21,.191,.049,.049,.012);
- }
- if(i>=3)box(g,gold,0,.13,.233,.297,.01,.012);
- if(i>=4){
-  const color=[0x582b19,0x466631,0xc65b20,0x192654,0x601643,0xffebbb][i-4];
-  const length=[.14,.19,.25,.32,.39,.43][i-4];
-  for(const s of [-1,1]){
-   ball(g,color,s*.17,.412,0,.205,.112,.34,-s*.24);
-   const x=s*(.17+length*.16);
-   ball(g,color,x,.405-length/2,-.145,.194,length,.17,s*.3);
-   ball(g,gold,s*.186,.385,.155,.14,.022,.035,-s*.28);
-   if(i>=7)for(let n=0;n<3;n++)ball(g,gold,s*(.23+n*.013),.32-n*.07,-.066,.023,.023,.023);
-  }
-  ball(g,gold,0,.423,.22,.075,.077,.03);
-  if(i===5)ball(g,0x80ad45,-.16,.304,.182,.038,.094,.03,-.45);
-  if(i===6)for(const x of [-.09,-.04])ball(g,0xff9800,x,.23,.262,.042,.065,.04);
-  if(i>=8)ball(g,0xff8022,0,.423,.24,.045,.059,.02);
-  if(i===9)for(const s of [-1,1])ball(g,0xfffadb,s*.013,.354,.253,.025,.042,.016,-s*.6);
- }
- return g;
-}
+const equipBrew=equipmentFor(kip,true);
+const noHiddenParts=new Set();
 function dress(){
  outfits.forEach((o,i)=>{o.visible=data.job===i;o.userData.hat.visible=i!==3&&o.visible});
- if(data.job!==3)return;
- const id=currentLook();
- if(!wardrobe.has(id))wardrobe.set(id,makeLook(id));
- wardrobe.forEach((g,i)=>g.visible=i===id);
+ const active=data.job===3;
+ const casting=combatMotion.showSkillProps();
+ equipBrew(active?[1,21,26,31,36,41,46][currentLook()-firstBrewLook]:0,noHiddenParts,casting);
 }
 
 const compass=$('radar').getContext('2d');
@@ -1160,7 +1182,11 @@ const combatMotion=(()=>{
   const hold=Math.min(dt,freeze);freeze-=hold;
   return dt-hold;
  }
- return {start,apply,reset,hurt,impact,react,advance};
+ function showSkillProps(){
+  if(!action)mug.visible=other.visible=dish.visible=false;
+  return !!action;
+ }
+ return {start,apply,reset,hurt,impact,react,advance,showSkillProps};
 })();
 
 // The two engraved plates are baked once per recipe, then counter-rotated in UV space.
@@ -1571,7 +1597,7 @@ function createBrewmaster(){
 
 // ui/actions.js
  function change(){paint();refreshBar();save();if(panel.open)render()}
- function openPage(i){
+ function openPage(i){if(trial)return;
   if(paused||!current)return;page=i;swap=-1;clear();paused=true;render();panel.showModal();panel.scrollTop=0;panel.querySelector("main").scrollTop=0;preview()
  }
  $('stats').onclick=()=>{view=0;openPage(0)};
@@ -1885,7 +1911,7 @@ recipes.forEach(([name,desc],n)=>{
  if(n===selectedRecipe)btn.click();
 });
 api.flush=()=>cafeLink.write(data,practice||!cover.hidden?cafeLink.energy():energy);
-function lobby(){
+function lobby(){if(trial&&cover.hidden&&world.group.parent){cafeLink.exit();return}
  if(cover.hidden&&!practice)save();practice=false;energy=cafeLink.energy();
  quitHazards();
  document.body.classList.remove('training');
@@ -1893,7 +1919,7 @@ function lobby(){
  $('modal').hidden=true;cover.hidden=false;
  document.body.classList.add('home');
 }
-function playLab(training){world.enter();if(!cover.hidden&&!practice)save();
+function playLab(training){if(trial&&training)return;world.enter();if(!cover.hidden&&!practice)save();
  skillAudio.enable();
  for(const a of sparks.splice(0))scene.remove(a.m);
  practice=training;rollCD=steam=stacks=shake=0;
@@ -2075,6 +2101,13 @@ function sampleFps(t){
  frames=0;sampleStart=t;
 }
 
+
+dress();
+if(trial){
+ $('studio').hidden=true;$('guildOpen').hidden=true;$('stats').hidden=true;
+ $('battle').textContent='BW01 · ฝึกสู้กับ Threadling';
+ $('lobbyScreen').querySelector('h1').textContent='Adventurer';
+}
 })();
  for(const name of ['resize','blur','keydown','keyup'])listen(name,e=>{
    window['on'+name]?.(e);

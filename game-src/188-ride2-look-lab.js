@@ -155,7 +155,7 @@ function init(RAIL2){try{
   function fade(fn,ms){fadeTarget=.95;setTimeout(()=>{try{fn();}catch(e){console.error('ride2',e);finish();}},ms||700);}
   function start(from,to,line,mins){if(RD||transit||VISIT)return false;const L=RAIL2[line];if(!L||!ST[from]||!ST[to])return false;
     const n=L.ids.length,i=L.ids.indexOf(from),j=L.ids.indexOf(to),steps=((j-i)%n+n)%n||n,stops=[];for(let s=1;s<=steps;s++)stops.push(L.ids[(i+s)%n]);
-    legFor(line);if(line==='BR')setTimeout(()=>{try{tripEnsure('r2'+to);if(to==='brk')tripEnsure('brk');}catch(e){}},3000);/* build the Brick Town maps while riding */RD={from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
+    legFor(line);if(line==='BR')setTimeout(()=>{try{tripEnsure('r2'+to);if(to==='brk')tripEnsure('brk');}catch(e){}},3000);/* build the Brick Town maps while riding */RD={bwOwner:S,from,to,line,mins,stops,leg:0,ph:'board',t:0,s:0,s0:0,s1:DL,last:now()};hideOverlays();lock();player.bike=false;player.carry=null;player.lying=false;
     if(typeof rideLog==='function')try{rideLog('train',to);}catch(e){}skipUI(true);
     /* step 1: at this station, if its train is at the platform */
     const S0=ST[from],tr=S0.trains&&S0.trains.find(o=>o.t.line===line&&o.v),here=(()=>{try{return zoneOf(player.x)===S0.z;}catch(e){return false;}})();
@@ -178,7 +178,7 @@ function init(RAIL2){try{
     fade(()=>{try{tripEnsure(D.z);}catch(e){}S.time+=R0.mins;RAIL2.ov[R0.to+R0.line]={t0:now()};S.seenZ=S.seenZ||{};S.seenZ[D.z]=1;
       if(RAIL2.ov[R0.from+R0.line]&&RAIL2.ov[R0.from+R0.line].board)delete RAIL2.ov[R0.from+R0.line];
       player.x=D.x-2+Math.random()*4;player.z=t.pz+(t.p2?.6:.4);if(player.mesh)player.mesh.visible=true;updateCamera(0,true);hideOverlays();
-      finish();toast(D.title+' · mind the gap!',2.2);save();});}
+      finish();BW01.arrived(R0.from,R0.to,R0.line,R0.bwOwner);toast(D.title+' · mind the gap!',2.2);save();});}
   function finish(){unsit();if(RD&&RD.zm0!=null)zm=RD.zm0;RD=null;skipUI(false);transit=false;fadeTarget=0;if(player.mesh)player.mesh.visible=true;}
   function loop(){raf=0;if(!RD)return;const tn=now(),dt=Math.min(.25,tn-RD.last);RD.last=tn;try{step(dt);}catch(e){console.error('ride2',e);finish();return;}if(RD)raf=requestAnimationFrame(loop);}
   function step(dt){if(RD.ending){unsit();lock();return;}
