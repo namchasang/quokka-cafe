@@ -30187,7 +30187,7 @@ if(WM2.on)(()=>{try{
   WM2.paint=!/[?&#]wmcards\b/.test(location.search+location.hash);
   const PW=1790,PH=2240,PIMG='art/scenes/world-map-painted.webp';
   const PT={brk:{l:[901,504],p:[1122,644]},outpost:{l:[234,717],p:[436,852]},cbd:{l:[1127,992],p:[935,1091]},air:{l:[1590,992],p:[1559,821]},
-    island:{l:[239,1205],p:[343,1423]},timber:{l:[1600,1377],p:[1559,1247]},sp:{l:[878,1522],p:[956,1403]},vp:{l:[1366,1522],p:[1268,1580]},
+    island:{l:[239,1205],p:[343,1423]},timber:{l:[1600,1377],p:[1559,1247]},sp:{l:[878,1522],p:[956,1403]},fern:{l:[1382,1541],p:[1346,1612]},/* Paul's new painting (16 Dec 2026) has Fern Falls where Victoria Park was */
     srp:{l:[1595,1905],p:[1590,1662]},freo:{l:[909,2046],p:[935,1766]}};
   function drawPaint(){const mods=T(()=>WREG.list(),[]).filter(m=>m&&isMain(m)&&PT[m.id]);const here=T(()=>WREG.here(),null);let hid=here&&here.id;if(hid&&!PT[hid])hid=up(hid);
     const P={};mods.forEach(m=>P[m.id]=PT[m.id].l);WM2.L={P,mods,paint:true};WM2.links=[];
@@ -30228,7 +30228,14 @@ if(WM2.on)(()=>{try{
       const p=WM2.L&&WM2.L.P[id];if(!p)return;const PM=!!WM2.L.paint,F=PM?2:1;const S2=stateOf(m),t=nm(m)+' · '+(S2.k==='open'?'Open':S2.k==='lock'?S2.t:'Soon'),w=(t.length*8.2+26)*F,svg=$w('wm2Svg');
       const old=svg.querySelector('#wm2Bub');if(old)old.remove();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='wm2Bub';g.setAttribute('transform','translate('+p[0]+','+(PM?p[1]-80:p[1]-SIZE(m)[1]/2-22)+')');
       g.innerHTML=`<rect x="${-w/2}" y="${-15*F}" width="${w}" height="${28*F}" rx="${14*F}" fill="#3a2a1e" opacity=".92"/><text y="0" text-anchor="middle" dominant-baseline="middle" font-size="${14*F}" font-weight="700" fill="#fff">${esc(t)}</text>`;
-      svg.appendChild(g);clearTimeout(WM2.bt);WM2.bt=setTimeout(()=>{try{g.remove();}catch(e){}},2200);WM2.sel=id;return;}const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
+      svg.appendChild(g);clearTimeout(WM2.bt);WM2.bt=setTimeout(()=>{try{g.remove();}catch(e){}},2200);WM2.sel=id;
+      /* Fern Falls: tap to travel once Kip has walked in (Paul, 16 Dec 2026: 'ให้กดเพื่อเดินทางไปได้'), free like Postie Ken's trip; GMs go anywhere (below) */
+      if(id==='fern'&&window.__FERN&&__FERN.travel){clearTimeout(WM2.bt);g.remove();const ok=__FERN.canTravel();
+        const bx=document.createElementNS('http://www.w3.org/2000/svg','g');bx.id='wm2Bub';bx.setAttribute('transform','translate('+p[0]+','+(p[1]-90)+')');
+        bx.innerHTML=`<rect x="-230" y="-52" width="460" height="104" rx="30" fill="#3a2a1e" opacity=".94"/><text y="-14" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">Fern Falls · adventurers' pub</text><g class="fgo" style="cursor:pointer"><rect x="-190" y="6" width="380" height="34" rx="17" fill="${ok?'#e8a93a':'#7a7064'}"/><text y="24" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="${ok?'#3a2410':'#ddd'}">${ok?'Travel here · free':'Walk east from Salt Lake first'}</text></g>`;
+        svg.appendChild(bx);const b=bx.querySelector('.fgo');b.addEventListener('click',e=>{e.stopPropagation();if(!ok){try{toast('Walk east from Salt Lake to find Fern Falls first',2.4);}catch(x){}return;}try{WM2.close(false);}catch(x){}try{hideOverlays();}catch(x){}__FERN.travel();});
+        WM2.bt=setTimeout(()=>{try{bx.remove();}catch(e){}},6000);return;}
+      return;}const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
     const kind={town:'Town',station:'Train station',submap:'Inside',stop:'Place'}[m.kind]||'Place';
     const gs=T(()=>WREG.gates(id),[]).map(g=>{const t=WREG.get(g.to)||WREG.byZone(g.to);const ic={ferry:'⛴',train:'🚆',gate:'🚪',shuttle:'🚌',road:'🚐',door:'🚪',edge:'🥾'}[g.kind]||'•';
       return`<li>${ic} ${esc(g.label||'')}${t?' → '+esc(nm(t)):''}${t&&!T(()=>WREG.open(t.id),false)?' <span style="opacity:.6">(closed)</span>':''}</li>`;}).join('');
@@ -31234,6 +31241,11 @@ if(FERN.on)(()=>{try{
       say1('Kip','Clean sheets, a soft pillow and the sound of the falls. Full of beans again!');},1600);}
   /* the sky gulls that circle Kip stay outside the pub */
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);
+  /* travel from the world map (free once Kip has walked in; GMs always) */
+  FERN.canTravel=()=>{try{return !!(S.edgeOpen&&S.edgeOpen.fern)||EDGES.gm();}catch(e){return false;}};
+  FERN.travel=()=>{if(!FERN.canTravel()||transit)return;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show('fern',9000,true);}catch(e){}
+    transit=true;fadeTarget=.95;setTimeout(()=>{try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;player.bike=false;player.carry=null;player.lying=false;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}
+      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ.fern=1;try{save();}catch(e){}try{window.__SCENES&&__SCENES.hide&&__SCENES.hide(1400);}catch(e){}}catch(e){console.warn('fern travel',e);}fadeTarget=0;transit=false;toast('🍺 Fern Falls',2);},800);};
   FERN.bar=bar;FERN.rest=rest;FERN.board=board;FERN.job=job;
   /* Postie Ken: a post box in Fern Falls, and the trip here is free once Kip has walked in */
   try{if(window.__POSTIE&&!__POSTIE.TOWNS.includes('fern'))__POSTIE.TOWNS.push('fern');}catch(e){}

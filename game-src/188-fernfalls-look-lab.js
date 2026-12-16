@@ -255,6 +255,11 @@ if(FERN.on)(()=>{try{
       say1('Kip','Clean sheets, a soft pillow and the sound of the falls. Full of beans again!');},1600);}
   /* the sky gulls that circle Kip stay outside the pub */
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);
+  /* travel from the world map (free once Kip has walked in; GMs always) */
+  FERN.canTravel=()=>{try{return !!(S.edgeOpen&&S.edgeOpen.fern)||EDGES.gm();}catch(e){return false;}};
+  FERN.travel=()=>{if(!FERN.canTravel()||transit)return;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show('fern',9000,true);}catch(e){}
+    transit=true;fadeTarget=.95;setTimeout(()=>{try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;player.bike=false;player.carry=null;player.lying=false;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}
+      S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ.fern=1;try{save();}catch(e){}try{window.__SCENES&&__SCENES.hide&&__SCENES.hide(1400);}catch(e){}}catch(e){console.warn('fern travel',e);}fadeTarget=0;transit=false;toast('🍺 Fern Falls',2);},800);};
   FERN.bar=bar;FERN.rest=rest;FERN.board=board;FERN.job=job;
   /* Postie Ken: a post box in Fern Falls, and the trip here is free once Kip has walked in */
   try{if(window.__POSTIE&&!__POSTIE.TOWNS.includes('fern'))__POSTIE.TOWNS.push('fern');}catch(e){}

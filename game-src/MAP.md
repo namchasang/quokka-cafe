@@ -293,20 +293,20 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cer2-look-lab.js | 29492-29642 | 21 | CER2_LIVE |
 | 188-roadtrip-look-lab.js | 29643-29998 | 53 | ROADTRIP_LIVE |
 | 188-perthdense-look-lab.js | 29999-30073 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 30074-30266 | 26 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 30267-30362 | 12 | POSTIE |
-| 188-hidehud.js | 30363-30394 | 3 | HIDEHUD |
-| 188-daily-gift.js | 30395-30487 | 10 | DAILY_LIVE |
-| 188-timbertown-look-lab.js | 30488-30979 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-fernfalls-look-lab.js | 30980-31241 | 37 | FERN_LIVE, FERN |
-| 188-serpentine-quests.js | 31242-31390 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 31391-31468 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 31469-31514 | 6 |  |
-| 188-campbbq.js | 31515-31563 | 6 |  |
-| 188-kookaburra.js | 31564-31688 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 31689-31710 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 31711-31771 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 31772-31938 | 23 | COZY_LIVE, COZY |
-| 188-treesee.js | 31939-31950 | 0 |  |
-| 188-zz-collide-perf.js | 31951-32004 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32005-32017 | 2 | SHOT |
+| 188-worldmap2-look-lab.js | 30074-30273 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 30274-30369 | 12 | POSTIE |
+| 188-hidehud.js | 30370-30401 | 3 | HIDEHUD |
+| 188-daily-gift.js | 30402-30494 | 10 | DAILY_LIVE |
+| 188-timbertown-look-lab.js | 30495-30986 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-fernfalls-look-lab.js | 30987-31253 | 38 | FERN_LIVE, FERN |
+| 188-serpentine-quests.js | 31254-31402 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 31403-31480 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 31481-31526 | 6 |  |
+| 188-campbbq.js | 31527-31575 | 6 |  |
+| 188-kookaburra.js | 31576-31700 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 31701-31722 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 31723-31783 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 31784-31950 | 23 | COZY_LIVE, COZY |
+| 188-treesee.js | 31951-31962 | 0 |  |
+| 188-zz-collide-perf.js | 31963-32016 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32017-32029 | 2 | SHOT |
