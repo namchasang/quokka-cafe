@@ -28218,6 +28218,24 @@ if(EDGES.on)(()=>{try{
   /* ================= the small-map builder ================= */
   /* a map that is not live (and no Look Lab): a do-nothing stand-in, so the blocks after it run unchanged */
   const STUB=new Proxy(function(){},{get:(t,p)=>p==='CX'?0:p===Symbol.toPrimitive?(()=>0):STUB,apply:()=>STUB,set:()=>true});
+  // Load peaceful visitors on these five trails only.
+  const visitorMaps=new Set(['tgorge','tlow','sjar','sscarp','sdam']);
+  let visitorsLoading=false,visitorRetry=0;
+  function visitors(C,dt){
+    if(!visitorMaps.has(C.k))return;
+    if(window.TimberVisitors){window.TimberVisitors(C,dt,player);return}
+    if(visitorsLoading||performance.now()<visitorRetry)return;
+    visitorsLoading=true;
+    const load=(name,next)=>{
+      const script=document.createElement('script');
+      script.src='lib/models/timber-visitors/'+name+'.js?v=2';
+      script.onload=()=>{script.remove();next()};
+      script.onerror=()=>{script.remove();visitorsLoading=false;visitorRetry=performance.now()+15000};
+      document.head.appendChild(script)
+    };
+    const start=()=>load('wildlife',()=>{visitorsLoading=false});
+    if(window.TimberVisitorModels)start();else load('models',start)
+  }
   EDGEMAP.make=function(d){if(!EDGES.ok(d.id)){EDGES.off[d.id]=1;return STUB;}const k=d.id,CX=d.cx,CZ=0,H=d.half||50,WL=d.sea?(d.WL==null?-1.4:d.WL):-40;
     const T=TRIPS[k]={x1:CX-H,x2:CX+H,z1:-H,z2:H,tour:null,name:d.title,title:d.title,bg:d.bg||'#7a8a5a',note:d.note||'Follow the signposts to walk on to the next place.'};
     const G=new THREE.Group();G.name='trip_'+k;G.visible=false;scene.add(G);T.G=G;
@@ -28274,7 +28292,9 @@ if(EDGES.on)(()=>{try{
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       K.tick=(dt)=>{const t=performance.now()/1000,nt=typeof NIGHT!=='undefined'?NIGHT:0;
         try{C.I&&C.I.update(t,camTarget.x-CX,camTarget.z-CZ,{push:[player.x-CX,player.z-CZ],reveal:[player.x-CX,player.z-CZ,2.6],night:nt});}catch(e){}
-        try{if(C.V&&C.V.update){C.V.night=nt;C.V.update(t,dt||.016);}}catch(e){}try{C.P&&(C.P.night=nt,C.P.update&&C.P.update(t));}catch(e){}try{d.tick&&d.tick(dt||.016,t,C,nt);}catch(e){}};
+        try{if(C.V&&C.V.update){C.V.night=nt;C.V.update(t,dt||.016);}}catch(e){}try{C.P&&(C.P.night=nt,C.P.update&&C.P.update(t));}catch(e){}
+        try{visitors(C,dt||.016)}catch(err){if(!C.visitorError)console.warn('Trail visitors',err);C.visitorError=true}
+        try{d.tick&&d.tick(dt||.016,t,C,nt);}catch(e){}};
       K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide|^Ferry/.test(TT[i].label||''))TT.splice(i,1);try{d.targets&&d.targets(TT,C);}catch(e){}};
       console.log('EDGEMAP built '+k);};
     return C;};
