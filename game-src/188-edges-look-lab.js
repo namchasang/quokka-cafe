@@ -36,7 +36,7 @@ if(EDGES.on)(()=>{try{
     visitorsLoading=true;
     const load=(name,next)=>{
       const script=document.createElement('script');
-      script.src='lib/models/timber-visitors/'+name+'.js?v=2';
+      script.src='lib/models/timber-visitors/'+name+'.js?v='+(name==='wildlife'?3:2);
       script.onload=()=>{script.remove();next()};
       script.onerror=()=>{script.remove();visitorsLoading=false;visitorRetry=performance.now()+15000};
       document.head.appendChild(script)
