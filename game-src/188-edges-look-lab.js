@@ -169,7 +169,9 @@ if(EDGES.on)(()=>{try{
   /* EDGES.gated[id]=1: a map that waits for its opening quest even before it is in EDGES_LIVE_IDS (Fremantle group, Look Lab).
      ?edgelock keeps quest locks on inside the Look Lab, so the opening quests can be played there (GM accounts still walk everywhere). */
   EDGES.gated={};EDGES.labLock=/[?&#]edgelock\b/.test(location.search+location.hash);
-  EDGES.opened=id=>(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
+  /* maps with no opening quest (Paul, 16 Dec 2026: 'ปลดให้ brick town เดินไป lake salt ทางขวาของ map ได้เลยโดยไม่ต้องทำเควส') */
+  EDGES.free={bsalt:1};
+  EDGES.opened=id=>!!EDGES.free[id]||(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
   EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town',freo:'the shopkeepers of Fremantle'};
   /* a gate is shut when it leads into a quest-locked map that is not open yet; the way back to the parent town is never shut */
