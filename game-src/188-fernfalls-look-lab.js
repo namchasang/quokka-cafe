@@ -104,6 +104,62 @@ if(FERN.on)(()=>{try{
       root.add(mesh);
     }
   }
+  // These two offline exports have one indexed primitive each, with occlusion
+  // baked into the vertex colours. The existing building remains fully playable.
+  const assets=new Map(),detail=FERN.detail={status:{}};
+  const hasDetail=()=>gq()>0&&!/[?&]fernLite\b/.test(location.search);
+  function model(name){
+    if(assets.has(name))return assets.get(name);
+    detail.status[name]='loading';
+    const promise=fetch('game-src/fern-assets/'+name+'.glb',{priority:'low'}).then(r=>{
+      if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();
+    }).then(data=>{
+      const v=new DataView(data),u=i=>v.getUint32(i,true),size=u(12);
+      if(u(0)!==0x46546c67||u(4)!==2||u(8)!==data.byteLength||u(24+size)!==0x004e4942)throw Error('Invalid model');
+      const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,size)));
+      const primitive=doc.meshes[0].primitives[0],geo=new THREE.BufferGeometry();
+      function attr(i,Type,n){
+        const a=doc.accessors[i],b=doc.bufferViews[a.bufferView];
+        const array=new Type(data,28+size+(b.byteOffset||0)+(a.byteOffset||0),n*a.count);
+        return new THREE.BufferAttribute(array,n,!!a.normalized);
+      }
+      const a=primitive.attributes;
+      geo.setAttribute('position',attr(a.POSITION,Float32Array,3));
+      geo.setAttribute('normal',attr(a.NORMAL,Float32Array,3));
+      geo.setAttribute('color',attr(a.COLOR_0,Uint8Array,4));
+      geo.setIndex(attr(primitive.indices,Uint16Array,1));geo.computeBoundingSphere();
+      detail.status[name]='ready';return geo;
+    }).catch(err=>{assets.delete(name);detail.status[name]='fallback';console.warn('Fern detail',name,err);return null;});
+    assets.set(name,promise);return promise;
+  }
+  function addModel(root,name){
+    if(!hasDetail())return;
+    model(name).then(geo=>{
+      if(!geo)return;
+      const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));
+      mesh.name=name;mesh.__pxSkip=mesh.__islKeep=1;mesh.receiveShadow=true;
+      // The base shell already supplies the shadow silhouette.
+      root.add(mesh);detail.status[name]='visible';
+      if(name==='verandah'){FERN.C.verandah=mesh;FERN.C.nearSq=gq()===2?1156:324;}
+    });
+  }
+  // One batch of soft light halos. Follow the actual cinematic switch, even
+  // when the user changes the setting without leaving the hall.
+  function lampGlow(root,area){
+    if(!gq()||!area.lamps?.length)return;
+    const geom=new THREE.BufferGeometry();
+    geom.setAttribute('position',new THREE.Float32BufferAttribute(area.lamps,3));
+    const mat=new THREE.PointsMaterial({map:area.lampMap,color:0xffac46,size:4.8,transparent:true,
+      depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
+    const points=new THREE.Points(geom,mat);points.__pxSkip=points.__islKeep=1;
+    root.add(points);area.halos=points;
+  }
+  function updateGlow(area,n,indoor){
+    if(!area.halos)return;
+    const enabled=window.__COZY?.is?.('glow');
+    area.halos.visible=!!enabled;
+    if(enabled)area.halos.material.opacity=(indoor ? .62 : .48)+.36*n;
+  }
   const surfaces=new Map();
   function joinery(R,C){
     const honey='#e4ab51',oak='#70391e',cream='#fff0cf',iron='#442a23',leaf='#35663b';
@@ -156,6 +212,7 @@ if(FERN.on)(()=>{try{
       C.plane(R,w,d,mat,x,y,z);
     }
     function lantern(x,y,z,top){
+      C.lampMap=haze;(C.lamps||(C.lamps=[])).push(x,y,z);
       Y(x,(top+y+.35)/2,z,.029,top-y-.35,iron);
       Y(x,y+.32,z,.08,.2,iron,.35);Y(x,y,z,.254,.47,glow,.19);Y(x,y-.26,z,.24,.09,iron);
       for(const s of [-1,1])for(const t of [-1,1])beam([x+s*.175,y+.24,z+t*.175],[x+s*.135,y-.24,z+t*.135],.034,iron);
@@ -285,6 +342,11 @@ if(FERN.on)(()=>{try{
           g.beginPath();g.arc(0,42,32,0,Math.PI);g.fillStyle='#f9c553';g.fill();g.strokeRect(29,46,13,13);g.fillRect(-39,78,78,5);
         });
         batch();
+        lampGlow(trim,C);addModel(trim,'verandah');
+        if(hasDetail()&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||'')){
+          const warm=()=>model('grand-hall');
+          if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4500});else setTimeout(warm,1200);
+        }
       }
       /* the cliff: grey rock faces with moss on top, two stacks either side of the fall, boulders round the pool */
       const RK=[];for(let x=-48;x<=48;x+=2.6){if(x>RAMP[0]-1&&x<RAMP[1]+1)continue;if(Math.abs(x-FALL.x)<FALL.w/2+.6)continue;const c=zc(x),sy=3.2+r()*1.2;RK.push({x:x+r()*.8,z:c-1.2-r()*.6,y:sy*.8+(Math.abs(x-FALL.x)<10?-.6:0),sx:1.8+r()*.8,sy,sz:1.6+r()*.6,ry:r()*3,rx:(r()-.5)*.3});}
@@ -333,9 +395,11 @@ if(FERN.on)(()=>{try{
       (C.FOAM||[]).forEach((f,i)=>{f.rotation.z+=dt*(.15+i*.1)*(i%2?-1:1);f.material.opacity=(.75-i*.18)*(1-n*.5)+Math.sin(t*3+i)*.06;});
       (C.MIST||[]).forEach(s=>{const u=s.userData;s.position.y=WL+.6+((t*.35+u.p)%2.4);s.position.x=u.x+Math.sin(t*.7+u.p)*.4;s.material.opacity=.42*(1-((t*.35+u.p)%2.4)/2.4)*(1-n*.6);});
       try{C.KIT&&C.KIT.tick(dt,{dark:n,wind:.4});}catch(e){}if(C.DOORL)C.DOORL.intensity=.35*n;
+      updateGlow(C,n,false);
       if(C.trim){
         const r=C.trimRange,dx=player.x-CX,dz=player.z-PUB.z;
         C.trim.visible=dx*dx+dz*dz<r*r;
+        if(C.verandah)C.verandah.visible=dx*dx+dz*dz<C.nearSq;
       }
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
       if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');setTimeout(()=>{try{toast('🍺 Fern Falls found! Postie Ken can bring you here for free.',4);}catch(e){}},1600);}},
@@ -489,7 +553,7 @@ if(FERN.on)(()=>{try{
         P.bx(R,.5,3.2,bz2-bz1+1,'#6a3e22',X1+.5,1.6,(bz1+bz2)/2);const bcol=['#3a6a3a','#8a3a2a','#c8a040','#2a4a6a','#e8e0c8','#5a2a4a'];
         for(let sh=0;sh<3;sh++){P.bx(R,.6,.06,bz2-bz1+.8,'#5a3418',X1+.7,.9+sh*.9,(bz1+bz2)/2);for(let z=bz1;z<bz2;z+=.34)P.cy(R,.07,.32+((z*7|0)%3)*.06,bcol[((z*13|0)+sh+120)%6],X1+.72,1.1+sh*.9,z);}
         P.solid(X1,bz1-.5,X1+1,bz2+.5);
-        sign(R,3,1.3,(x,w,h)=>{x.fillStyle='#5a3a22';x.fillRect(0,0,w,h);x.fillStyle='#2a3a32';x.fillRect(12,12,w-24,h-24);x.fillStyle='#f4ecd8';x.textAlign='center';x.font='italic 56px Georgia';x.fillText('Quokka Cafe’s',w/2,h*.43,w-36);x.font='bold 48px Georgia';x.fillText('Adventurer Pub',w/2,h*.78,w-36);},X1+1.08,2.18,(bz1+bz2)/2,Math.PI/2);
+        sign(R,3,1.3,(x,w,h)=>{x.fillStyle='#5a3a22';x.fillRect(0,0,w,h);x.fillStyle='#2a3a32';x.fillRect(12,12,w-24,h-24);x.fillStyle='#f4ecd8';x.textAlign='center';x.font='italic 56px Georgia';x.fillText('Quokka Cafe’s',w/2,h*.43,w-36);x.font='bold 48px Georgia';x.fillText('Adventurer Pub',w/2,h*.78,w-36);},X1+1.31,2.18,(bz1+bz2)/2,Math.PI/2);
         deco(R,'flags',-9,-1,Math.PI/2);deco(R,'lights',-6,0,Math.PI/2);}
       /* tables in the hall */
       [[-4.5,4.5],[3,6.2],[-5,-2.5],[1.5,-1]].forEach(([x,z],i)=>{deco(R,'bistro',x,z,i*.7,'#6a3e22');P.solid(x-.6,z-.6,x+.6,z+.6);});
@@ -509,7 +573,7 @@ if(FERN.on)(()=>{try{
         /* rooms: a partition, two beds, chests, lamps, a framed ship, the rest sign */
         P.bx(R,MEZ.x2-MEZ.x1-2.2,2.4,.14,'#e9dcc0',(MEZ.x2+MEZ.x1+2.2)/2,MEZ.y+1.2,-4.5);P.solid(MEZ.x1+2.2,-4.6,MEZ.x2,-4.4);
         FERN.BEDS.forEach(({x,z})=>{const c='#2f7a7a';deco(R,'ttbed',x-PX,z,-Math.PI/2,c,MEZ.y);deco(R,'ttchest',11.3,z,-Math.PI/2,'#8a5a32',MEZ.y);deco(R,'flamp',14,z-1.7,0,null,MEZ.y);P.solid(12,z-1.2,15,z+1.2);});
-        sign(R,2.6,1.2,(x,w,h)=>{x.fillStyle='#e8d6a8';x.fillRect(0,0,w,h);x.strokeStyle='#8a5a32';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#3a2414';x.textAlign='center';x.font='bold 52px Georgia';x.fillText('Rest · 20 coins',w/2,h*.45,w-30);x.font='38px Georgia';x.fillText('Full HP + Stamina ♥',w/2,h*.8,w-30);},X2-.62,MEZ.y+3,-4.6,-Math.PI/2);}
+        sign(R,2.6,1.2,(x,w,h)=>{x.fillStyle='#e8d6a8';x.fillRect(0,0,w,h);x.strokeStyle='#8a5a32';x.lineWidth=10;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#3a2414';x.textAlign='center';x.font='bold 52px Georgia';x.fillText('Rest · 20 coins',w/2,h*.45,w-30);x.font='38px Georgia';x.fillText('Full HP + Stamina ♥',w/2,h*.8,w-30);},X2-.62,MEZ.y+3,-3.72,-Math.PI/2);}
       /* the staircase: real steps (each its own deck height), cream balusters, brass newel caps */
       for(let i=0;i<NST;i++){const z2=ST.z2-i*(ST.z2-ST.z1)/NST,z1=z2-(ST.z2-ST.z1)/NST,y=(i+1)*MEZ.y/NST;P.deck(ST.x1,z1,ST.x2,z2,y);P.bx(R,ST.x2-ST.x1,y,z2-z1,'#8a5430',(ST.x1+ST.x2)/2,y/2,(z1+z2)/2);P.bx(R,ST.x2-ST.x1+.06,.05,z2-z1+.04,'#a86a3a',(ST.x1+ST.x2)/2,y+.02,(z1+z2)/2);}
       [ST.x1-.1,ST.x2+.1].forEach(x=>{for(let i=0;i<=NST;i++){const z=ST.z2-i*(ST.z2-ST.z1)/NST,y=i*MEZ.y/NST;const p=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),L('#f4efe2'));p.position.set(x,y+.45,z);R.add(p);}
@@ -530,6 +594,7 @@ if(FERN.on)(()=>{try{
       batch();
       // The furniture is static. The guests are added afterwards.
       for(const child of R.children)if(child.isGroup)packHotel(child);
+      lampGlow(R,P);addModel(R,'grand-hall');
       /* warm lights */try{[[-6,4.6,2],[2,4.6,-3],[11.5,5.6,-4]].forEach(([x,y,z])=>{const l=new THREE.PointLight(0xffc488,.3,16,2);l.position.set(x,y,z);R.add(l);});}catch(e){}
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       /* people: Barkeep Moss (quokka) behind the bar, adventurers round the tables */
@@ -539,7 +604,7 @@ if(FERN.on)(()=>{try{
       try{P.npc(R,'remy',{name:'Adventurer',prop:'cup',hat:{k:'bucket',c:'#6a7a3a',b:'#4a5a2a'},acc:{scarf:'#3a6a3a'}},4.2,7.2,-Math.PI*.7);}catch(e){}
       try{P.npc(R,'hoot',{name:'Adventurer',prop:'lantern'},MEZ.x1-3.6,-8.2,Math.PI*.6);}catch(e){}},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
-      if(P.WIN){const n=nt();if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
+      if(P.WIN){const n=nt();updateGlow(P,n,true);if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
       TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:board});
@@ -575,6 +640,7 @@ if(FERN.on)(()=>{try{
   /* travel from the world map (free once Kip has walked in; GMs always) */
   FERN.canTravel=()=>{try{return EDGES.gm()||(FERN_LIVE&&!!(S.edgeOpen&&S.edgeOpen.fern));}catch(e){return false;}};
   FERN.travel=()=>{if(!FERN.canTravel()||transit)return;
+    if(hasDetail())model('verandah');
     const cold=!TRIPS.fern.built&&window.__SCENES?.on;
     if(cold)setTimeout(()=>{if(transit&&!TRIPS.fern.built)__SCENES.show('fern',12000,false,'art/scenes/serpentine.webp','Fern Falls');},320);
     transit=true;fadeTarget=.95;setTimeout(()=>{try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;player.bike=false;player.carry=null;player.lying=false;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}
