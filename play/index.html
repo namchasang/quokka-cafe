@@ -28304,7 +28304,7 @@ if(EDGES.on)(()=>{try{
   /* walking onto a gate takes Kip through (armed only after he has stepped away from the gate he arrived at) */
   function go(g){if(EDGES.lockFn){let m=null;try{m=EDGES.lockFn(g);}catch(e){}if(m){toast(m,3);g.armed=false;return;}}const p=g.peer;try{tripEnsure(p.k);}catch(e){}if(!place(p)){toast('That way is not open yet.',2);return;}
     transit=true;fadeTarget=.95;toast('→ '+g.label,1.6);
-    setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.bike=false;player.carry=null;player.lying=false;player.x=sx;player.z=sz;
+    setTimeout(()=>{const [dx,dz]=SIDE[p.side];let sx=p.at[0]-dx*3.2,sz=p.at[1]-dz*3.2;if(!TRIPS[p.k])try{const f=freeNear(sx,sz);sx=f[0];sz=f[1];}catch(e){}player.carry=null;player.lying=false;player.x=sx;player.z=sz;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(sx)));/* Paul, 16 Dec 2026: keep riding (V) from map to map */
       try{player.mesh.position.set(sx,groundY(sx,sz),sz);}catch(e){}p.armed=false;updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;S.seenZ=S.seenZ||{};S.seenZ[p.k]=1;try{save();}catch(e){}},750);}
   EDGES.go=go;
   /* Live but locked (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแต่ยัง lock ได้ไม๊ ถ้าไม่ทำเควสจะเดินไปไม่ได้'): a live edge map stays shut from its parent town
@@ -28331,7 +28331,7 @@ if(EDGES.on)(()=>{try{
   EDGES.door=function(a,pos,b,o){o=o||{};if(EDGES.off[a]||EDGES.off[b])return null;const D={a,pos,b,in:o.in||('🚪 Enter '+nameOf(b)),out:o.out||('🚪 Back out to '+nameOf(a)),bPos:o.bPos||null};EDGES.doors.push(D);
     try{if(window.__WORLD){__WORLD.addGate(a,{id:'door-'+b,kind:'door',label:D.in,to:b});__WORLD.addGate(b,{id:'door-'+a,kind:'door',label:D.out,to:a});}}catch(e){}return D;};
   function hop(x,z,msg,k){transit=true;fadeTarget=.95;setTimeout(()=>{try{if(k)tripEnsure(k);}catch(e){}let X=x,Z=z;if(!k||!TRIPS[k])try{const f=freeNear(x,z);X=f[0];Z=f[1];}catch(e){}
-      player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2);S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;try{save();}catch(e){}},700);}
+      player.carry=null;player.lying=false;player.x=X;player.z=Z;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(X)));try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2);S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;try{save();}catch(e){}},700);}
   EDGES.hop=hop;
   {const _b2=buildTargets;buildTargets=function(){const TT=_b2.apply(this,arguments);try{const z=zoneOf(player.x);EDGES.doors.forEach(D=>{
       if(D.a===z&&Math.hypot(player.x-D.pos[0],player.z-D.pos[1])<8)TT.push({x:D.pos[0],z:D.pos[1],r:1.8,label:(()=>{let m=null;try{m=EDGES.lockFn&&EDGES.lockFn({k:D.a,to:D.b,label:nameOf(D.b)});}catch(e){}return m?D.in.replace(/^\S+/,'🔒'):D.in;})(),act:()=>{let m=null;try{m=EDGES.lockFn&&EDGES.lockFn({k:D.a,to:D.b,label:nameOf(D.b)});}catch(e){}if(m){toast(m,3);return;}try{tripEnsure(D.b);}catch(e){}const T=TRIPS[D.b];const a=D.bPos||(T&&T.K&&T.K.arrive);if(a)hop(a[0],a[1],nameOf(D.b),D.b);}});
@@ -30334,7 +30334,7 @@ if(POSTIE.on){
       let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
       else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];}
       else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
-      player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
+      player.carry=null;player.lying=false;player.x=X;player.z=Z;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(X)));try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
       S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
     fadeTarget=0;transit=false;toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},900);}
   POSTIE.go=go;POSTIE.canGo=canGo;

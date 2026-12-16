@@ -76,7 +76,7 @@ if(POSTIE.on){
       let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
       else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];}
       else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
-      player.bike=false;player.carry=null;player.lying=false;player.x=X;player.z=Z;try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
+      player.carry=null;player.lying=false;player.x=X;player.z=Z;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(X)));try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
       S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
     fadeTarget=0;transit=false;toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},900);}
   POSTIE.go=go;POSTIE.canGo=canGo;
