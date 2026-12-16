@@ -10,8 +10,11 @@ if(POSTIE.on){
   const T=(f,d)=>{try{return f();}catch(e){return d;}};
   const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
   /* is this town open for this player right now (never the one Kip is in) */
+  /* the trip to Fern Falls is free (Paul, 16 Dec 2026: 'postie ken เดินทางมา fern falls ได้ฟรี') */
+  const fareOf=t=>t==='fern'?0:POSTIE.fare;POSTIE.fareOf=fareOf;
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
-    if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false)))return false;
+    if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false))&&!(id==='fern'&&T(()=>EDGES.ok('fern'),false)))return false;
+    /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
     /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
@@ -58,15 +61,15 @@ if(POSTIE.on){
   function close(){const o=document.getElementById('postOv');if(o)o.remove();if(overlay==='postie')overlay=null;}
   function open(){const here=zoneOf(player.x);S.postie=S.postie||{};
     const first=!S.postie.met;S.postie.met=1;
-    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))));
+    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))||(t==='fern'&&T(()=>EDGES.ok('fern'),false))));
       const o=document.createElement('div');o.id='postOv';o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.35)';
-      const rows=list.map(t=>{const ok=canGo(t);return`<button type="button" data-t="${t}" ${ok?'':'disabled'} style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:10px 12px;border:0;border-radius:12px;font:700 14px system-ui;cursor:${ok?'pointer':'default'};background:${ok?'#fbe7b8':'#e8e0d0'};color:${ok?'#3a2410':'#8a7a6a'}"><span>${ok?'📮':'🔒'} ${nameOf(t)}</span><span>${ok?POSTIE.fare+' coins':'not open yet'}</span></button>`;}).join('');
+      const rows=list.map(t=>{const ok=canGo(t);return`<button type="button" data-t="${t}" ${ok?'':'disabled'} style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:10px 12px;border:0;border-radius:12px;font:700 14px system-ui;cursor:${ok?'pointer':'default'};background:${ok?'#fbe7b8':'#e8e0d0'};color:${ok?'#3a2410':'#8a7a6a'}"><span>${ok?'📮':'🔒'} ${nameOf(t)}</span><span>${ok?(fareOf(t)?fareOf(t)+' coins':'free'):'not open yet'}</span></button>`;}).join('');
       o.innerHTML=`<div style="width:min(360px,92vw);background:#fbf4e4;border:3px solid #8a5a32;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px #0006;font:14px system-ui;color:#3a2614">
         <div style="font:800 17px system-ui;margin-bottom:2px">📮 ${POSTIE.name} · Post Run</div>
         <div style="opacity:.8;margin-bottom:6px">Hop on my mail run to another town. ${POSTIE.fare} coins a trip · you have ${S.coins} coins.</div>${rows||'<div>No other town is open yet.</div>'}
         <button type="button" id="postX" style="margin-top:8px;width:100%;padding:9px;border:0;border-radius:12px;background:#c8b08a;color:#3a2410;font:700 14px system-ui;cursor:pointer">Maybe later</button></div>`;
       document.body.appendChild(o);o.querySelector('#postX').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close();});
-      o.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(!canGo(t))return;if(!pay(POSTIE.fare))return;close();go(t);});};
+      o.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(!canGo(t))return;if(fareOf(t)&&!pay(fareOf(t)))return;close();go(t);});};
     if(first)say([{who:POSTIE.name,text:'G’day! Ken’s the name, post’s the game. I run the mail between every town that’s open to you.'},
       {who:POSTIE.name,text:'For '+POSTIE.fare+' coins you can ride along with the mailbags and be there in a jiffy. Where to?'}],show);else show();}
   POSTIE.open=open;

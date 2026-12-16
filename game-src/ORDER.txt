@@ -274,6 +274,7 @@
 188-outpost-look-lab.js
 188-world-registry.js
 188-timber-flag.js
+188-fern-flag.js
 188-edges-look-lab.js
 188-outpost-quest.js
 188-outpost-quests2.js
@@ -290,6 +291,7 @@
 188-hidehud.js
 188-daily-gift.js
 188-timbertown-look-lab.js
+188-fernfalls-look-lab.js
 188-serpentine-quests.js
 188-camper.js
 188-campshop.js
