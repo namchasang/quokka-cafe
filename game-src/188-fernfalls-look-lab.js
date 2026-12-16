@@ -491,6 +491,75 @@ FERN.authorize=async function(user,gm){
     if(!portraits.has(k))portraits.set(k,new THREE.TextureLoader().load('art/jobs/kip-job-'+k+'.webp',undefined,()=>portraits.delete(k)));
     return portraits.get(k);
   }
+  // Guests use the animal cast's seated pose and its existing 20 Hz clock.
+  function pubGuests(R,P,q){
+    const uniforms={
+      guardian:['#283e71','#edb749','captain','#3a67ad'],
+      ranger:['#396338','#bcd258','ranger','#986036'],
+      tidemage:['#116779','#e5dbad','bandana','#62d9db'],
+      brewmaster:['#922e32','#ffc865','beanie','#ffeac0']
+    };
+    const bag=[],fabric=new THREE.MeshLambertMaterial({vertexColors:true});
+    function drawJob(){
+      if(!bag.length)bag.push(...Object.keys(uniforms));
+      return bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+    }
+    function guest(base,x,z,yaw,seat,route){
+      const job=drawJob();
+      const [coat,trim,k,scarf]=uniforms[job];
+      const a=P.npc(R,base,{name:job,prop:seat?'cup':null,hat:{k,c:coat,b:trim},
+        acc:{vest:coat,vestTrim:trim,scarf,vestPat:job==='ranger'?'ranger':'coat',belt:'#633921'},
+        cloth:{shirt:coat,trim}},x,z,yaw);
+      if(!a)return;
+      const root=a.root,update=a.update,phase=P.npcs.length*2.73;
+      model('guest-'+job).then(geo=>{
+        if(!geo)return;
+        const coatMesh=new THREE.Mesh(geo,fabric),h=a.spec.ah;
+        const bird=a.hipY>h*.22,turtle=a.hipY<h*.18;
+        const width=h*(turtle?.24:.17)*(a.spec.wide||1);
+        coatMesh.scale.set(width,h*(turtle?.42:.38),width*(bird?1.08:.96));
+        coatMesh.name='Uniform '+job;coatMesh.__pxSkip=coatMesh.__islKeep=1;
+        a.body.add(coatMesh);
+      });
+      root.name='Pub guest '+job;root.scale.setScalar(1.38/a.spec.ah);
+      if(seat){root.userData.sit=true;root.position.y=seat-a.hipY*.52*root.scale.y;}
+      let time=phase,index=0,wait=phase%3;
+      a.update=dt=>{
+        time+=dt;let walking=false;
+        if(route&&wait<=0){
+          const [u,v]=route[index],dx=u-root.position.x,dz=v-root.position.z,d=Math.hypot(dx,dz);
+          const turn=Math.atan2(dx,dz)-root.rotation.y;
+          root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);
+          if(d<.09){index=(index+1)%route.length;wait=1.3+index*.47;}
+          else if(Math.cos(turn)>.75){
+            const step=Math.min(1,dt*1.32/d);
+            root.position.x+=dx*step;root.position.z+=dz*step;walking=true;
+          }
+        }else wait-=dt;
+        update(dt,walking?.82:0);
+        if(!walking&&a.head){
+          a.head.rotation.x+=.105*Math.sin(time*4.6)*Math.max(0,Math.sin(time*1.4));
+          a.head.rotation.y+=.18*Math.sin(time*1.7);
+        }
+      };
+      a.update(0);
+    }
+    const side=Math.PI/2;
+    guest('bob',-5.62,4.5,side,.56);
+    guest('mina',-3.38,4.5,-side,.56);
+    guest('remy',-9.7,.9,-side,.82);
+    guest('hoot',1.88,6.2,side,.56);
+    guest('skye',-7.35,3,Math.PI,0,[[-7.35,-6],[-5.3,-7.6],[-7.35,-6],[-7.35,3]]);
+    if(q){
+      guest('nonna',4.12,6.2,-side,.56);
+      guest('mum',-9.7,-2.3,-side,.82);
+      guest('gus',4.4,2.65,-side,0,[[-1.4,2.65],[-1.4,-6.8],[-1.4,2.65],[4.4,2.65]]);
+    }
+    if(q===2){
+      guest('dad',-6.12,-2.5,side,.56);
+      guest('remy',-3.88,-2.5,-side,.56);
+    }
+  }
   const P=EDGEMAP.make({id:'fernpub',cx:PX,half:26,title:'Fern Falls · Adventurer Pub',eb:'Grand hall · rooms upstairs',bg:'#a8784a',indoor:true,arrive:[0,8.6],hAt:()=>2,
     note:'Rest upstairs, eat at the bar, read the adventure board. Tap the door at the front to step out.',
     walk:(lx,lz)=>{if(!(lx>X1+.6&&lx<X2-.6&&lz>Z1+.6&&lz<Z2-.4))return false;
@@ -663,10 +732,7 @@ FERN.authorize=async function(user,gm){
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       /* people: Barkeep Moss (quokka) behind the bar, adventurers round the tables */
       try{P.npc(R,'dad',{name:'Moss',fur:'#9a7a58',hat:null,prop:'cup',cloth:{shirt:'#f2ead6',pat:'plain',trim:'#2f6a5a',apron:'#2f6a5a',pants:'#4a3a2a'},acc:{scarf:'#2f6a5a'}},-12.4,-1,Math.PI/2);}catch(e){}
-      try{P.npc(R,'bob',{name:'Adventurer',prop:'cup',hat:{k:'cap',c:'#2f5a8a',b:'#1f3a5a'},acc:{bag:'#8a5a32'}},-4.5,3.4,Math.PI*.15);}catch(e){}
-      try{P.npc(R,'mina',{name:'Adventurer',prop:'cup',acc:{scarf:'#c8553d'}},-3.4,5.4,-Math.PI*.6);}catch(e){}
-      try{P.npc(R,'remy',{name:'Adventurer',prop:'cup',hat:{k:'bucket',c:'#6a7a3a',b:'#4a5a2a'},acc:{scarf:'#3a6a3a'}},4.2,7.2,-Math.PI*.7);}catch(e){}
-      try{P.npc(R,'hoot',{name:'Adventurer',prop:'lantern'},MEZ.x1-3.6,-8.2,Math.PI*.6);}catch(e){}},
+      pubGuests(R,P,q);},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
       if(P.WIN){const n=nt();updateGlow(P,n,true);if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});

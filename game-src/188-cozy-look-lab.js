@@ -29,11 +29,19 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
      what a player picks in Settings is kept per map (qc-cine-m) and beats the default; other maps use the old global values */
   COZY.DEFS={island:{light:0,grade:0,cam:0,dof:.2}};COZY.mem={};try{COZY.mem=JSON.parse(localStorage.getItem('qc-cine-m')||'{}')||{};}catch(e){}
   const zn=()=>{let z=null;try{z=zoneOf(player.x);}catch(e){}return z;};COZY.zn=zn;
-  const subOf=k=>{const z=zn(),M=COZY.mem[z],D=COZY.DEFS[z];if(M&&M[k]!=null)return M[k];if(D&&D[k]!=null)return D[k];return COZY.sub[k];};COZY.subOf=subOf;
+  // Use the same transition times as the sun. Keep the player's evening
+  // preferences and blur slider independent of daytime colour choices.
+  const fern=z=>z==='fern'||z==='fernpub';
+  const day={light:0,glow:0,grade:0,ao:1,haze:1,cam:1};
+  const period=z=>fern(z)&&S.time>=396&&S.time<COZY.HOUR*60?z+'-day':z;
+  const subOf=k=>{const z=zn(),key=period(z),M=COZY.mem[key],D=key===z?COZY.DEFS[z]:day;if(M&&M[k]!=null)return M[k];if(D&&D[k]!=null)return D[k];return COZY.sub[k];};COZY.subOf=subOf;
   const dofNow=()=>{const z=zn(),M=COZY.mem[z],D=COZY.DEFS[z];if(M&&M.dof!=null)return M.dof;if(D&&D.dof!=null)return D.dof;return COZY.dofK;};COZY.dofNow=dofNow;
-  const memSet=(k,v)=>{const z=zn();if(!z)return;(COZY.mem[z]=COZY.mem[z]||{})[k]=v;try{localStorage.setItem('qc-cine-m',JSON.stringify(COZY.mem));}catch(e){}};
-  const prof=()=>{if(COZY.lab)return S0;if(!COZY.cine)return NONE;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
-  const on=k=>{if(COZY.hold)return false;const p=prof();if(!p[k])return false;if(!COZY.lab&&SUBK[k]&&subOf(SUBK[k])===0)return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
+  const memSet=(k,v)=>{const z=k==='dof'?zn():period(zn());if(!z)return;(COZY.mem[z]=COZY.mem[z]||{})[k]=v;try{localStorage.setItem('qc-cine-m',JSON.stringify(COZY.mem));}catch(e){}};
+  const prof=()=>{if(COZY.lab&&!fern(zn()))return S0;if(!COZY.cine)return NONE;if(COZY.lab)return S0;let z=null;try{z=zoneOf(player.x);}catch(e){}return COZY.MAPS[z]||NONE;};COZY.prof=prof;
+  const on=k=>{if(COZY.hold)return false;const p=prof();
+    const linked=COZY.lab&&fern(zn())&&SUBK[k];
+    if(linked){if(!COZY.cine||!subOf(SUBK[k]))return false;}
+    else if(!p[k]||(!COZY.lab&&SUBK[k]&&subOf(SUBK[k])===0))return false;if(k==='ao'&&!COZY.lab){try{if(window.GFX&&GFX.level==='low')return false;}catch(e){}}return true;};COZY.is=on;
   /* golden hour holds through the day (6:36-17:12 game time), then the real evening and night take over: k = how much of the golden look is on */
   const gk=()=>{const h=S.time/60,H=COZY.HOUR;return h<6.6||h>=18.6?0:h<7.6?h-6.6:h<H?1:1-(h-H)/(18.6-H);};COZY.gk=gk;const _v=new THREE.Vector3();
   /* ---------- light: the day cycle drawn at sunset, softer fill ---------- */
@@ -45,7 +53,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       if(sf){hemi.intensity*=1+.3*k;sun.intensity*=1-.07*k;hemi.groundColor.lerp(_c.set(g?0xb98a78:0xb8a888),.5*k);}}catch(e){}};}
   const _c=new THREE.Color();
   /* lamps, windows and fairy lights switch on as if it were evening (only the night value, not the clock) */
-  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(prof().sunset&&on('glow'))||h<6.6||h>=COZY.GLOWH||h<17.5)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
+  {const _nt=nightTick;nightTick=function(){const h=S.time/60;if(!(on('glow')&&(fern(zn())||prof().sunset))||h<6.6||h>=COZY.GLOWH||h<17.5)return _nt.apply(this,arguments);const t0=S.time;S.time=(h<7.6?18.6+(COZY.GLOWH-18.6)*(h-6.6):COZY.GLOWH)*60;try{return _nt.apply(this,arguments);}finally{S.time=t0;}};}
   /* ---------- shadows: soft (the game's own) or hard ---------- */
   let shSoft=true;
   function shadowType(soft){if(soft===shSoft)return;shSoft=soft;renderer.shadowMap.type=soft?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
@@ -125,7 +133,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
       const SW=[['light','Golden light'],['glow','Lamp glow'],['grade','Warm colours'],['ao','Soft shadows'],['haze','Haze'],['cam','Low camera']];
       const g=document.createElement('div');g.id='cineSub';g.style.cssText='display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';
       g.innerHTML=SW.map(x=>'<button type="button" class="panel hudBtn more cineS" data-k="'+x[0]+'" role="switch"><span>'+x[1]+'</span><i></i></button>').join('');
-      const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=subOf(q.dataset.k)!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;};
+      const paintS=()=>{g.querySelectorAll('.cineS').forEach(q=>{const v=subOf(q.dataset.k)!==0;q.classList.toggle('on',v);q.setAttribute('aria-pressed',v?'true':'false');});g.style.opacity=COZY.cine?1:.45;COZY.paintLab?.();};
       ['click','pointerdown','touchstart'].forEach(n=>g.addEventListener(n,e=>e.stopPropagation()));
       g.addEventListener('click',e=>{const q=e.target.closest('.cineS');if(!q)return;const k=q.dataset.k;memSet(k,subOf(k)===0?1:0);paintS();});
       COZY.paintSub=paintS;paintS();
@@ -140,7 +148,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
         const sh2=()=>{ov.textContent=os.value==0?'Off':os.value+'%';};sh2();['click','pointerdown','touchstart'].forEach(n=>o.addEventListener(n,e=>e.stopPropagation()));
         os.addEventListener('input',()=>{OLU.set(os.value/100);sh2();});}
       /* the switches and the slider follow the map Kip is in */
-      let lz=null;setInterval(()=>{const z=zn();if(z===lz)return;lz=z;paintS();sl.value=Math.round(dofNow()*100);shw();},700);})(0);}
+      let lz=null;setInterval(()=>{const z=period(zn());if(z===lz)return;lz=z;paintS();sl.value=Math.round(dofNow()*100);shw();},700);})(0);}
   if(COZY.lab){
   /* ---------- the panel ---------- */
   const st=document.createElement('style');
@@ -156,11 +164,13 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const P=document.createElement('div');P.id='cozyP';P.hidden=true;document.body.appendChild(P);
   const NAMES=[['sunset','แสงเย็นสีทอง'],['glow','ไฟโคม+หน้าต่างเรืองแสง'],['soft','แสงธรรมชาตินุ่ม'],['grade','โทนสีอุ่น'],['shadow','เงานุ่ม'],['ao','เงาตามซอกมุม (AO)'],['fog','หมอกบรรยากาศ'],['dof','เบลอขอบบน-ล่าง'],['cam','กล้องต่ำ ใกล้ตัว']];
   P.innerHTML='<b>Cozy Look Lab</b><div class="r"><button data-a="1">เปิดหมด</button><button data-a="0">ปิดหมด</button></div><button class="t h" data-h="1">กดค้าง = แบบเดิม</button>'+NAMES.map(n=>'<button class="t" data-k="'+n[0]+'">'+n[1]+'</button>').join('');
-  function paint(){P.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S0[b.dataset.k]?'true':'false'));try{localStorage.setItem('qc-cozy-s2',JSON.stringify(S0));}catch(e){}}
+  const labValue=k=>fern(zn())&&SUBK[k]?!!subOf(SUBK[k]):S0[k];
+  COZY.paintLab=()=>P.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',labValue(b.dataset.k)?'true':'false'));
+  function paint(){COZY.paintLab();try{localStorage.setItem('qc-cozy-s2',JSON.stringify(S0));}catch(e){}}
   COZY.set=function(o){Object.assign(S0,o);paint();};
   [btn,P].forEach(el=>['pointerdown','pointerup','touchstart','mousedown','click','wheel'].forEach(n=>el.addEventListener(n,e=>e.stopPropagation())));
   btn.addEventListener('click',()=>{P.hidden=!P.hidden;});
-  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){S0[b.dataset.k]=!S0[b.dataset.k];paint();}else if(b.dataset.a){const v=b.dataset.a==='1';NAMES.forEach(n=>{S0[n[0]]=v;});paint();}});
+  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){const k=b.dataset.k;if(fern(zn())&&SUBK[k]){memSet(SUBK[k],labValue(k)?0:1);COZY.paintSub();}else{S0[k]=!S0[k];paint();}}else if(b.dataset.a){const v=b.dataset.a==='1';NAMES.forEach(([k])=>{if(fern(zn())&&SUBK[k])memSet(SUBK[k],+v);else S0[k]=v;});COZY.paintSub();paint();}});
   const hb=P.querySelector('[data-h]');hb.addEventListener('pointerdown',e=>{e.preventDefault();COZY.hold=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>{COZY.hold=false;}));hb.addEventListener('contextmenu',e=>e.preventDefault());
   paint();
   }

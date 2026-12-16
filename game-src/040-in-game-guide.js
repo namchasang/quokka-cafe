@@ -67,7 +67,7 @@ const GUIDE_ACTS=[
  ['Festivals','Seven festivals a year, from the Channel Swim to Whale Week and the Swan River Fireworks. Each has a special postcard.']];
 const GUIDE_SYS=[
  ['Day and time','Time never stops. The caf\u00e9 opens at 7:00 and closes at 16:00, and a new day begins at midnight while you keep playing. Sleep in the caf\u00e9 back room (after 18:00) or a home you own to skip to 7:00. Last ferry leaves at 18:00.'],
- ['Stamina','Kip\u2019s stamina lasts about 3 days. Eat to refill it: pies and sandwiches at the General Store, gelato on Mends St, dishes on Albany Hwy, Freo takeaway, or snacks from your basket in the Bag. At 0 Kip faints and wakes up at the nursing post with a 200 coin bill.'],
+ ['Stamina','Skills use stamina. Food and rest restore it. At zero, Kip can still walk and use actions that cost no stamina.'],
  ['Weather','Sunny, partly cloudy, Fremantle Doctor wind, showers. Showers close the café and water your garden.'],
  ['Coins and wishlist','Save for the wishlist to bring Mum & Dad to Rottnest, then keep growing your businesses forever.'],
  ['Businesses and harbour','Buy island businesses, collect tills, upgrade the jetty for more ferries and customers.'],
