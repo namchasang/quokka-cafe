@@ -5240,7 +5240,7 @@ const GSTORE={x:4.6,z:-8.4};
 let strandRolled=false;const STRAND_SPOTS=[[-11.6,5.7],[-10.6,6.3],[-12.6,6.4]];let stranded=[];
 function spawnStranded(){stranded.forEach(p=>{scene.remove(p.m);scene.remove(p.b);});stranded=[];if(S.wx===3||S.day<2||!unlocked('rooms'))return;const n=Math.random()<.55?1+(Math.random()*2|0):0;
   for(let i=0;i<n;i++){const [x,z]=STRAND_SPOTS[i];const v={skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(['#2f78a8','#e8735a','#86b86e','#9478d4']),pants:pick(PANTS),hat:Math.random()<.5?'#f1c64a':null,bag:'#c8344a'};const m=spriteMesh(humanFrames(v),.95,1.58);m.position.set(x,groundY(x,z),z);scene.add(m);const b=blob(.85);b.position.set(x,groundY(x,z)+.03,z);stranded.push({m,b,x,z,done:false});}
-  if(n)toast('Someone missed the last ferry. Check the jetty!',3);}
+  /* no 'missed the last ferry' toast (Paul, 16 Dec 2026); the tourists still wait at the jetty */}
 function offerRoom(p){say(['Tourist: The last ferry left without us… is there anywhere to stay on the island?',{who:'Kip',text:'There’s a cosy spare room above the café. 10 coins a night, breakfast included!'},'Tourist: You’re a lifesaver! We’ll come back with the whole family.'],()=>{p.done=true;S.coins+=10;S.earned+=10;S.roomGuests=(S.roomGuests||0)+1;S.familyNext=(S.familyNext||0)+1;S.qg=S.qg||{};S.qg.roomed=(S.qg.roomed||0)+1;popText('+10 ♥',{x:p.x,y:2,z:p.z});save();
   const m=p.m;let k=0;const walk=()=>{k++;m.position.x+=.12;m.position.z-=.04;if(k<60)setTimeout(walk,30);else{scene.remove(m);scene.remove(p.b);}};walk();});}
 // ---------- celebrity guests (fictional) ----------
@@ -5434,7 +5434,7 @@ function update(dt){if(RIDE){rideTick(dt);}
     if((S.jetty||0)>=4&&S.time>=600&&!S.waves.ship){S.waves.ship=1;for(let k=0;k<12;k++)arrivals.push(4+k*2.2);bizWave(12);toast('The Spirit of the Island has docked! A big crowd is coming.'+(S.pc&&S.pc.ship?'':' \u{1F4F7} Snap it from Main Jetty for a postcard!'),4);}
     for(let k=arrivals.length-1;k>=0;k--){arrivals[k]-=dt;if(arrivals[k]<=0){arrivals.splice(k,1);if(customers.filter(c=>c.state!=='leave').length<SEATS.filter(q=>(q.lvl||1)<=cafeLv()).length&&SEATS.some(q=>!q.busy&&(q.lvl||1)<=cafeLv()))spawnCustomer();else if(S.time<CLOSE-15)arrivals.push(4);}}}
   else if(!S.closed){S.closed=true;evClose();customers.forEach(c=>{if(c.state==='wait'||c.state==='arrive'){if(c.state==='wait')popText('café closed!',{x:c.x,y:2,z:c.z},'sad');leave(c);}});player.carry=null;
-    toast(S.time<CLOSE?'Showers today, so the café stays closed. Tend the garden or explore!':'16:00 · Café closed. Time to explore Rottnest!',3.4);if(S.quest<2)SHELLS.forEach((s,i)=>s.mesh.visible=S.quest===1&&!S.shells[i]);
+    if(S.time<CLOSE)toast('Showers today, so the café stays closed. Tend the garden or explore!',3.4);/* no 16:00 'Café closed' toast (Paul, 16 Dec 2026) */if(S.quest<2)SHELLS.forEach((s,i)=>s.mesh.visible=S.quest===1&&!S.shells[i]);
     if(!S.afterNoonTalk&&S.day===1){S.afterNoonTalk=true;say(['Kip: Phew, the café\u2019s closed for the day! Let’s see what Rottnest is hiding.','Kip: Glowing stones, a lighthouse to the east… and was that a fairy-wren waving at me?']);}}
   if(!dlgOpen()&&!transit){const pd=Math.max(dt,RAWDT||0);if(pd>.055){updatePlayer(pd/2);updatePlayer(pd/2);}else updatePlayer(pd);if(player.bike&&!VISIT&&player.x>DECK.x1-.3&&player.x<DECK.x2+.3&&player.z>DECK.z1-.3&&player.z<DECK.z2+.3){player.bike=false;toast('\u{1F6B2} No bikes on the caf\u00e9 deck. Use the bike lane out front!',2.6);}updateCustomers(dt);updateStaff(dt,performance.now()/1000);updateRiders(dt);}
 }
