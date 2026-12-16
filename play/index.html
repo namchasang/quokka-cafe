@@ -30232,8 +30232,8 @@ if(WM2.on)(()=>{try{
       /* Fern Falls: tap to travel once Kip has walked in (Paul, 16 Dec 2026: 'ให้กดเพื่อเดินทางไปได้'), free like Postie Ken's trip; GMs go anywhere (below) */
       if(id==='fern'&&window.__FERN&&__FERN.travel){clearTimeout(WM2.bt);g.remove();const ok=__FERN.canTravel();
         const bx=document.createElementNS('http://www.w3.org/2000/svg','g');bx.id='wm2Bub';bx.setAttribute('transform','translate('+p[0]+','+(p[1]-90)+')');
-        bx.innerHTML=`<rect x="-230" y="-52" width="460" height="104" rx="30" fill="#3a2a1e" opacity=".94"/><text y="-14" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">Fern Falls · adventurers' pub</text><g class="fgo" style="cursor:pointer"><rect x="-190" y="6" width="380" height="34" rx="17" fill="${ok?'#e8a93a':'#7a7064'}"/><text y="24" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="${ok?'#3a2410':'#ddd'}">${ok?'Travel here · free':'Walk east from Salt Lake first'}</text></g>`;
-        svg.appendChild(bx);const b=bx.querySelector('.fgo');b.addEventListener('click',e=>{e.stopPropagation();if(!ok){try{toast('Walk east from Salt Lake to find Fern Falls first',2.4);}catch(x){}return;}try{WM2.close(false);}catch(x){}try{hideOverlays();}catch(x){}__FERN.travel();});
+        bx.innerHTML=`<rect x="-230" y="-52" width="460" height="104" rx="30" fill="#3a2a1e" opacity=".94"/><text y="-14" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">Fern Falls · adventurers' pub</text><g class="fgo" style="cursor:pointer"><rect x="-190" y="6" width="380" height="34" rx="17" fill="${ok?'#e8a93a':'#7a7064'}"/><text y="24" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="${ok?'#3a2410':'#ddd'}">${ok?'Travel here · free':'Opens soon'}</text></g>`;
+        svg.appendChild(bx);const b=bx.querySelector('.fgo');b.addEventListener('click',e=>{e.stopPropagation();if(!ok){try{toast('Fern Falls opens soon',2.4);}catch(x){}return;}try{WM2.close(false);}catch(x){}try{hideOverlays();}catch(x){}__FERN.travel();});
         WM2.bt=setTimeout(()=>{try{bx.remove();}catch(e){}},6000);return;}
       return;}const S2=stateOf(m),inf=$w('wm2Info');const th=m.name&&m.name.th?m.name.th:'';
     const kind={town:'Town',station:'Train station',submap:'Inside',stop:'Place'}[m.kind]||'Place';
@@ -30334,7 +30334,7 @@ if(POSTIE.on){
   function close(){const o=document.getElementById('postOv');if(o)o.remove();if(overlay==='postie')overlay=null;}
   function open(){const here=zoneOf(player.x);S.postie=S.postie||{};
     const first=!S.postie.met;S.postie.met=1;
-    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))||(t==='fern'&&T(()=>EDGES.ok('fern'),false))));
+    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))||(t==='fern'&&T(()=>EDGES.ok('fern')&&window.__FERN&&(__FERN.live||EDGES.gm()),false))));
       const o=document.createElement('div');o.id='postOv';o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.35)';
       const rows=list.map(t=>{const ok=canGo(t);return`<button type="button" data-t="${t}" ${ok?'':'disabled'} style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:10px 12px;border:0;border-radius:12px;font:700 14px system-ui;cursor:${ok?'pointer':'default'};background:${ok?'#fbe7b8':'#e8e0d0'};color:${ok?'#3a2410':'#8a7a6a'}"><span>${ok?'📮':'🔒'} ${nameOf(t)}</span><span>${ok?(fareOf(t)?fareOf(t)+' coins':'free'):'not open yet'}</span></button>`;}).join('');
       o.innerHTML=`<div style="width:min(360px,92vw);background:#fbf4e4;border:3px solid #8a5a32;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px #0006;font:14px system-ui;color:#3a2614">
@@ -30998,9 +30998,10 @@ if(TIMBER.on)(()=>{try{
 // FERN_LIVE=false; ?nofern clears the device flag. window.__FERN for QA. Next free edge strip after this: x 7180.
 var FERN_LIVE=false;
 const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
-FERN.on=(FERN_LIVE||(typeof EDGES!=='undefined'&&EDGES.lab))&&typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make;
+/* GM accounts can travel to Fern Falls even before it is live (Paul, 16 Dec 2026): the maps are always built (lazily, when someone goes), the gates stay shut for players (EDGES.gated) */
+FERN.on=typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make;
 if(FERN.on)(()=>{try{
-  if(FERN_LIVE)try{EDGES_LIVE_IDS.push('fern','fernpub');}catch(e){}
+  try{EDGES_LIVE_IDS.push('fern','fernpub');if(!FERN_LIVE){EDGES.gated.fern=1;EDGES.gated.fernpub=1;}}catch(e){}
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const gq=()=>{const q=String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();return q.startsWith('l')?0:q.startsWith('m')?1:2;};
   const nt=()=>typeof NIGHT!=='undefined'?NIGHT:0;
@@ -31123,7 +31124,7 @@ if(FERN.on)(()=>{try{
       (C.MIST||[]).forEach(s=>{const u=s.userData;s.position.y=WL+.6+((t*.35+u.p)%2.4);s.position.x=u.x+Math.sin(t*.7+u.p)*.4;s.material.opacity=.42*(1-((t*.35+u.p)%2.4)/2.4)*(1-n*.6);});
       try{C.KIT&&C.KIT.tick(dt,{dark:n,wind:.4});}catch(e){}if(C.DOORL)C.DOORL.intensity=.35*n;
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
-      if(!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');setTimeout(()=>{try{toast('🍺 Fern Falls found! Postie Ken can bring you here for free.',4);}catch(e){}},1600);}},
+      if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');setTimeout(()=>{try{toast('🍺 Fern Falls found! Postie Ken can bring you here for free.',4);}catch(e){}},1600);}},
     targets:(TT,C)=>{TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:board});
       TT.push({x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+1.2,r:1.8,label:'🎣 Fish in the falls pool',act:()=>{try{startFishing({name:'the Fern Falls pool',river:true,x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+.2});}catch(e){toast('Fishing opens soon here',1.6);}}});
       TT.push({x:C.CX+LOOK[0],z:LOOK[1]+1,r:1.6,label:'📷 Fern Falls view',act:()=>{S.fern=S.fern||{};if(!S.fern.view){S.fern.view=1;S.coins=(S.coins||0)+rw(10);save();toast('+'+rw(10)+' coins · Fern Falls view',2.4);}
@@ -31131,6 +31132,7 @@ if(FERN.on)(()=>{try{
   FERN.C=C;
   /* Salt Lake needs no opening quest (Paul, 16 Dec 2026: 'Salt Lake ไม่ต้องมีเควส สามารถเดินไปได้เลย'): the gate from Brick Town is always open */
   try{const o0=EDGES.opened;EDGES.opened=id=>id==='bsalt'||o0(id);}catch(e){}
+  try{EDGES.lockMsg.fern='Fern Falls opens soon.';}catch(e){}
   reg({id:'fern',zone:'fern',parent:null,kind:'town',name:{en:'Fern Falls',th:'เฟิร์นฟอลส์'},safe:true});
   EDGES.link('bsalt','e','fern','w',{pb:[CX-45,8.2],la:'Fern Falls',lb:'Salt Lake'});
   EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],la:'Mill Lake',lb:'Fern Falls'});
@@ -31242,7 +31244,7 @@ if(FERN.on)(()=>{try{
   /* the sky gulls that circle Kip stay outside the pub */
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);
   /* travel from the world map (free once Kip has walked in; GMs always) */
-  FERN.canTravel=()=>{try{return !!(S.edgeOpen&&S.edgeOpen.fern)||EDGES.gm();}catch(e){return false;}};
+  FERN.canTravel=()=>{try{return EDGES.gm()||(FERN_LIVE&&!!(S.edgeOpen&&S.edgeOpen.fern));}catch(e){return false;}};
   FERN.travel=()=>{if(!FERN.canTravel()||transit)return;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show('fern',9000,true);}catch(e){}
     transit=true;fadeTarget=.95;setTimeout(()=>{try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;player.bike=false;player.carry=null;player.lying=false;player.x=a[0];player.z=a[1];try{player.mesh.position.set(a[0],groundY(a[0],a[1]),a[1]);}catch(e){}
       S.time+=30;updateCamera(0,true);try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ.fern=1;try{save();}catch(e){}try{window.__SCENES&&__SCENES.hide&&__SCENES.hide(1400);}catch(e){}}catch(e){console.warn('fern travel',e);}fadeTarget=0;transit=false;toast('🍺 Fern Falls',2);},800);};

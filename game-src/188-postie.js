@@ -61,7 +61,7 @@ if(POSTIE.on){
   function close(){const o=document.getElementById('postOv');if(o)o.remove();if(overlay==='postie')overlay=null;}
   function open(){const here=zoneOf(player.x);S.postie=S.postie||{};
     const first=!S.postie.met;S.postie.met=1;
-    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))||(t==='fern'&&T(()=>EDGES.ok('fern'),false))));
+    const show=()=>{close();overlay='postie';const list=POSTIE.TOWNS.filter(t=>t!==here&&T(()=>WREG.get(t),null)&&(t==='island'||T(()=>WREG.get(t).status==='live',false)||(t==='timber'&&T(()=>EDGES.ok('timber'),false))||(t==='fern'&&T(()=>EDGES.ok('fern')&&window.__FERN&&(__FERN.live||EDGES.gm()),false))));
       const o=document.createElement('div');o.id='postOv';o.style.cssText='position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.35)';
       const rows=list.map(t=>{const ok=canGo(t);return`<button type="button" data-t="${t}" ${ok?'':'disabled'} style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:10px 12px;border:0;border-radius:12px;font:700 14px system-ui;cursor:${ok?'pointer':'default'};background:${ok?'#fbe7b8':'#e8e0d0'};color:${ok?'#3a2410':'#8a7a6a'}"><span>${ok?'📮':'🔒'} ${nameOf(t)}</span><span>${ok?(fareOf(t)?fareOf(t)+' coins':'free'):'not open yet'}</span></button>`;}).join('');
       o.innerHTML=`<div style="width:min(360px,92vw);background:#fbf4e4;border:3px solid #8a5a32;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px #0006;font:14px system-ui;color:#3a2614">
