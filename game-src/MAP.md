@@ -72,7 +72,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 062-side-quests-funny-and-heartfelt-errand.js | 5093-5228 | 29 | SIDEQ, sqPos, sqOpen, sqStep, sqReady, sqT, sqTick, SIDEQ_SHOW, sqQuests, sqTarget |
 | 063-caf-pantry.js | 5229-5345 | 20 | STOCK_INFO, RECIPE, addStock, canMake, useStock, missingFor, lowStock, GSTORE, strandRolled, spawnStranded |
 | 064-customers.js | 5346-5390 | 8 | spawnCustomer, STAFF_COL, syncStaff, dadAtTill, staffIcon, updateStaff, removeCustomer, leave, stepWalker, updateCustomers |
-| 065-movement.js | 5391-5450 | 9 | RAWDT, groundY, blocked, updatePlayer, updateWilds, C_MORN, T_MORN, tmpC, KEYS, NIGHT_FOG |
+| 065-movement.js | 5391-5450 | 10 | RAWDT, groundY, blocked, updatePlayer, updateWilds, C_MORN, T_MORN, tmpC, KEYS, NIGHT_FOG |
 | 066-overlays.js | 5451-5554 | 30 | showOverlay, hideOverlays, closeOverlays, openWish, hqTpSpot, hqTpTarget, hqTpButton, hqTeleport, jHas, RW_MULT |
 | 066-round-minimap.js | 5555-5568 | 2 | ROUNDMM_LIVE, ROUNDMM |
 | 067-maps-quest-guidance.js | 5569-5706 | 23 | mmC, MM, mmFW, MAP_LABELS, mapper, SPB, renderSPBase, spMini, renderMapBase, mmBase |

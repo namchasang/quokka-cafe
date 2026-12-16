@@ -12,7 +12,7 @@ const GSTORE={x:4.6,z:-8.4};
 let strandRolled=false;const STRAND_SPOTS=[[-11.6,5.7],[-10.6,6.3],[-12.6,6.4]];let stranded=[];
 function spawnStranded(){stranded.forEach(p=>{scene.remove(p.m);scene.remove(p.b);});stranded=[];if(S.wx===3||S.day<2||!unlocked('rooms'))return;const n=Math.random()<.55?1+(Math.random()*2|0):0;
   for(let i=0;i<n;i++){const [x,z]=STRAND_SPOTS[i];const v={skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(['#2f78a8','#e8735a','#86b86e','#9478d4']),pants:pick(PANTS),hat:Math.random()<.5?'#f1c64a':null,bag:'#c8344a'};const m=spriteMesh(humanFrames(v),.95,1.58);m.position.set(x,groundY(x,z),z);scene.add(m);const b=blob(.85);b.position.set(x,groundY(x,z)+.03,z);stranded.push({m,b,x,z,done:false});}
-  /* no 'missed the last ferry' toast (Paul, 16 Dec 2026); the tourists still wait at the jetty */}
+  if(n&&zoneOf(player.x)==='island')toast('Someone missed the last ferry. Check the jetty!',3);/* only on Rottnest (Paul, 16 Dec 2026) */}
 function offerRoom(p){say(['Tourist: The last ferry left without us… is there anywhere to stay on the island?',{who:'Kip',text:'There’s a cosy spare room above the café. 10 coins a night, breakfast included!'},'Tourist: You’re a lifesaver! We’ll come back with the whole family.'],()=>{p.done=true;S.coins+=10;S.earned+=10;S.roomGuests=(S.roomGuests||0)+1;S.familyNext=(S.familyNext||0)+1;S.qg=S.qg||{};S.qg.roomed=(S.qg.roomed||0)+1;popText('+10 ♥',{x:p.x,y:2,z:p.z});save();
   const m=p.m;let k=0;const walk=()=>{k++;m.position.x+=.12;m.position.z-=.04;if(k<60)setTimeout(walk,30);else{scene.remove(m);scene.remove(p.b);}};walk();});}
 // ---------- celebrity guests (fictional) ----------
