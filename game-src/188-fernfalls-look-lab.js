@@ -19,7 +19,7 @@ FERN.authorize=async function(user,gm){
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
   if(digest!=='fa58ecc78571de090ef75cbdf6bcfe8d3e6517ea6684250a69479b084ed82bdb'||AUTH.user!==user||!AUTH.s||FERN.on)return;
   if(!EDGES.on||!EDGEMAP.make)return;
-  FERN.on=true;
+  FERN.brewAccount=user;FERN.on=true;
   try{
   try{EDGES_LIVE_IDS.push('fern','fernpub');if(!FERN_LIVE){EDGES.gated.fern=1;EDGES.gated.fernpub=1;}}catch(e){}
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};

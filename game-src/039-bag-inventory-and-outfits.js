@@ -20,10 +20,140 @@ function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
 function openBag(){if(!running||overlay)return;renderBag();showOverlay('bag');}
-function renderBag(){const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(bagTab===k?' on':'');b.id='bgt-'+k;b.textContent=l;b.onclick=()=>{bagTab=k;renderBag();};T.appendChild(b);});
+// Use the existing Valley Bridge trip and native camera. No duplicate landscape or main renderer.
+function brewWorld(dialog,signal){
+  tripEnsure('tgorge');
+  const C=TIMBER.maps.tgorge,K=C.K,group=new THREE.Group();
+  if(!C.T.built||!K.walk(C.CX,C.CZ+32)||!K.walk(C.CX+29.3,C.CZ+32.7))throw Error('Valley Bridge unavailable');
+  group.name='Brewmaster encounter';group.position.set(C.CX,0,C.CZ+30);
+  group.__pxSkip=group.__islKeep=1;
+  const canvas=renderer.domElement,marker=document.createComment('game canvas');
+  const old={css:canvas.style.cssText,yawT,zm,mesh:player.mesh.visible,blob:player.blob.visible};
+  let entered=false;
+  function enter(){
+    if(entered){group.position.set(C.CX,0,C.CZ+30);return;}
+    entered=true;
+    C.brewEncounter=true;
+    const visitors=new Set(['Capy Mushroom','Leaf Boar','Honeybee','Queen Weaver']);
+    for(const m of C.T.G.children)if(visitors.has(m.name))m.visible=false;
+    C.T.G.add(group);
+    canvas.before(marker);canvas.style.cssText+=';visibility:visible!important;position:absolute;inset:0;width:100%;height:100%;display:block!important';dialog.prepend(canvas);
+
+    player.bike=false;player.lying=false;
+    player.x=C.CX;player.z=C.CZ+32;
+    player.mesh.visible=false;player.blob.visible=false;
+    yawT=0;zm=1.45;
+    zoneTick(0,performance.now()/1000);updateCamera(0,true);
+  }
+  signal.addEventListener('abort',()=>{
+    if(!entered)return;
+    C.brewEncounter=false;
+    marker.replaceWith(canvas);canvas.style.cssText=old.css;
+    group.removeFromParent?group.removeFromParent():C.T.G.remove(group);
+    const disposed=new Set();
+    group.traverse(o=>{for(const m of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])]){
+      if(m&&!disposed.has(m)){disposed.add(m);m.dispose?.()}
+    }});
+    player.mesh.visible=old.mesh;player.blob.visible=old.blob;
+    yawT=old.yawT;zm=old.zm;
+    updateCamera(0,true);
+  });
+  return {group,K,enter,renderer,camera,
+    boss(p){
+      group.position.set(C.CX+29.3,0,C.CZ+32.7);
+      for(const [x,z] of [[3.5,1.6],[0,4],[4,0],[0,-4],[-4,1]]){
+        if(K.walk(group.position.x+x,group.position.z+z)){p.set(x,K.h(group.position.x+x,group.position.z+z),z);break}
+      }
+      this.sync(p);updateCamera(0,true);
+    },
+    sync(p){if(!entered||signal.aborted)return;
+      player.x=group.position.x+p.x;player.z=group.position.z+p.z;
+      player.mesh.visible=false;player.blob.visible=false;
+
+    }};
+}
+// Brewmaster lives in a modal scene. Only an account verified by Fern + the GM RPC may open it.
+let brewActive=false;
+function clearBrewInput(){keys.clear()}
+function brewAllowed(){
+  return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
+    AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
+}
+function brewBag(B,sec){
+  if(!brewAllowed())return;
+  const keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
+  const button=document.createElement('button');
+  button.id='brew-open';button.className='qtab on';button.textContent='Brewmaster · Valley Bridge (GM)';
+  B.prepend(button);
+  sec('Adventurer Guild',keys.map((k,i)=>[['Caps','Leaves','Honey','Silk'][i],'× '+(S.fernRun?.bag?.[i]||0)]),'');
+  button.onclick=async()=>{
+    if(brewActive||!brewAllowed()||overlay!=='bag')return;
+    const owner=S,slot=SLOT,user=AUTH.user;
+    const dialog=document.createElement('dialog'),host=document.createElement('div');
+    const abort=new AbortController(),{signal}=abort;
+    dialog.id='brew-scene';
+    dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#31221b;color:white;overflow:hidden';
+    host.textContent='☕  Brewing…';host.style.cssText='width:100%;height:100%;display:grid;place-items:center';
+    dialog.append(host);document.body.append(dialog);dialog.showModal();brewActive=true;clearBrewInput();
+    let game,timer;
+    const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
+    const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
+    let balance=resources();
+    function store(data,energy){
+      const now=resources();
+      if(!current()||balance.some((n,i)=>n!==now[i]))throw Error('Session changed');
+      const state=structuredClone(data),{tea,beans}=state.campaign.stock;
+      const next=[state.coins,...state.bag,tea,beans];
+      if(next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)||
+        !Number.isInteger(state.lv)||state.lv<1||state.lv>50||!Number.isSafeInteger(state.xp)||state.xp<0||
+        !Number.isFinite(energy)||energy<0||energy>100)throw Error('Invalid battle result');
+      delete state.coins;delete state.campaign.stock;
+      const before={coins:S.coins,stock:S.stock,fernRun:S.fernRun,stamina:S.stamina};
+
+      Object.assign(S,{coins:next[0],stock:{...S.stock,tea,beans},fernRun:state,stamina:energy});
+      save();
+      const stored=readSlot(slot);
+      if(!stored||stored.coins!==S.coins||stored.stamina!==energy||
+         JSON.stringify(stored.fernRun)!==JSON.stringify(state)||
+         stored.stock?.tea!==tea||stored.stock?.beans!==beans){
+        Object.assign(S,before);throw Error('Save failed');
+      }
+      balance=next;
+    }
+    function leave(defeat=false,error=null){
+      if(signal.aborted)return;
+      const valid=current();
+      try{if(valid&&!error)game?.flush()}catch(e){error=e}
+      abort.abort();clearInterval(timer);dialog.close();dialog.remove();clearBrewInput();brewActive=false;
+      if(valid&&defeat){hideOverlays();FERN.wakeAtPub(0)}
+      else if(overlay==='bag'&&game)hideOverlays();else if(overlay==='bag')renderBag();
+      if(error){console.warn('Brewmaster',error);toast('Brewmaster · '+error.message,4)}
+    }
+    dialog.oncancel=e=>{e.preventDefault();leave()};
+    try{
+      if(await acRpc('qc_is_gm')!==true||!current())throw Error('GM verification required');
+      const {mount}=await import(new URL('game-src/brewmaster/scene.js',document.baseURI).href);
+      if(!current())return leave();
+      const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
+      state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
+      state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
+      const world=brewWorld(dialog,signal);
+      game=mount(host,THREE,signal,{world,read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
+        write:store,exit:leave});
+      globalThis.addEventListener("pagehide",()=>leave(),{signal});
+      timer=setInterval(()=>{if(!current())leave()},1000);
+    }catch(e){leave(false,e)}
+  };
+}
+
+
+
+
+function renderBag(){
+const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(bagTab===k?' on':'');b.id='bgt-'+k;b.textContent=l;b.onclick=()=>{bagTab=k;renderBag();};T.appendChild(b);});
   const B=$('#bgBody');B.innerHTML='';const sec=(title,rows,empty)=>{const h=document.createElement('h3');h.className='bgH';h.textContent=title;B.appendChild(h);const g=document.createElement('div');g.className='bgGrid';if(!rows.length){const p=document.createElement('p');p.className='bgE';p.textContent=empty;g.appendChild(p);}rows.forEach(([n,v])=>{const d=document.createElement('div');d.className='bgI';const a=document.createElement('span');a.textContent=n;const c=document.createElement('b');c.textContent=v;d.append(a,c);g.appendChild(d);});B.appendChild(g);};
   if(bagTab==='bag'){
-    sec('Garden basket',Object.keys(S.inv||{}).filter(k=>S.inv[k]>0&&CROPS[k]).map(k=>[CROPS[k].name,'×'+S.inv[k]]),'Empty. Harvest your garden or let staff fish after closing.');
+    brewBag(B,sec);sec('Garden basket',Object.keys(S.inv||{}).filter(k=>S.inv[k]>0&&CROPS[k]).map(k=>[CROPS[k].name,'×'+S.inv[k]]),'Empty. Harvest your garden or let staff fish after closing.');
     {const ks=Object.keys(S.inv||{}).filter(k=>S.inv[k]>0&&CROPS[k]&&k!=='fish');if(ks.length){const h=document.createElement('h3');h.className='bgH';h.textContent='Snack from your basket (+8 stamina each)';B.appendChild(h);const row=document.createElement('div');row.className='qtabs';ks.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='qtab';b.id='eat-'+k;b.textContent='Eat '+CROPS[k].name+' \u00d7'+S.inv[k];b.onclick=()=>{S.inv[k]--;eat(8);renderBag();};row.appendChild(b);});B.appendChild(row);}}
     sec('Finds',[].concat(Object.keys(S.fos||{}).filter(k=>S.fos[k]>0).map(k=>[FOSSILS.find(f=>f.id===k).name,'\u00d7'+S.fos[k]])).concat(Object.keys(S.bugs||{}).filter(k=>S.bugs[k]>0).map(k=>[BUGS.find(f=>f.id===k).name,'\u00d7'+S.bugs[k]])).concat(Object.keys(S.fdex||{}).filter(k=>S.fdex[k]>0).map(k=>[FISH.find(f=>f.id===k).name,'\u00d7'+S.fdex[k]])),'Nothing yet. Dig, fish and catch bugs, then donate to the museum.');
     sec('Furniture in storage',Object.keys(S.furn||{}).filter(k=>S.furn[k]>0).map(k=>[FURN[k].name,'×'+S.furn[k]]),'None yet. Furniture shops: South Perth, Freo Markets, Victoria Park.');

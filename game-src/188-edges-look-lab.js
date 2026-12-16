@@ -30,7 +30,7 @@ if(EDGES.on)(()=>{try{
   const visitorMaps=new Set(['tgorge','tlow','sjar','sscarp','sdam']);
   let visitorsLoading=false,visitorRetry=0;
   function visitors(C,dt){
-    if(!visitorMaps.has(C.k))return;
+    if(C.brewEncounter||!visitorMaps.has(C.k))return;
     if(window.TimberVisitors){window.TimberVisitors(C,dt,player);return}
     if(visitorsLoading||performance.now()<visitorRetry)return;
     visitorsLoading=true;
