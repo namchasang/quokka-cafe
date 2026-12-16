@@ -87,7 +87,8 @@ if(EDGES.on)(()=>{try{
       console.log('EDGEMAP built '+k);};
     return C;};
   /* mist walls round a small map (like the camp's): opaque, facing in */
-  function mist(G,C){const H=C.H,H0=-20,H1=120,half=H-1;
+  /* Paul, 16 Dec 2026: 'ลบขาวๆ ออก ให้ใช้กำแพงใสที่มองไม่เห็น กั้นไม่ให้เดินออกนอก map แทน': no mist walls on edge maps; Kip is stopped by an invisible wall (K.walk keeps him 3.5 inside the edge). ?edgemist = the old white walls. */
+  function mist(G,C){if(!/[?&]edgemist\b/.test(location.search))return;const H=C.H,H0=-20,H1=120,half=H-1;
     const mk=(hw)=>{const g=new THREE.PlaneGeometry(hw*2,H1-H0,1,8);const c=[],P=g.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+(H1-H0)/2)/(H1-H0);const v=new THREE.Color(0xc9ced2).lerp(new THREE.Color(0xf1f3f4),Math.min(1,t*1.6));c.push(v.r,v.g,v.b);}
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.FrontSide}));};
     const M=new THREE.Group();M.name='mist_'+C.k;M.__pxSkip=1;G.add(M);
