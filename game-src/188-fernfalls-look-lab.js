@@ -12,9 +12,15 @@
 // FERN_LIVE=false; ?nofern clears the device flag. window.__FERN for QA. Next free edge strip after this: x 7180.
 var FERN_LIVE=false;
 const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
-/* GM accounts can travel to Fern Falls even before it is live (Paul, 16 Dec 2026): the maps are always built (lazily, when someone goes), the gates stay shut for players (EDGES.gated) */
-FERN.on=typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&!!EDGEMAP.make;
-if(FERN.on)(()=>{try{
+/* Register this preview only after the signed-in account passes both checks. */
+FERN.authorize=async function(user,gm){
+  if(FERN.on||!gm||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||!window.crypto?.subtle)return;
+  const bytes=new TextEncoder().encode(user.email.trim().toLowerCase());
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(digest!=='fa58ecc78571de090ef75cbdf6bcfe8d3e6517ea6684250a69479b084ed82bdb'||AUTH.user!==user||!AUTH.s||FERN.on)return;
+  if(!EDGES.on||!EDGEMAP.make)return;
+  FERN.on=true;
+  try{
   try{EDGES_LIVE_IDS.push('fern','fernpub');if(!FERN_LIVE){EDGES.gated.fern=1;EDGES.gated.fernpub=1;}}catch(e){}
   const RD=()=>{try{return RDAY();}catch(e){return Math.floor(Date.now()/864e5);}};
   const gq=()=>{const q=String((typeof GFX!=='undefined'&&GFX.level)||'high').toLowerCase();return q.startsWith('l')?0:q.startsWith('m')?1:2;};
@@ -60,6 +66,63 @@ if(FERN.on)(()=>{try{
       if(tr){M4.compose(new THREE.Vector3(p.x,y+h/2,p.z),new THREE.Quaternion(),new THREE.Vector3(1,h,1));tr.setMatrixAt(i,M4);}});
     [cr,tr].forEach(m=>{if(!m)return;m.castShadow=true;m.receiveShadow=true;m.__pxSkip=1;m.__islKeep=1;R.add(m);});}
   const rockMat=new THREE.MeshLambertMaterial({color:0x9a968e,flatShading:true}),mossMat=new THREE.MeshLambertMaterial({color:0x7d9a4c,flatShading:true});
+  // Reuse the falls' feathered frond cards in layered, planted crowns.
+  function pubGarden(R,C,J,q){
+    const {Y,pool}=J,r=rnd(907),fronds=[],v=[],colors=[];
+    function tri(a,b,c,col){
+      v.push(...a,...b,...c);
+      const tint=new THREE.Color(col);
+      for(let i=0;i<3;i++)colors.push(tint.r,tint.g,tint.b);
+    }
+    function blossom(x,y,z,s,hue){
+      const at=(a,d,h)=>[x+s*d*Math.cos(a),y+s*h,z+s*d*Math.sin(a)];
+      for(let i=0;i<5;i++){
+        const a=i*1.256;
+        tri([x,y,z],at(a-.55,.87,.44),at(a+.55,.87,.44),hue);
+        tri(at(a-.55,.87,.44),at(a,1.08,.5),at(a+.55,.87,.44),hue);
+      }
+      tri(at(0,.4,.34),at(2,.4,.34),at(4,.4,.34),'#ffcb45');
+    }
+    function spray(x,y,z,w,hue){
+      for(let i=0;i<(q?11:6);i++){
+        const u=x+(r()-.5)*w,d=.13+r()*.57;
+        for(let j=0;j<6;j++){
+          const a=j*.17,xx=u+Math.sin(i+j*.6)*.052,yy=y-a*d,zz=z+.13*Math.sin(a*2),s=(j%2?1:-1)*(.24-a*.12);
+          const tip=[xx+s,yy-.15,zz+.08],mid=[xx+s*.48,yy-.04,zz+.11];
+          tri([xx,yy,zz],tip,mid,'#568731');tri([xx,yy,zz],tip,[xx+s*.5,yy-.135,zz+.055],'#245c33');
+        }
+        blossom(u,y+.11+r()*.16,z+.045,.1+r()*.064,i%3?hue:'#fff2cd');
+      }
+    }
+    function crown(x,y,z,s){
+      for(let i=0;i<(q?3:2);i++)fronds.push([x,y+i*.115*s,z,s*(1-i*.19),r()*6.28,i]);
+    }
+    for(const side of [-1,1]){
+      const x=side*3.2,z=5.8,y=C.gH(x,z)-R.position.y;
+      pool(x,y+.052,z,2.2,1.52);
+      Y(x,y+.38,z,.49,.76,'#914527',.34);Y(x,y+.7,z,.545,.15,'#c77745');
+      Y(x,y+.56,z,.475,.052,'#ebb566');Y(x,y+.78,z,.47,.04,'#40291a');
+      Y(x,y+1.16,z,.125,.83,'#53311b',.19);
+      crown(x,y+1.52,z,1.17);crown(x,y+.8,z,.52);
+      crown(side*1.88,.57,4.47,.57);spray(side*1.88,.69,4.71,.58,'#ffb12e');
+      for(const a of [2.45,5.45,7.3]){
+        for(const dx of [-.29,.24])crown(side*a+dx,4.07,4.36,.44);
+        spray(side*a,4.06,4.63,1.07,a===5.45?'#f34a85':'#ffac2e');
+      }
+    }
+    const crowns=new THREE.InstancedMesh(crownGeo(q?13:9,1.23,2.35),
+      new THREE.MeshLambertMaterial({map:frondTex,alphaTest:.4,side:THREE.DoubleSide}),fronds.length);
+    const m=new THREE.Object3D();
+    fronds.forEach(([x,y,z,s,a,i],k)=>{
+      m.position.set(x,y,z);m.scale.set(s,s*(1-i*.24),s);m.rotation.y=a;m.updateMatrix();
+      crowns.setMatrixAt(k,m.matrix);crowns.setColorAt(k,new THREE.Color().setRGB(.72+i*.33,.98+i*.37,.8+i*.14));
+    });
+    crowns.receiveShadow=true;crowns.castShadow=q===2;R.add(crowns);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+    R.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true})));
+  }
   function rocks(R,list){const geo=new THREE.DodecahedronGeometry(1,0),n=list.length,a=new THREE.InstancedMesh(geo,rockMat,n),b=new THREE.InstancedMesh(geo,mossMat,n),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
     list.forEach((r,i)=>{e.set(r.rx||0,r.ry||0,0);q.setFromEuler(e);M4.compose(new THREE.Vector3(r.x,r.y,r.z),q,new THREE.Vector3(r.sx,r.sy,r.sz));a.setMatrixAt(i,M4);col.setHSL(.08,.04,.5+((i*29)%9)*.025);a.setColorAt(i,col);
       M4.compose(new THREE.Vector3(r.x,r.y+r.sy*.72,r.z),q,new THREE.Vector3(r.sx*.86,r.sy*.32,r.sz*.86));b.setMatrixAt(i,M4);});
@@ -295,7 +358,8 @@ if(FERN.on)(()=>{try{
       packHotel(C.PUBG);
       // Verandah trim lives in one local group so the building kit retains its door and bounds.
       {const trim=new THREE.Group();trim.position.y=C.gH(0,-2);R.add(trim);C.trim=trim;C.trimRange=[25,37,54][q];
-        const {B,Y,beam,painted,flags,plant,lantern,pool,cream,honey,oak,batch}=joinery(trim,C);
+        const J=joinery(trim,C),{B,Y,beam,painted,flags,lantern,pool,cream,honey,oak,batch}=J;
+        pubGarden(trim,C,J,q);
         for(const x of [-6.43,-4.29,-2.14,2.14,4.29,6.43]){
           B(x,1.68,2.59,.065,1.82,.07,oak);
           B(x,2.02,2.59,1.76,.07,.07,oak);
@@ -324,11 +388,11 @@ if(FERN.on)(()=>{try{
           flags(side<0?-7.6:1.5,4.22,6.1,5.91);
           for(const u of [2.45,5.45,7.3]){
             const x=u*side;
-            plant(x,3.8,4.3,.83,u===5.45?'#f97685':'#ffcb41');
+            Y(x,3.95,4.3,.32,.34,'#25514a',.23);
             if(u!==5.45)lantern(x,2.24,4.48,3.14);
             for(const s of [-1,1])beam([x,5.22,4.16],[x+s*.65,5.94,4.16],.085,cream);
           }
-          plant(side*1.88,0,4.47,1.28,'#ffbc38');pool(side*1.88,.055,4.47,2,1.3);
+          Y(side*1.88,.3,4.47,.46,.6,'#285855',.32);Y(side*1.88,.56,4.47,.47,.066,honey);pool(side*1.88,.055,4.47,2,1.3);
           B(side*.65,1.18,2.67,1.28,2.36,.18,'#174640');
           for(const h of [.48,1.62])B(side*.65,h,2.79,1,h===.48?.65:1.16,.05,h===.48?'#296055':'#d5964f');
           B(side*.65,1.64,2.83,.065,1.18,.06,oak);B(side*.65,1.64,2.84,1.03,.065,.06,oak);
@@ -382,7 +446,7 @@ if(FERN.on)(()=>{try{
       K.fence([[-19,5],[-19,14],[-9.5,14]]);K.logs(-38,-6,{n:3,rows:2,len:2.4,rot:.3});kitDone(R,C);
       /* the beer garden (Deco Kit): picnic tables under umbrellas, festoon lights, potted plants by the door */
       [[-15,7.4,'umbn','#2f6a4a'],[-12,11,'umbw','#c8553d'],[-15.6,11.6,'umbn','#d8a03a']].forEach(([x,z,u,c])=>{deco(R,'picnic',x,z,.15);deco(R,u,x,z,0,c);C.solid(x-1,z-.5,x+1,z+.5);});
-      deco(R,'palm',-3.2,5.8,0);deco(R,'palm',3.2,5.8,0);deco(R,'chalk',3.6,6.8,-.3);deco(R,'flowers',-9.6,4.2,0);deco(R,'flowers',9.6,4.2,0);
+      deco(R,'chalk',3.6,6.8,-.3);deco(R,'flowers',-9.6,4.2,0);deco(R,'flowers',9.6,4.2,0);
       /* the adventure board out front (like Paul's painting: roof, lamp, notes and a big '!') */
       {const g=new THREE.Group();g.position.set(BOARD[0],C.gH(BOARD[0],BOARD[1]),BOARD[1]);g.rotation.y=.25;R.add(g);C.bx(g,.14,2.4,.14,'#5a3a22',-.9,1.2,0);C.bx(g,.14,2.4,.14,'#5a3a22',.9,1.2,0);C.bx(g,2.1,.08,.6,'#7a5a3a',0,2.42,0);
         const rf=C.bx(g,2.4,.1,.9,'#6a4a32',0,2.56,0);rf.rotation.x=.12;
@@ -638,7 +702,7 @@ if(FERN.on)(()=>{try{
   /* the sky gulls that circle Kip stay outside the pub */
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);
   /* travel from the world map (free once Kip has walked in; GMs always) */
-  FERN.canTravel=()=>{try{return EDGES.gm()||(FERN_LIVE&&!!(S.edgeOpen&&S.edgeOpen.fern));}catch(e){return false;}};
+  FERN.canTravel=()=>{try{return FERN.on&&!!AUTH.s;}catch(e){return false;}};
   FERN.travel=()=>{if(!FERN.canTravel()||transit)return;
     if(hasDetail())model('verandah');
     const cold=!TRIPS.fern.built&&window.__SCENES?.on;
@@ -649,4 +713,16 @@ if(FERN.on)(()=>{try{
   /* Postie Ken: a post box in Fern Falls, and the trip here is free once Kip has walked in */
   try{if(window.__POSTIE&&!__POSTIE.TOWNS.includes('fern'))__POSTIE.TOWNS.push('fern');}catch(e){}
   console.log('Fern Falls lab on');
-}catch(e){console.error('fern falls',e);}})();
+  const drop=location.search.match(/[?&](fernpub|fern)(?:&|$)/);
+  if(drop){
+    const id=drop[1];
+    const enter=()=>{
+      if(!AUTH.s)return;
+      if(!running||transit||overlay||!IBMAP.done){setTimeout(enter,500);return;}
+      const a=TRIPS[id].K.arrive;
+      EDGES.hop(a[0],a[1],'Fern Falls',id);
+    };
+    setTimeout(enter,500);
+  }
+  }catch(e){FERN.on=false;console.error('fern falls',e);}
+};

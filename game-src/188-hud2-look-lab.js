@@ -10,7 +10,7 @@ const HUD2={on:(()=>{const u=location.search+location.hash;let m=null;try{if(/[?
   return !/[?&#]nohud2\b/.test(u)&&(HUD2_LIVE||m==='1'||/[?&#]hud2\b/.test(u));})()};
 if(HUD2.on)(()=>{
   const app=document.getElementById('app')||document.body;document.body.classList.add('hud2');
-  {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&display=swap';document.head.appendChild(l);}
+  {const l=document.createElement('link');l.rel='stylesheet';l.href='game-src/fern-assets/fonts/hud.css';document.head.appendChild(l);}
   // ---- icons (drawn here, no outside art) ----
   const I={
     shop:'<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="20" rx="2" fill="#fbf3e2" stroke="#8a5a35" stroke-width="2.5"/><path d="M6 20l4-10h28l4 10z" fill="#e8584a" stroke="#8a5a35" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 10l-2 10M24 10v10M32 10l2 10" stroke="#fbf3e2" stroke-width="3"/><rect x="14" y="26" width="9" height="14" fill="#3d8fc4" stroke="#8a5a35" stroke-width="2"/><path d="M33 25l3 4-3 4-3-4z" fill="#3fc7d6" stroke="#14707f" stroke-width="1.5" stroke-linejoin="round"/></svg>',
