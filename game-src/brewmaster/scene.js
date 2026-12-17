@@ -2289,6 +2289,7 @@ recipes.forEach(([name,desc],n)=>{
  $('recipes').append(btn);
  if(n===selectedRecipe)btn.click();
 });
+api.hud=()=>({lv:data.lv,hp,maxHp:max(),stamina:energy,xp:data.xp,maxXp:need(),combat:!world.journalOnly&&!ended});
 api.flush=()=>{data.health=hp>0?hp:max();cafeLink.write(data,energy)};
 
 
@@ -2510,7 +2511,7 @@ if(trial){
   #ui #automation #routine{color:#573520!important;background:linear-gradient(#fff9e8,#f2dbad)!important;border:2px solid #a46937!important;box-shadow:inset 0 2px white,0 3px #754425!important}
  #ui #automation #routine.on{color:white!important;background:linear-gradient(#43af85,#176348)!important;border-color:#ffd378!important;box-shadow:inset 0 2px #8dd7b4,0 3px #754425!important}
  #ui #automation #routine:before{display:none!important} #routine.on{background:#26745f!important;color:white!important;border-color:#ffce71!important}
- #stats{pointer-events:none!important;top:auto!important;bottom:12px!important;left:18%!important;transform-origin:bottom left;transform:scale(.78)}
+ #stats{display:none!important}
  #targetCard{bottom:90px!important;top:auto!important}
  #openBook,#guildOpen{position:absolute;right:14px;top:42%;border-radius:24px;width:42px;height:42px;background:#fff2da;color:#5b3724;border:2px solid #965830;font:700 21px system-ui;padding:0}
  #guildOpen{top:calc(42% + 46px)}
@@ -2518,7 +2519,7 @@ if(trial){
  `;
  document.body.append(css);
 
- $('ui').append($('openBook'));$('guildOpen').hidden=true;
+ $('openBook').style.setProperty('display','none','important');$('guildOpen').hidden=true;
  if(world.journalOnly)body.classList.add('journal-only');
  $('guildOpen').textContent='⚒';$('guildOpen').title='Equipment';
  const modal=()=>paused||turn.open||$('book').open||guild.open||world.paused();

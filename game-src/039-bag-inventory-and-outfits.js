@@ -142,7 +142,7 @@ async function mountField(z,trial){
   const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
   const valid=()=>current()&&zoneOf(player.x)===z&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
   let game;
-  brewSession={valid,leave,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
+  brewSession={valid,leave,hud:()=>valid()?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
