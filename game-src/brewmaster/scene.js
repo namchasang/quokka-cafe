@@ -849,7 +849,7 @@ $('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟ�
 
 buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
-for(let e of foes)if(e.hp>0){place(e.el,e.p,[1.98,1.68,2.25,3.36][e.k]);let label=(e.elite?"★ Elite ":"")+(e.wind>0?({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]:types[e.k])+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label}}
+for(let e of foes)if(e.hp>0){e.el.style.transform='translate(-50%,0)';place(e.el,e.p,-.12);/* name and HP bar under the monster (Paul, 17 Dec 2026) */let label=(e.elite?"★ Elite ":"")+(e.wind>0?({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]:types[e.k])+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label}}
 
 for(let a of texts){a.t-=dt;place(a.el,a.q,3-a.t);a.el.style.opacity=Math.min(1,a.t*3);if(a.t<=0)a.el.remove()}
 

@@ -242,6 +242,7 @@
 188-brickquests.js
 188-freo-ticketoffice.js
 188-stationmaster.js
+188-bwquest.js
 188-farm-look-lab.js
 188-shedroom-look-lab.js
 188-farmpaint-look-lab.js
