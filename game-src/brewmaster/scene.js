@@ -1,4 +1,9 @@
 export function mount(host,THREE,signal,cafeLink){
+ // Keep the photo-mode toggle accessible without covering skills.
+ const fieldStyle=globalThis.document.createElement('style');
+ fieldStyle.textContent='body:not(.hudOff):has(#fieldBattle:not([hidden])) #hudEye{right:calc(env(safe-area-inset-right,0px) + 282px)!important;bottom:20px!important}body.hudOff #fieldBattle{visibility:hidden!important}@media(max-height:520px),(max-width:850px){body:not(.hudOff):has(#fieldBattle:not([hidden])) #hudEye{right:calc(env(safe-area-inset-right,0px) + 249px)!important;bottom:20px!important}}';
+ globalThis.document.head.append(fieldStyle);
+ signal.addEventListener('abort',()=>fieldStyle.remove());
  const shadow=host.attachShadow({mode:'open'});
  shadow.innerHTML="<div class=\"brewRoot\">\n<style>\n*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}\n.brewRoot{margin:0;background:#82d9ee;color:#493327;overflow:hidden;font: bold 14px 'Trebuchet MS',system-ui}\ncanvas{display:block}#ui{position:fixed;inset:14px max(16px,env(safe-area-inset-left));pointer-events:none}\n.panel,button{background:#fff6da;border:3px solid #563c32;box-shadow:0 3px #58392477,inset 0 -4px #dfaf7260;border-radius:19px;padding:9px 14px;color:inherit}\nbutton{pointer-events:auto;font:inherit;cursor:pointer}button:active,.on{background:#ffcb57;transform:translateY(2px)}\n#stats{position:absolute;width:216px}#stats span{float:right;font-size:12px}i{display:block;background:#65483d;border-radius:10px;margin:4px 0;height:11px;padding:2px}b{display:block;height:100%;border-radius:9px;background:#ff7164}#energy{background:#56d5b5}#xp{background:#ffcc48}\n#quest{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:16px}small{display:block;font-size:11px;letter-spacing:1px;color:#916145}\n#right{position:absolute;right:0;text-align:right}#right button{margin-left:4px}#loot{margin-top:7px;text-align:center;padding:6px}\n#pad{position:absolute;left:20px;bottom:20px;width:110px;height:110px;border-radius:50%;background:#573f3240;border:3px solid #fff9;pointer-events:auto}\n#stick{position:absolute;inset:27%;background:#fff3ce;border:3px solid #705043;border-radius:50%}\n#keys{position:absolute;bottom:6px;right:0;display:flex;align-items:end;gap:7px}\n#keys button{width:68px;height:68px;border-radius:50%;padding:0;font-size:12px;position:relative;border:3px solid #59382e;background:linear-gradient(#fffde6,var(--c));box-shadow:0 3px #57351f,inset 0 0 0 3px #fff9}\n#keys em{display:block;font:900 24px system-ui}#keys strong{position:absolute;inset:0;display:grid;place-items:center;background:#332422a6;color:white;border-radius:50%;font-size:18px}\n#keys button:last-child{width:90px;height:90px;font-size:15px}#keys button:active{transform:scale(.92)}\n#float{position:absolute;inset:0}#float div{position:absolute;transform:translate(-50%,-100%);font-size:12px;color:white;text-shadow:0 2px 2px #291905,1px -1px 2px #291905;white-space:nowrap;text-align:center}#float i{height:8px}\n#modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(350px,92vw);padding:22px;box-shadow:0 0 0 100vmax #29213166}h2{margin:4px}#modal button{background:#ffcd63}\n@media(max-height:530px),(max-width:760px){#ui{inset:7px max(10px,env(safe-area-inset-left))}#stats,#right,#keys,#pad,#quest{zoom:.76}}\n@media(orientation:portrait){#keys{zoom:.85}#pad{bottom:100px;left:4px}#quest{top:83px}}\n#act{position:absolute;right:3%;bottom:8%;background:#ffcf61;font-size:16px;padding:14px}#act:disabled{background:#fff6da}#back{margin-right:4px}\n@media(orientation:portrait){#quest{top:124px}#act{bottom:5%}}\n#radar{position:absolute;top:91px;right:2px;width:78px;height:78px;background:#173e39d9;border:2px solid #efcd88;border-radius:50%;box-shadow:0 0 0 3px #34293899}\n#stats,#quest,#loot{background:#142c30e6;border:1px solid #f3d396;color:#fff6de;border-radius:11px;box-shadow:0 3px 10px #24142536}#ui small{color:#ffd58c}#keys small{color:#543927}\n#stats{width:202px}#quest{font-size:14px}#keys{zoom:.87}#pad{opacity:.62}\n@media(max-height:540px){#radar{top:70px;width:56px;height:56px}#keys{zoom:.7}}\n@media(orientation:portrait){#radar{display:none}#quest{top:116px}#keys{zoom:.78}}\n</style>\n<style>.brewRoot{--ink:#513422;--wood:linear-gradient(#bc8550,#86512c);--cream:linear-gradient(#fffdf4,#f9ebcc);--gold:linear-gradient(#ffe793,#ffbf3c);--edge:0 3px #774521,0 6px 10px #48290936,inset 0 2px #fff9;--type:ui-rounded,\"Arial Rounded MT Bold\",\"Trebuchet MS\",system-ui,sans-serif}\n.brewRoot,.brewRoot #book{font-family:var(--type);color:var(--ink);font-weight:800}\n#ui{inset:18px max(18px,env(safe-area-inset-left))}\n#ui .panel,#ui button,.brewRoot #modal{background:var(--cream);border:2px solid #a46d3e;color:var(--ink);box-shadow:var(--edge);border-radius:20px}\n#ui small{color:#835432;letter-spacing:.3px}\n#ui #radar{display:block;top:0;left:0;width:126px;height:126px;border:7px solid #935d31;outline:2px solid #613b21;box-shadow:0 4px 8px #321a1655;z-index:2}\n#north{position:absolute;top:-11px;left:50px;border:2px solid #754326;background:#fff7dc;border-radius:50%;width:25px;text-align:center;z-index:3;font-size:13px;line-height:21px}\n#north:after,#keys button:last-child:after{content:'✿';color:#ff8b9e;text-shadow:0 1px #8f533a;position:absolute;top:104px;left:-50px;font-size:23px}\n#ui #stats{left:99px;top:7px;width:228px;padding:8px 13px 6px 36px;border-radius:24px;font-size:15px;text-align:left}\n#stats i{height:10px;background:#8a5b38;margin:3px 0}\n#stats #life{background:linear-gradient(#ff9c85,#e44f41)}#stats #energy{background:linear-gradient(#8be7da,#2aa795)}\n#ui #quest{left:9px;top:145px;transform:none;text-align:left;padding:10px 16px;font-size:14px;white-space:normal;max-width:240px}\n#ui #quest small{color:#4e3321;font-size:17px;margin-bottom:4px}\n#quest small:before{content:'⚑';color:#d65843;margin-right:7px}#goal{color:#32749b}\n#ui #right{max-width:none;right:0;top:0;padding-top:0}\n#ui #right button{border-radius:30px;font-size:14px;margin:0 0 9px 7px;padding:9px 14px}\n#ui #right #pause{width:42px;padding:9px 0}\n#ui #loot{position:absolute;right:100%;top:0;margin:0;background:var(--wood);color:white;border:2px solid #643a1f;min-width:90px;white-space:nowrap;font-size:17px;padding:6px 13px;border-radius:32px}\n#loot:before{content:'';display:inline-block;vertical-align:-4px;margin-right:8px;width:17px;height:17px;border-radius:50%;border:3px solid #ffdd68;background:#f4b52e;box-shadow:inset 0 1px 2px #a35e23,0 1px #a66020}\n#ui #right button.on,#ui #openBook,#ui #act{background:var(--gold);border-color:#c18425}\n#ui #pad{opacity:1;background:#39261349;box-shadow:inset 0 0 0 2px #ce9158,0 2px 5px #38221155;border:5px solid #794826;width:146px;height:146px;left:4px;bottom:4px}\n#pad span{position:absolute;background:var(--cream);border:2px solid #a36a37;width:29px;height:29px;line-height:25px;border-radius:50%;text-align:center;transform:translate(-50%,-50%);top:50%;left:50%}\n#pad span:first-child{top:14%}#pad span:nth-child(2){left:14%}#pad span:nth-child(3){top:86%}#pad span:nth-child(4){left:86%}\n#stick{background:#fff9e87a;border:2px solid #fff8;display:grid;place-items:center}#stick:after{content:'●';font-size:26px;color:white}\n#ui #keys{zoom:1;gap:9px;bottom:8px;align-items:center}\n#ui #keys button{width:78px;height:78px;font-size:12px;padding:0;border-radius:50%;background:var(--cream);box-shadow:0 3px #7a492b,0 6px 8px #2f180844,inset 0 0 0 3px #fffc}\n#ui #keys button:last-child{width:104px;height:104px;background:var(--gold);font-size:16px}\n#ui #keys button:last-child:after{top:6px;left:1px}\n#keys em{width:36px;height:36px;display:grid;place-items:center;border-radius:100%;margin:0 auto 2px;background:radial-gradient(at 40% 25%,var(--tint),var(--deep));border:1px solid #97603b}\n#keys em:has(.badge){background:transparent;border:none}\n#keys .badge{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(at 40% 25%,var(--tint),var(--deep));border:1px solid #97603b}\n#keys button:last-child em{width:47px;height:47px}#keys button:last-child svg{width:38px!important;height:38px!important}\n#ui #keys small{font-size:10px}#float div{font-weight:850;filter:drop-shadow(0 1px 2px #3a180b80)}\n#ui #float i{margin:2px auto;background:#6e452c;width:60px;height:8px}\n.brewRoot #modal{background:#fff9eb;width:min(420px,90vw);box-shadow:0 0 0 100vmax #241b246e,var(--edge);padding:27px;z-index:10}\n#modal h2{background:var(--wood);border-radius:18px;color:white;padding:10px;box-shadow:0 3px #643a1f}\n#modal button{border:1px solid #b67b32}#modal #replay{background:var(--gold)}\n.brewRoot #book{--ink:#513422;--line:#e2d0b2;--leaf:#8a562c;--paper:#fffaf0;width:min(1040px,95vw);padding:0;border:3px solid #b4824e;border-radius:25px;box-shadow:0 6px #734226,0 16px 40px #301b1644,inset 0 0 0 3px #fff}\nhtml #book::backdrop{background:#29233577;backdrop-filter:blur(5px)}\n.brewRoot #book header{background:#fff9ec;padding:13px 18px 7px;top:0}\n.brewRoot #book header span{font:900 22px var(--type);flex:none;background:var(--wood);color:#fff9e6;border-radius:16px;padding:10px 20px;text-shadow:0 2px #6f4022;box-shadow:0 3px #60381c}\n.brewRoot #book header nav{flex:1}\n.brewRoot #book button,.brewRoot #book header button{border-radius:20px;background:var(--cream);color:#573922;box-shadow:0 2px #d7bf94;border:1px solid #d3ba8f;font-weight:800}\n.brewRoot #book button.sel,.brewRoot #book button.primary,.brewRoot #book header .sel{background:var(--gold);color:#54341e;border-color:#de9e30;box-shadow:0 2px #b37a2a}\n.brewRoot #book header #done{border-radius:50%;border:2px solid white;box-shadow:var(--edge);background:var(--wood);width:39px;height:39px;padding:0}\n.brewRoot #book h3,.brewRoot #book aside h2{font-family:var(--type);font-weight:900}\n.brewRoot #book .card{background:#fffcf3;box-shadow:0 2px #eadbbf}\n.brewRoot #book .tree,.brewRoot #book .stat,.brewRoot #book footer{background:#f5ead2}\n.brewRoot #book .tree:before,.brewRoot #book .tree .row:before{border-color:#b79560}\n.brewRoot #book .root{background:var(--wood)}\n.brewRoot #book small{color:#896343}\n.brewRoot #book .node{border-radius:14px}\n.brewRoot #book .picked{background:linear-gradient(#fff5ca,#ffe29a);border-color:#e9ad3b}\n.brewRoot #book aside{background:linear-gradient(#afdbe7,#fdf9dc 67%,#f3d5a5);border:2px solid #e1ccaa;border-radius:18px}\n.brewRoot #book aside:before{background:radial-gradient(ellipse 44% 5% at 50% 72%,#fffbc1 85%,#ffbe71 90%,transparent 100%)}\n.brewRoot #book aside canvas{filter:drop-shadow(0 5px 4px #83552228)}\n.brewRoot #book input{accent-color:#a46327}\n@media(max-width:1000px),(max-height:580px){\n #ui #stats,#ui #quest,#ui #radar,#north,#ui #right,#ui #pad,#ui #keys{zoom:.78}\n #ui{inset:13px max(13px,env(safe-area-inset-left))}\n .brewRoot #book header span{font-size:16px;padding:8px}\n}\n@media(max-height:480px){#ui #stats,#ui #quest,#ui #radar,#north,#ui #right,#ui #pad,#ui #keys{zoom:.66}#ui #quest{top:136px;padding:6px 12px}}\n@media(max-width:735px){#ui #right #loot{display:none}.brewRoot #book header span{display:none}}\n@media(max-width:560px){\n #ui #stats,#ui #radar,#north,#ui #quest,#ui #right{zoom:.66}\n #ui #right{top:88px}#ui #quest{top:134px;left:0;max-width:215px}\n #ui #keys{zoom:.75}#ui #pad{bottom:108px;zoom:.72}\n #ui #right #loot{display:block;top:-119px;right:0;min-width:70px}\n .brewRoot #book header{padding:7px}.brewRoot #book aside:before{display:none}\n}\n@media(max-width:370px){#ui #keys{zoom:.64}#ui #right,#ui #quest{zoom:.58}}\n@media(min-width:811px) and (max-height:790px){\n .brewRoot #book main{padding:10px 16px}.brewRoot #book header{padding:8px 15px 4px}.brewRoot #book .card{padding:9px;margin-top:7px}.brewRoot #book .node{padding:5px 1px}.brewRoot #book .tree{padding:6px}.brewRoot #book footer{padding:7px 16px}.brewRoot #book p{margin:4px 0 7px}.brewRoot #book .badge{width:50px;height:50px}\n}\n.brewRoot #book aside:before{display:none}\n#model{position:relative}\n#model:before{content:'';position:absolute;bottom:4%;left:6%;width:88%;height:17%;border-radius:50%;background:#fff7b7;box-shadow:0 8px #ffc278}\n#model canvas{position:relative}\n#ui #stats{left:0;top:0;width:292px;padding-left:92px;min-height:81px}\n#kipFace{position:absolute;left:-4px;top:-3px;width:84px;background:#ffdb8b;border-radius:50%;border:4px solid #884e2b}\n#ui #radar{left:auto;right:0}#north{left:auto;right:50px}#ui #right{right:140px}#ui #quest{top:100px;left:0}\n#journeyXP{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:170px;border-radius:16px;background:#57361fe3;color:#fff4ce;text-align:center;font-size:12px;padding:5px 10px}\n#jobbar{background:#69c4ff}#journeyXP i{margin:2px;height:8px}\n#ui #keys{width:268px;height:244px;pointer-events:none}\n#ui #keys button{position:absolute;bottom:0;right:0}\n#ui #keys button:nth-child(1){right:176px;bottom:0}\n#ui #keys button:nth-child(2){right:152px;bottom:85px}\n#ui #keys button:nth-child(3){right:86px;bottom:146px}\n#ui #keys button:nth-child(4){right:0;bottom:165px}\n#gear{display:none}\n#book.equipment #gear{display:block}\nhtml #book.equipment main{grid-template-columns:23% 27% 1fr}\n#book .closet,#book .numbers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}\n#book .closet button{border-radius:15px;padding:6px;font-size:12px}\n#gear svg{display:block;width:43px;margin:auto;filter:drop-shadow(0 2px 1px #69361033)}\n#book #gear .wear{width:100%;display:flex;align-items:center;text-align:left;padding:9px 6px;border-radius:14px;font-size:13px;gap:7px;margin-top:7px}\n#book #gear .wear svg{margin:0;width:30px}\n#book .numbers div{background:#f4e9d3;border-radius:11px;padding:10px;font-size:13px}\n.numbers strong{float:right;color:#246d61}\n#book .detail{padding:12px 0;border-bottom:1px solid #e3cfad}\n#book.equipment #sheet nav button{flex:1;padding:8px 4px}\n@media(max-width:1100px){#ui #right #loot{display:none}}\n@media(max-width:850px){#ui #right{right:132px}#ui #right button{padding:7px 9px}#journeyXP{display:none}#book .numbers{grid-template-columns:1fr}#book #gear .wear{font-size:11px}#book #gear .wear svg{display:none}}\n@media(max-width:650px){#ui #right{top:96px;right:0}#ui #right #loot{display:none}#ui #right button{padding:6px;font-size:12px}#ui #stats{width:255px;padding-left:75px}#kipFace{width:72px}#ui #quest{max-width:170px}#ui #radar{width:90px;height:90px}#north{right:32px}html #book.equipment main{display:flex;flex-direction:column}#book.equipment aside{order:-1}#book .closet{grid-template-columns:repeat(3,1fr)}#book .numbers{grid-template-columns:1fr 1fr}#book.equipment #gear .wear{display:inline-flex;width:49%}#gear svg{width:30px}#ui #keys{zoom:.69}#ui #pad{bottom:0;zoom:.65}}\n</style><div id=ui><div id=north>N</div><canvas id=radar width=96 height=96></canvas><section id=float></section><div id=stats class=panel><svg id=\"kipFace\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#714427\" stroke-width=\"3\" fill=\"#c7884d\"><circle cx=\"19\" cy=\"39\" r=\"13\"/><circle cx=\"81\" cy=\"39\" r=\"13\"/><ellipse cx=\"50\" cy=\"61\" rx=\"40\" ry=\"34\"/><path fill=\"#fff0b8\" d=\"M21 30Q8 11 33 12Q50 -5 65 12Q90 9 79 30Z\"/><path fill=\"#b8453b\" d=\"M20 28H80L79 36H21Z\"/></g><ellipse cx=\"50\" cy=\"76\" rx=\"20\" ry=\"14\" fill=\"#f8d49d\"/><g fill=\"#482a20\"><ellipse cx=\"31\" cy=\"58\" rx=\"5\" ry=\"7\"/><ellipse cx=\"69\" cy=\"58\" rx=\"5\" ry=\"7\"/><ellipse cx=\"50\" cy=\"70\" rx=\"8\" ry=\"6\"/></g><path d=\"M40 77Q45 84 50 76Q55 84 60 77\" fill=\"none\" stroke=\"#482a20\" stroke-width=\"3\"/><g fill=\"white\"><circle cx=\"30\" cy=\"55\" r=\"2\"/><circle cx=\"68\" cy=\"55\" r=\"2\"/></g></svg>\n<span id=hp></span>Kip · Lv. <label id=lv></label><i><b id=life></b></i><i><b id=energy></b></i><small id=exp></small><i style=\"height:7px\"><b id=xp></b></i></div>\n<div class=panel id=quest><small>FREMANTLE FIELDS</small><label id=goal></label></div>\n<button id=act></button><div id=right><button id=bag>Bag</button><button id=back>Pub</button><button id=openBook>Skills</button><button id=pause>Ⅱ</button><br><button id=auto>Auto</button><button id=routine>Auto Skill</button><div class=panel id=loot></div></div>\n<div id=pad><span>W</span><span>A</span><span>S</span><span>D</span><div id=stick></div></div><div id=journeyXP><span id=jobtext></span><i><b id=jobbar></b></i></div><div id=keys></div></div>\n<div hidden class=panel id=modal><small>QUOKKA CAFÉ • VALLEY BRIDGE</small><h2 id=title></h2><p id=msg></p><button id=replay hidden>Play again</button> <button id=resume></button></div>\n<style>#book h2{margin:0}#book header{position:sticky;top:-16px;background:#fff6df;z-index:2;padding:6px 0}\n#right{max-width:260px}#routine,#auto{font-size:12px;margin-top:5px}\n#radar{top:135px}\n@media(max-height:540px){#radar{top:104px}#right{max-width:240px}}\n@media(max-width:850px){#right{max-width:225px}#right button{padding:6px 8px}#quest{font-size:12px}}\n@media(max-width:560px){#book{padding:10px;font-size:12px}#book article{padding:7px;gap:4px}#book article span{display:none}#book button{padding:7px}#right{max-width:63vw;zoom:.72}#stats{zoom:.69}#keys{zoom:.75}#quest{top:158px}#book h2{font-size:18px}}\n@media(max-width:370px){#keys{zoom:.69}#stats{zoom:.6}#right{zoom:.64;max-width:70vw}}\n</style><noscript>Open this game in a browser with JavaScript enabled.</noscript><style> #stats{cursor:pointer;pointer-events:auto}\n #book{--ink:#204744;--leaf:#157764;--line:#deccb0;--paper:#fff9ec;color:var(--ink);background:var(--paper);width:min(950px,96vw);max-width:none;max-height:95dvh;overflow:auto;border:3px solid #704c36;box-shadow:0 0 0 3px #f6ce86,0 20px 70px #12272888;padding:0;border-radius:24px;font:650 14px system-ui}\n #book::backdrop{background:#142933a8;backdrop-filter:blur(4px)}\n #book,#book *{touch-action:pan-y}\n #book button{border:1px solid var(--line);background:#fffdf7;color:var(--ink);border-radius:12px;padding:9px 14px;box-shadow:0 2px #62422c22;transform:none;font-weight:750}\n #book button:hover{border-color:#c39448}\n #book button.sel,#book button.primary{background:var(--leaf);color:white;border-color:#0d6458}\n #book button:disabled{opacity:.4;cursor:default}\n #book header,#book nav,#book .line,#book footer{display:flex;align-items:center;gap:8px}\n #book header{background:#164940;color:#fff5d9;padding:12px 18px;position:sticky;top:0;z-index:4}\n #book header span{font:bold 21px Georgia;flex:1}\n #book header button{background:#2d5c52;color:white;border:0}\n #book header .sel{background:#ffd388;color:#483524}\n #book #done{background:#b64d37;color:white;font-size:20px;line-height:20px}\n #book main{display:grid;grid-template-columns:235px 1fr;gap:18px;padding:18px}\n #book aside{background:linear-gradient(#e4f2cf,#9ed4bb 65%,#76baa0);border-radius:18px;text-align:center;padding:16px 8px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}\n #book aside:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 47%,#fff9daaa,transparent 65%),repeating-conic-gradient(from .1turn at 50% 50%,#fff2 0deg 12deg,transparent 12deg 24deg)}\n #book aside>*{position:relative}\n #book aside canvas{width:100%;height:auto;cursor:grab;touch-action:none}\n #book aside h2{font: bold 30px Georgia;margin:0}\n #book small{letter-spacing:.03em;color:#657971;font-size:12px}\n #book aside small{color:#25534b}\n #book section{min-width:0}\n #book .line,#book footer{justify-content:space-between;flex-wrap:wrap}\n #book h3{font: bold 22px Georgia;margin:5px 0}\n #book p{margin:6px 0 12px;font-weight:500;line-height:1.45}\n #book .card{border:1px solid var(--line);background:#fffef9;border-radius:15px;padding:13px;margin-top:10px}\n #book .row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:relative}\n #book .node{position:relative;display:flex;align-items:center;flex-direction:column;font-size:12px;gap:4px;padding:7px 1px;background:transparent;border-color:transparent;box-shadow:none}\n #book .picked{background:#ffedbf;border-color:#eeb657}\n #book .badge{width:56px;height:56px;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:radial-gradient(at 42% 24%,var(--tint),var(--deep));box-shadow:0 0 0 2px #94673d,0 4px 6px #78482633,inset 0 -4px #0002}\n .badge svg{width:84%;height:84%;filter:drop-shadow(0 2px 1px #56261950)}\n #book .tree{position:relative;background:#e6f0df;border-radius:16px;padding:10px 5px;margin-top:9px;text-align:center}\n #book .tree:before{content:'';display:block;width:75%;height:20px;margin:9px auto -8px;border:2px solid #81ac92;border-bottom:none;border-radius:14px 14px 0 0}\n #book .tree .row:before{content:'';position:absolute;left:37.5%;width:25%;height:20px;top:-12px;border-inline:2px solid #81ac92}\n #book .root{background:#275a50;color:white;width:fit-content;margin:12px auto -20px;position:relative;z-index:1;border-radius:20px;padding:7px 22px}\n #book .dim{opacity:.48;filter:grayscale(.8)}\n #book .mini{padding:6px 10px;font-size:12px}\n #book footer{border-top:1px solid var(--line);padding:10px 18px;background:#f6ecd6}\n #book input,#book select{accent-color:var(--leaf);font:inherit;color:inherit;vertical-align:middle}\n #book input{width:18px;height:18px}\n #book select{border:1px solid var(--line);padding:6px;background:white;border-radius:8px}\n #book .meter{height:10px;border-radius:9px;background:#e7e4d6;margin:6px 0 14px;overflow:hidden}\n #book .meter div{height:100%;border-radius:9px}\n #book .stat{background:#f5ebd6;padding:12px;border-radius:12px;text-align:center}\n #book .stat span{display:block;font-size:19px}\n #book .slot{background:#fffefa;border-color:var(--line)}\n #book .slot.picked{background:#ffedbf;border-color:#bd833c}\n #book .slot .badge{width:42px;height:42px}\n #book .off{font-size:11px;color:#a74d30}\n @media(max-width:810px),(max-height:550px){\n #book{font-size:12px}#book main{grid-template-columns:165px 1fr;gap:10px;padding:10px}#book header{padding:7px 10px}#book button{padding:7px 9px}#book .badge{width:43px;height:43px}#book h3{font-size:18px}#book .card{padding:9px;margin-top:6px}#book .node{font-size:11px}#book .tree{padding:4px}#book p{margin:4px 0 6px}#book footer{padding:6px 10px}#book small{font-size:11px}}\n @media(max-width:650px){\n #book main{display:block}#book aside{flex-direction:row;align-items:center;justify-content:space-around;padding:2px;margin-bottom:8px}\n #book aside canvas{width:86px}#book aside h2{font-size:23px}#book header span{display:none}#book header nav{flex:1;gap:4px}#book header nav button{flex:1;padding:9px 2px;font-size:11px}#book .stat{padding:6px 1px}#book .stat span{font-size:15px}#book .row{gap:3px}#book .node{font-size:10px}#book .line{gap:5px}#book .card{padding:8px}#book footer small{max-width:64%}#book .mini{padding:6px 7px}}\n</style>\n<style>#book[open] main>*{flex-shrink:0}\n@media(max-width:650px){\n .brewRoot #book.equipment aside{min-height:96px}\n .brewRoot #ui #right button{padding:10px 8px;font-size:14px}\n .brewRoot #ui #right{max-width:82vw}\n}\n#book[open]{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}\n#book[open] main{min-height:0;overflow-y:auto;overscroll-behavior:contain}\n#book header,#book footer{flex:none}\n#book .closet button{position:relative}\n#book .closet .picked:after{content:'✓';position:absolute;right:5px;top:4px;color:#704018}\n#book .wear.picked{outline:2px solid #c18230;outline-offset:-2px}\n#ui #stats{cursor:pointer}\n#ui #right button.on{box-shadow:inset 0 0 0 2px #557641,0 2px #745131}\n@media(max-width:650px),(max-height:500px){\n .brewRoot #book header,.brewRoot #book footer{padding:5px 8px}\n #book header span{display:none}\n #book header nav{gap:3px}\n #book header nav button{padding:8px 3px;font-size:11px}\n #book main{padding:8px}\n #book #gear .wear{font-size:12px}\n #book #gear .wear small{font-size:11px}\n #book footer small{font-size:10px}\n}\n@media(max-height:500px) and (min-width:651px){\n #book.equipment main{grid-template-columns:25% 23% 1fr;gap:9px}\n #book .closet button{padding:3px}\n #book .closet svg{height:24px}\n #book aside{align-self:start}\n #book aside canvas{max-width:135px}\n #book h3{margin:4px}\n #book .numbers{gap:3px}\n}\n@media(max-width:380px){\n #ui #right{top:116px}\n #ui #keys{zoom:.61}\n #ui #pad{zoom:.58}\n}\n</style>\n\n\n<style>\n#turn{border:0;padding:0;background:#234e44;color:#fff4d5;width:100vw;height:100dvh;max-width:none;max-height:none;text-align:center;font:700 23px var(--type)}\n#turn[open]{display:grid;place-content:center}\n#turn div{font-size:76px;color:#ffd375}\n#turn p{font-size:15px}\n#turn::backdrop{background:#234e44}\n#ui #right br,#ui #journeyXP{display:none}\n.brewRoot #ui #right{position:absolute;right:145px;top:0;display:flex;gap:9px;align-items:center;max-width:none}\n.brewRoot #ui #right button{padding:0;width:48px;height:48px;font-size:22px;background:var(--cream);margin:0;border:2px solid #9e612e}\n.brewRoot #ui #right #loot{position:static;display:block;order:-1;min-width:90px;text-align:center}\n#ui #automation{position:absolute;bottom:281px;right:0;display:flex;gap:8px;pointer-events:auto}\n#ui #automation button{margin:0;padding:8px 12px;font:800 14px var(--type);border-radius:24px}\n#automation button:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#baa78e;box-shadow:inset 0 1px 2px #55331d80;margin-right:6px}\n#ui #automation .on{background:linear-gradient(#effac8,#b8da8b);border-color:#537239}\n#automation button.on:before{background:#41934c}\n#ui #targetCard{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#39291eed;border:2px solid #c18e55;color:#fff4d9;width:250px;padding:8px 15px 10px;border-radius:19px;box-shadow:0 3px 0 #52351c88;font:800 15px var(--type);pointer-events:none}\n#targetCard strong{float:right;font-size:13px;color:#ffe1a3}\n#targetCard i{display:block;background:#261812;border-radius:8px;margin-top:5px;overflow:hidden}\n#targetCard b{display:block;height:7px;background:linear-gradient(#ffac81,#ef6654);border-radius:8px}\n#modal button{margin:4px}\n#ui #float div{font-size:12px}\n@media(max-width:1100px){#ui #automation{zoom:.78}}\n@media(max-height:540px),(max-width:850px){\n #ui #automation{zoom:.72;bottom:263px}\n #ui #targetCard{zoom:.75}\n .brewRoot #ui #right{right:139px}\n #ui #automation button{padding:9px 10px;font-size:15px}\n}\n@media(max-width:650px){\n .brewRoot #ui #right{right:103px;zoom:.62}\n #ui #targetCard{zoom:.6;left:45%}\n #ui #automation{zoom:.65;bottom:287px}\n}\n\n@media(max-width:740px) and (orientation:landscape){\n #ui #automation{flex-direction:column;align-items:flex-end;bottom:281px;gap:6px;zoom:.68}\n #ui #keys{zoom:.58}\n #ui #automation button{padding:8px}\n}\n\n#ui #keys{width:196px;height:196px}\n#ui #keys button:not(:last-child){width:60px;height:60px;font-size:11px;line-height:12px;margin:0}\n#ui #keys button:not(:last-child) em{width:27px;height:27px;margin:0 auto 1px}\n#ui #keys button:not(:last-child) svg{width:23px!important;height:23px!important}\n#ui #keys button:nth-child(1){right:132px;bottom:3px}\n#ui #keys button:nth-child(2){right:122px;bottom:71px}\n#ui #keys button:nth-child(3){right:74px;bottom:121px}\n#ui #keys button:nth-child(4){right:6px;bottom:132px}\n#ui #automation{bottom:221px}\n@media(max-width:740px) and (orientation:landscape){#ui #automation{bottom:213px}}\n\n#ui #keys button:not(:last-child){font-size:0;line-height:0}\n#ui #keys button:not(:last-child) small{display:block;font:800 11px/12px var(--type)}\n#ui #keys button:not(:last-child) strong{font:800 14px/1 var(--type)}\n#ui #keys button:not(:last-child) em{width:32px;height:32px;margin-bottom:2px;font:800 18px/1 var(--type)}\n</style><style>.brewRoot{--brass:#e9bf79;--night:linear-gradient(125deg,#271721f5,#111a20ed);--art:url(art/jobs/kip-job-brewmaster.webp)}\n.home #ui,.home #evade,.home #steamBar,[hidden]{display:none!important}\n.brewRoot>canvas{filter:contrast(1.08) saturate(1.1)}\n.home>canvas{filter:blur(6px) brightness(.54)}\n#lobbyScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;background:linear-gradient(100deg,#100e15 4%,#251218f7 34%,#361b18b5 61%,#19111580);color:#fff2d4;font:400 clamp(13px,1.12vw,20px) \"Segoe UI\",Tahoma,sans-serif}\n#lobbyScreen:after{content:'';position:absolute;inset:2.5vh;border:1px solid #cda36466;pointer-events:none}\n.painting{position:absolute;right:6vw;height:min(92vh,81vw);aspect-ratio: .442;background:var(--art) center/cover no-repeat;box-shadow:0 0 80px #df772959,0 24px 65px #09050b;border-radius:3vh}\n#lobbyScreen section{position:relative;width:51vw;margin-left:6vw}\n.kicker,.subtitle{color:var(--brass);font:600 .77em Georgia;letter-spacing:.24em}\n#lobbyScreen h1{font:normal 8.1vw/.99 Georgia;margin:3vh 0 2vh;letter-spacing:-.055em;background:linear-gradient(#fffce8 16%,#ffd585 70%,#b27036);background-clip:text;color:transparent}\n.subtitle{letter-spacing:.06em;font-size:.7em}\n#recipes,.modes{display:flex;gap:.55em;margin-top:6vh}\n#lobbyScreen button,#evade{color:#ffe5b7;background:#180f16ab;border:1px solid #b68853a6;box-shadow:inset 0 0 16px #cf773018;border-radius:4px;padding:.85em 1em;font:inherit}\n#recipes button{font:normal 1.18vw Georgia;flex:1;padding:1.1em 0}\n#recipes button.chosen,#lobbyScreen button:hover{background:#7443318a;border-color:var(--brass);box-shadow:inset 0 -2px var(--brass)}\n#description{margin-top:1.2em;line-height:1.8;min-height:4em;color:#f3e4cf;max-width:45em}\n.modes{margin-top:2.4vh}\n#lobbyScreen .modes button{font-weight:600;width:36%}\n#lobbyScreen #studio{background:linear-gradient(110deg,#f8df99,#d8974c);color:#2b1617;box-shadow:0 4px 25px #ffbc4a23,inset 0 0 0 3px #6f362d52}\n#studio:hover{filter:brightness(1.15)}\n.help{font-size:.82em;color:#d5bfa6;margin-top:3vh}\n.brewRoot:not(.home):after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0000 53%,#19091a60);z-index:0}\n.brewRoot #ui,.brewRoot #modal{z-index:2}\n.brewRoot #modal{z-index:5;box-shadow:0 0 0 100vmax #110f18a6!important}\n.brewRoot #ui .panel,.brewRoot #ui button,.brewRoot #ui #right button,.brewRoot #modal,#ui #targetCard,#steamBar{\n background:var(--night);color:#ffeaca;border:1px solid #e5ba78;border-radius:9px;box-shadow:0 5px 18px #10091452,inset 0 0 0 3px #e0a95f18}\n#ui #quest small,#ui small,#goal,#modal small{color:#ffda95!important}\n#ui #quest{background:#16111dc7!important;padding:8px 14px}\n#ui #quest small{font:14px Georgia;letter-spacing:2px}\n#ui #radar,#ui #pad{border:3px solid #d9ae6d;outline:1px solid #40242a}\n#ui #kipFace{border:3px solid #d9ae6d;background:#ffc56a}\n#ui #keys button:last-child:after,#north:after{display:none}\n.brewRoot #ui #keys button{border:2px solid var(--c);border-radius:50%;background:radial-gradient(circle at 50% 25%,#633932,#211521 70%);box-shadow:0 5px 14px #12071280,inset 0 0 0 3px #ffc07929}\n.brewRoot #ui #keys button:last-child{background:radial-gradient(#955533,#3b121f);border:3px double #ffe29b}\n.brewRoot #ui #automation button.on{background:#175049;color:white}\n#steamBar,#evade{position:fixed;z-index:3;font:600 13px \"Segoe UI\",sans-serif;letter-spacing:1px;padding:8px 14px}\n#steamBar{top:18px;left:50%;transform:translateX(-50%);color:#ffd98e}\n#evade{left:185px;bottom:26px;background:var(--night)}\n#ui #float div{font:600 12px \"Segoe UI\";text-shadow:0 1px 4px black,0 1px 2px black}\n#ui #float i{background:#281825;height:6px;padding:1px}\n@media(max-width:1050px),(max-height:540px){\n #steamBar{top:auto;bottom:56px;font-size:10px;padding:4px 8px}\n #evade{left:12px;bottom:132px;padding:5px 10px;font-size:11px}\n #ui #pad{bottom:0;zoom:.68}\n #ui #targetCard{zoom:.72}\n #lobbyScreen{font-size:clamp(10px,2.9vh,14px)}\n #recipes{margin-top:3vh}#description{margin-top:.7em;line-height:1.55;min-height:3.4em}\n #recipes button{font-size:1.34vw}.painting{right:4vw}\n}\n@media(orientation:portrait){\n .painting{right:0;height:100%;opacity:.32}\n #lobbyScreen section{width:83vw;margin:auto}\n #lobbyScreen h1{font-size:14vw}\n #recipes button{font-size:2.5vw}\n}\n#layerPanel,.training #ui #automation,.training #ui #keys,.training #ui #stats,.training #ui #quest,.training #ui #targetCard,.training #ui #right #loot,.training #ui #radar,.training #ui #north,.training #evade{display:none!important}\n.training #layerPanel{display:block!important;position:fixed;inset:2.2vh auto auto 1.4vw;max-height:95.6vh;width:clamp(295px,29vw,450px);overflow:auto;background:linear-gradient(145deg,#251824fc,#121620f7);border:1px solid #c89556;border-radius:14px;color:#fff2dc;box-shadow:0 14px 45px #10061166,inset 0 0 0 4px #dbac6110;padding:clamp(12px,1.2vw,24px);z-index:4;font:400 clamp(13px,1vw,17px)/1.54 \"Segoe UI\",Tahoma,sans-serif;scrollbar-width:thin;scrollbar-color:#916b45 #1a1520}\n#layerPanel * ,#layerPanel{touch-action:pan-y}\n#layerPanel.compact section{display:none}\n#lobbyScreen #guildOpen{margin-top:1vh;padding:.5em 1em;width:calc(72% + .55em)}\n#guild{color:#ffe9c5;background:linear-gradient(120deg,#2b1920,#111c23);width:min(700px,96vw);max-height:92dvh;border:1px solid #cd995a;border-radius:14px;font:15px/1.55 \"Segoe UI\",Tahoma;padding:20px;overflow:auto}\n#guild,#guild *{touch-action:pan-y}\n#guild::backdrop{background:#100912b9}\n#guild header{font:26px Georgia;color:#ffdc93}\n#guildClose{float:right}\n#guild button{background:#472c2b;color:#ffdeb1;border:1px solid #97693d;border-radius:6px;padding:7px 11px;font:14px Tahoma;box-shadow:none}\n#guild button.chosen,#guild button:hover{background:#f2cb83;color:#291924}\n#guild button:disabled{opacity:.46}\n#guildTabs,#guildBody>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n#guildBody>div{padding:12px 0;border-bottom:1px solid #ffe1b528}\n#guildBody>div>div{flex:1;min-width:145px}\n#guild small{color:#dfc6ad;font:13px/1.6 Tahoma;letter-spacing:0}\n#saveInfo{margin-top:12px}\n#fpsRead{position:fixed;bottom:7px;left:5px;background:#14111c;color:white;z-index:4;padding:3px}\n@media(max-height:500px){#lobbyScreen section{max-height:96vh;overflow:auto;touch-action:pan-y}#lobbyScreen h1{font-size:14vh}}\n#layerPanel #previewHurt{width:100%;border:1px solid #c8876f80;margin-top:-6px;color:#ffceae}\n#ui #float div.critHit{font:bold italic 23px Georgia!important;text-shadow:0 2px 3px #501503,0 0 10px #fc6c17;animation:critPop .2s ease-out}\n@keyframes critPop{from{transform:translate(-50%,-100%) scale(1.5)}to{transform:translate(-50%,-100%) scale(1)}}\n.cameraModes{display:flex;margin-top:6px;border:1px solid #c8955677;border-radius:6px}\n#layerPanel .cameraModes button{flex:1;font-weight:600}\n#layerPanel .cameraModes button[aria-pressed=true]{background:linear-gradient(110deg,#ffe2a1,#d39755);color:#251824}\n.labNav,#history>div{display:flex;justify-content:space-between;align-items:center;gap:4px}\n#layerPanel .labNav #speedLab{min-width:3.1em;border:1px solid #c8955688;font-weight:bold}\n#layerPanel .labNav #speedLab[aria-pressed=true]{color:#16111f;background:#ffe0a1}\n#layerPanel button{background:none;color:#eac994;font:inherit;font-size:.92em;border:0;box-shadow:none;padding:6px 2px;border-radius:5px}\n#testKeys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 15px}\n#layerPanel #testKeys button{background:#ffffff09;border:1px solid #edc68a52;padding:10px 2px;color:#ffeed7;font:600 .94em Georgia}\n#layerPanel #testKeys .lit,#layerPanel #testKeys button:hover{color:var(--accent);border-color:var(--accent);background:#ffffff12}\n#layerPanel h2{font:normal 2em Georgia;color:var(--accent);margin:0}\n#layerPanel h3{font:600 .81em \"Segoe UI\",Tahoma;letter-spacing:.1em;color:var(--accent);margin:1.05em 0 .3em;padding-top:.8em;border-top:1px solid #f1d3b325}\n#history>div{font-size:.87em;margin:.25em 0;font-variant-numeric:tabular-nums}\n#history span:last-child{text-align:right;color:#f3d998}\n#layerPanel p{font-size:.85em;color:#c9bcb3;margin-bottom:0}\n.brewRoot.training #ui #right{right:0}\n.training #ui #pad{left:auto;right:5px;bottom:10px;zoom:.78}\n.brewRoot.training #steamBar{top:20px;left:62%;bottom:auto;white-space:nowrap}\n@media(max-height:570px),(max-width:850px){\n .training #layerPanel{width:32vw;min-width:225px;font-size:11.5px;padding:9px}\n #layerPanel #testKeys button{padding:8px 0;font-size:.87em}\n #layerPanel h2{font-size:1.5em}\n #layerPanel h3{margin-top:.6em;padding-top:.5em}\n .training #ui #pad{zoom:.55}\n}\n</style><main id=\"lobbyScreen\">\n <div class=\"painting\"></div>\n <section>\n  <div class=\"kicker\">QUOKKA CAFÉ　 ✦　 VALLEY BRIDGE</div>\n  <h1>Brewmaster</h1>\n  <div class=\"subtitle\">K I P　 /　 T H E　 P E R F E C T　 P O U R</div>\n  <div id=\"recipes\"></div>\n  <div id=\"description\" aria-live=\"polite\"></div>\n  <div class=\"modes\"><button id=\"studio\">ลองสกิล 3 ชั้น　›</button><button id=\"battle\">เริ่มต่อสู้</button></div>\n  <button id=\"guildOpen\">กิลด์ · จัดบิลด์ / คาเฟ่ / กราฟิก</button>\n  <label style=\"display:flex;align-items:center;gap:12px;margin-top:1vh\">เสียงสกิล <input id=\"sfxLevel\" type=\"range\" min=\"0\" max=\"100\" value=\"65\" style=\"accent-color:#e9bf79\"><output id=\"sfxRead\">65%</output></label>\n  <div class=\"help\">WASD เดิน　 J ปาถ้วย　 1–4 สกิล　 Shift หลบ　 Esc พัก</div>\n </section>\n</main>\n<dialog id=\"guild\"><header>Adventurer Guild <button id=\"guildClose\">กลับ</button></header><p id=\"wallet\"></p><nav id=\"guildTabs\"></nav><section id=\"guildBody\"></section><small id=\"saveInfo\"></small></dialog>\n<output id=\"fpsRead\" hidden></output>\n<div id=\"steamBar\"></div><button id=\"evade\">Shift · หลบ</button>\n<aside id=\"layerPanel\">\n <div class=\"labNav\"><button id=\"exitLab\">‹ เมนู</button><button id=\"restartLab\">ตั้งเป้าใหม่</button><button id=\"speedLab\" title=\"สลับภาพช้า\" aria-pressed=\"false\">1×</button><button id=\"fold\">ย่อ / ขยาย</button></div>\n <div class=\"cameraModes\" role=\"group\" aria-label=\"มุมกล้อง\">\n  <button id=\"gameView\" aria-pressed=\"true\">มุมเกมจริง</button>\n  <button id=\"detailView\" aria-pressed=\"false\">ซูมดูสกิล</button>\n </div>\n <div id=\"testKeys\"></div>\n <button id=\"previewHurt\">ลองท่าโดนโจมตี</button>\n <section>\n  <h2 id=\"skillTitle\"></h2>\n  <h3>01　MECHANICS / DATA</h3><div id=\"numbers\"></div>\n  <h3>02　BALANCE &amp; SYNERGY</h3><div id=\"strategy\"></div>\n  <h3>03　VFX / AUDIO / FEEL</h3><div id=\"sensory\"></div>\n  <h3>ผลล่าสุด　·　ลอง 1 → 2 → 3</h3><div id=\"history\" aria-live=\"polite\"></div>\n  <p>ฝึกแบบไม่รอคูลดาวน์ · เติม STA อัตโนมัติ<br>ก่อนดื่ม Latte จะจำลอง HP และ STA ที่ขาด</p>\n </section>\n</aside>\n<style>.brewRoot{position:fixed;inset:0;width:100%;height:100%;text-align:left} [hidden]{display:none!important}</style></div><style>.brewRoot:not(.home){background:transparent!important}.brewRoot{z-index:3}</style>";
  const body=shadow.querySelector('.brewRoot');
@@ -13,12 +18,12 @@ export function mount(host,THREE,signal,cafeLink){
    for(const c of contexts)c.close().catch(()=>{});
    for(const r of renderers){r.dispose();r.forceContextLoss()}
  });
- const exit=globalThis.document.createElement('button');
- exit.textContent='‹ ออก';exit.style.cssText='position:fixed;top:6px;left:50%;transform:translateX(-50%);color:white;background:#422713;border:1px solid #efcb82;border-radius:22px;padding:5px 14px;z-index:99999';
- exit.onclick=()=>cafeLink.exit();body.append(exit);exit.className='brewQuit';
- const css=globalThis.document.createElement('style');
- css.textContent='.brewRoot:not(.home) .brewQuit{top:42%!important;left:10px!important;transform:none!important}.brewRoot.home .brewQuit{left:7%!important;top:8px!important}';
- shadow.append(css);
+
+
+
+
+
+
  const api={};
  (function(){'use strict';
 let GAMMA=false;const L2=c=>GAMMA?c:c.convertSRGBToLinear(),ENC=()=>GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding;
@@ -460,8 +465,9 @@ const origin=scene.position;
 const ground=v=>{v.y=world.K.h(origin.x+v.x,origin.z+v.z);return v};
 function move(v,d,l){
  const x=v.x+l*d.x,z=v.z+l*d.z;
- if(Math.abs(x)<9.5&&world.K.walk(origin.x+x,origin.z+v.z))v.x=x;
- if(Math.abs(z)<11&&world.K.walk(origin.x+v.x,origin.z+z))v.z=z;
+ if(world.K.walk(x,v.z))v.x=x;
+ if(world.K.walk(v.x,z))v.z=z;
+
  ground(v)
 }
 const fallsMap={move,ground,route:(a,b)=>new V(b.x-a.x,0,b.z-a.z).normalize(),
@@ -651,7 +657,57 @@ function threadling(){
  const e=creature(3);e.parts.crown.visible=false;e.root.scale.setScalar(.48);
  e.k=0;return e;
 }
-const foes=trial?Array.from({length:3-beans},threadling):[0,0,1,1,2,2,3].map(creature),p=hero.position,saveKey='qc.brewmaster.looklab.1';
+const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
+let focus=null,lastWalk=0;
+const residents=new Map();
+function localSpawn(k,x,z){
+ const e=trial?threadling():creature(k);
+ foes.push(e);spawn(e,x,z);e.home=e.p.clone();
+ return e
+}
+function populate(){
+ if(trial){
+   for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
+ }else if(!['tgorge','tlow','sjar'].includes(world.z)){
+   const K=world.K,cx=(K.x1+K.x2)/2;
+   for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
+     if(x>K.x1&&K.walk(x,z))localSpawn(foes.length%3,x,z)
+ }
+}
+function refresh(){
+ if(!trial)for(const m of scene.parent.children){
+   if(!m.userData.trailId||!m.visible||residents.has(m))continue;
+   const k=types.indexOf(m.name);if(k<0)continue;
+   const e=localSpawn(k,m.position.x,m.position.z);
+   e.root.scale.copy(m.scale);e.actor=m;e.scale=m.scale.clone();
+   residents.set(m,e);m.scale.setScalar(0);
+ }
+ for(const e of foes){
+   if(e.actor){
+     const m=e.actor;
+     if(!m.visible){if(e.hp>0){clearPattern(e);e.hp=0;e.el.hidden=true;e.root.visible=false}continue}
+     if(e.hp<=0)spawn(e,m.position.x,m.position.z);
+     if(!e.engaged){e.p.copy(m.position);e.root.rotation.copy(m.rotation)}
+   }else if(!trial&&e.hp<=0&&time>=e.returnAt)spawn(e,e.home.x,e.home.z);
+ }
+}
+signal.addEventListener('abort',()=>{for(const [m,e] of residents)m.scale.copy(e.scale)});
+api.objective=()=>{const e=foes.find(a=>a.hp>0);return e?{x:e.p.x,z:e.p.z}:{}};
+function select(e){
+ world.stop();focus=null;
+ if(!e||e.hp<=0)return;
+ if(e.k===3&&data.lv<20)return world.toast('Queen Weaver · Lv. 20',2);
+ focus=e;skillAudio.enable();lastWalk=time;
+ if(e.p.distanceTo(p)>8)world.walk(e.p);
+}
+function syncPlayer(){
+ const a=world.player,x=a.x,z=a.z;
+ const dx=x-p.x,dz=z-p.z;
+ p.set(x,world.K.h(x,z),z);
+ dir.set(dx,0,dz);
+ if(dir.lengthSq()>.000001)hero.rotation.y=Math.atan2(dx,dz);
+}
+
 
 // core/save.js
 let data={lv:1,xp:0,bag:[0,0,0,0]},saved=true;
@@ -664,7 +720,7 @@ try{let a=JSON.parse((window.cafeLink?cafeLink.read():localStorage.getItem(saveK
  const cfg=data.brew;
  if(!valid(cfg?.sets,3)||![0,1,2].includes(cfg.index)||!cfg.sets.every(s=>order(s?.order)&&valid(s.enabled,4)))delete data.brew;
 }}catch{saved=false}
-function save(){try{cafeLink.write(data,practice||energy==null?cafeLink.energy():energy);saved=true}catch(e){saved=false;queueMicrotask(()=>cafeLink.exit(false,e))}}
+function save(){try{data.health=hp;cafeLink.write(data,practice||energy==null?cafeLink.energy():energy);saved=true}catch(e){saved=false;queueMicrotask(()=>cafeLink.exit(false,e))}}
 
 // core/state.js
 let practice=false,rollCD=0,stacks=0,steam=0,shake=0;let hp,energy,auto=false,paused=false,ended=false,active=false,count,time=0,inv,dash,combo,chain,hit,cd,dx,dz,held=false;
@@ -730,25 +786,28 @@ function quitHazards(){
 
 // core/encounter.js
 function spawn(e,x,z){
- if(!world.K.walk(origin.x+x,origin.z+z)){
-   for(let i=1;i<=16;i++){const f=1-i/16;
-     if(world.K.walk(origin.x+x*f,origin.z+z*f)){x*=f;z*=f;break}}
- }
- e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
+
+
+
+
+ e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});e.level=data.lv;
 if(trial)e.max=e.hp=36;
-e.elite=!practice&&e===foes[3];
-if(e.elite){e.hp=e.max=Math.round(e.max*1.6);e.root.scale.setScalar(1.25)}}
+ e.elite=false;e.engaged=false;}
+
 function reset(){quitHazards();mark.visible=false;
-p.set(-.72,0,1.65);fallsMap.ground(p);hero.visible=true;hero.rotation.y=.48;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
-foes.forEach((e,i)=>{e.warn.visible=e.edge.visible=false;e.hp=0;e.el.hidden=true;e.root.visible=false;if(trial)spawn(e,...[[-3.25,1.55],[3.35,1.65],[0,-1.8]][i]);else if(i<6)spawn(e,...[[-3.25,1.55],[3.35,1.65],[6.05,3.45],[-6.1,3.75],[-5.7,-.6],[5.7,-.75]][i])});
+ syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
+
 $('modal').hidden=true;setAuto(false)}
 function popup(q,str,color='#fff9bd'){let el=tag();el.style.cssText='font-size:18px;color:'+color;el.textContent=str;texts.push({el,q:q.clone(),t:.88})}
 function fx(q,r,c){let m=ring(c);show(m,q,r);effects.push({m,r,t:.32})}
 function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}kip.setExp(win?'happy':'shy');menu(win?'Trail cleared!':'Rest at the café',win?'Queen Weaver defeated · +1 Silk':'Kip needs a break. You keep your rewards.')}
 function menu(title='Paused',msg=zone!=='field'?'WASD / stick · E to interact. Bar changes jobs. Guardian reduces damage, Ranger extends Strike, Tide Mage widens Bloom, Brewmaster throws ceramic cups. Climb the stairs from the front right.':'Move with WASD or the left stick. Hold J to attack. Brewmaster uses 1–4 for skills and L for settings. Dodge out of red circles.'){
 $('replay').hidden=!ended;paused=true;clear();$('title').textContent=title;$('msg').textContent=msg+'  Lv. '+data.lv+' · '+drops.map((s,i)=>data.bag[i]+' '+s).join(' · ')+(saved?'':' · Session only');$('resume').textContent=ended?'LookLab':'Resume';$('modal').hidden=false}
-function resume(){if(ended){lobby()}else{paused=false;$('modal').hidden=true}}
-function gain(e){if(practice||e.el.hidden||ended)return;e.hp=0;
+function resume(){paused=false;$('modal').hidden=true}
+function gain(e){if(practice||!e.root.visible||ended)return;e.hp=0;
+ if(focus===e)select(null);
+ clearPattern(e);e.engaged=false;
+ e.actor?.userData.onDefeated();e.returnAt=time+8;
 if(trial){
  clearPattern(e);e.root.visible=false;e.el.hidden=true;
  try{cafeLink.earnBean(++beans)}catch(err){ended=true;cafeLink.exit(false,err);return}
@@ -759,11 +818,11 @@ if(trial){
 rewardEnemy(e);data.coins+=e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
 e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;data.bag[e.k]++;let xp=[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+drops[e.k]);if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
-if(data.lv===50)data.xp=0;save();if(count===6&&data.lv<20){ended=true;menu('Trail cleared!','Queen Weaver · Lv. 20');return}
-if(count===6){world.boss(p);spawn(foes[6],0,0);popup(foes[6].p,'Queen Weaver!')}if(count===7)finish(true)}
+if(data.lv===50)data.xp=0;save()}
+
 
 // ai/combat.js
-function nearest(){return foes.filter(e=>e.hp>0).sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0]}
+function nearest(){return focus?.hp>0?focus:null}
 
 const moves=[['Dash','Shift','➤','#73ccee',1.15,15],['Spin','K','✺','#ffad4b',3,22],['Brew','U','☕','#82dc9b',9,0],['Bloom','O','✿','#cb99ff',6,32],['Strike','J','✦','#ffc131',.34,0]];
 
@@ -795,17 +854,28 @@ function step(dt){
 
 time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt;dash-=dt;hit-=dt;chain-=dt;energy=Math.min(100,energy+dt*regen());
 
-let key=(a,b)=>+(input.has(a)||input.has(b));dir.set(key('d','arrowright')-key('a','arrowleft'),0,key('s','arrowdown')-key('w','arrowup')).add(joy).normalize();
+ const target=nearest();
+ mark.visible=!!target;
+ if(target){
+   const d=p.distanceTo(target.p);
+   if(d<=8){
+     world.stop();show(mark,target.p,target.k===3?1.5:.7);
+     hero.rotation.y=Math.atan2(target.p.x-p.x,target.p.z-p.z);
+   }else if(!world.walking())select(null);
+   else if(time-lastWalk>1.2){world.walk(target.p);lastWalk=time}
+ }
+ brew.tick(dt);if(ended)return;
+ kip.update(dt,dir.lengthSq()>.000001?1.6:0);
 
-let target=nearest();if(!target)return;let dist=p.distanceTo(target.p);show(mark,target.p,target.k===3?1.5:.92);
 
-if(data.job===3){brew.tick(dt);if(ended)return}else if(auto&&!dir.lengthSq()){if(dist>1.7)dir.copy(fallsMap.route(p,target.p));if(hp<max()*.6)use(2);if(dist<3)use(1);if(dist<2)use(4)}
 
-if(held||input.has('j')||input.has(' '))use(4);
 
-if(dir.lengthSq()){active=true;if(hit<=0)hero.rotation.y=Math.atan2(dir.x,dir.z)}
 
-fallsMap.move(p,dash>0?aim:dir,dt*(dash>0?18:pace()*speedFactor));kip.update(dt,dir.length()*1.6);
+
+
+
+
+
 
 combatMotion.apply(dt);
 
@@ -814,7 +884,10 @@ kip.kipG.position.y+=dash>0?.22:0;hero.visible=inv<=0||inv>.42||dash>0||Math.flo
 
 if(ended)return;
 for(const [i,e] of foes.entries()){
- if(e.hp>0)enemyStep(e,i,dt);
+ if(e.hp>0){
+   if(e.engaged&&p.distanceTo(e.p)>15){e.engaged=false;clearPattern(e);e.wind=e.rush=0}
+   if(e.engaged)enemyStep(e,i,dt);else pose(e,i,false)
+ }
  if(ended)return
 }
 }
@@ -837,9 +910,9 @@ window.onkeyup=e=>input.delete(e.key.toLowerCase());
 
 // ui/hud.js
 function resize(){}
-window.onresize=resize;resize();reset();
+resize();reset();
 
-function place(el,q,y){let a=q.clone();a.y+=y;a.add(origin).project(cam);el.style.visibility=Math.abs(a.x)>1.02?'hidden':'visible';el.style.left=(a.x+1)*50+'%';el.style.top=(1-a.y)*50+'%'}
+function place(el,q,y){let a=q.clone();a.y+=y;a.add(origin).project(cam);el.style.visibility=Math.abs(a.x)>1.02||Math.abs(a.y)>1.05||Math.abs(a.z)>1?'hidden':'visible';el.style.left=(a.x+1)*50+'%';el.style.top=(1-a.y)*50+'%'}
 
 function hud(dt){
 
@@ -849,7 +922,24 @@ $('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟ�
 
 buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
-for(let e of foes)if(e.hp>0){e.el.style.transform='translate(-50%,0)';place(e.el,e.p,-.12);/* name and HP bar under the monster (Paul, 17 Dec 2026) */let label=(e.elite?"★ Elite ":"")+(e.wind>0?({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]:types[e.k])+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label}}
+// Keep labels clear of the minimap, native menu and the lower controls.
+const labels=[];
+for(const e of foes)if(e.hp>0){
+ const a=e.p.clone();a.y-=.15;a.project(cam);
+ const x=(a.x+1)*innerWidth/2,y=(1-a.y)*innerHeight/2;
+ const mobile=innerHeight<=520||innerWidth<=850;
+ const blocked=Math.abs(a.z)>1||x<47||x>innerWidth-47||y<8||y>innerHeight-32||
+   (x<(mobile?265:390)&&y<(mobile?95:170))||
+   (x>innerWidth-(mobile?200:290)&&y<(mobile?90:136))||
+   (x<(mobile?325:445)&&y>innerHeight-(mobile?59:90))||
+   (x>innerWidth-(mobile?205:267)&&y>innerHeight-(mobile?137:183));
+ e.el.style.visibility=blocked?'hidden':'visible';
+ if(blocked)continue;
+ let top=y;
+ for(let i=0;i<3&&labels.some(q=>Math.abs(q.x-x)<108&&Math.abs(q.top-top)<29);i++)top+=30;
+ labels.push({x,top});
+ e.el.style.left=x+'px';e.el.style.top=top+'px';
+ e.el.classList.toggle('locked',e===focus);let label='Lv. '+(e.k===3?20:trial?1:e.level)+' · '+(e.elite?"★ Elite ":"")+(e.wind>0?({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]:types[e.k])+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label;e.el.classList.add('mob')}}
 
 for(let a of texts){a.t-=dt;place(a.el,a.q,3-a.t);a.el.style.opacity=Math.min(1,a.t*3);if(a.t<=0)a.el.remove()}
 
@@ -1494,8 +1584,8 @@ function createBrewmaster(){
  }
  function paint(){
   let s=preset();
-  for(let [id,key,label] of [['auto','attack','Attack'],['routine','skills','Skill']]){
-    let btn=$(id);btn.textContent=key==='attack'?'Auto Battle':'Auto Skill';btn.classList.toggle('on',s[key]);btn.setAttribute('aria-pressed',s[key])
+  for(let [id,key] of [['routine','skills']]){
+    let btn=$(id);btn.textContent='Auto Skill';btn.classList.toggle('on',s[key]);btn.setAttribute('aria-pressed',s[key]);btn.title='Auto Skill · '+(s[key]?'ON':'OFF')
   }
   auto=s.attack;
   $('openBook').textContent='📖';$('openBook').setAttribute('aria-label','Battle Journal');$('openBook').title='Battle Journal · '+'ABC'[settings.index];
@@ -1543,7 +1633,9 @@ function createBrewmaster(){
   buttons.forEach((overlay,i)=>{
    let n=i===4?4:bar()[i],btn=overlay.parentNode;
    btn.style.setProperty('--c',specs[n][3]);btn.firstChild.innerHTML=icon(n).replace('<svg ','<svg style="display:block;width:26px;height:26px;margin:auto" ');
-   btn.childNodes[1].nodeValue=specs[n][0];btn.querySelector('small').textContent=specs[i][1]
+    if(n<4)btn.firstChild.innerHTML='<img width="32" height="32" alt="" src="game-src/brewmaster/'+['twin-cup','ricochet-saucer','latte-burst','honey-latte'][n]+'.png">';
+    btn.setAttribute('aria-label',specs[n][0]);
+   btn.childNodes[1].nodeValue='';btn.querySelector('small').textContent=specs[i][1]
   })
  }
  let selected=0,view=0;
@@ -1588,7 +1680,7 @@ function createBrewmaster(){
    <div class="card"><div class="line">Manual slots ${tabs}</div><p>${swap<0?'Tap two slots to swap their keys.':'Choose another slot to swap with '+(swap+1)+'.'}</p>${slots(bar(),'manual')}</div>`
   }else{
    $('sheet').innerHTML=`<div class="line"><h3>Auto Combat</h3>${tabs}</div>
-   <div class="line card"><label><input type="checkbox" id="attack" ${s.attack?'checked':''}> Auto Attack</label><label><input type="checkbox" id="skills" ${s.skills?'checked':''}> Auto Skill</label></div>
+   <div class="line card"><label><input type="checkbox" id="skills" ${s.skills?'checked':''}> Auto Skill</label></div>
    <div class="card">Available skills<p>Tap to add or remove a skill from automatic use.</p><div class="row">${ids.map(n=>`<button class="node ${s.enabled[n]?'picked':''}" data-use="${n}">${icon(n)}${specs[n][6]}<small>${s.enabled[n]?'✓ Auto':'Manual'}</small></button>`).join('')}</div></div>
    <div class="card"><div class="line">Priority <small>${s.skills?s.enabled.some(Boolean)?'First ready skill wins':'Select a skill above':'Auto Skill is off'}</small></div><p>${swap<0?'Tap two slots to swap priority. Dimmed skills are skipped.':'Choose another priority to swap with '+(swap+1)+'.'}</p>${slots(s.order,'priority')}</div>
    <div class="card line"><label>Honey Latte · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>`
@@ -1623,9 +1715,9 @@ function createBrewmaster(){
    [a[i],a[swap]]=[a[swap],a[i]];swap=-1
   }else return;change()
  };
- panel.onchange=()=>{Object.assign(preset(),{attack:$('attack').checked,skills:$('skills').checked,threshold:+$('limit').value});change()};
+ panel.onchange=()=>{Object.assign(preset(),{skills:$('skills').checked,threshold:+$('limit').value});change()};
  $('routine').onclick=()=>{preset().skills=!preset().skills;change()};
- $('auto').onclick=()=>{if(!current)return setAuto(!auto);preset().attack=!preset().attack;change()};
+
 
 // effects/projectiles.js
  function mug(parent){return ceramics.make('Cup',parent)}
@@ -1673,7 +1765,7 @@ function createBrewmaster(){
  function recycle(a){a.m.visible=false;(a.run.id===1?discs:pool).push(a.m)}
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
-  if(e.hp<=0||ended)return;
+  if(e.hp<=0||ended||(e.k===3&&data.lv<20))return;e.engaged=true;
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);
   if(marked)e.markUntil=0;
@@ -1736,8 +1828,8 @@ function createBrewmaster(){
   if(practice&&n<4){inspect(n);recordCast(run,specs[n][6])}
   const releaseTime=combatMotion.start(n,(prop,second)=>{
    if(n!==3){
-    const target=e.hp>0?e:nearest();
-    if(target&&(target===e||p.distanceTo(target.p)<=rules.range))launch(run,target,prop.getWorldPosition(new V()),[],second);
+    const target=e.hp>0?e:null;
+    if(target)launch(run,target,scene.worldToLocal(prop.getWorldPosition(new V())),[],second);
     return;
    }
    if(practice){hp=Math.max(1,max()-value(3));energy=100-recovery()}
@@ -1759,10 +1851,10 @@ function createBrewmaster(){
  function tick(dt){
   cooldown-=dt;lock-=dt;fly(dt);if(ended)return;flushSkill(dt);if(practice)return;
   let e=nearest(),s=preset();if(!e)return;
-  if(s.attack&&!dir.lengthSq()&&rollCD<=0&&foes.some(a=>a.hp>0&&a.wind>0&&a.wind<.22&&a.p.distanceTo(p)<5.8))roll();
-  if(s.attack&&!dir.lengthSq()&&p.distanceTo(e.p)>7.6)dir.copy(fallsMap.route(p,e.p));
+  if(p.distanceTo(e.p)>rules.range)return;
+
   if(s.skills)for(let n of s.order)if(s.enabled[n]&&cast(n,true))break;
-  if(s.attack)cast(4,true)
+  cast(4,true)
  }
 
 // jobs/api.js
@@ -1793,7 +1885,7 @@ function orient(){
 
 }
 
-portraitQuery.addEventListener('change',orient);
+portraitQuery.addEventListener('change',orient,{signal});
 
 window.addEventListener('resize',orient);
 
@@ -1859,12 +1951,16 @@ $('replay').onclick=()=>{hp=max();energy=100;enter('field')};
 
 let last=performance.now();
 function frame(t){sampleFps(t);
- let dt=Math.min(.06,(t-last)/1000);last=t;if(turn.open||(!cover.hidden&&paused)){requestAnimationFrame(frame);return}
+ if(!world.valid())return cafeLink.exit();
+ const blocked=world.paused();host.hidden=blocked;
+ let dt=Math.max(0,Math.min(.08,(t-last)/1000));last=t;
+ if(blocked||guild.open||turn.open||globalThis.document.hidden){requestAnimationFrame(frame);return}
+ syncPlayer();refresh();
  if(!paused)dt=combatMotion.advance(dt);labFrame(paused?0:dt);if(!paused&&dt>0){if(zone==='field')step(dt);else if(zone==='trail')trail(dt);else hubStep(dt)}
 
  if(signal.aborted)return;
  const field=true;
- dress();radar();world.sync(p);
+ dress();
  for(let m of [mark,...pools.map(a=>a.m),...foes.flatMap(e=>[e.warn,e.edge]),...effects.map(a=>a.m)])if(m.visible){
   let attr=m.geometry.attributes.position,scale=m.scale.x;
   if(scale>.001){
@@ -1910,58 +2006,58 @@ recipes.forEach(([name,desc],n)=>{
  $('recipes').append(btn);
  if(n===selectedRecipe)btn.click();
 });
-api.flush=()=>cafeLink.write(data,practice||!cover.hidden?cafeLink.energy():energy);
-function lobby(){if(trial&&cover.hidden&&world.group.parent){cafeLink.exit();return}
- if(cover.hidden&&!practice)save();practice=false;energy=cafeLink.energy();
- quitHazards();
- document.body.classList.remove('training');
- clear();paused=true;ended=false;
- $('modal').hidden=true;cover.hidden=false;
- document.body.classList.add('home');
-}
-function playLab(training){if(trial&&training)return;world.enter();if(!cover.hidden&&!practice)save();
- skillAudio.enable();
- for(const a of sparks.splice(0))scene.remove(a.m);
- practice=training;rollCD=steam=stacks=shake=0;
- document.body.classList.toggle('training',training);
- foes.forEach(e=>e.markUntil=0);brewMagic.clear();ceramics.clear();
- cover.hidden=true;document.body.classList.remove('home');
- hp=max();energy=training?100:cafeLink.energy();enter('field');combatMotion.reset();
- if(training){
-  foes.slice(3).forEach(e=>{e.hp=0;e.root.visible=false;e.el.hidden=true});
-  [[0,1.65],[1.85,.92],[2.35,2.37]].forEach(([x,z],i)=>spawn(foes[i],x,z));
-  p.set(-3.7,0,1.65);ground(p);fallsMap.ground(p);
-  $('history').replaceChildren();brew.inspect(selectedRecipe);
-  brew.cast(selectedRecipe);
- }
- $('quest').querySelector('small').textContent=training?'TRAINING ROOM':'VALLEY BRIDGE';
-}
-$('battle').onclick=()=>playLab(false);
-$('studio').onclick=()=>playLab(true);
-recipes.forEach(([name],i)=>{
- const btn=document.createElement('button');
- btn.textContent=(i+1)+'　'+name;
- btn.onclick=()=>{btn.blur();brew.cast(i)};
- $('testKeys').append(btn);
-});
-$('exitLab').onclick=lobby;
-$('previewHurt').onclick=()=>{if(practice&&!paused)combatMotion.hurt(1);$('previewHurt').blur()};
-$('speedLab').onclick=()=>{
- slowPreview=!slowPreview;
- $('speedLab').textContent=slowPreview?'0.4×':'1×';
- $('speedLab').setAttribute('aria-pressed',String(slowPreview));
- $('speedLab').blur();
-};
-$('restartLab').onclick=()=>playLab(true);
-$('fold').onclick=()=>$('layerPanel').classList.toggle('compact');
-$('back').textContent='Guild';$('back').onclick=lobby;
-$('replay').onclick=()=>playLab(practice);
-window.addEventListener('keydown',e=>{
- if(!cover.hidden){
-  if(e.key==='Enter'&&e.target===document.body)playLab(false);
-  e.stopImmediatePropagation();
- }
-},true);
+api.flush=()=>{data.health=hp>0?hp:max();cafeLink.write(data,energy)};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function roll(){
  if(paused||ended||rollCD>0)return;
  aim.copy(dir);
@@ -2004,7 +2100,7 @@ function labFrame(dt){
   a.m.scale.setScalar(a.size*a.left/a.life);
  }
 }
-lobby();
+cover.hidden=true;document.body.classList.remove('home');energy=cafeLink.energy();populate();hp=Math.min(max(),data.health||max());
 
 const guild=$('guild');
 let guildPage=0;
@@ -2042,8 +2138,8 @@ function renderGuild(){
   row('ATK '+stats.atk+'%　DEF '+stats.def+'　HP '+stats.hp,'STA 100 · ฟื้น '+regen()+'/วิ · โจมตี '+stats.speed.toFixed(2)+' ครั้ง/วิ');
   row('Crit '+Math.round(stats.crit*100)+'% × '+stats.multiplier.toFixed(2),'ลดคูลดาวน์ '+Math.round(stats.reduction*100)+'% · DEF ลดความเสียหาย '+Math.round(100*stats.def/(100+stats.def))+'%');
   row('จำนวนครั้งที่ใช้ในสนาม',recipes.map(([name],i)=>name+' × '+campaign.casts[i]).join(' · '));
-  row('Adventurer Pub','รับงานล่าและพักที่โรงแรม หรือเดินผ่าน Forest Trail ไป Valley Bridge',guildButton('เข้าผับ',()=>{
-   guild.close();playLab(false);enter('pub');
+  row('Adventurer Pub','พักผ่อนหรือไปที่กระดานงาน',guildButton('เข้าผับ',()=>{
+   guild.close();world.pub();
   }));
  }else if(guildPage===1){
   row('เลือกพาสซีฟได้ 2 ช่อง','ปลดล็อกตาม Job Level · เปลี่ยนได้ฟรีที่กิลด์');
@@ -2104,14 +2200,82 @@ function sampleFps(t){
 
 dress();
 if(trial){
- $('studio').hidden=true;$('guildOpen').hidden=true;$('stats').hidden=true;
+ $('studio').hidden=true;$('guildOpen').hidden=true;$('openBook').hidden=true;$('stats').hidden=false;
  $('battle').textContent='BW01 · ฝึกสู้กับ Threadling';
  $('lobbyScreen').querySelector('h1').textContent='Adventurer';
 }
-})();
- for(const name of ['resize','blur','keydown','keyup'])listen(name,e=>{
-   window['on'+name]?.(e);
-   if(name.startsWith('key'))e.stopImmediatePropagation();
+
+ const css=document.createElement('style');
+ css.textContent=`
+ .brewRoot,#ui{position:fixed!important;inset:0!important;background:transparent!important;pointer-events:none!important;font-family:inherit!important}
+ .brewRoot>*:not(#ui,dialog,style,#guild),#ui>*:not(#keys,#automation,#float,#targetCard,#stats,#openBook,#guildOpen),#auto{display:none!important}
+ #float{pointer-events:none!important}
+ #float .mob{font:700 clamp(11px,1.25vw,15px)/1.25 system-ui;color:white;transform:translateX(-50%);padding:2px 6px;border-radius:10px;background:#35231bc4;white-space:nowrap}
+ #float .mob.locked{outline:2px solid #ffc348;color:#ffe399}
+ #float .mob i{display:block;height:4px;background:#381621;border-radius:4px;overflow:hidden}
+ #float .mob b{display:block;height:100%;background:#ff7574}
+ #keys,#automation,#stats,#openBook,#guildOpen,dialog,#guild{pointer-events:auto!important}
+ #ui #keys,#ui #automation{zoom:1!important} #keys button{transform:none!important} #keys{position:absolute!important;inset:auto 12px 12px auto!important;width:190px!important;height:166px!important;transform-origin:bottom right;pointer-events:none!important}
+ #keys button{position:absolute!important;inset:auto 0 0 auto!important;width:50px!important;height:50px!important;pointer-events:auto!important;border-radius:50%!important}
+ #keys button:nth-child(1){right:132px!important}
+ #keys button:nth-child(2){right:114px!important;bottom:53px!important}
+ #keys button:nth-child(3){right:68px!important;bottom:91px!important}
+ #keys button:nth-child(4){right:12px!important;bottom:108px!important}
+ #keys button:last-child{width:78px!important;height:78px!important;right:16px!important;bottom:10px!important}
+ #automation{inset:auto 211px 15px auto!important;position:absolute!important}
+ #book.equipment main{grid-template-columns:23% 27% minmax(0,1fr)!important} #book.equipment main>*{min-width:0} #book canvas{max-width:100%} #routine{width:58px!important;height:58px!important;white-space:normal!important;padding:3px!important;border-radius:50%!important;font:bold 13px/1.05 system-ui!important;color:#60361e;background:#fff4d7;border:3px solid #975a32;box-shadow:0 3px #613719}
+  #ui #automation #routine{color:#573520!important;background:linear-gradient(#fff9e8,#f2dbad)!important;border:2px solid #a46937!important;box-shadow:inset 0 2px white,0 3px #754425!important}
+ #ui #automation #routine.on{color:white!important;background:linear-gradient(#43af85,#176348)!important;border-color:#ffd378!important;box-shadow:inset 0 2px #8dd7b4,0 3px #754425!important}
+ #ui #automation #routine:before{display:none!important} #routine.on{background:#26745f!important;color:white!important;border-color:#ffce71!important}
+ #stats{pointer-events:none!important;top:auto!important;bottom:12px!important;left:18%!important;transform-origin:bottom left;transform:scale(.78)}
+ #targetCard{bottom:90px!important;top:auto!important}
+ #openBook,#guildOpen{position:absolute;right:14px;top:42%;border-radius:24px;width:42px;height:42px;background:#fff2da;color:#5b3724;border:2px solid #965830;font:700 21px system-ui;padding:0}
+ #guildOpen{top:calc(42% + 46px)}
+ @media(max-width:850px),(max-height:520px){#keys{transform:scale(.9)!important}#automation{right:183px!important;transform:scale(.85)!important}#ui #keys button{min-width:49px!important;min-height:49px!important} #ui #automation #routine{min-height:48px;min-width:48px}#stats{transform:scale(.64);left:21%!important}#targetCard{bottom:70px!important}#guildOpen{top:45%;width:38px;height:38px}#openBook{top:calc(45% - 43px);width:38px;height:38px}}
+ `;
+ document.body.append(css);
+
+ $('ui').append($('openBook'),$('guildOpen'));
+ $('guildOpen').textContent='⚒';$('guildOpen').title='Equipment';
+ const modal=()=>paused||turn.open||$('book').open||guild.open||world.paused();
+ listen('keydown',e=>{
+   if($('book').open||guild.open){
+     e.stopImmediatePropagation();
+     if(e.key==='Escape'){e.preventDefault();($('book').open?$('book'):guild).close()}
+     return
+   }
+   if(modal()||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(!trial&&e.key.toLowerCase()==='l'){e.stopImmediatePropagation();$('openBook').click();return}
+   if(e.key==='Escape'&&focus){e.stopImmediatePropagation();select(null);return}
+   if(/^[1-4jJ]$/.test(e.key)){e.stopImmediatePropagation();use(+e.key?+e.key-1:4)}
  });
+ let down;
+ listen('pointerdown',e=>{
+   down=null;
+   if(e.button!==0||modal()||e.composedPath().includes(host)||e.target.closest('button,input,dialog,a,#hud2 .pb,#h2quest'))return;
+   const x=e.clientX,y=e.clientY;
+   let best=Infinity;
+   for(const a of foes){
+     if(a.hp<=0)continue;
+     const box=a.el.getBoundingClientRect(),v=a.p.clone();v.y+=a.k===3?.85:.46;v.project(cam);
+     const dx=x-(1+v.x)*innerWidth/2,dy=y-(1-v.y)*innerHeight/2;
+     const d=Math.hypot(dx,dy);
+     if(d<best&&(d<Math.min(68,Math.max(26,box.top-(1-v.y)*innerHeight/2+5))||(a.el.style.visibility!=='hidden'&&x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))){
+       best=d;down={x,y,id:e.pointerId,a}
+     }
+   }
+   if(down)e.stopImmediatePropagation()
+ });
+ listen('pointerup',e=>{
+   const d=down;down=null;
+   if(d&&d.id===e.pointerId&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<14&&!modal()){
+     e.stopImmediatePropagation();select(d.a)
+   }
+ });
+ })();
+
+
+
+
  return api;
 }

@@ -43,6 +43,9 @@ body.hud2 #movePad .k{width:calc(var(--h2u)*36)!important;height:calc(var(--h2u)
 body.hud2 #movePad .k.on{background:#ffd86b!important;color:#4a2a08!important}
 #h2quest .tm{margin-top:calc(var(--h2u)*8)}#h2quest .tm:empty{display:none}
 body.hud2 #takeMeBtn{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:calc(var(--h2u)*7) calc(var(--h2u)*16)!important;border-radius:999px!important;border:2px solid #c2861e!important;background:linear-gradient(#ffe28a,#f5b93c)!important;color:#4a2a08!important;font:700 calc(var(--h2u)*15)/1 Fredoka,Mitr,sans-serif!important;box-shadow:0 3px 0 #9a6414!important;cursor:pointer}
+body:has(#fieldBattle:not([hidden])) #toast{top:21%!important;pointer-events:none}
+body:has(#fieldBattle:not([hidden])) #h2photo{display:none!important}
+body:has(#fieldBattle:not([hidden])) #h2quest{max-width:24vw}
 body.hud2 #takeMeBtn[hidden]{display:none!important}
 #hud2{position:fixed;inset:0;pointer-events:none;z-index:7;font-family:"Fredoka","Mitr",system-ui,sans-serif;color:var(--h2ink)}
 #hud2[hidden]{display:none!important}#hud2 *{box-sizing:border-box}
@@ -288,8 +291,8 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
       const mq=L.find(x=>x.id==='main');q=tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){}
     const ph=(()=>{try{return phase();}catch(e){return'';}})();
     const st=Math.round(S.stamina==null?100:S.stamina);
-    const tg=typeof curQuest!=='undefined'?curQuest:null;const dist=tg?Math.round(Math.hypot(tg.x-player.x,tg.z-player.z)*10):null;
-    const obj=(()=>{try{return objective();}catch(e){return'';}})();
+    const tg=typeof curQuest!=='undefined'?curQuest:null;const remote=tg?.bw&&tg.zone!==zn;const dist=tg?Math.round(Math.hypot(tg.x-player.x,tg.z-player.z)*10):null;
+    const obj=tg?.bw?'':(()=>{try{return objective();}catch(e){return'';}})();
     const key=[tm,zn,S.wx,S.temp,Math.floor(S.coins),q&&JSON.stringify(q.steps),q&&q.title,tq&&tq.id,tq&&JSON.stringify(tq.steps),dist,tg&&tg.label,ph,st,qMin,player.carry,obj,LANG].join('|');
     if(key===last&&!force)return;last=key;
     // pills
@@ -307,7 +310,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     txt(qc.querySelector('.obj'),obj?trS(obj):'');qc.querySelector('.obj').hidden=!obj;
     // tracking banner
     const tb=H.querySelector('#h2track');const show=tq&&!(q&&tq.id===q.id);
-    {const go=qc.querySelector('.go');const on=q&&tq&&tq.id===q.id&&tg&&dist!=null;go.hidden=!on;if(on)txt(go,'📍 '+trS(tg.label||'')+' · '+dist+' m');}
+    {const go=qc.querySelector('.go');const on=q&&tq&&tq.id===q.id&&tg&&dist!=null;go.hidden=!on;if(on)txt(go,'📍 '+trS(tg.label||'')+(remote?'':(' · '+dist+' m')));}
     if(show){tb.hidden=false;const nx=tq.steps.find(x=>!x[1]);txt(tb.querySelector('.tt'),trS(tq.title));txt(tb.querySelector('b'),trS(nx?nx[0]:'All steps done — reward unlocked!'));
       txt(tb.querySelector('.st'),tg?trS(tg.label||'')+(dist!=null?' · '+dist+' m':''):'');}else tb.hidden=true;
     txt(H.querySelector('#h2coins span'),Math.floor(S.coins||0).toLocaleString('en-AU'));

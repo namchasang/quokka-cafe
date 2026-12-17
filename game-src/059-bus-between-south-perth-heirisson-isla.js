@@ -20,7 +20,7 @@ function cbdSeeThrough(dt){const k=Math.min(1,dt*6);const mx=scene.scale.x<0?-1:
       const p=_cbdRay.intersectBox(e.box,_cbdV);if(p&&camera.position.distanceTo(p)<L-.3){hit=true;break;}}}
     const tg=hit?.22:1;if(Math.abs(e.a-tg)<.005)continue;e.a+=(tg-e.a)*k;if(Math.abs(e.a-tg)<.01)e.a=tg;
     for(const m of e.mats){const solid=e.a>.995;m.transparent=solid?m.userData.tr0:true;m.opacity=solid?m.userData.op0:Math.min(m.userData.op0,e.a);m.depthWrite=solid;m.needsUpdate=m.needsUpdate||solid!==m.userData.wasSolid;m.userData.wasSolid=solid;}}}
-function zoneTick(dt,t){const z=zoneOf(player.x);if(z==='cbd'&&typeof CBD!=='undefined')cbdSeeThrough(dt);
+function zoneTick(dt,t){const z=zoneOf(player.x);brewField(z);if(z==='cbd'&&typeof CBD!=='undefined')cbdSeeThrough(dt);
   if(running&&!VISIT&&rollKey!==SLOT+'|'+S.day){rollKey=SLOT+'|'+S.day;if(!S.dt||S.dt.day!==S.day)setupDay();makeMail();syncDayVisuals();{const fe=festToday();if(fe)setTimeout(()=>toast('Festival today: '+fe.name+'!',4),1500);if((S.mail||[]).some(m=>!m.read))setTimeout(()=>toast('You\u2019ve got mail! Check the mailbox by the caf\u00e9.',3.5),4000);}stranded.forEach(p=>{scene.remove(p.m);scene.remove(p.b);});stranded=[];strandRolled=false;rollStar();}
   if(running&&!VISIT&&!strandRolled&&S.time>=1050&&S.time<1290){strandRolled=true;spawnStranded();}
   if(z==='hi'){roos.forEach(r=>{r.wait-=dt;let mv=false;if(r.wait<=0){const dx=r.tx-r.x,dz=r.tz-r.z,d=Math.hypot(dx,dz);if(d<.1){r.wait=1.5+Math.random()*4;r.tx=411+Math.random()*18;r.tz=-6+Math.random()*8;}else{const s=Math.min(d,2.4*dt);r.x+=dx/d*s;r.z+=dz/d*s;r.face=dx>0?1:-1;r.hop+=dt;mv=true;}}

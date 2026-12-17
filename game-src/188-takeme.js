@@ -29,7 +29,7 @@ if(TAKEME.on){
     return q&&isFinite(q.x)?q:null;}
   TAKEME.target=target;
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
-  TAKEME.start=function(q0){let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
+  TAKEME.stop=stop;TAKEME.start=function(q0){if((q0||target())?.bw)return brewTravel(q0||target());let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
     const p=plan(q.x,q.z);if(!p||!p.length){
       /* station maps: stairs and the footbridge are not in blocked(), so hop there with a quick fade (Paul, 12 Dec 2026) */
       let zq='';try{zq=zoneOf(player.x);}catch(e){}
@@ -40,7 +40,7 @@ if(TAKEME.on){
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
   function sync(){btn.textContent=TAKEME.path?'■ Stop':'🧭 Take me there';}
   (function mount(){const t=document.getElementById('mmT');if(!t){setTimeout(mount,800);return;}t.parentElement.insertBefore(btn,t.nextSibling);sync();})();
-  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path)show=true;if(btn.hidden===show)btn.hidden=!show;},600);
+  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path||running&&!overlay&&S.track==='bw_brew'&&brewGoal())show=true;if(btn.hidden===show)btn.hidden=!show;},600);
   const _up=updatePlayer;updatePlayer=function(dt){
     if(TAKEME.path){const user=joyId!==null||['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k));
       if(user||overlay||!running){stop();return _up(dt);}

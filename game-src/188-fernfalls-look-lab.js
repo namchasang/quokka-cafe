@@ -768,7 +768,7 @@ FERN.authorize=async function(user,gm){
     say([{who:'Adventure board',text:'MONSTER HUNTS · coming soon. Trails out of Brick Town and Timber Town are being scouted.'},{who:'Kip',text:'Fern Falls is the meeting point, then. I’d better learn a job first.'}]);}
   function job(i){const j=JOBS[i];if(j[0]==='brewmaster'&&brewAllowed())return BW01.log();say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}
   function rest(){if((S.coins||0)<20){toast('Rest costs 20 coins',1.8);return;}S.coins-=20;transit=true;fadeTarget=.95;toast('🛏️ Resting upstairs…',2);
-    setTimeout(()=>{try{S.stamina=typeof STAM_MAX!=='undefined'?STAM_MAX:100;S.time+=120;}catch(e){}try{window.__COMBAT&&__COMBAT.healFull&&__COMBAT.healFull();}catch(e){}try{save();}catch(e){}fadeTarget=0;transit=false;
+    setTimeout(()=>{try{S.stamina=typeof STAM_MAX!=='undefined'?STAM_MAX:100;S.time+=120;if(S.fernRun)delete S.fernRun.health;}catch(e){}try{window.__COMBAT&&__COMBAT.healFull&&__COMBAT.healFull();}catch(e){}try{save();}catch(e){}fadeTarget=0;transit=false;
       say1('Kip','Clean sheets, a soft pillow and the sound of the falls. Full of beans again!');},1600);}
   /* the sky gulls that circle Kip stay outside the pub */
   setInterval(()=>{try{const inside=zoneOf(player.x)==='fernpub';gulls.forEach(g=>{if(inside){if(g.m.__fh===undefined)g.m.__fh=g.m.visible;g.m.visible=false;}else if(g.m.__fh!==undefined){g.m.visible=g.m.__fh;g.m.__fh=undefined;}});}catch(e){}},150);

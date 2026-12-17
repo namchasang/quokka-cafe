@@ -20,61 +20,6 @@ function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
 function openBag(){if(!running||overlay)return;renderBag();showOverlay('bag');}
-// Use the existing Valley Bridge trip and native camera. No duplicate landscape or main renderer.
-function brewWorld(dialog,signal){
-  tripEnsure('tgorge');
-  const C=TIMBER.maps.tgorge,K=C.K,group=new THREE.Group();
-  if(!C.T.built||!K.walk(C.CX,C.CZ+32)||!K.walk(C.CX+29.3,C.CZ+32.7))throw Error('Valley Bridge unavailable');
-  group.name='Brewmaster encounter';group.position.set(C.CX,0,C.CZ+30);
-  group.__pxSkip=group.__islKeep=1;
-  const canvas=renderer.domElement,marker=document.createComment('game canvas');
-  const old={css:canvas.style.cssText,yawT,zm,mesh:player.mesh.visible,blob:player.blob.visible};
-  let entered=false;
-  function enter(){
-    if(entered){group.position.set(C.CX,0,C.CZ+30);return;}
-    entered=true;
-    C.brewEncounter=true;
-    const visitors=new Set(['Capy Mushroom','Leaf Boar','Honeybee','Queen Weaver']);
-    for(const m of C.T.G.children)if(visitors.has(m.name))m.visible=false;
-    C.T.G.add(group);
-    canvas.before(marker);canvas.style.cssText+=';visibility:visible!important;position:absolute;inset:0;width:100%;height:100%;display:block!important';dialog.prepend(canvas);
-
-    player.bike=false;player.lying=false;
-    player.x=C.CX;player.z=C.CZ+32;
-    player.mesh.visible=false;player.blob.visible=false;
-    yawT=0;zm=1.45;
-    zoneTick(0,performance.now()/1000);updateCamera(0,true);
-  }
-  signal.addEventListener('abort',()=>{
-    if(!entered)return;
-    C.brewEncounter=false;
-    marker.replaceWith(canvas);canvas.style.cssText=old.css;
-    group.removeFromParent?group.removeFromParent():C.T.G.remove(group);
-    const disposed=new Set();
-    group.traverse(o=>{for(const m of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])]){
-      if(m&&!disposed.has(m)){disposed.add(m);m.dispose?.()}
-    }});
-    player.mesh.visible=old.mesh;player.blob.visible=old.blob;
-    yawT=old.yawT;zm=old.zm;
-    updateCamera(0,true);
-  });
-  return {group,K,enter,renderer,camera,
-    boss(p){
-      group.position.set(C.CX+29.3,0,C.CZ+32.7);
-      for(const [x,z] of [[3.5,1.6],[0,4],[4,0],[0,-4],[-4,1]]){
-        if(K.walk(group.position.x+x,group.position.z+z)){p.set(x,K.h(group.position.x+x,group.position.z+z),z);break}
-      }
-      this.sync(p);updateCamera(0,true);
-    },
-    sync(p){if(!entered||signal.aborted)return;
-      player.x=group.position.x+p.x;player.z=group.position.z+p.z;
-      player.mesh.visible=false;player.blob.visible=false;
-
-    }};
-}
-// Brewmaster lives in a modal scene. Only an account verified by Fern + the GM RPC may open it.
-let brewActive=false;
-function clearBrewInput(){keys.clear()}
 function brewAllowed(){
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
     AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
@@ -86,9 +31,9 @@ const BW01={
   step(from,to){
     if(!brewAllowed()||this.stage()!==from||to!==from+1)return false;
     const before=S.bw01;
-    S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
+    const prev=S.track;S.track=to===9?null:"bw_brew";S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
     save();
-    if(readSlot(SLOT)?.bw01?.stage!==to){S.bw01=before;toast('Save unavailable',3);return false}
+    if(readSlot(SLOT)?.bw01?.stage!==to){S.track=prev;S.bw01=before;toast('Save unavailable',3);return false}
     return true;
   },
   arrived(from,to,line,owner){
@@ -97,14 +42,17 @@ const BW01={
     queueMicrotask(()=>{if(owner===S&&zoneOf(player.x)==='r2brk'&&this.step(1,2))toast('BW01 · คุยกับ Ned ที่สถานี Brick Town',4)});
   },
   log(){
-    if(!brewAllowed()||brewActive)return;
+
+    if(!brewAllowed())return;
     const n=this.stage(),z=zoneOf(player.x),owner=S;
     if(n===9){hideOverlays();bagTab='bag';openBag();return}
+    if(n>0){S.track='bw_brew';save()}
+    if(n>=4&&n<=6){hideOverlays();TAKEME.start(brewGoal());return}
     const row=(name,note,act)=>{
       hideOverlays();
       openTravel('BW01 · กาแฟแก้วแรกหลังการเดินทาง','Adventurer → Brewmaster',[{
         id:'bw01',name,note,fare:0,btn:'เลือก',ride:()=>{
-          if(owner===S&&brewAllowed()&&this.stage()===n&&!brewActive)act()
+          if(owner===S&&brewAllowed()&&this.stage()===n)act()
         }}],'เลือกเริ่มเควสได้เมื่อพร้อม · ปิดเพื่อกลับไปเล่นคาเฟ่');
       const b=document.getElementById('go-bw01');if(b)b.textContent='เลือก';
     };
@@ -121,19 +69,16 @@ const BW01={
     if(n===2)return row('คุยกับ Ned','นายสถานี Brick Town',()=>{
       if(this.step(2,3))talk('Ned','ยินดีต้อนรับ! Mara รออยู่ที่กระดานงานใน Adventurer Pub ที่ Fern Falls เปิด Bag เพื่อไปที่นั่นได้เลย')
     });
-    if(n>=4&&n<=6)return row('ฝึกสู้ที่ Valley Bridge','กำจัด Threadling · Bitter Bean '+(n-4)+'/3 · ใช้ปุ่มถ้วยหรือ J โจมตี',()=>{
-      bagTab='bag';openBag();document.getElementById('bw-trial')?.click()
-    });
     if(z==='fern')return row('เข้า Adventurer Pub','ไปที่กระดานงานข้างบันไดในผับ',()=>{tripEnsure('fernpub');player.x=7140;player.z=7;updateCamera(0,true)});
     if(z!=='fernpub')return row('ไป Adventurer Pub · Fern Falls','พบ Mara ที่กระดานงานในผับ',()=>FERN.travel());
     if(n===3)return row('พบ Mara · รับงานฝึกหัด','Threadling 3 ตัว · รับ Bitter Bean แน่นอนตัวละ 1 เมล็ด',()=>{
-      if(this.step(3,4))talk('Mara','ที่นี่เราเตรียมเครื่องดื่มให้คนออกเดินทาง เปิด Bag แล้วฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean สามเมล็ดกลับมา ฉันจะสอนชงกาแฟแก้วแรก')
+      if(this.step(3,4))talk('Mara','ที่นี่เราเตรียมเครื่องดื่มให้คนออกเดินทาง กด Take me there แล้วแตะ Threadlingที่ Valley Bridge เก็บ Bitter Bean สามเมล็ดกลับมา ฉันจะสอนชงกาแฟแก้วแรก')
     });
     if(n===7)return row('ส่ง Bitter Bean ×3 ให้ Mara','ครบแล้ว 3/3',()=>{
       if(this.step(7,8))talk('Mara','กลิ่นหอมใช้ได้! กลับมาที่กระดานแล้วลองชง Beginner Flat White สักแก้ว')
     });
     if(n===8)return row('ชง Beginner Flat White','ใช้เมล็ดที่ส่งให้ Mara · ปลดล็อก Brewmaster',()=>{
-      if(this.step(8,9))talk('Mara','กาแฟแก้วแรกพร้อมแล้ว! ยินดีต้อนรับ Brewmaster เปิด Bag หรือกระดานเพื่อออกล่าและใช้สมุดต่อสู้ได้เลย')
+      if(this.step(8,9))talk('Mara','กาแฟแก้วแรกพร้อมแล้ว! ยินดีต้อนรับ Brewmaster แตะมอนสเตอร์ในเขตล่าเพื่อโจมตีได้เลย')
     });
   }
 };
@@ -141,86 +86,133 @@ const BW01={
 
 function brewBag(B,sec){
   if(!brewAllowed())return;
-  const trial=BW01.stage()>=4&&BW01.stage()<=6;
+
   if(!BW01.unlocked()){
     const log=document.createElement('button');log.className='qtab on';log.id='bw-log';
     log.textContent='BW01 · '+['เริ่มเส้นทาง Adventurer','รถไฟไป Brick Town','คุยกับ Ned','พบ Mara ในผับ','ลานฝึก · 0/3','ลานฝึก · 1/3','ลานฝึก · 2/3','ส่ง Bitter Bean ×3','ชง Beginner Flat White'][BW01.stage()];
     log.onclick=()=>BW01.log();B.append(log);
-    if(!trial)return;
+
+    return;
   }
-  const keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
-  const button=document.createElement('button');
-  button.id='brew-open';button.className='qtab on';button.textContent='Brewmaster · Valley Bridge (GM)';
-  if(trial){button.id='bw-trial';button.hidden=true;B.append(button)}else B.prepend(button);
-  sec('Adventurer Guild',keys.map((k,i)=>[['Caps','Leaves','Honey','Silk'][i],'× '+(S.fernRun?.bag?.[i]||0)]),'');
-  button.onclick=async()=>{
-    const startStage=BW01.stage();
-    if(trial?startStage<4||startStage>6:!BW01.unlocked())return;
-    if(brewActive||!brewAllowed()||overlay!=='bag')return;
-    const owner=S,slot=SLOT,user=AUTH.user;
-    const dialog=document.createElement('dialog'),host=document.createElement('div');
-    const abort=new AbortController(),{signal}=abort;
-    dialog.id='brew-scene';
-    dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#31221b;color:white;overflow:hidden';
-    host.textContent='☕  Brewing…';host.style.cssText='width:100%;height:100%;display:grid;place-items:center';
-    dialog.append(host);document.body.append(dialog);dialog.showModal();brewActive=true;clearBrewInput();
-    let game,timer;
-    const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
+  sec('Adventurer Guild',['Caps','Leaves','Honey','Silk'].map((name,i)=>[name,'× '+(S.fernRun?.bag?.[i]||0)]),'');
+  const b=document.createElement('button');b.className='qtab on';
+  b.textContent='Brewmaster · Valley Bridge';
+  b.onclick=()=>{hideOverlays();if(zoneOf(player.x)!=='tgorge')brewTravel(brewHunt());else toast('แตะมอนสเตอร์เพื่อโจมตี',3)};
+  B.append(b);
+}
+function brewHunt(){return {zone:'tgorge',x:5550,z:32,label:'Valley Bridge · Threadling',bw:true}}
+function brewGoal(){
+  const n=BW01.stage();
+  if(n>=9||!brewAllowed())return null;
+  if(!n)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle Station',bw:true};
+  if(n===1)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle → Brick Town',bw:true};
+  if(n===2)return {zone:'r2brk',x:2527,z:-1.5,label:'Brick Town · Ned',bw:true};
+  if(n>=4&&n<=6)return {...brewHunt(),...brewSession?.objective?.()};
+  return n===8?{zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub · Board',bw:true}:
+    {zone:'fernpub',x:7145.6,z:-7.4,label:'Adventurer Pub · Mara',bw:true}
+}
+function brewTravel(q){
+  if(!brewAllowed()||!q?.bw)return;
+  const here=zoneOf(player.x);
+  if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
+  if(here===q.zone)return TAKEME.start({...q,bw:false});
+  if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
+  if(!['fernpub','tgorge'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
+  tripEnsure(q.zone);
+  if(!TRIPS[q.zone].built)return toast('Map unavailable',3);
+  const pub=q.zone==='fernpub';
+  EDGES.hop(pub?7140:5550,pub?8:32,'',q.zone);
+  const owner=S;
+  const follow=()=>{if(owner!==S||!brewAllowed()||zoneOf(player.x)!==q.zone)return;
+    if(pub)TAKEME.start({...q,bw:false})};
+  setTimeout(follow,850);
+}
+let brewSession=null,brewRetry=0;
+const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar']);
+function brewField(z){
+  if(brewSession&&!brewSession.valid())brewSession.leave();
+  if(brewSession||!battleZones.has(z)||!TRIPS[z]?.built||performance.now()<brewRetry||!brewAllowed())return;
+  const trial=BW01.stage()>=4&&BW01.stage()<=6&&z==='tgorge';
+  if(trial||BW01.unlocked())mountField(z,trial)
+}
+async function mountField(z,trial){
+  const startStage=BW01.stage(),keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
+  const host=document.createElement('div'),abort=new AbortController(),{signal}=abort;
+  const owner=S,slot=SLOT,user=AUTH.user,T=TRIPS[z],group=new THREE.Group();
+  const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
+  const valid=()=>current()&&zoneOf(player.x)===z&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
+  let game;
+  brewSession={valid,leave,objective:()=>game?.objective?.()};
+  const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
     function store(data,energy){
       const now=resources();
-      if(!current()||balance.some((n,i)=>n!==now[i]))throw Error('Session changed');
+      if(!current())throw Error('Session changed');
       const state=structuredClone(data),{tea,beans}=state.campaign.stock;
-      const next=[state.coins,...state.bag,tea,beans];
+      // Apply only combat deltas. Café earnings and other bag changes can occur mid-fight.
+      const snapshot=[state.coins,...state.bag,tea,beans];
+      const next=snapshot.map((v,i)=>now[i]+v-balance[i]);
+      state.bag=next.slice(1,5);
       if(next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)||
         !Number.isInteger(state.lv)||state.lv<1||state.lv>50||!Number.isSafeInteger(state.xp)||state.xp<0||
         !Number.isFinite(energy)||energy<0||energy>100)throw Error('Invalid battle result');
       delete state.coins;delete state.campaign.stock;
       const before={coins:S.coins,stock:S.stock,fernRun:S.fernRun,stamina:S.stamina};
 
-      Object.assign(S,{coins:next[0],stock:{...S.stock,tea,beans},fernRun:state,stamina:energy});
+      Object.assign(S,{coins:next[0],stock:{...S.stock,tea:next[5],beans:next[6]},fernRun:state,stamina:energy});
       save();
       const stored=readSlot(slot);
       if(!stored||stored.coins!==S.coins||stored.stamina!==energy||
          JSON.stringify(stored.fernRun)!==JSON.stringify(state)||
-         stored.stock?.tea!==tea||stored.stock?.beans!==beans){
+         stored.stock?.tea!==next[5]||stored.stock?.beans!==next[6]){
         Object.assign(S,before);throw Error('Save failed');
       }
-      balance=next;
+      balance=snapshot;
     }
-    function leave(defeat=false,error=null){
-      if(signal.aborted)return;
-      const valid=current();
-      try{if(valid&&!error)game?.flush()}catch(e){error=e}
-      abort.abort();clearInterval(timer);dialog.close();dialog.remove();clearBrewInput();brewActive=false;
-      if(valid&&(defeat||(trial&&BW01.stage()===7))){hideOverlays();FERN.wakeAtPub(0)}
-      else if(overlay==='bag'&&game)hideOverlays();else if(overlay==='bag')renderBag();
-      if(error){console.warn('Brewmaster',error);toast('Brewmaster · '+error.message,4)}
-    }
-    dialog.oncancel=e=>{e.preventDefault();leave()};
-    try{
-      if(await acRpc('qc_is_gm')!==true||!current())throw Error('GM verification required');
-      const {mount}=await import(new URL('game-src/brewmaster/scene.js?bw01=1',document.baseURI).href);
-      if(!current()||BW01.stage()!==startStage)return leave();
+
+  function leave(defeat=false,error=null){
+    if(signal.aborted)return;
+    const ok=current();
+    try{if(ok&&!error)game?.flush()}catch(e){error=e}
+    abort.abort();host.remove();T.G.remove(group);
+    const disposed=new Set();
+    group.traverse(o=>{for(const m of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])]){
+      if(m&&!disposed.has(m)){disposed.add(m);m.dispose?.()}
+    }});
+    if(session===brewSession)brewSession=null;
+    if(ok&&defeat){hideOverlays();FERN.wakeAtPub(0)}
+    if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
+  }
+  try{
+    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=1',document.baseURI).href)]);
+    if(!valid())return leave();
+    if(gm!==true)throw Error('GM verification required');
+    balance=resources();
+    host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
+    document.body.append(host);
+    group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
+    const world={group,K:T.K,camera,renderer,player,z,valid,
+      paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
+      walk:(p)=>TAKEME.start({x:p.x,z:p.z,combat:true}),
+      stop:()=>{if(TAKEME.goal?.combat)TAKEME.stop()},
+      walking:()=>!!TAKEME.goal?.combat,
+      route:()=>!!TAKEME.path,
+      pub:()=>{if(valid())brewTravel({zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub',bw:true})},
+      toast};
+    signal.addEventListener('abort',world.stop);session.ready=true;
       const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
       state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
-      const world=brewWorld(dialog,signal);
       game=mount(host,THREE,signal,{world,trial,beans:startStage-4,
         earnBean:next=>{
           if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');
         },read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
-      timer=setInterval(()=>{if(!current())leave()},1000);
-    }catch(e){leave(false,e)}
-  };
+
+  }catch(e){leave(false,e)}
 }
-
-
-
-
 function renderBag(){
 const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(bagTab===k?' on':'');b.id='bgt-'+k;b.textContent=l;b.onclick=()=>{bagTab=k;renderBag();};T.appendChild(b);});
   const B=$('#bgBody');B.innerHTML='';const sec=(title,rows,empty)=>{const h=document.createElement('h3');h.className='bgH';h.textContent=title;B.appendChild(h);const g=document.createElement('div');g.className='bgGrid';if(!rows.length){const p=document.createElement('p');p.className='bgE';p.textContent=empty;g.appendChild(p);}rows.forEach(([n,v])=>{const d=document.createElement('div');d.className='bgI';const a=document.createElement('span');a.textContent=n;const c=document.createElement('b');c.textContent=v;d.append(a,c);g.appendChild(d);});B.appendChild(g);};
