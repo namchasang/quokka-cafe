@@ -1852,7 +1852,12 @@ function paintAttack(){
  button.querySelector('small').textContent=autoHunt?'ON':'OFF';
 }
 // ui/skill-bar.js
+ const skillIconFiles=['twin-cup','ricochet-saucer','latte-burst','honey-latte'];
  function icon(n){
+  if(n<skillIconFiles.length){
+   const src=new URL(skillIconFiles[n]+'.png',import.meta.url).href;
+   return `<span class="badge skill-art"><img src="${src}" alt="" draggable="false"></span>`;
+  }
   const cup='<path d="M43 26h4q13 1 6 12l-12 3" fill="none" stroke="#fff6cf" stroke-width="5"/><path fill="#fff9e3" d="M10 20h36l-3 19q-2 11-15 11T13 39Z"/><ellipse cx="28" cy="21" rx="17" ry="5" fill="#763c23" stroke="#ffefa9" stroke-width="3"/>';
   const art=['<g transform="translate(-3 1) scale(.74)">'+cup+'</g><g transform="translate(17 19) scale(.8)">'+cup+'</g>', '<path d="M7 31Q17 4 33 32Q45 51 56 12M45 15l11-3 2 11" stroke="white" stroke-width="4" fill="none"/><ellipse cx="23" cy="45" rx="22" ry="6" fill="#fffce4" transform="rotate(-15 23 45)"/>','<path d="M33 0l6 16 17-9-6 18 14 6-16 8 8 18-19-7-7 14-6-15-18 7 9-17-15-8 16-7-8-17 17 8Z" fill="#ffe58a"/><g transform="translate(9 9) scale(.73)">'+cup+'</g>',cup+'<path fill="#e15a49" d="M28 44Q12 30 22 29Q25 28 28 32Q34 25 37 32Q38 36 28 44"/>',cup];
   return `<span class="badge" style="--tint:${specs[n][3]};--deep:${['#ae4c13','#117899','#b73029','#20835a','#8e4725'][n]}"><svg viewBox="0 0 64 64" aria-hidden="true">${art[n]}</svg></span>`
@@ -1861,7 +1866,6 @@ function paintAttack(){
   buttons.forEach((overlay,i)=>{
    let n=i===4?4:bar()[i],btn=overlay.parentNode;
    btn.style.setProperty('--c',specs[n][3]);btn.firstChild.innerHTML=icon(n).replace('<svg ','<svg style="display:block;width:26px;height:26px;margin:auto" ');
-    if(n<4)btn.firstChild.innerHTML='<img width="32" height="32" alt="" src="game-src/brewmaster/'+['twin-cup','ricochet-saucer','latte-burst','honey-latte'][n]+'.png">';
     btn.setAttribute('aria-label',specs[n][0]);
    btn.childNodes[1].nodeValue='';btn.querySelector('small').textContent='';
    if(i===4)paintAttack();
@@ -2500,6 +2504,9 @@ if(trial){
  #float .mob b{display:block;height:100%;background:#ff7574}
  #keys,#automation,#stats,#openBook,#guildOpen,dialog,#guild{pointer-events:auto!important}
  #ui #keys,#ui #automation{zoom:1!important} #keys button{transform:none!important} #keys{position:absolute!important;inset:auto 12px 12px auto!important;width:190px!important;height:166px!important;transform-origin:bottom right;pointer-events:none!important}
+ #book .badge.skill-art,#keys .badge.skill-art{overflow:hidden;display:block}
+ #book .badge.skill-art img,#keys .badge.skill-art img{display:block;width:100%;height:100%;object-fit:cover}
+ #keys .badge.skill-art{width:100%;height:100%;border:0}
  #keys button{position:absolute!important;inset:auto 0 0 auto!important;width:50px!important;height:50px!important;pointer-events:auto!important;border-radius:50%!important}
  #keys button:nth-child(1){right:132px!important}
  #keys button:nth-child(2){right:114px!important;bottom:53px!important}

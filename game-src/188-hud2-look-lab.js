@@ -44,7 +44,7 @@ body.hud2 #movePad .k.on{background:#ffd86b!important;color:#4a2a08!important}
 #h2quest .tm{margin-top:calc(var(--h2u)*8)}#h2quest .tm:empty{display:none}
 body.hud2 #takeMeBtn{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:calc(var(--h2u)*7) calc(var(--h2u)*16)!important;border-radius:999px!important;border:2px solid #c2861e!important;background:linear-gradient(#ffe28a,#f5b93c)!important;color:#4a2a08!important;font:700 calc(var(--h2u)*15)/1 Fredoka,Mitr,sans-serif!important;box-shadow:0 3px 0 #9a6414!important;cursor:pointer}
 body:has(#fieldBattle:not([hidden])) #toast{top:21%!important;pointer-events:none}
-body:has(#fieldBattle:not([hidden])) #h2photo{display:none!important}
+#hud2 #h2photo[hidden]{display:none!important}
 body:has(#fieldBattle:not([hidden])) #h2quest{max-width:24vw}
 body.hud2 #takeMeBtn[hidden]{display:none!important}
 #hud2{position:fixed;inset:0;pointer-events:none;z-index:7;font-family:"Fredoka","Mitr",system-ui,sans-serif;color:var(--h2ink)}
@@ -246,7 +246,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     '<div id="h2track" class="pb" hidden><div class="tab"><i>'+I.tool+'</i><span class="tt"></span></div><b></b><span class="st"></span></div>'+
     '<div id="h2tr"><div class="h2pill pb" id="h2coins"><i>'+I.coin+'</i><span>0</span></div><div class="h2rb pb" id="h2pause" title="Pause" aria-label="Pause">'+I.pause+'</div><div class="h2rb pb" id="h2gear" title="Menu" aria-label="Menu">'+I.guide+'</div></div>'+
     /* Paul 12 Dec 2026: no Bag/Map/Radio/Guide buttons on the HUD, they open from the menu (the book button top right) */
-    '<div id="h2photo" class="pb"><i>'+I.cam+'</i><b>Photo</b><span class="h2fl" style="left:-6px;top:4px">'+flower+'</span><span class="h2fl" style="right:-2px;bottom:-4px;transform:scale(.8)">'+flower+'</span></div>';
+    '<div id="h2photo" class="pb" hidden><i>'+I.cam+'</i><b>Photo</b><span class="h2fl" style="left:-6px;top:4px">'+flower+'</span><span class="h2fl" style="right:-2px;bottom:-4px;transform:scale(.8)">'+flower+'</span></div>';
   app.appendChild(H);
   const battleHud=document.createElement('section');
   battleHud.id='h2battleStatus';
@@ -318,6 +318,8 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const stamina=Math.floor(live?.stamina??S.stamina??100);
     const xp=live?.xp??save?.xp??0, maxXp=live?.maxXp??(60+10*lv);
     battleIdle.hidden=!!live?.combat;
+    const cameraButton=document.getElementById('camBtn');
+    H.querySelector('#h2photo').hidden=!!live?.combat||!cameraButton||cameraButton.hidden||cameraButton.disabled||!cameraButton.classList.contains('ready');
     battleHud.querySelector('strong').textContent='Kip · Lv. '+lv;
     battleHud.querySelector('span').textContent=hp+'/'+maxHp;
     battleHud.querySelector('.hp b').style.width=(100*hp/maxHp)+'%';
@@ -358,7 +360,6 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     txt(H.querySelector('#h2coins span'),Math.floor(S.coins||0).toLocaleString('en-AU'));
     {const tb=document.getElementById('takeMeBtn'),slot=qc.querySelector('.tm');if(tb&&tb.parentElement!==slot)slot.appendChild(tb);}
     // the photo button follows the old one (only shown where a postcard can be taken)
-    const cb=document.getElementById('camBtn');H.querySelector('#h2photo').style.display=cb&&!cb.hidden&&cb.classList.contains('ready')?'':'none'; /* Paul, 17 Dec 2026: only at a photo spot */
   }
   (function loop(){try{draw();}catch(e){}setTimeout(loop,250);})();
   // wood tab with an icon on the main panels; their own headings become plain titles
