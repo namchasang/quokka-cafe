@@ -181,6 +181,7 @@
 188-engine-campkit.js
 188-engine-anime.js
 188-anime-cast.js
+188-npcnames.js
 188-engine-trees.js
 188-engine-minekit.js
 188-engine-stationkit.js
