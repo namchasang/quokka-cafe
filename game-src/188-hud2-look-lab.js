@@ -79,7 +79,9 @@ body.hud2 #takeMeBtn[hidden]{display:none!important}
 #h2quest li.next span{font-weight:600}
 #h2quest .tg{position:absolute;right:calc(var(--h2u)*-17);top:50%;transform:translateY(-50%);width:calc(var(--h2u)*32);height:calc(var(--h2u)*32);border-radius:50%;background:#7a5a3a;color:#fff;border:calc(var(--h2u)*2) solid #fdf6e7;
   display:grid;place-items:center;font:700 calc(var(--h2u)*16)/1 Fredoka,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.3)}
-#h2quest.min ul,#h2quest.min .obj{display:none}#h2quest.min{width:auto;max-width:calc(var(--h2u)*340);padding-right:calc(var(--h2u)*26)}
+#h2quest.min{width:max(44px,calc(var(--h2u)*32));height:max(44px,calc(var(--h2u)*32));min-height:0;padding:0;background:none;border:0;box-shadow:none}
+#h2quest.min>:not(.tg){display:none!important}
+#h2quest.min .tg{top:0;left:0;right:auto;transform:none;width:100%;height:100%;padding:0}
 #h2quest .obj{margin-top:calc(var(--h2u)*8);padding-top:calc(var(--h2u)*7);border-top:calc(var(--h2u)*1.5) dashed #d4b88f;font-size:calc(var(--h2u)*13.5);color:#7a5a3a;line-height:1.25}
 #h2quest .go{margin-top:calc(var(--h2u)*7);font-size:calc(var(--h2u)*14.5);font-weight:600;color:#2f6f9a}
 #h2quest .carry{display:inline-block;margin-top:calc(var(--h2u)*6);padding:calc(var(--h2u)*3) calc(var(--h2u)*10);border-radius:999px;background:#ffe7a6;color:#6a4310;font-size:calc(var(--h2u)*13.5);font-weight:600}
@@ -240,7 +242,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   H.innerHTML=
     '<div id="h2ring"><span class="n">N</span><span class="fl" style="left:-4px;bottom:22%">'+flower+'</span><span class="fl" style="left:12%;bottom:-6px;transform:scale(.8)">'+flower+'</span></div>'+
     '<div id="h2pills"><div class="h2pill" id="h2time"><i></i><span></span></div><div class="h2pill" id="h2place"><i>'+I.pin+'</i><span></span></div><div class="h2pill pb" id="h2wx"><i></i><span></span></div></div>'+
-    '<div id="h2quest" class="pb"><div class="hd"><i>'+I.guide+'</i><b></b></div><ul></ul><div class="carry" hidden></div><div class="go" hidden></div><div class="tm"></div><div class="obj"></div><span class="tg" title="Show or hide">‹</span></div>'+
+    '<div id="h2quest" class="pb"><div class="hd"><i>'+I.guide+'</i><b></b></div><ul></ul><div class="carry" hidden></div><div class="go" hidden></div><div class="tm"></div><div class="obj"></div><button type="button" class="tg" aria-label="Hide tracked quest" aria-expanded="true" title="Hide tracked quest">‹</button></div>'+
     '<div id="h2track" class="pb" hidden><div class="tab"><i>'+I.tool+'</i><span class="tt"></span></div><b></b><span class="st"></span></div>'+
     '<div id="h2tr"><div class="h2pill pb" id="h2coins"><i>'+I.coin+'</i><span>0</span></div><div class="h2rb pb" id="h2pause" title="Pause" aria-label="Pause">'+I.pause+'</div><div class="h2rb pb" id="h2gear" title="Menu" aria-label="Menu">'+I.guide+'</div></div>'+
     /* Paul 12 Dec 2026: no Bag/Map/Radio/Guide buttons on the HUD, they open from the menu (the book button top right) */
@@ -344,7 +346,8 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     if(q){qc.dataset.q=q.id;qc.hidden=false;qc.classList.toggle('min',qMin);txt(qc.querySelector('.hd b'),trS(q.title));const nx=q.steps.findIndex(x=>!x[1]);
       const steps=q.steps.map((x,i)=>({s:x[0],d:!!x[1],n:i===nx}));let show=steps;if(steps.length>4){const a=Math.max(0,Math.min(nx<0?steps.length-4:nx-1,steps.length-4));show=steps.slice(a,a+4);}
       qc.querySelector('ul').innerHTML=show.map(x=>'<li class="'+(x.d?'done':x.n?'next':'')+'"><span class="ck">'+(x.d?'✓':'')+'</span><span>'+esc(trS(x.s))+'</span></li>').join('');
-      txt(qc.querySelector('.tg'),qMin?'›':'‹');}else qc.hidden=true;
+      const toggle=qc.querySelector('.tg'),action=qMin?'Show tracked quest':'Hide tracked quest';
+      txt(toggle,qMin?'›':'‹');toggle.setAttribute('aria-expanded',String(!qMin));toggle.setAttribute('aria-label',action);toggle.title=action;}else qc.hidden=true;
     const cr=qc.querySelector('.carry');cr.hidden=!player.carry;if(player.carry){try{txt(cr,'☕ '+trS('Carrying: '+ITEMS[player.carry].name));}catch(e){}}
     txt(qc.querySelector('.obj'),obj?trS(obj):'');qc.querySelector('.obj').hidden=!obj;
     // tracking banner
