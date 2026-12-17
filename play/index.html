@@ -32677,7 +32677,7 @@ var QUADCREEK_LIVE=false;
    fog (warm depth haze; off = the game's fog pushed away), dof (depth of field round Kip), cam (low slow drifting camera).
    The game draws straight to the screen (no post pass) on the toon look; with a switch on, this part draws the frame into
    its own target with a depth texture and adds one or two full-screen passes. With every switch off the game draws as before. */
-var COZY_LIVE=true;
+var COZY_LIVE=false;/* Paul, 17 Dec 2026: "ปิดระบบ cinematic ก่อน" - off for everyone; ?cozy brings it back */
 const COZY=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nocozy\b/.test(q))localStorage.removeItem('qc-cozy');else if(/[?&#]cozy\b/.test(q))localStorage.setItem('qc-cozy','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-cozy')==='1';}catch(e){}
