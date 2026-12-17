@@ -253,26 +253,14 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   battleHud.setAttribute('aria-label','Battle status');
   battleHud.innerHTML='<div><strong></strong><span></span></div><i class="hp"><b></b></i><i class="sta"><b></b></i><small></small>';
   H.appendChild(battleHud);
-  const battleIdle=document.createElement('div');
-  battleIdle.id='h2battleIdle';
-  battleIdle.setAttribute('aria-label','Combat unavailable in this area');
-  battleIdle.innerHTML=['twin-cup','ricochet-saucer','latte-burst','honey-latte'].map((image,i)=>
-    '<button type="button" disabled aria-label="'+['Double Shot','Saucer Skip','Mocha Burst','Honey Latte'][i]+'"><img alt="" src="game-src/brewmaster/'+image+'.png"></button>'
-  ).join('')+'<button type="button" disabled>⚔<small>Attack</small></button>';
-  H.appendChild(battleIdle);
   const battleCss=document.createElement('style');
   battleCss.textContent=`
   #h2battleStatus{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(190px,28vw);background:linear-gradient(#fff8e8,#f1dfba);color:#50341e;border:2px solid #ae7949;border-radius:13px;box-shadow:0 3px #603d2b;padding:6px 9px;font:800 11px system-ui;pointer-events:none}
   #h2battleStatus>div{display:flex;justify-content:space-between;gap:3px}#h2battleStatus small{font-size:9px;color:#775638}
   #h2battleStatus i{display:block;height:5px;background:#ae8b6155;border-radius:6px;margin:3px 0;overflow:hidden}
   #h2battleStatus i b{display:block;height:100%;background:#cd6150}#h2battleStatus .sta b{background:#358e77}
-  #h2battleIdle{position:absolute;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:172px;height:130px;pointer-events:none;opacity:.58}
-  #h2battleIdle[hidden],body.hudOff #h2battleIdle,body.hudOff #h2battleStatus{display:none!important}
-  #h2battleIdle button{position:absolute;bottom:0;right:0;width:40px;height:40px;padding:0;border:1px solid #edca7c;border-radius:50%;overflow:hidden;background:#553428;color:#fff3d1}
-  #h2battleIdle button:nth-child(1){right:114px}#h2battleIdle button:nth-child(2){right:99px;bottom:43px}#h2battleIdle button:nth-child(3){right:58px;bottom:75px}#h2battleIdle button:nth-child(4){right:12px;bottom:89px}
-  #h2battleIdle button:last-child{width:62px;height:62px;right:10px;bottom:4px;font-size:21px}#h2battleIdle small{display:block;font:700 10px system-ui}
-  #h2battleIdle img{width:100%;height:100%;display:block;object-fit:cover}
-  @media(max-width:640px),(max-height:450px){#h2battleIdle{transform:scale(.8);transform-origin:bottom right}#h2battleStatus{font-size:10px}}
+  body.hudOff #h2battleStatus{display:none!important}
+  @media(max-width:640px),(max-height:450px){#h2battleStatus{font-size:10px}}
   `;
   document.head.appendChild(battleCss);
   // the minimap canvas moves into the ring (its click handler moves with it)
@@ -317,7 +305,6 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const hp=Math.ceil(Math.min(maxHp,live?.hp??save?.health??maxHp));
     const stamina=Math.floor(live?.stamina??S.stamina??100);
     const xp=live?.xp??save?.xp??0, maxXp=live?.maxXp??(60+10*lv);
-    battleIdle.hidden=!!live?.combat;
     const cameraButton=document.getElementById('camBtn');
     H.querySelector('#h2photo').hidden=!!live?.combat||!cameraButton||cameraButton.hidden||cameraButton.disabled||!cameraButton.classList.contains('ready');
     battleHud.querySelector('strong').textContent='Kip · Lv. '+lv;
