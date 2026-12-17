@@ -254,7 +254,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   const W=document.createElement('div');W.id='h2wheel';const R=150;
   /* Paul, 14 Dec 2026: 'เปลี่ยนปุ่ม bag ให้เป็น outfit กดแล้วเข้าไปหน้า outfit ... อีก tab คือ bag': the Bag button is Outfit (the old Style Studio page, part 188-style-studio); the bag is its last tab */
   const OUTFIT_IC='<svg viewBox="0 0 48 48"><path d="M17 7l-11 7 5 9 5-3v21h16V20l5 3 5-9-11-7c-1 4-4 6-7 6s-6-2-7-6z" fill="#3f8f8a" stroke="#7a4a22" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 7c1 4 4 6 7 6s6-2 7-6" fill="none" stroke="#f3ebdd" stroke-width="2.6"/></svg>';
-  /* Paul, 17 Dec 2026: 'เพิ่มปุ่ม bag มาอยู่ข้างในเมนูวงกลม' — seven buttons, the real Bag (key bagp) beside Outfit */const items=[['quests','Quests'],['bag',window.__STYLE?'Outfit':'Bag'],['bagp','Bag'],['radio','Radio'],['shop','Shop'],['gear','Settings'],['map','Map']].map((o,i)=>[o[0],o[1],-90+i*360/7]);
+  /* Paul, 17 Dec 2026: 'เพิ่มปุ่ม bag มาอยู่ข้างในเมนูวงกลม' — seven buttons, the real Bag (key bagp) beside Outfit */const items=[['quests','Quests'],['bag',window.__STYLE?'Outfit':'Bag'],['bagp','Job'],['radio','Radio'],['shop','Shop'],['gear','Settings'],['map','Map']].map((o,i)=>[o[0],o[1],-90+i*360/7]);
   W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+(k==='bag'&&window.__STYLE?OUTFIT_IC:I[k==='bagp'?'bag':k])+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
   document.body.appendChild(W);
   const click=id=>{const b=document.getElementById(id);if(b){b.click();return true;}return false;};
