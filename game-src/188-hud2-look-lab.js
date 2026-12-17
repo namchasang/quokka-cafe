@@ -313,7 +313,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     txt(H.querySelector('#h2coins span'),Math.floor(S.coins||0).toLocaleString('en-AU'));
     {const tb=document.getElementById('takeMeBtn'),slot=qc.querySelector('.tm');if(tb&&tb.parentElement!==slot)slot.appendChild(tb);}
     // the photo button follows the old one (only shown where a postcard can be taken)
-    const cb=document.getElementById('camBtn');H.querySelector('#h2photo').style.display=cb&&cb.hidden?'none':'';
+    const cb=document.getElementById('camBtn');H.querySelector('#h2photo').style.display=cb&&!cb.hidden&&cb.classList.contains('ready')?'':'none'; /* Paul, 17 Dec 2026: only at a photo spot */
   }
   (function loop(){try{draw();}catch(e){}setTimeout(loop,250);})();
   // wood tab with an icon on the main panels; their own headings become plain titles
