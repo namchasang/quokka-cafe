@@ -6,14 +6,27 @@ const GUSDESK={on:!/[?&#]oldjetty\b/.test(location.search+location.hash),list:[]
 if(GUSDESK.on){
   const JETTY_RE=/^(Ferry|Ferries|Harbour|Fremantle|Sail to|Last ferry|World map|Take the tour boat|Take a boat out|\u{1F3C1} Boat race|\u{1F93F} Dive boat)/u;
   const near=(t,g)=>Math.hypot(t.x-g.x,t.z-g.z)<(/^(Sail to|Last ferry|Ferry sails|Fremantle)/.test(t.label||'')?80:24);/* the old jetty's sail buttons stayed behind where the jetty used to be (Paul, 13 Dec 2026: 'ให้ย้ายไปที่ gus') */
-  GUSDESK.open=function(){if(!running||overlay)return;const L=GUSDESK.list.slice();
-    const opts=[{id:'gchat',name:'Chat with Gus',note:'Harbour news and tips',fare:0,btn:'Talk',ride:()=>talkGus()}];
-    /* driving a boat first (Paul, 7 Dec 2026: 'เพิ่มเมนูขับเรือกับ gus') */L.sort((a,b)=>(/^Take (the tour boat|a boat out)/.test(b.label)?1:0)-(/^Take (the tour boat|a boat out)/.test(a.label)?1:0));
-    /* the old 'Sail to Fremantle' lands at Fremantle Station like every other ferry to Fremantle (the town is through the station gate) */
-    L.forEach(t=>{if(/^Sail to Fremantle/.test(t.label)&&window.__RAIL2&&__RAIL2.ferryToStation){t.label='Ferry to Fremantle Station · 30 min · '+HUBS.ferry.fare+'c';t.disabled=false;t.act=()=>{if(transit||VISIT)return;if(!pay(HUBS.ferry.fare))return;__RAIL2.ferryToStation();};}});
-    L.forEach((t,i)=>opts.push({id:'gus'+i,name:/^Take the tour boat/.test(t.label)?'🚤 Drive the tour boat round Rottnest (whales, dolphins, seals, rare fish)':/^Take a boat out/.test(t.label)?'🚤 Drive a boat (the tour boat or your own)':t.label.replace(/^[^\w]+\s*/u,''),note:t.disabled?'':'',lock:t.disabled?'Locked (see Quests)':null,fare:0,btn:'Go',ride:()=>{try{t.act();}catch(e){console.error(e);}}}));
-    openTravel('Gus · Main Jetty','Where are we off to, Kip?',opts,'Ferries, boats and trips all leave from Gus’s jetty.');
-    opts.forEach(o=>{const b=document.getElementById('go-'+o.id);if(b)b.textContent=o.btn;});};
+  /* Paul, 17 Dec 2026: 'เมนูเยอะมากจนรกเลย' -> two choices: 1 Chat with Gus (talk, tour boat, harbour upgrades, boat race, dive boat) and 2 Ferry (Fremantle Station, City) */
+  GUSDESK.fix=function(L){L.forEach(t=>{if(/^Sail to Fremantle/.test(t.label)&&window.__RAIL2&&__RAIL2.ferryToStation){t.label='Ferry to Fremantle Station · 30 min · '+HUBS.ferry.fare+'c';t.disabled=false;t.act=()=>{if(transit||VISIT)return;if(!pay(HUBS.ferry.fare))return;__RAIL2.ferryToStation();};}});};
+  const row=(id,name,note,t,btn)=>({id,name,note:note||'',fare:0,btn:btn||'Go',lock:t&&t.disabled?'Locked (see Quests)':null,ride:()=>{try{t.act();}catch(e){console.error(e);}}});
+  const fin=o=>o.forEach(x=>{const b=document.getElementById('go-'+x.id);if(b)b.textContent=x.btn;});
+  GUSDESK.menu=function(kind){const L=GUSDESK.list.slice();GUSDESK.fix(L);const f=re=>L.find(t=>re.test(t.label||''));let o=[];
+    if(kind==='chat'){
+      o.push({id:'gtalk',name:'Chat with Gus',note:'Harbour news and tips',fare:0,btn:'Talk',ride:()=>talkGus()});
+      [[/^Take (the tour boat|a boat out)/,'Drive the tour boat',''],[/^Harbour/,'Harbour upgrades',''],[/Boat race/,'Boat race',''],[/Dive boat/,'Dive boat','']].forEach((a,i)=>{const t=f(a[0]);if(t)o.push(row('gc'+i,a[1]+(a[0].test('Harbour x')?'':''),a[2],t));});
+      const w=f(/Wharf Builder/);if(w)o.push(row('gcw','Wharf Builder · move, turn, decorate the jetty','',w));
+      openTravel('Chat with Gus','What can I do for you, Kip?',o,'Back to Gus’s jetty');}
+    else{
+      const a=f(/^Ferry to Fremantle/),c=f(/pick a town/)||f(/^(Ferry|Ferries)(?!.*Fremantle)/),sp=f(/^Sail to South Perth/);
+      if(a)o.push(row('gf0','Ferry to Fremantle Station','30 min · '+HUBS.ferry.fare+' coins',a));
+      if(c)o.push(row('gf1','Ferry to City','Pick a town',c));
+      if(sp&&sp!==c)o.push(row('gf2','Boat to South Perth','1 hour',sp));
+      openTravel('Ferry','Where are we off to, Kip?',o,'Back to Gus’s jetty');}
+    fin(o);};
+  GUSDESK.open=function(){if(!running||overlay)return;
+    const o=[{id:'gm1',name:'Chat with Gus',note:'Talk, tour boat, harbour upgrades, boat race, dive boat',fare:0,btn:'Open',ride:()=>setTimeout(()=>GUSDESK.menu('chat'),0)},
+      {id:'gm2',name:'Ferry',note:'Fremantle Station, City',fare:0,btn:'Open',ride:()=>setTimeout(()=>GUSDESK.menu('ferry'),0)}];
+    openTravel('Gus · Main Jetty','Where are we off to, Kip?',o,'Ferries, boats and trips all leave from Gus’s jetty.');fin(o);};
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{
     if(VISIT||zoneOf(player.x)!=='island'||typeof gus==='undefined'||!gus)return T;
     const out=[],keep=[];T.forEach(t=>{if(t&&t.label&&JETTY_RE.test(t.label)&&near(t,gus))out.push(t);else keep.push(t);});
