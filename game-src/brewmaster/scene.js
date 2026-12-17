@@ -1,4 +1,4 @@
-import {journalGearGlbs, journalCss} from "./journal-design.js";
+import {journalCss} from "./journal-design.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -1005,13 +1005,14 @@ for(let i=0;i<4;i++){
  if(i===3){for(let j=-1;j<=1;j++)ball(hat,cream,.128*j,.375,0,.241,.19,.32)}
 }
 function equipmentFor(actor,gamma=false){
- const T=THREE,cache=new Map();
+ const T=THREE,cache=new Map(),maps=new Map();
+ signal.addEventListener('abort',()=>maps.forEach(t=>t.dispose()),{once:true});
  const anchors={body:actor.body,arm0:actor.arms[0],arm1:actor.arms[1]};
  // Read the static, tightly packed single-node GLBs exported by parts.py.
  function part(file){
   if(cache.has(file))return cache.get(file);
   const g=new T.Group();g.name=file;cache.set(file,g);
-  fetch(new URL('./gear/'+file+'.glb',import.meta.url),{signal}).then(r=>{
+  fetch(new URL('./gear/'+file+'.glb?v=couture1',import.meta.url),{signal}).then(r=>{
     if(!r.ok)throw Error(file);return r.arrayBuffer()
   }).then(buf=>{
   if(signal.aborted)return;
@@ -1019,7 +1020,7 @@ function equipmentFor(actor,gamma=false){
   const length=new DataView(buf).getUint32(12,true);
   const gl=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,length)));
   function attr(id){
-   const a=gl.accessors[id],view=gl.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
+   const a=gl.accessors[id],view=gl.bufferViews[a.bufferView],n=a.type==='VEC3'?3:a.type==='VEC2'?2:1;
    const Type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array}[a.componentType];
    return new T.BufferAttribute(new Type(buf,28+length+(view.byteOffset||0)+(a.byteOffset||0),n*a.count),n);
   }
@@ -1028,23 +1029,56 @@ function equipmentFor(actor,gamma=false){
    geo.setAttribute('position',attr(p.attributes.POSITION));geo.setAttribute('normal',attr(p.attributes.NORMAL));geo.setIndex(attr(p.indices));
    const color=new T.Color().fromArray(gl.materials[p.material].pbrMetallicRoughness.baseColorFactor||[1,1,1]);
    if(gamma)color.convertLinearToSRGB().multiplyScalar(.62);
-   const mesh=new T.Mesh(geo,new T.MeshToonMaterial({color,side:T.DoubleSide}));
+   const material=gl.materials[p.material],pbr=material.pbrMetallicRoughness;
+   const shader=new T.MeshStandardMaterial({color,side:T.DoubleSide,metalness:pbr.metallicFactor??1,roughness:pbr.roughnessFactor??1});
+   if(material.normalTexture&&typeof document!=='undefined'){
+    const normal=material.normalTexture,im=gl.images[gl.textures[normal.index].source],v=gl.bufferViews[im.bufferView];
+    if(!maps.has(im.name)){
+     const blob=new Blob([new Uint8Array(buf,28+length+(v.byteOffset||0),v.byteLength)],{type:im.mimeType});
+     const url=URL.createObjectURL(blob);
+     const texture=new T.TextureLoader().load(url,()=>URL.revokeObjectURL(url));
+     texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.flipY=false;maps.set(im.name,texture);
+    }
+    geo.setAttribute('uv',attr(p.attributes.TEXCOORD_0));
+    shader.normalMap=maps.get(im.name);shader.normalScale.set(normal.scale,-normal.scale);
+   }
+   const mesh=new T.Mesh(geo,shader);
    mesh.castShadow=true;g.add(mesh);
   }
   anchors[gl.nodes[0].extras.socket].add(g);
-  }).catch(err=>{if(!signal.aborted){console.warn('Equipment unavailable',file,err);if(file==='01-Apron')fallback=true}});
+  }).catch(err=>{if(!signal.aborted){console.warn('Equipment unavailable',file,err)}});
   return g;
  }
- let fallback=false;
+ // Keep the paws forward of the bib and the rigid embroidered shoulder panel.
+ const paw=new T.Vector3();
+ function fitArms(){
+  for(let i=0;i<2;i++){
+   const arm=actor.arms[i],side=i?1:-1;
+   paw.set(0,-.135,0).applyQuaternion(arm.quaternion);
+   arm.position.set(side*.18,.4,.119);
+   const minZ=.075;
+   if(paw.z<minZ){
+    const target=paw.clone();
+    target.z=0;
+    target.setLength(Math.sqrt(.135**2-minZ**2));target.z=minZ;
+    arm.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(paw.normalize(),target.normalize()));
+    paw.set(0,-.135,0).applyQuaternion(arm.quaternion);
+   }
+   const dx=Math.sqrt(Math.max(0,.253**2-(arm.position.z+paw.z)**2));
+   arm.position.x=side*Math.max(.18,dx-side*paw.x);
+  }
+ }
+
  return function equip(level,hidden=new Set(),casting=false){
   const tier=[46,41,36,31,26,21,1].find(v=>level>=v);
-  actor.apron.visible=fallback||!cache.get('01-Apron')?.parent;
+  actor.apron.visible=!cache.get(String(tier).padStart(2,'0')+'-Apron')?.parent;
   cache.forEach(g=>g.visible=false);
-  if(!tier)return;
-  for(const slot of ['Shirt','LeftSleeve','RightSleeve','Apron','Belt','Satchel','Towel','Cape','Kettle','Steam']){
+  if(!tier){actor.arms.forEach((a,i)=>a.position.set(i?.15:-.15,.4,.05));return}
+  fitArms();
+  for(const slot of ['Shirt','LeftSleeve','RightSleeve','Apron','Belt','Satchel','Towel','Shorts','Cape','Kettle','Steam']){
    if(hidden.has(slot)||slot==='Cape'&&tier===1)continue;
    if(['Kettle','Steam'].includes(slot)&&(casting||hidden.has('Kettle')))continue;
-   const v=['Cape','Kettle','Steam'].includes(slot)?tier:1;
+   const v=['Cape','Kettle','Steam','Apron','Belt','Shorts'].includes(slot)?tier:1;
    part(String(v).padStart(2,'0')+'-'+slot).visible=true;
   }
  };
@@ -1635,45 +1669,7 @@ function createBrewmaster(){
 
 // ui/portrait.js
  let brewStage;
- function attachJournalGear(actor){
-  const parts=new Map();
-  const sockets={body:actor.body,arm0:actor.arms[0],arm1:actor.arms[1]};
-  const types={5126:Float32Array,5123:Uint16Array,5125:Uint32Array};
-  for(const [name,encoded] of Object.entries(journalGearGlbs)){
-   const bytes=Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));
-   const jsonLength=new DataView(bytes.buffer).getUint32(12,true);
-   const asset=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)));
-   const node=asset.nodes[0];
-   const parent=sockets[node.extras.socket];
-   if(!parent)continue;
-   const group=new T.Group();
-   group.name=name;
-   parts.set(name,group);
-   function attribute(id,size){
-    const accessor=asset.accessors[id],view=asset.bufferViews[accessor.bufferView];
-    const TypedArray=types[accessor.componentType];
-    const offset=28+jsonLength+(view.byteOffset||0)+(accessor.byteOffset||0);
-    return new T.BufferAttribute(new TypedArray(bytes.buffer,offset,accessor.count*size),size);
-   }
-   for(const primitive of asset.meshes[node.mesh].primitives){
-    const geometry=new T.BufferGeometry();
-    geometry.setAttribute('position',attribute(primitive.attributes.POSITION,3));
-    geometry.setAttribute('normal',attribute(primitive.attributes.NORMAL,3));
-    geometry.setIndex(attribute(primitive.indices,1));
-    const material=asset.materials[primitive.material].pbrMetallicRoughness;
-    const color=new T.Color().fromArray(material.baseColorFactor||[1,1,1]);
-    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({
-     color,roughness:Math.max(.35,material.roughnessFactor??.6),metalness:material.metallicFactor??0,side:T.DoubleSide
-    }));
-    group.add(mesh);
-   }
-   parent.add(group);
-   if(name==='01-Apron')actor.apron.visible=false;
-  }
-  return parts;
- }
-
- function journalLoadout(actor,parts){
+ function journalLoadout(actor){
   const variants=Array.from({length:6},()=>[[],[]]);
   const material=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.56});
   const gold=material(0xd3a353,.55),leather=material(0x573525),sole=material(0x2d211b);
@@ -1718,13 +1714,19 @@ function createBrewmaster(){
    mesh(ring,new T.OctahedronGeometry(.018),material(i?0x478650:0x9f3041,.3),0,-.13,.041);
   }
   const apronMaterials=[];
-  parts.get('01-Apron')?.traverse(part=>{
-   if(part.isMesh)apronMaterials.push({material:part.material,color:part.material.color.clone()});
-  });
-  if(parts.has('01-Kettle'))parts.get('01-Kettle').visible=false;
-  let previous='';
+  let previous='',previousApron=null;
   return ()=>{
    const equipped=gear.map(value=>value===1?1:0);
+   const apron=actor.body.children.find(n=>n.visible&&n.name.endsWith('-Apron')&&n.children.length);
+   if(apron!==previousApron){
+    previousApron=apron;previous='';apronMaterials.length=0;
+    apron?.traverse(part=>{
+     if(!part.isMesh)return;
+     const material=part.material;
+     material.userData.baseTint??=material.color.clone();
+     apronMaterials.push({material,color:material.userData.baseTint});
+    });
+   }
    const key=equipped.join('');
    if(key===previous)return;
    previous=key;
@@ -1754,7 +1756,8 @@ function createBrewmaster(){
    scene.add(lamp);
   }
   const actor=ANIME_CHARS.create({...ANIME_CHARS.CAST.kip},{gammaOut:true});
-  const syncLoadout=journalLoadout(actor,attachJournalGear(actor));
+  const gearPreview=equipmentFor(actor,true),extras=journalLoadout(actor);
+  const syncLoadout=()=>{gearPreview([1,21,26,31,36,41,46][currentLook()-firstBrewLook],noHiddenParts,true);extras()};
   syncLoadout();
   turntable.add(actor.root);
   const bounds=new T.Box3().setFromObject(actor.root);

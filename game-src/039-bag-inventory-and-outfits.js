@@ -185,7 +185,7 @@ async function mountField(z,trial){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=couture1',document.baseURI).href)]);
     if(!valid())return leave();
     if(gm!==true)throw Error('GM verification required');
     balance=resources();
@@ -219,6 +219,11 @@ async function mountField(z,trial){
 
   }catch(e){leave(false,e)}
 }
+window.brewOutfitTier=()=>{
+ const run=S?.fernRun,lv=run?.lv||1,pick=run?.campaign?.brewLook;
+ const highest=Math.max(3,Math.min(9,Math.floor((lv-1)/5)));
+ return [1,21,26,31,36,41,46][(Number.isInteger(pick)&&pick>=3&&pick<=highest?pick:highest)-3];
+};
 function renderBag(){
 const T=$('#bgTabs');T.innerHTML='';
   const title=$('#bagOv').querySelector('.eyebrow');title.textContent='⚔ Job';
