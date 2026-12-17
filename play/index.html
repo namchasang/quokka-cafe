@@ -5603,8 +5603,9 @@ function updateWilds(dt,t){wilds.forEach(q=>{q.wait-=dt;let moving=false;
 const C_MORN=new THREE.Color(1,.84,.64),C_NOON=new THREE.Color(1,.97,.9),C_EVE=new THREE.Color(1,.6,.42);
 const T_MORN=new THREE.Vector3(1.05,.98,.9),T_NOON=new THREE.Vector3(1,1,1),T_EVE=new THREE.Vector3(1.1,.86,.78);
 const tmpC=new THREE.Color();
-const KEYS=[[0,[.35,.42,.78],.3,[.5,.58,.96],.24],[5,[.35,.42,.78],.3,[.5,.58,.96],.24],[6.2,[1,.62,.5],.6,[1.06,.88,.84],.42],[7,[1,.84,.64],.95,[1.05,.98,.9],.6],[11,[1,.97,.9],1.15,[1,1,1],.62],[17,[1,.95,.86],1.1,[1.02,.99,.96],.6],[18.8,[1,.6,.42],.9,[1.1,.86,.78],.5],[19.8,[.42,.48,.85],.42,[.62,.68,1],.3],[22,[.35,.42,.78],.34,[.55,.62,.98],.26],[24,[.35,.42,.78],.3,[.5,.58,.96],.24]];
-const NIGHT_FOG=new THREE.Color('#0e1a34');
+/* Paul, 17 Dec 2026: 'กลางคืนไม่ให้มืดเกินไป ให้มีแสงสว่างจากพระจันทร์เพิ่ม': night keys carry a brighter cool moon light (sun .3 -> .62, hemi .24 -> .5) and a lighter tint */
+const KEYS=[[0,[.5,.6,.98],.62,[.72,.8,1.04],.5],[5,[.5,.6,.98],.62,[.72,.8,1.04],.5],[6.2,[1,.62,.5],.6,[1.06,.88,.84],.42],[7,[1,.84,.64],.95,[1.05,.98,.9],.6],[11,[1,.97,.9],1.15,[1,1,1],.62],[17,[1,.95,.86],1.1,[1.02,.99,.96],.6],[18.8,[1,.6,.42],.9,[1.1,.86,.78],.5],[19.8,[.55,.64,.95],.6,[.74,.8,1.04],.42],[22,[.5,.6,.98],.62,[.72,.8,1.04],.5],[24,[.5,.6,.98],.62,[.72,.8,1.04],.5]];
+const NIGHT_FOG=new THREE.Color('#223662');
 function applyTime(){const h=clamp(S.time/60,0,24);let i=0;while(i<KEYS.length-2&&h>KEYS[i+1][0])i++;const A=KEYS[i],B=KEYS[i+1];const k=clamp((h-A[0])/(B[0]-A[0]),0,1);
   sun.color.setRGB(lerp(A[1][0],B[1][0],k),lerp(A[1][1],B[1][1],k),lerp(A[1][2],B[1][2],k));sun.intensity=lerp(A[2],B[2],k)*wxC.sun;hemi.intensity=lerp(A[4],B[4],k)*(.8+.2*wxC.sun);
   const tv=new THREE.Vector3(lerp(A[3][0],B[3][0],k),lerp(A[3][1],B[3][1],k),lerp(A[3][2],B[3][2],k));tv.x*=lerp(1,.84,wxC.rain);tv.y*=lerp(1,.9,wxC.rain);tv.multiplyScalar(lerp(1,.93,wxC.cloud));post.uniforms.tint.value.copy(tv);
@@ -27169,15 +27170,15 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   const W=document.createElement('div');W.id='h2wheel';const R=150;
   /* Paul, 14 Dec 2026: 'เปลี่ยนปุ่ม bag ให้เป็น outfit กดแล้วเข้าไปหน้า outfit ... อีก tab คือ bag': the Bag button is Outfit (the old Style Studio page, part 188-style-studio); the bag is its last tab */
   const OUTFIT_IC='<svg viewBox="0 0 48 48"><path d="M17 7l-11 7 5 9 5-3v21h16V20l5 3 5-9-11-7c-1 4-4 6-7 6s-6-2-7-6z" fill="#3f8f8a" stroke="#7a4a22" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 7c1 4 4 6 7 6s6-2 7-6" fill="none" stroke="#f3ebdd" stroke-width="2.6"/></svg>';
-  const items=[['quests','Quests',-90],['bag',window.__STYLE?'Outfit':'Bag',-30],['radio','Radio',30],['shop','Shop',90],['gear','Settings',150],['map','Map',210]];
-  W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+(k==='bag'&&window.__STYLE?OUTFIT_IC:I[k])+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
+  /* Paul, 17 Dec 2026: 'เพิ่มปุ่ม bag มาอยู่ข้างในเมนูวงกลม' — seven buttons, the real Bag (key bagp) beside Outfit */const items=[['quests','Quests'],['bag',window.__STYLE?'Outfit':'Bag'],['bagp','Bag'],['radio','Radio'],['shop','Shop'],['gear','Settings'],['map','Map']].map((o,i)=>[o[0],o[1],-90+i*360/7]);
+  W.innerHTML='<div class="w">'+items.map(([k,t,a])=>{const x=50+Math.cos(a*Math.PI/180)*R/4,y=50+Math.sin(a*Math.PI/180)*R/4;return '<div class="it" data-k="'+k+'" style="left:'+x+'%;top:'+y+'%"><i>'+(k==='bag'&&window.__STYLE?OUTFIT_IC:I[k==='bagp'?'bag':k])+'</i><span>'+t+'</span></div>';}).join('')+'<div class="c" title="Close">'+I.kip+'</div></div>';
   document.body.appendChild(W);
   const click=id=>{const b=document.getElementById(id);if(b){b.click();return true;}return false;};
   const openSheet=()=>{const mb=document.getElementById('menuBtn');if(mb)mb.click();};
   // Settings sheet: a Back button on top returns to the ring menu (Paul 12 Dec 2026)
   {const sh=document.getElementById('menuSheet');if(sh&&!sh.querySelector('.h2back')){const b=document.createElement('button');b.type='button';b.className='h2back';b.textContent='‹ Back';
     b.addEventListener('click',e=>{e.stopPropagation();sh.classList.remove('on');const mb=document.getElementById('menuBtn');if(mb)mb.setAttribute('aria-expanded','false');setTimeout(()=>wheel(true),0);});sh.insertBefore(b,sh.firstChild);}}
-  const DO={bag:()=>{const st=window.__STYLE;if(st&&st.open_){if(!overlay)st.open_();}else click('bagBtn');},map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),shop:()=>{/* Paul, 13 Dec 2026: 'เปลี่ยนจากปุ่ม guide เป็น shop' (Guide stays in Settings → Play) *//* Paul, 14 Dec 2026: 'กดปุ่ม shop แล้วให้เข้ามาหน้าต่าง kip's garage and shop เลย' (no chooser in between) */try{if(window.__GARAGE&&window.__GARAGE.open_){if(!overlay)window.__GARAGE.open_('veh');}else{const c=window.__CAFEB;if(c&&c.shopAlone)c.shopAlone();}}catch(e){}},quests:()=>click('questBtn'),gear:()=>openSheet()};
+  const DO={bagp:()=>{try{if(!overlay)openBag();}catch(e){click('bagBtn');}},bag:()=>{const st=window.__STYLE;if(st&&st.open_){if(!overlay)st.open_();}else click('bagBtn');},map:()=>{try{openMap();}catch(e){}},radio:()=>click('radioBtn'),guide:()=>click('guideBtn'),shop:()=>{/* Paul, 13 Dec 2026: 'เปลี่ยนจากปุ่ม guide เป็น shop' (Guide stays in Settings → Play) *//* Paul, 14 Dec 2026: 'กดปุ่ม shop แล้วให้เข้ามาหน้าต่าง kip's garage and shop เลย' (no chooser in between) */try{if(window.__GARAGE&&window.__GARAGE.open_){if(!overlay)window.__GARAGE.open_('veh');}else{const c=window.__CAFEB;if(c&&c.shopAlone)c.shopAlone();}}catch(e){}},quests:()=>click('questBtn'),gear:()=>openSheet()};
   const wheel=on=>W.classList.toggle('on',on);
   W.addEventListener('click',e=>{const it=e.target.closest('.it');wheel(false);if(it&&DO[it.dataset.k])setTimeout(DO[it.dataset.k],0);});
   H.querySelector('#h2gear').addEventListener('click',()=>wheel(true));
@@ -31766,7 +31767,8 @@ FERN.authorize=async function(user,gm){
   try{EDGES.lockMsg.fern='Fern Falls opens soon.';}catch(e){}
   reg({id:'fern',zone:'fern',parent:null,kind:'town',name:{en:'Fern Falls',th:'เฟิร์นฟอลส์'},safe:true});
   EDGES.link('bsalt','e','fern','w',{pb:[CX-45,8.2],la:'Fern Falls',lb:'Salt Lake'});
-  EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],la:'Mill Lake',lb:'Fern Falls'});
+  /* Paul, 17 Dec 2026: 'ย้ายทางเข้า map fern falls มาแถวๆ ที่ kip ยืนอยู่ จะได้ไม่ติด lake': Mill Lake's west gate stands at the south-west corner by the arrival road, not across the lake (pb is world x/z, Mill Lake centre x 5710) */
+  EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],pb:[5665,34],la:'Mill Lake',lb:'Fern Falls'});
 
   /* ======================= 2. The Adventurer Pub (inside) ======================= */
   const PX=7140,RW=30,RD2=22,X1=-15,X2=15,Z1=-11,Z2=11,MEZ={x1:8,x2:15,z1:-11,z2:4,y:3},ST={x1:9.1,x2:10.9,z1:4,z2:9},NST=8;
@@ -32632,7 +32634,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   /* live (Paul, 14 Dec 2026): Cinematic mode by map. Full set in Timber Town and Serpentine (and their side maps), golden light + long shadows only in Brick Town
      (no post pass), Rottnest (Paul, 15 Dec 2026: the full set there too) and nothing elsewhere. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine), six part switches (qc-cine-s) and the blur slider (qc-dof). */
   const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
-  COZY.MAPS={island:FULL,timber:FULL,tlow:FULL,tgorge:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
+  COZY.MAPS={island:FULL,timber:FULL,tlow:FULL,tgorge:FULL,fern:FULL,fernpub:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
   COZY.dofK=1;try{const q=parseFloat(localStorage.getItem('qc-dof'));if(q>=0&&q<=1.6)COZY.dofK=q;}catch(e){}
   COZY.cine=true;try{COZY.cine=localStorage.getItem('qc-cine')!=='0';}catch(e){}
   /* Paul, 15 Dec 2026: 'แยกสวิตช': each part of the look has its own switch in Settings (saved qc-cine-s); the Background blur slider is the dof one */
@@ -32787,6 +32789,26 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   const hb=P.querySelector('[data-h]');hb.addEventListener('pointerdown',e=>{e.preventDefault();COZY.hold=true;});['pointerup','pointercancel','pointerleave'].forEach(n=>hb.addEventListener(n,()=>{COZY.hold=false;}));hb.addEventListener('contextmenu',e=>e.preventDefault());
   paint();
   }
+})();
+// ---------- Language button in Settings (Paul, 17 Dec 2026: 'เพิ่มปุ่มเลือกภาษา', ?nolangbtn = off) ----------
+// A '🌐 Language' button in the ☰ Settings sheet opens a small card with the seven languages; it calls the same setLang() as the title screen.
+const LANGBTN_LIVE=!/[?&#]nolangbtn\b/.test(location.search+location.hash);
+if(LANGBTN_LIVE)(function(){
+  const NAMES=[['en','English'],['th','ภาษาไทย'],['zh','简体中文'],['tw','繁體中文'],['ja','日本語'],['ko','한국어'],['id','Bahasa Indonesia']];
+  const css=document.createElement('style');css.textContent='#lgOv{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:rgba(30,25,15,.4)}#lgOv.on{display:flex}#lgOv .c{width:min(340px,88vw);max-height:88vh;overflow:auto;background:#fdf6e7;border:4px solid #a8703f;border-radius:18px;padding:14px;box-shadow:0 6px 0 #6e4220,0 12px 30px rgba(0,0,0,.35);display:grid;gap:8px}#lgOv h3{margin:0 0 2px;text-align:center;font:700 20px Fredoka,Mitr,sans-serif;color:#4a3020}#lgOv button{padding:11px 10px;border-radius:12px;border:3px solid #c09060;background:#fffaf0;font:700 17px Fredoka,Mitr,sans-serif;color:#4a3020;cursor:pointer}#lgOv button.on{background:#e8893a;color:#fff;border-color:#b5601f}#lgOv .x{background:#ecd9b3}';
+  document.head.appendChild(css);
+  const ov=document.createElement('div');ov.id='lgOv';ov.setAttribute('data-notr','');
+  ov.innerHTML='<div class="c"><h3>🌐 Language</h3>'+NAMES.map(n=>'<button type="button" data-l="'+n[0]+'">'+n[1]+'</button>').join('')+'<button type="button" class="x" data-x="1">✕</button></div>';
+  document.body.appendChild(ov);
+  const paint=()=>ov.querySelectorAll('button[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+  const open=()=>{paint();ov.classList.add('on');},close=()=>ov.classList.remove('on');
+  ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===ov)close();return;}if(b.dataset.x){close();return;}if(b.dataset.l){try{setLang(b.dataset.l);}catch(err){}paint();close();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  (function add(n){const u=document.getElementById('tiltBtn')||document.getElementById('unstuckBtn');if(!u)return n<40&&setTimeout(()=>add((n||0)+1),500);
+    if(document.getElementById('langBtn'))return;
+    const b=document.createElement('button');b.id='langBtn';b.type='button';b.className='panel hudBtn more';b.setAttribute('data-notr','');b.textContent='🌐 Language';
+    b.addEventListener('click',e=>{e.stopPropagation();setTimeout(open,0);});u.parentNode.insertBefore(b,u);})(0);
+  window.__LANGBTN={open,close};
 })();
 /* See-through trees (Paul, 15 Dec 2026: 'ถ้าต้นไม้บัง kip ให้ปรับเป็นโปร่งแสงทั้งต้น'): the Tree Engine draws any whole tree whose crown stands between Kip and the camera
    as a dither of holes (crown, trunk and boughs together, shadow kept). Works on every map that uses Tree Engine trees. `?noseetree` = off, `window.__SEETREE`. */

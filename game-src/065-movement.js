@@ -28,8 +28,9 @@ function updateWilds(dt,t){wilds.forEach(q=>{q.wait-=dt;let moving=false;
 const C_MORN=new THREE.Color(1,.84,.64),C_NOON=new THREE.Color(1,.97,.9),C_EVE=new THREE.Color(1,.6,.42);
 const T_MORN=new THREE.Vector3(1.05,.98,.9),T_NOON=new THREE.Vector3(1,1,1),T_EVE=new THREE.Vector3(1.1,.86,.78);
 const tmpC=new THREE.Color();
-const KEYS=[[0,[.35,.42,.78],.3,[.5,.58,.96],.24],[5,[.35,.42,.78],.3,[.5,.58,.96],.24],[6.2,[1,.62,.5],.6,[1.06,.88,.84],.42],[7,[1,.84,.64],.95,[1.05,.98,.9],.6],[11,[1,.97,.9],1.15,[1,1,1],.62],[17,[1,.95,.86],1.1,[1.02,.99,.96],.6],[18.8,[1,.6,.42],.9,[1.1,.86,.78],.5],[19.8,[.42,.48,.85],.42,[.62,.68,1],.3],[22,[.35,.42,.78],.34,[.55,.62,.98],.26],[24,[.35,.42,.78],.3,[.5,.58,.96],.24]];
-const NIGHT_FOG=new THREE.Color('#0e1a34');
+/* Paul, 17 Dec 2026: 'กลางคืนไม่ให้มืดเกินไป ให้มีแสงสว่างจากพระจันทร์เพิ่ม': night keys carry a brighter cool moon light (sun .3 -> .62, hemi .24 -> .5) and a lighter tint */
+const KEYS=[[0,[.5,.6,.98],.62,[.72,.8,1.04],.5],[5,[.5,.6,.98],.62,[.72,.8,1.04],.5],[6.2,[1,.62,.5],.6,[1.06,.88,.84],.42],[7,[1,.84,.64],.95,[1.05,.98,.9],.6],[11,[1,.97,.9],1.15,[1,1,1],.62],[17,[1,.95,.86],1.1,[1.02,.99,.96],.6],[18.8,[1,.6,.42],.9,[1.1,.86,.78],.5],[19.8,[.55,.64,.95],.6,[.74,.8,1.04],.42],[22,[.5,.6,.98],.62,[.72,.8,1.04],.5],[24,[.5,.6,.98],.62,[.72,.8,1.04],.5]];
+const NIGHT_FOG=new THREE.Color('#223662');
 function applyTime(){const h=clamp(S.time/60,0,24);let i=0;while(i<KEYS.length-2&&h>KEYS[i+1][0])i++;const A=KEYS[i],B=KEYS[i+1];const k=clamp((h-A[0])/(B[0]-A[0]),0,1);
   sun.color.setRGB(lerp(A[1][0],B[1][0],k),lerp(A[1][1],B[1][1],k),lerp(A[1][2],B[1][2],k));sun.intensity=lerp(A[2],B[2],k)*wxC.sun;hemi.intensity=lerp(A[4],B[4],k)*(.8+.2*wxC.sun);
   const tv=new THREE.Vector3(lerp(A[3][0],B[3][0],k),lerp(A[3][1],B[3][1],k),lerp(A[3][2],B[3][2],k));tv.x*=lerp(1,.84,wxC.rain);tv.y*=lerp(1,.9,wxC.rain);tv.multiplyScalar(lerp(1,.93,wxC.cloud));post.uniforms.tint.value.copy(tv);

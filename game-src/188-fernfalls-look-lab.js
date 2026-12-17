@@ -477,7 +477,8 @@ FERN.authorize=async function(user,gm){
   try{EDGES.lockMsg.fern='Fern Falls opens soon.';}catch(e){}
   reg({id:'fern',zone:'fern',parent:null,kind:'town',name:{en:'Fern Falls',th:'เฟิร์นฟอลส์'},safe:true});
   EDGES.link('bsalt','e','fern','w',{pb:[CX-45,8.2],la:'Fern Falls',lb:'Salt Lake'});
-  EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],la:'Mill Lake',lb:'Fern Falls'});
+  /* Paul, 17 Dec 2026: 'ย้ายทางเข้า map fern falls มาแถวๆ ที่ kip ยืนอยู่ จะได้ไม่ติด lake': Mill Lake's west gate stands at the south-west corner by the arrival road, not across the lake (pb is world x/z, Mill Lake centre x 5710) */
+  EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],pb:[5665,34],la:'Mill Lake',lb:'Fern Falls'});
 
   /* ======================= 2. The Adventurer Pub (inside) ======================= */
   const PX=7140,RW=30,RD2=22,X1=-15,X2=15,Z1=-11,Z2=11,MEZ={x1:8,x2:15,z1:-11,z2:4,y:3},ST={x1:9.1,x2:10.9,z1:4,z2:9},NST=8;

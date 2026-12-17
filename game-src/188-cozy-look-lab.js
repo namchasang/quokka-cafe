@@ -19,7 +19,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   /* live (Paul, 14 Dec 2026): Cinematic mode by map. Full set in Timber Town and Serpentine (and their side maps), golden light + long shadows only in Brick Town
      (no post pass), Rottnest (Paul, 15 Dec 2026: the full set there too) and nothing elsewhere. ?cozy = the lab panel on every map. Settings has the on/off switch (qc-cine), six part switches (qc-cine-s) and the blur slider (qc-dof). */
   const FULL={sunset:1,glow:1,soft:1,grade:1,shadow:1,ao:1,fog:1,dof:1,cam:1},GOLD={sunset:1,soft:1,shadow:1},NONE={shadow:1};
-  COZY.MAPS={island:FULL,timber:FULL,tlow:FULL,tgorge:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
+  COZY.MAPS={island:FULL,timber:FULL,tlow:FULL,tgorge:FULL,fern:FULL,fernpub:FULL,srp:FULL,sjar:FULL,srps:FULL,sdam:FULL,sscarp:FULL,brk:GOLD,bsalt:GOLD,bdig:GOLD,bflow:GOLD};
   COZY.dofK=1;try{const q=parseFloat(localStorage.getItem('qc-dof'));if(q>=0&&q<=1.6)COZY.dofK=q;}catch(e){}
   COZY.cine=true;try{COZY.cine=localStorage.getItem('qc-cine')!=='0';}catch(e){}
   /* Paul, 15 Dec 2026: 'แยกสวิตช': each part of the look has its own switch in Settings (saved qc-cine-s); the Background blur slider is the dof one */
