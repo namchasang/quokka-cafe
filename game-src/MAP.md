@@ -299,16 +299,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-hidehud.js | 30674-30705 | 3 | HIDEHUD |
 | 188-daily-gift.js | 30706-30798 | 10 | DAILY_LIVE |
 | 188-timbertown-look-lab.js | 30799-31290 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-fernfalls-look-lab.js | 31291-32085 | 66 | FERN_LIVE, FERN |
-| 188-serpentine-quests.js | 32086-32234 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32235-32312 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32313-32358 | 6 |  |
-| 188-campbbq.js | 32359-32407 | 6 |  |
-| 188-kookaburra.js | 32408-32532 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 32533-32554 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 32555-32615 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 32616-32792 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 32793-32812 | 2 | LANGBTN_LIVE |
-| 188-treesee.js | 32813-32824 | 0 |  |
-| 188-zz-collide-perf.js | 32825-32878 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32879-32891 | 2 | SHOT |
+| 188-fernfalls-look-lab.js | 31291-32089 | 66 | FERN_LIVE, FERN |
+| 188-serpentine-quests.js | 32090-32238 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32239-32316 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32317-32362 | 6 |  |
+| 188-campbbq.js | 32363-32411 | 6 |  |
+| 188-kookaburra.js | 32412-32536 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 32537-32558 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 32559-32619 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 32620-32796 | 24 | COZY_LIVE, COZY |
+| 188-langbtn.js | 32797-32816 | 2 | LANGBTN_LIVE |
+| 188-treesee.js | 32817-32828 | 0 |  |
+| 188-zz-collide-perf.js | 32829-32882 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 32883-32895 | 2 | SHOT |
