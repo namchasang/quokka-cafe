@@ -194,13 +194,20 @@ async function mountField(z,trial){
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
     const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:z==='fernpub',
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
+      onFoot(inCombat){
+        document.body.classList.toggle('combatOnFoot',inCombat);
+        if(!inCombat)return;
+        const road=window.__ROADTRIP;
+        if(road?.car?.on)road.park(true);
+        if(player.bike){player.bike=false;toast('On foot for combat',1.4)}
+      },
       walk:(p)=>TAKEME.start({x:p.x,z:p.z,combat:true}),
       stop:()=>{if(TAKEME.goal?.combat)TAKEME.stop()},
       walking:()=>!!TAKEME.goal?.combat,
       route:()=>!!TAKEME.path,
       pub:()=>{if(valid())brewTravel({zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub',bw:true})},
       toast};
-    signal.addEventListener('abort',world.stop);session.ready=true;
+    signal.addEventListener('abort',()=>{world.stop();world.onFoot(false)});session.ready=true;
       const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
       state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';

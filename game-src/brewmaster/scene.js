@@ -662,7 +662,10 @@ function threadling(){
 }
 const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
 const attackRange=15;
-let focus=null,lastWalk=0,autoHunt=false;
+let focus=null,lastWalk=0,autoHunt=false,combatUntil=0;
+function onFootCombat(){
+ return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
+}
 function nextHuntTarget(){
  const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||data.lv>=20));
  return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
@@ -670,6 +673,7 @@ function nextHuntTarget(){
 function toggleHunt(){
  autoHunt=!autoHunt;
  if(!autoHunt)select(null);
+ world.onFoot?.(onFootCombat());
  paintAttack();
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
@@ -2112,6 +2116,10 @@ function paintAttack(){
    if(p.distanceTo(e.p)>rules.range){if(!automatic&&cooldown<=0){popup(p,'เข้าใกล้ในระยะ 15 ม.');cooldown=1}return false}
    active=true;hero.rotation.y=Math.atan2(e.p.x-p.x,e.p.z-p.z);
   }
+  if(!practice&&!world.journalOnly&&(n!==3||onFootCombat())){
+   combatUntil=time+2;
+   world.onFoot?.(true);
+  }
   if(practice&&n<4){inspect(n);recordCast(run,specs[n][6])}
   const releaseTime=combatMotion.start(n,(prop,second)=>{
    if(n!==3){
@@ -2242,7 +2250,7 @@ function frame(t){sampleFps(t);
  const blocked=world.paused();host.hidden=blocked;
  let dt=Math.max(0,Math.min(.08,(t-last)/1000));last=t;
  if(blocked||guild.open||turn.open||globalThis.document.hidden){requestAnimationFrame(frame);return}
- syncPlayer();refresh();
+ syncPlayer();refresh();world.onFoot?.(onFootCombat());
  if(!paused)dt=combatMotion.advance(dt);labFrame(paused?0:dt);if(!paused&&dt>0){if(zone==='field')step(dt);else if(zone==='trail')trail(dt);else hubStep(dt)}
 
  if(signal.aborted)return;
