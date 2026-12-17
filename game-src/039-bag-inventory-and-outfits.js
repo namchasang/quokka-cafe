@@ -19,7 +19,7 @@ function drawOutfit(P,o){if(!o)return;const S3=c=>{const h=hex(c);return[shade(h
 function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron.green).col;const F=[0,1,2].map(s=>kip32(s,col,null,o)).concat([0,1,2].map(s=>kipFB(0,s,col,null,o)),[0,1,2].map(s=>kipFB(1,s,col,null,o)));F.forEach(c=>c.__toon={k:'quokka',apron:col,kip:1,o});return F;}
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
-function openBag(){if(!running||overlay)return;renderBag();showOverlay('bag');}
+function openBag(){if(!running||overlay)return;if(brewSession?.openJob())return;bagTab='bag';renderBag();showOverlay('bag');}
 function brewAllowed(){
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
     AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
@@ -128,7 +128,7 @@ function brewTravel(q){
   setTimeout(follow,850);
 }
 let brewSession=null,brewRetry=0;
-const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar']);
+const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub']);
 function brewField(z){
   if(brewSession&&!brewSession.valid())brewSession.leave();
   if(brewSession||!battleZones.has(z)||!TRIPS[z]?.built||performance.now()<brewRetry||!brewAllowed())return;
@@ -142,7 +142,7 @@ async function mountField(z,trial){
   const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
   const valid=()=>current()&&zoneOf(player.x)===z&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
   let game;
-  brewSession={valid,leave,objective:()=>game?.objective?.()};
+  brewSession={valid,leave,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
@@ -192,7 +192,7 @@ async function mountField(z,trial){
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,K:T.K,camera,renderer,player,z,valid,
+    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:z==='fernpub',
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       walk:(p)=>TAKEME.start({x:p.x,z:p.z,combat:true}),
       stop:()=>{if(TAKEME.goal?.combat)TAKEME.stop()},
@@ -208,13 +208,22 @@ async function mountField(z,trial){
         earnBean:next=>{
           if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');
         },read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
+        items:()=>[
+          ...Object.entries(S.inv||{}).filter(([key,count])=>count>0&&CROPS[key]).map(([key,count])=>({id:'crop-'+key,name:CROPS[key].name,count,note:'Garden basket',type:'World items',tile:key==='fish'?8:9})),
+          ...Object.entries(S.fdex||{}).filter(([key,count])=>count>0&&FISH.some(fish=>fish.id===key)).map(([key,count])=>({id:'fish-'+key,name:FISH.find(fish=>fish.id===key).name,count,note:'Fishing collection',type:'World items',tile:8})),
+          ...Object.entries(S.fos||{}).filter(([key,count])=>count>0&&FOSSILS.some(item=>item.id===key)).map(([key,count])=>({id:'fossil-'+key,name:FOSSILS.find(item=>item.id===key).name,count,note:'Fossil collection',type:'World items',tile:15})),
+          ...Object.entries(S.bugs||{}).filter(([key,count])=>count>0&&BUGS.some(item=>item.id===key)).map(([key,count])=>({id:'bug-'+key,name:BUGS.find(item=>item.id===key).name,count,note:'Bug collection',type:'World items',tile:9}))
+        ],
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
 
   }catch(e){leave(false,e)}
 }
 function renderBag(){
-const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(bagTab===k?' on':'');b.id='bgt-'+k;b.textContent=l;b.onclick=()=>{bagTab=k;renderBag();};T.appendChild(b);});
+const T=$('#bgTabs');T.innerHTML='';
+  const title=$('#bagOv').querySelector('.eyebrow');title.textContent='⚔ Job';
+  const styleStudio=window.__STYLE?.open_;
+  [['bag','Inventory'],['outfit','Outfit']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='qtab'+(bagTab===k?' on':'');b.id='bgt-'+k;b.textContent=l;b.onclick=()=>{if(k==='outfit'&&styleStudio){styleStudio();return}bagTab=k;renderBag();};T.appendChild(b);});
   const B=$('#bgBody');B.innerHTML='';const sec=(title,rows,empty)=>{const h=document.createElement('h3');h.className='bgH';h.textContent=title;B.appendChild(h);const g=document.createElement('div');g.className='bgGrid';if(!rows.length){const p=document.createElement('p');p.className='bgE';p.textContent=empty;g.appendChild(p);}rows.forEach(([n,v])=>{const d=document.createElement('div');d.className='bgI';const a=document.createElement('span');a.textContent=n;const c=document.createElement('b');c.textContent=v;d.append(a,c);g.appendChild(d);});B.appendChild(g);};
   if(bagTab==='bag'){
     brewBag(B,sec);sec('Garden basket',Object.keys(S.inv||{}).filter(k=>S.inv[k]>0&&CROPS[k]).map(k=>[CROPS[k].name,'×'+S.inv[k]]),'Empty. Harvest your garden or let staff fish after closing.');
@@ -224,6 +233,7 @@ const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(
     sec('Seeds you can plant',Object.keys(CROPS).filter(k=>!CROPS[k].noPlant&&(!CROPS[k].lock||(S.unlock&&S.unlock[CROPS[k].lock]))).map(k=>[CROPS[k].name,CROPS[k].seed+' c']),'');
     sec('Keys and vehicles',[].concat(S.ownBike?[['Own bike','Press V']]:[]).concat(PROP_LIST.filter(p=>propOwned(p.id)).map(p=>[p.name,'Home key'])).concat(S.unlock&&S.unlock.sprinkler?[['Garden sprinkler','Installed']]:[]),'No keys yet.');
     sec('Collections',[['Postcards',pcCount()+' / '+PC_TOTAL],['Special postcards',PCS.filter(p=>isSpecial(p.cat)&&S.pc&&S.pc[p.id]).length+' / '+PCS.filter(p=>isSpecial(p.cat)).length],['Fish species',Object.keys(S.fdex||{}).length+' / '+FISH.length],['Museum donations',Object.keys(S.museum||{}).length+''],['Best friend',(()=>{const b=FRIENDS.slice().sort((a,c)=>hearts(c.id)-hearts(a.id))[0];return b.name+' '+hearts(b.id)+'\u2665';})()],['Lore stones',Object.keys(S.lore||{}).length+''],['Coins',S.coins+'']],'');
+    layoutWorldInventory(B);
   }else{
     const wrap=document.createElement('div');wrap.className='bgOut';const cv=document.createElement('canvas');cv.width=128;cv.height=128;cv.className='bgPrev';const src=kipFrames()[0];const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,0,0,128,128);wrap.appendChild(cv);
     const right=document.createElement('div');right.className='bgSlots';const o=outfit();
@@ -233,3 +243,69 @@ const T=$('#bgTabs');T.innerHTML='';[['bag','Bag'],['outfit','Outfit']].forEach(
       const locked=Object.keys(WARD[slot]).filter(id=>!wardOwn(slot,id)&&!WARD[slot][id].prem);if(locked.length){const p=document.createElement('p');p.className='bgE';p.textContent='More in shops: '+locked.map(id=>WARD[slot][id].name+' ('+({island:'General Store',sp:'Mends Servo',freo:'Freo Markets',vp:'Homebox'})[WARD[slot][id].shop]+')').join(', ');right.append(row,p);}else right.appendChild(row);});
     wrap.appendChild(right);B.appendChild(wrap);}}
 
+
+
+function layoutWorldInventory(body){
+  const controls=[...body.children].filter(el=>!el.matches('.bgH,.bgGrid'));
+  const rows=[];
+  for(const heading of body.querySelectorAll('.bgH')){
+    const grid=heading.nextElementSibling;
+    if(!grid?.matches('.bgGrid'))continue;
+    for(const row of grid.querySelectorAll('.bgI')){
+      const [name,quantity]=row.children;
+      rows.push({name:name.textContent,quantity:quantity.textContent,category:heading.textContent,
+        tile:heading.textContent==='Garden basket'?9:heading.textContent==='Finds'?8:13});
+    }
+  }
+  body.replaceChildren(...controls);
+  const layout=document.createElement('div');layout.className='worldJobInventory';
+  const left=document.createElement('section'),detail=document.createElement('section');
+  const filters=document.createElement('div'),search=document.createElement('input'),grid=document.createElement('div');
+  search.type='search';search.placeholder='Search items…';search.setAttribute('aria-label','Search items');
+  filters.className='qtabs';grid.className='worldJobGrid';detail.className='worldJobDetails';
+  left.append(filters,search,grid);layout.append(left,detail);body.append(layout);
+  let category='All',selected=null;
+  function icon(tile){
+    const image=document.createElement('span');image.className='worldJobIcon';image.setAttribute('aria-hidden','true');
+    image.style.backgroundPosition=(tile%4)*100/3+'% '+Math.floor(tile/4)*100/3+'%';
+    return image;
+  }
+  function detailFor(item){
+    selected=item;const h=document.createElement('h3');h.textContent='Item Details';
+    const name=document.createElement('strong'),note=document.createElement('p');
+    name.textContent=item?item.name:'No matching items';
+    note.textContent=item?item.category+' · '+item.quantity:'';
+    detail.replaceChildren(h,...(item?[icon(item.tile)]:[]),name,note);
+  }
+  for(const name of ['All',...new Set(rows.map(item=>item.category))]){
+    const button=document.createElement('button');button.type='button';button.className='qtab';button.textContent=name;
+    button.onclick=()=>{category=name;draw()};filters.append(button);
+  }
+  function draw(){
+    const term=search.value.trim().toLowerCase();
+    const shown=rows.filter(item=>(category==='All'||category===item.category)&&item.name.toLowerCase().includes(term));
+    if(!shown.includes(selected))detailFor(shown[0]);
+    for(const button of filters.children)button.classList.toggle('on',button.textContent===category);
+    grid.replaceChildren(...shown.map(item=>{
+      const button=document.createElement('button');button.type='button';button.className='qtab';
+      const title=document.createElement('span'),count=document.createElement('small');title.textContent=item.name;count.textContent=item.quantity;
+      button.classList.toggle('on',item===selected);button.append(icon(item.tile),title,count);
+      button.onclick=()=>{detailFor(item);for(const tile of grid.children)tile.classList.toggle('on',tile===button)};
+      return button;
+    }));
+  }
+  search.oninput=draw;draw();
+  if(!document.getElementById('worldJobStyle')){
+    const style=document.createElement('style');style.id='worldJobStyle';
+    style.textContent=`
+      .worldJobInventory{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-top:12px}
+      .worldJobInventory input{box-sizing:border-box;width:100%;padding:8px;margin:6px 0;border:1px solid #cdad7b;border-radius:8px;background:#fff9e8}
+      .worldJobGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+      .worldJobGrid button{display:grid;gap:4px;padding:4px;min-width:0;font-size:10px;text-align:center}
+      .worldJobIcon{display:block;width:100%;aspect-ratio:1;background:#3d291c url("game-src/brewmaster/journal-items.png") 0 0 / 400% 400% no-repeat;border-radius:7px}
+      .worldJobDetails{align-self:start;background:#fff5de;border:1px solid #ba8b52;border-radius:12px;padding:12px}
+      .worldJobDetails .worldJobIcon{width:min(100%,90px);margin-block:8px}
+      @media(max-width:560px){.worldJobInventory{grid-template-columns:1fr}.worldJobDetails{padding:8px}}
+    `;document.head.append(style);
+  }
+}

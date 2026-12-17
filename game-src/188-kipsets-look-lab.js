@@ -56,6 +56,12 @@ function lookOf(id,it){const p=it&&it.patch||{},t=p.top,b=p.bottom,h=p.hat;
 // ---------- the sets ----------
 const SETS={
  everyday:{apron:true,look:[]},
+ brewmaster:{look:[
+   ...['Shirt','Apron','Belt','Satchel','Towel'].map(part=>['brew:'+part,part,'body']),
+   ['brew:LeftSleeve','LeftSleeve','arm0'],
+   ['brew:RightSleeve','RightSleeve','arm1'],
+   ['brew:Kettle','Kettle','arm1']
+ ]},
  barista:{look:[[W,'body_apron','body',{Main:'#F3EBDD',Trim:'#8FA98A'}],[W,'arm_cup','arm1']],steam:1},
  island:{look:[[I,'head_hat','hat'],[I,'body_top','body'],[I,'body_bottom','body'],[I,'arm_sleeve','arm'],[I,'foot_shoe','foot']]},
  daytrip:{look:[[W,'tee_top','body',{Main:['#F6F1E4','stripes','#4F7F8C'],Trim:'#4F7F8C'}],[W,'tee_sleeve','arm',{Main:['#F6F1E4','stripes','#4F7F8C'],Trim:'#4F7F8C'}],
@@ -81,7 +87,9 @@ function glb(url){let G=GL[url];if(G)return G;G=GL[url]={done:false,nodes:{}};
         const M=mats[pr.material]||toon('#cccccc',true),m=new THREE.Mesh(geo,M);m.userData.glb=1;g.add(m);if(!/Button|Yellow|Gold/.test(M.name)){const l=ink(geo);l.userData.glb=1;m.add(l);}});
       G.nodes[n.name]=g;});G.done=true;}).catch(e=>{console.warn('kip set',e);G.fail=true;});return G;}
 // ---------- dress / undress ----------
-const FILE=f=>'assets/characters/kip/sets/'+f+'.glb';
+const FILE=f=>f.startsWith('brew:')
+  ?new URL('game-src/brewmaster/gear/01-'+f.slice(5)+'.glb',document.baseURI).href
+  :'assets/characters/kip/sets/'+f+'.glb';
 const mark=n=>n.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;if(x.isMesh){const ns=!!x.userData.noShadow;x.castShadow=!ns;x.receiveShadow=!ns;}});
 const itemOf=id=>{const S=window.__STYLE;return S&&S.BY&&S.BY[id]||null;};
 function paint(n,q){if(!q)return;n.traverse(o=>{if(!o.isMesh||!o.material||o.material===INK)return;const v=q[o.material.name];if(v==null)return;
@@ -97,7 +105,7 @@ K.apply=function(C,id){if(!C||!C.kip2||!C.arms)return;const st=C.__ks||(C.__ks={
   if(!want){C.wear({bare:false,scarf:'#C8553D'});return;}
   if(!st.r){st.r=resolve(want);st.pend=st.r.look.slice();st.wantHat=st.r.look.some(l=>l[2]==='hat');}
   if(st.pend.length)st.pend=st.pend.filter(l=>{const F=glb(FILE(l[0]));if(!F.done)return true;const src=F.nodes[l[1]];if(!src)return false;
-      const to=l[2]==='body'?[C.body]:l[2]==='arm'?C.arms:l[2]==='arm1'?[C.arms[1]]:l[2]==='foot'?C.feet:[C.head];
+      const to=l[2]==='body'?[C.body]:l[2]==='arm'?C.arms:l[2]==='arm0'?[C.arms[0]]:l[2]==='arm1'?[C.arms[1]]:l[2]==='foot'?C.feet:[C.head];
       to.forEach(parent=>{const n=src.clone();if(l[4])n.scale.set(l[4],1,l[4]);paint(n,l[3]);mark(n);parent.add(n);st.nodes.push(n);if(l[2]==='hat')st.hat=n;
         if(l[1]==='arm_cup'&&st.r.steam){st.steam=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),new THREE.MeshBasicMaterial({color:0xFFFDF6,transparent:true,opacity:.7,depthWrite:false}));m.userData.noShadow=1;m.__pxSkip=1;const g=new THREE.Group();g.position.set(0,-.17,.035);g.rotation.x=1.1;g.add(m);parent.add(g);st.nodes.push(g);return m;});}});return false;});
   st.ready=!st.pend.length;const hard=!!C.__hard;/* Big Mick's hard hat wins in Brick Town */

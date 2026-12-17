@@ -58,11 +58,13 @@ const CATS=[['k2','Outfit sets',[]],['top','Tops',['top']],['bottom','Bottoms',[
 // ('everyday' = his scarf and apron); null = the older clothes below, which still fit only the older Kip body.
 const K2I=[['everyday','neck','Everyday Kip','His red scarf and the café apron.',{scarf:'#C8553D',scarfTrim:'#F3EBDD'}],
  ['island','top','Island Vibes','Flower straw hat, hibiscus shirt, palm tee, khaki shorts, blue sneakers.',{top:{k:'shirt',c:'#2a66c8',pat:'hibiscus',trim:'#ffffff',c2:'#f6f4ee'}}],
+ ['brewmaster','top','Brewmaster','Brewmaster apron, field gear and kettle · reward for completing BW01.',{top:{k:'shirt',c:'#8d342d',pat:'stripes',trim:'#e6d0a5'}}],
  ['barista','top','Barista','The apron and a fresh cup, steam and all.',{top:{k:'tank',c:'#F3EBDD',pat:'plain',trim:'#8FA98A'}}],
  ['daytrip','top','Island Day Trip','Straw hat, striped tee, shorts, satchel and sandals.',{top:{k:'tee',c:'#F6F1E4',pat:'stripes',trim:'#4F7F8C'}}],
  ['camp','top','Camping','Beanie, puffer vest, cargo pants, boots, backpack and bedroll.',{top:{k:'jacket',c:'#D9822B',pat:'plain',trim:'#B5651D',c2:'#AD8259'}}],
  ['brick','top','Brick Town','Hard hat, hi-vis vest, jeans and work boots.',{top:{k:'tank',c:'#F28C28',pat:'stripes',trim:'#EDEFEA'}}]].map(r=>({k2:true,sid:r[0],id:'k2_'+r[0],slot:r[1],name:r[2],note:r[3],patch:r[4],price:{c:0},tag:'k2'}));
 K2I.forEach(i=>BY[i.id]=i);const KS=()=>window.__KIPSETS;
+const availableSet=it=>it.sid!=='brewmaster'||(typeof BW01!=='undefined'&&BW01.unlocked());
 let D={own:['scarf_blue','satchel'],wear:{neck:'scarf_blue',bag:'satchel'},sets:[null,null,null],set:'everyday'};
 try{const j=JSON.parse(localStorage.getItem('qc-style')||'null');if(j&&j.own)D=Object.assign(D,j);}catch(e){}
 // Cloud save (Paul, 14 Dec 2026: 'ทำ cloud save'): the wardrobe lives in the game save as S.style, so it goes up and comes back with the
@@ -203,7 +205,7 @@ function drawGrid(){const G=$('.grid');G.innerHTML='';G.style.display=cat==='set
       const sv=document.createElement('button');sv.className='s';sv.textContent='Save here';sv.onclick=()=>{D.sets[i]=Object.assign({},D.wear);store();drawGrid();say('Saved what Kip wears as outfit '+(i+1)+'.');};
       r.append(w,sv);box.append(r);});
     const n=document.createElement('p');n.style.cssText='font-size:12px;color:#7a5a3a;margin:4px 2px';n.textContent='Outfits save the clothes Kip owns and wears now (not try-ons).';box.append(n);G.append(box);return;}
-  if(cat==='k2'){K2I.forEach(it=>{const d=document.createElement('div');d.className='it'+(sel===it.id?' sel':'');d.append(icon(it));
+  if(cat==='k2'){K2I.filter(availableSet).forEach(it=>{const d=document.createElement('div');d.className='it'+(sel===it.id?' sel':'');d.append(icon(it));
       if(trialSet===it.sid){const k=document.createElement('span');k.className='ck';k.textContent='✓';d.append(k);}
       if(D.set===it.sid){const o=document.createElement('span');o.className='own';o.textContent='WEARING';d.append(o);}
       d.onclick=()=>{sel=it.id;trialSet=it.sid;rebuild();drawGrid();drawCard();};G.append(d);});return;}
@@ -227,7 +229,7 @@ function drawAll(){drawCats();drawTabs();drawGrid();drawCard();drawTop();}
 function tryOn(id){const it=BY[id];if(it.k2){trialSet=it.sid;rebuild();drawGrid();drawCard();return;}const was=trialSet;trialSet=null;if(was)trial=Object.assign({},D.wear);if(trial[it.slot]===id)delete trial[it.slot];else trial[it.slot]=id;rebuild();drawGrid();drawCard();}
 $('.bt.try').onclick=()=>{if(sel)tryOn(sel);};
 $('.bt.buy').onclick=()=>{const it=BY[sel];if(!it)return;
-  if(it.k2){D.set=it.sid;trialSet=it.sid;store();rebuild();drawGrid();drawCard();say('Kip wears '+it.name+' in the game now.');return;}
+  if(it.k2){if(!availableSet(it))return;D.set=it.sid;trialSet=it.sid;store();rebuild();drawGrid();drawCard();say('Kip wears '+it.name+' in the game now.');return;}
   if(owns(it.id)){D.set=null;trialSet=null;if(D.wear[it.slot]===it.id){delete D.wear[it.slot];delete trial[it.slot];}else{D.wear[it.slot]=it.id;trial[it.slot]=it.id;}store();rebuild();drawGrid();drawCard();return;}
   if(it.price.g)return;
   if((S.coins||0)<it.price.c){say('Not enough coins: '+it.name+' costs '+it.price.c.toLocaleString()+'.');return;}

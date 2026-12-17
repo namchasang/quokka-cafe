@@ -29,11 +29,13 @@ if(TAKEME.on){
     return q&&isFinite(q.x)?q:null;}
   TAKEME.target=target;
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
-  TAKEME.stop=stop;TAKEME.start=function(q0){if((q0||target())?.bw)return brewTravel(q0||target());let q=(q0&&q0.x!=null)?q0:null;if(!q)q=target();if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
+  TAKEME.stop=stop;TAKEME.start=function(q0){const q=(q0&&q0.x!=null)?q0:target();
+    if(q?.bw&&q.zone!==zoneOf(player.x)){
+      toast('Travel to '+q.label+' using the map exits or station, then use Take me there.',3);
+      return;
+    }
+    if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
     const p=plan(q.x,q.z);if(!p||!p.length){
-      /* station maps: stairs and the footbridge are not in blocked(), so hop there with a quick fade (Paul, 12 Dec 2026) */
-      let zq='';try{zq=zoneOf(player.x);}catch(e){}
-      if(/^r2/.test(zq)){fadeTarget=.95;setTimeout(()=>{let P=[q.x,q.z];try{P=freeNear(q.x,q.z);}catch(e){}player.x=P[0];player.z=P[1];try{updateCamera(0,true);}catch(e){}fadeTarget=0;popText('Here!',{x:player.x,y:2,z:player.z});},450);return;}
       toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';

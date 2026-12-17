@@ -1,3 +1,4 @@
+import {journalGearGlbs, journalCss} from "./journal-design.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -7,6 +8,8 @@ export function mount(host,THREE,signal,cafeLink){
  const shadow=host.attachShadow({mode:'open'});
  shadow.innerHTML="<div class=\"brewRoot\">\n<style>\n*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}\n.brewRoot{margin:0;background:#82d9ee;color:#493327;overflow:hidden;font: bold 14px 'Trebuchet MS',system-ui}\ncanvas{display:block}#ui{position:fixed;inset:14px max(16px,env(safe-area-inset-left));pointer-events:none}\n.panel,button{background:#fff6da;border:3px solid #563c32;box-shadow:0 3px #58392477,inset 0 -4px #dfaf7260;border-radius:19px;padding:9px 14px;color:inherit}\nbutton{pointer-events:auto;font:inherit;cursor:pointer}button:active,.on{background:#ffcb57;transform:translateY(2px)}\n#stats{position:absolute;width:216px}#stats span{float:right;font-size:12px}i{display:block;background:#65483d;border-radius:10px;margin:4px 0;height:11px;padding:2px}b{display:block;height:100%;border-radius:9px;background:#ff7164}#energy{background:#56d5b5}#xp{background:#ffcc48}\n#quest{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:16px}small{display:block;font-size:11px;letter-spacing:1px;color:#916145}\n#right{position:absolute;right:0;text-align:right}#right button{margin-left:4px}#loot{margin-top:7px;text-align:center;padding:6px}\n#pad{position:absolute;left:20px;bottom:20px;width:110px;height:110px;border-radius:50%;background:#573f3240;border:3px solid #fff9;pointer-events:auto}\n#stick{position:absolute;inset:27%;background:#fff3ce;border:3px solid #705043;border-radius:50%}\n#keys{position:absolute;bottom:6px;right:0;display:flex;align-items:end;gap:7px}\n#keys button{width:68px;height:68px;border-radius:50%;padding:0;font-size:12px;position:relative;border:3px solid #59382e;background:linear-gradient(#fffde6,var(--c));box-shadow:0 3px #57351f,inset 0 0 0 3px #fff9}\n#keys em{display:block;font:900 24px system-ui}#keys strong{position:absolute;inset:0;display:grid;place-items:center;background:#332422a6;color:white;border-radius:50%;font-size:18px}\n#keys button:last-child{width:90px;height:90px;font-size:15px}#keys button:active{transform:scale(.92)}\n#float{position:absolute;inset:0}#float div{position:absolute;transform:translate(-50%,-100%);font-size:12px;color:white;text-shadow:0 2px 2px #291905,1px -1px 2px #291905;white-space:nowrap;text-align:center}#float i{height:8px}\n#modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(350px,92vw);padding:22px;box-shadow:0 0 0 100vmax #29213166}h2{margin:4px}#modal button{background:#ffcd63}\n@media(max-height:530px),(max-width:760px){#ui{inset:7px max(10px,env(safe-area-inset-left))}#stats,#right,#keys,#pad,#quest{zoom:.76}}\n@media(orientation:portrait){#keys{zoom:.85}#pad{bottom:100px;left:4px}#quest{top:83px}}\n#act{position:absolute;right:3%;bottom:8%;background:#ffcf61;font-size:16px;padding:14px}#act:disabled{background:#fff6da}#back{margin-right:4px}\n@media(orientation:portrait){#quest{top:124px}#act{bottom:5%}}\n#radar{position:absolute;top:91px;right:2px;width:78px;height:78px;background:#173e39d9;border:2px solid #efcd88;border-radius:50%;box-shadow:0 0 0 3px #34293899}\n#stats,#quest,#loot{background:#142c30e6;border:1px solid #f3d396;color:#fff6de;border-radius:11px;box-shadow:0 3px 10px #24142536}#ui small{color:#ffd58c}#keys small{color:#543927}\n#stats{width:202px}#quest{font-size:14px}#keys{zoom:.87}#pad{opacity:.62}\n@media(max-height:540px){#radar{top:70px;width:56px;height:56px}#keys{zoom:.7}}\n@media(orientation:portrait){#radar{display:none}#quest{top:116px}#keys{zoom:.78}}\n</style>\n<style>.brewRoot{--ink:#513422;--wood:linear-gradient(#bc8550,#86512c);--cream:linear-gradient(#fffdf4,#f9ebcc);--gold:linear-gradient(#ffe793,#ffbf3c);--edge:0 3px #774521,0 6px 10px #48290936,inset 0 2px #fff9;--type:ui-rounded,\"Arial Rounded MT Bold\",\"Trebuchet MS\",system-ui,sans-serif}\n.brewRoot,.brewRoot #book{font-family:var(--type);color:var(--ink);font-weight:800}\n#ui{inset:18px max(18px,env(safe-area-inset-left))}\n#ui .panel,#ui button,.brewRoot #modal{background:var(--cream);border:2px solid #a46d3e;color:var(--ink);box-shadow:var(--edge);border-radius:20px}\n#ui small{color:#835432;letter-spacing:.3px}\n#ui #radar{display:block;top:0;left:0;width:126px;height:126px;border:7px solid #935d31;outline:2px solid #613b21;box-shadow:0 4px 8px #321a1655;z-index:2}\n#north{position:absolute;top:-11px;left:50px;border:2px solid #754326;background:#fff7dc;border-radius:50%;width:25px;text-align:center;z-index:3;font-size:13px;line-height:21px}\n#north:after,#keys button:last-child:after{content:'✿';color:#ff8b9e;text-shadow:0 1px #8f533a;position:absolute;top:104px;left:-50px;font-size:23px}\n#ui #stats{left:99px;top:7px;width:228px;padding:8px 13px 6px 36px;border-radius:24px;font-size:15px;text-align:left}\n#stats i{height:10px;background:#8a5b38;margin:3px 0}\n#stats #life{background:linear-gradient(#ff9c85,#e44f41)}#stats #energy{background:linear-gradient(#8be7da,#2aa795)}\n#ui #quest{left:9px;top:145px;transform:none;text-align:left;padding:10px 16px;font-size:14px;white-space:normal;max-width:240px}\n#ui #quest small{color:#4e3321;font-size:17px;margin-bottom:4px}\n#quest small:before{content:'⚑';color:#d65843;margin-right:7px}#goal{color:#32749b}\n#ui #right{max-width:none;right:0;top:0;padding-top:0}\n#ui #right button{border-radius:30px;font-size:14px;margin:0 0 9px 7px;padding:9px 14px}\n#ui #right #pause{width:42px;padding:9px 0}\n#ui #loot{position:absolute;right:100%;top:0;margin:0;background:var(--wood);color:white;border:2px solid #643a1f;min-width:90px;white-space:nowrap;font-size:17px;padding:6px 13px;border-radius:32px}\n#loot:before{content:'';display:inline-block;vertical-align:-4px;margin-right:8px;width:17px;height:17px;border-radius:50%;border:3px solid #ffdd68;background:#f4b52e;box-shadow:inset 0 1px 2px #a35e23,0 1px #a66020}\n#ui #right button.on,#ui #openBook,#ui #act{background:var(--gold);border-color:#c18425}\n#ui #pad{opacity:1;background:#39261349;box-shadow:inset 0 0 0 2px #ce9158,0 2px 5px #38221155;border:5px solid #794826;width:146px;height:146px;left:4px;bottom:4px}\n#pad span{position:absolute;background:var(--cream);border:2px solid #a36a37;width:29px;height:29px;line-height:25px;border-radius:50%;text-align:center;transform:translate(-50%,-50%);top:50%;left:50%}\n#pad span:first-child{top:14%}#pad span:nth-child(2){left:14%}#pad span:nth-child(3){top:86%}#pad span:nth-child(4){left:86%}\n#stick{background:#fff9e87a;border:2px solid #fff8;display:grid;place-items:center}#stick:after{content:'●';font-size:26px;color:white}\n#ui #keys{zoom:1;gap:9px;bottom:8px;align-items:center}\n#ui #keys button{width:78px;height:78px;font-size:12px;padding:0;border-radius:50%;background:var(--cream);box-shadow:0 3px #7a492b,0 6px 8px #2f180844,inset 0 0 0 3px #fffc}\n#ui #keys button:last-child{width:104px;height:104px;background:var(--gold);font-size:16px}\n#ui #keys button:last-child:after{top:6px;left:1px}\n#keys em{width:36px;height:36px;display:grid;place-items:center;border-radius:100%;margin:0 auto 2px;background:radial-gradient(at 40% 25%,var(--tint),var(--deep));border:1px solid #97603b}\n#keys em:has(.badge){background:transparent;border:none}\n#keys .badge{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(at 40% 25%,var(--tint),var(--deep));border:1px solid #97603b}\n#keys button:last-child em{width:47px;height:47px}#keys button:last-child svg{width:38px!important;height:38px!important}\n#ui #keys small{font-size:10px}#float div{font-weight:850;filter:drop-shadow(0 1px 2px #3a180b80)}\n#ui #float i{margin:2px auto;background:#6e452c;width:60px;height:8px}\n.brewRoot #modal{background:#fff9eb;width:min(420px,90vw);box-shadow:0 0 0 100vmax #241b246e,var(--edge);padding:27px;z-index:10}\n#modal h2{background:var(--wood);border-radius:18px;color:white;padding:10px;box-shadow:0 3px #643a1f}\n#modal button{border:1px solid #b67b32}#modal #replay{background:var(--gold)}\n.brewRoot #book{--ink:#513422;--line:#e2d0b2;--leaf:#8a562c;--paper:#fffaf0;width:min(1040px,95vw);padding:0;border:3px solid #b4824e;border-radius:25px;box-shadow:0 6px #734226,0 16px 40px #301b1644,inset 0 0 0 3px #fff}\nhtml #book::backdrop{background:#29233577;backdrop-filter:blur(5px)}\n.brewRoot #book header{background:#fff9ec;padding:13px 18px 7px;top:0}\n.brewRoot #book header span{font:900 22px var(--type);flex:none;background:var(--wood);color:#fff9e6;border-radius:16px;padding:10px 20px;text-shadow:0 2px #6f4022;box-shadow:0 3px #60381c}\n.brewRoot #book header nav{flex:1}\n.brewRoot #book button,.brewRoot #book header button{border-radius:20px;background:var(--cream);color:#573922;box-shadow:0 2px #d7bf94;border:1px solid #d3ba8f;font-weight:800}\n.brewRoot #book button.sel,.brewRoot #book button.primary,.brewRoot #book header .sel{background:var(--gold);color:#54341e;border-color:#de9e30;box-shadow:0 2px #b37a2a}\n.brewRoot #book header #done{border-radius:50%;border:2px solid white;box-shadow:var(--edge);background:var(--wood);width:39px;height:39px;padding:0}\n.brewRoot #book h3,.brewRoot #book aside h2{font-family:var(--type);font-weight:900}\n.brewRoot #book .card{background:#fffcf3;box-shadow:0 2px #eadbbf}\n.brewRoot #book .tree,.brewRoot #book .stat,.brewRoot #book footer{background:#f5ead2}\n.brewRoot #book .tree:before,.brewRoot #book .tree .row:before{border-color:#b79560}\n.brewRoot #book .root{background:var(--wood)}\n.brewRoot #book small{color:#896343}\n.brewRoot #book .node{border-radius:14px}\n.brewRoot #book .picked{background:linear-gradient(#fff5ca,#ffe29a);border-color:#e9ad3b}\n.brewRoot #book aside{background:linear-gradient(#afdbe7,#fdf9dc 67%,#f3d5a5);border:2px solid #e1ccaa;border-radius:18px}\n.brewRoot #book aside:before{background:radial-gradient(ellipse 44% 5% at 50% 72%,#fffbc1 85%,#ffbe71 90%,transparent 100%)}\n.brewRoot #book aside canvas{filter:drop-shadow(0 5px 4px #83552228)}\n.brewRoot #book input{accent-color:#a46327}\n@media(max-width:1000px),(max-height:580px){\n #ui #stats,#ui #quest,#ui #radar,#north,#ui #right,#ui #pad,#ui #keys{zoom:.78}\n #ui{inset:13px max(13px,env(safe-area-inset-left))}\n .brewRoot #book header span{font-size:16px;padding:8px}\n}\n@media(max-height:480px){#ui #stats,#ui #quest,#ui #radar,#north,#ui #right,#ui #pad,#ui #keys{zoom:.66}#ui #quest{top:136px;padding:6px 12px}}\n@media(max-width:735px){#ui #right #loot{display:none}.brewRoot #book header span{display:none}}\n@media(max-width:560px){\n #ui #stats,#ui #radar,#north,#ui #quest,#ui #right{zoom:.66}\n #ui #right{top:88px}#ui #quest{top:134px;left:0;max-width:215px}\n #ui #keys{zoom:.75}#ui #pad{bottom:108px;zoom:.72}\n #ui #right #loot{display:block;top:-119px;right:0;min-width:70px}\n .brewRoot #book header{padding:7px}.brewRoot #book aside:before{display:none}\n}\n@media(max-width:370px){#ui #keys{zoom:.64}#ui #right,#ui #quest{zoom:.58}}\n@media(min-width:811px) and (max-height:790px){\n .brewRoot #book main{padding:10px 16px}.brewRoot #book header{padding:8px 15px 4px}.brewRoot #book .card{padding:9px;margin-top:7px}.brewRoot #book .node{padding:5px 1px}.brewRoot #book .tree{padding:6px}.brewRoot #book footer{padding:7px 16px}.brewRoot #book p{margin:4px 0 7px}.brewRoot #book .badge{width:50px;height:50px}\n}\n.brewRoot #book aside:before{display:none}\n#model{position:relative}\n#model:before{content:'';position:absolute;bottom:4%;left:6%;width:88%;height:17%;border-radius:50%;background:#fff7b7;box-shadow:0 8px #ffc278}\n#model canvas{position:relative}\n#ui #stats{left:0;top:0;width:292px;padding-left:92px;min-height:81px}\n#kipFace{position:absolute;left:-4px;top:-3px;width:84px;background:#ffdb8b;border-radius:50%;border:4px solid #884e2b}\n#ui #radar{left:auto;right:0}#north{left:auto;right:50px}#ui #right{right:140px}#ui #quest{top:100px;left:0}\n#journeyXP{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:170px;border-radius:16px;background:#57361fe3;color:#fff4ce;text-align:center;font-size:12px;padding:5px 10px}\n#jobbar{background:#69c4ff}#journeyXP i{margin:2px;height:8px}\n#ui #keys{width:268px;height:244px;pointer-events:none}\n#ui #keys button{position:absolute;bottom:0;right:0}\n#ui #keys button:nth-child(1){right:176px;bottom:0}\n#ui #keys button:nth-child(2){right:152px;bottom:85px}\n#ui #keys button:nth-child(3){right:86px;bottom:146px}\n#ui #keys button:nth-child(4){right:0;bottom:165px}\n#gear{display:none}\n#book.equipment #gear{display:block}\nhtml #book.equipment main{grid-template-columns:23% 27% 1fr}\n#book .closet,#book .numbers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}\n#book .closet button{border-radius:15px;padding:6px;font-size:12px}\n#gear svg{display:block;width:43px;margin:auto;filter:drop-shadow(0 2px 1px #69361033)}\n#book #gear .wear{width:100%;display:flex;align-items:center;text-align:left;padding:9px 6px;border-radius:14px;font-size:13px;gap:7px;margin-top:7px}\n#book #gear .wear svg{margin:0;width:30px}\n#book .numbers div{background:#f4e9d3;border-radius:11px;padding:10px;font-size:13px}\n.numbers strong{float:right;color:#246d61}\n#book .detail{padding:12px 0;border-bottom:1px solid #e3cfad}\n#book.equipment #sheet nav button{flex:1;padding:8px 4px}\n@media(max-width:1100px){#ui #right #loot{display:none}}\n@media(max-width:850px){#ui #right{right:132px}#ui #right button{padding:7px 9px}#journeyXP{display:none}#book .numbers{grid-template-columns:1fr}#book #gear .wear{font-size:11px}#book #gear .wear svg{display:none}}\n@media(max-width:650px){#ui #right{top:96px;right:0}#ui #right #loot{display:none}#ui #right button{padding:6px;font-size:12px}#ui #stats{width:255px;padding-left:75px}#kipFace{width:72px}#ui #quest{max-width:170px}#ui #radar{width:90px;height:90px}#north{right:32px}html #book.equipment main{display:flex;flex-direction:column}#book.equipment aside{order:-1}#book .closet{grid-template-columns:repeat(3,1fr)}#book .numbers{grid-template-columns:1fr 1fr}#book.equipment #gear .wear{display:inline-flex;width:49%}#gear svg{width:30px}#ui #keys{zoom:.69}#ui #pad{bottom:0;zoom:.65}}\n</style><div id=ui><div id=north>N</div><canvas id=radar width=96 height=96></canvas><section id=float></section><div id=stats class=panel><svg id=\"kipFace\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#714427\" stroke-width=\"3\" fill=\"#c7884d\"><circle cx=\"19\" cy=\"39\" r=\"13\"/><circle cx=\"81\" cy=\"39\" r=\"13\"/><ellipse cx=\"50\" cy=\"61\" rx=\"40\" ry=\"34\"/><path fill=\"#fff0b8\" d=\"M21 30Q8 11 33 12Q50 -5 65 12Q90 9 79 30Z\"/><path fill=\"#b8453b\" d=\"M20 28H80L79 36H21Z\"/></g><ellipse cx=\"50\" cy=\"76\" rx=\"20\" ry=\"14\" fill=\"#f8d49d\"/><g fill=\"#482a20\"><ellipse cx=\"31\" cy=\"58\" rx=\"5\" ry=\"7\"/><ellipse cx=\"69\" cy=\"58\" rx=\"5\" ry=\"7\"/><ellipse cx=\"50\" cy=\"70\" rx=\"8\" ry=\"6\"/></g><path d=\"M40 77Q45 84 50 76Q55 84 60 77\" fill=\"none\" stroke=\"#482a20\" stroke-width=\"3\"/><g fill=\"white\"><circle cx=\"30\" cy=\"55\" r=\"2\"/><circle cx=\"68\" cy=\"55\" r=\"2\"/></g></svg>\n<span id=hp></span>Kip · Lv. <label id=lv></label><i><b id=life></b></i><i><b id=energy></b></i><small id=exp></small><i style=\"height:7px\"><b id=xp></b></i></div>\n<div class=panel id=quest><small>FREMANTLE FIELDS</small><label id=goal></label></div>\n<button id=act></button><div id=right><button id=bag>Bag</button><button id=back>Pub</button><button id=openBook>Skills</button><button id=pause>Ⅱ</button><br><button id=auto>Auto</button><button id=routine>Auto Skill</button><div class=panel id=loot></div></div>\n<div id=pad><span>W</span><span>A</span><span>S</span><span>D</span><div id=stick></div></div><div id=journeyXP><span id=jobtext></span><i><b id=jobbar></b></i></div><div id=keys></div></div>\n<div hidden class=panel id=modal><small>QUOKKA CAFÉ • VALLEY BRIDGE</small><h2 id=title></h2><p id=msg></p><button id=replay hidden>Play again</button> <button id=resume></button></div>\n<style>#book h2{margin:0}#book header{position:sticky;top:-16px;background:#fff6df;z-index:2;padding:6px 0}\n#right{max-width:260px}#routine,#auto{font-size:12px;margin-top:5px}\n#radar{top:135px}\n@media(max-height:540px){#radar{top:104px}#right{max-width:240px}}\n@media(max-width:850px){#right{max-width:225px}#right button{padding:6px 8px}#quest{font-size:12px}}\n@media(max-width:560px){#book{padding:10px;font-size:12px}#book article{padding:7px;gap:4px}#book article span{display:none}#book button{padding:7px}#right{max-width:63vw;zoom:.72}#stats{zoom:.69}#keys{zoom:.75}#quest{top:158px}#book h2{font-size:18px}}\n@media(max-width:370px){#keys{zoom:.69}#stats{zoom:.6}#right{zoom:.64;max-width:70vw}}\n</style><noscript>Open this game in a browser with JavaScript enabled.</noscript><style> #stats{cursor:pointer;pointer-events:auto}\n #book{--ink:#204744;--leaf:#157764;--line:#deccb0;--paper:#fff9ec;color:var(--ink);background:var(--paper);width:min(950px,96vw);max-width:none;max-height:95dvh;overflow:auto;border:3px solid #704c36;box-shadow:0 0 0 3px #f6ce86,0 20px 70px #12272888;padding:0;border-radius:24px;font:650 14px system-ui}\n #book::backdrop{background:#142933a8;backdrop-filter:blur(4px)}\n #book,#book *{touch-action:pan-y}\n #book button{border:1px solid var(--line);background:#fffdf7;color:var(--ink);border-radius:12px;padding:9px 14px;box-shadow:0 2px #62422c22;transform:none;font-weight:750}\n #book button:hover{border-color:#c39448}\n #book button.sel,#book button.primary{background:var(--leaf);color:white;border-color:#0d6458}\n #book button:disabled{opacity:.4;cursor:default}\n #book header,#book nav,#book .line,#book footer{display:flex;align-items:center;gap:8px}\n #book header{background:#164940;color:#fff5d9;padding:12px 18px;position:sticky;top:0;z-index:4}\n #book header span{font:bold 21px Georgia;flex:1}\n #book header button{background:#2d5c52;color:white;border:0}\n #book header .sel{background:#ffd388;color:#483524}\n #book #done{background:#b64d37;color:white;font-size:20px;line-height:20px}\n #book main{display:grid;grid-template-columns:235px 1fr;gap:18px;padding:18px}\n #book aside{background:linear-gradient(#e4f2cf,#9ed4bb 65%,#76baa0);border-radius:18px;text-align:center;padding:16px 8px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}\n #book aside:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 47%,#fff9daaa,transparent 65%),repeating-conic-gradient(from .1turn at 50% 50%,#fff2 0deg 12deg,transparent 12deg 24deg)}\n #book aside>*{position:relative}\n #book aside canvas{width:100%;height:auto;cursor:grab;touch-action:none}\n #book aside h2{font: bold 30px Georgia;margin:0}\n #book small{letter-spacing:.03em;color:#657971;font-size:12px}\n #book aside small{color:#25534b}\n #book section{min-width:0}\n #book .line,#book footer{justify-content:space-between;flex-wrap:wrap}\n #book h3{font: bold 22px Georgia;margin:5px 0}\n #book p{margin:6px 0 12px;font-weight:500;line-height:1.45}\n #book .card{border:1px solid var(--line);background:#fffef9;border-radius:15px;padding:13px;margin-top:10px}\n #book .row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:relative}\n #book .node{position:relative;display:flex;align-items:center;flex-direction:column;font-size:12px;gap:4px;padding:7px 1px;background:transparent;border-color:transparent;box-shadow:none}\n #book .picked{background:#ffedbf;border-color:#eeb657}\n #book .badge{width:56px;height:56px;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:radial-gradient(at 42% 24%,var(--tint),var(--deep));box-shadow:0 0 0 2px #94673d,0 4px 6px #78482633,inset 0 -4px #0002}\n .badge svg{width:84%;height:84%;filter:drop-shadow(0 2px 1px #56261950)}\n #book .tree{position:relative;background:#e6f0df;border-radius:16px;padding:10px 5px;margin-top:9px;text-align:center}\n #book .tree:before{content:'';display:block;width:75%;height:20px;margin:9px auto -8px;border:2px solid #81ac92;border-bottom:none;border-radius:14px 14px 0 0}\n #book .tree .row:before{content:'';position:absolute;left:37.5%;width:25%;height:20px;top:-12px;border-inline:2px solid #81ac92}\n #book .root{background:#275a50;color:white;width:fit-content;margin:12px auto -20px;position:relative;z-index:1;border-radius:20px;padding:7px 22px}\n #book .dim{opacity:.48;filter:grayscale(.8)}\n #book .mini{padding:6px 10px;font-size:12px}\n #book footer{border-top:1px solid var(--line);padding:10px 18px;background:#f6ecd6}\n #book input,#book select{accent-color:var(--leaf);font:inherit;color:inherit;vertical-align:middle}\n #book input{width:18px;height:18px}\n #book select{border:1px solid var(--line);padding:6px;background:white;border-radius:8px}\n #book .meter{height:10px;border-radius:9px;background:#e7e4d6;margin:6px 0 14px;overflow:hidden}\n #book .meter div{height:100%;border-radius:9px}\n #book .stat{background:#f5ebd6;padding:12px;border-radius:12px;text-align:center}\n #book .stat span{display:block;font-size:19px}\n #book .slot{background:#fffefa;border-color:var(--line)}\n #book .slot.picked{background:#ffedbf;border-color:#bd833c}\n #book .slot .badge{width:42px;height:42px}\n #book .off{font-size:11px;color:#a74d30}\n @media(max-width:810px),(max-height:550px){\n #book{font-size:12px}#book main{grid-template-columns:165px 1fr;gap:10px;padding:10px}#book header{padding:7px 10px}#book button{padding:7px 9px}#book .badge{width:43px;height:43px}#book h3{font-size:18px}#book .card{padding:9px;margin-top:6px}#book .node{font-size:11px}#book .tree{padding:4px}#book p{margin:4px 0 6px}#book footer{padding:6px 10px}#book small{font-size:11px}}\n @media(max-width:650px){\n #book main{display:block}#book aside{flex-direction:row;align-items:center;justify-content:space-around;padding:2px;margin-bottom:8px}\n #book aside canvas{width:86px}#book aside h2{font-size:23px}#book header span{display:none}#book header nav{flex:1;gap:4px}#book header nav button{flex:1;padding:9px 2px;font-size:11px}#book .stat{padding:6px 1px}#book .stat span{font-size:15px}#book .row{gap:3px}#book .node{font-size:10px}#book .line{gap:5px}#book .card{padding:8px}#book footer small{max-width:64%}#book .mini{padding:6px 7px}}\n</style>\n<style>#book[open] main>*{flex-shrink:0}\n@media(max-width:650px){\n .brewRoot #book.equipment aside{min-height:96px}\n .brewRoot #ui #right button{padding:10px 8px;font-size:14px}\n .brewRoot #ui #right{max-width:82vw}\n}\n#book[open]{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh}\n#book[open] main{min-height:0;overflow-y:auto;overscroll-behavior:contain}\n#book header,#book footer{flex:none}\n#book .closet button{position:relative}\n#book .closet .picked:after{content:'✓';position:absolute;right:5px;top:4px;color:#704018}\n#book .wear.picked{outline:2px solid #c18230;outline-offset:-2px}\n#ui #stats{cursor:pointer}\n#ui #right button.on{box-shadow:inset 0 0 0 2px #557641,0 2px #745131}\n@media(max-width:650px),(max-height:500px){\n .brewRoot #book header,.brewRoot #book footer{padding:5px 8px}\n #book header span{display:none}\n #book header nav{gap:3px}\n #book header nav button{padding:8px 3px;font-size:11px}\n #book main{padding:8px}\n #book #gear .wear{font-size:12px}\n #book #gear .wear small{font-size:11px}\n #book footer small{font-size:10px}\n}\n@media(max-height:500px) and (min-width:651px){\n #book.equipment main{grid-template-columns:25% 23% 1fr;gap:9px}\n #book .closet button{padding:3px}\n #book .closet svg{height:24px}\n #book aside{align-self:start}\n #book aside canvas{max-width:135px}\n #book h3{margin:4px}\n #book .numbers{gap:3px}\n}\n@media(max-width:380px){\n #ui #right{top:116px}\n #ui #keys{zoom:.61}\n #ui #pad{zoom:.58}\n}\n</style>\n\n\n<style>\n#turn{border:0;padding:0;background:#234e44;color:#fff4d5;width:100vw;height:100dvh;max-width:none;max-height:none;text-align:center;font:700 23px var(--type)}\n#turn[open]{display:grid;place-content:center}\n#turn div{font-size:76px;color:#ffd375}\n#turn p{font-size:15px}\n#turn::backdrop{background:#234e44}\n#ui #right br,#ui #journeyXP{display:none}\n.brewRoot #ui #right{position:absolute;right:145px;top:0;display:flex;gap:9px;align-items:center;max-width:none}\n.brewRoot #ui #right button{padding:0;width:48px;height:48px;font-size:22px;background:var(--cream);margin:0;border:2px solid #9e612e}\n.brewRoot #ui #right #loot{position:static;display:block;order:-1;min-width:90px;text-align:center}\n#ui #automation{position:absolute;bottom:281px;right:0;display:flex;gap:8px;pointer-events:auto}\n#ui #automation button{margin:0;padding:8px 12px;font:800 14px var(--type);border-radius:24px}\n#automation button:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#baa78e;box-shadow:inset 0 1px 2px #55331d80;margin-right:6px}\n#ui #automation .on{background:linear-gradient(#effac8,#b8da8b);border-color:#537239}\n#automation button.on:before{background:#41934c}\n#ui #targetCard{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#39291eed;border:2px solid #c18e55;color:#fff4d9;width:250px;padding:8px 15px 10px;border-radius:19px;box-shadow:0 3px 0 #52351c88;font:800 15px var(--type);pointer-events:none}\n#targetCard strong{float:right;font-size:13px;color:#ffe1a3}\n#targetCard i{display:block;background:#261812;border-radius:8px;margin-top:5px;overflow:hidden}\n#targetCard b{display:block;height:7px;background:linear-gradient(#ffac81,#ef6654);border-radius:8px}\n#modal button{margin:4px}\n#ui #float div{font-size:12px}\n@media(max-width:1100px){#ui #automation{zoom:.78}}\n@media(max-height:540px),(max-width:850px){\n #ui #automation{zoom:.72;bottom:263px}\n #ui #targetCard{zoom:.75}\n .brewRoot #ui #right{right:139px}\n #ui #automation button{padding:9px 10px;font-size:15px}\n}\n@media(max-width:650px){\n .brewRoot #ui #right{right:103px;zoom:.62}\n #ui #targetCard{zoom:.6;left:45%}\n #ui #automation{zoom:.65;bottom:287px}\n}\n\n@media(max-width:740px) and (orientation:landscape){\n #ui #automation{flex-direction:column;align-items:flex-end;bottom:281px;gap:6px;zoom:.68}\n #ui #keys{zoom:.58}\n #ui #automation button{padding:8px}\n}\n\n#ui #keys{width:196px;height:196px}\n#ui #keys button:not(:last-child){width:60px;height:60px;font-size:11px;line-height:12px;margin:0}\n#ui #keys button:not(:last-child) em{width:27px;height:27px;margin:0 auto 1px}\n#ui #keys button:not(:last-child) svg{width:23px!important;height:23px!important}\n#ui #keys button:nth-child(1){right:132px;bottom:3px}\n#ui #keys button:nth-child(2){right:122px;bottom:71px}\n#ui #keys button:nth-child(3){right:74px;bottom:121px}\n#ui #keys button:nth-child(4){right:6px;bottom:132px}\n#ui #automation{bottom:221px}\n@media(max-width:740px) and (orientation:landscape){#ui #automation{bottom:213px}}\n\n#ui #keys button:not(:last-child){font-size:0;line-height:0}\n#ui #keys button:not(:last-child) small{display:block;font:800 11px/12px var(--type)}\n#ui #keys button:not(:last-child) strong{font:800 14px/1 var(--type)}\n#ui #keys button:not(:last-child) em{width:32px;height:32px;margin-bottom:2px;font:800 18px/1 var(--type)}\n</style><style>.brewRoot{--brass:#e9bf79;--night:linear-gradient(125deg,#271721f5,#111a20ed);--art:url(art/jobs/kip-job-brewmaster.webp)}\n.home #ui,.home #evade,.home #steamBar,[hidden]{display:none!important}\n.brewRoot>canvas{filter:contrast(1.08) saturate(1.1)}\n.home>canvas{filter:blur(6px) brightness(.54)}\n#lobbyScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;background:linear-gradient(100deg,#100e15 4%,#251218f7 34%,#361b18b5 61%,#19111580);color:#fff2d4;font:400 clamp(13px,1.12vw,20px) \"Segoe UI\",Tahoma,sans-serif}\n#lobbyScreen:after{content:'';position:absolute;inset:2.5vh;border:1px solid #cda36466;pointer-events:none}\n.painting{position:absolute;right:6vw;height:min(92vh,81vw);aspect-ratio: .442;background:var(--art) center/cover no-repeat;box-shadow:0 0 80px #df772959,0 24px 65px #09050b;border-radius:3vh}\n#lobbyScreen section{position:relative;width:51vw;margin-left:6vw}\n.kicker,.subtitle{color:var(--brass);font:600 .77em Georgia;letter-spacing:.24em}\n#lobbyScreen h1{font:normal 8.1vw/.99 Georgia;margin:3vh 0 2vh;letter-spacing:-.055em;background:linear-gradient(#fffce8 16%,#ffd585 70%,#b27036);background-clip:text;color:transparent}\n.subtitle{letter-spacing:.06em;font-size:.7em}\n#recipes,.modes{display:flex;gap:.55em;margin-top:6vh}\n#lobbyScreen button,#evade{color:#ffe5b7;background:#180f16ab;border:1px solid #b68853a6;box-shadow:inset 0 0 16px #cf773018;border-radius:4px;padding:.85em 1em;font:inherit}\n#recipes button{font:normal 1.18vw Georgia;flex:1;padding:1.1em 0}\n#recipes button.chosen,#lobbyScreen button:hover{background:#7443318a;border-color:var(--brass);box-shadow:inset 0 -2px var(--brass)}\n#description{margin-top:1.2em;line-height:1.8;min-height:4em;color:#f3e4cf;max-width:45em}\n.modes{margin-top:2.4vh}\n#lobbyScreen .modes button{font-weight:600;width:36%}\n#lobbyScreen #studio{background:linear-gradient(110deg,#f8df99,#d8974c);color:#2b1617;box-shadow:0 4px 25px #ffbc4a23,inset 0 0 0 3px #6f362d52}\n#studio:hover{filter:brightness(1.15)}\n.help{font-size:.82em;color:#d5bfa6;margin-top:3vh}\n.brewRoot:not(.home):after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0000 53%,#19091a60);z-index:0}\n.brewRoot #ui,.brewRoot #modal{z-index:2}\n.brewRoot #modal{z-index:5;box-shadow:0 0 0 100vmax #110f18a6!important}\n.brewRoot #ui .panel,.brewRoot #ui button,.brewRoot #ui #right button,.brewRoot #modal,#ui #targetCard,#steamBar{\n background:var(--night);color:#ffeaca;border:1px solid #e5ba78;border-radius:9px;box-shadow:0 5px 18px #10091452,inset 0 0 0 3px #e0a95f18}\n#ui #quest small,#ui small,#goal,#modal small{color:#ffda95!important}\n#ui #quest{background:#16111dc7!important;padding:8px 14px}\n#ui #quest small{font:14px Georgia;letter-spacing:2px}\n#ui #radar,#ui #pad{border:3px solid #d9ae6d;outline:1px solid #40242a}\n#ui #kipFace{border:3px solid #d9ae6d;background:#ffc56a}\n#ui #keys button:last-child:after,#north:after{display:none}\n.brewRoot #ui #keys button{border:2px solid var(--c);border-radius:50%;background:radial-gradient(circle at 50% 25%,#633932,#211521 70%);box-shadow:0 5px 14px #12071280,inset 0 0 0 3px #ffc07929}\n.brewRoot #ui #keys button:last-child{background:radial-gradient(#955533,#3b121f);border:3px double #ffe29b}\n.brewRoot #ui #automation button.on{background:#175049;color:white}\n#steamBar,#evade{position:fixed;z-index:3;font:600 13px \"Segoe UI\",sans-serif;letter-spacing:1px;padding:8px 14px}\n#steamBar{top:18px;left:50%;transform:translateX(-50%);color:#ffd98e}\n#evade{left:185px;bottom:26px;background:var(--night)}\n#ui #float div{font:600 12px \"Segoe UI\";text-shadow:0 1px 4px black,0 1px 2px black}\n#ui #float i{background:#281825;height:6px;padding:1px}\n@media(max-width:1050px),(max-height:540px){\n #steamBar{top:auto;bottom:56px;font-size:10px;padding:4px 8px}\n #evade{left:12px;bottom:132px;padding:5px 10px;font-size:11px}\n #ui #pad{bottom:0;zoom:.68}\n #ui #targetCard{zoom:.72}\n #lobbyScreen{font-size:clamp(10px,2.9vh,14px)}\n #recipes{margin-top:3vh}#description{margin-top:.7em;line-height:1.55;min-height:3.4em}\n #recipes button{font-size:1.34vw}.painting{right:4vw}\n}\n@media(orientation:portrait){\n .painting{right:0;height:100%;opacity:.32}\n #lobbyScreen section{width:83vw;margin:auto}\n #lobbyScreen h1{font-size:14vw}\n #recipes button{font-size:2.5vw}\n}\n#layerPanel,.training #ui #automation,.training #ui #keys,.training #ui #stats,.training #ui #quest,.training #ui #targetCard,.training #ui #right #loot,.training #ui #radar,.training #ui #north,.training #evade{display:none!important}\n.training #layerPanel{display:block!important;position:fixed;inset:2.2vh auto auto 1.4vw;max-height:95.6vh;width:clamp(295px,29vw,450px);overflow:auto;background:linear-gradient(145deg,#251824fc,#121620f7);border:1px solid #c89556;border-radius:14px;color:#fff2dc;box-shadow:0 14px 45px #10061166,inset 0 0 0 4px #dbac6110;padding:clamp(12px,1.2vw,24px);z-index:4;font:400 clamp(13px,1vw,17px)/1.54 \"Segoe UI\",Tahoma,sans-serif;scrollbar-width:thin;scrollbar-color:#916b45 #1a1520}\n#layerPanel * ,#layerPanel{touch-action:pan-y}\n#layerPanel.compact section{display:none}\n#lobbyScreen #guildOpen{margin-top:1vh;padding:.5em 1em;width:calc(72% + .55em)}\n#guild{color:#ffe9c5;background:linear-gradient(120deg,#2b1920,#111c23);width:min(700px,96vw);max-height:92dvh;border:1px solid #cd995a;border-radius:14px;font:15px/1.55 \"Segoe UI\",Tahoma;padding:20px;overflow:auto}\n#guild,#guild *{touch-action:pan-y}\n#guild::backdrop{background:#100912b9}\n#guild header{font:26px Georgia;color:#ffdc93}\n#guildClose{float:right}\n#guild button{background:#472c2b;color:#ffdeb1;border:1px solid #97693d;border-radius:6px;padding:7px 11px;font:14px Tahoma;box-shadow:none}\n#guild button.chosen,#guild button:hover{background:#f2cb83;color:#291924}\n#guild button:disabled{opacity:.46}\n#guildTabs,#guildBody>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n#guildBody>div{padding:12px 0;border-bottom:1px solid #ffe1b528}\n#guildBody>div>div{flex:1;min-width:145px}\n#guild small{color:#dfc6ad;font:13px/1.6 Tahoma;letter-spacing:0}\n#saveInfo{margin-top:12px}\n#fpsRead{position:fixed;bottom:7px;left:5px;background:#14111c;color:white;z-index:4;padding:3px}\n@media(max-height:500px){#lobbyScreen section{max-height:96vh;overflow:auto;touch-action:pan-y}#lobbyScreen h1{font-size:14vh}}\n#layerPanel #previewHurt{width:100%;border:1px solid #c8876f80;margin-top:-6px;color:#ffceae}\n#ui #float div.critHit{font:bold italic 23px Georgia!important;text-shadow:0 2px 3px #501503,0 0 10px #fc6c17;animation:critPop .2s ease-out}\n@keyframes critPop{from{transform:translate(-50%,-100%) scale(1.5)}to{transform:translate(-50%,-100%) scale(1)}}\n.cameraModes{display:flex;margin-top:6px;border:1px solid #c8955677;border-radius:6px}\n#layerPanel .cameraModes button{flex:1;font-weight:600}\n#layerPanel .cameraModes button[aria-pressed=true]{background:linear-gradient(110deg,#ffe2a1,#d39755);color:#251824}\n.labNav,#history>div{display:flex;justify-content:space-between;align-items:center;gap:4px}\n#layerPanel .labNav #speedLab{min-width:3.1em;border:1px solid #c8955688;font-weight:bold}\n#layerPanel .labNav #speedLab[aria-pressed=true]{color:#16111f;background:#ffe0a1}\n#layerPanel button{background:none;color:#eac994;font:inherit;font-size:.92em;border:0;box-shadow:none;padding:6px 2px;border-radius:5px}\n#testKeys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 15px}\n#layerPanel #testKeys button{background:#ffffff09;border:1px solid #edc68a52;padding:10px 2px;color:#ffeed7;font:600 .94em Georgia}\n#layerPanel #testKeys .lit,#layerPanel #testKeys button:hover{color:var(--accent);border-color:var(--accent);background:#ffffff12}\n#layerPanel h2{font:normal 2em Georgia;color:var(--accent);margin:0}\n#layerPanel h3{font:600 .81em \"Segoe UI\",Tahoma;letter-spacing:.1em;color:var(--accent);margin:1.05em 0 .3em;padding-top:.8em;border-top:1px solid #f1d3b325}\n#history>div{font-size:.87em;margin:.25em 0;font-variant-numeric:tabular-nums}\n#history span:last-child{text-align:right;color:#f3d998}\n#layerPanel p{font-size:.85em;color:#c9bcb3;margin-bottom:0}\n.brewRoot.training #ui #right{right:0}\n.training #ui #pad{left:auto;right:5px;bottom:10px;zoom:.78}\n.brewRoot.training #steamBar{top:20px;left:62%;bottom:auto;white-space:nowrap}\n@media(max-height:570px),(max-width:850px){\n .training #layerPanel{width:32vw;min-width:225px;font-size:11.5px;padding:9px}\n #layerPanel #testKeys button{padding:8px 0;font-size:.87em}\n #layerPanel h2{font-size:1.5em}\n #layerPanel h3{margin-top:.6em;padding-top:.5em}\n .training #ui #pad{zoom:.55}\n}\n</style><main id=\"lobbyScreen\">\n <div class=\"painting\"></div>\n <section>\n  <div class=\"kicker\">QUOKKA CAFÉ　 ✦　 VALLEY BRIDGE</div>\n  <h1>Brewmaster</h1>\n  <div class=\"subtitle\">K I P　 /　 T H E　 P E R F E C T　 P O U R</div>\n  <div id=\"recipes\"></div>\n  <div id=\"description\" aria-live=\"polite\"></div>\n  <div class=\"modes\"><button id=\"studio\">ลองสกิล 3 ชั้น　›</button><button id=\"battle\">เริ่มต่อสู้</button></div>\n  <button id=\"guildOpen\">กิลด์ · จัดบิลด์ / คาเฟ่ / กราฟิก</button>\n  <label style=\"display:flex;align-items:center;gap:12px;margin-top:1vh\">เสียงสกิล <input id=\"sfxLevel\" type=\"range\" min=\"0\" max=\"100\" value=\"65\" style=\"accent-color:#e9bf79\"><output id=\"sfxRead\">65%</output></label>\n  <div class=\"help\">WASD เดิน　 J ปาถ้วย　 1–4 สกิล　 Shift หลบ　 Esc พัก</div>\n </section>\n</main>\n<dialog id=\"guild\"><header>Adventurer Guild <button id=\"guildClose\">กลับ</button></header><p id=\"wallet\"></p><nav id=\"guildTabs\"></nav><section id=\"guildBody\"></section><small id=\"saveInfo\"></small></dialog>\n<output id=\"fpsRead\" hidden></output>\n<div id=\"steamBar\"></div><button id=\"evade\">Shift · หลบ</button>\n<aside id=\"layerPanel\">\n <div class=\"labNav\"><button id=\"exitLab\">‹ เมนู</button><button id=\"restartLab\">ตั้งเป้าใหม่</button><button id=\"speedLab\" title=\"สลับภาพช้า\" aria-pressed=\"false\">1×</button><button id=\"fold\">ย่อ / ขยาย</button></div>\n <div class=\"cameraModes\" role=\"group\" aria-label=\"มุมกล้อง\">\n  <button id=\"gameView\" aria-pressed=\"true\">มุมเกมจริง</button>\n  <button id=\"detailView\" aria-pressed=\"false\">ซูมดูสกิล</button>\n </div>\n <div id=\"testKeys\"></div>\n <button id=\"previewHurt\">ลองท่าโดนโจมตี</button>\n <section>\n  <h2 id=\"skillTitle\"></h2>\n  <h3>01　MECHANICS / DATA</h3><div id=\"numbers\"></div>\n  <h3>02　BALANCE &amp; SYNERGY</h3><div id=\"strategy\"></div>\n  <h3>03　VFX / AUDIO / FEEL</h3><div id=\"sensory\"></div>\n  <h3>ผลล่าสุด　·　ลอง 1 → 2 → 3</h3><div id=\"history\" aria-live=\"polite\"></div>\n  <p>ฝึกแบบไม่รอคูลดาวน์ · เติม STA อัตโนมัติ<br>ก่อนดื่ม Latte จะจำลอง HP และ STA ที่ขาด</p>\n </section>\n</aside>\n<style>.brewRoot{position:fixed;inset:0;width:100%;height:100%;text-align:left} [hidden]{display:none!important}</style></div><style>.brewRoot:not(.home){background:transparent!important}.brewRoot{z-index:3}</style>";
  const body=shadow.querySelector('.brewRoot');
+ const journalStyle=globalThis.document.createElement('style');
+ journalStyle.textContent=journalCss;shadow.append(journalStyle);
  const document={body,createElement:tag=>globalThis.document.createElement(tag),getElementById:id=>shadow.getElementById(id)};
  const requestAnimationFrame=cb=>globalThis.requestAnimationFrame(t=>{if(!signal.aborted)cb(t)});
  const listen=(key,fn)=>globalThis.addEventListener(key,fn,{capture:key!=='blur',signal});
@@ -658,7 +661,18 @@ function threadling(){
  e.k=0;return e;
 }
 const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
-let focus=null,lastWalk=0;
+const attackRange=15;
+let focus=null,lastWalk=0,autoHunt=false;
+function nextHuntTarget(){
+ const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||data.lv>=20));
+ return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
+}
+function toggleHunt(){
+ autoHunt=!autoHunt;
+ if(!autoHunt)select(null);
+ paintAttack();
+ world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
+}
 const residents=new Map();
 function localSpawn(k,x,z){
  const e=trial?threadling():creature(k);
@@ -666,6 +680,7 @@ function localSpawn(k,x,z){
  return e
 }
 function populate(){
+ if(world.journalOnly)return;
  if(trial){
    for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
  }else if(!['tgorge','tlow','sjar'].includes(world.z)){
@@ -675,6 +690,7 @@ function populate(){
  }
 }
 function refresh(){
+ if(world.journalOnly)return;
  if(!trial)for(const m of scene.parent.children){
    if(!m.userData.trailId||!m.visible||residents.has(m))continue;
    const k=types.indexOf(m.name);if(k<0)continue;
@@ -698,7 +714,7 @@ function select(e){
  if(!e||e.hp<=0)return;
  if(e.k===3&&data.lv<20)return world.toast('Queen Weaver · Lv. 20',2);
  focus=e;skillAudio.enable();lastWalk=time;
- if(e.p.distanceTo(p)>8)world.walk(e.p);
+ if(autoHunt&&e.p.distanceTo(p)>attackRange)world.walk(e.p);
 }
 function syncPlayer(){
  const a=world.player,x=a.x,z=a.z;
@@ -816,7 +832,7 @@ if(trial){
  return
 }
 rewardEnemy(e);data.coins+=e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
-e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;data.bag[e.k]++;let xp=[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+drops[e.k]);if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
+e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+drops[e.k]);if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
 
@@ -854,15 +870,26 @@ function step(dt){
 
 time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt;dash-=dt;hit-=dt;chain-=dt;energy=Math.min(100,energy+dt*regen());
 
+ if(autoHunt&&!nearest()&&(!world.route()||world.walking())&&time-lastWalk>.65){
+   const enemy=nextHuntTarget();
+   if(enemy)select(enemy);
+   else if(!trial&&!world.route()){
+     lastWalk=time;
+     const home=foes.filter(a=>a.home&&p.distanceToSquared(a.home)>9)
+       .sort((a,b)=>p.distanceToSquared(a.home)-p.distanceToSquared(b.home))[0]?.home;
+     if(home)world.walk(home);
+   }
+ }
  const target=nearest();
  mark.visible=!!target;
  if(target){
    const d=p.distanceTo(target.p);
-   if(d<=8){
+   if(d<=attackRange){
      world.stop();show(mark,target.p,target.k===3?1.5:.7);
      hero.rotation.y=Math.atan2(target.p.x-p.x,target.p.z-p.z);
-   }else if(!world.walking())select(null);
-   else if(time-lastWalk>1.2){world.walk(target.p);lastWalk=time}
+   }else if(time-lastWalk>1.2&&(world.walking()||autoHunt&&!world.route())){
+     world.walk(target.p);lastWalk=time;
+   }
  }
  brew.tick(dt);if(ended)return;
  kip.update(dt,dir.lengthSq()>.000001?1.6:0);
@@ -898,7 +925,7 @@ function setAuto(v){auto=v;$('auto').classList.toggle('on',auto);$('auto').textC
 $('auto').onclick=()=>setAuto(!auto);$('pause').onclick=()=>menu();$('resume').onclick=resume;
 const buttons=moves.map(([name,key,icon,color],i)=>{
 let b=document.createElement('button');b.style.setProperty('--c',color);b.innerHTML='<em>'+icon+'</em>'+name+'<small>'+key+'</small><strong style="display:none"></strong>';
-b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);if(paused||ended)return;if(i===4)held=true;use(i)};b.onlostpointercapture=()=>{if(i===4)held=false};$('keys').append(b);return b.lastChild});
+b.onpointerdown=e=>{if(i===4||paused||ended)return;b.setPointerCapture(e.pointerId);use(i)};if(i===4)b.onclick=()=>{if(!paused&&!ended&&!world.journalOnly)toggleHunt();b.blur()};$('keys').append(b);return b.lastChild});
 let pad=$('pad'),pointer;
 function steer(e){if(pointer!==e.pointerId)return;let a=pad.getBoundingClientRect();joy.set((e.clientX-a.left)/a.width-.5,0,(e.clientY-a.top)/a.height-.5).multiplyScalar(3).clampLength(0,1);$('stick').style.transform='translate('+joy.x*62+'%,'+joy.z*62+'%)'}
 pad.onpointerdown=e=>{pointer=e.pointerId;pad.setPointerCapture(pointer);steer(e)};pad.onpointermove=steer;
@@ -1588,14 +1615,14 @@ function createBrewmaster(){
     let btn=$(id);btn.textContent='Auto Skill';btn.classList.toggle('on',s[key]);btn.setAttribute('aria-pressed',s[key]);btn.title='Auto Skill · '+(s[key]?'ON':'OFF')
   }
   auto=s.attack;
-  $('openBook').textContent='📖';$('openBook').setAttribute('aria-label','Battle Journal');$('openBook').title='Battle Journal · '+'ABC'[settings.index];
+  $('openBook').textContent='⚔ Job';$('openBook').setAttribute('aria-label','Job');$('openBook').title='Battle Journal · '+'ABC'[settings.index];
  }
- const panel=document.createElement('dialog');panel.id='book';document.body.append(panel);
+ const panel=document.createElement('dialog');panel.id='book';panel.classList.add('brew-journal');document.body.append(panel);
 
 // ui/journal.js
  panel.innerHTML=`
  <header><span>Battle Journal</span><nav id="pages"></nav><button id="done" aria-label="Close">×</button></header>
- <main><section id="gear"></section><aside><div><small>VALLEY BRIDGE</small><h2>Kip</h2><div id="rank"></div></div><div id="model"></div><div>Brewmaster<small>Ranged · 8 m</small><small>Drag to rotate</small></div></aside><section id="sheet"></section></main>
+ <main><section id="gear"></section><aside><div><small>VALLEY BRIDGE</small><h2>Kip</h2><div id="rank"></div></div><div id="model"></div><div>Brewmaster<small>Ranged · 15 m</small><small>Drag to rotate</small></div></aside><section id="sheet"></section></main>
  <footer><small id="saveState"></small><button class="primary" id="returnGame">Back to game</button></footer>`;
 
 // skills/ranks.js
@@ -1607,22 +1634,220 @@ function createBrewmaster(){
  const info=n=>[`Throw two cups for ${power(0)} damage each.`,`Hit up to ${rules.targets} foes for ${power(1)} each. Bounces reach 5 m.`,`Deal ${power(2)} damage in a ${rules.radius} m radius.`,`Recover ${value(3)} HP and ${boost(1)?25:35} stamina.`][n];
 
 // ui/portrait.js
- function preview(){
-  if(!portrait){
-   const r=createRenderer({alpha:true,antialias:true}),world=new T.Scene(),c=new T.OrthographicCamera(-1.12,1.12,1.12,-1.12,.01,30);
-   r.setSize(450,450,false);$('model').append(r.domElement);
-   let light=new T.DirectionalLight(0xfff1dc,.52);light.position.set(-3,6,4);world.add(light,new T.HemisphereLight(0xffffef,0xffdfd1,.8));
-   let clone=hero.clone();clone.visible=true;clone.rotation.set(0,-.25,0);clone.position.set(0,0,0);world.add(clone);
-   let bounds=new T.Box3().setFromObject(clone),size=bounds.getSize(new V()),middle=bounds.getCenter(new V());
-   c.position.set(0,middle.y+.64,6);c.lookAt(0,middle.y,0);c.zoom=1.95/Math.max(size.y,size.x);c.updateProjectionMatrix();
-   let x=0;r.domElement.onpointerdown=e=>{x=e.clientX;r.domElement.setPointerCapture(e.pointerId)};
-   r.domElement.onpointermove=e=>{if(r.domElement.hasPointerCapture(e.pointerId)){clone.rotation.y+=(e.clientX-x)*.025;x=e.clientX;portrait()}};
-   portrait=()=>r.render(world,c)
+ let brewStage;
+ function attachJournalGear(actor){
+  const parts=new Map();
+  const sockets={body:actor.body,arm0:actor.arms[0],arm1:actor.arms[1]};
+  const types={5126:Float32Array,5123:Uint16Array,5125:Uint32Array};
+  for(const [name,encoded] of Object.entries(journalGearGlbs)){
+   const bytes=Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));
+   const jsonLength=new DataView(bytes.buffer).getUint32(12,true);
+   const asset=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)));
+   const node=asset.nodes[0];
+   const parent=sockets[node.extras.socket];
+   if(!parent)continue;
+   const group=new T.Group();
+   group.name=name;
+   parts.set(name,group);
+   function attribute(id,size){
+    const accessor=asset.accessors[id],view=asset.bufferViews[accessor.bufferView];
+    const TypedArray=types[accessor.componentType];
+    const offset=28+jsonLength+(view.byteOffset||0)+(accessor.byteOffset||0);
+    return new T.BufferAttribute(new TypedArray(bytes.buffer,offset,accessor.count*size),size);
+   }
+   for(const primitive of asset.meshes[node.mesh].primitives){
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',attribute(primitive.attributes.POSITION,3));
+    geometry.setAttribute('normal',attribute(primitive.attributes.NORMAL,3));
+    geometry.setIndex(attribute(primitive.indices,1));
+    const material=asset.materials[primitive.material].pbrMetallicRoughness;
+    const color=new T.Color().fromArray(material.baseColorFactor||[1,1,1]);
+    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({
+     color,roughness:Math.max(.35,material.roughnessFactor??.6),metalness:material.metallicFactor??0,side:T.DoubleSide
+    }));
+    group.add(mesh);
+   }
+   parent.add(group);
+   if(name==='01-Apron')actor.apron.visible=false;
   }
-  portrait()
+  return parts;
+ }
+
+ function journalLoadout(actor,parts){
+  const variants=Array.from({length:6},()=>[[],[]]);
+  const material=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:.56});
+  const gold=material(0xd3a353,.55),leather=material(0x573525),sole=material(0x2d211b);
+  function mesh(parent,geometry,finish,x,y,z,rx=0){
+   const part=new T.Mesh(geometry,finish);
+   part.position.set(x,y,z);part.rotation.x=rx;parent.add(part);return part;
+  }
+  function mount(slot,variant,parent){
+   const group=new T.Group();parent.add(group);variants[slot][variant].push(group);return group;
+  }
+  for(let i=0;i<2;i++){
+   const cup=mount(0,i,actor.arms[1]);
+   cup.position.set(.025,-.145,.08);
+   const ceramic=material(i?0x388b80:0xffe5b2);
+   const radius=i?.043:.057,depth=i?.087:.092;
+   const bowl=new T.LatheGeometry([[0,0],[radius*.65,0],[radius,depth],[radius*.86,depth],[radius*.55,.014],[0,.014]].map(([x,y])=>new T.Vector2(x,y)),32);
+   mesh(cup,bowl,ceramic,0,0,0);
+   mesh(cup,new T.TorusGeometry(radius,.004,8,28),gold,0,depth,0,Math.PI/2);
+   mesh(cup,new T.TorusGeometry(.024,.006,8,20),ceramic,radius,.053,0);
+   mesh(cup,new T.CircleGeometry(radius*.82,24),material(0x542d18),0,depth-.009,0,-Math.PI/2);
+
+   const hat=mount(1,i,actor.head);
+   const fabric=material(i?0x566b3b:0xf1e4c9),band=material(i?0x72452d:0x842d33);
+   mesh(hat,new T.CylinderGeometry(.128,.139,.057,28),band,0,.353,-.012);
+   if(i){
+    mesh(hat,new T.SphereGeometry(.137,24,14),fabric,0,.392,-.013).scale.set(1,.62,1);
+    mesh(hat,new T.SphereGeometry(.111,24,12),band,0,.35,.101).scale.set(1.15,.14,.68);
+   }else{
+    for(const x of [-.085,0,.085])mesh(hat,new T.SphereGeometry(.085,20,14),fabric,x,.423,-.01).scale.set(1,1,.87);
+   }
+   for(const foot of actor.feet){
+    const boot=mount(3,i,foot);
+    mesh(boot,new T.SphereGeometry(1,24,14),i?material(0x6b5732):leather,0,.009,.012).scale.set(.065,.044,.153);
+    mesh(boot,new T.SphereGeometry(1,20,12),sole,0,-.019,.019).scale.set(.066,.015,.155);
+    mesh(boot,new T.TorusGeometry(.044,.007,8,20),gold,0,.033,.05,Math.PI/2);
+   }
+   const charm=mount(4,i,actor.body);
+   mesh(charm,new T.TorusGeometry(.019,.005,8,18),gold,-.079,.448,.181);
+   mesh(charm,new T.OctahedronGeometry(.032),material(i?0x57b489:0xf0a52a,.2),-.079,.415,.196).scale.y=1.3;
+   const ring=mount(5,i,actor.arms[0]);
+   mesh(ring,new T.TorusGeometry(.035,.009,8,22),gold,0,-.13,.006,Math.PI/2);
+   mesh(ring,new T.OctahedronGeometry(.018),material(i?0x478650:0x9f3041,.3),0,-.13,.041);
+  }
+  const apronMaterials=[];
+  parts.get('01-Apron')?.traverse(part=>{
+   if(part.isMesh)apronMaterials.push({material:part.material,color:part.material.color.clone()});
+  });
+  if(parts.has('01-Kettle'))parts.get('01-Kettle').visible=false;
+  let previous='';
+  return ()=>{
+   const equipped=gear.map(value=>value===1?1:0);
+   const key=equipped.join('');
+   if(key===previous)return;
+   previous=key;
+   variants.forEach((choices,slot)=>choices.forEach((groups,i)=>groups.forEach(group=>{group.visible=equipped[slot]===i})));
+   for(const {material:finish,color} of apronMaterials){
+    finish.color.copy(color);
+    if(equipped[2]===1)finish.color.lerp(new T.Color(0xa38459),.62);
+   }
+  };
+ }
+
+ function createBrewStage(){
+  const renderer=createRenderer({alpha:true,antialias:true});
+  const canvas=renderer.domElement;
+  canvas.className='brew-stage';
+  canvas.setAttribute('aria-label','Kip in Brewmaster gear on a rotating platform');
+  canvas.tabIndex=0;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new T.Scene(),turntable=new T.Group();
+  const camera=new T.OrthographicCamera(-1.25,1.25,1.38,-1.38,.05,30);
+  camera.position.set(0,2.05,5);
+  camera.lookAt(0,.87,0);
+  scene.add(turntable,new T.HemisphereLight(0xfffff1,0x916354,1.3));
+  for(const [color,intensity,x,y,z] of [[0xfff0d2,1.65,-3,5,4],[0xffbd60,1.6,3,2,-4]]){
+   const lamp=new T.DirectionalLight(color,intensity);
+   lamp.position.set(x,y,z);
+   scene.add(lamp);
+  }
+  const actor=ANIME_CHARS.create({...ANIME_CHARS.CAST.kip},{gammaOut:true});
+  const syncLoadout=journalLoadout(actor,attachJournalGear(actor));
+  syncLoadout();
+  turntable.add(actor.root);
+  const bounds=new T.Box3().setFromObject(actor.root);
+  const scale=1.78/Math.max(.1,bounds.max.y-bounds.min.y);
+  actor.root.scale.setScalar(scale);
+  actor.root.position.y=.075-bounds.min.y*scale;
+  const base=new T.Mesh(new T.CylinderGeometry(1,1.07,.17,80),new T.MeshStandardMaterial({color:0x3e221c,roughness:.48,metalness:.22}));
+  base.position.y=-.025;
+  turntable.add(base);
+  const gold=new T.MeshStandardMaterial({color:0xeab55b,emissive:0x824009,emissiveIntensity:.35,metalness:.46,roughness:.4});
+  for(const [radius,y,thickness] of [[.99,.056,.021],[.95,.07,.012],[.81,.072,.008],[1.04,-.065,.018]]){
+   const border=new T.Mesh(new T.TorusGeometry(radius,thickness,10,80),gold);
+   border.rotation.x=-Math.PI/2;
+   border.position.y=y;
+   turntable.add(border);
+  }
+  for(let i=0;i<24;i++){
+   const angle=i*Math.PI/12;
+   const jewel=new T.Mesh(new T.OctahedronGeometry(i%3===0?.042:.025),gold);
+   jewel.scale.y=.3;
+   jewel.position.set(.88*Math.cos(angle),.075,.88*Math.sin(angle));
+   jewel.rotation.y=-angle;
+   turntable.add(jewel);
+  }
+  const particleGeometry=new T.OctahedronGeometry(.024);
+  const particleMaterial=new T.MeshBasicMaterial({color:0xffd16c});
+  const sparks=Array.from({length:28},()=>{
+   const spark=new T.Mesh(particleGeometry,particleMaterial);
+   scene.add(spark);
+   return spark;
+  });
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let pointer=null,angle=-.3,frameId=0,previous=0;
+  canvas.onpointerdown=event=>{
+   pointer=event.clientX;
+   canvas.setPointerCapture(event.pointerId);
+  };
+  canvas.onpointermove=event=>{
+   if(pointer===null||!canvas.hasPointerCapture(event.pointerId))return;
+   angle+=(event.clientX-pointer)*.015;
+   pointer=event.clientX;
+  };
+  canvas.onlostpointercapture=()=>{pointer=null};
+  canvas.onkeydown=event=>{
+   if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+   event.preventDefault();
+   angle+=event.key==='ArrowLeft'?-.18:.18;
+  };
+  function frame(time){
+   frameId=0;
+   if(!panel.open||data.job!==3||page===3)return;
+   const width=canvas.clientWidth,height=canvas.clientHeight,ratio=renderer.getPixelRatio();
+   if(width&&height&&(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))){
+    renderer.setSize(width,height,false);
+    camera.left=-1.38*width/height;
+    camera.right=1.38*width/height;
+    camera.updateProjectionMatrix();
+   }
+   if(!reducedMotion.matches&&pointer===null&&previous)angle+=Math.min(40,time-previous)*.00028;
+   previous=time;
+   turntable.rotation.y=angle;
+   syncLoadout();
+   sparks.forEach((spark,i)=>{
+    const t=(i/28+(reducedMotion.matches?0:time*.00017))%1;
+    const phase=i*2.4+t*2;
+    spark.position.set(Math.cos(phase)*(1-t*.35),.1+t*1.9,Math.sin(phase)*(1-t*.35));
+    spark.scale.setScalar(.15+.85*Math.sin(t*Math.PI));
+    spark.rotation.set(phase,t*5,phase);
+   });
+   renderer.render(scene,camera);
+   frameId=requestAnimationFrame(frame);
+  }
+  return {canvas,start(){if(!frameId){previous=0;frameId=requestAnimationFrame(frame)}}};
+ }
+
+ function preview(){
+  if(page===3)return;
+  if(!brewStage){brewStage=createBrewStage();$('model').append(brewStage.canvas)}
+  brewStage.start();
  }
  const ids=[0,1,2,3],bar=()=>preset().bar??=[0,1,2,3];
 
+function paintAttack(){
+ const button=buttons[4]?.parentNode;
+ if(!button)return;
+ button.classList.toggle('engaged',autoHunt);
+ button.setAttribute('aria-label','Attack · '+(autoHunt?'On':'Off'));
+ button.setAttribute('aria-pressed',String(autoHunt));
+ button.title='Attack · Space';
+ button.firstChild.textContent='⚔';
+ button.childNodes[1].nodeValue='Attack';
+ button.querySelector('small').textContent=autoHunt?'ON':'OFF';
+}
 // ui/skill-bar.js
  function icon(n){
   const cup='<path d="M43 26h4q13 1 6 12l-12 3" fill="none" stroke="#fff6cf" stroke-width="5"/><path fill="#fff9e3" d="M10 20h36l-3 19q-2 11-15 11T13 39Z"/><ellipse cx="28" cy="21" rx="17" ry="5" fill="#763c23" stroke="#ffefa9" stroke-width="3"/>';
@@ -1635,7 +1860,8 @@ function createBrewmaster(){
    btn.style.setProperty('--c',specs[n][3]);btn.firstChild.innerHTML=icon(n).replace('<svg ','<svg style="display:block;width:26px;height:26px;margin:auto" ');
     if(n<4)btn.firstChild.innerHTML='<img width="32" height="32" alt="" src="game-src/brewmaster/'+['twin-cup','ricochet-saucer','latte-burst','honey-latte'][n]+'.png">';
     btn.setAttribute('aria-label',specs[n][0]);
-   btn.childNodes[1].nodeValue='';btn.querySelector('small').textContent=specs[i][1]
+   btn.childNodes[1].nodeValue='';btn.querySelector('small').textContent='';
+   if(i===4)paintAttack();
   })
  }
  let selected=0,view=0;
@@ -1650,12 +1876,60 @@ function createBrewmaster(){
  ['Ring','M9 29A16 16 0 1 0 41 29A16 16 0 1 0 9 29M16 29A9 9 0 1 1 34 29A9 9 0 1 1 16 29M15 12L20 4H30L35 12L25 20Z','Roast Ring','+2 attack damage','Fern Ring','+12 max HP']];
 
 // ui/equipment.js
- function glyph(i,j){return `<svg viewBox="0 0 52 52"><path d="${kit[i][1]}" fill-rule="evenodd" fill="${j?'#73c8af':['#fff9db','#fff5c8','#be5350','#b07a4a','#ffb649','#f8c45c'][i]}" stroke="#73452b" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+ function itemArtwork(tile,extra=''){
+  return `<span class="item-art ${extra}" style="--item-x:${(tile%4)*100/3}%;--item-y:${Math.floor(tile/4)*100/3}%" aria-hidden="true"></span>`;
+ }
+ function glyph(i){return itemArtwork(i,'gear-art')}
+ function useTonic(kind){
+  if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+40);
+  else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100) energy=Math.min(100,energy+35);
+  else return;
+  data.tonics[kind]--;
+  save();
+ }
+ const inventoryFilters=['All','Consumables','Monster drops','Rewards','World items'];
+ let inventoryFilter='All',inventoryQuery='',inventorySelection='health';
+ function inventoryItems(){
+  data.tonics??={health:2,stamina:2};
+  const items=[
+   {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
+   {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
+  ];
+  drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
+  items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
+  const worldItems=cafeLink.items?.()||[];
+  return items.concat(worldItems);
+ }
+ function updateInventory(){
+  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const items=inventoryItems();
+  const matches=items.filter(item=>(inventoryFilter==='All'||item.type===inventoryFilter)&&item.name.toLowerCase().includes(inventoryQuery));
+  const selected=matches.find(item=>item.id===inventorySelection)||matches.find(item=>item.count>0)||matches[0];
+  inventorySelection=selected?.id||'';
+  $('inventory-filters').innerHTML=inventoryFilters.map(filter=>{
+   const count=items.filter(item=>item.count>0&&(filter==='All'||item.type===filter)).length;
+   return `<button data-inventory-filter="${filter}" class="${inventoryFilter===filter?'sel':''}" aria-pressed="${inventoryFilter===filter}">${filter} <small>${count}</small></button>`;
+  }).join('');
+  $('inventory-grid').innerHTML=matches.map(item=>`<button class="inventory-tile ${item.id===inventorySelection?'picked':''}" data-inventory-item="${item.id}" aria-pressed="${item.id===inventorySelection}" title="${escape(item.name)}">
+   ${itemArtwork(item.tile)}<span class="item-count">${item.count}</span><span class="item-name">${escape(item.name)}</span></button>`).join('')||'<p>No matching items.</p>';
+  $('inventory-details').innerHTML=selected?`<h3>Item Details</h3><div class="item-feature">${itemArtwork(selected.tile)}<div><small>${selected.type}</small><h4>${escape(selected.name)}</h4><span>In bag · ${selected.count}</span></div></div>
+   <p>${escape(selected.note)}</p>${selected.meter?`<div class="inventory-use"><small>${selected.meter}</small><button class="primary" data-tonic="${selected.id}" ${selected.count&&selected.ready?'':'disabled'}>Use</button></div>`:''}`:'<h3>Item Details</h3><p>Select an item to see its details.</p>';
+ }
+ function renderInventory(){
+  $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
+   <input id="inventory-search" type="search" placeholder="Search items…" aria-label="Search items">
+   <div id="inventory-grid" class="inventory-grid"></div><footer class="inventory-coins">${itemArtwork(13)} ${data.coins.toLocaleString()} coins</footer></section>
+   <section id="inventory-details" class="inventory-details" aria-live="polite"></section></div>`;
+  const search=$('inventory-search');
+  search.value=inventoryQuery;
+  search.oninput=()=>{inventoryQuery=search.value.toLowerCase();updateInventory()};
+  updateInventory();
+ }
  function equipment(){
   let q=kit[selected];
   $('gear').innerHTML=`<h3>Equipment</h3><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
-  let stats=[['Cup damage',power(4)],['Range','8 m'],['Interval',interval()+' s'],['Defence',armor()],['Movement',pace()+' m/s'],['Stamina/s',regen()],['Latte HP',value(3)],['Skill points',points()]];
-  $('sheet').innerHTML=`<nav>${['Base Stats','Details','Battle Bag'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
+  let stats=[['Cup damage',power(4)],['Range',attackRange+' m'],['Interval',interval()+' s'],['Defence',armor()],['Movement',pace()+' m/s'],['Stamina/s',regen()],['Latte HP',value(3)],['Skill points',points()]];
+  $('sheet').innerHTML=`<nav>${['Base Stats','Details'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
   ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10],['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`
  }
 
@@ -1665,11 +1939,13 @@ function createBrewmaster(){
   panel.classList.toggle("equipment",page===0);
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
-  $('pages').innerHTML=['Character','Skill Tree','Auto Combat'].map((t,i)=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
+  panel.classList.toggle('inventory-page',page===3);
+  $('pages').innerHTML=['Job Gear','Skill Tree','Auto Combat','Inventory'].map((t,i)=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
   const slots=(a,kind)=>`<div class="row">${a.map((n,i)=>`<button data-${kind}="${i}" class="node slot ${swap===i?'picked':''} ${kind==='priority'&&!s.enabled[n]?'dim':''}">${icon(n)}${i+1} · ${specs[n][0]}</button>`).join('')}</div>`;
+  if(page===3){renderInventory();return}
   if(page===0){equipment()
   }else if(page===1){
    let n=chosen,m=specs[n];
@@ -1693,17 +1969,21 @@ function createBrewmaster(){
   if(paused||!current)return;page=i;swap=-1;clear();paused=true;render();panel.showModal();panel.scrollTop=0;panel.querySelector("main").scrollTop=0;preview()
  }
  $('stats').onclick=()=>{view=0;openPage(0)};
- $('bag').onclick=()=>{view=2;openPage(0)};
+ $('bag').onclick=()=>openPage(3);
+ api.openJob=()=>{if(trial||paused||!current)return false;openPage(0);return panel.open};
  $('openBook').onclick=()=>{view=0;openPage(0)};
  panel.onclose=()=>{clear();paused=false};
  $('done').onclick=$('returnGame').onclick=()=>panel.close();
  panel.onclick=e=>{
   let btn=e.target.closest('button');if(!btn)return;
   let d=btn.dataset,s=preset();
+  if(d.tonic!=null){useTonic(d.tonic);updateInventory();return}
+  if(d.inventoryFilter!=null){inventoryFilter=d.inventoryFilter;updateInventory();return}
+  if(d.inventoryItem!=null){inventorySelection=d.inventoryItem;updateInventory();return}
   if(d.gear!=null){selected=+d.gear;render();return}
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.view!=null){view=+d.view;render();return}
-  if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();return}
+  if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();preview();return}
   if(d.set!=null){settings.index=+d.set;swap=-1}
   else if(d.node!=null){chosen=+d.node;swap=-1}
   else if(d.use!=null){s.enabled[d.use]=!s.enabled[d.use];swap=-1}
@@ -1723,7 +2003,7 @@ function createBrewmaster(){
  function mug(parent){return ceramics.make('Cup',parent)}
 
 // Mechanics. Share the live rank, equipment, cooldown and cost values with the journal.
- const rules={range:8,gap:.15,reach:5,get targets(){return learned(3)?4:3},get radius(){return learned(4)?3.6:3},mark:4,hold:2,extension:2};
+ const rules={range:attackRange,gap:.15,reach:5,get targets(){return learned(3)?4:3},get radius(){return learned(4)?3.6:3},mark:4,hold:2,extension:2};
  const recovery=()=>boost(1)?25:35;
  const detail=[
   ()=>power(0)+' × 2 DMG · เว้น '+rules.gap+' วิ',
@@ -1822,7 +2102,7 @@ function createBrewmaster(){
   const run={id:n,total:0,extra:0,hits:0};
   if(n===3&&!practice&&(automatic?hp>max()*s.threshold/100:hp===max()&&energy>=100&&!stacks))return false;
   if(n!==3){
-   if(p.distanceTo(e.p)>rules.range){if(!automatic&&cooldown<=0){popup(p,'เข้าใกล้ในระยะ 8 ม.');cooldown=1}return false}
+   if(p.distanceTo(e.p)>rules.range){if(!automatic&&cooldown<=0){popup(p,'เข้าใกล้ในระยะ 15 ม.');cooldown=1}return false}
    active=true;hero.rotation.y=Math.atan2(e.p.x-p.x,e.p.z-p.z);
   }
   if(practice&&n<4){inspect(n);recordCast(run,specs[n][6])}
@@ -1853,8 +2133,8 @@ function createBrewmaster(){
   let e=nearest(),s=preset();if(!e)return;
   if(p.distanceTo(e.p)>rules.range)return;
 
-  if(s.skills)for(let n of s.order)if(s.enabled[n]&&cast(n,true))break;
-  cast(4,true)
+  if(autoHunt&&s.skills)for(let n of s.order)if(s.enabled[n]&&cast(n,true))break;
+  if(autoHunt)cast(4,true)
  }
 
 // jobs/api.js
@@ -2235,7 +2515,8 @@ if(trial){
  `;
  document.body.append(css);
 
- $('ui').append($('openBook'),$('guildOpen'));
+ $('ui').append($('openBook'));$('guildOpen').hidden=true;
+ if(world.journalOnly)body.classList.add('journal-only');
  $('guildOpen').textContent='⚒';$('guildOpen').title='Equipment';
  const modal=()=>paused||turn.open||$('book').open||guild.open||world.paused();
  listen('keydown',e=>{
@@ -2246,8 +2527,11 @@ if(trial){
    }
    if(modal()||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
    if(!trial&&e.key.toLowerCase()==='l'){e.stopImmediatePropagation();$('openBook').click();return}
-   if(e.key==='Escape'&&focus){e.stopImmediatePropagation();select(null);return}
-   if(/^[1-4jJ]$/.test(e.key)){e.stopImmediatePropagation();use(+e.key?+e.key-1:4)}
+   if(e.key==='Escape'&&(focus||autoHunt)){e.stopImmediatePropagation();autoHunt=false;select(null);paintAttack();return}
+   if(!world.journalOnly&&e.code==='Space'&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
+     e.preventDefault();e.stopImmediatePropagation();toggleHunt();return;
+   }
+   if(/^[1-4]$/.test(e.key)){e.stopImmediatePropagation();use(+e.key-1)}
  });
  let down;
  listen('pointerdown',e=>{
