@@ -312,5 +312,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cozy-look-lab.js | 32795-32971 | 24 | COZY_LIVE, COZY |
 | 188-langbtn.js | 32972-32991 | 2 | LANGBTN_LIVE |
 | 188-treesee.js | 32992-33003 | 0 |  |
-| 188-zz-collide-perf.js | 33004-33057 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33058-33070 | 2 | SHOT |
+| 188-vip.js | 33004-33033 | 3 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33034-33087 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33088-33100 | 2 | SHOT |

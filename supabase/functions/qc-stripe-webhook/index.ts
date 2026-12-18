@@ -29,12 +29,34 @@ Deno.serve(async (req) => {
   const body = await req.text();
   if (!(await verify(body, req.headers.get('stripe-signature') ?? ''))) return new Response('bad signature', { status: 400 });
   const ev = JSON.parse(body);
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const o = ev.data?.object ?? {};
+  // Kip's Club (VIP subscription, Paul 19 Dec 2026): add these events to the Stripe webhook endpoint:
+  //   invoice.paid, customer.subscription.updated, customer.subscription.deleted (checkout.session.completed is already there).
+  const periodEnd = (x: any) => { const t = x?.lines?.data?.[0]?.period?.end ?? x?.current_period_end ?? x?.items?.data?.[0]?.current_period_end; return t ? new Date(t * 1000).toISOString() : null; };
+  if (ev.type === 'invoice.paid') {
+    if (!o.subscription && !o.parent?.subscription_details) return new Response('not a subscription invoice');
+    const { data, error } = await sb.rpc('qc_vip_paid', { p_ref: o.id, p_customer: o.customer, p_end: periodEnd(o) });
+    if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 }); // Stripe retries
+    return Response.json(data);
+  }
+  if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
+    const { data, error } = await sb.rpc('qc_vip_status', { p_customer: o.customer, p_status: ev.type.endsWith('deleted') ? 'canceled' : o.status, p_end: periodEnd(o) });
+    if (error) return new Response(error.message, { status: 500 });
+    return Response.json(data);
+  }
+  if (ev.type === 'checkout.session.completed' && o.mode === 'subscription') {
+    const u = String(o.client_reference_id ?? '');
+    if (!/^[0-9a-f-]{36}$/i.test(u)) return new Response('no player id on this subscription', { status: 200 });
+    const { data, error } = await sb.rpc('qc_vip_link', { p_user: u, p_customer: o.customer, p_sub: o.subscription ?? '' });
+    if (error) return new Response(error.message, { status: 500 });
+    return Response.json(data);
+  }
   if (ev.type !== 'checkout.session.completed' && ev.type !== 'checkout.session.async_payment_succeeded') return new Response('ignored');
-  const s = ev.data?.object ?? {};
+  const s = o;
   if (s.payment_status !== 'paid') return new Response('not paid yet');
   const user = String(s.client_reference_id ?? '');
   if (!/^[0-9a-f-]{36}$/i.test(user)) return new Response('no player id on this payment', { status: 200 });
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data, error } = await sb.rpc('qc_gem_credit', { p_ref: s.id, p_user: user, p_link: s.payment_link ?? '', p_cents: s.amount_total ?? 0 });
   if (error) return new Response(error.message, { status: 500 }); // Stripe retries on 5xx
   return Response.json(data);

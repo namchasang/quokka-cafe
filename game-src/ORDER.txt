@@ -305,5 +305,6 @@
 188-cozy-look-lab.js
 188-langbtn.js
 188-treesee.js
+188-vip.js
 188-zz-collide-perf.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

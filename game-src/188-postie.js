@@ -11,7 +11,7 @@ if(POSTIE.on){
   const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
   /* is this town open for this player right now (never the one Kip is in) */
   /* the trip to Fern Falls is free (Paul, 16 Dec 2026: 'postie ken เดินทางมา fern falls ได้ฟรี') */
-  const fareOf=t=>t==='fern'?0:POSTIE.fare;POSTIE.fareOf=fareOf;
+  const fareOf=t=>(t==='fern'||(window.__VIP&&__VIP.active()))?0:POSTIE.fare;POSTIE.fareOf=fareOf;
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false))&&!(id==='fern'&&T(()=>EDGES.ok('fern'),false)))return false;
     /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
