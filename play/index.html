@@ -3355,7 +3355,7 @@ const BW01={
   arrived(from,to,line,owner){
     if(owner!==S||from!=='fre'||to!=='brk'||line!=='BR'||this.stage()!==1)return;
     // fadeTo still owns transit here. Check again once the train has stopped.
-    queueMicrotask(()=>{if(owner===S&&zoneOf(player.x)==='r2brk'&&this.step(1,2))toast('BW01 · คุยกับ Ned ที่สถานี Brick Town',4)});
+    queueMicrotask(()=>{if(owner===S&&zoneOf(player.x)==='r2brk'&&this.step(1,2))toast('Adventurer · ออกจากสถานีไปคุยกับ Ted นายสถานีในเมือง Brick Town',4)});
   },
   log(){
 
@@ -3366,7 +3366,7 @@ const BW01={
     if(n>=4&&n<=6){hideOverlays();TAKEME.start(brewGoal());return}
     const row=(name,note,act)=>{
       hideOverlays();
-      openTravel('BW01 · กาแฟแก้วแรกหลังการเดินทาง','Adventurer → Brewmaster',[{
+      openTravel('Adventurer · กาแฟแก้วแรกหลังการเดินทาง','Adventurer → Brewmaster',[{
         id:'bw01',name,note,fare:0,btn:'เลือก',ride:()=>{
           if(owner===S&&brewAllowed()&&this.stage()===n)act()
         }}],'เลือกเริ่มเควสได้เมื่อพร้อม · ปิดเพื่อกลับไปเล่นคาเฟ่');
@@ -3374,27 +3374,27 @@ const BW01={
     };
     const talk=(who,text)=>say([{who,text}]);
     if(!n&&z!=='r2fre')return row('Fremantle Station','ไปพบนายสถานีเพื่อเลือกเส้นทางนักผจญภัย',()=>RAIL2.enter('fre'));
-    if(!n)return row('คุยกับนายสถานี · เลือก Adventurer','เรียนชงกาแฟกับ Mara และฝึกสู้ โดยยังดูแลคาเฟ่ได้',()=>{
-      if(this.step(0,1))talk('นายสถานี Fremantle','ไป Brick Town ใช่ไหม? ขึ้นรถไฟสายสีแดงที่ชานชาลา 2 แล้วคุยกับ Ned เมื่อถึงสถานี เปิด Bag ดูเส้นทางได้เสมอ')
+    if(!n)return row('คุยกับนายสถานี · เลือก Adventurer','เรียนชงกาแฟกับ Moss และฝึกสู้ โดยยังดูแลคาเฟ่ได้',()=>{
+      if(this.step(0,1))talk('นายสถานี Fremantle','ไป Brick Town ใช่ไหม? ขึ้นรถไฟสายสีแดงที่ชานชาลา 2 พอถึงแล้วออกจากสถานีไปคุยกับ Ted นายสถานีในเมือง ดูเส้นทางได้ในหน้าเควสเสมอ')
     });
     if(n===1){
       if(z!=='r2fre')return row('กลับไป Fremantle Station','ต้องขึ้นรถไฟจากชานชาลา 2',()=>RAIL2.enter('fre'));
       return row('รถไฟสายสีแดง → Brick Town','ค่าโดยสาร '+HUBS.train.fare+' เหรียญ · หรือเดินขึ้นรถไฟที่ชานชาลา 2',()=>RAIL2.trip('fre','brk'));
     }
-    if(n===2&&z!=='r2brk')return row('กลับสถานี Brick Town','ตามหา Ned ที่สถานี',()=>RAIL2.enter('brk'));
-    if(n===2)return row('คุยกับ Ned','นายสถานี Brick Town',()=>{
-      if(this.step(2,3))talk('Ned','ยินดีต้อนรับ! Mara รออยู่ที่กระดานงานใน Adventurer Pub ที่ Fern Falls เปิด Bag เพื่อไปที่นั่นได้เลย')
+    if(n===2&&z!=='brk')return row('ไป Brick Town · หา Ted','ออกจากสถานีไปคุยกับ Ted นายสถานีหน้าสถานีในเมือง',()=>{if(z==='r2brk'){try{return __BRICK.enter()}catch(e){}}RAIL2.enter('brk')});
+    if(n===2)return row('คุยกับ Ted','Stationmaster Ted · Brick Town',()=>{
+      if(this.step(2,3))talk('Ted','ยินดีต้อนรับสู่ Brick Town! Moss รออยู่ที่บาร์ใน Adventurer Pub ที่ Fern Falls เลือกเควสนี้ในหน้าเควส แล้วกด Take me there ได้เลย')
     });
-    if(z==='fern')return row('เข้า Adventurer Pub','ไปที่กระดานงานข้างบันไดในผับ',()=>{tripEnsure('fernpub');player.x=7140;player.z=7;updateCamera(0,true)});
-    if(z!=='fernpub')return row('ไป Adventurer Pub · Fern Falls','พบ Mara ที่กระดานงานในผับ',()=>FERN.travel());
-    if(n===3)return row('พบ Mara · รับงานฝึกหัด','Threadling 3 ตัว · รับ Bitter Bean แน่นอนตัวละ 1 เมล็ด',()=>{
-      if(this.step(3,4))talk('Mara','ที่นี่เราเตรียมเครื่องดื่มให้คนออกเดินทาง กด Take me there แล้วแตะ Threadlingที่ Valley Bridge เก็บ Bitter Bean สามเมล็ดกลับมา ฉันจะสอนชงกาแฟแก้วแรก')
+    if(z==='fern')return row('เข้า Adventurer Pub','ไปพบ Moss ที่บาร์ในผับ',()=>{tripEnsure('fernpub');player.x=7140;player.z=7;updateCamera(0,true)});
+    if(z!=='fernpub')return row('ไป Adventurer Pub · Fern Falls','พบ Moss ที่บาร์ในผับ',()=>FERN.travel());
+    if(n===3)return row('พบ Moss · รับงานฝึกหัด','Threadling 3 ตัว · รับ Bitter Bean แน่นอนตัวละ 1 เมล็ด',()=>{
+      if(this.step(3,4))talk('Moss','ที่นี่เราเตรียมเครื่องดื่มให้คนออกเดินทาง กด Take me there แล้วแตะ Threadlingที่ Valley Bridge เก็บ Bitter Bean สามเมล็ดกลับมา ฉันจะสอนชงกาแฟแก้วแรก')
     });
-    if(n===7)return row('ส่ง Bitter Bean ×3 ให้ Mara','ครบแล้ว 3/3',()=>{
-      if(this.step(7,8))talk('Mara','กลิ่นหอมใช้ได้! กลับมาที่กระดานแล้วลองชง Beginner Flat White สักแก้ว')
+    if(n===7)return row('ส่ง Bitter Bean ×3 ให้ Moss','ครบแล้ว 3/3',()=>{
+      if(this.step(7,8))talk('Moss','กลิ่นหอมใช้ได้! กลับมาที่กระดานแล้วลองชง Beginner Flat White สักแก้ว')
     });
-    if(n===8)return row('ชง Beginner Flat White','ใช้เมล็ดที่ส่งให้ Mara · ปลดล็อก Brewmaster',()=>{
-      if(this.step(8,9))talk('Mara','กาแฟแก้วแรกพร้อมแล้ว! ยินดีต้อนรับ Brewmaster แตะมอนสเตอร์ในเขตล่าเพื่อโจมตีได้เลย')
+    if(n===8)return row('ชง Beginner Flat White','ใช้เมล็ดที่ส่งให้ Moss · ปลดล็อก Brewmaster',()=>{
+      if(this.step(8,9))talk('Moss','กาแฟแก้วแรกพร้อมแล้ว! ยินดีต้อนรับ Brewmaster แตะมอนสเตอร์ในเขตล่าเพื่อโจมตีได้เลย')
     });
   }
 };
@@ -3405,7 +3405,7 @@ function brewBag(B,sec){
 
   if(!BW01.unlocked()){
     const log=document.createElement('button');log.className='qtab on';log.id='bw-log';
-    log.textContent='BW01 · '+['เริ่มเส้นทาง Adventurer','รถไฟไป Brick Town','คุยกับ Ned','พบ Mara ในผับ','ลานฝึก · 0/3','ลานฝึก · 1/3','ลานฝึก · 2/3','ส่ง Bitter Bean ×3','ชง Beginner Flat White'][BW01.stage()];
+    log.textContent='Adventurer · '+['เริ่มเส้นทาง Adventurer','รถไฟไป Brick Town','คุยกับ Ted','พบ Moss ในผับ','ลานฝึก · 0/3','ลานฝึก · 1/3','ลานฝึก · 2/3','ส่ง Bitter Bean ×3','ชง Beginner Flat White'][BW01.stage()];
     log.onclick=()=>BW01.log();B.append(log);
 
     return;
@@ -3422,16 +3422,21 @@ function brewGoal(){
   if(n>=9||!brewAllowed())return null;
   if(!n)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle Station',bw:true};
   if(n===1)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle → Brick Town',bw:true};
-  if(n===2)return {zone:'r2brk',x:2527,z:-1.5,label:'Brick Town · Ned',bw:true};
+  if(n===2){let t=[1942.4,-21.4];try{const N=window.__BRICKQ.NPC.ted;t=N.x!=null?[N.x,N.z]:N.where();}catch(e){}return {zone:'brk',x:t[0],z:t[1],label:'Brick Town · Ted',bw:true};}
   if(n>=4&&n<=6)return {...brewHunt(),...brewSession?.objective?.()};
   return n===8?{zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub · Board',bw:true}:
-    {zone:'fernpub',x:7145.6,z:-7.4,label:'Adventurer Pub · Mara',bw:true}
+    {zone:'fernpub',x:7130.4,z:2.6,label:'Adventurer Pub · Moss',bw:true}
 }
 function brewTravel(q){
   if(!brewAllowed()||!q?.bw)return;
   const here=zoneOf(player.x);
   if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
   if(here===q.zone)return TAKEME.start({...q,bw:false});
+  if(q.zone==='brk'){
+    if(here==='r2brk'){const owner0=S;try{__BRICK.enter()}catch(e){return RAIL2.enter('brk')}
+      setTimeout(()=>{if(owner0===S&&brewAllowed()&&zoneOf(player.x)==='brk')TAKEME.start({...q,bw:false})},850);return}
+    return RAIL2.enter('brk');
+  }
   if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
   if(!['fernpub','tgorge'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
   tripEnsure(q.zone);
@@ -23131,8 +23136,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       else GW={t:0,t0:now(),T:.45,lane,walk:false,done};};
     /* tap points: board, wait, stairs between platforms, the gate out */
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
-      if(brewAllowed()&&((k==='fre'&&BW01.stage()===0)||(k==='brk'&&BW01.stage()===2)))
-        TT.push({x:CX+2,z:k==='fre'?4.2:-1.5,r:2.8,label:k==='fre'?'BW01 · นายสถานี Fremantle':'BW01 · Ned',act:()=>BW01.log()});
+      if(brewAllowed()&&k==='fre'&&BW01.stage()===0)
+        TT.push({x:CX+2,z:4.2,r:2.8,label:'Adventurer · นายสถานี Fremantle',act:()=>BW01.log()});
       for(const o of trains){const t=o.t,r=S0.state(t),v=r.vis,L=RAIL2[t.line];
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}
@@ -24426,6 +24431,8 @@ if(TAKEME.on){
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
   TAKEME.stop=stop;TAKEME.start=function(q0){const q=(q0&&q0.x!=null)?q0:target();
     if(q?.bw&&q.zone!==zoneOf(player.x)){
+      /* the Adventurer quest (Paul, 19 Dec 2026): from the HUD button the goal in another map is reached by the quest's own travel (station, gate, pub), then Take me there walks the last bit */
+      try{if(typeof brewTravel==='function'&&brewAllowed()){brewTravel(q);return;}}catch(e){}
       toast('Travel to '+q.label+' using the map exits or station, then use Take me there.',3);
       return;
     }
@@ -25820,7 +25827,7 @@ if(TIX.on)(()=>{
 // Stationmaster Fenn at Fremantle Station and Ned at Brick Town Station (navy cap, hi-vis).
 const STMASTER_LIVE=!/[?&#]nostationmaster\b/.test(location.search+location.hash);
 if(STMASTER_LIVE)(()=>{
-  const DEF={r2fre:{st:'fre',pos:[2.9,4.1],cast:'bob'},r2brk:{st:'brk',pos:[3.0,-1.5],cast:'bob'}};
+  const DEF={r2fre:{st:'fre',pos:[2.9,4.1],cast:'bob'}};/* Ned at Brick Town Station is gone (Paul, 19 Dec 2026: only Stationmaster Ted, who stands in the town, part 188-brickquests) */
   const G={},M={};
   function build(z){const d=DEF[z];let S;try{S=RAIL2.STATIONS[d.st];}catch(e){}if(!S||typeof ANIME_CHARS==='undefined')return;const g=new THREE.Group();g.__islKeep=1;g.position.set(S.x,0,0);G[z]=g;
     try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[d.cast]));sp.hat={k:'captain',c:'#24406a',b:'#f2c230'};sp.prop=null;sp.acc=Object.assign({},sp.acc,{hivis:true});
@@ -25835,10 +25842,12 @@ if(STMASTER_LIVE)(()=>{
 // ---------- Adventurer / Brewmaster quest in the quest log (Paul, 17 Dec 2026: 'เพิ่ม take me there ให้ quest brewmaster ทั้งหมด และ track quest ได้') ----------
 // BW01 (part 039) had no entry in the quest log, so it could not be tracked and Take me there had nothing to aim at. This adds one quest,
 // 'story_adventurer', to QUESTS() for the brew account only: one step per BW01 stage (done when the stage has passed). trackTarget('story_adventurer')
-// finds the right tap point in the zone Kip is in (stationmaster, train, Ned, Mara, board) via the shared field objective.
+// finds the right tap point in the zone Kip is in (stationmaster, train, Ted, Moss, board) via the shared field objective.
+// Paul, 19 Dec 2026: this is the Adventurer quest (the BW01 name stays only in the code and the save). Ned and Mara are gone: Stationmaster Ted
+// (Brick Town) and Barkeep Moss (the pub) take their lines; Ted's tap point opens the quest step while the quest waits at step 3.
 const BWQ_LIVE=!/[?&#]nobwquest\b/.test(location.search+location.hash);
 if(BWQ_LIVE)(()=>{
-  const ST=['คุยกับนายสถานีที่ Fremantle Station เพื่อเลือก Adventurer','ขึ้นรถไฟสายสีแดง (ชานชาลา 2) ไป Brick Town','คุยกับ Ned นายสถานี Brick Town','ไปพบ Mara ที่ Adventurer Pub · Fern Falls','ฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean 3 เมล็ด (ปุ่มถ้วยหรือ J)','ส่ง Bitter Bean ให้ Mara','ชง Beginner Flat White ที่กระดานในผับ'];
+  const ST=['คุยกับนายสถานีที่ Fremantle Station เพื่อเลือก Adventurer','ขึ้นรถไฟสายสีแดง (ชานชาลา 2) ไป Brick Town','ออกจากสถานีไปคุยกับ Ted นายสถานีใน Brick Town','ไปพบ Moss ที่ Adventurer Pub · Fern Falls','ฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean 3 เมล็ด (ปุ่มถ้วยหรือ J)','ส่ง Bitter Bean ให้ Moss','ชง Beginner Flat White ที่กระดานในผับ'];
   const mine=()=>{try{return typeof AUTH!=='undefined'&&AUTH.user&&typeof FERN!=='undefined'&&AUTH.user===FERN.brewAccount;}catch(e){return false;}};
   const stage=()=>{try{return BW01.stage();}catch(e){return 0;}};
   const _Q=QUESTS;
@@ -25846,7 +25855,7 @@ if(BWQ_LIVE)(()=>{
     /* stage s finishes step s for 0-3; stages 4-6 are the trial (beans), 7 hand in, 8 brew, 9 done */
     const fin=[1,2,3,4,7,8,9],steps=ST.map((t,i)=>[t,n>=fin[i]]);
     if(n>=4&&n<=6)steps[4][0]='Valley Bridge · Threadling · Bitter Bean '+(n-4)+'/3';
-    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Mara · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Ned, then Mara at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
+    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Moss · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Stationmaster Ted, then Moss at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
     return L;};
   const _tt=trackTarget;
   trackTarget=function(id){
@@ -25854,6 +25863,9 @@ if(BWQ_LIVE)(()=>{
     return mine()?brewGoal():null;
   };
   setInterval(()=>{try{if(S&&S.track==='bw_brew')S.track='story_adventurer';}catch(e){}},2000);
+  const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);
+    try{if(mine()&&brewAllowed()&&stage()===2&&zoneOf(player.x)==='brk'){const t=T.find(t=>t&&t.label==='Talk to Stationmaster Ted');
+      if(t){const old=t.act;t.act=()=>{if(!(S.brick&&S.brick.vest))return old();BW01.log();};}}}catch(e){}return T;};
   window.__BWQUEST={stage,mine};
 })();
 // ---------- Quokka Farm: the garden as its own sub-map (Look Lab ?farm; Paul, 12 Dec 2026) ----------
@@ -32210,15 +32222,13 @@ FERN.authorize=async function(user,gm){
       R.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});
       /* people: Barkeep Moss (quokka) behind the bar, adventurers round the tables */
       try{P.npc(R,'dad',{name:'Moss',fur:'#9a7a58',hat:null,prop:'cup',cloth:{shirt:'#f2ead6',pat:'plain',trim:'#2f6a5a',apron:'#2f6a5a',pants:'#4a3a2a'},acc:{scarf:'#2f6a5a'}},-12.4,-1,Math.PI/2);}catch(e){}
-      /* Mara the brewer by the adventure board (Paul, 17 Dec 2026: 'หา mara ไม่เจอ'); BW01 talks to her */
-      try{P.npc(R,'dad',{name:'Mara',fur:'#c9a27a',hat:null,prop:'cup',cloth:{shirt:'#f6efe2',pat:'plain',trim:'#a8452f',apron:'#a8452f',pants:'#3f3a52'},acc:{scarf:'#e0a030'}},5.6,Z1+2.6,0);}catch(e){}
+      /* Mara is gone (Paul, 19 Dec 2026): Barkeep Moss gives the Adventurer quest */
       pubGuests(R,P,q);},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
       if(P.WIN){const n=nt();updateGlow(P,n,true);if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
       TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:board});
-      TT.push({x:PX+5.6,z:Z1+3.6,r:1.6,label:'☕ Talk to Mara',act:mara});
       (P.JOBP||[]).forEach((j,i)=>TT.push({x:PX+j.x,z:Z1+1.6,r:1.3,label:'🖼 '+j.n+' · Kip’s job',act:()=>job(i)}));
       TT.push({x:PX+12,z:-3.4,r:2,label:'🛏️ Rest upstairs · 20 coins',act:rest});
       TT.push({x:PX+MEZ.x1-2.2,z:-5.5,r:1.6,label:'🔥 Warm up by the fire',act:()=>say1('Kip',nt()>.5?'The fire crackles, the rain taps the big windows, someone at the bar is telling a tall tale about a giant echidna.':'Even in summer they keep a little fire going. It smells like gum leaves and toast.')});}});
@@ -32236,11 +32246,10 @@ FERN.authorize=async function(user,gm){
   const MENU=[['🥧 Meat pie',6,18],['🍞 Damper and golden syrup',5,14],['🫚 Ginger beer',4,10],['🍰 Lamington',5,12],['🐟 Fish and chips',14,34],['🍖 Adventurer’s roast',20,46]];
   function bar(){if(!running||overlay)return;const opts=MENU.map((m,i)=>({id:'fp'+i,name:m[0],note:'+'+m[2]+' stamina',lock:null,fare:m[1],btn:'Buy',ride:()=>{try{eat(m[2],m[0].replace(/^\S+ /,''));}catch(e){S.stamina=Math.min(100,(S.stamina||0)+m[2]);}try{save();}catch(e){}}}));
     openTravel('🍺 Adventurer Pub · bar','Moss cooks it hot · coins only',opts,'Eat before the trail, eat after it');opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
-  function moss(){S.fern=S.fern||{};if(!S.fern.moss){S.fern.moss=1;save();say([{who:'Moss',text:'G’day, Kip! Welcome to the Adventurer Pub. Brick Town miners on one side, Timber Town carpenters on the other, and every adventurer in between.'},
+  function moss(){if(brewAllowed()&&BW01.stage()>=3&&BW01.stage()<9)return BW01.log();S.fern=S.fern||{};if(!S.fern.moss){S.fern.moss=1;save();say([{who:'Moss',text:'G’day, Kip! Welcome to the Adventurer Pub. Brick Town miners on one side, Timber Town carpenters on the other, and every adventurer in between.'},
       {who:'Moss',text:'Rooms are upstairs, twenty coins for a full night’s rest. The board by the stairs has the jobs, and those four portraits? Those are the four paths an adventurer can take.'},
       {who:'Kip',text:'They all look a lot like me.'},{who:'Moss',text:'Funny, that. Must be a quokka thing.'}]);return;}
     const L2=['No monsters in here, mate. Fern Falls is safe ground. Leave your worries at the door with your boots.','The trails up past the falls are getting busy. Rest up before you go.','Tide Mage tip: never cast a wave near the bar. Ask me how I know.'];say1('Moss',L2[RD()%L2.length]);}
-  function mara(){if(brewAllowed())return BW01.log();say1('Mara','G’day Kip! I brew for the folk heading out on the trail. Come back when the adventurer guild opens.');}
   function board(){if(brewAllowed())return BW01.log();try{if(window.__COMBAT&&__COMBAT.board){__COMBAT.board();return;}}catch(e){}
     say([{who:'Adventure board',text:'MONSTER HUNTS · coming soon. Trails out of Brick Town and Timber Town are being scouted.'},{who:'Kip',text:'Fern Falls is the meeting point, then. I’d better learn a job first.'}]);}
   function job(i){const j=JOBS[i];if(j[0]==='brewmaster'&&brewAllowed())return BW01.log();say([{who:j[1],text:j[2]},{who:'Moss',text:'You’ll pick your path when the adventurer guild opens. Until then, have a good long look.'}]);}

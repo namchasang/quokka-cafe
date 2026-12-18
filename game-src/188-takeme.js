@@ -31,6 +31,8 @@ if(TAKEME.on){
   function stop(msg){TAKEME.path=null;TAKEME.goal=null;sync();if(msg)toast(msg,2.2);}
   TAKEME.stop=stop;TAKEME.start=function(q0){const q=(q0&&q0.x!=null)?q0:target();
     if(q?.bw&&q.zone!==zoneOf(player.x)){
+      /* the Adventurer quest (Paul, 19 Dec 2026): from the HUD button the goal in another map is reached by the quest's own travel (station, gate, pub), then Take me there walks the last bit */
+      try{if(typeof brewTravel==='function'&&brewAllowed()){brewTravel(q);return;}}catch(e){}
       toast('Travel to '+q.label+' using the map exits or station, then use Take me there.',3);
       return;
     }

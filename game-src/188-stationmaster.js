@@ -4,7 +4,7 @@
 // Stationmaster Fenn at Fremantle Station and Ned at Brick Town Station (navy cap, hi-vis).
 const STMASTER_LIVE=!/[?&#]nostationmaster\b/.test(location.search+location.hash);
 if(STMASTER_LIVE)(()=>{
-  const DEF={r2fre:{st:'fre',pos:[2.9,4.1],cast:'bob'},r2brk:{st:'brk',pos:[3.0,-1.5],cast:'bob'}};
+  const DEF={r2fre:{st:'fre',pos:[2.9,4.1],cast:'bob'}};/* Ned at Brick Town Station is gone (Paul, 19 Dec 2026: only Stationmaster Ted, who stands in the town, part 188-brickquests) */
   const G={},M={};
   function build(z){const d=DEF[z];let S;try{S=RAIL2.STATIONS[d.st];}catch(e){}if(!S||typeof ANIME_CHARS==='undefined')return;const g=new THREE.Group();g.__islKeep=1;g.position.set(S.x,0,0);G[z]=g;
     try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[d.cast]));sp.hat={k:'captain',c:'#24406a',b:'#f2c230'};sp.prop=null;sp.acc=Object.assign({},sp.acc,{hivis:true});
