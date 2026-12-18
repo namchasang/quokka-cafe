@@ -1,4 +1,5 @@
 import {journalCss} from "./journal-design.js";
+import {OUTBACK,OUTBACK_ZONES,buildOutback} from "./outback.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -518,6 +519,12 @@ fernInk.onBeforeCompile=shader=>{
 };
 fernInk.customProgramCacheKey=()=>'fern-ink';
 const fernEyes=new T.MeshBasicMaterial({vertexColors:true});
+function outbackCreature(sp){
+ const root=group(),mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
+ const {g,parts,legs}=buildOutback(T,sp.id,{mat,ink:fernInk,eyes:fernEyes});
+ root.add(g);shadow(root);
+ return {root,g,k:sp.k,parts,legs,mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
+}
 function creature(k){
  const root=group(),g=group(0,0,0,root),parts={},legs=[];
  const mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
@@ -537,7 +544,7 @@ function creature(k){
 }
 function pose(e,i,moving){
  const {g,k,parts,legs}=e,w=e.wind>0?1-e.wind/e.duration:0,b=Math.sin(time*4+i);
- g.position.y=k===2?.74+.13*b:(moving?.055:.023)*(1+b);
+ g.position.y=e.ob?(moving?.03:.01)*(1+b):k===2?.74+.13*b:(moving?.055:.023)*(1+b);
  g.rotation.z=(moving?.045:.016)*b;
  g.scale.y=1-.14*w+(e.flash>0?-.1:.018*b);
  e.mat.emissive.setHex(e.flash>0?0x99664a:0x000000);
@@ -546,10 +553,11 @@ function pose(e,i,moving){
  parts.eyes.scale.y=e.flash>0?.11:Math.min(1,.08+Math.abs(blink-.13)*12);
  parts.head.rotation.x=.035*b+w*.32-(e.rush>0?.25:0);
  parts.head.rotation.z=.046*Math.sin(time*2+i)*(1-w);
+ if(e.ob){if(parts.tail)parts.tail.rotation.y=(.16+.5*w)*Math.sin(time*(2.4+w*6)+i);if(parts.jaw)parts.jaw.rotation.x=.05+.34*w+.04*b}
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
- if(k===0&&!trial)parts.cap.scale.setScalar(1+.28*w+.026*b);
- if(k===2)for(const s of [-1,1])parts['wing'+s].rotation.z=s*Math.sin(time*36)*.53;
- if(k===3){parts.crown.position.y=.34+.026*b+.15*w;g.rotation.x=-w*.16}
+ if(k===0&&!trial&&parts.cap)parts.cap.scale.setScalar(1+.28*w+.026*b);
+ if(k===2&&parts['wing-1'])for(const s of [-1,1])parts['wing'+s].rotation.z=s*Math.sin(time*36)*.53;
+ if(k===3&&parts.crown){parts.crown.position.y=.34+.026*b+.15*w;g.rotation.x=-w*.16}
 }
 function clearPattern(e){
  if(e.pattern){scene.remove(e.pattern);e.pattern.geometry.dispose();e.pattern.material.dispose();e.pattern=null}
@@ -616,7 +624,7 @@ function enemyStep(e,i,dt){
  e.flash-=dt;pose(e,i,moving&&!practice);combatMotion.react(e,dt);if(!active||practice)return;
  const phase=boss?(e.hp/e.max<=.3?3:e.hp/e.max<=.65?2:1):1;
  if(phase!==e.phase&&e.wind<=0&&e.rush<=0){
-  e.phase=phase;e.cycle=0;fx(e.p,3,0xffcc57);popup(e.p,phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
+  e.phase=phase;e.cycle=0;fx(e.p,3,0xffcc57);popup(e.p,e.ob?.phases?e.ob.phases[phase-1]:phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
  }
  if(e.rush>0){
   const t=Math.min(e.rush,dt*11);e.rush-=t;
@@ -640,8 +648,8 @@ function enemyStep(e,i,dt){
    for(let j=-3;j<=3;j++)fx(e.origin.clone().addScaledVector(e.forward.clone().applyAxisAngle(new V(0,1,0),j*.29),4.8),.64,0xffd66b)
   }else{
    if(Math.hypot(p.x-e.center.x,p.z-e.center.z)<=e.radius)wound(e);
-   fx(e.center,e.radius,k===0?0xffb24c:0xeaa3ff);
-   if(e.kind==='web')trap(e.center,e.radius,0xc98aff)
+   fx(e.center,e.radius,e.ob?(e.ob.cloud||0xffb24c):k===0?0xffb24c:0xeaa3ff);
+   if(e.kind==='web')trap(e.center,e.radius,e.ob?.cloud||0xc98aff)
   }
   return
  }
@@ -650,7 +658,7 @@ function enemyStep(e,i,dt){
  if(!boss&&d>6.4&&e.hp===e.max)return;
  e.wait-=dt;
  const open=Math.abs(p.x)>4.6&&Math.abs(e.p.x)>4.6&&p.x*e.p.x>0;
- const reach=[1.38,open?4.6:1.8,open?4.9:2.25,boss&&e.phase>1&&e.cycle===0?4.3:2.3][k];
+ const reach=[1.38,open?4.6:1.8,open?4.9:2.25,boss&&e.phase>1&&e.cycle===0?4.3:2.3][k]*(e.ob?.rx||1);
  if(d>reach)fallsMap.move(e.p,fallsMap.route(e.p,p),dt*[1.32,1.82,2.45,2.22][k]);
  else if(e.wait<=0){beginMove(e,d);return}
  for(const a of foes)if(a!==e&&a.hp>0&&e.p.distanceTo(a.p)<1.26)fallsMap.move(e.p,new V().subVectors(e.p,a.p).normalize(),dt*1.6)
@@ -678,8 +686,8 @@ function toggleHunt(){
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
 const residents=new Map();
-function localSpawn(k,x,z){
- const e=trial?threadling():creature(k);
+function localSpawn(k,x,z,sp){
+ const e=trial?threadling():sp?outbackCreature(sp):creature(k);
  foes.push(e);spawn(e,x,z);e.home=e.p.clone();
  return e
 }
@@ -687,6 +695,17 @@ function populate(){
  if(world.journalOnly)return;
  if(trial){
    for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
+ }else if(OUTBACK_ZONES[world.z]){
+   const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
+   for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)if(x>K.x1&&K.walk(x,z))cells.push([x,z]);
+   if(world.z==='bdig'){
+     // boss and elite sit far from where Kip arrives; the rest are ordinary monsters
+     cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
+     const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1],OUTBACK[4]);
+     const at=cells.findIndex(c=>boss&&Math.hypot(c[0]-boss[0],c[1]-boss[1])>16);
+     if(at>=0){const c=cells.splice(at,1)[0];localSpawn(1,c[0],c[1],OUTBACK[3])}
+   }
+   cells.forEach(([x,z],i)=>{const sp=OUTBACK[list[i%list.length]];localSpawn(sp.k,x,z,sp)})
  }else if(!['tgorge','tlow','sjar'].includes(world.z)){
    const K=world.K,cx=(K.x1+K.x2)/2;
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
@@ -716,7 +735,7 @@ api.objective=()=>{const e=foes.find(a=>a.hp>0);return e?{x:e.p.x,z:e.p.z}:{}};
 function select(e){
  world.stop();focus=null;
  if(!e||e.hp<=0)return;
- if(e.k===3&&data.lv<20)return world.toast('Queen Weaver · Lv. 20',2);
+ if(e.k===3&&data.lv<20)return world.toast((e.name||'Queen Weaver')+' · Lv. 20',2);
  focus=e;skillAudio.enable();lastWalk=time;
  if(autoHunt&&e.p.distanceTo(p)>attackRange)world.walk(e.p);
 }
@@ -795,7 +814,7 @@ function incoming(enemy){
 }
 function rewardEnemy(e){
  clearPattern(e);
- if(e.elite){data.coins+=8;data.bag[e.k]++}
+ if(e.elite){data.coins+=8;if(!e.ob)data.bag[e.k]++}
  if(e.k===3)campaign.wins++;
 }
 function qualityScale(){return {Low:.75,Medium:1,High:1.6}[campaign.quality]||1}
@@ -810,9 +829,9 @@ function spawn(e,x,z){
 
 
 
- e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});e.level=data.lv;
+ e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});e.level=data.lv;if(e.ob)e.max=e.hp=Math.round(e.max*(e.ob.hpx||1));
 if(trial)e.max=e.hp=36;
- e.elite=false;e.engaged=false;}
+ e.elite=!!e.ob?.elite;e.engaged=false;}
 
 function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
@@ -835,8 +854,8 @@ if(trial){
  if(beans===3){ended=true;queueMicrotask(()=>cafeLink.exit())}
  return
 }
-rewardEnemy(e);data.coins+=e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
-e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+drops[e.k]);if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
+rewardEnemy(e);data.coins+=e.ob?e.ob.coins:e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
+e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=e.ob?e.ob.xp:[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
 
@@ -970,7 +989,7 @@ for(const e of foes)if(e.hp>0){
  for(let i=0;i<3&&labels.some(q=>Math.abs(q.x-x)<108&&Math.abs(q.top-top)<29);i++)top+=30;
  labels.push({x,top});
  e.el.style.left=x+'px';e.el.style.top=top+'px';
- e.el.classList.toggle('locked',e===focus);let label='Lv. '+(e.k===3?20:trial?1:e.level)+' · '+(e.elite?"★ Elite ":"")+(e.wind>0?({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]:types[e.k])+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label;e.el.classList.add('mob')}}
+ e.el.classList.toggle('locked',e===focus);let label='Lv. '+(e.k===3?20:trial?1:e.level)+' · '+(e.elite?"★ Elite ":"")+(e.wind>0?(e.ob?.moves?.[e.kind]||({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]):(e.name||types[e.k]))+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label;e.el.classList.add('mob')}}
 
 for(let a of texts){a.t-=dt;place(a.el,a.q,3-a.t);a.el.style.opacity=Math.min(1,a.t*3);if(a.t<=0)a.el.remove()}
 
@@ -1906,6 +1925,7 @@ function paintAttack(){
    {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
    {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
   ];
+  OUTBACK.forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
   drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
   items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
   const worldItems=cafeLink.items?.()||[];
@@ -2229,7 +2249,7 @@ function updateTarget(){
  targetKey=key;
  targetCard.classList.toggle('royal',enemy.k===3);
 
- targetCard.firstChild.textContent=types[enemy.k]+(enemy.k===3?' · '+['','I','II','III'][enemy.phase]:'');
+ targetCard.firstChild.textContent=(enemy.name||types[enemy.k])+(enemy.k===3?' · '+['','I','II','III'][enemy.phase]:'');
 
  targetCard.children[1].textContent=Math.ceil(enemy.hp)+' / '+enemy.max;
 
