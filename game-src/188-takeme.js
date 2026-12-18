@@ -42,7 +42,7 @@ if(TAKEME.on){
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
   function sync(){btn.textContent=TAKEME.path?'■ Stop':'🧭 Take me there';}
   (function mount(){const t=document.getElementById('mmT');if(!t){setTimeout(mount,800);return;}t.parentElement.insertBefore(btn,t.nextSibling);sync();})();
-  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path||running&&!overlay&&S.track==='bw_brew'&&brewGoal())show=true;if(btn.hidden===show)btn.hidden=!show;},600);
+  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path||running&&!overlay&&S.track==='story_adventurer'&&brewGoal())show=true;if(btn.hidden===show)btn.hidden=!show;},600);
   const _up=updatePlayer;updatePlayer=function(dt){
     if(TAKEME.path){const user=joyId!==null||['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k));
       if(user||overlay||!running){stop();return _up(dt);}

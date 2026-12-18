@@ -1,6 +1,6 @@
 // ---------- Adventurer / Brewmaster quest in the quest log (Paul, 17 Dec 2026: 'เพิ่ม take me there ให้ quest brewmaster ทั้งหมด และ track quest ได้') ----------
 // BW01 (part 039) had no entry in the quest log, so it could not be tracked and Take me there had nothing to aim at. This adds one quest,
-// 'bw_brew', to QUESTS() for the brew account only: one step per BW01 stage (done when the stage has passed). trackTarget('bw_brew')
+// 'story_adventurer', to QUESTS() for the brew account only: one step per BW01 stage (done when the stage has passed). trackTarget('story_adventurer')
 // finds the right tap point in the zone Kip is in (stationmaster, train, Ned, Mara, board) via the shared field objective.
 const BWQ_LIVE=!/[?&#]nobwquest\b/.test(location.search+location.hash);
 if(BWQ_LIVE)(()=>{
@@ -12,12 +12,13 @@ if(BWQ_LIVE)(()=>{
     /* stage s finishes step s for 0-3; stages 4-6 are the trial (beans), 7 hand in, 8 brew, 9 done */
     const fin=[1,2,3,4,7,8,9],steps=ST.map((t,i)=>[t,n>=fin[i]]);
     if(n>=4&&n<=6)steps[4][0]='Valley Bridge · Threadling · Bitter Bean '+(n-4)+'/3';
-    L.push({id:'bw_brew',title:'☕ Adventurer · first coffee after the journey',giver:'Mara · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Ned, then Mara at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
+    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Mara · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Ned, then Mara at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
     return L;};
   const _tt=trackTarget;
   trackTarget=function(id){
-    if(id!=='bw_brew')return _tt.apply(this,arguments);
+    if(id!=='story_adventurer')return _tt.apply(this,arguments);
     return mine()?brewGoal():null;
   };
+  setInterval(()=>{try{if(S&&S.track==='bw_brew')S.track='story_adventurer';}catch(e){}},2000);
   window.__BWQUEST={stage,mine};
 })();

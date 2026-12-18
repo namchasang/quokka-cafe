@@ -3345,7 +3345,7 @@ const BW01={
   step(from,to){
     if(!brewAllowed()||this.stage()!==from||to!==from+1)return false;
     const before=S.bw01;
-    const prev=S.track;S.track=to===9?null:"bw_brew";S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
+    const prev=S.track;S.track=to===9?null:"story_adventurer";S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
     save();
     if(readSlot(SLOT)?.bw01?.stage!==to){S.track=prev;S.bw01=before;toast('Save unavailable',3);return false}
     return true;
@@ -3360,7 +3360,7 @@ const BW01={
     if(!brewAllowed())return;
     const n=this.stage(),z=zoneOf(player.x),owner=S;
     if(n===9){hideOverlays();bagTab='bag';openBag();return}
-    if(n>0){S.track='bw_brew';save()}
+    if(n>0){S.track='story_adventurer';save()}
     if(n>=4&&n<=6){hideOverlays();TAKEME.start(brewGoal());return}
     const row=(name,note,act)=>{
       hideOverlays();
@@ -24425,7 +24425,7 @@ if(TAKEME.on){
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
   function sync(){btn.textContent=TAKEME.path?'■ Stop':'🧭 Take me there';}
   (function mount(){const t=document.getElementById('mmT');if(!t){setTimeout(mount,800);return;}t.parentElement.insertBefore(btn,t.nextSibling);sync();})();
-  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path||running&&!overlay&&S.track==='bw_brew'&&brewGoal())show=true;if(btn.hidden===show)btn.hidden=!show;},600);
+  setInterval(()=>{let show=false;try{const t=document.getElementById('mmT');show=running&&!overlay&&!VISIT&&t&&t.textContent&&!/^All quests done/.test(t.textContent)&&!!target();}catch(e){}if(TAKEME.path||running&&!overlay&&S.track==='story_adventurer'&&brewGoal())show=true;if(btn.hidden===show)btn.hidden=!show;},600);
   const _up=updatePlayer;updatePlayer=function(dt){
     if(TAKEME.path){const user=joyId!==null||['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k));
       if(user||overlay||!running){stop();return _up(dt);}
@@ -25822,7 +25822,7 @@ if(STMASTER_LIVE)(()=>{
 })();
 // ---------- Adventurer / Brewmaster quest in the quest log (Paul, 17 Dec 2026: 'เพิ่ม take me there ให้ quest brewmaster ทั้งหมด และ track quest ได้') ----------
 // BW01 (part 039) had no entry in the quest log, so it could not be tracked and Take me there had nothing to aim at. This adds one quest,
-// 'bw_brew', to QUESTS() for the brew account only: one step per BW01 stage (done when the stage has passed). trackTarget('bw_brew')
+// 'story_adventurer', to QUESTS() for the brew account only: one step per BW01 stage (done when the stage has passed). trackTarget('story_adventurer')
 // finds the right tap point in the zone Kip is in (stationmaster, train, Ned, Mara, board) via the shared field objective.
 const BWQ_LIVE=!/[?&#]nobwquest\b/.test(location.search+location.hash);
 if(BWQ_LIVE)(()=>{
@@ -25834,13 +25834,14 @@ if(BWQ_LIVE)(()=>{
     /* stage s finishes step s for 0-3; stages 4-6 are the trial (beans), 7 hand in, 8 brew, 9 done */
     const fin=[1,2,3,4,7,8,9],steps=ST.map((t,i)=>[t,n>=fin[i]]);
     if(n>=4&&n<=6)steps[4][0]='Valley Bridge · Threadling · Bitter Bean '+(n-4)+'/3';
-    L.push({id:'bw_brew',title:'☕ Adventurer · first coffee after the journey',giver:'Mara · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Ned, then Mara at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
+    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Mara · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Ned, then Mara at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
     return L;};
   const _tt=trackTarget;
   trackTarget=function(id){
-    if(id!=='bw_brew')return _tt.apply(this,arguments);
+    if(id!=='story_adventurer')return _tt.apply(this,arguments);
     return mine()?brewGoal():null;
   };
+  setInterval(()=>{try{if(S&&S.track==='bw_brew')S.track='story_adventurer';}catch(e){}},2000);
   window.__BWQUEST={stage,mine};
 })();
 // ---------- Quokka Farm: the garden as its own sub-map (Look Lab ?farm; Paul, 12 Dec 2026) ----------

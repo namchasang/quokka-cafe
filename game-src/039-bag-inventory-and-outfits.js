@@ -31,7 +31,7 @@ const BW01={
   step(from,to){
     if(!brewAllowed()||this.stage()!==from||to!==from+1)return false;
     const before=S.bw01;
-    const prev=S.track;S.track=to===9?null:"bw_brew";S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
+    const prev=S.track;S.track=to===9?null:"story_adventurer";S.bw01={stage:to,beans:to>=5&&to<=7?to-4:0,flatWhite:to===9};
     save();
     if(readSlot(SLOT)?.bw01?.stage!==to){S.track=prev;S.bw01=before;toast('Save unavailable',3);return false}
     return true;
@@ -46,7 +46,7 @@ const BW01={
     if(!brewAllowed())return;
     const n=this.stage(),z=zoneOf(player.x),owner=S;
     if(n===9){hideOverlays();bagTab='bag';openBag();return}
-    if(n>0){S.track='bw_brew';save()}
+    if(n>0){S.track='story_adventurer';save()}
     if(n>=4&&n<=6){hideOverlays();TAKEME.start(brewGoal());return}
     const row=(name,note,act)=>{
       hideOverlays();
