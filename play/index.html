@@ -3545,9 +3545,7 @@ async function mountField(z,trial,only=false){
           const n=o=>Object.keys(o||{}).length;
           return [
             {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
-            {name:'Fisher',icon:'fish',lv:n(S.fdex),cur:n(S.fdex),max:FISH.length,unit:'fish',cap:n(S.fdex)>=FISH.length},
-            {name:'Carpenter',icon:'wood',lv:n(S.tt?.done),cur:n(S.tt?.done),max:15,unit:'pieces',cap:n(S.tt?.done)>=15},
-            {name:'Camper',icon:'camp',lv:Object.values(S.campfun||{}).filter(Boolean).length,cur:Object.values(S.campfun||{}).filter(Boolean).length,max:6,unit:'activities'}
+            ...(typeof JOBXP!=='undefined'?JOBXP.rows():[]).map(r=>({name:r.name,icon:r.icon,lv:r.lv,cur:r.cur,max:r.max,unit:r.unit,cap:r.cap}))
           ]},
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
@@ -31275,7 +31273,7 @@ if(TIMBER.on)(()=>{try{
       if(best&&bd<.075){best.res=1;hits++;flash('hit');try{sfx&&sfx('pop');}catch(e){}}else if(best&&bd<.2){best.res=0;miss++;flash('miss');}};
     const key=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();tap();}};addEventListener('keydown',key,true);el.querySelector('#ttgo').onclick=tap;tr.onclick=tap;
     function finish(){live=false;removeEventListener('keydown',key,true);const ok=hits>=(o.need||Math.ceil(N*.66));st.style.color='#3a2a1e';st.textContent=ok?(o.win||'Done!')+' ('+hits+'/'+N+')':'Not quite ('+hits+'/'+N+'). Try again?';
-      const b=el.querySelector('#ttgo');b.textContent=ok?'OK':'Try again';b.onclick=()=>{el.remove();overlay=prev||null;if(ok)cb&&cb(hits,N);else beat(o,cb);};
+      const b=el.querySelector('#ttgo');b.textContent=ok?'OK':'Try again';b.onclick=()=>{el.remove();overlay=prev||null;if(ok){try{window.JOBXP&&JOBXP.add('wood',3);}catch(e){}cb&&cb(hits,N);}else beat(o,cb);};
       if(!ok){const c=document.createElement('button');c.textContent='Later';c.style.cssText='margin:10px 0 0 8px;font:600 15px inherit;padding:10px 18px;border-radius:12px;border:2px solid #7a4e2a;background:#f4ead8;color:#3a2a1e';c.onclick=()=>{el.remove();overlay=prev||null;};b.after(c);}}
     TIMBER.mg={tap,notes,el};requestAnimationFrame(draw);}
   TIMBER.beat=beat;
@@ -31283,11 +31281,11 @@ if(TIMBER.on)(()=>{try{
   /* ======================= work: chop, saw, build ======================= */
   const TTT=TT;
   function chopAt(i){const t=TT();if(t.chop[i]===RD()){say1('Kip','I’ve chopped this one today. The forest needs a rest, Master Alder says.');return;}
-    beat({icon:'🪓',title:'Chop a log',hint:'Tap when the axe reaches the ring.',n:4,need:3,gap:1,speed:.32,hitText:'Thunk!',win:'Timber!'},()=>{t.chop[i]=RD();t.logs=(t.logs||0)+1;save();toast('🪵 +1 log ('+t.logs+')',2.2);daily('chop');});}
+    beat({icon:'🪓',title:'Chop a log',hint:'Tap when the axe reaches the ring.',n:4,need:3,gap:1,speed:.32,hitText:'Thunk!',win:'Timber!'},()=>{t.chop[i]=RD();t.logs=(t.logs||0)+1;try{JOBXP.add('wood',4);}catch(e){}save();toast('🪵 +1 log ('+t.logs+')',2.2);daily('chop');});}
   function sawmill(){const t=TT();if(!(t.logs>0)){say1('Chip','No logs, no planks! Chop one at a fir with a ribbon round it, then bring it here. The wheel does the hard work.');return;}
-    beat({icon:'🪚',title:'Saw planks',hint:'Feed the log: tap on each beat of the saw.',n:6,need:4,gap:.7,speed:.36,hitText:'Zzzip!',win:'Three planks'},()=>{t.logs--;t.planks=(t.planks||0)+3;save();toast('🪵 −1 log · +3 planks ('+t.planks+')',2.4);daily('saw');});}
+    beat({icon:'🪚',title:'Saw planks',hint:'Feed the log: tap on each beat of the saw.',n:6,need:4,gap:.7,speed:.36,hitText:'Zzzip!',win:'Three planks'},()=>{t.logs--;t.planks=(t.planks||0)+3;try{JOBXP.add('wood',6);}catch(e){}save();toast('🪵 −1 log · +3 planks ('+t.planks+')',2.4);daily('saw');});}
   const usePlanks=(n)=>{const t=TT();if((t.planks||0)<n){say1('Master Alder','That takes '+n+' planks, Kip. You have '+(t.planks||0)+'. The sawmill down by the lake turns logs into planks.');return false;}t.planks-=n;save();return true;};
-  function giveDeco(k,name){S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[k]=(S.cafeInv[k]||0)+1;try{save();}catch(e){}
+  function giveDeco(k,name){try{if(!(S.cafeOwn&&S.cafeOwn[k]))JOBXP.add('wood',40);}catch(e){}S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[k]=(S.cafeInv[k]||0)+1;try{save();}catch(e){}
     toast('🪑 '+name+' · in your storage (Quokka Shed → Decorate → Stored)',4.2);}
   TIMBER.giveDeco=giveDeco;
 
@@ -31407,7 +31405,7 @@ if(TIMBER.on)(()=>{try{
   function daily(k){const o=order();if(!o.took||o.paid)return;const O=ORDERS[o.i];if(O.k!==k)return;o.c++;save();if(o.c>=O.n)toast('📋 Order done! Collect your pay at the order board',3);}
   function board(){const o=order(),O=ORDERS[o.i];if(o.paid){say1('Order board','Today’s order is done. New orders go up every morning.');return;}
     if(!o.took){o.took=1;save();say([{who:'Order board',text:'Today: '+O.text+'. Pay: '+rw(O.pay)+' coins and '+O.pl+' planks.'},{who:'Kip',text:'I’ll take it!'}]);return;}
-    if(o.c>=O.n){o.paid=1;TT().planks=(TT().planks||0)+O.pl;pay(rw(O.pay),'Woodwork Hall order');save();return;}say1('Order board',O.text+' ('+o.c+'/'+O.n+').');}
+    if(o.c>=O.n){o.paid=1;try{JOBXP.add('wood',12);}catch(e){}TT().planks=(TT().planks||0)+O.pl;pay(rw(O.pay),'Woodwork Hall order');save();return;}say1('Order board',O.text+' ('+o.c+'/'+O.n+').');}
   TIMBER.order=order;
 
   /* ======================= talk ======================= */
@@ -32598,6 +32596,43 @@ if(CAMPER.on)(()=>{try{
       const r=CK.root,b=CK.PARTS&&CK.PARTS.bbq;if(!b)return T;const sc=r.scale.x,bx=r.position.x+b.position.x*sc,bz=r.position.z+b.position.z*sc,p=freeNear(bx,bz+1.4);
       T.push({x:p[0],z:p[1],r:2,label:'🔥 Camp barbecue · grill some food',act:grill});}catch(e){console.warn('campbbq',e);}return T;};
 })();
+// ---------- Leisure job levels: Fisher, Carpenter, Camper (Paul, 19 Dec 2026: 'สร้างระบบ level ของ fisher, carpenter, camper') ----------
+// One XP table `S.jobs` {fish, wood, camp, seen}. Level 1-20, `need(lv)` XP to go from lv to lv+1.
+// Fisher: every catch (rarity and first-of-a-kind bonus). Carpenter: Timber Town work (calls JOBXP.add('wood',n) from part 188-timbertown).
+// Camper: every Serpentine camp activity counted from `S.campfun` / `S.campBbq` (a 2 s check, so no camp code is touched).
+// Old saves start with XP worked out from what they already did. The Battle Journal's Job tab reads JOBXP.rows(). ?nojobxp = off.
+const JOBXP=(()=>{
+  const MAX=20,NAMES={fish:'Fisher',wood:'Carpenter',camp:'Camper'},ICON={fish:'🎣',wood:'🪵',camp:'🏕️'};
+  const need=lv=>30+15*(lv-1);
+  const J=()=>{const s=S.jobs;if(!s||typeof s!=='object'){S.jobs={fish:null,wood:null,camp:null,seen:{}};}return S.jobs;};
+  const n=o=>Object.values(o||{}).filter(Boolean).length;
+  const campRaw=()=>{const c=S.campfun||{};return {swims:c.swims||0,raids:c.raids||0,golden:c.golden||0,wishes:c.wishes||0,bbq:(S.campBbqTotal||0)};};
+  const campXp=r=>r.swims*8+r.raids*15+r.golden*10+r.wishes*3+r.bbq*6;
+  function seed(k){/* XP from what the player already did */
+    try{if(k==='fish')return Object.values(S.fdex||{}).reduce((a,b)=>a+(b|0)*4,0);
+      if(k==='wood')return n(S.tt&&S.tt.done)*40;
+      if(k==='camp'){const r=campRaw();S.jobs.seen=Object.assign(S.jobs.seen||{},r);return campXp(r);}}catch(e){}
+    return 0;}
+  function xp(k){const j=J();if(j[k]==null)j[k]=seed(k);return j[k];}
+  function lvOf(total){let lv=1,t=total;while(lv<MAX&&t>=need(lv)){t-=need(lv);lv++;}return {lv,cur:lv>=MAX?need(MAX-1):t,max:lv>=MAX?need(MAX-1):need(lv),cap:lv>=MAX};}
+  function add(k,amount,quiet){if(!NAMES[k]||!(amount>0))return;const before=lvOf(xp(k)).lv;S.jobs[k]+=amount;const after=lvOf(S.jobs[k]).lv;
+    if(after>before&&!quiet){try{toast(ICON[k]+' '+NAMES[k]+' level '+after+'!',3.2);}catch(e){}}}
+  function tickCamp(){try{if(typeof S==='undefined'||!S||!S.inv)return;const j=J();const had=j.seen&&Object.keys(j.seen).length;
+    if(j.camp==null){xp('camp');return;}
+    const r=campRaw(),s=j.seen=j.seen||{};let gain=0;
+    gain+=Math.max(0,r.swims-(s.swims||0))*8+Math.max(0,r.raids-(s.raids||0))*15+Math.max(0,r.golden-(s.golden||0))*10+Math.max(0,r.wishes-(s.wishes||0))*3;
+    const b=S.campBbq;if(b&&b.d===(typeof RDAY==='function'?RDAY():b.d)){const last=s.bbqDay===b.d?(s.bbqN||0):0;if(b.n>last){S.campBbqTotal=(S.campBbqTotal||0)+(b.n-last);gain+=(b.n-last)*6;}s.bbqDay=b.d;s.bbqN=b.n;}
+    r.bbq=S.campBbqTotal||0;Object.assign(s,{swims:r.swims,raids:r.raids,golden:r.golden,wishes:r.wishes,bbq:r.bbq});
+    if(gain>0)add('camp',gain);}catch(e){}}
+  function rows(){const out=[];for(const k of ['fish','wood','camp']){const t=xp(k),L=lvOf(t);out.push({key:k,name:NAMES[k],icon:k,lv:L.lv,cur:L.cur,max:L.max,unit:'XP',cap:L.cap});}return out;}
+  if(!/[?&#]nojobxp\b/.test(location.search+location.hash)){
+    /* Fisher: each catch */
+    try{const _ef=endFishing;endFishing=function(ok){const g=fishG,seenBefore=g&&g.f&&S.fdex?(S.fdex[g.f.id]||0):0;const r=_ef.apply(this,arguments);
+      try{if(ok&&g&&g.f){const f=g.f;const base=f.junk?1:[0,3,5,8,12,16][Math.min(5,f.r|0)]||3;add('fish',base+(!f.junk&&!seenBefore?10:0));}}catch(e){}return r;};}catch(e){console.warn('jobxp fish',e);}
+    setInterval(tickCamp,2000);}
+  return {MAX,need,xp,add,lvOf,rows,tickCamp,NAMES};
+})();
+window.JOBXP=JOBXP;
 // ---------- Kookaburra families in the Serpentine trees (Paul, 14 Dec 2026: 'อยากเพิ่มนก kookaburra ให้เกาะตามต้นไม้เป็นครอบครัว และส่งเสียงร้องตอนเช้า') ----------
 // Two families of 3-5 laughing kookaburras per Serpentine map (srp camp, sjar Jarrah Forest, srps Park Entrance, sdam Dam Lookout, sscarp Scarp
 // Lookout), each sitting in a row on a low dead limb (about 3 units up) that reaches out from a real tree's trunk past its crown's edge towards

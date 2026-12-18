@@ -231,9 +231,7 @@ async function mountField(z,trial,only=false){
           const n=o=>Object.keys(o||{}).length;
           return [
             {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
-            {name:'Fisher',icon:'fish',lv:n(S.fdex),cur:n(S.fdex),max:FISH.length,unit:'fish',cap:n(S.fdex)>=FISH.length},
-            {name:'Carpenter',icon:'wood',lv:n(S.tt?.done),cur:n(S.tt?.done),max:15,unit:'pieces',cap:n(S.tt?.done)>=15},
-            {name:'Camper',icon:'camp',lv:Object.values(S.campfun||{}).filter(Boolean).length,cur:Object.values(S.campfun||{}).filter(Boolean).length,max:6,unit:'activities'}
+            ...(typeof JOBXP!=='undefined'?JOBXP.rows():[]).map(r=>({name:r.name,icon:r.icon,lv:r.lv,cur:r.cur,max:r.max,unit:r.unit,cap:r.cap}))
           ]},
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});

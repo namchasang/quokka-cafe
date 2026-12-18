@@ -288,7 +288,7 @@ if(TIMBER.on)(()=>{try{
       if(best&&bd<.075){best.res=1;hits++;flash('hit');try{sfx&&sfx('pop');}catch(e){}}else if(best&&bd<.2){best.res=0;miss++;flash('miss');}};
     const key=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();tap();}};addEventListener('keydown',key,true);el.querySelector('#ttgo').onclick=tap;tr.onclick=tap;
     function finish(){live=false;removeEventListener('keydown',key,true);const ok=hits>=(o.need||Math.ceil(N*.66));st.style.color='#3a2a1e';st.textContent=ok?(o.win||'Done!')+' ('+hits+'/'+N+')':'Not quite ('+hits+'/'+N+'). Try again?';
-      const b=el.querySelector('#ttgo');b.textContent=ok?'OK':'Try again';b.onclick=()=>{el.remove();overlay=prev||null;if(ok)cb&&cb(hits,N);else beat(o,cb);};
+      const b=el.querySelector('#ttgo');b.textContent=ok?'OK':'Try again';b.onclick=()=>{el.remove();overlay=prev||null;if(ok){try{window.JOBXP&&JOBXP.add('wood',3);}catch(e){}cb&&cb(hits,N);}else beat(o,cb);};
       if(!ok){const c=document.createElement('button');c.textContent='Later';c.style.cssText='margin:10px 0 0 8px;font:600 15px inherit;padding:10px 18px;border-radius:12px;border:2px solid #7a4e2a;background:#f4ead8;color:#3a2a1e';c.onclick=()=>{el.remove();overlay=prev||null;};b.after(c);}}
     TIMBER.mg={tap,notes,el};requestAnimationFrame(draw);}
   TIMBER.beat=beat;
@@ -296,11 +296,11 @@ if(TIMBER.on)(()=>{try{
   /* ======================= work: chop, saw, build ======================= */
   const TTT=TT;
   function chopAt(i){const t=TT();if(t.chop[i]===RD()){say1('Kip','I’ve chopped this one today. The forest needs a rest, Master Alder says.');return;}
-    beat({icon:'🪓',title:'Chop a log',hint:'Tap when the axe reaches the ring.',n:4,need:3,gap:1,speed:.32,hitText:'Thunk!',win:'Timber!'},()=>{t.chop[i]=RD();t.logs=(t.logs||0)+1;save();toast('🪵 +1 log ('+t.logs+')',2.2);daily('chop');});}
+    beat({icon:'🪓',title:'Chop a log',hint:'Tap when the axe reaches the ring.',n:4,need:3,gap:1,speed:.32,hitText:'Thunk!',win:'Timber!'},()=>{t.chop[i]=RD();t.logs=(t.logs||0)+1;try{JOBXP.add('wood',4);}catch(e){}save();toast('🪵 +1 log ('+t.logs+')',2.2);daily('chop');});}
   function sawmill(){const t=TT();if(!(t.logs>0)){say1('Chip','No logs, no planks! Chop one at a fir with a ribbon round it, then bring it here. The wheel does the hard work.');return;}
-    beat({icon:'🪚',title:'Saw planks',hint:'Feed the log: tap on each beat of the saw.',n:6,need:4,gap:.7,speed:.36,hitText:'Zzzip!',win:'Three planks'},()=>{t.logs--;t.planks=(t.planks||0)+3;save();toast('🪵 −1 log · +3 planks ('+t.planks+')',2.4);daily('saw');});}
+    beat({icon:'🪚',title:'Saw planks',hint:'Feed the log: tap on each beat of the saw.',n:6,need:4,gap:.7,speed:.36,hitText:'Zzzip!',win:'Three planks'},()=>{t.logs--;t.planks=(t.planks||0)+3;try{JOBXP.add('wood',6);}catch(e){}save();toast('🪵 −1 log · +3 planks ('+t.planks+')',2.4);daily('saw');});}
   const usePlanks=(n)=>{const t=TT();if((t.planks||0)<n){say1('Master Alder','That takes '+n+' planks, Kip. You have '+(t.planks||0)+'. The sawmill down by the lake turns logs into planks.');return false;}t.planks-=n;save();return true;};
-  function giveDeco(k,name){S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[k]=(S.cafeInv[k]||0)+1;try{save();}catch(e){}
+  function giveDeco(k,name){try{if(!(S.cafeOwn&&S.cafeOwn[k]))JOBXP.add('wood',40);}catch(e){}S.cafeOwn=S.cafeOwn||{};S.cafeOwn[k]=1;S.cafeInv=S.cafeInv||{};S.cafeInv[k]=(S.cafeInv[k]||0)+1;try{save();}catch(e){}
     toast('🪑 '+name+' · in your storage (Quokka Shed → Decorate → Stored)',4.2);}
   TIMBER.giveDeco=giveDeco;
 
@@ -420,7 +420,7 @@ if(TIMBER.on)(()=>{try{
   function daily(k){const o=order();if(!o.took||o.paid)return;const O=ORDERS[o.i];if(O.k!==k)return;o.c++;save();if(o.c>=O.n)toast('📋 Order done! Collect your pay at the order board',3);}
   function board(){const o=order(),O=ORDERS[o.i];if(o.paid){say1('Order board','Today’s order is done. New orders go up every morning.');return;}
     if(!o.took){o.took=1;save();say([{who:'Order board',text:'Today: '+O.text+'. Pay: '+rw(O.pay)+' coins and '+O.pl+' planks.'},{who:'Kip',text:'I’ll take it!'}]);return;}
-    if(o.c>=O.n){o.paid=1;TT().planks=(TT().planks||0)+O.pl;pay(rw(O.pay),'Woodwork Hall order');save();return;}say1('Order board',O.text+' ('+o.c+'/'+O.n+').');}
+    if(o.c>=O.n){o.paid=1;try{JOBXP.add('wood',12);}catch(e){}TT().planks=(TT().planks||0)+O.pl;pay(rw(O.pay),'Woodwork Hall order');save();return;}say1('Order board',O.text+' ('+o.c+'/'+O.n+').');}
   TIMBER.order=order;
 
   /* ======================= talk ======================= */
