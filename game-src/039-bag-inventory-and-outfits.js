@@ -19,7 +19,9 @@ function drawOutfit(P,o){if(!o)return;const S3=c=>{const h=hex(c);return[shade(h
 function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron.green).col;const F=[0,1,2].map(s=>kip32(s,col,null,o)).concat([0,1,2].map(s=>kipFB(0,s,col,null,o)),[0,1,2].map(s=>kipFB(1,s,col,null,o)));F.forEach(c=>c.__toon={k:'quokka',apron:col,kip:1,o});return F;}
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
-function openBag(){if(!running||overlay)return;if(brewSession?.openJob())return;bagTab='bag';renderBag();showOverlay('bag');}
+function openBag(){if(!running||overlay)return;if(brewSession?.openJob())return;
+  if(!brewSession&&brewAllowed()&&BW01.unlocked()){brewRetry=0;brewField(zoneOf(player.x));let n=0;const t=setInterval(()=>{if(overlay||++n>40)return clearInterval(t);if(brewSession?.openJob())clearInterval(t)},250);return}
+ bagTab='bag';renderBag();showOverlay('bag');}
 function brewAllowed(){
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
     AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
@@ -130,19 +132,23 @@ function brewTravel(q){
 let brewSession=null,brewRetry=0;
 const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub']);
 function brewField(z){
-  if(brewSession&&!brewSession.valid())brewSession.leave();
-  if(brewSession||!battleZones.has(z)||!TRIPS[z]?.built||performance.now()<brewRetry||!brewAllowed())return;
+  const battle=battleZones.has(z)&&!!TRIPS[z]?.built;
+  if(brewSession&&(!brewSession.valid()||(brewSession.only&&battle&&z!=='fernpub')))brewSession.leave();
+  if(brewSession||performance.now()<brewRetry||!brewAllowed())return;
+  // Battle Journal on every map (Paul, 19 Dec 2026): outside the battle maps only the journal is mounted.
+  if(!battle){if(BW01.unlocked())mountField(z,false,true);return}
   const trial=BW01.stage()>=4&&BW01.stage()<=6&&z==='tgorge';
   if(trial||BW01.unlocked())mountField(z,trial)
 }
-async function mountField(z,trial){
+async function mountField(z,trial,only=false){
   const startStage=BW01.stage(),keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
   const host=document.createElement('div'),abort=new AbortController(),{signal}=abort;
-  const owner=S,slot=SLOT,user=AUTH.user,T=TRIPS[z],group=new THREE.Group();
+  const owner=S,slot=SLOT,user=AUTH.user,group=new THREE.Group();
+  const T=only?{G:new THREE.Group(),K:{h:()=>0,walk:()=>true,x1:-50,x2:50,z1:-50,z2:50}}:TRIPS[z];
   const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
-  const valid=()=>current()&&zoneOf(player.x)===z&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
+  const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
   let game;
-  brewSession={valid,leave,hud:()=>valid()?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
+  brewSession={only,valid,leave,hud:()=>valid()?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
@@ -185,14 +191,14 @@ async function mountField(z,trial){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=couture1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=book1',document.baseURI).href)]);
     if(!valid())return leave();
     if(gm!==true)throw Error('GM verification required');
     balance=resources();
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:z==='fernpub',
+    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||z==='fernpub',
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       onFoot(inCombat){
         document.body.classList.toggle('combatOnFoot',inCombat);
@@ -221,6 +227,14 @@ async function mountField(z,trial){
           ...Object.entries(S.fos||{}).filter(([key,count])=>count>0&&FOSSILS.some(item=>item.id===key)).map(([key,count])=>({id:'fossil-'+key,name:FOSSILS.find(item=>item.id===key).name,count,note:'Fossil collection',type:'World items',tile:15})),
           ...Object.entries(S.bugs||{}).filter(([key,count])=>count>0&&BUGS.some(item=>item.id===key)).map(([key,count])=>({id:'bug-'+key,name:BUGS.find(item=>item.id===key).name,count,note:'Bug collection',type:'World items',tile:9}))
         ],
+        jobs:()=>{
+          const n=o=>Object.keys(o||{}).length;
+          return [
+            {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
+            {name:'Fisher',icon:'fish',lv:n(S.fdex),cur:n(S.fdex),max:FISH.length,unit:'fish',cap:n(S.fdex)>=FISH.length},
+            {name:'Carpenter',icon:'wood',lv:n(S.tt?.done),cur:n(S.tt?.done),max:15,unit:'pieces',cap:n(S.tt?.done)>=15},
+            {name:'Camper',icon:'camp',lv:Object.values(S.campfun||{}).filter(Boolean).length,cur:Object.values(S.campfun||{}).filter(Boolean).length,max:6,unit:'activities'}
+          ]},
         write:store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
 

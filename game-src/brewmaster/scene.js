@@ -1,5 +1,6 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,buildOutback} from "./outback.js";
+import {bookCss} from "./journal-book.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -11,6 +12,7 @@ export function mount(host,THREE,signal,cafeLink){
  const body=shadow.querySelector('.brewRoot');
  const journalStyle=globalThis.document.createElement('style');
  journalStyle.textContent=journalCss;shadow.append(journalStyle);
+ const bookStyle=globalThis.document.createElement('style');bookStyle.textContent=bookCss;shadow.append(bookStyle);
  const document={body,createElement:tag=>globalThis.document.createElement(tag),getElementById:id=>shadow.getElementById(id)};
  const requestAnimationFrame=cb=>globalThis.requestAnimationFrame(t=>{if(!signal.aborted)cb(t)});
  const listen=(key,fn)=>globalThis.addEventListener(key,fn,{capture:key!=='blur',signal});
@@ -1684,7 +1686,7 @@ function createBrewmaster(){
 
 // ui/journal.js
  panel.innerHTML=`
- <header><span>Battle Journal</span><nav id="pages"></nav><button id="done" aria-label="Close">×</button></header>
+ <header><span>Battle Journal</span><nav id="pages"></nav><button id="done" aria-label="Close">×</button></header><i id="ribbon" aria-hidden="true"></i>
  <main><section id="gear"></section><aside><div><small>VALLEY BRIDGE</small><h2>Kip</h2><div id="rank"></div></div><div id="model"></div><div>Brewmaster<small>Ranged · 15 m</small><small>Drag to rotate</small></div></aside><section id="sheet"></section></main>
  <footer><small id="saveState"></small><button class="primary" id="returnGame">Back to game</button></footer>`;
 
@@ -1793,7 +1795,7 @@ function createBrewmaster(){
   const scale=1.78/Math.max(.1,bounds.max.y-bounds.min.y);
   actor.root.scale.setScalar(scale);
   actor.root.position.y=.075-bounds.min.y*scale;
-  const base=new T.Mesh(new T.CylinderGeometry(1,1.07,.17,80),new T.MeshStandardMaterial({color:0x3e221c,roughness:.48,metalness:.22}));
+  const base=new T.Mesh(new T.CylinderGeometry(1,1.07,.17,80),new T.MeshStandardMaterial({color:0x8a5a28,roughness:.38,metalness:.5}));
   base.position.y=-.025;
   turntable.add(base);
   const gold=new T.MeshStandardMaterial({color:0xeab55b,emissive:0x824009,emissiveIntensity:.35,metalness:.46,roughness:.4});
@@ -1952,6 +1954,34 @@ function paintAttack(){
   $('inventory-details').innerHTML=selected?`<h3>Item Details</h3><div class="item-feature">${itemArtwork(selected.tile)}<div><small>${selected.type}</small><h4>${escape(selected.name)}</h4><span>In bag · ${selected.count}</span></div></div>
    <p>${escape(selected.note)}</p>${selected.meter?`<div class="inventory-use"><small>${selected.meter}</small><button class="primary" data-tonic="${selected.id}" ${selected.count&&selected.ready?'':'disabled'}>Use</button></div>`:''}`:'<h3>Item Details</h3><p>Select an item to see its details.</p>';
  }
+ const jobIcons={
+  brew:'<svg viewBox="0 0 48 48"><path d="M10 16h22v12a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9z" fill="#f6e3b4" stroke="#5a3414" stroke-width="2.6"/><path d="M32 19h4a4 4 0 0 1 0 9h-4" fill="none" stroke="#5a3414" stroke-width="2.6"/><path d="M16 9c-2 3 2 4 0 7M23 9c-2 3 2 4 0 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  guard:'<svg viewBox="0 0 48 48"><path d="M24 6l15 5v12c0 10-7 16-15 19-8-3-15-9-15-19V11z" fill="#d7e6f5" stroke="#2a4a78" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 6v36" stroke="#2a4a78" stroke-width="2"/></svg>',
+  range:'<svg viewBox="0 0 48 48"><path d="M12 8c14 4 22 14 24 32" fill="none" stroke="#f3e2b4" stroke-width="3.4" stroke-linecap="round"/><path d="M12 8L36 40" stroke="#5a3414" stroke-width="1.8"/><path d="M20 28l16-16m0 0h-8m8 0v8" fill="none" stroke="#e8f2d0" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  tide:'<svg viewBox="0 0 48 48"><path d="M6 28c4-6 8-6 12 0s8 6 12 0 8-6 12 0M6 38c4-6 8-6 12 0s8 6 12 0 8-6 12 0" fill="none" stroke="#e9fbff" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="14" r="6" fill="#bfeaff" stroke="#fff" stroke-width="2"/></svg>',
+  cafe:'<svg viewBox="0 0 48 48"><path d="M8 20h28v10a10 10 0 0 1-10 10h-8A10 10 0 0 1 8 30z" fill="#fff4dc" stroke="#5a3414" stroke-width="2.6"/><path d="M36 22h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#5a3414" stroke-width="2.6"/><ellipse cx="22" cy="20" rx="14" ry="3" fill="#a55a2a"/></svg>',
+  fish:'<svg viewBox="0 0 48 48"><path d="M5 24c8-10 20-10 30 0-10 10-22 10-30 0z" fill="#e9fbff" stroke="#14516b" stroke-width="2.6" stroke-linejoin="round"/><path d="M35 24l8-8v16z" fill="#e9fbff" stroke="#14516b" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="22" r="2" fill="#14516b"/></svg>',
+  wood:'<svg viewBox="0 0 48 48"><path d="M8 38L28 18" stroke="#6a3b17" stroke-width="5" stroke-linecap="round"/><path d="M24 10l12 12-5 5-12-12z" fill="#d9dde2" stroke="#4a5360" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  camp:'<svg viewBox="0 0 48 48"><path d="M24 6c3 8 11 12 11 22a11 11 0 0 1-22 0c0-5 3-7 5-11 1 3 3 4 4 5 1-5 0-10 2-16z" fill="#ffd36a" stroke="#a5381c" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 42h24M16 38l16 6M32 38l-16 6" stroke="#6a3b17" stroke-width="3" stroke-linecap="round"/></svg>'};
+ function jobRow(r){
+  const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const pct=r.locked?0:r.max?Math.max(0,Math.min(100,r.cur/r.max*100)):100;
+  const right=r.locked?'Not unlocked yet':r.cap?'MAX':r.cur+' / '+r.max+(r.unit?' '+r.unit:'');
+  return `<div class="job-row ${r.locked?'locked':''}"><i class="job-ic" style="--c:${r.color}">${jobIcons[r.icon]||''}</i><div><div class="line"><span>${escape(r.name)}</span>${r.lv!=null&&!r.locked?`<small>Lv. ${r.lv}</small>`:''}<em>${right}</em></div><div class="meter"><div style="width:${pct}%;background:${r.bar}"></div></div></div></div>`;
+ }
+ function renderJobs(){
+  const adventurer=[
+   {name:'Brewmaster',icon:'brew',color:'#d9772b',bar:'#ee9563',lv:data.lv,cur:data.xp,max:need(),unit:'XP',cap:data.lv>=50},
+   {name:'Guardian',icon:'guard',color:'#3d6fb3',bar:'#5aa7d4',locked:true},
+   {name:'Ranger',icon:'range',color:'#4f8f3f',bar:'#69bb85',locked:true},
+   {name:'Tide Mage',icon:'tide',color:'#2f8fc4',bar:'#5aa7d4',locked:true}
+  ];
+  const palette={cafe:['#b5532f','#d9724a'],fish:['#2f86b8','#5aa7d4'],wood:['#b9852e','#e0b24a'],camp:['#4f8f3f','#8cc063']};
+  let leisure=[];
+  try{leisure=(cafeLink.jobs?.()||[]).map(r=>({...r,color:palette[r.icon]?.[0]||'#8a5a2c',bar:palette[r.icon]?.[1]||'#d9a43c'}))}catch(e){leisure=[]}
+  if(!leisure.length)leisure=['Café Owner','Fisher','Carpenter','Camper'].map((name,i)=>({name,icon:['cafe','fish','wood','camp'][i],color:palette[['cafe','fish','wood','camp'][i]][0],bar:'#d9a43c',locked:true}));
+  $('sheet').innerHTML=`<div class="job-layout"><section class="job-col"><h3>Adventurer</h3>${adventurer.map(jobRow).join('')}</section><section class="job-col"><h3>Leisure</h3>${leisure.map(jobRow).join('')}</section></div>`;
+ }
  function renderInventory(){
   $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
    <input id="inventory-search" type="search" placeholder="Search items…" aria-label="Search items">
@@ -1976,13 +2006,14 @@ function paintAttack(){
   panel.classList.toggle("equipment",page===0);
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
-  panel.classList.toggle('inventory-page',page===3);
-  $('pages').innerHTML=['Job Gear','Skill Tree','Auto Combat','Inventory'].map((t,i)=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
+  panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);
+  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
   const slots=(a,kind)=>`<div class="row">${a.map((n,i)=>`<button data-${kind}="${i}" class="node slot ${swap===i?'picked':''} ${kind==='priority'&&!s.enabled[n]?'dim':''}">${icon(n)}${i+1} · ${specs[n][0]}</button>`).join('')}</div>`;
   if(page===3){renderInventory();return}
+  if(page===4){renderJobs();return}
   if(page===0){equipment()
   }else if(page===1){
    let n=chosen,m=specs[n];
