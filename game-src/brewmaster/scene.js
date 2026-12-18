@@ -598,7 +598,7 @@ function wound(e){
  if(inv>0||e.struck||ended)return;
  e.struck=true;
  const loss=incoming(e);
- hp=Math.max(0,hp-loss);combatMotion.hurt(e.p.x<p.x?-1:1);inv=boost(3)?.55:.8;popup(p,'−'+loss,'#ff9489');
+ hp=Math.max(0,hp-loss);combatMotion.hurt(e.p.x<p.x?-1:1);inv=boost(3)?.55:.8;dmgPop(p,loss,{hurt:1});
  if(!hp)finish(false)
 }
 function beginMove(e,d){
@@ -837,6 +837,12 @@ function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
 $('modal').hidden=true;setAuto(false)}
+function dmgFont(){if(document.getElementById('qcNumFont'))return;const st=document.createElement('style');st.id='qcNumFont';st.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";document.head.append(st)}
+const STAR=(()=>{const a=[];for(let i=0;i<24;i++){const r=i%2?58:100,t=i/24*6.2832;a.push((50+r*.5*Math.cos(t)).toFixed(1)+'% '+(50+r*.5*Math.sin(t)).toFixed(1)+'%')}return 'polygon('+a.join(',')+')'})();
+function dmgPop(q,amount,o={}){dmgFont();const el=tag();el.className='dmg'+(o.crit?' crit':'')+(o.heal?' heal':'')+(o.hurt?' hurt':'');
+ const txt=(o.heal?'+':o.hurt?'−':'')+Math.round(amount).toLocaleString('en-US');
+ el.innerHTML=(o.crit?'<span class="burst" style="clip-path:'+STAR+'"></span>':'')+'<span class="in"><span class="n" data-t="'+txt+'">'+txt+'</span>'+(o.hurt?'':'<span class="sp s1">✦</span><span class="sp s2">✦</span><span class="sp s3">✦</span>')+(o.crit?'<span class="lb" data-t="CRIT!">CRIT!</span>':'')+'</span>';
+ const a={el,q:q.clone(),t:o.crit?1.05:.88};texts.push(a);return a}
 function popup(q,str,color='#fff9bd'){let el=tag();el.style.cssText='font-size:18px;color:'+color;el.textContent=str;texts.push({el,q:q.clone(),t:.88})}
 function fx(q,r,c){let m=ring(c);show(m,q,r);effects.push({m,r,t:.32})}
 function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}kip.setExp(win?'happy':'shy');menu(win?'Trail cleared!':'Rest at the café',win?'Queen Weaver defeated · +1 Silk':'Kip needs a break. You keep your rewards.')}
@@ -883,7 +889,7 @@ let r=i===4?(data.job===1?4.8:2.35):i===1?3.55:(data.job===2?7:5.3);fx(p,r,i===4
 
 for(let a of foes)if(a.hp>0&&a.p.distanceTo(p)<=r&&(i!==4||e===a)){
 
-let n=Math.round((i===4?[0,14,17,26][combo]:i===1?33:47)*(1+.09*(data.lv-1)));a.hp-=n;a.flash=.14;if(a.hp<=0)gain(a);else popup(a.p,'−'+n)}
+let n=Math.round((i===4?[0,14,17,26][combo]:i===1?33:47)*(1+.09*(data.lv-1)));a.hp-=n;a.flash=.14;if(a.hp<=0)gain(a);else dmgPop(a.p,n)}
 
 }
 
@@ -2087,10 +2093,8 @@ function paintAttack(){
   combatMotion.impact(e,n,critical);
   run.total+=amount;run.extra+=amount-base;run.hits++;
   if(practice&&e.hp<=0)e.hp=e.max;
-  popup(e.p,(critical?'✦ CRIT ':'')+'−'+amount,critical?'#ffdf65':specs[n][3]);
-  const label=texts[texts.length-1];
+  const label=dmgPop(e.p,amount,{crit:critical});
   label.q.x+=run.id===0?(run.hits===1?-.38:.38):0;
-  if(critical)label.el.classList.add('critHit');
   if(e.hp<=0)gain(e);
   report(run);
  }
@@ -2153,7 +2157,7 @@ function paintAttack(){
    const old=steam;
    if(stacks)steam=Math.min(4,steam+rules.extension);
    run.heal='+'+(hp-before)+' HP  ·  +'+Math.round(energy-sta)+' STA'+(stacks?'  ·  Brew +'+(steam-old).toFixed(1)+'s':'');
-   popup(p,run.heal,'#aeffbc');latteCue();
+   if(hp-before>0)dmgPop(p,hp-before,{heal:1});else popup(p,run.heal,'#aeffbc');latteCue();
    report(run);
   });
   brewMagic.cast(n);
@@ -2523,6 +2527,30 @@ if(trial){
 
  const css=document.createElement('style');
  css.textContent=`
+#ui #float div.dmg{font:700 30px/1 'QCNum','Kanit','Trebuchet MS',system-ui!important;text-shadow:none!important;filter:none;color:transparent;padding:6px 10px}
+#float .dmg .in{position:relative;display:block;animation:dmgPop .5s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 80%}
+#float .dmg .n{position:relative;display:block;color:transparent;letter-spacing:.5px}
+#float .dmg .n::before,#float .dmg .n::after,#float .dmg .lb::before,#float .dmg .lb::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap}
+#float .dmg .n::before{color:#8a2433;text-shadow:3.4px 0.0px 0 #8a2433,3.1px 1.3px 0 #8a2433,2.4px 2.4px 0 #8a2433,1.3px 3.1px 0 #8a2433,-0.0px 3.4px 0 #8a2433,-1.3px 3.1px 0 #8a2433,-2.4px 2.4px 0 #8a2433,-3.1px 1.3px 0 #8a2433,-3.4px -0.0px 0 #8a2433,-3.1px -1.3px 0 #8a2433,-2.4px -2.4px 0 #8a2433,-1.3px -3.1px 0 #8a2433,0.0px -3.4px 0 #8a2433,1.3px -3.1px 0 #8a2433,2.4px -2.4px 0 #8a2433,3.1px -1.3px 0 #8a2433,1.9px 0.0px 0 #8a2433,1.5px 1.1px 0 #8a2433,0.6px 1.8px 0 #8a2433,-0.6px 1.8px 0 #8a2433,-1.5px 1.1px 0 #8a2433,-1.9px -0.0px 0 #8a2433,-1.5px -1.1px 0 #8a2433,-0.6px -1.8px 0 #8a2433,0.6px -1.8px 0 #8a2433,1.5px -1.1px 0 #8a2433,0 5.4px 0 #5a1220,0 0 9px #ffd98a}
+#float .dmg .n::after{background:linear-gradient(180deg,#ffe357 0%,#ffb13b 36%,#ff6a55 72%,#ee3d7d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#float .dmg.heal .n::before{color:#1c6a30;text-shadow:3.4px 0.0px 0 #1c6a30,3.1px 1.3px 0 #1c6a30,2.4px 2.4px 0 #1c6a30,1.3px 3.1px 0 #1c6a30,-0.0px 3.4px 0 #1c6a30,-1.3px 3.1px 0 #1c6a30,-2.4px 2.4px 0 #1c6a30,-3.1px 1.3px 0 #1c6a30,-3.4px -0.0px 0 #1c6a30,-3.1px -1.3px 0 #1c6a30,-2.4px -2.4px 0 #1c6a30,-1.3px -3.1px 0 #1c6a30,0.0px -3.4px 0 #1c6a30,1.3px -3.1px 0 #1c6a30,2.4px -2.4px 0 #1c6a30,3.1px -1.3px 0 #1c6a30,1.9px 0.0px 0 #1c6a30,1.5px 1.1px 0 #1c6a30,0.6px 1.8px 0 #1c6a30,-0.6px 1.8px 0 #1c6a30,-1.5px 1.1px 0 #1c6a30,-1.9px -0.0px 0 #1c6a30,-1.5px -1.1px 0 #1c6a30,-0.6px -1.8px 0 #1c6a30,0.6px -1.8px 0 #1c6a30,1.5px -1.1px 0 #1c6a30,0 5.4px 0 #0f4220,0 0 9px #d6ffb0}
+#float .dmg.heal .n::after{background:linear-gradient(180deg,#e9ff8a 0%,#9ceb5c 45%,#2fc063 100%);-webkit-background-clip:text;background-clip:text}
+#ui #float div.dmg.hurt{font-size:24px!important}
+#float .dmg.hurt .n::before{color:#4a1830;text-shadow:3.0px 0.0px 0 #4a1830,2.8px 1.1px 0 #4a1830,2.1px 2.1px 0 #4a1830,1.1px 2.8px 0 #4a1830,-0.0px 3.0px 0 #4a1830,-1.1px 2.8px 0 #4a1830,-2.1px 2.1px 0 #4a1830,-2.8px 1.1px 0 #4a1830,-3.0px -0.0px 0 #4a1830,-2.8px -1.1px 0 #4a1830,-2.1px -2.1px 0 #4a1830,-1.1px -2.8px 0 #4a1830,0.0px -3.0px 0 #4a1830,1.1px -2.8px 0 #4a1830,2.1px -2.1px 0 #4a1830,2.8px -1.1px 0 #4a1830,1.7px 0.0px 0 #4a1830,1.3px 1.0px 0 #4a1830,0.5px 1.6px 0 #4a1830,-0.5px 1.6px 0 #4a1830,-1.3px 1.0px 0 #4a1830,-1.6px -0.0px 0 #4a1830,-1.3px -1.0px 0 #4a1830,-0.5px -1.6px 0 #4a1830,0.5px -1.6px 0 #4a1830,1.3px -1.0px 0 #4a1830,0 5.0px 0 #2a0c1c,0 0 6px #ff6e7a}
+#float .dmg.hurt .n::after{background:linear-gradient(180deg,#fff0e8 0%,#ffb3a8 50%,#ff6e7a 100%);-webkit-background-clip:text;background-clip:text}
+#ui #float div.dmg.crit{font-size:44px!important}
+#float .dmg.crit .in{animation-name:dmgCrit;animation-duration:.6s}
+#float .dmg .burst{position:absolute;left:50%;top:50%;width:200%;height:250%;transform:translate(-50%,-52%);background:radial-gradient(circle,#fff4a0 0%,#ffd04a 38%,#ff8a3a 78%,#e8503a 100%);opacity:.95;z-index:-1;animation:dmgBurst .5s ease-out both}
+#float .dmg .lb{position:absolute;left:50%;top:-34%;transform:translateX(-50%) rotate(-4deg);font-size:.5em;color:transparent}
+#float .dmg .lb::before{color:#8a2433;text-shadow:3.0px 0.0px 0 #8a2433,2.8px 1.1px 0 #8a2433,2.1px 2.1px 0 #8a2433,1.1px 2.8px 0 #8a2433,-0.0px 3.0px 0 #8a2433,-1.1px 2.8px 0 #8a2433,-2.1px 2.1px 0 #8a2433,-2.8px 1.1px 0 #8a2433,-3.0px -0.0px 0 #8a2433,-2.8px -1.1px 0 #8a2433,-2.1px -2.1px 0 #8a2433,-1.1px -2.8px 0 #8a2433,0.0px -3.0px 0 #8a2433,1.1px -2.8px 0 #8a2433,2.1px -2.1px 0 #8a2433,2.8px -1.1px 0 #8a2433,1.7px 0.0px 0 #8a2433,1.3px 1.0px 0 #8a2433,0.5px 1.6px 0 #8a2433,-0.5px 1.6px 0 #8a2433,-1.3px 1.0px 0 #8a2433,-1.6px -0.0px 0 #8a2433,-1.3px -1.0px 0 #8a2433,-0.5px -1.6px 0 #8a2433,0.5px -1.6px 0 #8a2433,1.3px -1.0px 0 #8a2433,0 5.0px 0 #5a1220,0 0 6px #ffd98a}
+#float .dmg .lb::after{background:linear-gradient(180deg,#fff17a,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#float .dmg .sp{position:absolute;color:#fff3a0;font-size:.42em;text-shadow:0 0 5px #ff9a3c;animation:dmgTw .7s ease-in-out infinite alternate}
+#float .dmg .s1{left:-8%;top:-10%}#float .dmg .s2{right:-10%;top:-26%;animation-delay:.2s;font-size:.55em}#float .dmg .s3{right:-4%;bottom:-6%;animation-delay:.4s}
+#float .dmg.heal .sp{color:#eaffc4;text-shadow:0 0 5px #4fdc6a}
+@keyframes dmgPop{0%{transform:scale(.4)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes dmgCrit{0%{transform:scale(.3) rotate(-8deg)}50%{transform:scale(1.5) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes dmgBurst{0%{transform:translate(-50%,-52%) scale(.3) rotate(-25deg)}100%{transform:translate(-50%,-52%) scale(1) rotate(0)}}
+@keyframes dmgTw{from{opacity:.35;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
  .brewRoot,#ui{position:fixed!important;inset:0!important;background:transparent!important;pointer-events:none!important;font-family:inherit!important}
  .brewRoot>*:not(#ui,dialog,style,#guild),#ui>*:not(#keys,#automation,#float,#targetCard,#stats,#openBook,#guildOpen),#auto{display:none!important}
  #float{pointer-events:none!important}
