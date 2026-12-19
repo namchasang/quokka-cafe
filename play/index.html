@@ -28607,7 +28607,7 @@ if(OUTPOST.on)(()=>{try{
   (function hook(){if(typeof SEA4==='undefined'||!SEA4.pre){setTimeout(hook,500);return;}const p0=SEA4.pre;SEA4.pre=function(){p0.apply(this,arguments);try{pre();}catch(e){}};})();
   /* ---- in and out ---- */
   function land(x,z,msg){player.bike=false;player.carry=null;player.lying=false;player.x=x;player.z=z;try{player.mesh.position.set(x,groundY(x,z),z);}catch(e){}updateCamera(0,true);hideOverlays();fadeTarget=0;transit=false;if(msg)toast(msg,2.4);}
-  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;try{if(typeof isGM==='function'&&isGM())return false;}catch(e){}return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
+  function outLocked(){if(/[?&#]outpost\b/.test(location.search+location.hash))return false;try{if(typeof isGM==='function'&&isGM())return false;}catch(e){}if(!/[?&#]edgelock\b/.test(location.search+location.hash))return false;/* all maps open (Paul, 19 Dec 2026) */return !(S.edgeOpen&&S.edgeOpen.outpost);}OUTPOST.locked=outLocked;
   OUTPOST.enter=function(){if(transit||VISIT)return;try{tripEnsure(k);}catch(e){}transit=true;fadeTarget=.95;toast('Shuttle to Brick Outpost…',1.8);
     setTimeout(()=>{land(ARR[0],ARR[1],'⚓ Brick Outpost');S.seenZ=S.seenZ||{};S.seenZ[k]=1;try{save();}catch(e){}},800);};
   OUTPOST.shuttle=function(){const fare=OUTPOST.FARE;openTravel('🚃 Brick Town shuttle','Brick Outpost halt',[{id:'opbrk',name:'Brick Town · Brick Town Station',note:'About 10 min · the red shuttle up the hill',fare,btn:'Ride',
@@ -28922,7 +28922,8 @@ if(EDGES.on)(()=>{try{
   EDGES.gated={};EDGES.labLock=/[?&#]edgelock\b/.test(location.search+location.hash);
   /* maps with no opening quest (Paul, 16 Dec 2026: 'ปลดให้ brick town เดินไป lake salt ทางขวาของ map ได้เลยโดยไม่ต้องทำเควส') */
   EDGES.free={bsalt:1};
-  EDGES.opened=id=>!!EDGES.free[id]||(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);
+  /* Paul, 19 Dec 2026: 'ให้ทุก map ในเกม unlock ... เอา quest unlock map ออก': every map that exists is open, no opening quest needed. ?edgelock keeps the old quest locks for QA. */
+  EDGES.opened=id=>!!EDGES.free[id]||!EDGES.labLock0||(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);EDGES.labLock0=/[?&#]edgelock\b/.test(location.search+location.hash);
   EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town',freo:'the shopkeepers of Fremantle'};
   /* a gate is shut when it leads into a quest-locked map that is not open yet; the way back to the parent town is never shut */
@@ -30885,11 +30886,12 @@ if(POSTIE.on){
   /* is this town open for this player right now (never the one Kip is in) */
   /* the trip to Fern Falls is free (Paul, 16 Dec 2026: 'postie ken เดินทางมา fern falls ได้ฟรี') */
   const fareOf=t=>(t==='fern'||(window.__VIP&&__VIP.active()))?0:POSTIE.fare;POSTIE.fareOf=fareOf;
+  const LOCKQ=/[?&#]edgelock\b/.test(location.search+location.hash);/* all maps open unless ?edgelock (Paul, 19 Dec 2026) */
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false))&&!(id==='fern'&&T(()=>EDGES.ok('fern'),false)))return false;
-    /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
+    /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(LOCKQ&&id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
-    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
+    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(LOCKQ&&id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{

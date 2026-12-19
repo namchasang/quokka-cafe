@@ -282,39 +282,39 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-map2.js | 28182-28386 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 28387-28413 | 3 |  |
 | 188-theme-intro.js | 28414-28460 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 28461-28622 | 19 | OUTPOST_LIVE, OUTPOST |
+| 188-outpost-look-lab.js | 28461-28622 | 20 | OUTPOST_LIVE, OUTPOST |
 | 188-world-registry.js | 28623-28720 | 10 | WREG |
 | 188-timber-flag.js | 28721-28728 | 1 |  |
 | 188-fern-flag.js | 28729-28731 | 0 |  |
-| 188-edges-look-lab.js | 28732-28949 | 26 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 28950-29001 | 6 | init |
-| 188-outpost-quests2.js | 29002-29174 | 18 | OPQ2_LIVE, lab, init |
-| 188-edgemaps-look-lab.js | 29175-29411 | 32 |  |
-| 188-cbd2-look-lab.js | 29412-29495 | 10 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 29496-29720 | 36 |  |
-| 188-freoedges-look-lab.js | 29721-29886 | 21 |  |
-| 188-airport-look-lab.js | 29887-30091 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-cer2-look-lab.js | 30092-30242 | 21 | CER2_LIVE |
-| 188-roadtrip-look-lab.js | 30243-30598 | 53 | ROADTRIP_LIVE |
-| 188-perthdense-look-lab.js | 30599-30673 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 30674-30873 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 30874-30969 | 12 | POSTIE |
-| 188-hidehud.js | 30970-31001 | 3 | HIDEHUD |
-| 188-daily-gift.js | 31002-31094 | 10 | DAILY_LIVE |
-| 188-timbertown-look-lab.js | 31095-31586 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-fernfalls-look-lab.js | 31587-32381 | 66 | FERN_LIVE, FERN |
-| 188-serpentine-quests.js | 32382-32530 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32531-32608 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32609-32654 | 6 |  |
-| 188-campbbq.js | 32655-32703 | 6 |  |
-| 188-jobxp.js | 32704-32740 | 3 | JOBXP |
-| 188-kookaburra.js | 32741-32865 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 32866-32887 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 32888-32948 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 32949-33125 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 33126-33145 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33146-33175 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33176-33187 | 0 |  |
-| 188-vip.js | 33188-33227 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33228-33281 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33282-33294 | 2 | SHOT |
+| 188-edges-look-lab.js | 28732-28950 | 27 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 28951-29002 | 6 | init |
+| 188-outpost-quests2.js | 29003-29175 | 18 | OPQ2_LIVE, lab, init |
+| 188-edgemaps-look-lab.js | 29176-29412 | 32 |  |
+| 188-cbd2-look-lab.js | 29413-29496 | 10 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 29497-29721 | 36 |  |
+| 188-freoedges-look-lab.js | 29722-29887 | 21 |  |
+| 188-airport-look-lab.js | 29888-30092 | 28 | AIRPORT_LIVE, AIRPORT |
+| 188-cer2-look-lab.js | 30093-30243 | 21 | CER2_LIVE |
+| 188-roadtrip-look-lab.js | 30244-30599 | 53 | ROADTRIP_LIVE |
+| 188-perthdense-look-lab.js | 30600-30674 | 9 | PERTHDENSE_LIVE, PDENSE |
+| 188-worldmap2-look-lab.js | 30675-30874 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 30875-30971 | 13 | POSTIE |
+| 188-hidehud.js | 30972-31003 | 3 | HIDEHUD |
+| 188-daily-gift.js | 31004-31096 | 10 | DAILY_LIVE |
+| 188-timbertown-look-lab.js | 31097-31588 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-fernfalls-look-lab.js | 31589-32383 | 66 | FERN_LIVE, FERN |
+| 188-serpentine-quests.js | 32384-32532 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32533-32610 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32611-32656 | 6 |  |
+| 188-campbbq.js | 32657-32705 | 6 |  |
+| 188-jobxp.js | 32706-32742 | 3 | JOBXP |
+| 188-kookaburra.js | 32743-32867 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 32868-32889 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 32890-32950 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 32951-33127 | 24 | COZY_LIVE, COZY |
+| 188-langbtn.js | 33128-33147 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33148-33177 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33178-33189 | 0 |  |
+| 188-vip.js | 33190-33229 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33230-33283 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33284-33296 | 2 | SHOT |

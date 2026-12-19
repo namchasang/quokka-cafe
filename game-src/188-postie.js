@@ -12,11 +12,12 @@ if(POSTIE.on){
   /* is this town open for this player right now (never the one Kip is in) */
   /* the trip to Fern Falls is free (Paul, 16 Dec 2026: 'postie ken เดินทางมา fern falls ได้ฟรี') */
   const fareOf=t=>(t==='fern'||(window.__VIP&&__VIP.active()))?0:POSTIE.fare;POSTIE.fareOf=fareOf;
+  const LOCKQ=/[?&#]edgelock\b/.test(location.search+location.hash);/* all maps open unless ?edgelock (Paul, 19 Dec 2026) */
   function canGo(id){if(id==='island')return true;const m=T(()=>WREG.get(id),null);if(!m)return false;/* GM accounts can go to every town (Paul, 14 Dec 2026: 'ของ GM เปิดทุก map') */if(T(()=>isGM(),false))return true;
     if(m.status&&m.status!=='live'&&!(id==='timber'&&T(()=>EDGES.ok('timber'),false))&&!(id==='fern'&&T(()=>EDGES.ok('fern'),false)))return false;
-    /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
+    /* Fern Falls opens once Kip has walked in from Salt Lake or Mill Lake (Paul, 16 Dec 2026) */if(LOCKQ&&id==='fern'&&!(S.edgeOpen&&S.edgeOpen.fern))return false;
     if(id==='outpost'&&T(()=>OUTPOST.locked(),false))return false;
-    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
+    /* Timber Town stays locked until its story line opens it (Paul, 14 Dec 2026: a new game showed it open for a GM account) */if(LOCKQ&&id==='timber'&&!(S.edgeOpen&&S.edgeOpen.timber))return false;
     return T(()=>WREG.open(id),false);}
   /* where the postie stands in each town (world coords) */
   function spotFor(z){try{
