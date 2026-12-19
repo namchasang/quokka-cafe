@@ -6,16 +6,16 @@ const HIDEHUD={on:!/[?&#]nohidehud\b/.test(location.search+location.hash),off:fa
 if(HIDEHUD.on){
   const st=document.createElement('style');
   st.textContent='#hudEye{position:fixed;z-index:60;right:calc(env(safe-area-inset-right,0px) + var(--h2u,1px)*174);bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u,1px)*144);'+
-    'width:44px;height:44px;border-radius:50%;border:3px solid #a8703f;background:radial-gradient(circle at 50% 40%,#8a5a30,#5e3a1c);box-shadow:0 3px 0 #3f2610,0 4px 10px rgba(0,0,0,.25);opacity:.72;'+
+    'width:44px;height:44px;border-radius:50%;border:3px solid #a8703f;background:radial-gradient(circle at 50% 40%,#fdf6e7,#ecd9b3);box-shadow:0 3px 0 #6e4220,0 4px 10px rgba(0,0,0,.25);'+
     'display:none;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
     '#hudEye svg{width:24px;height:24px;display:block}#hudEye:active{transform:translateY(2px)}'+
     'body:not(.hud2) #hudEye{right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}'+
     'body.studio #hudEye#hudEye#hudEye#hudEye{visibility:visible!important}'+
-    'body.hudOff #hudEye{right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:34px;height:34px;opacity:.45;border-width:2px;box-shadow:none}'+
+    'body.hudOff #hudEye{right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:34px;height:34px;opacity:.38;border-width:2px;box-shadow:none}'+
     'body.hudOff #hudEye svg{width:18px;height:18px}body.studio.hudOff{cursor:auto}';
   document.head.appendChild(st);
-  const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="#f3e2bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="#f3e2bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/></svg>';
+  const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="#4a3020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="#4a3020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M3 3l18 18"/></svg>';
   const b=document.createElement('button');b.id='hudEye';b.type='button';document.body.appendChild(b);
   function paint(){b.innerHTML=HIDEHUD.off?EYE:SHUT;const t=HIDEHUD.off?'Show the HUD':'Hide the HUD for screenshots';b.title=t;b.setAttribute('aria-label',t);}
   function set(off){HIDEHUD.off=!!off;document.body.classList.toggle('hudOff',HIDEHUD.off);
