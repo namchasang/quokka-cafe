@@ -252,8 +252,8 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal main::-webkit-scrollbar,.brewRoot #book.brew-journal *::-webkit-scrollbar{display:none;width:0;height:0}
 .brewRoot #book.brew-journal *{scrollbar-width:none}
 @media(min-width:901px) and (min-height:561px){
-.brewRoot #book.brew-journal{--serif:'QCNum','Kanit','Trebuchet MS',system-ui,sans-serif;height:min(600px,90dvh);max-height:90dvh}
-.brewRoot #book.brew-journal #ribbon{height:calc(min(600px,90dvh) - 100px)}
+.brewRoot #book.brew-journal{--serif:'QCNum','Kanit','Trebuchet MS',system-ui,sans-serif;height:min(860px,96dvh);max-height:96dvh}
+.brewRoot #book.brew-journal #ribbon{height:calc(min(860px,96dvh) - 100px)}
 .brewRoot #book.brew-journal .inventory-list>h3,.brewRoot #book.brew-journal .inventory-details>h3{font-size:36px;margin-bottom:8px}
 .brewRoot #book.brew-journal .inventory-layout{gap:70px}
 .brewRoot #book.brew-journal .item-feature{grid-template-columns:104px 1fr;gap:14px}
