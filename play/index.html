@@ -33063,7 +33063,7 @@ if(LANGBTN_LIVE)(function(){
 // combat power: Postie Ken travel is free (part 188-postie reads __VIP.active()). More perks are added here one at a time.
 // VIP_LIVE=false: only GM accounts see and feel it. Set true after Paul says 'ขึ้นเกมได้'. ?novip = off.
 var VIP_LIVE=false;
-const VIP_LINK='';/* Stripe subscription Payment Link for Kip's Club; empty = 'opens very soon' */
+const VIP_LINK='https://buy.stripe.com/3cI6oH4tm6wCfSldEmcwg08';/* Stripe subscription Payment Link for Kip's Club; empty = 'opens very soon' */
 const VIP={live:VIP_LIVE,on:!/[?&#]novip\b/.test(location.search+location.hash)};window.__VIP=VIP;
 VIP.gm=()=>{try{return typeof isGM==='function'&&isGM();}catch(e){return false;}};
 VIP.member=()=>{try{return !!(typeof AUTH!=='undefined'&&AUTH.me&&AUTH.me.vip);}catch(e){return false;}};
