@@ -1976,13 +1976,13 @@ function paintAttack(){
  let inventoryFilter='All',inventoryQuery='',inventorySelection='health';
  function inventoryItems(){
   data.tonics??={health:2,stamina:2};
-  const items=[
+  const items=world.viewOnly?[]:[
    {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
    {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
   ];
-  OUTBACK.forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
-  drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
-  items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
+  if(!world.viewOnly)OUTBACK.forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
+  if(!world.viewOnly)drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
+  if(!world.viewOnly)items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
   const worldItems=cafeLink.items?.()||[];
   return items.concat(worldItems);
  }
@@ -2676,6 +2676,7 @@ ${tgKind('miss','#4a4f66','#ffffff 0%,#c9cde0 55%,#8f95b3 100%')}${tgKind('dodge
 
  $('openBook').style.setProperty('display','none','important');$('guildOpen').hidden=true;
  if(world.journalOnly)body.classList.add('journal-only');
+ if(world.viewOnly){const st=document.createElement('style');st.textContent='#stats,.inventory-use,#saveState{display:none!important}';$('book').getRootNode().querySelector('.brewRoot').append(st)}
  $('guildOpen').textContent='⚒';$('guildOpen').title='Equipment';
  const modal=()=>paused||turn.open||$('book').open||guild.open||world.paused();
  listen('keydown',e=>{

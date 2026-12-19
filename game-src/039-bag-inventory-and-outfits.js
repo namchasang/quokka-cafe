@@ -206,7 +206,7 @@ async function mountField(z,trial,only=false,view=false){
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',
+    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',viewOnly:view,
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       onFoot(inCombat){
         document.body.classList.toggle('combatOnFoot',inCombat);
@@ -222,7 +222,7 @@ async function mountField(z,trial,only=false,view=false){
       pub:()=>{if(valid())brewTravel({zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub',bw:true})},
       toast};
     signal.addEventListener('abort',()=>{world.stop();world.onFoot(false)});session.ready=true;
-      const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
+      const state=structuredClone((view?S.bookView:S.fernRun)||{lv:1,xp:0,campaign:{}});
       if(view)state.job=3;state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
       game=mount(host,THREE,signal,{world,trial,beans:startStage-4,
@@ -241,7 +241,7 @@ async function mountField(z,trial,only=false,view=false){
             {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
             ...(typeof JOBXP!=='undefined'?JOBXP.rows():[]).map(r=>({name:r.name,icon:r.icon,lv:r.lv,cur:r.cur,max:r.max,unit:r.unit,cap:r.cap}))
           ]},
-        write:view?(()=>{}):store,exit:leave});
+        write:view?(d=>{if(!current())throw Error('Session changed');const c=structuredClone(d);delete c.coins;if(c.campaign)delete c.campaign.stock;c.bag=[0,0,0,0];S.bookView=c;save()}):store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
 
   }catch(e){leave(false,e)}
