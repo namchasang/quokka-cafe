@@ -15,7 +15,8 @@ const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
 /* Register this preview only after the signed-in account passes both checks. */
 FERN.authorize=async function(user,gm){
   /* Paul, 19 Dec 2026: every GM account (server list qc_is_gm, Google sign-in with a confirmed email) can play Fern Falls, the pub and the Adventurer quest; players see nothing until FERN_LIVE */
-  if(FERN.on||!gm||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||AUTH.user!==user||!AUTH.s)return;
+  /* WO-0 (lead, 19 Dec 2026): once FERN_LIVE is true every signed-in Google account passes, not only GM accounts; until then GM only */
+  if(FERN.on||!(gm||FERN_LIVE)||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||AUTH.user!==user||!AUTH.s)return;
   if(!EDGES.on||!EDGEMAP.make)return;
   FERN.brewAccount=user;FERN.on=true;
   try{

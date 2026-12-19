@@ -16,7 +16,7 @@ if(NGFREO_LIVE)(()=>{
   function popup(){
     const g=gm();
     ov.innerHTML='<div class="c"><h3>Two ways to start</h3><p>Pick what sounds fun. Nothing is locked: you can switch any time from the Quests list.</p>'
-     +'<button id="ngBat" '+(g?'':'disabled')+'>⚔️ Adventurer · battle<small>'+(g?'Talk to Stationmaster Fenn, then ride the red train to Brick Town.':'Coming soon: the adventurers’ guild opens soon.')+'</small></button>'
+     +'<button id="ngBat" '+(g?'':'disabled')+'>⚔️ Adventurer · battle<small>'+(g?'Talk to Stationmaster Fenn, then ride the red train to Brick Town.':(window.__FERN&&__FERN.live?'Sign in with Google (Account in the menu) to play the battle line.':'Coming soon: the adventurers’ guild opens soon.'))+'</small></button>'
      +'<button id="ngCoz">☕ Cozy · Kip’s café<small>Tap through the gate, buy a ferry ticket at the ticket room and sail to Rottnest.</small></button></div>';
     ov.hidden=false;
     ov.querySelector('#ngCoz').onclick=()=>{choose('cozy');};
@@ -51,7 +51,7 @@ if(NGFREO_LIVE)(()=>{
   /* quest lines */
   const _Q=QUESTS;QUESTS=function(){const L=_Q.apply(this,arguments);try{if(!S||!S.ng)return L;const n=S.ng;
     L.push({id:'story_cozy',title:'☕ Cozy · Kip’s café on Rottnest',giver:'Ticket Officer Mavis',desc:'Go through the ticket gate to Platform 1, buy a ferry ticket at the ticket room and sail to Rottnest Island.',steps:[['Tap the ticket gate onto the platforms',!!n.gate],['Buy a ferry ticket at the ticket room (left end of Platform 1)',!!n.ticket],['Sail to Rottnest Island',!!n.arr]],reward:'Your café',open:true});
-    if(!gm())L.push({id:'story_battle_soon',title:'⚔️ Adventurer · coming soon',giver:'Stationmaster Fenn',desc:'The adventurers’ guild opens soon. Stationmaster Fenn will point the way when it does.',steps:[['Opens soon',false]],reward:'Adventurer path',open:true,locked:true});}catch(e){}return L;};
+    if(!gm())L.push({id:'story_battle_soon',title:'⚔️ Adventurer · coming soon',giver:'Stationmaster Fenn',desc:(window.__FERN&&__FERN.live?'The battle line needs a Google account so your rewards are saved. Sign in from Account in the menu.':'The adventurers’ guild opens soon. Stationmaster Fenn will point the way when it does.'),steps:[['Opens soon',false]],reward:'Adventurer path',open:true,locked:true});}catch(e){}return L;};
   const _tt=trackTarget;trackTarget=function(id){
     if(id==='story_battle_soon')return null;
     if(id!=='story_cozy')return _tt.apply(this,arguments);

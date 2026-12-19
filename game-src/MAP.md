@@ -250,7 +250,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-freo-ticketoffice.js | 25805-25851 | 5 | TIX_LIVE, TIX |
 | 188-stationmaster.js | 25852-25869 | 2 | STMASTER_LIVE |
 | 188-bwquest.js | 25870-25898 | 3 | BWQ_LIVE |
-| 188-newgame-freo.js | 25899-25967 | 7 | NGFREO_LIVE |
+| 188-newgame-freo.js | 25899-25967 | 8 | NGFREO_LIVE |
 | 188-farm-look-lab.js | 25968-26185 | 27 | FARM_LIVE, FARM2_LIVE, FARM |
 | 188-shedroom-look-lab.js | 26186-26530 | 49 | SHEDFUN_LIVE, SHEDROOM_LIVE, QSHED |
 | 188-farmpaint-look-lab.js | 26531-26597 | 7 | FARMPAINT_LIVE, FPAINT |
@@ -302,19 +302,19 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-hidehud.js | 30970-31001 | 3 | HIDEHUD |
 | 188-daily-gift.js | 31002-31094 | 10 | DAILY_LIVE |
 | 188-timbertown-look-lab.js | 31095-31586 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-fernfalls-look-lab.js | 31587-32380 | 66 | FERN_LIVE, FERN |
-| 188-serpentine-quests.js | 32381-32529 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32530-32607 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32608-32653 | 6 |  |
-| 188-campbbq.js | 32654-32702 | 6 |  |
-| 188-jobxp.js | 32703-32739 | 3 | JOBXP |
-| 188-kookaburra.js | 32740-32864 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 32865-32886 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 32887-32947 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 32948-33124 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 33125-33144 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33145-33174 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33175-33186 | 0 |  |
-| 188-vip.js | 33187-33226 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33227-33280 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33281-33293 | 2 | SHOT |
+| 188-fernfalls-look-lab.js | 31587-32381 | 66 | FERN_LIVE, FERN |
+| 188-serpentine-quests.js | 32382-32530 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32531-32608 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32609-32654 | 6 |  |
+| 188-campbbq.js | 32655-32703 | 6 |  |
+| 188-jobxp.js | 32704-32740 | 3 | JOBXP |
+| 188-kookaburra.js | 32741-32865 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 32866-32887 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 32888-32948 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 32949-33125 | 24 | COZY_LIVE, COZY |
+| 188-langbtn.js | 33126-33145 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33146-33175 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33176-33187 | 0 |  |
+| 188-vip.js | 33188-33227 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33228-33281 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33282-33294 | 2 | SHOT |

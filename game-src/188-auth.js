@@ -18,7 +18,7 @@ async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;A
   try{
     const account=AUTH.user,gm=await acRpc('qc_is_gm')===true;
     if(account!==AUTH.user||!AUTH.s)return null;
-    if(gm&&account&&window.__FERN?.authorize)await __FERN.authorize(account,gm);
+    if((gm||window.__FERN?.live)&&account&&window.__FERN?.authorize)await __FERN.authorize(account,gm);
     if(!isGM()&&gm){if(running){gmEnable();toast('\u2605 Game Master account: full game unlocked.',3);}else{localStorage.setItem('qc-gm','1');localStorage.setItem('qc-perth-pass','1');}}}catch(e){}/* before a game starts only the device flags are set; startGame turns S.gm on */
   if(AUTH.me&&AUTH.me.owned)Object.keys(AUTH.me.owned).forEach(k=>{if(AUTH.me.owned[k]&&!premList()[k])premGrant(k);});
   if(AUTH.me&&!AUTH.me.nick&&AUTH.user){const md=AUTH.user.user_metadata||{};const g=(md.full_name||md.name||'').split(' ')[0];if(g)try{const j=await acRpc('qc_set_nick',{p_nick:g});if(j&&j.ok)AUTH.me.nick=j.nick;}catch(e){}}

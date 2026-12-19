@@ -24270,7 +24270,7 @@ async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;A
   try{
     const account=AUTH.user,gm=await acRpc('qc_is_gm')===true;
     if(account!==AUTH.user||!AUTH.s)return null;
-    if(gm&&account&&window.__FERN?.authorize)await __FERN.authorize(account,gm);
+    if((gm||window.__FERN?.live)&&account&&window.__FERN?.authorize)await __FERN.authorize(account,gm);
     if(!isGM()&&gm){if(running){gmEnable();toast('\u2605 Game Master account: full game unlocked.',3);}else{localStorage.setItem('qc-gm','1');localStorage.setItem('qc-perth-pass','1');}}}catch(e){}/* before a game starts only the device flags are set; startGame turns S.gm on */
   if(AUTH.me&&AUTH.me.owned)Object.keys(AUTH.me.owned).forEach(k=>{if(AUTH.me.owned[k]&&!premList()[k])premGrant(k);});
   if(AUTH.me&&!AUTH.me.nick&&AUTH.user){const md=AUTH.user.user_metadata||{};const g=(md.full_name||md.name||'').split(' ')[0];if(g)try{const j=await acRpc('qc_set_nick',{p_nick:g});if(j&&j.ok)AUTH.me.nick=j.nick;}catch(e){}}
@@ -25914,7 +25914,7 @@ if(NGFREO_LIVE)(()=>{
   function popup(){
     const g=gm();
     ov.innerHTML='<div class="c"><h3>Two ways to start</h3><p>Pick what sounds fun. Nothing is locked: you can switch any time from the Quests list.</p>'
-     +'<button id="ngBat" '+(g?'':'disabled')+'>⚔️ Adventurer · battle<small>'+(g?'Talk to Stationmaster Fenn, then ride the red train to Brick Town.':'Coming soon: the adventurers’ guild opens soon.')+'</small></button>'
+     +'<button id="ngBat" '+(g?'':'disabled')+'>⚔️ Adventurer · battle<small>'+(g?'Talk to Stationmaster Fenn, then ride the red train to Brick Town.':(window.__FERN&&__FERN.live?'Sign in with Google (Account in the menu) to play the battle line.':'Coming soon: the adventurers’ guild opens soon.'))+'</small></button>'
      +'<button id="ngCoz">☕ Cozy · Kip’s café<small>Tap through the gate, buy a ferry ticket at the ticket room and sail to Rottnest.</small></button></div>';
     ov.hidden=false;
     ov.querySelector('#ngCoz').onclick=()=>{choose('cozy');};
@@ -25949,7 +25949,7 @@ if(NGFREO_LIVE)(()=>{
   /* quest lines */
   const _Q=QUESTS;QUESTS=function(){const L=_Q.apply(this,arguments);try{if(!S||!S.ng)return L;const n=S.ng;
     L.push({id:'story_cozy',title:'☕ Cozy · Kip’s café on Rottnest',giver:'Ticket Officer Mavis',desc:'Go through the ticket gate to Platform 1, buy a ferry ticket at the ticket room and sail to Rottnest Island.',steps:[['Tap the ticket gate onto the platforms',!!n.gate],['Buy a ferry ticket at the ticket room (left end of Platform 1)',!!n.ticket],['Sail to Rottnest Island',!!n.arr]],reward:'Your café',open:true});
-    if(!gm())L.push({id:'story_battle_soon',title:'⚔️ Adventurer · coming soon',giver:'Stationmaster Fenn',desc:'The adventurers’ guild opens soon. Stationmaster Fenn will point the way when it does.',steps:[['Opens soon',false]],reward:'Adventurer path',open:true,locked:true});}catch(e){}return L;};
+    if(!gm())L.push({id:'story_battle_soon',title:'⚔️ Adventurer · coming soon',giver:'Stationmaster Fenn',desc:(window.__FERN&&__FERN.live?'The battle line needs a Google account so your rewards are saved. Sign in from Account in the menu.':'The adventurers’ guild opens soon. Stationmaster Fenn will point the way when it does.'),steps:[['Opens soon',false]],reward:'Adventurer path',open:true,locked:true});}catch(e){}return L;};
   const _tt=trackTarget;trackTarget=function(id){
     if(id==='story_battle_soon')return null;
     if(id!=='story_cozy')return _tt.apply(this,arguments);
@@ -31601,7 +31601,8 @@ const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
 /* Register this preview only after the signed-in account passes both checks. */
 FERN.authorize=async function(user,gm){
   /* Paul, 19 Dec 2026: every GM account (server list qc_is_gm, Google sign-in with a confirmed email) can play Fern Falls, the pub and the Adventurer quest; players see nothing until FERN_LIVE */
-  if(FERN.on||!gm||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||AUTH.user!==user||!AUTH.s)return;
+  /* WO-0 (lead, 19 Dec 2026): once FERN_LIVE is true every signed-in Google account passes, not only GM accounts; until then GM only */
+  if(FERN.on||!(gm||FERN_LIVE)||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||AUTH.user!==user||!AUTH.s)return;
   if(!EDGES.on||!EDGEMAP.make)return;
   FERN.brewAccount=user;FERN.on=true;
   try{
