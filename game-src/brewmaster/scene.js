@@ -649,21 +649,22 @@ function wound(e){
 // ?nobattleserver (window.__nobattleserver) turns it off for QA.
 const BSERVER=()=>!globalThis.__nobattleserver&&!/[?&]nobattleserver/.test(globalThis.location?.search||'');
 const speciesOf=e=>e.ob?.id||(e.k===3?'weaver_spider':['capy_mushroom','leaf_boar','honeybee'][e.k]);
-async function reportKill(e){
+async function reportKill(e,again){
  if(trial||practice||world.journalOnly||!BSERVER()||!e.level)return;
+ if(!again){if(e.__reported)return;e.__reported=1;e.__kid=Date.now().toString(36)+Math.random().toString(36).slice(2,10)}/* one id per kill: a retry never pays twice (server dedupes) */
  const ms=Math.max(0,Math.round((time-(e.t0??time))*1000)),pos={x:e.p.x,y:e.p.y,z:e.p.z};
  const q=new V(pos.x,pos.y,pos.z);
  try{
   if(!cafeLink.rpc)throw Error('no rpc');
-  const r=await cafeLink.rpc('qc_battle_kill',{p_map:world.z,p_species:speciesOf(e),p_level:e.level,p_fight_ms:ms,p_party:false});
+  const r=await cafeLink.rpc('qc_battle_kill',{p_map:world.z,p_species:speciesOf(e),p_level:e.level,p_fight_ms:ms,p_party:false,p_kill_id:e.__kid});
   if(r&&r.ok){
    popup(q,'Saved to account · +'+(r.xp??0)+' XP · +'+(r.coins??0)+' coins','#aeffbc');
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
    if(r.card)popup(q,'Card: '+r.card,'#ffda85');
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
-  }else{popup(q,'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
- }catch(err){popup(q,'Not saved to your account yet','#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)}}
+  }else{popup(q,r?.reason==='not released'?'This hunting area opens soon':'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
+ }catch(err){popup(q,'Not saved to your account yet','#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,true),8000)}
 }
 function plannedStrike(e){
  const chain=e.ob?.combo;

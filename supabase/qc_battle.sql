@@ -14,6 +14,8 @@ create table if not exists public.qc_battle_maps (
   lv_max int not null,
   elite_max int not null           -- highest level an elite there may report
 );
+-- limited opening (Paul, 19 Dec 2026): only released maps count for ordinary accounts; GM accounts (qc_is_gm) may report any map
+alter table public.qc_battle_maps add column if not exists released boolean not null default false;
 alter table public.qc_battle_maps enable row level security;
 drop policy if exists "qc battle maps are public" on public.qc_battle_maps;
 create policy "qc battle maps are public" on public.qc_battle_maps for select using (true);
@@ -22,6 +24,7 @@ insert into public.qc_battle_maps (map, lv_min, lv_max, elite_max) values
   ('tgorge', 18, 26, 30), ('tlow', 1, 5, 7), ('sjar', 12, 18, 22), ('bsalt', 3, 8, 10),
   ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 42, 48)
 on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_max, elite_max = excluded.elite_max;
+update public.qc_battle_maps set released = true where map = 'tgorge';
 
 -- one row per monster species the server accepts. kind: normal | elite | boss.
 -- card_rarity: common | medium | rare (normal species with a card) or 'boss' (flat 0.5%, no pity).
@@ -107,6 +110,9 @@ create table if not exists public.qc_battle_log (
   xp int, coins int, card boolean, party boolean,
   at timestamptz not null default now()
 );
+-- a retried request with the same kill id is answered, not paid twice
+alter table public.qc_battle_log add column if not exists kill_id text;
+create unique index if not exists qc_battle_log_kill_id on public.qc_battle_log (user_id, kill_id) where kill_id is not null;
 alter table public.qc_battle_log enable row level security;
 drop policy if exists "qc own battle log" on public.qc_battle_log;
 create policy "qc own battle log" on public.qc_battle_log for select to authenticated using (user_id = auth.uid());
@@ -115,7 +121,7 @@ create policy "qc own battle log" on public.qc_battle_log for select to authenti
 -- p_map, p_species: what died. p_level: the monster's own level. p_fight_ms: how long the fight lasted.
 -- p_party: killed in a boss-party room (owner's device ran it): pity does not advance, boss cards are not rolled.
 -- Returns {ok, xp, coins, lv, levelup, card, drop, pity} or {ok:false, reason}.
-create or replace function public.qc_battle_kill(p_map text, p_species text, p_level int, p_fight_ms int default 0, p_party boolean default false)
+create or replace function public.qc_battle_kill(p_map text, p_species text, p_level int, p_fight_ms int default 0, p_party boolean default false, p_kill_id text default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   me uuid := auth.uid();
@@ -132,6 +138,10 @@ begin
   if me is null then return jsonb_build_object('ok', false, 'reason', 'signin'); end if;
   select * into m from qc_battle_maps where map = p_map;
   if not found then return jsonb_build_object('ok', false, 'reason', 'map'); end if;
+  if not m.released and not coalesce(qc_is_gm(), false) then return jsonb_build_object('ok', false, 'reason', 'not released'); end if;
+  if p_kill_id is not null and exists (select 1 from qc_battle_log where user_id = me and kill_id = p_kill_id) then
+    return jsonb_build_object('ok', true, 'dup', true);
+  end if;
   select * into sp from qc_battle_species where species = p_species and map = p_map;
   if not found then return jsonb_build_object('ok', false, 'reason', 'species'); end if;
   -- level must fit the table
@@ -205,8 +215,8 @@ begin
   update qc_battle set lv = v_lv, xp = v_xp, coins = v_coins, pity = v_pity, cards = v_cards, drops = v_drops,
     boss_kills = v_bk, boss_day = bd, hour_start = v_hs, hour_kills = v_hk + 1,
     last_kill_at = now(), updated_at = now() where user_id = me;
-  insert into qc_battle_log (user_id, map, species, kind, lv, xp, coins, card, party)
-    values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party);
+  insert into qc_battle_log (user_id, map, species, kind, lv, xp, coins, card, party, kill_id)
+    values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party, p_kill_id);
 
   return jsonb_build_object('ok', true, 'xp', gx, 'coins', gc, 'lv', v_lv, 'levelup', lvl_up, 'card', got,
     'drop', sp.drop_item);
@@ -223,7 +233,8 @@ begin
   return jsonb_build_object('lv', b.lv, 'xp', b.xp, 'coins', b.coins, 'cards', b.cards, 'drops', b.drops, 'boss_kills', b.boss_kills);
 end $$;
 
-revoke execute on function public.qc_battle_kill(text, text, int, int, boolean) from public, anon;
-grant execute on function public.qc_battle_kill(text, text, int, int, boolean) to authenticated;
+drop function if exists public.qc_battle_kill(text, text, int, int, boolean);
+revoke execute on function public.qc_battle_kill(text, text, int, int, boolean, text) from public, anon;
+grant execute on function public.qc_battle_kill(text, text, int, int, boolean, text) to authenticated;
 revoke execute on function public.qc_battle_me() from public, anon;
 grant execute on function public.qc_battle_me() to authenticated;
