@@ -23495,7 +23495,7 @@ function init(RAIL2){try{
    Look Lab ?brickstation, BRICKSTATION_LIVE=false, window.__BRKST). The railway platform behind Brick Town's station building (part 188-bricktown2 RAIL)
    becomes the real station: a ticket gate hops Kip onto it, '🚃 Board' there rides the Brick Town line to Fremantle (RAIL2.ride), and a train from
    Fremantle lands Kip on this platform with the train standing in (no more separate r2brk map). The old r2brk map stays for the ride scene only. */
-var BRICKSTATION_LIVE=false;
+var BRICKSTATION_LIVE=true;
 (function(){
 const BRKST={on:BRICKSTATION_LIVE||/[?&#]brickstation\b/.test(location.search+location.hash),CX:1975};window.__BRKST=BRKST;
 if(!BRKST.on||/[?&#]nobrickstation\b/.test(location.search+location.hash))return;
