@@ -305,21 +305,21 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-daily-gift.js | 31121-31213 | 10 | DAILY_LIVE |
 | 188-timbertown-look-lab.js | 31214-31705 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
 | 188-ttlook3-look-lab.js | 31706-31724 | 1 | TTLOOK3_LIVE, TTLOOK3 |
-| 188-fernfalls-look-lab.js | 31725-32520 | 66 | FERN_LIVE, FERN |
-| 188-columbus-look-lab.js | 32521-32691 | 27 | COLUMBUS_LIVE |
-| 188-serpentine-quests.js | 32692-32840 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32841-32918 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32919-32964 | 6 |  |
-| 188-campbbq.js | 32965-33013 | 6 |  |
-| 188-jobxp.js | 33014-33050 | 3 | JOBXP |
-| 188-kookaburra.js | 33051-33175 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 33176-33197 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 33198-33258 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 33259-33435 | 24 | COZY_LIVE, COZY |
-| 188-hudwood-look-lab.js | 33436-33485 | 6 | HUDWOOD_PLAYERS |
-| 188-langbtn.js | 33486-33505 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33506-33535 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33536-33547 | 0 |  |
-| 188-vip.js | 33548-33587 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33588-33641 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33642-33654 | 2 | SHOT |
+| 188-fernfalls-look-lab.js | 31725-32529 | 68 | FERN_LIVE, FERN |
+| 188-columbus-look-lab.js | 32530-32700 | 27 | COLUMBUS_LIVE |
+| 188-serpentine-quests.js | 32701-32849 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32850-32927 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32928-32973 | 6 |  |
+| 188-campbbq.js | 32974-33022 | 6 |  |
+| 188-jobxp.js | 33023-33059 | 3 | JOBXP |
+| 188-kookaburra.js | 33060-33184 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 33185-33206 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 33207-33267 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 33268-33444 | 24 | COZY_LIVE, COZY |
+| 188-hudwood-look-lab.js | 33445-33494 | 6 | HUDWOOD_PLAYERS |
+| 188-langbtn.js | 33495-33514 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33515-33544 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33545-33556 | 0 |  |
+| 188-vip.js | 33557-33596 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33597-33650 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33651-33663 | 2 | SHOT |

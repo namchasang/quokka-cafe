@@ -326,6 +326,7 @@ FERN.authorize=async function(user,gm){
   /* ======================= 1. Fern Falls (outside) ======================= */
   const CX=7020,WL=-1.4,zc=lx=>-30+2*Math.sin(lx*.07)/* cliff foot */,RAMP=[-34,-26];
   const POOL={x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
+  const HOME=[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
   const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=[8,-14];
   const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,20]];
   const PATHS=[PM,PD,PP,PR,PA];
@@ -336,7 +337,7 @@ FERN.authorize=async function(user,gm){
     else if(lz<c){const t=sm((c-lz)/2.6);h=h+(10-h)*t;}
     const q=poolQ(lx,lz);if(q<1)h=-.5-2.6*(1-q);else if(q<1.6)h=Math.min(h,.05+(h-.05)*sm((q-1)/.6));
     const ds=segD(lx,lz,OUT);if(ds<1.5)h=Math.min(h,-.8);else if(ds<3.2)h=Math.min(h,.2+(ds-1.5)/1.7*(h-.2));return h;};
-  const offPlace=(x,z)=>PATHS.some(P=>segD(x,z,P)<3)||(Math.abs(x-PUB.x)<14&&z>-12&&z<14)||poolQ(x,z)<1.7||segD(x,z,OUT)<3.4||Math.abs(z-zc(x))<4.5||(x>-38&&x<-22&&z<-20&&z>-44)||Math.hypot(x-ARR[0],z-ARR[1])<6||Math.abs(z-8)<5&&Math.abs(x)>40;
+  const offPlace=(x,z)=>PATHS.some(P=>segD(x,z,P)<3)||(Math.abs(x-PUB.x)<14&&z>-12&&z<14)||poolQ(x,z)<1.7||segD(x,z,OUT)<3.4||Math.abs(z-zc(x))<4.5||(x>-38&&x<-22&&z<-20&&z>-44)||Math.hypot(x-ARR[0],z-ARR[1])<6||Math.abs(z-8)<5&&Math.abs(x)>40||Math.hypot(x-HOME[0],z-HOME[1])<6.5;
   const r0=rnd(7131),TREES=[];{const kinds=['fir','fir','fir','gum','teatree','fir','pep'];const n=[55,85,115][gq()];for(let i=0;i<n*3&&TREES.length<n;i++){const x=-47+r0()*94,z=-47+r0()*94;if(offPlace(x,z))continue;if(Math.abs(x)<22&&z>12)continue;/* keep the camera side open */TREES.push({k:kinds[i%kinds.length],x,z,s:.85+r0()*.5});}}
   const C=EDGEMAP.make({id:'fern',cx:CX,half:50,title:'Fern Falls',eb:'The adventurers’ stop · safe ground',bg:'#4a7a4a',palette:PAL,sea:true,WL,arrive:ARR,run:.2,
     note:'A safe place for adventurers: rest at the pub, read the adventure board.',
@@ -454,6 +455,14 @@ FERN.authorize=async function(user,gm){
           notes.forEach(([a,b,c])=>{x.fillStyle=c;x.fillRect(a,b,62,70);x.fillStyle='#8a6a4a';for(let i=0;i<5;i++)x.fillRect(a+8,b+12+i*11,40-(i%2)*12,3);x.fillStyle='#c83a2a';x.beginPath();x.arc(a+31,b+4,4,0,6.3);x.fill();});
           x.fillStyle='#f6ecd2';x.fillRect(w/2-26,h/2-34,52,70);x.fillStyle='#c83a2a';x.font='bold 56px Georgia';x.textAlign='center';x.fillText('!',w/2,h/2+24);},0,1.45,.08);
         C.solid(BOARD[0]-1.1,BOARD[1]-.4,BOARD[0]+1.1,BOARD[1]+.4);}
+      /* Kip's Home in the forest (Paul, 19 Dec 2026: 'เพิ่ม the shed ของ kip อยู่ทางเหนือในป่า ใกล้บ่อน้ำกับน้ำตก'): the same Quokka Shed room as the café and the farm */
+      try{if(typeof QSHED!=='undefined'&&QSHED.on&&typeof GARDEN_ENGINE!=='undefined'){const E=GARDEN_ENGINE.create({gammaOut:true,detail:true,quality:q?1:0}),L2=QSHED.look?QSHED.look():{wall:'#e9dcc0',roof:'#7a8b8c',trim:'#fff',door:'#6a8f6a'},W=QSHED.HW,D=QSHED.HD;
+        const g=new THREE.Group();g.name='fern-kips-home';g.add(E.prop('shed',{w:W,d:D,h:2.2,door:1.2,home:true,shelf:false,col:L2.wall,roof:L2.roof,roofType:L2.roofType,trim:L2.trim,win:L2.win,shutters:L2.shutters,doorCol:L2.door,porch:L2.porch,seed:43}));
+        const hw=W/2+.3,z0=D/2+.3,z1=D/2+2.4;if(L2.fence){const st=L2.fence==='picket'?'picket':'rustic';[[[-hw,z0],[-hw,z1],[-.95,z1]],[[.75,z1],[hw,z1],[hw,z0]]].forEach((ln,i)=>g.add(E.prop('fence',{lines:ln,style:st,col:st==='picket'?L2.trim:undefined,seed:80+i})));}
+        g.add(E.prop('flowers',{lines:[[-hw+.2,D/2+.35],[-1.0,D/2+.35]],seed:92}));g.add(E.prop('pot',{seed:93}).translateX(1.2).translateZ(D/2+.5));
+        let gy=-9;[[-1.5,-1],[1.5,-1],[-1.5,1],[1.5,1],[0,0]].forEach(([a,b])=>{gy=Math.max(gy,C.gH(HOME[0]+a,HOME[1]+b));});
+        g.position.set(HOME[0],gy,HOME[1]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});R.add(g);C.HOMEG=g;
+        C.solid(HOME[0]-W/2-.15,HOME[1]-D/2-.15,HOME[0]+W/2+.15,HOME[1]+D/2+.15);}}catch(e){console.warn('fern home',e);}
       /* a warm light at the pub door at night */try{const pl=new THREE.PointLight(0xffc488,0,14,2);pl.position.set(0,2.6,4);R.add(pl);C.DOORL=pl;}catch(e){}},
     tick:(dt,t,C)=>{const n=nt();if(C.FALLU){C.FALLU.t.value+=dt;C.FALLU.dark.value=n;}if(C.STRU){C.STRU.t.value+=dt;C.STRU.dark.value=n;}
       (C.FOAM||[]).forEach((f,i)=>{f.rotation.z+=dt*(.15+i*.1)*(i%2?-1:1);f.material.opacity=(.75-i*.18)*(1-n*.5)+Math.sin(t*3+i)*.06;});
@@ -467,7 +476,7 @@ FERN.authorize=async function(user,gm){
       }
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
       if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');}},
-    targets:(TT,C)=>{TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:board});
+    targets:(TT,C)=>{try{if(C.HOMEG){const dz=HOME[1]+QSHED.HD/2+.95;TT.push({x:C.CX+HOME[0],z:dz,r:1.6,label:'🏠 Kip’s Home · bed, kitchen, decorate',act:()=>{QSHED.exitTo={go:()=>{player.x=C.CX+HOME[0];player.z=dz+.3;player.bike=false;}};try{QSHED.enter();}catch(e){console.warn('fern home',e);}}});}}catch(e){}TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:board});
       TT.push({x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+1.2,r:1.8,label:'🎣 Fish in the falls pool',act:()=>{try{startFishing({name:'the Fern Falls pool',river:true,x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+.2});}catch(e){toast('Fishing opens soon here',1.6);}}});
       TT.push({x:C.CX+LOOK[0],z:LOOK[1]+1,r:1.6,label:'📷 Fern Falls view',act:()=>{S.fern=S.fern||{};if(!S.fern.view){S.fern.view=1;S.coins=(S.coins||0)+rw(10);save();toast('+'+rw(10)+' coins · Fern Falls view',2.4);}
         say1('Kip',nt()>.5?'The falls glow silver in the moonlight, and the pub windows are all gold. Adventurers must love coming home to this.':'Ferns taller than me, and a waterfall right behind the pub! Mum would want a picnic here.');}});}});
