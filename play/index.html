@@ -33085,6 +33085,16 @@ VIP.open=function(){
   const j=o.querySelector('#vipJoin');if(j)j.onclick=()=>{try{if(!VIP_LINK){toast('Kip’s Club opens very soon!',3);return;}if(!(AUTH.s&&AUTH.user)){toast('Sign in with Google first (Account) so your membership lands on your account.',4);return;}
     const w=window.open(VIP_LINK+(VIP_LINK.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(AUTH.user.id||''),'_blank');if(w)w.opener=null;}catch(er){}};
 };
+/* Settings button (Paul, 19 Dec 2026: 'เพิ่มปุ่ม'): '⭐ Kip's Club' in the Settings sheet; before launch only GM accounts see it (VIP.live false), everyone once live. */
+if(VIP.on)(function add(n){
+  const u=document.getElementById('langBtn')||document.getElementById('tiltBtn')||document.getElementById('unstuckBtn');
+  if(!u)return (n||0)<40&&setTimeout(()=>add((n||0)+1),500);
+  if(document.getElementById('vipBtn'))return;
+  const b=document.createElement('button');b.id='vipBtn';b.type='button';b.className='panel hudBtn more';b.setAttribute('data-notr','');b.textContent='⭐ Kip’s Club';
+  b.addEventListener('click',e=>{e.stopPropagation();setTimeout(VIP.open,0);});
+  u.parentNode.insertBefore(b,u);
+  const vis=()=>{b.style.display=(VIP.live||VIP.gm())?'':'none';};vis();setInterval(vis,2000);
+})(0);
 /* a GM-only way in until it opens: console / Settings button later */
 VIP.QA={open:()=>VIP.open()};
 /* Collision for vehicles and big props, plus lighter frames while walking (Paul, 15 Dec 2026: a player said Kip walks through cars and
