@@ -639,6 +639,27 @@ function wound(e){
  hp=Math.max(0,hp-loss);combatMotion.hurt(e.p.x<p.x?-1:1);inv=boost(3)?.55:.8;dmgPop(p,loss,{hurt:1});
  if(!hp)finish(false)
 }
+// Server record of a kill (Paul's work order 19 Dec 2026): RPC qc_battle_kill(p_map,p_species,p_level,p_fight_ms,p_party).
+// Local rewards stay as they were; the server answer is shown on top. Offline or signed out never stops the fight.
+// ?nobattleserver (window.__nobattleserver) turns it off for QA.
+const BSERVER=()=>!globalThis.__nobattleserver&&!/[?&]nobattleserver/.test(globalThis.location?.search||'');
+const speciesOf=e=>e.ob?.id||(e.k===3?'weaver_spider':['capy_mushroom','leaf_boar','honeybee'][e.k]);
+async function reportKill(e){
+ if(trial||practice||world.journalOnly||!BSERVER()||!e.level)return;
+ const ms=Math.max(0,Math.round((time-(e.t0??time))*1000)),pos={x:e.p.x,y:e.p.y,z:e.p.z};
+ const q=new V(pos.x,pos.y,pos.z);
+ try{
+  if(!cafeLink.rpc)throw Error('no rpc');
+  const r=await cafeLink.rpc('qc_battle_kill',{p_map:world.z,p_species:speciesOf(e),p_level:e.level,p_fight_ms:ms,p_party:false});
+  if(r&&r.ok){
+   popup(q,'Saved to account · +'+(r.xp??0)+' XP · +'+(r.coins??0)+' coins','#aeffbc');
+   if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
+   if(r.card)popup(q,'Card: '+r.card,'#ffda85');
+   if(r.levelup)popup(q,'Account level up!','#9dffcb');
+   globalThis.__lastKill={ok:true,r}
+  }else{popup(q,'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
+ }catch(err){popup(q,'Not saved to your account yet','#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)}}
+}
 function beginMove(e,d){
  const phase=e.phase;
  const deck=Math.abs(e.p.x)<4.45||Math.abs(p.x)<4.45||p.x*e.p.x<0;
@@ -938,7 +959,7 @@ if(trial){
  if(beans===3){ended=true;queueMicrotask(()=>cafeLink.exit())}
  return
 }
-rewardEnemy(e);const lvGap=trial?0:data.lv-(e.level||data.lv),weak=lvGap>=8;data.coins+=weak?1:Math.max(3,1+Math.floor((e.level||1)/3))*(e.ob?.boss||e.k===3?10:COINM[e.k]||1)*(e.ob?.elite?3:1);if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
+rewardEnemy(e);reportKill(e);const lvGap=trial?0:data.lv-(e.level||data.lv),weak=lvGap>=8;data.coins+=weak?1:Math.max(3,1+Math.floor((e.level||1)/3))*(e.ob?.boss||e.k===3?10:COINM[e.k]||1)*(e.ob?.elite?3:1);if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
 e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(weak?.25:1));popup(e.p,'+'+xp+' XP · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
@@ -2216,7 +2237,7 @@ function paintAttack(){
  function recycle(a){a.m.visible=false;(a.run.id===1?discs:pool).push(a.m)}
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
-  if(e.hp<=0||ended)return;e.engaged=true;
+  if(e.hp<=0||ended)return;e.engaged=true;if(e.t0==null)e.t0=time;
   if(e.dodge&&e.dodgeCd<=0&&!practice&&!trial&&Math.random()<e.dodge){e.dodgeCd=1.6;e.flash=0;dmgTag(e.p,'dodge');if(combatMotion.dodge)combatMotion.dodge(e,p.x<e.p.x?1:-1);else e.p.x+=(p.x<e.p.x?.35:-.35);return}
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);

@@ -235,7 +235,7 @@ async function mountField(z,trial,only=false,view=false){
       const state=structuredClone((view?S.bookView:S.fernRun)||{lv:1,xp:0,campaign:{}});
       if(view)state.job=3;state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
-      game=mount(host,THREE,signal,{world,trial,beans:startStage-4,
+      game=mount(host,THREE,signal,{world,trial,beans:startStage-4,rpc:(fn,args)=>AUTH.user?acRpc(fn,args):Promise.reject(Error('signed out')),
         earnBean:next=>{
           if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');
         },read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,

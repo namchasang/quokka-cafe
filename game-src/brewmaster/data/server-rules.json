@@ -145,5 +145,205 @@
   "normal and elite species rows still missing in qc_battle_species (only the 4 bosses are in)",
   "normal monsters have no material drop in the data except the species drop names above (scene.js), counts only",
   "stamina costs are client side only"
- ]
+ ],
+ "species_rows": {
+  "_about": "One row per monster species per map for qc_battle_species (chat 1 turns it into SQL). Species ids are the ids scene.js uses: Fern monsters have no id in code, so these ids are proposed here (capy_mushroom = k0, leaf_boar = k1, honeybee = k2) and the game will send exactly these; outback ids are OUTBACK[].id; bosses are in `bosses`. xp_mult: capy .9, boar 1.2, bee 1 (scene.js XPM); outback species use xp/30 (scuttler 22, emu 32, wombat 28), elite x3. Card and material drops are not defined in combat-data.json for ordinary monsters, so they are written as 'ยังไม่กำหนด' (not guessed).",
+  "rows": [
+   {
+    "species": "capy_mushroom",
+    "map": "tgorge",
+    "kind": "normal",
+    "xp_mult": 0.9,
+    "level_min": 18,
+    "level_max": 26,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Caps"
+   },
+   {
+    "species": "leaf_boar",
+    "map": "tgorge",
+    "kind": "normal",
+    "xp_mult": 1.2,
+    "level_min": 18,
+    "level_max": 26,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Leaves"
+   },
+   {
+    "species": "honeybee",
+    "map": "tgorge",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 18,
+    "level_max": 26,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Honey"
+   },
+   {
+    "species": "scuttler",
+    "map": "bsalt",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 3,
+    "level_max": 8,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Horned Scale"
+   },
+   {
+    "species": "emu",
+    "map": "bsalt",
+    "kind": "normal",
+    "xp_mult": 1.067,
+    "level_min": 3,
+    "level_max": 8,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Red Plume"
+   },
+   {
+    "species": "scuttler",
+    "map": "bflow",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 25,
+    "level_max": 34,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Horned Scale"
+   },
+   {
+    "species": "wombat",
+    "map": "bflow",
+    "kind": "normal",
+    "xp_mult": 0.933,
+    "level_min": 25,
+    "level_max": 34,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Spiny Quill"
+   },
+   {
+    "species": "emu",
+    "map": "bflow",
+    "kind": "normal",
+    "xp_mult": 1.067,
+    "level_min": 25,
+    "level_max": 34,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Red Plume"
+   },
+   {
+    "species": "scuttler",
+    "map": "outpost",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 8,
+    "level_max": 13,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Horned Scale"
+   },
+   {
+    "species": "wombat",
+    "map": "outpost",
+    "kind": "normal",
+    "xp_mult": 0.933,
+    "level_min": 8,
+    "level_max": 13,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Spiny Quill"
+   },
+   {
+    "species": "wombat",
+    "map": "bdig",
+    "kind": "normal",
+    "xp_mult": 0.933,
+    "level_min": 33,
+    "level_max": 42,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Spiny Quill"
+   },
+   {
+    "species": "emu",
+    "map": "bdig",
+    "kind": "normal",
+    "xp_mult": 1.067,
+    "level_min": 33,
+    "level_max": 42,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Red Plume"
+   },
+   {
+    "species": "scuttler",
+    "map": "bdig",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 33,
+    "level_max": 42,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Horned Scale"
+   },
+   {
+    "species": "goanna",
+    "map": "bdig",
+    "kind": "elite",
+    "xp_mult": 3,
+    "level_min": 48,
+    "level_max": 48,
+    "spawns_now": true,
+    "card_rarity": "ยังไม่กำหนด",
+    "card_chance": "ยังไม่กำหนด",
+    "material_drop_server": "ยังไม่กำหนด",
+    "material_drop_local_scene_js": "Ironbark Plate"
+   }
+  ],
+  "maps_without_spawns_today": {
+   "tlow": "level 1-5 in combat-data.json but scene.js spawns no monsters there",
+   "sjar": "level 12-18 in combat-data.json but scene.js spawns no monsters there",
+   "fern": "safe map (combat-data.json safe_maps): no monsters",
+   "fernpub": "safe map",
+   "tgorge_training_arena": "trial (Lv 1 Threadlings, Bitter Bean tutorial): never reports kills to the server"
+  },
+  "bosses_by_map": {
+   "tgorge": "weaver_spider",
+   "bsalt": "platycrab",
+   "bflow": "thorny_strider",
+   "bdig": "goanna_fiend"
+  }
+ }
 }

@@ -5,7 +5,8 @@
 import { chromium } from 'playwright';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const [zone = 'bdig', lv = '44', shot = '', maxS = '400', noheal = '0'] = process.argv.slice(2);
+const [zone = 'bdig', lv = '44', shot = '', maxS = '400', noheal = '0', rpcMode = 'none'] = process.argv.slice(2);
+// rpcMode: none (no rpc = signed out) | ok | fail (ok:false) | offline (rpc rejects) | off (?nobattleserver)
 fs.writeFileSync(path.join(root, '__qa-boss.html'), `<!doctype html><meta charset=utf8><base href="../"><body style="margin:0;background:#789">
 <script src=".qa-cache/three.min.js"></script><script type="module">
 const THREE=window.THREE,renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
@@ -20,10 +21,10 @@ let live=${shot ? 'true' : 'false'};
 const world={group:holder,K:{h:()=>0,x1:-70,x2:70,z1:-70,z2:70,walk:()=>true},camera,renderer,player,z:'${zone}',valid:()=>true,paused:()=>!live,
  journalOnly:false,viewOnly:false,onFoot(){},walk(){},stop(){},walking:()=>false,route:()=>false,pub(){},toast(m){(window.__toasts??=[]).push(m)}};
 const state={lv:${+lv},xp:0,job:3,campaign:{quality:'Low',stock:{tea:0,beans:0}},bag:[0,0,0,0],coins:0};
-window.__BQA_ON=1;
+window.__BQA_ON=1;${rpcMode==='off'?'window.__nobattleserver=1;':''}
 const {mount}=await import('./game-src/brewmaster/scene.js?qa='+Date.now());
 const host=document.createElement('div');host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';document.body.append(host);
-mount(host,THREE,new AbortController().signal,{world,trial:false,beans:0,read:()=>JSON.stringify(state),energy:()=>100,items:()=>[],jobs:()=>[],write(){},exit(){}});
+mount(host,THREE,new AbortController().signal,{world,trial:false,beans:0,rpc:'${rpcMode}'==='none'?undefined:(fn,a)=>{(window.__rpcCalls??=[]).push({fn,a});if('${rpcMode}'==='offline')return Promise.reject(Error('network down'));if('${rpcMode}'==='fail')return Promise.resolve({ok:false,reason:'too fast'});return Promise.resolve({ok:true,xp:96,coins:30,lv:9,levelup:false,card:null,drop:'salt_crystal'})},read:()=>JSON.stringify(state),energy:()=>100,items:()=>[],jobs:()=>[],write(){},exit(){}});
 window.__go=()=>{live=true;(function r(){camera.position.set(0,9,11);camera.lookAt(0,1.6,-3);renderer.render(scene,camera);requestAnimationFrame(r)})()};window.__scene=scene;window.__cam=camera;window.__ready=1;
 </script>`);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
@@ -53,7 +54,7 @@ const res = await pg.evaluate(async ({ maxS, noheal, shot }) => {
     Q.p.set(0, 0, 0); if (boss.p.distanceTo(Q.p) > 6) boss.p.lerp(Q.p, .02);
     boss.engaged = true; Q.step(dt); t += dt; if (boss.skel) clipSeen.add(boss.skel.cur); minHp = Math.min(minHp, Q.hp);
   }
-  return { ...info, seconds: +t.toFixed(1), killed: boss.hp <= 0, dodge, crit, hits, coins: Q.data.coins - c0, xpGain: (Q.data.lv - l0) + ':' + (Q.data.xp - x0), drops: Q.data.ob, dropsBefore: drops0, clips: [...clipSeen], minHp };
+  return { ...info, seconds: +t.toFixed(1), killed: boss.hp <= 0, dodge, crit, hits, coins: Q.data.coins - c0, xpGain: (Q.data.lv - l0) + ':' + (Q.data.xp - x0), drops: Q.data.ob, lastKill: await new Promise(r => setTimeout(() => r(window.__lastKill ?? null), 300)), rpcCalls: window.__rpcCalls ?? [], dropsBefore: drops0, clips: [...clipSeen], minHp };
 }, { maxS, noheal, shot });
 if (shot) { await pg.evaluate('window.__go()'); await pg.waitForTimeout(9000); await pg.screenshot({ path: shot }); }
 console.log(JSON.stringify(res, null, 1)); console.log(errs.length ? errs.slice(0, 12).join('\n') : 'no page errors');
