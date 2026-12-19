@@ -32451,8 +32451,10 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   const hAt=(lx,lz)=>{if(Math.hypot(lx-ISL.x,lz-ISL.z)<ISL.r)return 2.7;const d=lakeD(lx,lz);if(d<0)return Math.max(-2.6,d*6);
     let h=d<.22?-.3+d/.22*2.35:2.05;if(h>=2.05){h+=Math.max(0,-lz-38)*.2+Math.max(0,-lx-40)*.18+Math.max(0,lz-44)*.1;}return h;};
   const SLATE='#55677d',WALLS=['#d9ccb0','#cdb89a','#d6c4a8','#c4b8a4','#dccfb6'];
-  const M=c=>new THREE.MeshLambertMaterial({color:c});
-  const brass=M('#c9a44c'),stone=M('#b9b2a2'),stoneD=M('#9f988a'),iron=M('#3f5650'),teal=M('#4f8f86'),floorM=M('#3c5a3e'),water=new THREE.MeshLambertMaterial({color:'#5fa3bf',transparent:true,opacity:.92});
+  /* the game's shade side is nearly black on plain materials, so every surface here keeps 30% of its own colour in the shade */
+  const LIFTS=[],LK0=.17;const M=c=>{const m=new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c),emissiveIntensity:LK0});LIFTS.push(m);return m;};
+  const lift=m=>{m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=LK0;LIFTS.push(m);return m;};
+  const brass=M('#c9a44c'),stone=M('#b9b2a2'),stoneD=M('#9f988a'),iron=M('#3f5650'),teal=M('#4f8f86'),floorM=M('#3c5a3e'),water=new THREE.MeshLambertMaterial({color:'#5fa3bf',emissive:new THREE.Color('#5fa3bf'),emissiveIntensity:.17,transparent:true,opacity:.92});
   const mesh=(par,geo,mat,x,y,z,o)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);o=o||{};if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;m.castShadow=!o.noShadow;m.receiveShadow=true;par.add(m);return m;};
   /* glass with iron glazing bars: a pane picture repeated over the vaults and domes */
   const paneTex=(rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(150,214,200,.36)';x.fillRect(0,0,64,64);
@@ -32465,7 +32467,11 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
     const P=()=>{x.beginPath();x.moveTo(20,146);x.lineTo(20,70);x.arc(64,70,44,Math.PI,0);x.lineTo(108,146);x.closePath();};
     x.globalCompositeOperation='destination-out';P();x.fill();x.globalCompositeOperation='source-over';x.fillStyle='rgba(150,214,200,.42)';P();x.fill();
     x.strokeStyle='#2e4e4a';x.lineWidth=6;P();x.stroke();x.lineWidth=3;x.beginPath();x.moveTo(64,26);x.lineTo(64,146);x.moveTo(20,70);x.lineTo(108,70);x.moveTo(20,110);x.lineTo(108,110);x.stroke();
-    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(rep,1);return new THREE.MeshLambertMaterial({map:t,transparent:true,side:THREE.DoubleSide});};
+    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(rep,1);return lift(new THREE.MeshLambertMaterial({map:t,transparent:true,side:THREE.DoubleSide}));};
+  /* dressed stone blocks for walls, gates, towers and the bastion */
+  const SM=(rx,ry,base)=>{const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#8f8878';x.fillRect(0,0,128,64);const r=rnd(19);
+    for(let j=0;j<4;j++)for(let i=-1;i<4;i++){const g=r()*22-11,b=base||[190,182,164];x.fillStyle='rgb('+(b[0]+g|0)+','+(b[1]+g|0)+','+(b[2]+g|0)+')';x.fillRect(i*32+(j%2)*16+1,j*16+1,30,14);}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return lift(new THREE.MeshLambertMaterial({map:t}));};
   const clockTex=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#c9a44c';x.fillRect(0,0,128,128);x.fillStyle='#f3ead2';x.beginPath();x.arc(64,64,56,0,7);x.fill();x.strokeStyle='#4a3a22';x.lineWidth=5;x.stroke();
     for(let i=0;i<12;i++){const a=i/12*6.283;x.beginPath();x.moveTo(64+Math.sin(a)*46,64-Math.cos(a)*46);x.lineTo(64+Math.sin(a)*54,64-Math.cos(a)*54);x.lineWidth=4;x.stroke();}
     x.lineWidth=6;x.beginPath();x.moveTo(64,64);x.lineTo(64,26);x.stroke();x.lineWidth=4;x.beginPath();x.moveTo(64,64);x.lineTo(88,74);x.stroke();return new THREE.CanvasTexture(c);};
@@ -32492,7 +32498,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       /* one glass hall: stone plinth, arched window walls, a barrel vault with iron ribs, a ridge; ax 'x' or 'z' */
       const hall=(cx,cz,len,w,ax)=>{const g=new THREE.Group();g.position.set(cx,0,cz);if(ax==='z')g.rotation.y=Math.PI/2;R.add(g);const wh=2.7,vh=3.3,y0=.7;
         mesh(g,new THREE.BoxGeometry(len,.1,w-.3),floorM,0,.06,0,{noShadow:true});plants(g,len,w,Math.round(len*1.3));
-        for(const s of[-1,1]){mesh(g,new THREE.BoxGeometry(len+.5,y0,.55),stone,0,y0/2,s*w/2);mesh(g,new THREE.PlaneGeometry(len,wh),archM(Math.round(len/2.3)),0,y0+wh/2,s*w/2,{noShadow:true});mesh(g,new THREE.BoxGeometry(len+.4,.2,.34),iron,0,y0+wh,s*w/2);}
+        for(const s of[-1,1]){mesh(g,new THREE.BoxGeometry(len+.5,y0,.55),SM(len/2,.7),0,y0/2,s*w/2);mesh(g,new THREE.PlaneGeometry(len,wh),archM(Math.round(len/2.3)),0,y0+wh/2,s*w/2,{noShadow:true});mesh(g,new THREE.BoxGeometry(len+.4,.2,.34),iron,0,y0+wh,s*w/2);}
         const v=mesh(g,new THREE.CylinderGeometry(w/2,w/2,len,22,1,true,0,Math.PI),glassM(9,Math.round(len/1.5)),0,y0+wh,0,{rz:Math.PI/2,noShadow:true});v.scale.set(vh/(w/2),1,1);
         for(let i=0;i<=len+.01;i+=len/Math.round(len/3)){const rb=mesh(g,new THREE.TorusGeometry(w/2,.075,6,22,Math.PI),iron,-len/2+i,y0+wh,0,{ry:Math.PI/2,noShadow:true});rb.scale.set(1,vh/(w/2),1);}
         mesh(g,new THREE.BoxGeometry(len,.16,.22),iron,0,y0+wh+vh,0,{noShadow:true});
@@ -32521,7 +32527,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
         for(const sz of[-3.4,3.4])mesh(g,new THREE.PlaneGeometry(.9,2.6),new THREE.MeshLambertMaterial({color:'#b23a2e',side:THREE.DoubleSide}),-2.16,2.1,sz,{ry:Math.PI/2,noShadow:true});
         C.solid(5.2,-2,9.6,-.8);C.solid(5.2,4.8,9.6,6);}
       /* the octagonal square: paving, a pale ring, clipped garden beds, two long pools, the clock tower in its fountain */
-      {mesh(R,new THREE.CylinderGeometry(12.6,12.6,.12,8),new THREE.MeshLambertMaterial({map:cobble(7)}),-8,.06,2,{ry:Math.PI/8,noShadow:true});
+      {mesh(R,new THREE.CylinderGeometry(12.6,12.6,.12,8),lift(new THREE.MeshLambertMaterial({map:cobble(7)})),-8,.06,2,{ry:Math.PI/8,noShadow:true});
         mesh(R,new THREE.RingGeometry(5.6,6.3,40),M('#d6cdb8'),-8,.13,2,{rx:-Math.PI/2,noShadow:true});mesh(R,new THREE.RingGeometry(10.4,10.9,8),M('#d6cdb8'),-8,.13,2,{rx:-Math.PI/2,rz:Math.PI/8,noShadow:true});
         for(let i=0;i<8;i++){const a=i/8*6.283+Math.PI/8;if(Math.abs(Math.sin(a))<.25||Math.abs(Math.cos(a))<.25)continue;const x=-8+Math.sin(a)*8.4,z=2+Math.cos(a)*8.4;
           mesh(R,new THREE.BoxGeometry(3.6,.3,1.7),M('#5f9450'),x,.2,z,{ry:a,noShadow:true});mesh(R,new THREE.BoxGeometry(3.9,.18,2),stone,x,.1,z,{ry:a,noShadow:true});for(const k of[-1.1,1.1])mesh(R,new THREE.ConeGeometry(.42,1.3,8),M('#3f7a42'),x+Math.cos(a)*k,.95,z-Math.sin(a)*k);}
@@ -32537,21 +32543,23 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       /* canal across the south of the square, a bridge, the aqueduct to the lake and the weir, a turning watermill */
       {mesh(R,new THREE.BoxGeometry(60.5,.12,3.2),water,-9.75,.02,16,{noShadow:true});mesh(R,new THREE.BoxGeometry(56,.6,.5),stone,-12,.3,14.2);mesh(R,new THREE.BoxGeometry(56,.6,.5),stone,-12,.3,17.8);C.solid(-40,14.4,-10.6,17.6);C.solid(-5.4,14.4,20.6,17.6);
         for(const z of[14.2,17.8])mesh(R,new THREE.BoxGeometry(4.6,2.6,.55),stone,18.2,-.7,z);for(const x of[17,19.4])mesh(R,new THREE.BoxGeometry(.7,2.4,3.4),stoneD,x,-1.3,16);
-        FOAM=mesh(R,new THREE.PlaneGeometry(3,2.6),new THREE.MeshBasicMaterial({color:'#e9f6fa',transparent:true,opacity:.85,side:THREE.DoubleSide}),21.5,-.62,16,{rx:-Math.PI/2,ry:0,noShadow:true});FOAM.rotation.set(-Math.PI/2,-.52,0);
+        {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([20.5,.06,14.5, 20.5,.06,17.5, 22.3,-1.32,17.7, 22.3,-1.32,14.3, 20.5,.06,14.5, 22.3,-1.32,17.7],3));g.computeVertexNormals();
+          FOAM=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#dff2f7',transparent:true,opacity:.85,side:THREE.DoubleSide}));R.add(FOAM);}
         mesh(R,new THREE.CircleGeometry(2.2,14),new THREE.MeshBasicMaterial({color:'#dff1f6',transparent:true,opacity:.55}),23.6,-1.36,16,{rx:-Math.PI/2,noShadow:true});
         C.deck(-10.6,14,-5.4,18,.3);for(const z of [14.1,17.9])mesh(R,new THREE.BoxGeometry(5.2,.9,.2),M('#8a6a44'),-8,.8,z);
-        const mill=new THREE.Group();mill.position.set(14,0,21);R.add(mill);mesh(mill,new THREE.BoxGeometry(5.4,3.4,4.2),M('#cbc3b2'),0,1.7,0);mesh(mill,new THREE.ConeGeometry(4.2,2.2,4),M(SLATE),0,4.5,0,{ry:Math.PI/4});
+        const mill=new THREE.Group();mill.position.set(14,0,21.4);R.add(mill);
         WHEEL=new THREE.Group();WHEEL.position.set(0,1.9,-2.7);mill.add(WHEEL);for(let i=0;i<8;i++){const b=mesh(WHEEL,new THREE.BoxGeometry(.22,4,.5),M('#7a5a38'),0,0,0,{noShadow:true});b.rotation.z=i/8*Math.PI;}
-        mesh(WHEEL,new THREE.TorusGeometry(2,.1,6,20),iron,0,0,0,{noShadow:true});C.solid(11,17.6,17,24);}
+        mesh(WHEEL,new THREE.TorusGeometry(2,.1,6,20),iron,0,0,0,{noShadow:true});mesh(WHEEL,new THREE.TorusGeometry(1.1,.07,6,16),iron,0,0,0,{noShadow:true});}
       /* the walled residential quarter south of the canal: a buttressed stone wall, two arched gates, slate-roofed stone houses, two long pools */
-      {const wallX=(x1,x2,z,out)=>{const L=x2-x1;mesh(R,new THREE.BoxGeometry(L,2.4,.7),stone,(x1+x2)/2,1.2,z);mesh(R,new THREE.BoxGeometry(L+.1,.22,.95),stoneD,(x1+x2)/2,2.5,z);for(let x=x1+1.4;x<x2-.6;x+=3.6)mesh(R,new THREE.BoxGeometry(.9,1.9,.6),stoneD,x,.95,z+out*.6);C.solid(x1,z-.45,x2,z+.45);};
-        const wallZ=(z1,z2,x,out)=>{const L=z2-z1;mesh(R,new THREE.BoxGeometry(.7,2.4,L),stone,x,1.2,(z1+z2)/2);mesh(R,new THREE.BoxGeometry(.95,.22,L+.1),stoneD,x,2.5,(z1+z2)/2);for(let z=z1+1.4;z<z2-.6;z+=3.6)mesh(R,new THREE.BoxGeometry(.6,1.9,.9),stoneD,x+out*.6,.95,z);C.solid(x-.45,z1,x+.45,z2);};
-        const gate=(x,z)=>{for(const s of[-1,1]){mesh(R,new THREE.BoxGeometry(1.4,3.8,1.4),stone,x+s*2.5,1.9,z);mesh(R,new THREE.BoxGeometry(1.6,.3,1.6),stoneD,x+s*2.5,3.95,z);C.solid(x+s*2.5-.8,z-.8,x+s*2.5+.8,z+.8);}
-          mesh(R,new THREE.BoxGeometry(6.4,1,1.1),stone,x,4.3,z);mesh(R,new THREE.BoxGeometry(6.8,.26,1.4),stoneD,x,4.93,z);mesh(R,new THREE.TorusGeometry(1.8,.34,6,16,Math.PI),stoneD,x,2.6,z,{noShadow:true});};
+      {const wallX=(x1,x2,z,out)=>{const L=x2-x1;mesh(R,new THREE.BoxGeometry(L,2.4,.7),SM(L/2.6,2.4),(x1+x2)/2,1.2,z);mesh(R,new THREE.BoxGeometry(L+.1,.22,.95),stoneD,(x1+x2)/2,2.5,z);for(let x=x1+1.4;x<x2-.6;x+=3.6)mesh(R,new THREE.BoxGeometry(.9,1.9,.6),stoneD,x,.95,z+out*.6);C.solid(x1,z-.45,x2,z+.45);};
+        const wallZ=(z1,z2,x,out)=>{const L=z2-z1;mesh(R,new THREE.BoxGeometry(.7,2.4,L),SM(L/2.6,2.4),x,1.2,(z1+z2)/2);mesh(R,new THREE.BoxGeometry(.95,.22,L+.1),stoneD,x,2.5,(z1+z2)/2);for(let z=z1+1.4;z<z2-.6;z+=3.6)mesh(R,new THREE.BoxGeometry(.6,1.9,.9),stoneD,x+out*.6,.95,z);C.solid(x-.45,z1,x+.45,z2);};
+        const gate=(x,z)=>{for(const s of[-1,1]){mesh(R,new THREE.BoxGeometry(1.4,3.8,1.4),SM(.6,3.6),x+s*2.5,1.9,z);mesh(R,new THREE.BoxGeometry(1.6,.3,1.6),stoneD,x+s*2.5,3.95,z);C.solid(x+s*2.5-.8,z-.8,x+s*2.5+.8,z+.8);}
+          mesh(R,new THREE.BoxGeometry(6.4,1,1.1),SM(2.4,1),x,4.3,z);mesh(R,new THREE.BoxGeometry(6.8,.26,1.4),stoneD,x,4.93,z);mesh(R,new THREE.TorusGeometry(1.8,.34,6,16,Math.PI),stoneD,x,2.6,z,{noShadow:true});};
         wallX(-45.4,-11.1,20.6,-1);wallX(-4.9,10.9,20.6,-1);wallX(-45.4,-11.1,42.8,1);wallX(-4.9,10.9,42.8,1);wallZ(20.6,42.8,-45.4,-1);wallZ(24.2,42.8,10.9,1);gate(-8,20.6);gate(-8,42.8);
         for(const px of[-27,4]){mesh(R,new THREE.BoxGeometry(9,.3,2.6),stone,px<0?px:3,.15,38.6);mesh(R,new THREE.BoxGeometry(8.4,.06,2),water,px<0?px:3,.32,38.6,{noShadow:true});C.solid((px<0?px:3)-4.5,37.3,(px<0?px:3)+4.5,39.9);}}
       if(KIT){[[[-45,2],[-20.4,2],3.4],[[4.4,2],[17,2],3],[[-8,-10.4],[-8,-12.8],3.2],[[-8,18.2],[-8,46],3],[[17,-2],[17,13],2.6],[[-43,31],[9,31],2.8]].forEach(([a,b,w])=>KIT.lane([a,b],{w,wall:false}));
         /* main street: stone town houses north, low shops south that never hide the street */
+        HS(14,21.6,0,{w:5.6,d:4.4,floors:2,upper:'stone',dormers:0,flowers:false});/* the watermill */
         HS(-24.4,-3.8,0,{turret:'l',floors:3,w:5});HS(-18.6,-3.8,0,{upper:'plaster',balcony:true,w:5});
         HS(-36,9.8,Math.PI,{floors:1,w:6,d:4.4,upper:'plaster',dormers:0});HS(-27.6,9.8,Math.PI,{floors:1,w:5.2,d:4.4,dormers:0});
         /* inside the wall */
@@ -32565,11 +32573,11 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       /* a glass pavilion on the square's lake side */
       {const g=rotunda(9.6,10.6,3,false);}
       /* watchtower on the wall corner */
-      {mesh(R,new THREE.CylinderGeometry(2,2.4,9,14),stone,-45.2,4.5,20.6);mesh(R,new THREE.CylinderGeometry(2.7,2.3,1.2,14),stoneD,-45.2,9.6,20.6);mesh(R,new THREE.ConeGeometry(2.9,3.2,14),M(SLATE),-45.2,11.8,20.6);C.solid(-47.6,18.2,-42.8,23);}
+      {mesh(R,new THREE.CylinderGeometry(2,2.4,9,14),SM(6,8),-45.2,4.5,20.6);mesh(R,new THREE.CylinderGeometry(2.7,2.3,1.2,14),stoneD,-45.2,9.6,20.6);mesh(R,new THREE.ConeGeometry(2.9,3.2,14),M(SLATE),-45.2,11.8,20.6);C.solid(-47.6,18.2,-42.8,23);}
       /* lakeshore: a quay kerb with lamps, the lighthouse on its round stone bastion, jetties with boats */
       {mesh(R,new THREE.BoxGeometry(.6,1.6,15),stone,19.3,-.2,5.5);
-        const lh=new THREE.Group();lh.position.set(25.6,0,31);R.add(lh);mesh(lh,new THREE.CylinderGeometry(4.3,4.6,2.6,22),stone,0,-.7,0);mesh(lh,new THREE.CylinderGeometry(4,4,.1,22),new THREE.MeshLambertMaterial({map:cobble(3)}),0,.62,0,{noShadow:true});mesh(lh,new THREE.TorusGeometry(4.3,.2,6,24),stoneD,0,.75,0,{rx:Math.PI/2,noShadow:true});
-        mesh(lh,new THREE.CylinderGeometry(1.25,1.95,10,14),M('#b9b1a0'),0,5.6,0);for(const y of[3.4,6.8])mesh(lh,new THREE.TorusGeometry(1.62-(y-3.4)*.068,.09,6,16),stoneD,0,y,0,{rx:Math.PI/2,noShadow:true});
+        const lh=new THREE.Group();lh.position.set(25.6,0,31);R.add(lh);mesh(lh,new THREE.CylinderGeometry(4.3,4.6,2.6,22),SM(10,2.4),0,-.7,0);mesh(lh,new THREE.CylinderGeometry(4,4,.1,22),lift(new THREE.MeshLambertMaterial({map:cobble(3)})),0,.62,0,{noShadow:true});mesh(lh,new THREE.TorusGeometry(4.3,.2,6,24),stoneD,0,.75,0,{rx:Math.PI/2,noShadow:true});
+        mesh(lh,new THREE.CylinderGeometry(1.25,1.95,10,14),SM(5,9,[204,196,178]),0,5.6,0);for(const y of[3.4,6.8])mesh(lh,new THREE.TorusGeometry(1.62-(y-3.4)*.068,.09,6,16),stoneD,0,y,0,{rx:Math.PI/2,noShadow:true});
         mesh(lh,new THREE.CylinderGeometry(1.9,1.5,.5,14),iron,0,10.8,0);mesh(lh,new THREE.TorusGeometry(1.9,.06,5,16),iron,0,11.6,0,{rx:Math.PI/2,noShadow:true});
         LANTERN=mesh(lh,new THREE.CylinderGeometry(1,1,1.7,12),new THREE.MeshBasicMaterial({color:'#ffe9a0',transparent:true,opacity:.55}),0,11.9,0,{noShadow:true});mesh(lh,new THREE.ConeGeometry(1.5,1.5,12),M('#3f6f68'),0,13.5,0);mesh(lh,new THREE.SphereGeometry(.16,6,5),brass,0,14.35,0);C.solid(21.2,26.6,30,35.4);
         const wood=C.planks(4,12,'#a8804e','#6e4e2e');for(const [z,len] of [[23.4,10],[9.4,10]]){C.bx(R,len,.18,2.2,wood,21.6+len/2,.1,z);C.deck(21.6,z-1.1,21.6+len,z+1.1,.2);for(let i=0;i<4;i++)C.cy(R,.12,2.4,'#5e4430',22.6+i*(len-2)/3,-.9,z+1.05,.15);}
@@ -32594,7 +32602,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
       TT.push({x:C.CX-8,z:-11.6,r:2.4,label:'🏛️ Conservatory town hall',act:()=>say([{who:'Kip',text:'Glass vaults and a dome, with ferns growing inside. The guild board and the inn will go here.'}])});
       TT.push({x:C.CX+20,z:25.4,r:2.6,label:'💡 Lighthouse',act:()=>say([{who:'Kip',text:'Its lamp comes on at dusk. Across the water there is a keep on a little island.'}])});},
     tick:(dt,t,C,nt)=>{try{if(C.KIT)C.KIT.tick(dt,{dark:typeof nt==='number'?nt:(typeof NIGHT!=='undefined'?NIGHT:0),wind:.4});}catch(e){}try{if(WHEEL)WHEEL.rotation.z-=dt*.9;if(FOAM)FOAM.material.opacity=.7+.15*Math.sin(t*6);if(CABIN){const a=CABIN.userData.a,b=CABIN.userData.b,u=(Math.sin(t*.12)+1)/2;CABIN.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);}
-      const n=typeof nt==='number'?nt:(typeof NIGHT!=='undefined'?NIGHT:0);if(LANTERN)LANTERN.material.opacity=.25+.7*n;if(KEEPLIGHT)KEEPLIGHT.visible=n>.2;}catch(e){}}});
+      const n=typeof nt==='number'?nt:(typeof NIGHT!=='undefined'?NIGHT:0);const lk=LK0*(1-.85*Math.min(1,Math.max(0,n)));if(Math.abs(lk-(C.__lk||0))>.004){C.__lk=lk;LIFTS.forEach(m=>m.emissiveIntensity=lk);water.emissiveIntensity=lk;}if(LANTERN)LANTERN.material.opacity=.25+.7*n;if(KEEPLIGHT)KEEPLIGHT.visible=n>.2;}catch(e){}}});
   try{window.__WORLD&&__WORLD.add({id:'col',zone:'col',kind:'town',tier:'free',status:'lab',lab:'?edge=col',soon:'Columbus Town opens soon',unlock:'always',region:'hills',gates:[],name:{en:'Columbus Town',th:'เมืองโคลัมบัส'}});}catch(e){}
   window.__COLUMBUS={live:COLUMBUS_LIVE,C:C0};
 }catch(e){console.error('columbus look lab',e);}})();
