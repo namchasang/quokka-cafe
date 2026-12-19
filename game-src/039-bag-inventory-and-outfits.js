@@ -151,7 +151,7 @@ async function mountField(z,trial,only=false){
   const owner=S,slot=SLOT,user=AUTH.user,group=new THREE.Group();
   const T=only?{G:new THREE.Group(),K:{h:()=>0,walk:()=>true,x1:-50,x2:50,z1:-50,z2:50}}:TRIPS[z];
   const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
-  const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:BW01.unlocked());
+  const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:(only||BW01.unlocked()));
   let game;
   brewSession={only,valid,leave,hud:()=>valid()?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
