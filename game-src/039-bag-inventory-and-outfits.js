@@ -116,6 +116,7 @@ function brewGoal(){
   return n===8?{zone:'fernpub',x:7143.4,z:-9.4,label:'Adventurer Pub · Board',bw:true}:
     {zone:'fernpub',x:7130.4,z:2.6,label:'Adventurer Pub · Moss',bw:true}
 }
+const brewHopOk=false;
 function brewTravel(q){
   if(!brewAllowed()||!q?.bw)return;
   const here=zoneOf(player.x);
@@ -128,6 +129,9 @@ function brewTravel(q){
   }
   if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
   if(!['fernpub','tgorge'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
+  if(q.zone==='tgorge'){/* walk the real way: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge (Paul, 19 Dec 2026: 'take me there พา teleport ไปหา quest monster เลย แก้เป็นเดินใน map จริง') */
+    try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo('tgorge');if(r){toast(r.label,3.2);return TAKEME.start({x:r.x,z:r.z,label:r.label})}}catch(e){}
+    if(!brewHopOk)return toast('Walk north from Serpentine Falls through the Jarrah Forest to the Valley Bridge.',3.5);}
   tripEnsure(q.zone);
   if(!TRIPS[q.zone].built)return toast('Map unavailable',3);
   const pub=q.zone==='fernpub';
