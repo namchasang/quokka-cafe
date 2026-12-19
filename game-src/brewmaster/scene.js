@@ -691,15 +691,18 @@ const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
 const MAPLV={tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
-const BOSSHP={26:7500,44:11000};
+const BOSSHP={queen:12000,megalania:17600};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
+const GAP=(a,b)=>1+Math.max(-.5,Math.min(.5,.05*(a-b)));// +-5% per level of difference, capped at +-50%
+const XPM=[.9,1.2,1,4],COINM=[1,1.2,1,10];
 function fixedHp(e){
  const lv=e.level;
- if(e.k===3)return BOSSHP[lv]||Math.round(40+14*lv)*8;
- return Math.round((40+14*lv)*(e.elite||e.ob?.elite?2.6:1)*(e.ob&&!e.ob.elite?(e.ob.hpx||1)/1.1:1));
+ if(e.k===3)return e.ob?BOSSHP[e.ob.id]||BOSSHP.megalania:BOSSHP.queen;
+ return Math.round((40+14*lv)*(e.elite||e.ob?.elite?2:1)*(e.ob&&!e.ob.elite?(e.ob.hpx||1)/1.1:1));
 }
 function pickLevel(k,x,z,sp){
  if(trial)return 1;
  if(k===3)return sp?44:26;
+ if(!MAPLV[world.z])console.warn('[battle] no monster level range for map',world.z,'- using Lv 1-5; add it to MAPLV and combat-data.json');
  const r=MAPLV[world.z]||[1,5];
  if(sp?.elite)return world.z==='bdig'?48:r[1];
  const d=Math.hypot(x-p.x,z-p.z),span=Math.max(30,(world.K?Math.hypot(world.K.x2-world.K.x1,world.K.z2-world.K.z1):80)*.7);
@@ -825,12 +828,14 @@ function outgoing(base,enemy,marked){
  const stats=combatStats();
  const critical=marked||(!practice&&Math.random()<stats.crit);
  const defense=enemy.k===3?15:enemy.elite?10:0;
- const damage=Math.round(base*(1+stacks*.1)*(critical?stats.multiplier:1)*100/(100+defense));
+ const gap=practice||trial?1:GAP(data.lv,enemy.level||data.lv);
+ const damage=Math.round(base*gap*(1+stacks*.1)*(critical?stats.multiplier:1)*100/(100+defense));
  return {critical,damage:Math.max(1,damage)};
 }
 function incoming(enemy){
  const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1);
- return Math.max(1,Math.round(strength*100/(100+combatStats().def)));
+ const gap=practice||trial?1:GAP(enemy.level||data.lv,data.lv);
+ return Math.max(1,Math.round(strength*gap*100/(100+combatStats().def)));
 }
 function rewardEnemy(e){
  clearPattern(e);
@@ -886,8 +891,8 @@ if(trial){
  if(beans===3){ended=true;queueMicrotask(()=>cafeLink.exit())}
  return
 }
-rewardEnemy(e);data.coins+=e.ob?e.ob.coins:e.k===3?15:4;if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
-e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=e.ob?e.ob.xp:[20,30,25,60][e.k];popup(e.p,'+'+xp+' XP · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
+rewardEnemy(e);const lvGap=trial?0:data.lv-(e.level||data.lv),weak=lvGap>=8;data.coins+=weak?1:Math.max(3,1+Math.floor((e.level||1)/3))*(e.ob?.boss||e.k===3?10:COINM[e.k]||1)*(e.ob?.elite?3:1);if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
+e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(weak?.25:1));popup(e.p,'+'+xp+' XP · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
 
