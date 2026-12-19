@@ -523,8 +523,12 @@ fernInk.onBeforeCompile=shader=>{
 fernInk.customProgramCacheKey=()=>'fern-ink';
 const fernEyes=new T.MeshBasicMaterial({vertexColors:true});
 // Rigid Blender joints share their buffers; hit tint and poses belong to each enemy.
-let wombatAsset;
-function wombatGeometry(buf){
+const brickAssets=new Map();
+const brickLooks={
+ scuttler:['sand-scuttler',.35],emu:['scrub-emu',.52],wombat:['bush-wombat',.46],goanna:['goanna-brute',.7],
+ platycrab:['platycrab',1.15],thorny_strider:['thorny-strider',.91],goanna_fiend:['goanna-fiend',1.26]
+};
+function brickGeometry(buf){
  const {doc,read}=parseGLB(buf);
  const shapes=doc.meshes.map(mesh=>{
   const prim=mesh.primitives[0],a=prim.attributes,geo=new T.BufferGeometry();
@@ -537,7 +541,7 @@ function wombatGeometry(buf){
  });
  return {doc,shapes}
 }
-function fitWombat({doc,shapes},e){
+function fitBrick({doc,shapes},e){
  const nodes=doc.nodes.map(n=>{
   const obj=n.mesh==null?new T.Group():new T.Mesh(shapes[n.mesh],e.mat);
   obj.name=n.name;
@@ -548,22 +552,27 @@ function fitWombat({doc,shapes},e){
  });
  doc.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])));
  const model=nodes[doc.scenes[doc.scene||0].nodes[0]];
- const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR','HindL','HindR'].map(k=>model.getObjectByName(k));
- if(!head||!back||feet.some(x=>!x))throw Error('Wombat joints missing');
- model.scale.setScalar(.46);
- e.g.clear();e.g.add(model);e.parts={head,back,eyes:new T.Group()};e.legs=feet;e.wombat=model
+ const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR',...(['emu','thorny_strider'].includes(e.ob.id)?[]:['HindL','HindR'])].map(k=>model.getObjectByName(k));
+ if(!head||!back||feet.some(x=>!x))throw Error('Brick model joints missing');
+ model.scale.setScalar(brickLooks[e.ob.id][1]);
+ e.g.clear();e.g.add(model);e.parts={head,back,eyes:new T.Group()};e.legs=feet;e.brickModel=model
 }
-function loadWombat(e){
- if(!wombatAsset)wombatAsset=fetch(new URL('../../assets/monsters/bush-wombat.glb?v=1',import.meta.url),{signal})
-  .then(r=>{if(!r.ok)throw Error('Bush-Wombat '+r.status);return r.arrayBuffer()}).then(wombatGeometry);
- wombatAsset.then(asset=>{if(!signal.aborted)fitWombat(asset,e)}).catch(err=>{if(!signal.aborted)console.warn('[battle]',err.message)})
+function loadBrick(e,fallback){
+ const look=brickLooks[e.ob.id];
+ if(!look){fallback?.();return}
+ const [file]=look;
+ if(!brickAssets.has(file))brickAssets.set(file,fetch(new URL('../../assets/monsters/'+file+'-v2.glb',import.meta.url),{signal})
+  .then(r=>{if(!r.ok)throw Error(file+' '+r.status);return r.arrayBuffer()}).then(brickGeometry));
+ brickAssets.get(file).then(asset=>{if(!signal.aborted)fitBrick(asset,e)}).catch(err=>{
+  if(!signal.aborted){console.warn('[battle]',err.message);fallback?.()}
+ })
 }
 function outbackCreature(sp){
  const root=group(),mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
  const {g,parts,legs}=buildOutback(T,sp.id,{mat,ink:fernInk,eyes:fernEyes});
  root.add(g);shadow(root);
  const e={root,g,k:sp.k,parts,legs,mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)};
- if(sp.id==='wombat')loadWombat(e);
+ loadBrick(e);
  return e
 }
 // Skinned Blender bosses (Platycrab, Thorny-Strider, Goanna-Fiend). The entity works at once; the model
@@ -577,12 +586,14 @@ function bossCreature(sp){
  const parts={eyes:new T.Object3D(),head:new T.Object3D()};
  const e={root,g,k:3,parts,legs:[],mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab),skel:null,mt:0};
  shadow(root);
+ loadBrick(e,()=>{
  if(!bossBuf.has(sp.glb))bossBuf.set(sp.glb,fetch(new URL('../../assets/monsters/'+sp.glb+'.glb?v=boss1',import.meta.url),{signal}).then(r=>{if(!r.ok)throw new Error('boss model '+sp.glb+' '+r.status);return r.arrayBuffer()}));
  bossBuf.get(sp.glb).then(buf=>{
   if(signal?.aborted)return;
   const m=buildBossModel(T,buf,{mat,ink:bossInk,glow:bossGlow,lit:.64});
   m.root.scale.setScalar(sp.scale);g.add(m.root);e.skel=m;playClip(T,m,'idle')
  }).catch(err=>console.warn('[battle]',err.message));
+ })
  return e
 }
 function poseBoss(e,i,moving){
@@ -629,7 +640,7 @@ function roamStep(e,dt){
  if(!world.K.walk(nx,nz)){r.x=e.p.x;r.z=e.p.z;r.w=.6;return false}
  e.p.x=nx;e.p.z=nz;fallsMap.ground(e.p);e.root.rotation.y=Math.atan2(dx,dz);return true}
 function pose(e,i,moving){
- if(e.ob?.glb)return poseBoss(e,i,moving);
+ if(e.ob?.glb&&!e.brickModel)return poseBoss(e,i,moving);
  const {g,k,parts,legs}=e,w=e.wind>0?1-e.wind/e.duration:0,b=Math.sin(time*4+i);
  g.position.y=e.ob?(moving?.03:.01)*(1+b):k===2?.74+.13*b:(moving?.055:.023)*(1+b);
  g.rotation.z=(moving?.045:.016)*b;
@@ -647,7 +658,15 @@ function pose(e,i,moving){
  }
  if(e.ob){if(parts.tail)parts.tail.rotation.y=(.16+.5*w)*Math.sin(time*(2.4+w*6)+i);if(parts.jaw)parts.jaw.rotation.x=.05+.34*w+.04*b}
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
- if(e.wombat){
+ if(e.brickModel){
+  const strike=w*w*Math.sin(pi*w)*2.4;
+  e.brickModel.rotation.y=e.kind==='sweep'?strike*2.6:0;
+  if(e.ob.boss){
+   if(e.kind==='fan')parts.head.rotation.x-=strike*.64;
+   if(e.kind==='web')g.position.y+=.26*strike;
+   if(e.kind==='rush')g.rotation.z+=.11*w;
+   e.brickModel.rotation.x=e.kind==='sweep'?.22*strike:0
+  }
   parts.head.rotation.x-=.08;
   parts.back.scale.y=1+.024*b;
   legs.forEach((leg,j)=>leg.rotation.x=(moving||e.rush>0?.46:.025)*Math.sin(time*(e.rush>0?20:9)+(j===1||j===2?pi:0)))
