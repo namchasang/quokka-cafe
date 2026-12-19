@@ -14,8 +14,8 @@
    "name": "Valley Bridge",
    "area": "timber",
    "monster_level": [
-    10,
-    13
+    18,
+    26
    ],
    "boss": "boss spider (Weaver)",
    "note": "training arena (trial) keeps Lv 1 threadlings, separate from the map"
@@ -25,8 +25,8 @@
    "name": "Mill Lake",
    "area": "timber",
    "monster_level": [
-    2,
-    4
+    1,
+    5
    ],
    "boss": null,
    "note": "pass-through, light monsters only, no boss"
@@ -36,8 +36,8 @@
    "name": "Jarrah Forest",
    "area": "timber",
    "monster_level": [
-    8,
-    11
+    12,
+    18
    ],
    "boss": null,
    "note": "in the Timber forest area with Valley Bridge; no boss of its own"
@@ -48,7 +48,7 @@
    "area": "brick",
    "monster_level": [
     3,
-    6
+    8
    ],
    "boss": "boss Platycrab",
    "note": "pass-through to Fern Falls: light monsters on the route, boss at the edge"
@@ -58,8 +58,8 @@
    "name": "Brick Outpost",
    "area": "brick",
    "monster_level": [
-    6,
-    9
+    8,
+    13
    ],
    "boss": null,
    "note": "no boss"
@@ -69,8 +69,8 @@
    "name": "Wildflower Plains",
    "area": "brick",
    "monster_level": [
-    10,
-    14
+    25,
+    34
    ],
    "boss": "boss Thorny-Strider",
    "note": ""
@@ -80,11 +80,11 @@
    "name": "Old Diggings",
    "area": "brick",
    "monster_level": [
-    14,
-    18
+    33,
+    42
    ],
    "boss": "boss Goanna-Fiend",
-   "note": "one elite (Lv 20) on the map as today"
+   "note": "one elite at Lv 48 (the top of the table)"
   }
  ],
  "safe_maps": [
@@ -114,8 +114,8 @@
    "id": "thorny_strider",
    "name": "Spinifex Thorny-Strider",
    "map": "bflow",
-   "recommended_level": 14,
-   "hp": 4800,
+   "recommended_level": 34,
+   "hp": 9100,
    "reward": "Medium equipment piece",
    "drop": "spinifex_thorn",
    "party_hp_scale_per_extra_player": 0.6,
@@ -126,8 +126,8 @@
    "id": "goanna_fiend",
    "name": "Ironbark Goanna-Fiend",
    "map": "bdig",
-   "recommended_level": 18,
-   "hp": 5600,
+   "recommended_level": 44,
+   "hp": 11000,
    "reward": "Medium equipment piece",
    "drop": "ironbark_plate",
    "party_hp_scale_per_extra_player": 0.6,
@@ -140,8 +140,8 @@
    "id": "weaver_spider",
    "name": "Queen Weaver (spider)",
    "map": "tgorge",
-   "recommended_level": 20,
-   "hp": 6000,
+   "recommended_level": 26,
+   "hp": 7500,
    "reward": "Medium equipment piece",
    "drop": "queens_thread",
    "party_hp_scale_per_extra_player": 0.6,
@@ -149,7 +149,7 @@
    "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)"
   }
  ],
- "boss_notes": "Order is free (11c). Recommended levels rise Platycrab < Strider < Goanna < Weaver. The code gates Queen Weaver at Lv 20 already. Columbus Town boss is decided later and not in this table.",
+ "boss_notes": "Table stretched to Lv 1-50 (Paul chose option 1, 19 Dec 2026). Order is free (11c): out of order costs more stamina and is harder. scene.js gates Queen Weaver at Lv 20; raise to 26. Lv 43-50 monsters appear only on Old Diggings (top) and its elite; Columbus Town later adds the rest.",
  "monster_formulas": {
   "hp": "40 + 14*level",
   "elite_hp_x": 2.6,
@@ -165,17 +165,7 @@
    "elite_hp": 140,
    "xp": 10,
    "coins": 1,
-   "dmg": 7.6,
-   "kip_hits_to_kill_at_same_level": 2.1
-  },
-  {
-   "lv": 3,
-   "hp": 82,
-   "elite_hp": 213,
-   "xp": 14,
-   "coins": 2,
-   "dmg": 10.8,
-   "kip_hits_to_kill_at_same_level": 2.7
+   "dmg": 7.6
   },
   {
    "lv": 5,
@@ -183,17 +173,7 @@
    "elite_hp": 286,
    "xp": 18,
    "coins": 2,
-   "dmg": 14.0,
-   "kip_hits_to_kill_at_same_level": 3.1
-  },
-  {
-   "lv": 8,
-   "hp": 152,
-   "elite_hp": 395,
-   "xp": 24,
-   "coins": 3,
-   "dmg": 18.8,
-   "kip_hits_to_kill_at_same_level": 3.6
+   "dmg": 14.0
   },
   {
    "lv": 10,
@@ -201,26 +181,7 @@
    "elite_hp": 468,
    "xp": 28,
    "coins": 4,
-   "dmg": 22.0,
-   "kip_hits_to_kill_at_same_level": 3.8
-  },
-  {
-   "lv": 13,
-   "hp": 222,
-   "elite_hp": 577,
-   "xp": 34,
-   "coins": 5,
-   "dmg": 26.8,
-   "kip_hits_to_kill_at_same_level": 4.1
-  },
-  {
-   "lv": 14,
-   "hp": 236,
-   "elite_hp": 614,
-   "xp": 36,
-   "coins": 5,
-   "dmg": 28.4,
-   "kip_hits_to_kill_at_same_level": 4.2
+   "dmg": 22.0
   },
   {
    "lv": 18,
@@ -228,17 +189,47 @@
    "elite_hp": 759,
    "xp": 44,
    "coins": 7,
-   "dmg": 34.8,
-   "kip_hits_to_kill_at_same_level": 4.4
+   "dmg": 34.8
   },
   {
-   "lv": 20,
-   "hp": 320,
-   "elite_hp": 832,
-   "xp": 48,
-   "coins": 7,
-   "dmg": 38.0,
-   "kip_hits_to_kill_at_same_level": 4.5
+   "lv": 26,
+   "hp": 404,
+   "elite_hp": 1050,
+   "xp": 60,
+   "coins": 9,
+   "dmg": 47.6
+  },
+  {
+   "lv": 34,
+   "hp": 516,
+   "elite_hp": 1342,
+   "xp": 76,
+   "coins": 12,
+   "dmg": 60.4
+  },
+  {
+   "lv": 42,
+   "hp": 628,
+   "elite_hp": 1633,
+   "xp": 92,
+   "coins": 15,
+   "dmg": 73.2
+  },
+  {
+   "lv": 48,
+   "hp": 712,
+   "elite_hp": 1851,
+   "xp": 104,
+   "coins": 17,
+   "dmg": 82.8
+  },
+  {
+   "lv": 50,
+   "hp": 740,
+   "elite_hp": 1924,
+   "xp": 108,
+   "coins": 17,
+   "dmg": 86.0
   }
  ],
  "stamina": {
