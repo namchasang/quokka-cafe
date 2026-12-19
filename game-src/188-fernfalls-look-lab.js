@@ -10,7 +10,8 @@
 //            a staircase up to the guest rooms on the mezzanine (Rest · 20 coins: stamina 100% + HP via __COMBAT), the adventure board and
 //            Paul's four Kip job portraits on the back wall (art/jobs/kip-job-*.webp: Guardian, Ranger, Tide Mage, Brewmaster).
 // FERN_LIVE=false; ?nofern clears the device flag. window.__FERN for QA. Next free edge strip after this: x 7180.
-var FERN_LIVE=false;
+/* Paul, 19 Dec 2026: limited opening, every signed-in account; only the first boss (Queen Weaver, Valley Bridge) is playable, other guild hunts show as coming soon (part 039 battleOpen, part 188-bwquest) */
+var FERN_LIVE=true;
 const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
 /* Register this preview only after the signed-in account passes both checks. */
 FERN.authorize=async function(user,gm){

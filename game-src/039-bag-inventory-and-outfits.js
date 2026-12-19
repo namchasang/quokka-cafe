@@ -160,7 +160,9 @@ function brewTravel(q){
   toast('Walk to '+q.label+' using the map exits.',3.2)
 }
 let brewSession=null,brewRetry=0;
-const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub']);
+const BZ_ALL=['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['tgorge','fernpub'];
+/* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
+const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
 function brewField(z){
   const battle=battleZones.has(z)&&!!TRIPS[z]?.built;
   if(brewSession&&(!brewSession.valid()||(brewSession.only&&battle&&z!=='fernpub')))brewSession.leave();

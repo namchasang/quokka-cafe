@@ -14,10 +14,13 @@ if(BWQ_LIVE)(()=>{
     /* stage s finishes step s for 0-3; stages 4-6 are the trial (beans), 7 hand in, 8 brew, 9 done */
     const fin=[1,2,3,4,7,8,9],steps=ST.map((t,i)=>[t,n>=fin[i]]);
     if(n>=4&&n<=6)steps[4][0]='Valley Bridge · Threadling · Bitter Bean '+(n-4)+'/3';
-    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Moss · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Stationmaster Ted, then Moss at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster.',steps,reward:'Brewmaster',open:true});
+    L.push({id:'story_adventurer',title:'☕ Adventurer · first coffee after the journey',giver:'Moss · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Stationmaster Ted, then Moss at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster. The first boss, Queen Weaver, waits at the Valley Bridge.',steps,reward:'Brewmaster',open:true});
+    /* limited opening (Paul, 19 Dec 2026): the other guild hunts wait */
+    L.push({id:'story_hunts_soon',title:'⚔️ More guild hunts · coming soon',giver:'Moss · Adventurer Pub',desc:'First boss: Queen Weaver at the Valley Bridge. The next hunts open soon: Salt Lake (Platycrab), Old Diggings (Goanna-Fiend), Wildflower Plains (Thorny-Strider) and the Guild Hero title.',steps:[['Salt Lake Guardian · Platycrab',false],['Diggings Danger · Goanna-Fiend',false],['Plains Hunt · Thorny-Strider',false],['Guild Hero',false]],reward:'Guild rewards',open:true,locked:true});
     return L;};
   const _tt=trackTarget;
   trackTarget=function(id){
+    if(id==='story_hunts_soon')return null;
     if(id!=='story_adventurer')return _tt.apply(this,arguments);
     return mine()?brewGoal():null;
   };
