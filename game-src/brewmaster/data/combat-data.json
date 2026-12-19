@@ -108,7 +108,7 @@
    "drop": "salt_crystal",
    "party_hp_scale_per_extra_player": 0.6,
    "target_fight_seconds": "90-110 at the recommended level",
-   "card": "boss card (first kill guaranteed, see cards)"
+   "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)"
   },
   {
    "id": "thorny_strider",
@@ -120,7 +120,7 @@
    "drop": "spinifex_thorn",
    "party_hp_scale_per_extra_player": 0.6,
    "target_fight_seconds": "90-110 at the recommended level",
-   "card": "boss card (first kill guaranteed, see cards)"
+   "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)"
   },
   {
    "id": "goanna_fiend",
@@ -132,7 +132,9 @@
    "drop": "ironbark_plate",
    "party_hp_scale_per_extra_player": 0.6,
    "target_fight_seconds": "90-110 at the recommended level",
-   "card": "boss card (first kill guaranteed, see cards)"
+   "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)",
+   "load_scale": 0.7,
+   "replaces": "generic outback boss Megalania (OUTBACK[4]) at Old Diggings; elite goanna stays"
   },
   {
    "id": "weaver_spider",
@@ -144,7 +146,7 @@
    "drop": "queens_thread",
    "party_hp_scale_per_extra_player": 0.6,
    "target_fight_seconds": "90-110 at the recommended level",
-   "card": "boss card (first kill guaranteed, see cards)"
+   "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)"
   }
  ],
  "boss_notes": "Order is free (11c). Recommended levels rise Platycrab < Strider < Goanna < Weaver. The code gates Queen Weaver at Lv 20 already. Columbus Town boss is decided later and not in this table.",
@@ -365,7 +367,7 @@
     "rule": "soft pity from kill 300: +0.00035 per kill; hard guarantee at kill 600"
    }
   },
-  "boss_card": "guaranteed on the first kill of each boss, then 0.1% (a boss is fought only a few dozen times, so 0.1% alone would never pay out; Paul to approve)",
+  "boss_card": "0.5% per kill, no pity and no first-kill guarantee (Paul, 19 Dec 2026: hard on purpose); about 200 kills on average",
   "counter": "per account and per species, saved server side, reset when the card drops; kills in boss-party rooms do not advance it",
   "expected_kills_without_pity_vs_with": {
    "common": "100 -> about 66",
@@ -382,5 +384,6 @@
    "holds_until": "shield reaches 0",
    "note": "at Kip Lv 10 the shield is 240 HP, about 4 hits from a Lv 10 boss; breaks fast enough that the boss stays a real fight"
   }
- }
+ },
+ "monster_levels": "fixed per species (Paul, 19 Dec 2026): no scaling to Kip level; scene.js must drop the (1+.09*(lv-1)) HP scaling"
 }
