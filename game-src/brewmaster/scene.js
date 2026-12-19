@@ -677,7 +677,7 @@ function onFootCombat(){
  return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
 }
 function nextHuntTarget(){
- const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||data.lv>=20));
+ const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||data.lv>=26));
  return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
 }
 function toggleHunt(){
@@ -737,7 +737,7 @@ api.objective=()=>{const e=foes.find(a=>a.hp>0);return e?{x:e.p.x,z:e.p.z}:{}};
 function select(e){
  world.stop();focus=null;
  if(!e||e.hp<=0)return;
- if(e.k===3&&data.lv<20)return world.toast((e.name||'Queen Weaver')+' · Lv. 20',2);
+ if(e.k===3&&data.lv<26)return world.toast((e.name||'Queen Weaver')+' · Lv. 26',2);
  focus=e;skillAudio.enable();lastWalk=time;
  if(autoHunt&&e.p.distanceTo(p)>attackRange)world.walk(e.p);
 }
@@ -982,7 +982,7 @@ function hud(dt){
 
 $('lv').textContent=data.lv;$('hp').textContent='♥ '+hp+'/'+max();$('life').style.width=hp/max()*100+'%';$('energy').style.width=energy+'%';$('exp').textContent='XP '+(data.lv===50?'MAX':data.xp+' / '+need())+'   ·   STA '+Math.floor(energy);$('xp').style.width=(data.lv===50?100:data.xp/need()*100)+'%';
 
-$('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=20?'Defeat Queen Weaver':'Trail cleared';$('loot').textContent='Loot  × '+data.bag.reduce((a,b)=>a+b,0);
+$('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=26?'Defeat Queen Weaver':'Trail cleared';$('loot').textContent='Loot  × '+data.bag.reduce((a,b)=>a+b,0);
 
 buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
@@ -2137,7 +2137,7 @@ function paintAttack(){
  function recycle(a){a.m.visible=false;(a.run.id===1?discs:pool).push(a.m)}
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
-  if(e.hp<=0||ended||(e.k===3&&data.lv<20))return;e.engaged=true;
+  if(e.hp<=0||ended||(e.k===3&&data.lv<26))return;e.engaged=true;
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);
   if(marked)e.markUntil=0;
