@@ -138,13 +138,13 @@ export function buildOutback(T,id,env){
 // `scale` is the load scale (Goanna-Fiend uses its data field load_scale .7 on top of the base).
 // Goanna-Fiend replaces the generic Megalania boss at Old Diggings (Paul, 19 Dec 2026 09:57).
 export const BOSS_DEFS=[
-  {id:'platycrab',name:'Coral-Shell Platycrab',k:3,boss:true,glb:'platycrab',scale:1,lv:8,hp:4400,drop:'Salt Crystal',rx:1.15,cloud:0xf2f4ff,
+  {id:'platycrab',name:'Coral-Shell Platycrab',k:3,boss:true,glb:'platycrab',scale:1.4,lv:8,hp:4400,drop:'Salt Crystal',rx:1.3,cloud:0xf2f4ff,
    anim:{fan:'attack1',sweep:'attack2',web:'special_salt_burst',rush:'heavy'},
    moves:{fan:'Claw Sweep',sweep:'Shell Slam',web:'Salt Burst',rush:'Pincer Rush'},phases:['','II · Salt Storm','III · Shell Frenzy']},
   {id:'thorny_strider',name:'Spinifex Thorny-Strider',k:3,boss:true,glb:'thorny-strider',scale:1,lv:34,hp:11100,drop:'Spinifex Thorn',rx:1.2,cloud:0xd9c86a,
    anim:{fan:'attack1',sweep:'attack2',web:'special_thorn_volley',rush:'heavy'},
    moves:{fan:'Beak Fan',sweep:'Stilt Stomp',web:'Thorn Volley',rush:'Long-Leg Dash'},phases:['','II · Thorn Rain','III · Spinifex Frenzy']},
-  {id:'goanna_fiend',name:'Ironbark Goanna-Fiend',k:3,boss:true,glb:'goanna-fiend',scale:.7,lv:44,hp:13400,drop:'Ironbark Plate',rx:1.3,cloud:0xff8a3a,
+  {id:'goanna_fiend',name:'Ironbark Goanna-Fiend',k:3,boss:true,glb:'goanna-fiend',scale:1.8,lv:44,hp:13400,drop:'Ironbark Plate',rx:1.5,cloud:0xff8a3a,
    anim:{fan:'attack1',sweep:'attack2',web:'special_ember_spit',rush:'heavy'},
    moves:{fan:'Tail Lash',sweep:'Ground Slam',web:'Ember Spit',rush:'Fiend Charge'},phases:['','II · Ember Haze','III · Ironbark Frenzy']}
 ];
