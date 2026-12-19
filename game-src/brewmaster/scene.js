@@ -2063,6 +2063,7 @@ function paintAttack(){
  $('stats').onclick=()=>{view=0;openPage(0)};
  $('bag').onclick=()=>openPage(3);
  api.openJob=()=>{if(trial||paused||!current)return false;openPage(0);return panel.open};
+  api.openBag=()=>{if(trial||paused||!current)return false;openPage(3);return panel.open};
  $('openBook').onclick=()=>{view=0;openPage(0)};
  panel.onclose=()=>{clear();paused=false};
  $('done').onclick=$('returnGame').onclick=()=>panel.close();

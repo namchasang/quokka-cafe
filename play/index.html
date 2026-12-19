@@ -3333,10 +3333,13 @@ function drawOutfit(P,o){if(!o)return;const S3=c=>{const h=hex(c);return[shade(h
 function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron.green).col;const F=[0,1,2].map(s=>kip32(s,col,null,o)).concat([0,1,2].map(s=>kipFB(0,s,col,null,o)),[0,1,2].map(s=>kipFB(1,s,col,null,o)));F.forEach(c=>c.__toon={k:'quokka',apron:col,kip:1,o});return F;}
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
-function openBag(){if(!running||overlay)return;if(brewSession?.openJob())return;
+function openBag(){if(!running||overlay)return;if(brewSession?.openBag?.())return;if(brewSession?.openJob())return;
+  /* Bag for every account (Paul, 19 Dec 2026): view-only Battle Journal, no GM check, no battle, nothing saved */
+  if(!brewSession&&!brewAllowed()&&brewAllowed(true)&&!battleZones.has(zoneOf(player.x))){brewRetry=0;mountField(zoneOf(player.x),false,true,true);let n=0;const t=setInterval(()=>{if(overlay||++n>80)return clearInterval(t);if(brewSession?.openBag?.())clearInterval(t)},250);return}
   if(!brewSession&&brewAllowed()){brewRetry=0;brewField(zoneOf(player.x));let n=0;const t=setInterval(()=>{if(overlay||++n>40)return clearInterval(t);if(brewSession?.openJob())clearInterval(t)},250);return}
  bagTab='bag';renderBag();showOverlay('bag');}
-function brewAllowed(){
+function brewAllowed(view){
+  if(view)return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running;
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
     AUTH.user&&AUTH.user===FERN.brewAccount&&AUTH.s?.at&&AUTH.s.exp>Date.now();
 }
@@ -3459,15 +3462,15 @@ function brewField(z){
   const trial=BW01.stage()>=4&&BW01.stage()<=6&&z==='tgorge';
   if(trial||BW01.unlocked())mountField(z,trial)
 }
-async function mountField(z,trial,only=false){
+async function mountField(z,trial,only=false,view=false){
   const startStage=BW01.stage(),keys=['fernCaps','fernLeaves','fernHoney','fernSilk'];
   const host=document.createElement('div'),abort=new AbortController(),{signal}=abort;
   const owner=S,slot=SLOT,user=AUTH.user,group=new THREE.Group();
   const T=only?{G:new THREE.Group(),K:{h:()=>0,walk:()=>true,x1:-50,x2:50,z1:-50,z2:50}}:TRIPS[z];
-  const current=()=>!signal.aborted&&brewAllowed()&&S===owner&&SLOT===slot&&user===AUTH.user;
+  const current=()=>!signal.aborted&&brewAllowed(view)&&S===owner&&SLOT===slot&&user===AUTH.user;
   const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:(only||BW01.unlocked()));
   let game;
-  brewSession={only,valid,leave,hud:()=>valid()?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),objective:()=>game?.objective?.()};
+  brewSession={only,valid,leave,hud:()=>valid()&&!view?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),openBag:()=>valid()&&!!game?.openBag?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
@@ -3510,14 +3513,14 @@ async function mountField(z,trial,only=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=book1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=book1',document.baseURI).href)]);
     if(!valid())return leave();
     if(gm!==true)throw Error('GM verification required');
     balance=resources();
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||z==='fernpub',
+    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       onFoot(inCombat){
         document.body.classList.toggle('combatOnFoot',inCombat);
@@ -3534,7 +3537,7 @@ async function mountField(z,trial,only=false){
       toast};
     signal.addEventListener('abort',()=>{world.stop();world.onFoot(false)});session.ready=true;
       const state=structuredClone(S.fernRun||{lv:1,xp:0,campaign:{}});
-      state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
+      if(view)state.job=3;state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
       game=mount(host,THREE,signal,{world,trial,beans:startStage-4,
         earnBean:next=>{
@@ -3552,7 +3555,7 @@ async function mountField(z,trial,only=false){
             {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
             ...(typeof JOBXP!=='undefined'?JOBXP.rows():[]).map(r=>({name:r.name,icon:r.icon,lv:r.lv,cur:r.cur,max:r.max,unit:r.unit,cap:r.cap}))
           ]},
-        write:store,exit:leave});
+        write:view?(()=>{}):store,exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
 
   }catch(e){leave(false,e)}
