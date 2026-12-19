@@ -58,7 +58,7 @@ window.__CRIT3=CRIT3;
     const t=performance.now()/1000;
     for(let k=CRIT3.list.length-1;k>=0;k--){const e=CRIT3.list[k],s=e.src,M=e.model;
       if(!s.parent){scene.remove(M);CRIT3.list.splice(k,1);continue;}
-      const isl=s.visible&&(e.kind==='r'||e.kind==='g'/* gulls 3D everywhere too (Paul, 13 Dec 2026, Fremantle Station) */||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;show(s);continue;}hide(s);M.visible=true;
+      const isl=s.visible&&(e.kind==='r'||e.kind==='g'/* gulls 3D everywhere too (Paul, 13 Dec 2026, Fremantle Station) */||zoneOf(s.position.x)==='island');/* riders on bikes are 3D on every map (Paul, 13 Dec 2026: no 2D people) */if(!isl){M.visible=false;if(e.kind==='r')hide(s);/* Paul, 19 Dec 2026: pressing V showed the old 2D bike sprite for a moment (its picture was switched back on while parked, so the first frame of a ride drew it, and the frame froze while the 3D rider was built); a rider's sprite now stays switched off for good */else show(s);continue;}hide(s);M.visible=true;
       const x=s.position.x,z=s.position.z;if(e.lx!==null){const dx=x-e.lx,dz=z-e.lz;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.head;d=Math.atan2(Math.sin(d),Math.cos(d));e.head+=d*.2;}}e.lx=x;e.lz=z;
       M.position.set(x,s.position.y,z);M.rotation.y=e.head;
       if(e.kind==='b'&&typeof TREE3D!=='undefined'&&TREE3D.pos.length){// Paul: butterflies live round the trees, they don't follow Kip
