@@ -32,19 +32,19 @@ if(NGFREO_LIVE)(()=>{
     else say([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}],popup);}
   NG.fenn=fenn;NG.popup=popup;
   /* new game: swallow the café opening lines, go to the station, talk to Fenn */
-  const _say=say;say=function(lines,done){try{if(NG.swallow&&Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:(lines[0]&&lines[0].text)||'')){NG.swallow=0;return;}}catch(e){}return _say.apply(this,arguments);};
+  const _say=say;NG.held=[];say=function(lines,done){try{/* new game: Rottnest's own welcome lines (chapter intro, café how-to...) wait until Kip first lands on the island (Paul, 19 Dec 2026) */const kipL=Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:'');if(kipL&&S&&S.ng&&S.ng.arr)NG.kipSaid=1;if(NG.hold&&!NG.kipSaid&&running&&zoneOf(player.x)==='island'&&!kipL){NG.held.push([lines,done]);return;}}catch(e){}try{if(NG.swallow&&Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:(lines[0]&&lines[0].text)||'')){NG.swallow=0;return;}}catch(e){}return _say.apply(this,arguments);};
   const _sg=startGame;startGame=function(data){
     if(data)return _sg.apply(this,arguments);
-    NG.swallow=1;NG.t0=Date.now();
+    NG.swallow=1;NG.hold=1;NG.t0=Date.now();
     const r=_sg.apply(this,arguments);
     (function go(){
       try{if(NG.t0&&Date.now()-NG.t0>60000){NG.swallow=0;return;}
-        if(!running){setTimeout(go,500);return;}
+        if(!running){NG.t0=Date.now();setTimeout(go,500);return;}/* the 60 s limit counts from when the game runs, not from the New game tap (story pages + island loading took longer: Paul, 19 Dec 2026 'ทำไมเริ่มเกมใหม่ไม่เริ่มที่ fremantle station') */
         if(!S.ng)S.ng={path:null,met:0};
         if(!(typeof RAIL2!=='undefined'&&RAIL2.on)){NG.swallow=0;_say(['Kip: Mum, Dad… I made it to Rottnest.','Kip: Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty, all my own.'],()=>openQuest('main',true));return;}
         if(transit||dlgOpen()||overlay){setTimeout(go,500);return;}
         NG.swallow=0;RAIL2.went=1;RAIL2.enter('fre');
-        const t1=Date.now();setTimeout(function w(){try{if((transit||!inFre())&&Date.now()-t1<40000)return setTimeout(w,500);fenn();}catch(e){}},1500);}catch(e){}})();
+        let t1=Date.now();setTimeout(function w(){try{/* the wait counts only after the station has loaded (a slow first load used up the old 40 s) */if(transit){t1=Date.now();return setTimeout(w,500);}if(!inFre()&&Date.now()-t1<20000)return setTimeout(w,500);if(inFre()&&!(S.ng&&S.ng.met))fenn();}catch(e){}},1500);}catch(e){}})();
     return r;};
   /* Fenn is reachable by everyone */
   const _bt=buildTargets;buildTargets=function(){const T=_bt.apply(this,arguments);try{if(inFre()&&S&&S.ng&&!gm()&&!T.some(t=>/Fenn|นายสถานี/.test(t.label||''))){const st=RAIL2.STATIONS.fre;T.push({x:st.x+2,z:4.2,r:2.8,label:'Talk to Stationmaster Fenn',act:fenn});}}catch(e){}return T;};
@@ -64,6 +64,7 @@ if(NGFREO_LIVE)(()=>{
     if(z==='r2fre'){S.ng.left=1;if(player.z<1.9&&!S.ng.gate)S.ng.gate=1;}
     if(z==='island'&&S.ng.left&&!S.ng.arr){S.ng.gate=S.ng.ticket=S.ng.arr=1;
       if(!S.ng.lines){S.ng.lines=1;setTimeout(()=>{if(!dlgOpen())say(['Kip: Mum, Dad… I made it to Rottnest.','Kip: Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty, all my own.','Kip: Now to save enough so you can come live here too.',{who:'How to play',text:'Tourists arrive on the ferries from Fremantle, about once an hour. Walk to the counter to make what they want, then carry it to their table.'},{who:'How to play',text:'At 4pm the café closes. Explore the island, tend your garden and help the locals. Days end at 10pm.'}]);},2500);}
-      if(S.track==='story_cozy')S.track=null;try{save();}catch(e){}}}catch(e){}},700);
+      if(S.track==='story_cozy')S.track=null;try{save();}catch(e){}}
+    if(z==='island'&&S.ng.arr&&NG.held.length&&!dlgOpen()&&!overlay&&!transit&&(NG.ta=NG.ta||Date.now())&&Date.now()-NG.ta>(NG.kipSaid?4500:15000)){NG.hold=0;const h=NG.held.shift();_say(h[0],h[1]);}}catch(e){}},700);
   const _hg=hubGo;hubGo=function(m,z){try{if(m==='ferry'&&z==='island'&&S&&S.ng)S.ng.ticket=1;}catch(e){}return _hg.apply(this,arguments);};
 })();
