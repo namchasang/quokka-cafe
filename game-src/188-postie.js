@@ -5,7 +5,7 @@
    Only towns the player could reach anyway are offered (registry lock, Perth Pass, quest locks). The first time Kip opens the map in a town
    that has a postie, Ken explains the service when the map closes (S.postieTip[zone]). ?nopostie = off. window.__POSTIE */
 const POSTIE={on:!/[?&#]nopostie\b/.test(location.search+location.hash),fare:100,name:'Postie Ken',
-  TOWNS:['island','srp','brk','freo','outpost','timber'],built:{},M:{}};window.__POSTIE=POSTIE;
+  TOWNS:['island','srp','brk','freo','outpost','timber','r2fre'],built:{},M:{}};window.__POSTIE=POSTIE;
 if(POSTIE.on){
   const T=(f,d)=>{try{return f();}catch(e){return d;}};
   const nameOf=id=>T(()=>{const m=WREG.get(id);return m&&m.name&&m.name.en||id;},id);
@@ -35,6 +35,8 @@ if(POSTIE.on){
         if(at)for(const [dx,dz] of [[3,1.8],[-3,1.8],[3.6,3],[-3.6,3],[2.4,3.4],[-2.4,3.4]]){const x=at[0]+dx,zz=at[1]+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz)&&K.walk(x,zz+1))return[x,zz];}}catch(e){}}
     if(z==='srp'&&typeof CAMPPARK!=='undefined'&&CAMPPARK.CK){/* Serpentine camp: on the open north-west side of the fire, not in front of the tent (Paul's tent check, 13 Dec 2026: the post box stood in the tent's doorway) */
       const f=CAMPPARK.CK.root.position,K=TRIPS.srp.K;for(const [dx,dz] of [[-4.6,-4.4],[-5.4,-3.6],[-4,-6.4],[-6.2,-5.2]]){const x=f.x+dx,zz=f.z+dz;if(K.walk(x,zz)&&K.walk(x+1,zz)&&K.walk(x-1,zz))return[x,zz];}}
+    if(z==='r2fre'&&TRIPS[z]&&TRIPS[z].K){/* Fremantle Station forecourt, left of the gates (Paul, 19 Dec 2026: 'เพิ่ม postie ken ใน map fremantle station') */const K=TRIPS[z].K,cx=K.arrive[0];
+      for(const [dx,zz] of [[-4.8,4.7],[-5.6,4.7],[-6.4,4.7],[-4.8,5.2],[-3.6,5.2]]){const x=cx+dx;if(!K.walk||K.walk(x,zz)||K.walk(x+1,zz))return[x,zz];}return[cx-4.8,4.7];}
     if(TRIPS[z]&&TRIPS[z].K&&TRIPS[z].K.arrive){const a=TRIPS[z].K.arrive,K=TRIPS[z].K;
       for(const [dx,dz] of [[2.8,-1.2],[-2.8,-1.2],[2.6,1.6],[-2.6,1.6],[4,0],[-4,0]]){const x=a[0]+dx,zz=a[1]+dz;if(!K.walk||K.walk(x,zz))return[x,zz];}return[a[0]+2,a[1]];}
     const s=(SAFE_SPOTS[z]||[])[0];if(s){const f=freeNear(s[0]+2.6,s[1]);return[f[0],f[1]];}}catch(e){}return null;}
@@ -78,7 +80,7 @@ if(POSTIE.on){
   function go(t){const nm=nameOf(t);transit=true;fadeTarget=.95;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show(t==='brk'?'brk':t,9000,true);}catch(e){}/* Paul, 15 Dec 2026: painting while the new map loads */setTimeout(()=>{try{
       if(t==='brk'&&window.__BRICK&&__BRICK.enter){fadeTarget=0;transit=false;__BRICK.enter();try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}return;}
       let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
-      else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];}
+      else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];if(t==='r2fre'){Z=4.2;}/* forecourt, outside the gates, like the ferry */}
       else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
       player.carry=null;player.lying=false;player.x=X;player.z=Z;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(X)));try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
       S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
