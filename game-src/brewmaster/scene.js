@@ -908,6 +908,7 @@ function syncPlayer(){
  p.set(x,world.K.h(x,z),z);
  dir.set(dx,0,dz);
  if(dir.lengthSq()>.000001)hero.rotation.y=Math.atan2(dx,dz);
+ if(riderOnBike())hero.visible=false;/* never two Kips on a bike */
 }
 
 
@@ -998,9 +999,9 @@ function spawn(e,x,z){
 if(trial)e.max=e.hp=36;
  e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;}
 
-function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh),k=e&&e.__kip&&e.__kip.__k2;return !!(k&&k.root&&e.model&&e.model.visible!==false)}catch(er){return false}}
+function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh),return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
 function reset(){quitHazards();mark.visible=false;
- syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
+ syncPlayer();hero.visible=!riderOnBike();hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
 $('modal').hidden=true;setAuto(false)}
 function dmgFont(){if(globalThis.document.getElementById('qcNumFont'))return;const st=globalThis.document.createElement('style');st.id='qcNumFont';st.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";globalThis.document.head.append(st)}
