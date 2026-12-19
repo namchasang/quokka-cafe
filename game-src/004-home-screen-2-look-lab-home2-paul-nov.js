@@ -134,7 +134,7 @@ var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIV
 
   <div class="overlay" id="guideOv" hidden>
     <div class="card panel mapcard">
-      <div class="eyebrow">Quokka Cafe and Friends</div>
+      <div class="eyebrow">Quokka Adventure</div>
       <h2>Guide</h2>
       <div class="qtabs" id="gdTabs"></div>
       <div id="gdBody" class="gdBody"></div>
