@@ -12,7 +12,7 @@ export function mount(host,THREE,signal,cafeLink){
  const body=shadow.querySelector('.brewRoot');
  const journalStyle=globalThis.document.createElement('style');
  journalStyle.textContent=journalCss;shadow.append(journalStyle);
- const bookStyle=globalThis.document.createElement('style');dmgFont();bookStyle.textContent=bookCss;shadow.append(bookStyle);
+ const bookStyle=globalThis.document.createElement('style');if(!document.getElementById('qcNumFont')){const f=document.createElement('style');f.id='qcNumFont';f.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";document.head.append(f)}bookStyle.textContent=bookCss;shadow.append(bookStyle);
  const document={body,createElement:tag=>globalThis.document.createElement(tag),getElementById:id=>shadow.getElementById(id)};
  const requestAnimationFrame=cb=>globalThis.requestAnimationFrame(t=>{if(!signal.aborted)cb(t)});
  const listen=(key,fn)=>globalThis.addEventListener(key,fn,{capture:key!=='blur',signal});
