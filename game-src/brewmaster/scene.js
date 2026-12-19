@@ -12,7 +12,7 @@ export function mount(host,THREE,signal,cafeLink){
  const body=shadow.querySelector('.brewRoot');
  const journalStyle=globalThis.document.createElement('style');
  journalStyle.textContent=journalCss;shadow.append(journalStyle);
- const bookStyle=globalThis.document.createElement('style');bookStyle.textContent=bookCss;shadow.append(bookStyle);
+ const bookStyle=globalThis.document.createElement('style');dmgFont();bookStyle.textContent=bookCss;shadow.append(bookStyle);
  const document={body,createElement:tag=>globalThis.document.createElement(tag),getElementById:id=>shadow.getElementById(id)};
  const requestAnimationFrame=cb=>globalThis.requestAnimationFrame(t=>{if(!signal.aborted)cb(t)});
  const listen=(key,fn)=>globalThis.addEventListener(key,fn,{capture:key!=='blur',signal});

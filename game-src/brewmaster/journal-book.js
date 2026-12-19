@@ -246,4 +246,22 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
  .brewRoot #book.brew-journal aside:before,.brewRoot #book.brew-journal aside:after{display:none}
  .brewRoot #book.brew-journal .job-layout,.brewRoot #book.brew-journal .inventory-layout{grid-template-columns:1fr}
 }
+/* one font, shorter window, no scroll bars (Paul, 19 Dec 2026) */
+.brewRoot #book.brew-journal,.brewRoot #book.brew-journal *{font-family:'QCNum','Kanit','Trebuchet MS',system-ui,sans-serif!important;font-style:normal!important}
+.brewRoot #book.brew-journal main{padding:20px 40px 16px;scrollbar-width:none;-ms-overflow-style:none}
+.brewRoot #book.brew-journal main::-webkit-scrollbar,.brewRoot #book.brew-journal *::-webkit-scrollbar{display:none;width:0;height:0}
+.brewRoot #book.brew-journal *{scrollbar-width:none}
+@media(min-width:901px) and (min-height:561px){
+.brewRoot #book.brew-journal{--serif:'QCNum','Kanit','Trebuchet MS',system-ui,sans-serif;height:min(600px,90dvh);max-height:90dvh}
+.brewRoot #book.brew-journal #ribbon{height:calc(min(600px,90dvh) - 100px)}
+.brewRoot #book.brew-journal .inventory-list>h3,.brewRoot #book.brew-journal .inventory-details>h3{font-size:36px;margin-bottom:8px}
+.brewRoot #book.brew-journal .inventory-layout{gap:70px}
+.brewRoot #book.brew-journal .item-feature{grid-template-columns:104px 1fr;gap:14px}
+.brewRoot #book.brew-journal .item-feature h4{font-size:30px;line-height:1.05}
+.brewRoot #book.brew-journal .inventory-details>p{min-height:0;padding:10px 14px;margin:8px 0;font-size:18px}
+.brewRoot #book.brew-journal .inventory-use button{padding:7px 32px;font-size:20px}
+.brewRoot #book.brew-journal .inventory-empty{aspect-ratio:1.25}
+.brewRoot #book.brew-journal .job-col>h3{font-size:36px;margin:2px 0 14px}
+.brewRoot #book.brew-journal #sheet>.line:first-child h3{font-size:38px}
+}
 `;
