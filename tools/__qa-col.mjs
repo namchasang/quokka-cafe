@@ -23,8 +23,7 @@ const settle = async () => { await pg.waitForTimeout(1500); for (let i = 0; i < 
 
 await ev("document.querySelectorAll('#ibVeil,#scOv').forEach(e=>e.remove());document.body.classList.add('studio','hudOff')");
 await ev("tripEnsure('col')");await pg.waitForTimeout(2000);
-const a=JSON.parse(await ev("JSON.stringify(TRIPS['col'].K.arrive)"));
-const views=[[0,0,1.0,0],[0,0,1.8,0.8],[-25,-20,1.2,2.4],[25,-20,1.2,4],[0,30,1.2,0]];
+const CXc=7420;const views=JSON.parse(process.env.V||'[[-8,8,1.8,0],[-8,8,3.2,0],[-9,-10,1.6,0],[4,22,1.6,0],[20,24,1.8,0.6],[-24,26,1.6,0],[-38,4,1.4,0]]');
 let n=0;
-for(const [dx,dz,z,y] of views){await tp(a[0]+dx,a[1]+dz);await ev('zm='+z+';yaw=yawT='+y);await pg.waitForTimeout(7000);const s=await pg.context().newCDPSession(pg);const {data}=await s.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(out+'/c'+(n++)+'.png',Buffer.from(data,'base64'));}
+for(const [lx,lz,z,y,hr] of views){await tp(CXc+lx,lz);await ev('zm='+z+';yaw=yawT='+y+(hr!=null?';S.time='+hr*60:''));await pg.waitForTimeout(6000);const s=await pg.context().newCDPSession(pg);const {data}=await s.send('Page.captureScreenshot',{format:'jpeg',quality:82});fs.writeFileSync(out+'/c'+(n++)+'.jpg',Buffer.from(data,'base64'));}
 console.log('errs',errs.slice(0,5));await b.close();srv.close();

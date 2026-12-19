@@ -304,19 +304,19 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-timbertown-look-lab.js | 31130-31621 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
 | 188-ttlook3-look-lab.js | 31622-31640 | 1 | TTLOOK3_LIVE, TTLOOK3 |
 | 188-fernfalls-look-lab.js | 31641-32436 | 66 | FERN_LIVE, FERN |
-| 188-columbus-look-lab.js | 32437-32532 | 13 | COLUMBUS_LIVE |
-| 188-serpentine-quests.js | 32533-32681 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32682-32759 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32760-32805 | 6 |  |
-| 188-campbbq.js | 32806-32854 | 6 |  |
-| 188-jobxp.js | 32855-32891 | 3 | JOBXP |
-| 188-kookaburra.js | 32892-33016 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 33017-33038 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 33039-33099 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 33100-33276 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 33277-33296 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33297-33326 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33327-33338 | 0 |  |
-| 188-vip.js | 33339-33378 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33379-33432 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33433-33445 | 2 | SHOT |
+| 188-columbus-look-lab.js | 32437-32549 | 16 | COLUMBUS_LIVE |
+| 188-serpentine-quests.js | 32550-32698 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32699-32776 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32777-32822 | 6 |  |
+| 188-campbbq.js | 32823-32871 | 6 |  |
+| 188-jobxp.js | 32872-32908 | 3 | JOBXP |
+| 188-kookaburra.js | 32909-33033 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 33034-33055 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 33056-33116 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 33117-33293 | 24 | COZY_LIVE, COZY |
+| 188-langbtn.js | 33294-33313 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33314-33343 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33344-33355 | 0 |  |
+| 188-vip.js | 33356-33395 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33396-33449 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33450-33462 | 2 | SHOT |
