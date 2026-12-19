@@ -623,7 +623,7 @@ function beginMove(e,d){
 }
 function enemyStep(e,i,dt){
  const k=e.k,boss=k===3,d=e.p.distanceTo(p),moving=active&&e.wind<=0&&e.rest<=0&&d>1.4;
- e.flash-=dt;pose(e,i,moving&&!practice);combatMotion.react(e,dt);if(!active||practice)return;
+ e.flash-=dt;e.dodgeCd-=dt;pose(e,i,moving&&!practice);combatMotion.react(e,dt);if(!active||practice)return;
  const phase=boss?(e.hp/e.max<=.3?3:e.hp/e.max<=.65?2:1):1;
  if(phase!==e.phase&&e.wind<=0&&e.rush<=0){
   e.phase=phase;e.cycle=0;fx(e.p,3,0xffcc57);popup(e.p,e.ob?.phases?e.ob.phases[phase-1]:phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
@@ -851,7 +851,7 @@ function spawn(e,x,z){
 
  e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.level=e.fixLv||(e.k===3?(e.ob?44:26):1);e.hp=e.max=fixedHp(e);Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
 if(trial)e.max=e.hp=36;
- e.elite=!!e.ob?.elite;e.engaged=false;}
+ e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;}
 
 function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
@@ -2157,6 +2157,7 @@ function paintAttack(){
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
   if(e.hp<=0||ended||(e.k===3&&data.lv<26))return;e.engaged=true;
+  if(e.dodge&&e.dodgeCd<=0&&!practice&&!trial&&Math.random()<e.dodge){e.dodgeCd=1.6;e.flash=0;dmgTag(e.p,'dodge');if(combatMotion.dodge)combatMotion.dodge(e,p.x<e.p.x?1:-1);else e.p.x+=(p.x<e.p.x?.35:-.35);return}
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);
   if(marked)e.markUntil=0;

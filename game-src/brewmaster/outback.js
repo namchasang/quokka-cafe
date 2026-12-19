@@ -10,10 +10,10 @@ export const OUTBACK_ZONES={
   bdig:[2,1,0]            // plus one elite and the boss, placed far from the arrival spot
 };
 export const OUTBACK=[
-  {id:'scuttler',name:'Sand-Scuttler',k:2,hpx:.8,xp:22,coins:3,drop:'Horned Scale',moves:{dive:'Sand Pounce'}},
-  {id:'emu',name:'Scrub-Emu',k:1,hpx:.95,xp:32,coins:4,drop:'Red Plume',moves:{rush:'Scrub Kick'}},
+  {id:'scuttler',name:'Sand-Scuttler',k:2,dodge:.25,hpx:.8,xp:22,coins:3,drop:'Horned Scale',moves:{dive:'Sand Pounce'}},
+  {id:'emu',name:'Scrub-Emu',k:1,dodge:.25,hpx:.95,xp:32,coins:4,drop:'Red Plume',moves:{rush:'Scrub Kick'}},
   {id:'wombat',name:'Bush-Wombat',k:0,hpx:1.5,xp:28,coins:4,drop:'Spiny Quill',moves:{puff:'Roll Bash'}},
-  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',moves:{rush:'Armor Crush'}},
+  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,dodge:.15,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',moves:{rush:'Armor Crush'}},
   {id:'megalania',name:'Goliath Red-Ridge Megalania',k:3,boss:true,hpx:1.7,rx:1.7,xp:260,coins:60,drop:'Megalania Tooth',cloud:0xff8a3a,
    moves:{fan:'Tail Sweep',sweep:'Earth Shatter',web:'Heat Cloud',rush:'Seismic Charge'},phases:['','II · Heat Haze','III · Red Ridge Frenzy']}
 ];
