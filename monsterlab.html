@@ -41,7 +41,7 @@ const top=document.getElementById('top');
 list.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.s.name;b.onclick=()=>show(i);top.appendChild(b);o.b=b});
 const clipsEl=document.getElementById('clips'),nm=document.getElementById('nm');
 function clear(){if(cur){S.remove(cur.root);cur=null}clipsEl.innerHTML=''}
-function ratio(root,o){const b=new T.Box3().setFromObject(root),sz=b.getSize(new T.Vector3());kip.position.x=-(Math.max(sz.x,sz.z)/2+.8);const r=sz.y/KIP;nm.textContent+=' · height '+sz.y.toFixed(2)+' = '+r.toFixed(1)+'x Kip'+(o.s.boss?(r<3?'  (boss target 3-5x: too small)':r>5?'  (boss target 3-5x: too big)':'  (in 3-5x)'):'')}
+function ratio(root,o){const b=new T.Box3().setFromObject(root),sz=b.getSize(new T.Vector3());kip.position.x=-(Math.max(sz.x,sz.z)/2+.8);const r=sz.y/KIP;nm.textContent+=' · size '+sz.x.toFixed(1)+' x '+sz.z.toFixed(1)+' · height '+sz.y.toFixed(2)+' = '+r.toFixed(1)+'x Kip'+(o.s.boss?(r<3?'  (boss target 3-5x: too small)':r>5?'  (boss target 3-5x: too big)':'  (in 3-5x)'):'')}
 async function show(i){
   const o=list[i];clear();list.forEach(x=>x.b.classList.toggle('on',x===o));
   nm.textContent=o.s.name+(o.s.elite?' · elite':o.s.boss?' · boss':' · normal')+(o.t==='code'?' · built in code':' · Blender model');
