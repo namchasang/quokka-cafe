@@ -3537,7 +3537,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=book1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=book1-fauna',document.baseURI).href)]);
     if(!valid())return leave();
     if(gm!==true)throw Error('GM verification required');
     balance=resources();

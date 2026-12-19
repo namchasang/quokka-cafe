@@ -1,5 +1,5 @@
 import {journalCss} from "./journal-design.js";
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna1";
 import {buildBossModel,playClip} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js";
 export function mount(host,THREE,signal,cafeLink){
@@ -591,6 +591,11 @@ function pose(e,i,moving){
  parts.eyes.scale.y=e.flash>0?.11:Math.min(1,.08+Math.abs(blink-.13)*12);
  parts.head.rotation.x=.035*b+w*.32-(e.rush>0?.25:0);
  parts.head.rotation.z=.046*Math.sin(time*2+i)*(1-w);
+ if(e.ob?.combo){
+  if(e.kind==='fan')parts.head.rotation.x-=w*.83;
+  if(e.kind==='web'||e.kind==='puff')g.position.y-=.19*Math.sin(pi*w);
+  if(e.kind==='rush')g.rotation.z+=.14*w;
+ }
  if(e.ob){if(parts.tail)parts.tail.rotation.y=(.16+.5*w)*Math.sin(time*(2.4+w*6)+i);if(parts.jaw)parts.jaw.rotation.x=.05+.34*w+.04*b}
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
  if(k===0&&!trial&&parts.cap)parts.cap.scale.setScalar(1+.28*w+.026*b);
@@ -660,11 +665,17 @@ async function reportKill(e){
   }else{popup(q,'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
  }catch(err){popup(q,'Not saved to your account yet','#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)}}
 }
+function plannedStrike(e){
+ const chain=e.ob?.combo;
+ return chain && chain[e.cycle%chain.length]
+}
 function beginMove(e,d){
  const phase=e.phase;
  const deck=Math.abs(e.p.x)<4.45||Math.abs(p.x)<4.45||p.x*e.p.x<0;
  const seq=phase===1?['fan','sweep']:phase===2?['web','rush','fan','sweep']:['web','fan','rush','sweep','web','rush'];
- let kind=e.k===3?seq[e.cycle++%seq.length]:['puff','rush','dive'][e.k];
+ const planned=plannedStrike(e);
+ let kind=planned|| (e.k===3?seq[e.cycle++%seq.length]:['puff','rush','dive'][e.k]);
+ if(planned)e.cycle++;
  if(deck&&kind==='rush'&&e.k===1&&d>2.4)return;
  if(deck&&kind==='rush'&&e.k===3)kind='web';
  e.kind=kind;e.struck=false;e.origin=e.p.clone();e.forward=new V().subVectors(p,e.p);e.forward.y=0;
@@ -717,7 +728,8 @@ function enemyStep(e,i,dt){
  if(!boss&&d>6.4&&e.hp===e.max)return;
  e.wait-=dt;
  const open=Math.abs(p.x)>4.6&&Math.abs(e.p.x)>4.6&&p.x*e.p.x>0;
- const reach=[1.38,open?4.6:1.8,open?4.9:2.25,boss&&e.phase>1&&e.cycle===0?4.3:2.3][k]*(e.ob?.rx||1);
+ const planned=plannedStrike(e);
+ const reach=planned?({rush:4.4,dive:4.8,puff:1.42,sweep:2.45,fan:4.1,web:3.8})[planned]:[1.38,open?4.6:1.8,open?4.9:2.25,boss&&e.phase>1&&e.cycle===0?4.3:2.3][k]*(e.ob?.rx||1);
  if(d>reach)fallsMap.move(e.p,fallsMap.route(e.p,p),dt*[1.32,1.82,2.45,2.22][k]);
  else if(e.wait<=0){beginMove(e,d);return}
  for(const a of foes)if(a!==e&&a.hp>0&&e.p.distanceTo(a.p)<1.26)fallsMap.move(e.p,new V().subVectors(e.p,a.p).normalize(),dt*1.6)
