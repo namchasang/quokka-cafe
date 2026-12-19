@@ -1,6 +1,6 @@
 // ---------- Home screen 2 (Look Lab ?home2, Paul Nov 2026): only the title, the place and New / Load game; everything else sits behind a settings icon so the game scene behind is clear ----------
-var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIVE=true;/* painted key art: Kip rides down to the Settlement (Paul, 7 Dec 2026, live "ขึ้นเกมได้: homeart"; ?nohomeart = old wallpaper) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: homewall") */
-(function(){if(!(HOME2_LIVE||/[?&#]home2\b/.test(location.search+location.hash)))return;document.documentElement.classList.add('home2');
+var COVER_LIVE=true;/* new key art with the Quokka Adventure logo (Paul, 19 Dec 2026; ?nocover = old key art) */var COVER_ON=COVER_LIVE&&!/[?&#]nocover\b/.test(location.search+location.hash);var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIVE=true;/* painted key art: Kip rides down to the Settlement (Paul, 7 Dec 2026, live "ขึ้นเกมได้: homeart"; ?nohomeart = old wallpaper) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: homewall") */
+(function(){if(!(HOME2_LIVE||/[?&#]home2\b/.test(location.search+location.hash)))return;document.documentElement.classList.add('home2');if(COVER_ON)document.documentElement.classList.add('cover');
   const st=document.createElement('style');st.textContent=`
 .home2 .ovTitle{background:linear-gradient(180deg,rgba(10,14,28,.55) 0%,rgba(10,14,28,0) 34%,rgba(10,14,28,0) 72%,rgba(10,14,28,.45) 100%);place-items:start center;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 0}
 .home2 .ovTitle .card{background:none;backdrop-filter:none;border:0;box-shadow:none;text-align:center;max-width:none;width:auto;padding:0}
@@ -11,6 +11,14 @@ var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIV
 .home2 .ovTitle .btns .btn.ghost{background:rgba(20,26,46,.85);color:#f5ecd8;border-color:#f5ecd8}
 .home2 .ovTitle .title{font-size:clamp(40px,11vw,72px)}.home2 .ovTitle .eyebrow{font-size:13px;color:#cfe6f7}
 #homeGear{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;width:46px;height:46px;border-radius:12px;border:2px solid #3a4670;background:rgba(20,26,46,.82);color:#f5ecd8;font-size:22px;cursor:pointer}
+.cover .ovTitle .eyebrow,.cover .ovTitle .title,.cover .ovTitle .subtitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cover .ovTitle{background:none}
+.cover .ovTitle .btns .btn{font-family:"Fredoka","Kanit",system-ui,sans-serif;font-weight:600;letter-spacing:.2px;border:2px solid #8a5a2b;border-radius:14px;background:linear-gradient(180deg,#ffe28a 0%,#f2b13f 100%);color:#4a2c0f;box-shadow:0 3px 0 #8a5a2b,0 8px 16px rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.cover .ovTitle .btns .btn.ghost{background:linear-gradient(180deg,#6b4a2b 0%,#4b3219 100%);color:#fff3d6;border-color:#d9b56a;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.cover #homeGear{background:linear-gradient(180deg,#6b4a2b 0%,#4b3219 100%);border-color:#d9b56a;color:#fff3d6}
+.cover #homeSet{background:rgba(58,38,20,.96);border-color:#d9b56a;color:#fff3d6}
+.cover #homeSet h3{color:#ffe28a}
+
 #homeGear:focus-visible{outline:2px solid #ffd34d}
 #homeSet{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px)) 12px;top:calc(68px + env(safe-area-inset-top,0px));z-index:3;overflow:auto;background:rgba(15,20,38,.94);border:2px solid #3a4670;border-radius:10px;padding:16px;max-width:560px;margin:0 auto;text-align:left}
 #homeSet .langRow{display:flex;gap:8px;justify-content:center;margin:10px 0}#homeSet>p{display:block}#homeSet .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px}
@@ -19,9 +27,9 @@ var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIV
   const ov=document.getElementById('titleOv'),card=ov.querySelector('.card');
   /* still picture behind the title (Paul, 14 Nov 2026: the moving home scene loaded slowly): the café, the jetty, sea and beach. Shows at once; the game still builds behind it.
      Look Lab ?homeimg until Paul says it goes live (HOMEIMG_LIVE). */
-  if(HOMEIMG_LIVE||/[?&#]homeimg\b/.test(location.search+location.hash)){const im=document.createElement('img');im.id='homeImg';const pick=()=>{const t=innerHeight>innerWidth*1.1,W=HOMEWALL_LIVE||/[?&#]homewall\b/.test(location.search+location.hash)/* the whole island from high up, rendered by the game (Look Lab ?homewall, 28 Nov 2026) */,A=(HOMEART_LIVE&&!/[?&#]nohomeart\b/.test(location.search+location.hash))||/[?&#]homeart\b/.test(location.search+location.hash),src=A?(t?'./home-art-tall.webp':'./home-art.webp'):W?(t?'./home-wall-tall.webp':'./home-wall.webp'):t?'./home-tall.webp':'./home.webp';if(!im.src.endsWith(src.slice(1)))im.src=src;im.style.objectPosition=A?(t?'50% 50%':'50% 40%'):W?'50% 50%':t?'50% 45%':'52% 40%';};pick();addEventListener('resize',pick);im.alt='';im.decoding='async';im.fetchPriority='high';
-    im.style.cssText='position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 40%;z-index:-1;pointer-events:none';
-    const sh=document.createElement('div');sh.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(10,14,28,.55) 0%,rgba(10,14,28,0) 30%,rgba(10,14,28,0) 72%,rgba(10,14,28,.5) 100%)';
+  if(HOMEIMG_LIVE||/[?&#]homeimg\b/.test(location.search+location.hash)){const im=document.createElement('img');im.id='homeImg';const pick=()=>{const t=innerHeight>innerWidth*1.1,W=HOMEWALL_LIVE||/[?&#]homewall\b/.test(location.search+location.hash)/* the whole island from high up, rendered by the game (Look Lab ?homewall, 28 Nov 2026) */,A=(HOMEART_LIVE&&!/[?&#]nohomeart\b/.test(location.search+location.hash))||/[?&#]homeart\b/.test(location.search+location.hash),src=COVER_ON?(t?'./cover-adventure-tall.webp':'./cover-adventure.webp'):A?(t?'./home-art-tall.webp':'./home-art.webp'):W?(t?'./home-wall-tall.webp':'./home-wall.webp'):t?'./home-tall.webp':'./home.webp';if(!im.src.endsWith(src.slice(1)))im.src=src;im.style.objectPosition=COVER_ON?(t?'50% 50%':'50% 38%'):A?(t?'50% 50%':'50% 40%'):W?'50% 50%':t?'50% 45%':'52% 40%';};pick();addEventListener('resize',pick);im.alt='';im.decoding='async';im.fetchPriority='high';
+    im.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:52% 40%;z-index:-1;pointer-events:none';
+    const sh=document.createElement('div');sh.className='homeSh';sh.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background:'+(COVER_ON?'linear-gradient(0deg,rgba(40,26,12,.5) 0%,rgba(40,26,12,0) 22%)':'linear-gradient(180deg,rgba(10,14,28,.55) 0%,rgba(10,14,28,0) 30%,rgba(10,14,28,0) 72%,rgba(10,14,28,.5) 100%)')+'';
     ov.style.isolation='isolate';ov.insertBefore(sh,ov.firstChild);ov.insertBefore(im,ov.firstChild);}
   const g=document.createElement('button');g.id='homeGear';g.type='button';g.setAttribute('aria-label','Settings, language and controls');g.textContent='⚙';ov.appendChild(g);
   const p=document.createElement('div');p.id='homeSet';p.hidden=true;p.innerHTML='<h3>Settings</h3>';ov.appendChild(p);
