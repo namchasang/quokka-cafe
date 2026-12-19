@@ -134,7 +134,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
   K.arrive=[C.STX,C.STZ+1.5];SAFE_SPOTS.brk=[K.arrive];
   let tt=0;K.tick=(dt)=>{dt=Math.min(.05,dt||.016);tt+=dt;const nt=typeof NIGHT!=='undefined'?NIGHT:0;MK.tick(dt,nt);try{T.update(tt);}catch(e){}try{N.update&&N.update(tt,dt);}catch(e){}try{P.night=nt;P.update(tt);}catch(e){}
     try{F.update(tt,player.x-CX,player.z-CZ,{push:[player.x-CX,player.z-CZ]});}catch(e){}if(L)try{L.update(tt,dt,{night:nt});}catch(e){}
-    if(RAIL)try{const r=RAIL.at(performance.now()/1000);if(r)RAIL.place(r.x,r.d);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
+    if(RAIL)try{const r=RAIL.at(performance.now()/1000+(window.__BRK_TOFF||0));if(r)RAIL.place(r.x,r.d);else RAIL.v.cars.forEach(C=>C.visible=false);RAIL.SK.tick(dt,nt);RAIL.V.night=nt;RAIL.V.update(tt,dt);}catch(e){}};
   const W=(lx,lz)=>[CX+lx,CZ+lz];
   K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
     {const [x,z]=W(PIT.x-PIT.r-2.4,PIT.z);TT.push({x,z,r:2.4,label:'Open-pit lookout',act:()=>toast('⛏️ The open pit: yellow trucks crawl up the spiral road with clay and stone for the brickworks.',3.4)});}

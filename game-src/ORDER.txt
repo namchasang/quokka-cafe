@@ -216,6 +216,7 @@
 188-kipsets-look-lab.js
 188-rail2-look-lab.js
 188-ride2-look-lab.js
+188-brickstation-look-lab.js
 188-campfun-look-lab.js
 188-newquests-look-lab.js
 188-cafe-area-settle.js
