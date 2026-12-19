@@ -299,7 +299,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   /* Start at Fremantle Station (Paul, 19 Dec 2026: 'อยากให้เกมเริ่มต้นที่ Fremantle station เพราะเป็น map ที่โหลดไว และเป็นศูนย์กลาง'): a continued save whose Island life is done opens at the station forecourt, not on Rottnest. New games, the Island Builder return, Look Lab links and ?startisland stay on the island. */
   (function(){try{if(RAIL2.lab||/[?&#]startisland\b/.test(location.search+location.hash))return;let want=false;
     const clean=!/[?&](?!lang=|resume=|signin|gems=)[^=&#]+/.test(location.search)&&!/\/editor\//.test(document.referrer||'');
-    const _sg=startGame;startGame=function(data){const r=_sg.apply(this,arguments);try{if(data&&clean&&!VISIT&&!LIVE&&S.story&&S.story.howto>=1)want=true;}catch(e){}return r;};
+    const _sg=startGame;startGame=function(data){const r=_sg.apply(this,arguments);try{if(clean&&!VISIT&&!LIVE)want=true;}catch(e){}return r;};
     (function go(){try{if(want&&running&&!overlay&&!dlgOpen()&&!transit&&zoneOf(player.x)==='island'&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){want=false;RAIL2.went=1;RAIL2.enter('fre');}}catch(e){}setTimeout(go,800);})();}catch(e){console.warn('rail2 start',e);}})();
   (function go(){if(!RAIL2.lab)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&typeof player!=='undefined'&&!RAIL2.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){RAIL2.went=1;RAIL2.enter('fre');return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('rail2',e);}})();
