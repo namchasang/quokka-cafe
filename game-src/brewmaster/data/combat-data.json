@@ -1,0 +1,386 @@
+{
+ "_about": "WO-3 combat data tables, proposal for Paul's approval (19 Dec 2026). Data only: nothing in the game reads this file yet. Numbers are tuned against the live code (scene.js: need=60+10*lv, max HP=100+5*(lv-1), damage x(1+.09*(lv-1)), stamina 0-100). Every monster has one fixed level; Kip moves to another map to meet higher ones.",
+ "kip_curve": {
+  "xp_to_next": "60 + 10*lv",
+  "max_hp": "100 + 5*(lv-1) before gear",
+  "damage_scale": "1 + .09*(lv-1)",
+  "level_cap": 50,
+  "xp_per_kill": "8 + 2*monster_level (normal), x3 elite, boss = see bosses",
+  "target_kills_per_level": "about 6 on the map of your level"
+ },
+ "maps": [
+  {
+   "id": "tgorge",
+   "name": "Valley Bridge",
+   "area": "timber",
+   "monster_level": [
+    10,
+    13
+   ],
+   "boss": "boss spider (Weaver)",
+   "note": "training arena (trial) keeps Lv 1 threadlings, separate from the map"
+  },
+  {
+   "id": "tlow",
+   "name": "Mill Lake",
+   "area": "timber",
+   "monster_level": [
+    2,
+    4
+   ],
+   "boss": null,
+   "note": "pass-through, light monsters only, no boss"
+  },
+  {
+   "id": "sjar",
+   "name": "Jarrah Forest",
+   "area": "timber",
+   "monster_level": [
+    8,
+    11
+   ],
+   "boss": null,
+   "note": "in the Timber forest area with Valley Bridge; no boss of its own"
+  },
+  {
+   "id": "bsalt",
+   "name": "Salt Lake",
+   "area": "brick",
+   "monster_level": [
+    3,
+    6
+   ],
+   "boss": "boss Platycrab",
+   "note": "pass-through to Fern Falls: light monsters on the route, boss at the edge"
+  },
+  {
+   "id": "outpost",
+   "name": "Brick Outpost",
+   "area": "brick",
+   "monster_level": [
+    6,
+    9
+   ],
+   "boss": null,
+   "note": "no boss"
+  },
+  {
+   "id": "bflow",
+   "name": "Wildflower Plains",
+   "area": "brick",
+   "monster_level": [
+    10,
+    14
+   ],
+   "boss": "boss Thorny-Strider",
+   "note": ""
+  },
+  {
+   "id": "bdig",
+   "name": "Old Diggings",
+   "area": "brick",
+   "monster_level": [
+    14,
+    18
+   ],
+   "boss": "boss Goanna-Fiend",
+   "note": "one elite (Lv 20) on the map as today"
+  }
+ ],
+ "safe_maps": [
+  "fern",
+  "fernpub",
+  "brk",
+  "timber",
+  "srp",
+  "srps",
+  "sdam",
+  "sscarp"
+ ],
+ "bosses": [
+  {
+   "id": "platycrab",
+   "name": "Coral-Shell Platycrab",
+   "map": "bsalt",
+   "recommended_level": 8,
+   "hp": 3600,
+   "reward": "Medium weapon",
+   "drop": "salt_crystal",
+   "party_hp_scale_per_extra_player": 0.6,
+   "target_fight_seconds": "90-110 at the recommended level",
+   "card": "boss card (first kill guaranteed, see cards)"
+  },
+  {
+   "id": "thorny_strider",
+   "name": "Spinifex Thorny-Strider",
+   "map": "bflow",
+   "recommended_level": 14,
+   "hp": 4800,
+   "reward": "Medium equipment piece",
+   "drop": "spinifex_thorn",
+   "party_hp_scale_per_extra_player": 0.6,
+   "target_fight_seconds": "90-110 at the recommended level",
+   "card": "boss card (first kill guaranteed, see cards)"
+  },
+  {
+   "id": "goanna_fiend",
+   "name": "Ironbark Goanna-Fiend",
+   "map": "bdig",
+   "recommended_level": 18,
+   "hp": 5600,
+   "reward": "Medium equipment piece",
+   "drop": "ironbark_plate",
+   "party_hp_scale_per_extra_player": 0.6,
+   "target_fight_seconds": "90-110 at the recommended level",
+   "card": "boss card (first kill guaranteed, see cards)"
+  },
+  {
+   "id": "weaver_spider",
+   "name": "Queen Weaver (spider)",
+   "map": "tgorge",
+   "recommended_level": 20,
+   "hp": 6000,
+   "reward": "Medium equipment piece",
+   "drop": "queens_thread",
+   "party_hp_scale_per_extra_player": 0.6,
+   "target_fight_seconds": "90-110 at the recommended level",
+   "card": "boss card (first kill guaranteed, see cards)"
+  }
+ ],
+ "boss_notes": "Order is free (11c). Recommended levels rise Platycrab < Strider < Goanna < Weaver. The code gates Queen Weaver at Lv 20 already. Columbus Town boss is decided later and not in this table.",
+ "monster_formulas": {
+  "hp": "40 + 14*level",
+  "elite_hp_x": 2.6,
+  "xp": "8 + 2*level",
+  "coins": "1 + floor(level/3)",
+  "damage_to_kip": "6 + 1.6*level (before armour)",
+  "elite_damage_x": 1.4
+ },
+ "monster_sample": [
+  {
+   "lv": 1,
+   "hp": 54,
+   "elite_hp": 140,
+   "xp": 10,
+   "coins": 1,
+   "dmg": 7.6,
+   "kip_hits_to_kill_at_same_level": 2.1
+  },
+  {
+   "lv": 3,
+   "hp": 82,
+   "elite_hp": 213,
+   "xp": 14,
+   "coins": 2,
+   "dmg": 10.8,
+   "kip_hits_to_kill_at_same_level": 2.7
+  },
+  {
+   "lv": 5,
+   "hp": 110,
+   "elite_hp": 286,
+   "xp": 18,
+   "coins": 2,
+   "dmg": 14.0,
+   "kip_hits_to_kill_at_same_level": 3.1
+  },
+  {
+   "lv": 8,
+   "hp": 152,
+   "elite_hp": 395,
+   "xp": 24,
+   "coins": 3,
+   "dmg": 18.8,
+   "kip_hits_to_kill_at_same_level": 3.6
+  },
+  {
+   "lv": 10,
+   "hp": 180,
+   "elite_hp": 468,
+   "xp": 28,
+   "coins": 4,
+   "dmg": 22.0,
+   "kip_hits_to_kill_at_same_level": 3.8
+  },
+  {
+   "lv": 13,
+   "hp": 222,
+   "elite_hp": 577,
+   "xp": 34,
+   "coins": 5,
+   "dmg": 26.8,
+   "kip_hits_to_kill_at_same_level": 4.1
+  },
+  {
+   "lv": 14,
+   "hp": 236,
+   "elite_hp": 614,
+   "xp": 36,
+   "coins": 5,
+   "dmg": 28.4,
+   "kip_hits_to_kill_at_same_level": 4.2
+  },
+  {
+   "lv": 18,
+   "hp": 292,
+   "elite_hp": 759,
+   "xp": 44,
+   "coins": 7,
+   "dmg": 34.8,
+   "kip_hits_to_kill_at_same_level": 4.4
+  },
+  {
+   "lv": 20,
+   "hp": 320,
+   "elite_hp": 832,
+   "xp": 48,
+   "coins": 7,
+   "dmg": 38.0,
+   "kip_hits_to_kill_at_same_level": 4.5
+  }
+ ],
+ "stamina": {
+  "scale": "0-100 (STAM_MAX)",
+  "normal_fight": "2 + 1.5*max(0, monster_level - kip_level), capped at 15",
+  "much_weaker_monster": "a monster more than 2 levels below Kip costs 1 (never 0)",
+  "boss_fight": "10 + 1.5*max(0, boss_level - kip_level), capped at 25",
+  "defeat": "no extra cost; Kip wakes in the pub bed, stamina restored (contract 5b)",
+  "hook": "__COMBAT.staminaCost(monsterLevel, isBoss)",
+  "examples": [
+   {
+    "gap": 0,
+    "cost": 2
+   },
+   {
+    "gap": 2,
+    "cost": 5
+   },
+   {
+    "gap": 4,
+    "cost": 8
+   },
+   {
+    "gap": 9,
+    "cost": 15
+   },
+   {
+    "boss_gap": 0,
+    "cost": 10
+   },
+   {
+    "boss_gap": 6,
+    "cost": 19
+   }
+  ],
+  "why": "small and every fight (11e); stays cheap on the home map, climbs when Kip pushes past his level; one rest at the pub bed (20 coins) refills 100"
+ },
+ "rarity": {
+  "common": {
+   "stars": 1,
+   "border": "round",
+   "stat_mult": 1.0,
+   "bonus_effects": 0
+  },
+  "medium": {
+   "stars": 2,
+   "border": "hex",
+   "stat_mult": 1.25,
+   "bonus_effects": 1
+  },
+  "rare": {
+   "stars": 3,
+   "border": "star",
+   "stat_mult": 1.55,
+   "bonus_effects": 2
+  }
+ },
+ "equipment_slots": [
+  {
+   "slot": "weapon",
+   "art_slot": "Cup/job weapon",
+   "job_bound": true,
+   "stat": "attack %",
+   "base_by_item_level": "3 + 1.2*ilvl"
+  },
+  {
+   "slot": "hat",
+   "stat": "max HP",
+   "base_by_item_level": "8 + 3*ilvl"
+  },
+  {
+   "slot": "apron",
+   "stat": "damage taken (flat reduction)",
+   "base_by_item_level": "1 + 0.35*ilvl"
+  },
+  {
+   "slot": "boots",
+   "stat": "move speed %",
+   "base_by_item_level": "2 + 0.3*ilvl",
+   "cap": "+12%"
+  },
+  {
+   "slot": "charm",
+   "stat": "stamina regen and latte/heal bonus",
+   "base_by_item_level": "1 + 0.4*ilvl"
+  },
+  {
+   "slot": "ring",
+   "stat": "damage % (not weapon)",
+   "base_by_item_level": "1 + 0.45*ilvl",
+   "cap": "+10%"
+  }
+ ],
+ "stat_model": {
+  "item_level": "1-50, matches the map it drops on (monster level)",
+  "final_stat": "round(base(ilvl) * rarity.stat_mult)",
+  "bonus_effects": "Medium 1, Rare 2, picked from: +3% crit, -4% skill cooldown, +5% heal received, +4 stamina on kill, +2% card drop weight (never above the 1/0.5/0.1% base by more than the pity rule), +6 HP per kill",
+  "power_cap": "gear adds at most about +45% to Kip at the same level, so level and skill still matter; no gear sold for gems (contract 10)"
+ },
+ "sell_prices_to_flint": {
+  "formula": "floor(buy_value * 0.4) * rarity_mult",
+  "rarity_mult": {
+   "common": 1,
+   "medium": 2,
+   "rare": 4
+  },
+  "quest_items": "cannot be sold (greyed, label quest item)"
+ },
+ "cards": {
+  "drop_chance": {
+   "common": 0.01,
+   "medium": 0.005,
+   "rare": 0.001
+  },
+  "pity": {
+   "common": {
+    "N": 150,
+    "rule": "soft pity from kill 75: +0.0013 per kill; hard guarantee at kill 150"
+   },
+   "medium": {
+    "N": 300,
+    "rule": "soft pity from kill 150: +0.0007 per kill; hard guarantee at kill 300"
+   },
+   "rare": {
+    "N": 600,
+    "rule": "soft pity from kill 300: +0.00035 per kill; hard guarantee at kill 600"
+   }
+  },
+  "boss_card": "guaranteed on the first kill of each boss, then 0.1% (a boss is fought only a few dozen times, so 0.1% alone would never pay out; Paul to approve)",
+  "counter": "per account and per species, saved server side, reset when the card drops; kills in boss-party rooms do not advance it",
+  "expected_kills_without_pity_vs_with": {
+   "common": "100 -> about 66",
+   "medium": "200 -> about 125",
+   "rare": "1000 -> about 307"
+  }
+ },
+ "companions": {
+  "wombat_guardian": {
+   "shield": "equals the wombat HP (no separate number)",
+   "wombat_hp": "60 + 18*kip_level",
+   "soaks": "single-target hits only; boss AoE and random-target skills still hit everyone",
+   "recover_seconds": 30,
+   "holds_until": "shield reaches 0",
+   "note": "at Kip Lv 10 the shield is 240 HP, about 4 hits from a Lv 10 boss; breaks fast enough that the boss stays a real fight"
+  }
+ }
+}
