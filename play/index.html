@@ -3588,6 +3588,16 @@ const T=$('#bgTabs');T.innerHTML='';
 
 
 
+function worldIconIdx(cat,name){
+  const n=String(name).toLowerCase();
+  if(/postcard/.test(n))return 83;
+  if(cat==='Collections')return /fish/.test(n)?118:/museum/.test(n)?82:83;
+  if(cat==='Garden basket'||cat==='Seeds you can plant')return /fish/.test(n)?118:/dragon/.test(n)?129:/pump/.test(n)?133:/basil|grass|bok|lettuce/.test(n)?121:120;
+  if(cat==='Finds')return /fossil|ammonite|shark|tooth|shell|stone|coin/.test(n)?82:/fly|beetle|moth|bug|butter|cricket|ant/.test(n)?124:118;
+  if(cat==='Keys and vehicles')return 94;
+  if(cat==='Furniture in storage')return 90;
+  return 100;
+}
 function layoutWorldInventory(body){
   const controls=[...body.children].filter(el=>!el.matches('.bgH,.bgGrid'));
   const rows=[];
@@ -3597,7 +3607,7 @@ function layoutWorldInventory(body){
     for(const row of grid.querySelectorAll('.bgI')){
       const [name,quantity]=row.children;
       rows.push({name:name.textContent,quantity:quantity.textContent,category:heading.textContent,
-        tile:heading.textContent==='Garden basket'?9:heading.textContent==='Finds'?8:13});
+        tile:worldIconIdx(heading.textContent,name.textContent)});
     }
   }
   body.replaceChildren(...controls);
@@ -3610,7 +3620,7 @@ function layoutWorldInventory(body){
   let category='All',selected=null;
   function icon(tile){
     const image=document.createElement('span');image.className='worldJobIcon';image.setAttribute('aria-hidden','true');
-    image.style.backgroundPosition=(tile%4)*100/3+'% '+Math.floor(tile/4)*100/3+'%';
+    const ix=typeof tile==='number'?tile:120;image.style.backgroundPosition=(ix%10)*100/9+'% '+Math.floor(ix/10)*100/13+'%';
     return image;
   }
   function detailFor(item){
@@ -3645,7 +3655,7 @@ function layoutWorldInventory(body){
       .worldJobInventory input{box-sizing:border-box;width:100%;padding:8px;margin:6px 0;border:1px solid #cdad7b;border-radius:8px;background:#fff9e8}
       .worldJobGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
       .worldJobGrid button{display:grid;gap:4px;padding:4px;min-width:0;font-size:10px;text-align:center}
-      .worldJobIcon{display:block;width:100%;aspect-ratio:1;background:#3d291c url("game-src/brewmaster/journal-items.png") 0 0 / 400% 400% no-repeat;border-radius:7px}
+      .worldJobIcon{display:block;width:100%;aspect-ratio:1;background:#3d291c url("img/item-icons.webp") 0 0 / 1000% 1400% no-repeat;border-radius:7px}
       .worldJobDetails{align-self:start;background:#fff5de;border:1px solid #ba8b52;border-radius:12px;padding:12px}
       .worldJobDetails .worldJobIcon{width:min(100%,90px);margin-block:8px}
       @media(max-width:560px){.worldJobInventory{grid-template-columns:1fr}.worldJobDetails{padding:8px}}
