@@ -1924,6 +1924,24 @@ function paintAttack(){
   return `<span class="item-art ${extra}" style="--item-x:${(tile%4)*100/3}%;--item-y:${Math.floor(tile/4)*100/3}%" aria-hidden="true"></span>`;
  }
  function glyph(i){return itemArtwork(i,'gear-art')}
+ // Inventory icons (Paul, 19 Dec 2026): one sheet img/item-icons.webp, 10 columns x 14 rows, number = row*10+col (item no. 1 is index 0)
+ const ICON={health:60,stamina:63,thread:94,'drop-0':122,'drop-1':121,'drop-2':78,'drop-3':86,
+  'ob-scuttler':109,'ob-emu':53,'ob-wombat':114,'ob-goanna':37,'ob-megalania':101,
+  'crop-straw':120,'crop-tom':120,'crop-chili':120,'crop-dragon':129,'crop-pump':133,'crop-basil':121,'crop-lgrass':121,'crop-bokchoy':121,'crop-fish':118,
+  'fish-blowie':114,'fish-boot':97,'fish-squid':116,
+  'fossil-ammonite':119,'fossil-shark':101,'fossil-strom':82,'fossil-coin':83,'fossil-thyla':111,'fossil-shellf':119,'fossil-clay':90};
+ function iconIdx(item){
+  if(ICON[item.id]!=null)return ICON[item.id];
+  const id=String(item.id);
+  if(id.startsWith('fish-'))return 118;
+  if(id.startsWith('bug-'))return id==='bug-firefly'?110:124;
+  if(id.startsWith('fossil-'))return 82;
+  if(id.startsWith('crop-'))return 120;
+  return item.type==='Consumables'?60:item.type==='Rewards'?83:item.type==='Monster drops'?100:120;
+ }
+ function iconArt(i,extra=''){
+  return `<span class="item-art item-icon ${extra}" style="--ix:${(i%10)*100/9}%;--iy:${Math.floor(i/10)*100/13}%" aria-hidden="true"></span>`;
+ }
  function useTonic(kind){
   if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+40);
   else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100) energy=Math.min(100,energy+35);
@@ -1956,8 +1974,8 @@ function paintAttack(){
    return `<button data-inventory-filter="${filter}" class="${inventoryFilter===filter?'sel':''}" aria-pressed="${inventoryFilter===filter}">${filter} <small>${count}</small></button>`;
   }).join('');
   $('inventory-grid').innerHTML=matches.map(item=>`<button class="inventory-tile ${item.id===inventorySelection?'picked':''}" data-inventory-item="${item.id}" aria-pressed="${item.id===inventorySelection}" title="${escape(item.name)}">
-   ${itemArtwork(item.tile)}<span class="item-count">${item.count}</span><span class="item-name">${escape(item.name)}</span></button>`).join('')||'<p>No matching items.</p>';
-  $('inventory-details').innerHTML=selected?`<h3>Item Details</h3><div class="item-feature">${itemArtwork(selected.tile)}<div><small>${selected.type}</small><h4>${escape(selected.name)}</h4><span>In bag · ${selected.count}</span></div></div>
+   ${iconArt(iconIdx(item))}<span class="item-count">${item.count}</span><span class="item-name">${escape(item.name)}</span></button>`).join('')+'<span class="inventory-empty" aria-hidden="true">+</span>'.repeat(Math.max(0,Math.max(21,Math.ceil(matches.length/7)*7)-matches.length));
+  $('inventory-details').innerHTML=selected?`<h3>Item Details</h3><div class="item-feature">${iconArt(iconIdx(selected))}<div><small>${selected.type}</small><h4>${escape(selected.name)}</h4><span>In bag · ${selected.count}</span></div></div>
    <p>${escape(selected.note)}</p>${selected.meter?`<div class="inventory-use"><small>${selected.meter}</small><button class="primary" data-tonic="${selected.id}" ${selected.count&&selected.ready?'':'disabled'}>Use</button></div>`:''}`:'<h3>Item Details</h3><p>Select an item to see its details.</p>';
  }
  const jobIcons={

@@ -48,6 +48,7 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal.equipment main{grid-template-columns:27% 21% 1fr;column-gap:26px}
 .brewRoot #book.brew-journal.equipment main>#gear{padding-right:6px}
 .brewRoot #book.brew-journal.inventory-page main,.brewRoot #book.brew-journal.job-page main{display:block;padding:26px 44px}
+.brewRoot #book.brew-journal.inventory-page aside,.brewRoot #book.brew-journal.job-page aside{display:none}
 .brewRoot #book.brew-journal.inventory-page #sheet,.brewRoot #book.brew-journal.job-page #sheet{padding:0}
 
 /* ink */
@@ -140,9 +141,14 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal #inventory-filters button{padding:7px 14px;border-radius:4px;font:800 17px var(--serif);color:#f1d9a3;background:linear-gradient(#7f4a2c,#5e2f1b);border:2px solid #3c1d10;box-shadow:inset 0 0 0 2px #a8714a55;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
 .brewRoot #book.brew-journal #inventory-filters button.sel{background:linear-gradient(#fbe7ae,#eec770);color:#4a2a10}
 .brewRoot #book.brew-journal #inventory-search{height:46px;margin:6px 0;border:3px double #a98a54;border-radius:10px;background:#fbf2d8;font:600 20px system-ui;color:#4a2c18;padding:6px 14px}
-.brewRoot #book.brew-journal .inventory-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 10px}
+.brewRoot #book.brew-journal .inventory-grid{grid-template-columns:repeat(7,1fr);gap:12px 8px;align-items:start;align-content:start}
+.brewRoot #book.brew-journal .inventory-list{padding-right:46px}
+.brewRoot #book.brew-journal .inventory-details{padding-left:46px}
+.brewRoot #book.brew-journal #inventory-filters button{padding:6px 10px;font-size:15px}
+.brewRoot #book.brew-journal .inventory-empty{display:grid;place-items:center;aspect-ratio:1;border:3px solid #9b7a3a;border-radius:8px;background:#5f111b;box-shadow:inset 0 0 0 2px #3e0a11,0 2px #6b4a1e;color:#d9b45a;font:900 34px var(--serif);line-height:1;opacity:.85}
 .brewRoot #book.brew-journal .inventory-tile{background:none!important;border:0!important;box-shadow:none!important;padding:0}
 .brewRoot #book.brew-journal .inventory-tile .item-art{border:3px solid #b98d3c;border-radius:8px;box-shadow:inset 0 0 0 2px #3e0a11,0 2px #6b4a1e;background-color:#5f111b}
+.brewRoot #book.brew-journal .item-art.item-icon{background:#4a2d1f url(img/item-icons.webp) var(--ix) var(--iy)/1000% 1400% no-repeat}
 .brewRoot #book.brew-journal .inventory-tile.picked .item-art{box-shadow:inset 0 0 0 2px #3e0a11,0 0 0 3px #f0cf7c}
 .brewRoot #book.brew-journal .inventory-tile .item-name{font:700 15px system-ui;text-align:center;color:#4a2c18;white-space:normal;line-height:1.1}
 .brewRoot #book.brew-journal .item-count{background:#3a1d10;color:#f6e1a8;border:2px solid #c9a24a;border-radius:12px;font:800 14px system-ui;padding:0 6px}
@@ -220,6 +226,7 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
  .brewRoot #book.brew-journal #inventory-filters button{font-size:11px;padding:4px 7px}
  .brewRoot #book.brew-journal #inventory-search{height:30px;font-size:13px}
  .brewRoot #book.brew-journal .inventory-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+ .brewRoot #book.brew-journal .inventory-empty{font-size:20px;border-width:2px}
  .brewRoot #book.brew-journal .inventory-tile .item-name{font-size:10px}
  .brewRoot #book.brew-journal .item-feature{grid-template-columns:70px 1fr;gap:10px}
  .brewRoot #book.brew-journal .item-feature h4{font-size:22px}
