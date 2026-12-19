@@ -688,8 +688,26 @@ function toggleHunt(){
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
 const residents=new Map();
+// Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
+// Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
+const MAPLV={tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
+const BOSSHP={26:7500,44:11000};
+function fixedHp(e){
+ const lv=e.level;
+ if(e.k===3)return BOSSHP[lv]||Math.round(40+14*lv)*8;
+ return Math.round((40+14*lv)*(e.elite||e.ob?.elite?2.6:1)*(e.ob&&!e.ob.elite?(e.ob.hpx||1)/1.1:1));
+}
+function pickLevel(k,x,z,sp){
+ if(trial)return 1;
+ if(k===3)return sp?44:26;
+ const r=MAPLV[world.z]||[1,5];
+ if(sp?.elite)return world.z==='bdig'?48:r[1];
+ const d=Math.hypot(x-p.x,z-p.z),span=Math.max(30,(world.K?Math.hypot(world.K.x2-world.K.x1,world.K.z2-world.K.z1):80)*.7);
+ const t=Math.min(1,d/span);return Math.round(r[0]+t*(r[1]-r[0]))
+}
 function localSpawn(k,x,z,sp){
  const e=trial?threadling():sp?outbackCreature(sp):creature(k);
+ e.fixLv=pickLevel(k,x,z,sp);
  foes.push(e);spawn(e,x,z);e.home=e.p.clone();
  return e
 }
@@ -811,7 +829,7 @@ function outgoing(base,enemy,marked){
  return {critical,damage:Math.max(1,damage)};
 }
 function incoming(enemy){
- const strength=[9,15,8,21][enemy.k]*(enemy.elite?1.35:1)*(1+.035*(data.lv-1));
+ const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1);
  return Math.max(1,Math.round(strength*100/(100+combatStats().def)));
 }
 function rewardEnemy(e){
@@ -831,7 +849,7 @@ function spawn(e,x,z){
 
 
 
- e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.hp=e.max=Math.round([110,168,92,1450][e.k]*(1+.09*(data.lv-1)));Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});e.level=data.lv;if(e.ob)e.max=e.hp=Math.round(e.max*(e.ob.hpx||1));
+ e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.level=e.fixLv||(e.k===3?(e.ob?44:26):1);e.hp=e.max=fixedHp(e);Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
 if(trial)e.max=e.hp=36;
  e.elite=!!e.ob?.elite;e.engaged=false;}
 
@@ -1003,7 +1021,7 @@ for(const e of foes)if(e.hp>0){
  for(let i=0;i<3&&labels.some(q=>Math.abs(q.x-x)<108&&Math.abs(q.top-top)<29);i++)top+=30;
  labels.push({x,top});
  e.el.style.left=x+'px';e.el.style.top=top+'px';
- e.el.classList.toggle('locked',e===focus);let label='Lv. '+(e.k===3?20:trial?1:e.level)+' · '+(e.elite?"★ Elite ":"")+(e.wind>0?(e.ob?.moves?.[e.kind]||({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]):(e.name||types[e.k]))+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label;e.el.classList.add('mob')}}
+ e.el.classList.toggle('locked',e===focus);let label='Lv. '+(trial?1:e.level)+' · '+(e.elite?"★ Elite ":"")+(e.wind>0?(e.ob?.moves?.[e.kind]||({fan:'Silk Fan',web:'Silk Snare',sweep:'Leg Sweep',rush:e.k===3?'Royal Rush':'Bramble Charge',dive:'Stinger Dive',puff:'Spore Puff'})[e.kind]):(e.name||types[e.k]))+'<i><b style="width:'+100*e.hp/e.max+'%"></b></i>';if(e.label!==label){e.label=label;e.el.innerHTML=label;e.el.classList.add('mob')}}
 
 for(let a of texts){a.t-=dt;place(a.el,a.q,3-a.t);a.el.style.opacity=Math.min(1,a.t*3);if(a.t<=0)a.el.remove()}
 
