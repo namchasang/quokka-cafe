@@ -286,35 +286,35 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-world-registry.js | 28635-28732 | 10 | WREG |
 | 188-timber-flag.js | 28733-28740 | 1 |  |
 | 188-fern-flag.js | 28741-28743 | 0 |  |
-| 188-edges-look-lab.js | 28744-28962 | 27 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 28963-29014 | 6 | init |
-| 188-outpost-quests2.js | 29015-29187 | 18 | OPQ2_LIVE, lab, init |
-| 188-edgemaps-look-lab.js | 29188-29424 | 32 |  |
-| 188-cbd2-look-lab.js | 29425-29508 | 10 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 29509-29733 | 36 |  |
-| 188-freoedges-look-lab.js | 29734-29899 | 21 |  |
-| 188-airport-look-lab.js | 29900-30104 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-cer2-look-lab.js | 30105-30255 | 21 | CER2_LIVE |
-| 188-roadtrip-look-lab.js | 30256-30611 | 53 | ROADTRIP_LIVE |
-| 188-perthdense-look-lab.js | 30612-30686 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 30687-30886 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 30887-30983 | 13 | POSTIE |
-| 188-hidehud.js | 30984-31015 | 3 | HIDEHUD |
-| 188-daily-gift.js | 31016-31108 | 10 | DAILY_LIVE |
-| 188-timbertown-look-lab.js | 31109-31600 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-fernfalls-look-lab.js | 31601-32395 | 66 | FERN_LIVE, FERN |
-| 188-serpentine-quests.js | 32396-32544 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32545-32622 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32623-32668 | 6 |  |
-| 188-campbbq.js | 32669-32717 | 6 |  |
-| 188-jobxp.js | 32718-32754 | 3 | JOBXP |
-| 188-kookaburra.js | 32755-32879 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 32880-32901 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 32902-32962 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 32963-33139 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 33140-33159 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33160-33189 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33190-33201 | 0 |  |
-| 188-vip.js | 33202-33241 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33242-33295 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33296-33308 | 2 | SHOT |
+| 188-edges-look-lab.js | 28744-28963 | 27 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 28964-29015 | 6 | init |
+| 188-outpost-quests2.js | 29016-29188 | 18 | OPQ2_LIVE, lab, init |
+| 188-edgemaps-look-lab.js | 29189-29425 | 32 |  |
+| 188-cbd2-look-lab.js | 29426-29509 | 10 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 29510-29734 | 36 |  |
+| 188-freoedges-look-lab.js | 29735-29900 | 21 |  |
+| 188-airport-look-lab.js | 29901-30105 | 28 | AIRPORT_LIVE, AIRPORT |
+| 188-cer2-look-lab.js | 30106-30256 | 21 | CER2_LIVE |
+| 188-roadtrip-look-lab.js | 30257-30612 | 52 | ROADTRIP_LIVE |
+| 188-perthdense-look-lab.js | 30613-30687 | 9 | PERTHDENSE_LIVE, PDENSE |
+| 188-worldmap2-look-lab.js | 30688-30887 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 30888-30984 | 13 | POSTIE |
+| 188-hidehud.js | 30985-31016 | 3 | HIDEHUD |
+| 188-daily-gift.js | 31017-31109 | 10 | DAILY_LIVE |
+| 188-timbertown-look-lab.js | 31110-31601 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-fernfalls-look-lab.js | 31602-32396 | 66 | FERN_LIVE, FERN |
+| 188-serpentine-quests.js | 32397-32545 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32546-32623 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32624-32669 | 6 |  |
+| 188-campbbq.js | 32670-32718 | 6 |  |
+| 188-jobxp.js | 32719-32755 | 3 | JOBXP |
+| 188-kookaburra.js | 32756-32880 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 32881-32902 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 32903-32963 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 32964-33140 | 24 | COZY_LIVE, COZY |
+| 188-langbtn.js | 33141-33160 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33161-33190 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33191-33202 | 0 |  |
+| 188-vip.js | 33203-33242 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33243-33296 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33297-33309 | 2 | SHOT |

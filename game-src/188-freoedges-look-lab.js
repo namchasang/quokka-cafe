@@ -146,7 +146,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   function wayOut(z){const g=EDGES.gates.find(x=>x.k===z&&x.to==='freo');if(g){const a=EDGES.place(g);if(a)return a;}try{const T=TRIPS[z];return T&&T.K&&(T.K.door||T.K.arrive);}catch(e){}return null;}
   function giverSpot(d){const p=npcAt(d.npc);return p?[p[0],p[1]+1]:null;}
   function talkGiver(d){const i=step(d.id);
-    if(i===0){S.sq=S.sq||{};S.sq[d.id]=1;EDGES.open(d.map);try{save();}catch(e){}say(d.open,()=>toast('🔓 '+(EDGES.lockMsg[d.map]||'').replace(/^🔒 /,'').split(':')[0]+' is open now',3));return;}
+    if(i===0){S.sq=S.sq||{};S.sq[d.id]=1;try{save();}catch(e){}say(d.open);return;}
     if(i===1){say1(d.giver.replace(/^the /,'The '),'Off you go! '+d.task+'.');return;}
     if(i===2){adv(d.id,d.thanks);return;}}
   function doTask(d){if(step(d.id)!==1)return;adv(d.id,d.done||[]);}

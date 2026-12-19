@@ -193,7 +193,8 @@ if(EDGES.on)(()=>{try{
   EDGES.free={bsalt:1};
   /* Paul, 19 Dec 2026: 'ให้ทุก map ในเกม unlock ... เอา quest unlock map ออก': every map that exists is open, no opening quest needed. ?edgelock keeps the old quest locks for QA. */
   EDGES.opened=id=>!!EDGES.free[id]||!EDGES.labLock0||(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);EDGES.labLock0=/[?&#]edgelock\b/.test(location.search+location.hash);
-  EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
+  /* Paul, 19 Dec 2026: 'ลบ function เปิด map ออก': quests no longer open maps; every map is open. The function only does something with ?edgelock (QA of the old locks). */
+  EDGES.open=id=>{if(!EDGES.labLock0)return;S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town',freo:'the shopkeepers of Fremantle'};
   /* a gate is shut when it leads into a quest-locked map that is not open yet; the way back to the parent town is never shut */
   if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!(EDGES.liveIds.includes(g.to)||EDGES.gated[g.to])||(EDGES.liveIds.includes(g.k)&&!EDGES.gated[g.to])||EDGES.opened(g.to))return null;

@@ -28936,7 +28936,8 @@ if(EDGES.on)(()=>{try{
   EDGES.free={bsalt:1};
   /* Paul, 19 Dec 2026: 'ให้ทุก map ในเกม unlock ... เอา quest unlock map ออก': every map that exists is open, no opening quest needed. ?edgelock keeps the old quest locks for QA. */
   EDGES.opened=id=>!!EDGES.free[id]||!EDGES.labLock0||(EDGES_LAB&&!EDGES.labLock)||EDGES.gm()||!!(S.edgeOpen&&S.edgeOpen[id]);EDGES.labLock0=/[?&#]edgelock\b/.test(location.search+location.hash);
-  EDGES.open=id=>{S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
+  /* Paul, 19 Dec 2026: 'ลบ function เปิด map ออก': quests no longer open maps; every map is open. The function only does something with ?edgelock (QA of the old locks). */
+  EDGES.open=id=>{if(!EDGES.labLock0)return;S.edgeOpen=S.edgeOpen||{};S.edgeOpen[id]=1;try{save();}catch(e){}};
   const PAR_HINT={srp:'a ranger at the camp',brk:'the folk of Brick Town',freo:'the shopkeepers of Fremantle'};
   /* a gate is shut when it leads into a quest-locked map that is not open yet; the way back to the parent town is never shut */
   if(!EDGES.lockFn)EDGES.lockFn=g=>{if(!(EDGES.liveIds.includes(g.to)||EDGES.gated[g.to])||(EDGES.liveIds.includes(g.k)&&!EDGES.gated[g.to])||EDGES.opened(g.to))return null;
@@ -29879,7 +29880,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on)(()=>{try{
   function wayOut(z){const g=EDGES.gates.find(x=>x.k===z&&x.to==='freo');if(g){const a=EDGES.place(g);if(a)return a;}try{const T=TRIPS[z];return T&&T.K&&(T.K.door||T.K.arrive);}catch(e){}return null;}
   function giverSpot(d){const p=npcAt(d.npc);return p?[p[0],p[1]+1]:null;}
   function talkGiver(d){const i=step(d.id);
-    if(i===0){S.sq=S.sq||{};S.sq[d.id]=1;EDGES.open(d.map);try{save();}catch(e){}say(d.open,()=>toast('🔓 '+(EDGES.lockMsg[d.map]||'').replace(/^🔒 /,'').split(':')[0]+' is open now',3));return;}
+    if(i===0){S.sq=S.sq||{};S.sq[d.id]=1;try{save();}catch(e){}say(d.open);return;}
     if(i===1){say1(d.giver.replace(/^the /,'The '),'Off you go! '+d.task+'.');return;}
     if(i===2){adv(d.id,d.thanks);return;}}
   function doTask(d){if(step(d.id)!==1)return;adv(d.id,d.done||[]);}
@@ -30538,7 +30539,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     outro:'The coast road is yours now: Coast Road, Lancelin and the Pinnacles, and the road on north to Cervantes.'};
   RQ.steps.forEach(st=>{st.chk=()=>false;});try{SIDEQ.push(RQ);}catch(e){}
   const qOpen=()=>T0(()=>(S.story&&S.story.howto>=1),false);
-  const qAdv=(lines,opens,cb)=>{S.sq=S.sq||{};const i=QSTEP()+1;S.sq[QID]=i;const L=(lines||[]).slice();if(opens){EDGES.open(opens);L.push({who:'🔓 New road open',text:{rcoast:'The Coast Road north is open. Walk onto the arrow at the right end of the station forecourt.',lan2:'The road on to Lancelin is open. Drive north off the top of the Coast Road.',pin2:'The road to the Pinnacles is open. Drive north out of Lancelin.'}[opens]});}
+  const qAdv=(lines,opens,cb)=>{S.sq=S.sq||{};const i=QSTEP()+1;S.sq[QID]=i;const L=(lines||[]).slice();/* the roads are all open (Paul, 19 Dec 2026): no unlock line */
     if(i>=RQ.steps.length){const p=T0(()=>rw(RQ.coins),RQ.coins);S.coins+=p;L.push({who:'💛 Side quest complete',text:RQ.title+' · +'+p+' coins. '+RQ.outro});if(S.track==='sq_'+QID)S.track=null;}save();say(L,cb);};
   RT.qStep=QSTEP;RT.qAdv=qAdv;
   const DUSTY=[2125+9.6,3.0];let dC=null;
@@ -30585,7 +30586,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
       ['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
       cAdv([{who:'📞 Dusty',text:'Kip! Dusty here, Coast Road Car Hire. Word is you’ve got your own wheels now. Congratulations, mate!'},
         {who:'📞 Dusty',text:'A new car needs a proper first road trip. Come to Fremantle Station, take the Coast Road north, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
-        {who:'🔓 New road open',text:'The Coast Road, Lancelin and the Pinnacles are open. Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
+        {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
     if(z!==lastZc){const was=lastZc;lastZc=z;const st=CSTEP();
       if(st===1&&z==='rcoast'&&was==='r2fre')cAdv([{who:'Kip',text:'Open road, sea on the left, my own car. This is the life!'}]);
       else if(st===2&&z==='pin2'&&inCar)cAdv([{who:'Kip',text:'The Pinnacles! Thousands of stone spires in the yellow sand. Cervantes is just up the road.'}]);
@@ -32452,7 +32453,7 @@ if(SERPQ.on)(()=>{try{
   /* ---------------- quests ---------------- */
   function quest(q){q.zone='srp';q.mood=q.mood||'heart';q.steps.forEach(s=>{s.chk=()=>false;});QS[q.id]=q;SIDEQ.push(q);return q;}
   function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();
-    if(i===1&&q.opens){EDGES.open(q.opens);L.push({who:'🔓 New way open',text:q.openMsg});}
+    /* maps are all open (Paul, 19 Dec 2026): the quest no longer opens a way */
     if(i>=q.steps.length){const pay=rw(q.coins);S.coins+=pay;L.push({who:(q.mood==='funny'?'\u{1F602} ':'\u{1F49B} ')+'Side quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});if(S.track==='sq_'+id)S.track=null;}
     try{save();}catch(e){}say(L,cb);}
   const FIRST='srp_jar';

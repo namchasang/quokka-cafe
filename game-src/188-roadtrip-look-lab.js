@@ -283,7 +283,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     outro:'The coast road is yours now: Coast Road, Lancelin and the Pinnacles, and the road on north to Cervantes.'};
   RQ.steps.forEach(st=>{st.chk=()=>false;});try{SIDEQ.push(RQ);}catch(e){}
   const qOpen=()=>T0(()=>(S.story&&S.story.howto>=1),false);
-  const qAdv=(lines,opens,cb)=>{S.sq=S.sq||{};const i=QSTEP()+1;S.sq[QID]=i;const L=(lines||[]).slice();if(opens){EDGES.open(opens);L.push({who:'🔓 New road open',text:{rcoast:'The Coast Road north is open. Walk onto the arrow at the right end of the station forecourt.',lan2:'The road on to Lancelin is open. Drive north off the top of the Coast Road.',pin2:'The road to the Pinnacles is open. Drive north out of Lancelin.'}[opens]});}
+  const qAdv=(lines,opens,cb)=>{S.sq=S.sq||{};const i=QSTEP()+1;S.sq[QID]=i;const L=(lines||[]).slice();/* the roads are all open (Paul, 19 Dec 2026): no unlock line */
     if(i>=RQ.steps.length){const p=T0(()=>rw(RQ.coins),RQ.coins);S.coins+=p;L.push({who:'💛 Side quest complete',text:RQ.title+' · +'+p+' coins. '+RQ.outro});if(S.track==='sq_'+QID)S.track=null;}save();say(L,cb);};
   RT.qStep=QSTEP;RT.qAdv=qAdv;
   const DUSTY=[2125+9.6,3.0];let dC=null;
@@ -330,7 +330,7 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
       ['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
       cAdv([{who:'📞 Dusty',text:'Kip! Dusty here, Coast Road Car Hire. Word is you’ve got your own wheels now. Congratulations, mate!'},
         {who:'📞 Dusty',text:'A new car needs a proper first road trip. Come to Fremantle Station, take the Coast Road north, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
-        {who:'🔓 New road open',text:'The Coast Road, Lancelin and the Pinnacles are open. Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
+        {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
     if(z!==lastZc){const was=lastZc;lastZc=z;const st=CSTEP();
       if(st===1&&z==='rcoast'&&was==='r2fre')cAdv([{who:'Kip',text:'Open road, sea on the left, my own car. This is the life!'}]);
       else if(st===2&&z==='pin2'&&inCar)cAdv([{who:'Kip',text:'The Pinnacles! Thousands of stone spires in the yellow sand. Cervantes is just up the road.'}]);

@@ -57,7 +57,7 @@ if(SERPQ.on)(()=>{try{
   /* ---------------- quests ---------------- */
   function quest(q){q.zone='srp';q.mood=q.mood||'heart';q.steps.forEach(s=>{s.chk=()=>false;});QS[q.id]=q;SIDEQ.push(q);return q;}
   function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();
-    if(i===1&&q.opens){EDGES.open(q.opens);L.push({who:'🔓 New way open',text:q.openMsg});}
+    /* maps are all open (Paul, 19 Dec 2026): the quest no longer opens a way */
     if(i>=q.steps.length){const pay=rw(q.coins);S.coins+=pay;L.push({who:(q.mood==='funny'?'\u{1F602} ':'\u{1F49B} ')+'Side quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});if(S.track==='sq_'+id)S.track=null;}
     try{save();}catch(e){}say(L,cb);}
   const FIRST='srp_jar';
