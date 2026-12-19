@@ -1,6 +1,6 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna1";
-import {buildBossModel,playClip} from "./bossmodels.js";
+import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
@@ -522,11 +522,49 @@ fernInk.onBeforeCompile=shader=>{
 };
 fernInk.customProgramCacheKey=()=>'fern-ink';
 const fernEyes=new T.MeshBasicMaterial({vertexColors:true});
+// Rigid Blender joints share their buffers; hit tint and poses belong to each enemy.
+let wombatAsset;
+function wombatGeometry(buf){
+ const {doc,read}=parseGLB(buf);
+ const shapes=doc.meshes.map(mesh=>{
+  const prim=mesh.primitives[0],a=prim.attributes,geo=new T.BufferGeometry();
+  for(const [key,id] of [['position',a.POSITION],['normal',a.NORMAL],['color',a.COLOR_0]]){
+   const {array,n}=read(id);
+   if(key==='color')for(let i=0;i<array.length;i++)array[i]=.66*Math.pow(array[i],1/2.2);
+   geo.setAttribute(key,new T.BufferAttribute(array,n))
+  }
+  geo.setIndex(new T.BufferAttribute(read(prim.indices).array,1));return geo
+ });
+ return {doc,shapes}
+}
+function fitWombat({doc,shapes},e){
+ const nodes=doc.nodes.map(n=>{
+  const obj=n.mesh==null?new T.Group():new T.Mesh(shapes[n.mesh],e.mat);
+  obj.name=n.name;
+  if(n.translation)obj.position.fromArray(n.translation);
+  if(n.rotation)obj.quaternion.fromArray(n.rotation);
+  if(n.scale)obj.scale.fromArray(n.scale);
+  return obj
+ });
+ doc.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])));
+ const model=nodes[doc.scenes[doc.scene||0].nodes[0]];
+ const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR','HindL','HindR'].map(k=>model.getObjectByName(k));
+ if(!head||!back||feet.some(x=>!x))throw Error('Wombat joints missing');
+ model.scale.setScalar(.46);
+ e.g.clear();e.g.add(model);e.parts={head,back,eyes:new T.Group()};e.legs=feet;e.wombat=model
+}
+function loadWombat(e){
+ if(!wombatAsset)wombatAsset=fetch(new URL('../../assets/monsters/bush-wombat.glb?v=1',import.meta.url),{signal})
+  .then(r=>{if(!r.ok)throw Error('Bush-Wombat '+r.status);return r.arrayBuffer()}).then(wombatGeometry);
+ wombatAsset.then(asset=>{if(!signal.aborted)fitWombat(asset,e)}).catch(err=>{if(!signal.aborted)console.warn('[battle]',err.message)})
+}
 function outbackCreature(sp){
  const root=group(),mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
  const {g,parts,legs}=buildOutback(T,sp.id,{mat,ink:fernInk,eyes:fernEyes});
  root.add(g);shadow(root);
- return {root,g,k:sp.k,parts,legs,mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
+ const e={root,g,k:sp.k,parts,legs,mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)};
+ if(sp.id==='wombat')loadWombat(e);
+ return e
 }
 // Skinned Blender bosses (Platycrab, Thorny-Strider, Goanna-Fiend). The entity works at once; the model
 // is fetched and attached when its .glb arrives. pose() drives the clips by name (see poseBoss).
@@ -598,6 +636,11 @@ function pose(e,i,moving){
  }
  if(e.ob){if(parts.tail)parts.tail.rotation.y=(.16+.5*w)*Math.sin(time*(2.4+w*6)+i);if(parts.jaw)parts.jaw.rotation.x=.05+.34*w+.04*b}
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
+ if(e.wombat){
+  parts.head.rotation.x-=.08;
+  parts.back.scale.y=1+.024*b;
+  legs.forEach((leg,j)=>leg.rotation.x=(moving||e.rush>0?.46:.025)*Math.sin(time*(e.rush>0?20:9)+(j===1||j===2?pi:0)))
+ }
  if(k===0&&!trial&&parts.cap)parts.cap.scale.setScalar(1+.28*w+.026*b);
  if(k===2&&parts['wing-1'])for(const s of [-1,1])parts['wing'+s].rotation.z=s*Math.sin(time*36)*.53;
  if(k===3&&parts.crown){parts.crown.position.y=.34+.026*b+.15*w;g.rotation.x=-w*.16}
