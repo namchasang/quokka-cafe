@@ -63,7 +63,7 @@ if(ANIME.on)(()=>{
     for(const a of ANIME.list.concat([...FOLK.values()])){const e=a.src.__toon;const R=a.C.root;if(!e){R.visible=false;continue;}
       /* hide the toon model under it (it is rebuilt when the sprite's frames change, so every frame) */
       e.g.children.forEach(c=>{if(c.visible)c.visible=false;});
-      const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show&&!(a.id==='kip'&&brewSession?.ready);if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
+      const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show&&!(a.id==='kip'&&brewSession?.ready&&!brewSession.only&&!brewSession.view);if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
       R.position.set(a.src.position.x,a.src.position.y,a.src.position.z);R.rotation.y=e.yaw;
       if(a.id==='kip')kip2Sync(a.C);
       try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);}catch(x){}

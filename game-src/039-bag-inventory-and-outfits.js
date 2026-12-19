@@ -166,7 +166,7 @@ async function mountField(z,trial,only=false,view=false){
   const current=()=>!signal.aborted&&brewAllowed(view)&&S===owner&&SLOT===slot&&user===AUTH.user;
   const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:(only||BW01.unlocked()));
   let game;
-  brewSession={only,valid,leave,hud:()=>valid()&&!view?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),openBag:()=>valid()&&!!game?.openBag?.(),objective:()=>game?.objective?.()};
+  brewSession={only,view,valid,leave,hud:()=>valid()&&!view?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),openBag:()=>valid()&&!!game?.openBag?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
     const resources=()=>[S.coins,...keys.map((k,i)=>S.fernRun?.bag?.[i]??0),S.stock.tea??0,S.stock.beans??0];
     let balance=resources();
