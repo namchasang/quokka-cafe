@@ -78,7 +78,7 @@ function renderAcct(){const T=$('#acTabs'),B=$('#acBody');T.innerHTML='';B.inner
       if(!j||!j.ok){acMsg(j&&j.reason==='limit'?'This code is already used on 3 devices.':'That code isn’t valid. Check it matches your email.',true);return;}
       if(j.kind==='pass'){premGrant('pass');S.pass=true;try{localStorage.setItem('qc-perth-pass','1');}catch(e){}save();acMsg('Perth Pass unlocked! Fremantle and Victoria Park are open.');return;}
       premGrant(j.item);acMsg('★ '+((PACKS[j.item]||{}).name||'Pack')+' unlocked! Wear it from Bag → Outfit.');renderAcct();}catch(e){acMsg('Can’t reach the shop right now. Check your internet and try again.',true);}}));B.appendChild(r);
-  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoy the game? Please support our dev. A small tip helps keep Quokka Adventure growing.'));
+  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoy the game? Please support our dev. A small tip helps keep Quokka Café & Adventure growing.'));
   B.appendChild(acBtn('♥ Tip the developer',()=>{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;},true));}
 acBuild();// the panel must exist before showOverlay/hideOverlays touch it
 /* the website's 'Sign in to save' button opens play/?signin: open the account panel once the game runs (Paul, 13 Dec 2026) */

@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0f1424">
-<meta name="description" content="Quokka Adventure: a cozy pixel-art café sim on Rottnest Island, Perth.">
+<meta name="description" content="Quokka Café &amp; Adventure: a cozy pixel-art café sim on Rottnest Island, Perth.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Quokka Cafe">
 <style>html,body{margin:0;height:100%;background:#0f1424;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
-<title>Quokka Adventure</title>
+<title>Quokka Café &amp; Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 </head>
 <body>
 <style>html,body{margin:0;height:100%;background:#0f1424;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
-<title>Quokka Adventure</title>
+<title>Quokka Café &amp; Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
@@ -585,7 +585,7 @@ body.th .dlgTxt,body.th #dlgTxt,body.th p{line-height:1.6}
 
   <div class="overlay" id="guideOv" hidden>
     <div class="card panel mapcard">
-      <div class="eyebrow">Quokka Adventure</div>
+      <div class="eyebrow">Quokka Café &amp; Adventure</div>
       <h2>Guide</h2>
       <div class="qtabs" id="gdTabs"></div>
       <div id="gdBody" class="gdBody"></div>
@@ -11105,7 +11105,7 @@ function renderAcct(){const T=$('#acTabs'),B=$('#acBody');T.innerHTML='';B.inner
       if(!j||!j.ok){acMsg(j&&j.reason==='limit'?'This code is already used on 3 devices.':'That code isn’t valid. Check it matches your email.',true);return;}
       if(j.kind==='pass'){premGrant('pass');S.pass=true;try{localStorage.setItem('qc-perth-pass','1');}catch(e){}save();acMsg('Perth Pass unlocked! Fremantle and Victoria Park are open.');return;}
       premGrant(j.item);acMsg('★ '+((PACKS[j.item]||{}).name||'Pack')+' unlocked! Wear it from Bag → Outfit.');renderAcct();}catch(e){acMsg('Can’t reach the shop right now. Check your internet and try again.',true);}}));B.appendChild(r);
-  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoying the café? A small tip helps Paul keep making Quokka Adventure.'));
+  B.appendChild(acEl('h3','bgH','Say thanks'));B.appendChild(acEl('p','bgE','Enjoying the café? A small tip helps Paul keep making Quokka Café & Adventure.'));
   B.appendChild(acBtn('♥ Tip the developer',()=>{const w=window.open(SHOP_LINKS.tip,'_blank');if(w)w.opener=null;},true));}
 acBuild();// the panel must exist before showOverlay/hideOverlays touch it
 if(ACCT_ON){const b=$('#acctBtn');if(b){b.hidden=false;b.onclick=()=>openAcct();}if(AUTH.fresh)setTimeout(()=>{if(running)toast('✓ Signed in. Your café now saves to the cloud.',3.5);authRefreshMe();},4000);else if(AUTH.s)setTimeout(authRefreshMe,6000);}

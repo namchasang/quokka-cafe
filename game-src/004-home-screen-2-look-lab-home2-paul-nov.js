@@ -1,5 +1,5 @@
 // ---------- Home screen 2 (Look Lab ?home2, Paul Nov 2026): only the title, the place and New / Load game; everything else sits behind a settings icon so the game scene behind is clear ----------
-var COVER_LIVE=true;/* new key art with the Quokka Adventure logo (Paul, 19 Dec 2026; ?nocover = old key art) */var COVER_ON=COVER_LIVE&&!/[?&#]nocover\b/.test(location.search+location.hash);var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIVE=true;/* painted key art: Kip rides down to the Settlement (Paul, 7 Dec 2026, live "ขึ้นเกมได้: homeart"; ?nohomeart = old wallpaper) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: homewall") */
+var COVER_LIVE=true;/* new key art with the Quokka Café & Adventure logo (Paul, 19 Dec 2026; ?nocover = old key art) */var COVER_ON=COVER_LIVE&&!/[?&#]nocover\b/.test(location.search+location.hash);var HOME2_LIVE=true;var HOMEIMG_LIVE=true;var HOMEWALL_LIVE=true;var HOMEART_LIVE=true;/* painted key art: Kip rides down to the Settlement (Paul, 7 Dec 2026, live "ขึ้นเกมได้: homeart"; ?nohomeart = old wallpaper) *//* live (Paul, 28 Nov 2026: "ขึ้นเกมได้: homewall") */
 (function(){if(!(HOME2_LIVE||/[?&#]home2\b/.test(location.search+location.hash)))return;document.documentElement.classList.add('home2');if(COVER_ON)document.documentElement.classList.add('cover');
   const st=document.createElement('style');st.textContent=`
 .home2 .ovTitle{background:linear-gradient(180deg,rgba(10,14,28,.55) 0%,rgba(10,14,28,0) 34%,rgba(10,14,28,0) 72%,rgba(10,14,28,.45) 100%);place-items:start center;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 0}
@@ -142,7 +142,7 @@ var COVER_LIVE=true;/* new key art with the Quokka Adventure logo (Paul, 19 Dec 
 
   <div class="overlay" id="guideOv" hidden>
     <div class="card panel mapcard">
-      <div class="eyebrow">Quokka Adventure</div>
+      <div class="eyebrow">Quokka Café & Adventure</div>
       <h2>Guide</h2>
       <div class="qtabs" id="gdTabs"></div>
       <div id="gdBody" class="gdBody"></div>

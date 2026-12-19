@@ -1,4 +1,4 @@
-/* Quokka Cafe Radio: the music engine from Quokka Adventure (namchasang.github.io/quokka-cafe). Every note is synthesised live with Web Audio.
+/* Quokka Cafe Radio: the music engine from Quokka Café & Adventure (namchasang.github.io/quokka-cafe). Every note is synthesised live with Web Audio.
    Built by tools/build-radio.js from the game's code. */
 (function(){'use strict';
 const RADIO={ctx:null,master:null,rev:null,st:'off',vol:.5,timer:null,next:0,step:0,bar:0,nodes:[],wave:null,crackle:null};

@@ -1,4 +1,4 @@
-# Quokka Adventure
+# Quokka Café & Adventure
 
 A cozy pixel-art café sim set on Rottnest Island, Perth. Run a seaside café, grow a garden, befriend quokkas and locals, and travel by ferry and bus to South Perth, Heirisson Island, Fremantle and Victoria Park.
 
