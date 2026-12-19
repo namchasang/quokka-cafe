@@ -797,7 +797,12 @@ function populate(){
    const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1]);
    // ordinary Fern monsters (levels from MAPLV.tgorge 18-26) on the cells nearest the arrival, one per 2 cells, max 8
    cells.reverse().filter((_,i)=>i%2===0).slice(0,8).forEach(([x,z],i)=>localSpawn(i%3,x,z))
- }else if(!['tlow','sjar'].includes(world.z)){
+ }else if(world.z==='tlow'||world.z==='sjar'){
+   // Mill Lake (Lv 1-5) and Jarrah Forest (Lv 12-18): a few ordinary Fern monsters on the way, no boss
+   const K=world.K,cells=[];
+   for(let z=K.z1+6;z<K.z2;z+=13)for(let x=K.x1+6;x<K.x2;x+=13)if(K.walk(x,z)&&Math.hypot(x-p.x,z-p.z)>10)cells.push([x,z]);
+   cells.filter((_,i)=>i%2===0).slice(0,8).forEach(([x,z],i)=>localSpawn(i%3,x,z))
+ }else{
    const K=world.K,cx=(K.x1+K.x2)/2;
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
      if(x>K.x1&&K.walk(x,z))localSpawn(foes.length%3,x,z)

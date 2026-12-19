@@ -157,10 +157,11 @@
     "level_min": 18,
     "level_max": 26,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Caps"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Caps",
+    "material_drop_local_scene_js": "Caps",
+    "material_drop_every_kill": true
    },
    {
     "species": "leaf_boar",
@@ -170,10 +171,11 @@
     "level_min": 18,
     "level_max": 26,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Leaves"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Leaves",
+    "material_drop_local_scene_js": "Leaves",
+    "material_drop_every_kill": true
    },
    {
     "species": "honeybee",
@@ -183,10 +185,11 @@
     "level_min": 18,
     "level_max": 26,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Honey"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Honey",
+    "material_drop_local_scene_js": "Honey",
+    "material_drop_every_kill": true
    },
    {
     "species": "scuttler",
@@ -196,10 +199,11 @@
     "level_min": 3,
     "level_max": 8,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Horned Scale"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
    },
    {
     "species": "emu",
@@ -209,10 +213,11 @@
     "level_min": 3,
     "level_max": 8,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Red Plume"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Red Plume",
+    "material_drop_local_scene_js": "Red Plume",
+    "material_drop_every_kill": true
    },
    {
     "species": "scuttler",
@@ -222,10 +227,11 @@
     "level_min": 25,
     "level_max": 34,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Horned Scale"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
    },
    {
     "species": "wombat",
@@ -235,10 +241,11 @@
     "level_min": 25,
     "level_max": 34,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Spiny Quill"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Spiny Quill",
+    "material_drop_local_scene_js": "Spiny Quill",
+    "material_drop_every_kill": true
    },
    {
     "species": "emu",
@@ -248,10 +255,11 @@
     "level_min": 25,
     "level_max": 34,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Red Plume"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Red Plume",
+    "material_drop_local_scene_js": "Red Plume",
+    "material_drop_every_kill": true
    },
    {
     "species": "scuttler",
@@ -261,10 +269,11 @@
     "level_min": 8,
     "level_max": 13,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Horned Scale"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
    },
    {
     "species": "wombat",
@@ -274,10 +283,11 @@
     "level_min": 8,
     "level_max": 13,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Spiny Quill"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Spiny Quill",
+    "material_drop_local_scene_js": "Spiny Quill",
+    "material_drop_every_kill": true
    },
    {
     "species": "wombat",
@@ -287,10 +297,11 @@
     "level_min": 33,
     "level_max": 42,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Spiny Quill"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Spiny Quill",
+    "material_drop_local_scene_js": "Spiny Quill",
+    "material_drop_every_kill": true
    },
    {
     "species": "emu",
@@ -300,10 +311,11 @@
     "level_min": 33,
     "level_max": 42,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Red Plume"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Red Plume",
+    "material_drop_local_scene_js": "Red Plume",
+    "material_drop_every_kill": true
    },
    {
     "species": "scuttler",
@@ -313,10 +325,11 @@
     "level_min": 33,
     "level_max": 42,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
-    "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Horned Scale"
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
    },
    {
     "species": "goanna",
@@ -326,15 +339,98 @@
     "level_min": 48,
     "level_max": 48,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด",
+    "card_rarity": "ยังไม่กำหนด (elite)",
     "card_chance": "ยังไม่กำหนด",
-    "material_drop_server": "ยังไม่กำหนด",
-    "material_drop_local_scene_js": "Ironbark Plate"
+    "material_drop_server": "Ironbark Plate",
+    "material_drop_local_scene_js": "Ironbark Plate",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "capy_mushroom",
+    "map": "tlow",
+    "kind": "normal",
+    "xp_mult": 0.9,
+    "level_min": 1,
+    "level_max": 5,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Caps",
+    "material_drop_local_scene_js": "Caps",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "leaf_boar",
+    "map": "tlow",
+    "kind": "normal",
+    "xp_mult": 1.2,
+    "level_min": 1,
+    "level_max": 5,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Leaves",
+    "material_drop_local_scene_js": "Leaves",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "honeybee",
+    "map": "tlow",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 1,
+    "level_max": 5,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Honey",
+    "material_drop_local_scene_js": "Honey",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "capy_mushroom",
+    "map": "sjar",
+    "kind": "normal",
+    "xp_mult": 0.9,
+    "level_min": 12,
+    "level_max": 18,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Caps",
+    "material_drop_local_scene_js": "Caps",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "leaf_boar",
+    "map": "sjar",
+    "kind": "normal",
+    "xp_mult": 1.2,
+    "level_min": 12,
+    "level_max": 18,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Leaves",
+    "material_drop_local_scene_js": "Leaves",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "honeybee",
+    "map": "sjar",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 12,
+    "level_max": 18,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Honey",
+    "material_drop_local_scene_js": "Honey",
+    "material_drop_every_kill": true
    }
   ],
   "maps_without_spawns_today": {
-   "tlow": "level 1-5 in combat-data.json but scene.js spawns no monsters there",
-   "sjar": "level 12-18 in combat-data.json but scene.js spawns no monsters there",
    "fern": "safe map (combat-data.json safe_maps): no monsters",
    "fernpub": "safe map",
    "tgorge_training_arena": "trial (Lv 1 Threadlings, Bitter Bean tutorial): never reports kills to the server"
@@ -344,6 +440,7 @@
    "bsalt": "platycrab",
    "bflow": "thorny_strider",
    "bdig": "goanna_fiend"
-  }
+  },
+  "_decision": "Paul 19 Dec 2026 11:44: ordinary monsters = common card 1% (combat-data.json cards), material drop every kill with the scene.js names; elite card/drop still undecided; Fern species ids approved; tlow and sjar get the Fern set; server is the final judge once qc_battle.sql is run and tested."
  }
 }
