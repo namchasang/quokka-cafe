@@ -999,7 +999,7 @@ function spawn(e,x,z){
 if(trial)e.max=e.hp=36;
  e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;}
 
-function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh),return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
+function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh);return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
 function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=!riderOnBike();hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
