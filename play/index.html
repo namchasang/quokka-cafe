@@ -31503,10 +31503,8 @@ var FERN_LIVE=false;
 const FERN={live:FERN_LIVE,on:false,C:null,P:null};window.__FERN=FERN;
 /* Register this preview only after the signed-in account passes both checks. */
 FERN.authorize=async function(user,gm){
-  if(FERN.on||!gm||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||!window.crypto?.subtle)return;
-  const bytes=new TextEncoder().encode(user.email.trim().toLowerCase());
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
-  if(digest!=='fa58ecc78571de090ef75cbdf6bcfe8d3e6517ea6684250a69479b084ed82bdb'||AUTH.user!==user||!AUTH.s||FERN.on)return;
+  /* Paul, 19 Dec 2026: every GM account (server list qc_is_gm, Google sign-in with a confirmed email) can play Fern Falls, the pub and the Adventurer quest; players see nothing until FERN_LIVE */
+  if(FERN.on||!gm||!user?.email_confirmed_at||user.app_metadata?.provider!=='google'||AUTH.user!==user||!AUTH.s)return;
   if(!EDGES.on||!EDGEMAP.make)return;
   FERN.brewAccount=user;FERN.on=true;
   try{
