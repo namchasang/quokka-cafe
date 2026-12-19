@@ -713,7 +713,7 @@ function onFootCombat(){
  return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
 }
 function nextHuntTarget(){
- const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||enemy.ob||data.lv>=26));
+ const living=foes.filter(enemy=>enemy.hp>0&&(true));
  return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
 }
 function toggleHunt(){
@@ -728,7 +728,7 @@ const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
 const MAPLV={tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
-const BOSSHP={queen:12000};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
+const BOSSHP={queen:9100};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
 const GAP=(a,b)=>1+Math.max(-.5,Math.min(.5,.05*(a-b)));// +-5% per level of difference, capped at +-50%
 const XPM=[.9,1.2,1,4],COINM=[1,1.2,1,10];
 function fixedHp(e){
@@ -769,11 +769,13 @@ function populate(){
    }
    cells.forEach(([x,z],i)=>{const sp=OUTBACK[list[i%list.length]];localSpawn(sp.k,x,z,sp)})
  }else if(world.z==='tgorge'){
-   // Valley Bridge: the Queen Weaver spider boss (Lv 26, HP 12000) waits at the far end; no other monsters
+   // Valley Bridge: Queen Weaver (Lv 26, HP 9100) waits at the far end, with ordinary monsters on the way
    const K=world.K,cells=[];
    for(let z=K.z1+4;z<K.z2;z+=6)for(let x=K.x1+4;x<K.x2;x+=6)if(K.walk(x,z))cells.push([x,z]);
    cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
-   if(cells[0])localSpawn(3,cells[0][0],cells[0][1])
+   const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1]);
+   // ordinary Fern monsters (levels from MAPLV.tgorge 18-26) on the cells nearest the arrival, one per 2 cells, max 8
+   cells.reverse().filter((_,i)=>i%2===0).slice(0,8).forEach(([x,z],i)=>localSpawn(i%3,x,z))
  }else if(!['tlow','sjar'].includes(world.z)){
    const K=world.K,cx=(K.x1+K.x2)/2;
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
@@ -803,7 +805,7 @@ api.objective=()=>{const e=foes.find(a=>a.hp>0);return e?{x:e.p.x,z:e.p.z}:{}};
 function select(e){
  world.stop();focus=null;
  if(!e||e.hp<=0)return;
- if(e.k===3&&!e.ob&&data.lv<26)return world.toast((e.name||'Queen Weaver')+' · Lv. 26',2);
+ 
  focus=e;skillAudio.enable();lastWalk=time;
  if(autoHunt&&e.p.distanceTo(p)>attackRange)world.walk(e.p);
 }
@@ -2214,7 +2216,7 @@ function paintAttack(){
  function recycle(a){a.m.visible=false;(a.run.id===1?discs:pool).push(a.m)}
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
-  if(e.hp<=0||ended||(e.k===3&&!e.ob&&data.lv<26))return;e.engaged=true;
+  if(e.hp<=0||ended)return;e.engaged=true;
   if(e.dodge&&e.dodgeCd<=0&&!practice&&!trial&&Math.random()<e.dodge){e.dodgeCd=1.6;e.flash=0;dmgTag(e.p,'dodge');if(combatMotion.dodge)combatMotion.dodge(e,p.x<e.p.x?1:-1);else e.p.x+=(p.x<e.p.x?.35:-.35);return}
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);
