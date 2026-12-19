@@ -26,15 +26,23 @@ on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_m
 -- one row per monster species the server accepts. kind: normal | elite | boss.
 -- card_rarity: common | medium | rare (normal species with a card) or 'boss' (flat 0.5%, no pity).
 create table if not exists public.qc_battle_species (
-  species text primary key,
+  species text not null,
   map text not null references public.qc_battle_maps(map),
   kind text not null check (kind in ('normal','elite','boss')),
   xp_mult numeric not null default 1,
   card_rarity text check (card_rarity in ('common','medium','rare','boss')),
   drop_item text,
   boss_level int,                  -- bosses report exactly this level
-  min_fight_ms int not null default 1500
+  min_fight_ms int not null default 1500,
+  primary key (species, map)          -- the same species (scuttler, emu...) lives on several maps
 );
+-- first version of this file had species alone as the key: move an existing table to (species, map)
+do $$ begin
+  if exists (select 1 from pg_constraint where conrelid = 'public.qc_battle_species'::regclass and contype = 'p' and array_length(conkey,1) = 1) then
+    alter table public.qc_battle_species drop constraint qc_battle_species_pkey;
+    alter table public.qc_battle_species add primary key (species, map);
+  end if;
+end $$;
 alter table public.qc_battle_species enable row level security;
 drop policy if exists "qc battle species are public" on public.qc_battle_species;
 create policy "qc battle species are public" on public.qc_battle_species for select using (true);
@@ -45,14 +53,18 @@ insert into public.qc_battle_species (species, map, kind, card_rarity, drop_item
   ('weaver_spider', 'tgorge', 'boss', 'boss', 'queens_thread',  26, 45000),
   ('thorny_strider','bflow',  'boss', 'boss', 'spinifex_thorn', 34, 45000),
   ('goanna_fiend',  'bdig',   'boss', 'boss', 'ironbark_plate', 44, 45000)
-on conflict (species) do update set map = excluded.map, kind = excluded.kind, card_rarity = excluded.card_rarity,
+on conflict (species, map) do update set kind = excluded.kind, card_rarity = excluded.card_rarity,
   drop_item = excluded.drop_item, boss_level = excluded.boss_level, min_fight_ms = excluded.min_fight_ms;
 
--- TODO for the battle chat: add one row per normal monster and elite (the Fern ones and outback.js species), for example
---   insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, drop_item) values
---     ('sand_scuttler', 'bsalt', 'normal', 1, 'common', null), ('ironbark_goanna_brute', 'bdig', 'elite', 1, 'medium', null);
--- Until a species has a row, qc_battle_kill answers 'species' and grants nothing.
-
+-- Outback monsters (ids and maps from game-src/brewmaster/data/server-rules.json, battle chat 19 Dec 2026).
+-- No card rarity and no drop here: the data gives none for ordinary monsters yet (counts only on the client).
+insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, drop_item) values
+  ('scuttler','bsalt','normal',1,null,null), ('emu','bsalt','normal',1,null,null),
+  ('scuttler','bflow','normal',1,null,null), ('wombat','bflow','normal',1,null,null), ('emu','bflow','normal',1,null,null),
+  ('scuttler','outpost','normal',1,null,null), ('wombat','outpost','normal',1,null,null),
+  ('wombat','bdig','normal',1,null,null), ('emu','bdig','normal',1,null,null), ('scuttler','bdig','normal',1,null,null),
+  ('goanna','bdig','elite',1,null,null)
+on conflict do nothing;
 -- ===== the player's battle state =====
 create table if not exists public.qc_battle (
   user_id uuid primary key references auth.users on delete cascade,
@@ -105,8 +117,8 @@ begin
   if me is null then return jsonb_build_object('ok', false, 'reason', 'signin'); end if;
   select * into m from qc_battle_maps where map = p_map;
   if not found then return jsonb_build_object('ok', false, 'reason', 'map'); end if;
-  select * into sp from qc_battle_species where species = p_species;
-  if not found or sp.map <> p_map then return jsonb_build_object('ok', false, 'reason', 'species'); end if;
+  select * into sp from qc_battle_species where species = p_species and map = p_map;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'species'); end if;
   -- level must fit the table
   if sp.kind = 'boss' then
     if p_level is distinct from sp.boss_level then return jsonb_build_object('ok', false, 'reason', 'level'); end if;
