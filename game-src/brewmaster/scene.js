@@ -1154,8 +1154,14 @@ function currentLook(){
 }
 const equipBrew=equipmentFor(kip,true);
 const noHiddenParts=new Set();
+/* Journal toggle 'Job outfit' (Paul, 19 Dec 2026): off = Kip wears the Kip Studio outfit (part 188-kipsets) instead of the job's battle outfit */
+let studioWas=false;
+function studioLook(){const KS=window.__KIPSETS;if(!KS||!KS.apply||!kip.arms)return false;
+ try{const id=KS.cur?KS.cur():null;KS.apply(kip,id);if(!id)kip.wear({apron:true});studioWas=true;return true}catch(e){return false}}
 function dress(){
- outfits.forEach((o,i)=>{o.visible=data.job===i;o.userData.hat.visible=i!==3&&o.visible});
+ if(studioWas&&data.jobFit!==false){studioWas=false;try{window.__KIPSETS.apply(kip,null);kip.wear({apron:true})}catch(e){}}
+ const studio=data.jobFit===false&&studioLook();
+ outfits.forEach((o,i)=>{o.visible=!studio&&data.job===i;o.userData.hat.visible=i!==3&&o.visible});
  const active=data.job===3;
  const casting=combatMotion.showSkillProps();
  equipBrew(active?[1,21,26,31,36,41,46][currentLook()-firstBrewLook]:0,noHiddenParts,casting);
@@ -2041,7 +2047,7 @@ function paintAttack(){
  }
  function equipment(){
   let q=kit[selected];
-  $('gear').innerHTML=`<h3>Equipment</h3><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
+  $('gear').innerHTML=`<h3>Equipment</h3><button class="wear ${data.jobFit===false?'':'picked'}" data-jobfit="1"><div>Job outfit: ${data.jobFit===false?'OFF':'ON'}<small>${data.jobFit===false?'Wearing your Kip Studio outfit':'Wearing the battle outfit for your job'}</small></div></button><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
   let stats=[['Cup damage',power(4)],['Range',attackRange+' m'],['Interval',interval()+' s'],['Defence',armor()],['Movement',pace()+' m/s'],['Stamina/s',regen()],['Latte HP',value(3)],['Skill points',points()]];
   $('sheet').innerHTML=`<nav>${['Base Stats','Details'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
   ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10],['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`
@@ -2097,6 +2103,7 @@ function paintAttack(){
   if(d.inventoryFilter!=null){inventoryFilter=d.inventoryFilter;updateInventory();return}
   if(d.inventoryItem!=null){inventorySelection=d.inventoryItem;updateInventory();return}
   if(d.gear!=null){selected=+d.gear;render();return}
+  if(d.jobfit!=null){data.jobFit=data.jobFit===false;change();return}
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.view!=null){view=+d.view;render();return}
   if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();preview();return}
