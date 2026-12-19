@@ -1034,7 +1034,7 @@ time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt
 
 combatMotion.apply(dt);
 
-kip.kipG.position.y+=dash>0?.22:0;hero.visible=inv<=0||inv>.42||dash>0||Math.floor(time*15)%3!==0;
+kip.kipG.position.y+=dash>0?.22:0;hero.visible=!world.player.bike&&(inv<=0||inv>.42||dash>0||Math.floor(time*15)%3!==0);/* Paul 19 Dec 2026: on the bike the game's seated Kip is the rider, so the battle Kip stays hidden (they stood side by side) */
 
 
 if(ended)return;

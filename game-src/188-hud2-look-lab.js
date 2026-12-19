@@ -256,10 +256,10 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   H.appendChild(battleHud);
   const battleCss=document.createElement('style');
   battleCss.textContent=`
-  #h2battleStatus{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(190px,28vw);background:linear-gradient(#fff8e8,#f1dfba);color:#50341e;border:2px solid #ae7949;border-radius:13px;box-shadow:0 3px #603d2b;padding:6px 9px;font:800 11px system-ui;pointer-events:none}
+  #h2battleStatus{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(190px,28vw);background:linear-gradient(#fffdf4,#ffe9b8);color:#4a2a12;border:2px solid #e0903a;border-radius:13px;box-shadow:0 3px #b8641f,0 0 0 1px #fff6 inset;padding:6px 9px;font:800 11px system-ui;pointer-events:none}
   #h2battleStatus>div{display:flex;justify-content:space-between;gap:3px}#h2battleStatus small{font-size:9px;color:#775638}
-  #h2battleStatus i{display:block;height:5px;background:#ae8b6155;border-radius:6px;margin:3px 0;overflow:hidden}
-  #h2battleStatus i b{display:block;height:100%;background:#cd6150}#h2battleStatus .sta b{background:#358e77}
+  #h2battleStatus i{display:block;height:7px;background:#7a4a2a33;border-radius:6px;margin:3px 0;overflow:hidden;box-shadow:0 0 0 1px #c9853f55 inset}
+  #h2battleStatus i b{display:block;height:100%;background:linear-gradient(#ff8a6e,#ff4d3d)}#h2battleStatus .sta b{background:linear-gradient(#58e6b8,#12c08a)}#h2battleStatus small{color:#8a5521}
   body.hudOff #h2battleStatus{display:none!important}
   @media(max-width:640px),(max-height:450px){#h2battleStatus{font-size:10px}}
   `;
