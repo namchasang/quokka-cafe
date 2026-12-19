@@ -259,6 +259,7 @@
 188-woodquest.js
 188-garden-quest.js
 188-hud2-look-lab.js
+188-dlgfit-look-lab.js
 188-fixcam.js
 188-passlock.js
 188-mapwarm.js
