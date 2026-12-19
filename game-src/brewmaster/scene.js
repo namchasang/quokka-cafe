@@ -1,7 +1,8 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js";
+import {bookCss} from "./journal-book.js?mon1";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?mon1";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -2215,6 +2216,29 @@ function paintAttack(){
   if(!leisure.length)leisure=['Café Owner','Fisher','Carpenter','Camper'].map((name,i)=>({name,icon:['cafe','fish','wood','camp'][i],color:palette[['cafe','fish','wood','camp'][i]][0],bar:'#d9a43c',locked:true}));
   $('sheet').innerHTML=`<div class="job-layout"><section class="job-col"><h3>Adventurer</h3>${adventurer.map(jobRow).join('')}</section><section class="job-col"><h3>Leisure</h3>${leisure.map(jobRow).join('')}</section></div>`;
  }
+ /* Monsters tab (Paul, 20 Dec 2026): every monster and boss with a short summary and Take me there. */
+ let monSel='capy',monFilter='All';
+ function renderMonsters(){
+  const all=buildBestiary(data,{maplv:MAPLV,hp:fixedHp,bossHp:BOSSHP.queen});
+  const list=all.filter(m=>monFilter==='All'||m.kind===monFilter);
+  if(!all.find(m=>m.id===monSel))monSel=all[0].id;
+  const m=all.find(x=>x.id===monSel);
+  const open=z=>{try{return !!cafeLink.huntOpen?.(z)}catch(e){return false}};
+  const lvT=r=>r[0]===r[1]?'Lv '+r[0]:'Lv '+r[0]+'–'+r[1],hpT=r=>r[0]===r[1]?r[0].toLocaleString():r[0].toLocaleString()+'–'+r[1].toLocaleString();
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><i style="background:${x.color}"></i><span><strong>${esc(x.name)}</strong><small>${x.kind} · ${lvT(x.lv)}</small></span>${x.got?'<em>✓</em>':''}</button>`;
+  const mapBtns=m.maps.map(z=>`<button class="mon-go ${open(z)?'':'locked'}" data-monzone="${z}" ${open(z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[z]||z)}${open(z)?'':' · not open yet'}</button>`).join('');
+  $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
+   <nav class="mon-tabs">${['All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f}</button>`).join('')}</nav>
+   <div class="mon-rows">${list.map(row).join('')}</div></section>
+   <section class="monster-details"><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
+   <p class="mon-blurb">${esc(m.blurb)}</p>
+   <dl><dt>Level</dt><dd>${lvT(m.lv)}</dd><dt>HP</dt><dd>${hpT(m.hp)}</dd>
+   <dt>Found in</dt><dd>${m.maps.map(z=>esc(MAP_NAME[z]||z)).join(', ')}</dd>
+   <dt>Drops</dt><dd>${esc(m.drop)} <small>(collected ${m.got})</small>${m.extra?' <small>· '+esc(m.extra)+'</small>':''}</dd>
+   <dt>Moves</dt><dd>${m.moves.map(esc).join(' · ')}</dd>${m.dodge?'<dt>Special</dt><dd>Sometimes dodges ('+Math.round(m.dodge*100)+'%)</dd>':''}</dl>
+   <div class="mon-goes">${mapBtns}</div></section></div>`;
+ }
  function renderInventory(){
   $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
    <input id="inventory-search" type="search" placeholder="Search items…" aria-label="Search items">
@@ -2239,14 +2263,15 @@ function paintAttack(){
   panel.classList.toggle("equipment",page===0);
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
-  panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);
-  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
+  panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);
+  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
   const slots=(a,kind)=>`<div class="row">${a.map((n,i)=>`<button data-${kind}="${i}" class="node slot ${swap===i?'picked':''} ${kind==='priority'&&!s.enabled[n]?'dim':''}">${icon(n)}${i+1} · ${specs[n][0]}</button>`).join('')}</div>`;
   if(page===3){renderInventory();return}
   if(page===4){renderJobs();return}
+  if(page===5){renderMonsters();return}
   if(page===0){equipment()
   }else if(page===1){
    let n=chosen,m=specs[n];
@@ -2285,6 +2310,9 @@ function paintAttack(){
   if(d.gear!=null){selected=+d.gear;render();return}
   if(d.jobfit!=null){data.jobFit=data.jobFit===false;change();return}
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
+  if(d.mon!=null){monSel=d.mon;render();return}
+  if(d.monfilter!=null){monFilter=d.monfilter;render();return}
+  if(d.monzone!=null){const ok=cafeLink.huntGo?.(d.monzone);if(ok!==false){panel.close()}return}
   if(d.view!=null){view=+d.view;render();return}
   if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();preview();return}
   if(d.set!=null){settings.index=+d.set;swap=-1}

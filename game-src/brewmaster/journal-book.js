@@ -264,4 +264,41 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal .job-col>h3{font-size:36px;margin:2px 0 14px}
 .brewRoot #book.brew-journal #sheet>.line:first-child h3{font-size:38px}
 }
+
+/* Monsters tab (20 Dec 2026) */
+.brewRoot #book.brew-journal.monster-page #gear,.brewRoot #book.brew-journal.monster-page aside{display:none!important}
+.brewRoot #book.brew-journal.monster-page main{display:block;padding:26px 44px}
+.brewRoot #book.brew-journal.monster-page #sheet{width:100%;padding:0}
+.brewRoot #book.brew-journal .monster-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:96px;height:100%;min-height:0}
+.brewRoot #book.brew-journal .monster-list,.brewRoot #book.brew-journal .monster-details{min-height:0;min-width:0}
+.brewRoot #book.brew-journal .mon-tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.brewRoot #book.brew-journal .mon-tabs button{padding:5px 12px;border-radius:14px;border:2px solid #c9a46b;background:#fff3d6;font:inherit;font-size:13px;color:#5a3d2b}
+.brewRoot #book.brew-journal .mon-tabs button.sel{background:#e0903a;color:#fff;border-color:#b8641f}
+.brewRoot #book.brew-journal .mon-rows{display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 70px);overflow:auto;scrollbar-width:none}
+.brewRoot #book.brew-journal .mon-rows::-webkit-scrollbar{display:none}
+.brewRoot #book.brew-journal .mon-row{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-radius:12px;border:2px solid #d9bf8e;background:#fff8e6;font:inherit;color:#4a3320;cursor:pointer}
+.brewRoot #book.brew-journal .mon-row.sel{border-color:#e0903a;background:#ffe9b8}
+.brewRoot #book.brew-journal .mon-row i{width:26px;height:26px;border-radius:50%;border:2px solid #5a3d2b;flex:none}
+.brewRoot #book.brew-journal .mon-row span{flex:1;min-width:0}
+.brewRoot #book.brew-journal .mon-row strong{display:block;font-size:15px;font-weight:700}
+.brewRoot #book.brew-journal .mon-row small{opacity:.75}
+.brewRoot #book.brew-journal .mon-row em{color:#4f8f3f;font-style:normal;font-weight:700}
+.brewRoot #book.brew-journal .mon-row.boss strong{color:#a2321f}.brewRoot #book.brew-journal .mon-row.elite strong{color:#8a5a12}
+.brewRoot #book.brew-journal .mon-kind{display:inline-block;padding:2px 10px;border-radius:10px;background:#7aa0c4;color:#fff;font-size:12px}
+.brewRoot #book.brew-journal .mon-kind.elite{background:#c58a24}.brewRoot #book.brew-journal .mon-kind.boss{background:#b8402c}
+.brewRoot #book.brew-journal .monster-details h2{margin:6px 0 4px;font-size:30px}
+.brewRoot #book.brew-journal .mon-blurb{margin:0 0 10px;line-height:1.4}
+.brewRoot #book.brew-journal .monster-details dl{display:grid;grid-template-columns:90px 1fr;gap:5px 12px;margin:0 0 12px}
+.brewRoot #book.brew-journal .monster-details dt{font-weight:700;color:#8a5a2c}.brewRoot #book.brew-journal .monster-details dd{margin:0}
+.brewRoot #book.brew-journal .mon-goes{display:flex;flex-direction:column;gap:7px}
+.brewRoot #book.brew-journal .mon-go{padding:10px 14px;border-radius:14px;border:2px solid #b8641f;background:linear-gradient(#ffb85c,#e0903a);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.brewRoot #book.brew-journal .mon-go.locked{background:#d8cdb8;border-color:#b5a78c;color:#7a6c55;cursor:not-allowed}
+@media (max-width:900px),(max-height:560px){
+ .brewRoot #book.brew-journal.monster-page main{padding:12px 16px}
+ .brewRoot #book.brew-journal .monster-layout{gap:70px}
+ .brewRoot #book.brew-journal .monster-details h2{font-size:22px}
+ .brewRoot #book.brew-journal .mon-row{padding:5px 8px}.brewRoot #book.brew-journal .mon-row strong{font-size:13px}
+ .brewRoot #book.brew-journal .mon-blurb,.brewRoot #book.brew-journal .monster-details dl{font-size:12px}
+ .brewRoot #book.brew-journal .mon-go{padding:7px 10px;font-size:12px}
+}
 `;

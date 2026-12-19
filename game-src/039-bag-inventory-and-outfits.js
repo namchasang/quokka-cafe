@@ -135,28 +135,31 @@ function bwStation(q){/* inside the two Brick Town line stations */
   return null}
 setInterval(()=>{try{const c=brewChain;if(!c)return;if(c.owner!==S||performance.now()-c.t0>360000||!brewAllowed()){brewChain=null;return}
   if(typeof running==='undefined'||!running||overlay||transit||TAKEME.path||!ui.dlg.hidden)return;
-  const z=zoneOf(player.x),g=brewGoal();if(!g?.bw){brewChain=null;return}
-  if(z===g.zone){brewChain=null;if(!(z==='r2fre'&&BW01.stage()===1))TAKEME.start({...g,bw:false});return}
+  const z=zoneOf(player.x),g=c.q?monAim(c.q):brewGoal();if(!g?.bw){brewChain=null;return}
+  if(z===g.zone){brewChain=null;if(!(z==='r2fre'&&!g.mon&&BW01.stage()===1))TAKEME.start({...g,bw:false});return}
   if(z===c.from&&performance.now()-c.t<3500)return;
   c.from=z;c.t=performance.now();brewTravel(g)}catch(e){}},900);
+/* Monsters tab (Paul, 20 Dec 2026): Take me there for any battle map; the final walk goes to the middle of the map where the monsters stand. */
+function monAim(q){const K=TRIPS[q.zone]?.K;if(K&&K.x1!=null)return {...q,x:(K.x1+K.x2)/2,z:(K.z1+K.z2)/2};return q}
+window.__MONHUNT={open:z=>battleZones.has(z),go:z=>{if(!battleZones.has(z))return false;const q=monAim({zone:z,x:5550,z:32,label:'Monster hunt',bw:true,mon:true});brewTravel(q);return true}};
 function brewTravel(q){
   if(!brewAllowed()||!q?.bw)return;
   const here=zoneOf(player.x);
   if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
   if(here===q.zone)return TAKEME.start({...q,bw:false});
-  const go=(P,label)=>{if(!P)return false;toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now()};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
+  const go=(P,label)=>{if(!P)return false;toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now(),q:q.mon?q:null};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
   /* the two Brick Town line stations and the train */
-  if(here==='r2fre'||here==='r2brk'){if(['brk','fernpub','tgorge'].includes(q.zone)||q.zone==='r2brk'){const P=bwStation(q);if(P)return go(P)}}
+  if(here==='r2fre'||here==='r2brk'){if(['brk','bsalt','bflow','bdig','outpost','fernpub','tgorge'].includes(q.zone)||q.zone==='r2brk'){const P=bwStation(q);if(P)return go(P)}}
   /* maps joined by gates and doors */
-  if(['brk','bsalt','fern','fernpub','tlow','tgorge','sjar','srp','timber'].includes(here)&&['brk','fernpub','tgorge','fern'].includes(q.zone)){const P=bwNext(q.zone);if(P)return go(P)}
-  if(q.zone==='tgorge'){/* from Rottnest: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge */
+  if(['brk','bsalt','bflow','bdig','outpost','fern','fernpub','tlow','tgorge','sjar','srp','timber'].includes(here)&&['brk','bsalt','bflow','bdig','outpost','tlow','sjar','fernpub','tgorge','fern'].includes(q.zone)){const P=bwNext(q.zone);if(P)return go(P)}
+  if(['tgorge','tlow','sjar'].includes(q.zone)){/* from Rottnest: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge */
     try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo('tgorge');if(r)return go(r,r.label)}catch(e){}
     return toast('Walk north from Serpentine Falls through the Jarrah Forest to the Valley Bridge.',3.5)}
-  if(q.zone==='brk'||q.zone==='fernpub'){/* from anywhere else: ferry to Fremantle Station first, then the train */
+  if(['brk','fernpub','bsalt','bflow','bdig','outpost'].includes(q.zone)){/* from anywhere else: ferry to Fremantle Station first, then the train */
     if(here==='island')return toast('Take the ferry to Fremantle Station, then the red train to Brick Town.',3.5);
-    if(q.zone==='brk')return RAIL2.enter('brk')}
+    if(q.zone!=='fernpub')return RAIL2.enter('brk')}
   if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
-  if(!['fernpub','tgorge'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
+  if(!['fernpub','tgorge','tlow','sjar','bsalt','bflow','bdig','outpost'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
   toast('Walk to '+q.label+' using the map exits.',3.2)
 }
 let brewSession=null,brewRetry=0;
@@ -225,7 +228,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=brickroo1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon1',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -262,6 +265,7 @@ async function mountField(z,trial,only=false,view=false){
           ...Object.entries(S.fos||{}).filter(([key,count])=>count>0&&FOSSILS.some(item=>item.id===key)).map(([key,count])=>({id:'fossil-'+key,name:FOSSILS.find(item=>item.id===key).name,count,note:'Fossil collection',type:'World items',tile:15})),
           ...Object.entries(S.bugs||{}).filter(([key,count])=>count>0&&BUGS.some(item=>item.id===key)).map(([key,count])=>({id:'bug-'+key,name:BUGS.find(item=>item.id===key).name,count,note:'Bug collection',type:'World items',tile:9}))
         ],
+        huntOpen:z=>battleZones.has(z),huntGo:z=>window.__MONHUNT.go(z),
         jobs:()=>{
           const n=o=>Object.keys(o||{}).length;
           return [
