@@ -1,7 +1,7 @@
 {
  "_about": "WO-3 combat data tables, proposal for Paul's approval (19 Dec 2026). Data only: nothing in the game reads this file yet. Numbers are tuned against the live code (scene.js: need=60+10*lv, max HP=100+5*(lv-1), damage x(1+.09*(lv-1)), stamina 0-100). Every monster has one fixed level; Kip moves to another map to meet higher ones.",
  "kip_curve": {
-  "xp_to_next": "60 + 10*lv",
+  "xp_to_next": "round(60 + 10*lv + 0.4*lv^2)  (steeper top end, Paul 19 Dec 2026 13:30; total to Lv 50 = 31,360 XP)",
   "max_hp": "100 + 5*(lv-1) before gear",
   "damage_scale": "1 + .09*(lv-1)",
   "level_cap": 50,

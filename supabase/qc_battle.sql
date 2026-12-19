@@ -169,10 +169,10 @@ begin
   gc := greatest(3, 1 + p_level / 3) * cmult;
   if v_lv >= p_level + 8 then gx := floor(gx * 0.25); gc := 1; end if;   -- weak_penalty
 
-  -- level up (kip_curve): need 60 + 10*lv, cap 50
+  -- level up (kip_curve): need round(60 + 10*lv + 0.4*lv^2) (steeper top end, Paul 19 Dec 2026), cap 50
   v_xp := v_xp + gx;
-  while v_lv < 50 and v_xp >= 60 + 10 * v_lv loop
-    v_xp := v_xp - (60 + 10 * v_lv); v_lv := v_lv + 1; lvl_up := true;
+  while v_lv < 50 and v_xp >= round(60 + 10 * v_lv + 0.4 * v_lv * v_lv) loop
+    v_xp := v_xp - round(60 + 10 * v_lv + 0.4 * v_lv * v_lv)::int; v_lv := v_lv + 1; lvl_up := true;
   end loop;
   if v_lv >= 50 then v_xp := 0; end if;
   v_coins := v_coins + gc;

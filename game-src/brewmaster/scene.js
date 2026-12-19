@@ -877,7 +877,7 @@ const input=new Set(),joy=new V(),dir=new V(),aim=new V(),mark=ring(0xfffc95),ef
 const gear=data.fallsGear??=[0,0,0,0,0,0];
 data.brewXP??=0;
 const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>boost(3)?6.3:5.3,interval=()=>boost(0)?.56:.68,regen=()=>boost(4)?15:11;
-const max=()=>100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0),need=()=>60+10*data.lv;
+const max=()=>100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0),need=()=>Math.round(60+10*data.lv+.4*data.lv*data.lv);/* steeper top end (Paul, 19 Dec 2026) */
 
 const campaign=data.campaign??={};
 campaign.tiers??=Array(6).fill(0);
