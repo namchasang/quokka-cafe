@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><body style="margin:0"><script src="/.qa-cache/three.min.js"></script><script src="/lib/engines/garden/garden.js"></script><script>
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1280,720);R.outputEncoding=THREE.LinearEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#9fd0ea');
+const cam=new THREE.PerspectiveCamera(32,1280/720,.1,200);
+sc.add(new THREE.HemisphereLight(0xdff2ff,0x8a7a58,.62));const sun=new THREE.DirectionalLight(0xfff0d8,.85);sun.position.set(-8,12,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,far:40});sc.add(sun);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:0x6f9a55}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+const E=GARDEN_ENGINE.create({gammaOut:true,detail:true,quality:'high'});
+const base={w:3.6,d:2.8,h:2.2,door:1.2,home:true,shelf:false,col:'#d8a768',roof:'#b9c0c4',trim:'#f2ead8',win:'cross',shutters:'#5a8a7a',porch:'verandah',doorCol:'#5a8a7a'};
+window.build=(real,tile)=>{const t0=performance.now();const g=E.prop('shed',Object.assign({},base,{real,roofType:tile?'tile':undefined,roof:tile?'#b8603c':base.roof}));g.position.set(0,0,0);sc.add(g);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.__ms=performance.now()-t0;return g;};
+window.shot=(x,y,z,lx,ly,lz)=>{cam.position.set(x,y,z);cam.lookAt(lx,ly,lz);R.render(sc,cam);return R.domElement.toDataURL('image/png');};
+window.clear=()=>{sc.children.filter(c=>c.name&&c.name.startsWith('garden_')).forEach(c=>sc.remove(c));};
+</script></body></html>

@@ -187,6 +187,7 @@
 188-engine-stationkit.js
 188-engine-decokit.js
 188-engine-garden.js
+188-shedreal-look-lab.js
 188-engine-wharf.js
 188-engine-timberkit.js
 188-engine-islandmap.js
