@@ -22,14 +22,33 @@ setInterval(()=>{try{if(running&&!transit&&!overlay&&zoneOf(player.x)==='r2brk'&
     TT.push({x:p.x,z:p.z-.9,r:2.6,label:'🚃 Platform 1 · train to Fremantle',act:()=>{const r=T(()=>__BRICK2.RAIL&&__BRICK2.RAIL.at(performance.now()/1000+(window.__BRK_TOFF||0)),null);
       if(!r||r.ph!=='dwell'){toast('The Fremantle train is not in yet. Wait on the platform.',2.4);return;}
       const H=HUBS.train;openTravel('Where to?','Brick Town Station · Brick Town line',[{id:'r2fre',name:'Fremantle Station',note:'About '+RAIL2.BR.mins+' min',fare:H.fare,lock:null,ride:()=>RAIL2.ride('brk','fre','BR',RAIL2.BR.mins)}],'The Brick Town line runs between Fremantle and Brick Town.');}});
-    TT.push({x:p.x+7,z:p.z+1.9,r:2.2,label:'🎫 Gate · out to Brick Town',act:BRKST.toTown});}}catch(e){}return TT;};}
-/* ticket gate at the station building: replaces '🎫 Enter Brick Town Station' */
-{const _bt2=buildTargets;buildTargets=function(){const TT=_bt2.apply(this,arguments);try{if(zoneOf(player.x)==='brk')for(const t of TT)if(/Enter Brick Town Station/.test(t.label||''))t.label='🎫 Gate · tap on to the platform (trains)';}catch(e){}return TT;};}
-/* the station building stands between the camera and the platform: while Kip is behind it the whole building turns see-through (own cloned materials, so other buildings keep theirs) */
-{let grp=null,fade=0;const find=()=>{try{const B=window.__BRICK2;if(!B||!B.R0)return null;let f=null;B.R0.traverse(g=>{if(!f&&g.isGroup&&Math.abs(g.position.x+31)<1.5&&Math.abs(g.position.z+27.4)<1.5&&g.children.length>20)f=g;});
-    if(f){f.traverse(m=>{if(m.isMesh&&m.material){const mm=Array.isArray(m.material)?m.material.map(q=>q.clone()):m.material.clone();m.material=mm;}});}return f;}catch(e){return null;}};
-  setInterval(()=>{try{if(!running||zoneOf(player.x)!=='brk'){return;}const cx=CXo(),lx=player.x-cx,lz=player.z;const behind=lz<-29&&lx>-44&&lx<-16;
-    if(!grp)grp=find();if(!grp)return;const goal=behind?1:0;if(Math.abs(goal-fade)<.01)return;fade+=(goal-fade)*.35;const op=1-.78*fade;
-    grp.traverse(m=>{if(m.isMesh&&m.material){(Array.isArray(m.material)?m.material:[m.material]).forEach(q=>{q.transparent=fade>.02;q.opacity=op;q.depthWrite=fade<.02;});}});}catch(e){}},60);}
+}}catch(e){}return TT;};}
+/* No station building (Paul, 19 Dec 2026: 'เอาตึกสถานีออก แก้เป็นประตูคนเดินเข้าเหมือน fremantle station'): part 188-bricktown2 skips it. Station Kit ticket gates
+   stand across the way to the platform with a fence either side and round the platform ends (K.walk blocks them); tap the gate and Kip walks through the lane while the flaps fold back. */
+{const GX=-31,GZ=-28.2,FX1=-43,FX2=-18,FZ0=-39;let GT=null,GW=null,K0=null;
+  const lane=()=>{const L0=GT.userData.lanes;let b=0,bd=1e9;L0.forEach((lx,i)=>{const d=Math.abs(lx-(player.x-CXo()));if(d<bd){bd=d;b=i;}});return b;};
+  function through(dir){if(GW||!GT)return;const li=lane(),gx=CXo()+GT.userData.lanes[li];
+    GW={t:0,t0:performance.now()/1000,T:1.5,li,x0:player.x,z0:player.z,x1:gx,z1:dir>0?-30.4:-26.2,dir};}
+  const build=()=>{try{const B=window.__BRICK2;if(!B||!B.RAIL||!B.RAIL.SK||GT)return;const SK=B.RAIL.SK;K0=TRIPS.brk&&TRIPS.brk.K;const y=T(()=>K0.h(CXo()+GX,GZ),0);
+    GT=SK.gates(GX,GZ,{n:4,y});
+    const f1=SK.fence(FX1,GX-2.75,GZ,{y});const f2=SK.fence(GX+2.2,FX2,GZ,{y});
+    const side=(x)=>{const L=GZ-FZ0,f=SK.fence(0,L,0,{y});f.position.set(x,y,FZ0);f.rotation.y=-Math.PI/2;};side(FX1);side(FX2);
+    }catch(e){console.warn('brkst gates',e);}};
+  setInterval(build,500);
+  /* walls: the fence line and the two ends */
+  const mk=()=>{try{const K=TRIPS.brk&&TRIPS.brk.K;if(!K||!TRIPS.brk.built||K.__brkstW)return;K.__brkstW=1;const w=K.walk;K.walk=function(x,z){const lx=x-CXo(),lz=z-0;
+      if(!GW&&lz<GZ+.45&&lz>FZ0&&lx>FX1-.5&&lx<FX2+.5){/* inside the fenced yard or on its fence line */
+        const onLine=lz>GZ-.45&&lz<GZ+.45;if(onLine)return false;if(lx<FX1+.35||lx>FX2-.35)return false;}
+      return w.apply(this,arguments);};}catch(e){}};
+  setInterval(mk,500);
+  /* animate the walk through a lane */
+  setInterval(()=>{try{if(!GT)return;if(!GW){GT.userData.open(0);return;}const t=performance.now()/1000-GW.t0,u=Math.min(1,t/GW.T),op=Math.max(0,Math.min(1,t/.25,(GW.T+.35-t)/.25));GT.userData.open(op,GW.li);
+      const e=u*u*(3-2*u);transit=true;player.x=GW.x0+(GW.x1-GW.x0)*e;player.z=GW.z0+(GW.z1-GW.z0)*e;if(Math.abs(GW.x1-player.x)>.05)player.face=GW.x1>player.x?1:-1;
+      try{player.mesh.position.set(player.x,T(()=>groundY(player.x,player.z),0),player.z);player.mesh.scale.x=player.face;}catch(e2){}
+      if(t>=GW.T+.35){const d=GW.dir;GW=null;transit=false;GT.userData.open(0);toast(d>0?'Beep! Tapped on · Brick Town Station':'Out to Brick Town',1.6);}}catch(e){GW=null;transit=false;}},16);
+  /* tap points: gate in from the town side, gate out from the platform side */
+  const _bt2=buildTargets;buildTargets=function(){const TT=_bt2.apply(this,arguments);try{if(zoneOf(player.x)==='brk'){for(let i=TT.length-1;i>=0;i--)if(/Enter Brick Town Station/.test(TT[i].label||''))TT.splice(i,1);
+    const cx=CXo(),gx=cx+GX;if(player.z>GZ)TT.push({x:gx,z:GZ+1.9,r:2.4,label:'🎫 Gate · tap on to the platform (trains)',act:()=>through(1)});
+    else TT.push({x:gx,z:GZ-1.9,r:2.4,label:'🎫 Gate · out to Brick Town',act:()=>through(-1)});}}catch(e){}return TT;};}
 console.log('BRKST: lab on');
 })();

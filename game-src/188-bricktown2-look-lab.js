@@ -67,7 +67,7 @@ window.BRICK2_BUILD=function(G,K,C){const CX=C.CX,CZ=C.CZ,G0={gammaOut:true};
    const cf=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.08,24),M('#fffaf0'));cf.rotation.x=Math.PI/2;cf.position.set(0,9.6,1.08);tw.add(cf);
    [[0,.5],[.35,0]].forEach(([a,b])=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.04),M('#2a2a2a'));h.position.set(a*.3,9.6+b*.3,1.14);h.rotation.z=a?-.9:0;tw.add(h);});
    const sp=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.8,4),M('#c9573c'));sp.rotation.y=Math.PI/4;sp.position.y=11.7;tw.add(sp);tw.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});}
-  bld({x:-31,z:-27.4,rot:0,w:8,d:4,floors:1,style:'heritage',wall:'#e8cf9a',roof:'gable',roofColor:'#b34a32',verandah:true,sign:'BRICK TOWN STATION'});
+  if(!(window.__BRKST&&window.__BRKST.on))bld({x:-31,z:-27.4,rot:0,w:8,d:4,floors:1,style:'heritage',wall:'#e8cf9a',roof:'gable',roofColor:'#b34a32',verandah:true,sign:'BRICK TOWN STATION'});/* ?brickstation: no station building, ticket gates instead (Paul, 19 Dec 2026) */
   const HOUSE=['cottage','house','cottage','bungalow'];let hk=0;
   for(const [z0,rot] of [[-14,0],[24,Math.PI]])for(let x=-54;x<=-4;x+=6.4){if(Math.abs(x+24)<5.5||(z0<0&&(Math.hypot(x+40,z0+18)<7.5||Math.hypot(x+12,z0+20)<5||Math.hypot(x+6,z0+15)<5)))continue;if(z0>0&&x>-12)continue;
     bld({x:x+(rnd()-.5),z:z0+(rnd()-.5)*1.5,rot,w:5,d:5,floors:1,style:HOUSE[hk++%4],wall:['#f1e7d2','#e3c9a6','#d9b48c','#efe3c4'][hk%4],roof:'gable',roofColor:['#a7aeb3','#b34a32','#8f969b'][hk%3],verandah:hk%2===0});}
