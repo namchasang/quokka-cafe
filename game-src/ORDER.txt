@@ -307,6 +307,7 @@
 188-fishsign.js
 188-quadcreek.js
 188-cozy-look-lab.js
+188-hudwood-look-lab.js
 188-langbtn.js
 188-login-tip.js
 188-treesee.js

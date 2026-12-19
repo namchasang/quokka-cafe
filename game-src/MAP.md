@@ -314,9 +314,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-fishsign.js | 33034-33055 | 2 | FISHSIGN_LIVE, FISHSIGN |
 | 188-quadcreek.js | 33056-33116 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 33117-33293 | 24 | COZY_LIVE, COZY |
-| 188-langbtn.js | 33294-33313 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33314-33343 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33344-33355 | 0 |  |
-| 188-vip.js | 33356-33395 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33396-33449 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33450-33462 | 2 | SHOT |
+| 188-hudwood-look-lab.js | 33294-33343 | 6 | HUDWOOD_PLAYERS |
+| 188-langbtn.js | 33344-33363 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33364-33393 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33394-33405 | 0 |  |
+| 188-vip.js | 33406-33445 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33446-33499 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33500-33512 | 2 | SHOT |

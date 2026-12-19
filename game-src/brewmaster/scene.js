@@ -2450,6 +2450,21 @@ automation.append($('auto'),$('routine'));
 
 $('ui').append(automation);
 
+/* Paul 19 Dec 2026: 'เพิ่ม hotbar ไว้ใส่ item ต่อสู้' — six slots bottom centre, keys 5 6 7 8 9 0 (1-4 are the skills). Tap/key = use; tap an empty slot = put the next unplaced item in it; right-click / long-press a filled slot = take it out. Items today: Health Tonic, Stamina Tonic (data.tonics). */
+const HB_ITEMS={health:{ic:'🧪',n:'Health Tonic',c:'#ff6b5a'},stamina:{ic:'⚡',n:'Stamina Tonic',c:'#4fb6ff'}};
+const HB_KEYS=['5','6','7','8','9','0'];
+const hotbar=document.createElement('div');hotbar.id='hotbar';$('ui').append(hotbar);
+{const st=document.createElement('style');st.textContent='#hotbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;padding:7px 9px;background:linear-gradient(#6b4527,#4a2d18);border:2px solid #d9a64a;border-radius:12px;box-shadow:0 4px #2c1809,inset 0 2px #9a6a3c;pointer-events:auto;z-index:3}#hotbar[hidden]{display:none}#hotbar button{position:relative;width:54px;height:54px;border-radius:9px;border:2px solid #2c1809;background:linear-gradient(#5a3a20,#3b2312);box-shadow:inset 0 2px #7d5430;color:#fff;font:700 24px/1 Kanit,system-ui,sans-serif;padding:0;cursor:pointer}#hotbar button i{position:absolute;left:4px;top:2px;font:700 12px/1 Kanit,system-ui,sans-serif;color:#ffe3a3;font-style:normal}#hotbar button b{position:absolute;right:4px;bottom:2px;font:700 14px/1 Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}#hotbar button.empty{opacity:.55}#hotbar button.empty:after{content:"+";font-size:22px;color:#c9a06a}#hotbar button.zero{filter:grayscale(.8) brightness(.7)}#hotbar button:active{transform:translateY(2px)}@media(max-width:700px),(max-height:520px){#hotbar{bottom:8px;gap:5px;padding:5px 7px}#hotbar button{width:44px;height:44px;font-size:20px}}';$('ui').getRootNode().appendChild(st);}
+function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.tonics??={health:2,stamina:2};return data.hotbar}
+function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
+function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}useTonic(k);hbPaint()}
+function hbClear(i){const H=hbData();if(H[i]){H[i]=null;save();hbPaint()}}
+for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';let t=null,long=false;
+ b.onpointerdown=()=>{long=false;t=setTimeout(()=>{long=true;hbClear(i)},600)};b.onpointerup=b.onpointerleave=()=>{clearTimeout(t)};
+ b.onclick=()=>{if(long){long=false;return}hbUse(i)};b.oncontextmenu=e=>{e.preventDefault();hbClear(i)};hotbar.append(b)}
+listen('keydown',e=>{if(e.repeat||$('book').open||paused||hotbar.hidden)return;const i=HB_KEYS.indexOf(e.key);if(i>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey)hbUse(i)});
+{const iv=setInterval(hbPaint,500);signal.addEventListener('abort',()=>{clearInterval(iv);hotbar.remove()});hbPaint()}
+
 $('right').append($('openBook'));
 
 $('resume').after($('back'),$('bag'));
