@@ -188,6 +188,7 @@ async function mountField(z,trial,only=false,view=false){
       const now=resources();
       if(!current())throw Error('Session changed');
       const state=structuredClone(data),{tea,beans}=state.campaign.stock;
+      if(Number.isFinite(state.coins))state.coins=Math.round(state.coins);/* a fight that already holds part-coins (Leaf Boar paid 3.6) still saves */
       // Apply only combat deltas. Café earnings and other bag changes can occur mid-fight.
       const snapshot=[state.coins,...state.bag,tea,beans];
       const next=snapshot.map((v,i)=>now[i]+v-balance[i]);
