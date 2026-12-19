@@ -530,7 +530,7 @@ let plainsEmus=0;
 const brickLooks={
  roo:['red-kangaroo',.445],
  scuttler:['sand-scuttler',.35],emu:['scrub-emu',.52],wombat:['bush-wombat',.46],goanna:['goanna-brute',.7],
- platycrab:['platycrab',1.15],thorny_strider:['thorny-strider',.91],goanna_fiend:['goanna-fiend',1.26]
+ platycrab:['platycrab',1.15],thorny_strider:['spinifex-motion',.91],goanna_fiend:['goanna-fiend',1.26]
 };
 function brickGeometry(buf){
  const {doc,read}=parseGLB(buf);
@@ -543,9 +543,42 @@ function brickGeometry(buf){
   }
   geo.setIndex(new T.BufferAttribute(read(prim.indices).array,1));return geo
  });
- return {doc,shapes}
+ return {doc,shapes,read}
 }
-function fitBrick({doc,shapes},e){
+// Spinifex Atlas V2: 24 fps, 49 samples including the closing pose.
+const spinHits={fan:20,sweep:26,web:27,rush:19};
+function spinRig(doc,read,nodes,model){
+ const clips=new Map(doc.animations.map(clip=>[clip.name,clip.channels.map(ch=>{
+  const obj=nodes[ch.target.node],key={translation:'position',rotation:'quaternion',scale:'scale'}[ch.target.path];
+  const {array,n,count}=read(clip.samplers[ch.sampler].output);
+  if(count!==49||!obj[key])throw Error('Invalid Spinifex track');
+  return {obj,key,array,n,tmp:obj[key].clone()}
+ })]));
+ for(const name of ['Idle','Stride','Beak Fan','Stilt Stomp','Thorn Volley','Long-Leg Dash'])
+  if(!clips.has(name))throw Error('Missing Spinifex clip '+name);
+ return function sample(name,frame){
+  const k=Math.min(47,Math.floor(frame)),t=frame-k;
+  for(const {obj,key,array,n,tmp} of clips.get(name)){
+   const v=obj[key].fromArray(array,k*n);tmp.fromArray(array,(k+1)*n);
+   if(n===4)v.slerp(tmp,t);else v.lerp(tmp,t)
+  }
+  // World motion and contact distance are already handled by fallsMap.move.
+  if(name==='Long-Leg Dash')model.position.z=0
+ }
+}
+function poseSpin(e,moving){
+ e.g.rotation.x=0;
+ const wind=e.wind>0?1-e.wind/e.duration:0;
+ if(e.flash>0)e.mat.emissive.setHex(0x99664a);
+ else e.mat.emissive.setRGB(.1+wind*.42,.07+wind*.12,.046+wind*.035);
+ const hit=spinHits[e.kind];
+ if(hit&&e.engaged&&(e.wind>0||e.rush>0||e.rest>0&&e.spinRest)){
+  const release=e.kind==="rush"?hit+2:hit;
+  const frame=e.wind>0?hit*wind:e.rush>0?hit+2*(1-e.rush/Math.max(.001,e.length)):release+(48-release)*Math.max(0,1-e.rest/e.spinRest);
+  e.spin(e.ob.moves[e.kind],Math.min(48,frame))
+ }else e.spin(moving?'Stride':'Idle',(time*24)%48)
+}
+function fitBrick({doc,shapes,read},e){
  const nodes=doc.nodes.map(n=>{
   const obj=n.mesh==null?new T.Group():new T.Mesh(shapes[n.mesh],e.mat);
   obj.name=n.name;
@@ -558,7 +591,10 @@ function fitBrick({doc,shapes},e){
  const model=nodes[doc.scenes[doc.scene||0].nodes[0]];
  const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR',...(!e.roo&&['emu','thorny_strider'].includes(e.ob.id)?[]:['HindL','HindR'])].map(k=>model.getObjectByName(k));
  if(!head||!back||feet.some(x=>!x))throw Error('Brick model joints missing');
- model.scale.setScalar(brickLooks[e.roo?'roo':e.ob.id][1]);
+ const scale=brickLooks[e.roo?'roo':e.ob.id][1];
+ if(e.ob.id==='thorny_strider'){
+  e.spin=spinRig(doc,read,nodes,model);e.g.scale.setScalar(scale)
+ }else model.scale.setScalar(scale);
  if(e.roo){
   e.name='Red Kangaroo';
   e.ob={...e.ob,name:e.name,moves:{rush:'Bounding Kick',fan:'Roo Roar'}};
@@ -651,6 +687,7 @@ function roamStep(e,dt){
  if(!world.K.walk(nx,nz)){r.x=e.p.x;r.z=e.p.z;r.w=.6;return false}
  e.p.x=nx;e.p.z=nz;fallsMap.ground(e.p);e.root.rotation.y=Math.atan2(dx,dz);return true}
 function pose(e,i,moving){
+ if(e.spin)return poseSpin(e,moving);
  if(e.ob?.glb&&!e.brickModel)return poseBoss(e,i,moving);
  const {g,k,parts,legs}=e,w=e.wind>0?1-e.wind/e.duration:0,b=Math.sin(time*4+i);
  g.position.y=e.ob?(moving?.03:.01)*(1+b):k===2?.74+.13*b:(moving?.055:.023)*(1+b);
@@ -787,6 +824,7 @@ function enemyStep(e,i,dt){
  e.flash-=dt;e.dodgeCd-=dt;pose(e,i,moving&&!practice);combatMotion.react(e,dt);if(!active||practice)return;
  const phase=boss?(e.hp/e.max<=.3?3:e.hp/e.max<=.65?2:1):1;
  if(phase!==e.phase&&e.wind<=0&&e.rush<=0){
+  if(e.spin)e.spinRest=0;
   e.phase=phase;e.cycle=0;fx(e.p,3,0xffcc57);popup(e.p,e.ob?.phases?e.ob.phases[phase-1]:phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
  }
  if(e.rush>0){
@@ -803,6 +841,7 @@ function enemyStep(e,i,dt){
   else e.warn.scale.setScalar(e.radius*(1-e.wind/e.duration));
   if(e.wind>0)return;
   e.rest=boss?(phase===3?.67:1):1.44;e.wait=.24;
+  if(e.spin){e.spinRest=e.rest;e.spin(e.ob.moves[e.kind],spinHits[e.kind])}
   if(['rush','dive'].includes(e.kind)){e.rush=Math.max(.001,e.length);return}
   clearPattern(e);
   if(e.kind==='fan'){
