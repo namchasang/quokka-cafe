@@ -339,8 +339,8 @@
     "level_min": 48,
     "level_max": 48,
     "spawns_now": true,
-    "card_rarity": "ยังไม่กำหนด (elite)",
-    "card_chance": "ยังไม่กำหนด",
+    "card_rarity": "medium",
+    "card_chance": 0.005,
     "material_drop_server": "Ironbark Plate",
     "material_drop_local_scene_js": "Ironbark Plate",
     "material_drop_every_kill": true
@@ -441,6 +441,6 @@
    "bflow": "thorny_strider",
    "bdig": "goanna_fiend"
   },
-  "_decision": "Paul 19 Dec 2026 11:44: ordinary monsters = common card 1% (combat-data.json cards), material drop every kill with the scene.js names; elite card/drop still undecided; Fern species ids approved; tlow and sjar get the Fern set; server is the final judge once qc_battle.sql is run and tested."
+  "_decision": "Paul 19 Dec 2026 11:44: ordinary monsters = common card 1% (combat-data.json cards), material drop every kill with the scene.js names; elite card/drop still undecided; Fern species ids approved; tlow and sjar get the Fern set; server is the final judge once qc_battle.sql is run and tested. Elite goanna (Lv 48): medium card 0.5% (Paul agreed 19 Dec 2026 11:58); pity for medium follows combat-data.json cards.pity (300)."
  }
 }
