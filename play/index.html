@@ -27462,6 +27462,19 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   #h2battleStatus i b{display:block;height:100%;background:linear-gradient(#ff8a6e,#ff4d3d)}#h2battleStatus .sta b{background:linear-gradient(#58e6b8,#12c08a)}#h2battleStatus small{color:#8a5521}
   body.hudOff #h2battleStatus{display:none!important}
   @media(max-width:640px),(max-height:450px){#h2battleStatus{font-size:15px}}
+  /* every HUD piece as bright as the battle status card (Paul, 19 Dec 2026) */
+  body.hud2 #h2ring{background:radial-gradient(circle,#fffdf4 0 62%,#ffe9b8 63% 100%)!important;box-shadow:0 0 0 calc(var(--h2u)*3) #e0903a,0 calc(var(--h2u)*5) calc(var(--h2u)*12) rgba(0,0,0,.28)!important}
+  body.hud2 .h2pill{background:linear-gradient(#fffdf4,#ffe9b8)!important;border-color:#e0903a!important;box-shadow:0 calc(var(--h2u)*3) 0 #b8641f,0 calc(var(--h2u)*4) calc(var(--h2u)*10) rgba(0,0,0,.22)!important;color:#4a2a12!important}
+  body.hud2 .h2pill.low{background:linear-gradient(#fff0e8,#ffd2c2)!important;border-color:#e0674e!important}
+  body.hud2 #h2coins{background:linear-gradient(#fffbe0,#ffe27a)!important;border-color:#e0903a!important;box-shadow:0 calc(var(--h2u)*3) 0 #b8641f!important}
+  body.hud2 .h2rb,body.hud2 #rideBtn,body.hud2 #frBtn,body.hud2 #rot button{background:radial-gradient(circle at 50% 40%,#fffdf4,#ffe9b8)!important;border-color:#e0903a!important;box-shadow:0 calc(var(--h2u)*3) 0 #b8641f,0 4px 10px rgba(0,0,0,.22)!important;color:#4a2a12!important}
+  body.hud2 .h2sq,body.hud2 #h2photo{background:linear-gradient(#fffdf4,#ffe9b8)!important;border-color:#e0903a!important;box-shadow:inset 0 0 0 calc(var(--h2u)*2) #fff6,0 calc(var(--h2u)*4) 0 #b8641f,0 6px 12px rgba(0,0,0,.22)!important}
+  body.hud2 #movePad{background:radial-gradient(circle,rgba(255,253,244,.94) 0 66%,rgba(255,233,184,.96) 67%)!important;box-shadow:0 0 0 calc(var(--h2u)*5) #e0903a,0 0 0 calc(var(--h2u)*8) #b8641f,0 6px 14px rgba(0,0,0,.25)!important}
+  body.hud2 #movePad .k{background:#fffdf4!important;border-color:#e0903a!important;color:#4a2a12!important}
+  body.hud2 #movePad .nub{background:rgba(224,144,58,.28)!important}
+  body.hud2 #h2track{background:linear-gradient(#fffdf4,#ffe9b8)!important;border-color:#e0903a!important;color:#4a2a12!important;box-shadow:0 calc(var(--h2u)*3) 0 #b8641f,0 4px 10px rgba(0,0,0,.22)!important}
+  body.hud2 #h2track .tab{background:linear-gradient(#ffe27a,#f5b93c)!important;border-color:#e0903a!important;color:#4a2a12!important}
+  body.hud2 #h2quest{background:linear-gradient(#fffdf4,#ffe9b8)!important;border-color:#e0903a!important}
   `;
   document.head.appendChild(battleCss);
   // the minimap canvas moves into the ring (its click handler moves with it)
@@ -31606,6 +31619,25 @@ if(TIMBER.on)(()=>{try{
     chop:chopAt,saw:sawmill,bench:workBench,steam:steamBox,talk,board,TT};
   console.log('Timber Town lab on');
 }catch(e){console.error('timber',e);}})();
+/* Timber Town look 3 (Paul, 19 Dec 2026: 'อยากทำกับ timber town' after asking why the Fern Falls pub looks more realistic).
+   Look Lab: ?ttlook3 (remembered as qc-ttlook3, ?nottlook3 clears), TTLOOK3_LIVE=false. The pub uses smooth Lambert shading on painted
+   textures; the Timber Kit uses a 3-step toon gradient. This layer gives every Timber Kit toon material a smooth 24-step gradient
+   (soft light falloff like the pub), keeps the painted textures, and adds a light grain overlay to the town ground in the lab.
+   Materials are changed in place (not swapped) because the kit's tick() drives MAT.win/glow/pool by reference. window.__TTLOOK3. */
+var TTLOOK3_LIVE=false;
+const TTLOOK3=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook3\b/.test(q))localStorage.removeItem('qc-ttlook3');else if(/[?&#]ttlook3\b/.test(q))localStorage.setItem('qc-ttlook3','1');}catch(e){}
+  let on=TTLOOK3_LIVE;try{on=on||localStorage.getItem('qc-ttlook3')==='1';}catch(e){}
+  if(/[?&#]nottlook3\b/.test(q))on=false;
+  const T={on,n:0};window.__TTLOOK3=T;if(!on)return T;
+  let G=null;const smooth=()=>{if(G)return G;const N=24,d=new Uint8Array(N*4);
+    for(let i=0;i<N;i++){const v=Math.round(112+143*Math.pow(i/(N-1),.85));d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;}
+    G=new THREE.DataTexture(d,N,1,THREE.RGBAFormat);G.minFilter=G.magFilter=THREE.LinearFilter;G.needsUpdate=true;return G;};
+  const relook=g=>{const seen=new Set();g.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{
+    if(!m||seen.has(m.uuid)||!m.isMeshToonMaterial)return;seen.add(m.uuid);m.gradientMap=smooth();m.needsUpdate=true;T.n++;});});};
+  try{if(typeof TIMBERKIT!=='undefined'&&TIMBERKIT.create){const orig=TIMBERKIT.create;
+    TIMBERKIT.create=function(){const K=orig.apply(this,arguments),f=K.finish;
+      if(f)K.finish=function(){const g=f.apply(this,arguments);try{relook(g);}catch(e){}return g;};return K;};}}catch(e){}
+  return T;})();
 // ---------- Fern Falls + the Adventurer Pub (Paul, 16 Dec 2026, Look Lab ?fern / ?fernpub; paintings and pub design sheet from Paul) ----------
 // The adventurers' stop between Brick Town and Timber Town: walk east from Brick Town · Salt Lake (bsalt) to Fern Falls, east again to
 // Timber Town · Mill Lake (tlow). Walking in once unlocks it (S.edgeOpen.fern); Postie Ken then brings Kip here for free.
