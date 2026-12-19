@@ -4,7 +4,7 @@
 // shapes with vertex colours so scene.js can use its own toon material (one emissive for the hit flash).
 // Each species maps to one of scene.js's four behaviour classes `k` (0 puff, 1 rush, 2 dive, 3 boss).
 export const OUTBACK_ZONES={
-  bsalt:[0,1],            // pass-through map: light monsters only
+  bsalt:[0,2,1],          // pass-through map: light monsters + Bush-Wombat
   bflow:[0,2,1],
   outpost:[0,2],
   bdig:[2,1,0]            // plus one elite and the boss, placed far from the arrival spot
