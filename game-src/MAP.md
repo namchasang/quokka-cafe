@@ -304,20 +304,20 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-timbertown-look-lab.js | 31131-31622 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
 | 188-ttlook3-look-lab.js | 31623-31641 | 1 | TTLOOK3_LIVE, TTLOOK3 |
 | 188-fernfalls-look-lab.js | 31642-32437 | 66 | FERN_LIVE, FERN |
-| 188-columbus-look-lab.js | 32438-32600 | 26 | COLUMBUS_LIVE |
-| 188-serpentine-quests.js | 32601-32749 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 32750-32827 | 10 | CAMPER_LIVE, CAMPER |
-| 188-campshop.js | 32828-32873 | 6 |  |
-| 188-campbbq.js | 32874-32922 | 6 |  |
-| 188-jobxp.js | 32923-32959 | 3 | JOBXP |
-| 188-kookaburra.js | 32960-33084 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 33085-33106 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 33107-33167 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 33168-33344 | 24 | COZY_LIVE, COZY |
-| 188-hudwood-look-lab.js | 33345-33394 | 6 | HUDWOOD_PLAYERS |
-| 188-langbtn.js | 33395-33414 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33415-33444 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33445-33456 | 0 |  |
-| 188-vip.js | 33457-33496 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33497-33550 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33551-33563 | 2 | SHOT |
+| 188-columbus-look-lab.js | 32438-32608 | 27 | COLUMBUS_LIVE |
+| 188-serpentine-quests.js | 32609-32757 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 32758-32835 | 10 | CAMPER_LIVE, CAMPER |
+| 188-campshop.js | 32836-32881 | 6 |  |
+| 188-campbbq.js | 32882-32930 | 6 |  |
+| 188-jobxp.js | 32931-32967 | 3 | JOBXP |
+| 188-kookaburra.js | 32968-33092 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 33093-33114 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 33115-33175 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 33176-33352 | 24 | COZY_LIVE, COZY |
+| 188-hudwood-look-lab.js | 33353-33402 | 6 | HUDWOOD_PLAYERS |
+| 188-langbtn.js | 33403-33422 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33423-33452 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33453-33464 | 0 |  |
+| 188-vip.js | 33465-33504 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33505-33558 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33559-33571 | 2 | SHOT |
