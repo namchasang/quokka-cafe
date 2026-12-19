@@ -56,15 +56,30 @@ insert into public.qc_battle_species (species, map, kind, card_rarity, drop_item
 on conflict (species, map) do update set kind = excluded.kind, card_rarity = excluded.card_rarity,
   drop_item = excluded.drop_item, boss_level = excluded.boss_level, min_fight_ms = excluded.min_fight_ms;
 
--- Outback monsters (ids and maps from game-src/brewmaster/data/server-rules.json, battle chat 19 Dec 2026).
--- No card rarity and no drop here: the data gives none for ordinary monsters yet (counts only on the client).
+-- Ordinary and elite monsters: generated from game-src/brewmaster/data/server-rules.json species_rows (battle chat, 19 Dec 2026).
+-- Card rarity and the material drop (every kill) come from that file.
 insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, drop_item) values
-  ('scuttler','bsalt','normal',1,null,null), ('emu','bsalt','normal',1,null,null),
-  ('scuttler','bflow','normal',1,null,null), ('wombat','bflow','normal',1,null,null), ('emu','bflow','normal',1,null,null),
-  ('scuttler','outpost','normal',1,null,null), ('wombat','outpost','normal',1,null,null),
-  ('wombat','bdig','normal',1,null,null), ('emu','bdig','normal',1,null,null), ('scuttler','bdig','normal',1,null,null),
-  ('goanna','bdig','elite',1,null,null)
-on conflict do nothing;
+  ('capy_mushroom','tgorge','normal',0.9,'common','Caps'),
+  ('leaf_boar','tgorge','normal',1.2,'common','Leaves'),
+  ('honeybee','tgorge','normal',1,'common','Honey'),
+  ('scuttler','bsalt','normal',0.733,'common','Horned Scale'),
+  ('emu','bsalt','normal',1.067,'common','Red Plume'),
+  ('scuttler','bflow','normal',0.733,'common','Horned Scale'),
+  ('wombat','bflow','normal',0.933,'common','Spiny Quill'),
+  ('emu','bflow','normal',1.067,'common','Red Plume'),
+  ('scuttler','outpost','normal',0.733,'common','Horned Scale'),
+  ('wombat','outpost','normal',0.933,'common','Spiny Quill'),
+  ('wombat','bdig','normal',0.933,'common','Spiny Quill'),
+  ('emu','bdig','normal',1.067,'common','Red Plume'),
+  ('scuttler','bdig','normal',0.733,'common','Horned Scale'),
+  ('goanna','bdig','elite',3,'medium','Ironbark Plate'),
+  ('capy_mushroom','tlow','normal',0.9,'common','Caps'),
+  ('leaf_boar','tlow','normal',1.2,'common','Leaves'),
+  ('honeybee','tlow','normal',1,'common','Honey'),
+  ('capy_mushroom','sjar','normal',0.9,'common','Caps'),
+  ('leaf_boar','sjar','normal',1.2,'common','Leaves'),
+  ('honeybee','sjar','normal',1,'common','Honey')
+on conflict (species, map) do update set kind = excluded.kind, xp_mult = excluded.xp_mult, card_rarity = excluded.card_rarity, drop_item = excluded.drop_item;
 -- ===== the player's battle state =====
 create table if not exists public.qc_battle (
   user_id uuid primary key references auth.users on delete cascade,
@@ -179,8 +194,8 @@ begin
     v_cards := v_cards || jsonb_build_object(p_species, n);
   end if;
 
-  -- material drop: bosses always give their drop item; normal species only when a drop item is set (no random roll here yet)
-  if sp.drop_item is not null and sp.kind = 'boss' then
+  -- material drop: every kill gives the species' drop item when one is set (server-rules.json: material_drop_every_kill)
+  if sp.drop_item is not null then
     v_drops := v_drops || jsonb_build_object(sp.drop_item, coalesce((v_drops ->> sp.drop_item)::int, 0) + 1);
   end if;
   if sp.kind = 'boss' then
@@ -194,7 +209,7 @@ begin
     values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party);
 
   return jsonb_build_object('ok', true, 'xp', gx, 'coins', gc, 'lv', v_lv, 'levelup', lvl_up, 'card', got,
-    'drop', case when sp.kind = 'boss' then sp.drop_item else null end);
+    'drop', sp.drop_item);
 end $$;
 
 -- the player's own battle state (level, xp, cards, drops, boss kills)
