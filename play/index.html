@@ -33276,7 +33276,7 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
     '#cozyP .t[aria-pressed="true"]{background:#e8893a;border-color:#e8893a;color:#fff}#cozyP .h{background:#7a4e2d;color:#fdf6e7;user-select:none;-webkit-user-select:none;touch-action:none}'+
     'body.studio #cozyBtn,body.studio #cozyP{display:none}';
   document.head.appendChild(st);
-  const btn=document.createElement('button');btn.id='cozyBtn';btn.type='button';btn.textContent='🎬';btn.title='Cozy look lab';document.body.appendChild(btn);
+  const btn=document.createElement('button');btn.id='cozyBtn';btn.type='button';btn.textContent='🎬';btn.title='Cozy look lab';if(!/[?&#]cozy\b/.test(location.search+location.hash))btn.style.setProperty('display','none','important');/* Paul 19 Dec 2026: 'เอาปุ่มนี้ออก' — the clapper button shows only when the address has ?cozy */document.body.appendChild(btn);
   const P=document.createElement('div');P.id='cozyP';P.hidden=true;document.body.appendChild(P);
   const NAMES=[['sunset','แสงเย็นสีทอง'],['glow','ไฟโคม+หน้าต่างเรืองแสง'],['soft','แสงธรรมชาตินุ่ม'],['grade','โทนสีอุ่น'],['shadow','เงานุ่ม'],['ao','เงาตามซอกมุม (AO)'],['fog','หมอกบรรยากาศ'],['dof','เบลอขอบบน-ล่าง'],['cam','กล้องต่ำ ใกล้ตัว']];
   P.innerHTML='<b>Cozy Look Lab</b><div class="r"><button data-a="1">เปิดหมด</button><button data-a="0">ปิดหมด</button></div><button class="t h" data-h="1">กดค้าง = แบบเดิม</button>'+NAMES.map(n=>'<button class="t" data-k="'+n[0]+'">'+n[1]+'</button>').join('');
