@@ -987,7 +987,7 @@ function spawn(e,x,z){
 if(trial)e.max=e.hp=36;
  e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;}
 
-function riderOnBike(){/* Paul 19 Dec 2026 'kip หาย': hide the battle Kip only when the game's seated rider on the bike is really drawn */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh),k=e&&e.__kip&&e.__kip.__k2;if(!k||!k.root)return false;let o=k.root;while(o){if(o.visible===false)return false;o=o.parent}return !!e.model&&e.model.visible!==false}catch(er){return false}}
+function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh),k=e&&e.__kip&&e.__kip.__k2;return !!(k&&k.root&&e.model&&e.model.visible!==false)}catch(er){return false}}
 function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
