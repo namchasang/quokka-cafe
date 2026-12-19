@@ -13,9 +13,7 @@ export const OUTBACK=[
   {id:'scuttler',name:'Sand-Scuttler',k:2,dodge:.25,hpx:.8,xp:22,coins:3,drop:'Horned Scale',moves:{dive:'Sand Pounce'}},
   {id:'emu',name:'Scrub-Emu',k:1,dodge:.25,hpx:.95,xp:32,coins:4,drop:'Red Plume',moves:{rush:'Scrub Kick'}},
   {id:'wombat',name:'Bush-Wombat',k:0,hpx:1.5,xp:28,coins:4,drop:'Spiny Quill',moves:{puff:'Roll Bash'}},
-  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,dodge:.15,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',moves:{rush:'Armor Crush'}},
-  {id:'megalania',name:'Goliath Red-Ridge Megalania',k:3,boss:true,hpx:1.7,rx:1.7,xp:260,coins:60,drop:'Megalania Tooth',cloud:0xff8a3a,
-   moves:{fan:'Tail Sweep',sweep:'Earth Shatter',web:'Heat Cloud',rush:'Seismic Charge'},phases:['','II · Heat Haze','III · Red Ridge Frenzy']}
+  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,dodge:.15,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',moves:{rush:'Armor Crush'}}
 ];
 const LIT=.66;
 export function buildOutback(T,id,env){
@@ -134,3 +132,21 @@ export function buildOutback(T,id,env){
   }
   return {g,parts,legs};
 }
+
+// Bosses with their own skinned Blender models (assets/monsters/<glb>.glb, shared clip names).
+// Numbers come from data/combat-data.json (bosses). `anim` maps scene.js attack kinds to clips;
+// `scale` is the load scale (Goanna-Fiend uses its data field load_scale .7 on top of the base).
+// Goanna-Fiend replaces the generic Megalania boss at Old Diggings (Paul, 19 Dec 2026 09:57).
+export const BOSS_DEFS=[
+  {id:'platycrab',name:'Coral-Shell Platycrab',k:3,boss:true,glb:'platycrab',scale:1,lv:8,hp:5760,drop:'Salt Crystal',rx:1.15,cloud:0xf2f4ff,
+   anim:{fan:'attack1',sweep:'attack2',web:'special_salt_burst',rush:'heavy'},
+   moves:{fan:'Claw Sweep',sweep:'Shell Slam',web:'Salt Burst',rush:'Pincer Rush'},phases:['','II · Salt Storm','III · Shell Frenzy']},
+  {id:'thorny_strider',name:'Spinifex Thorny-Strider',k:3,boss:true,glb:'thorny-strider',scale:1,lv:34,hp:14560,drop:'Spinifex Thorn',rx:1.2,cloud:0xd9c86a,
+   anim:{fan:'attack1',sweep:'attack2',web:'special_thorn_volley',rush:'heavy'},
+   moves:{fan:'Beak Fan',sweep:'Stilt Stomp',web:'Thorn Volley',rush:'Long-Leg Dash'},phases:['','II · Thorn Rain','III · Spinifex Frenzy']},
+  {id:'goanna_fiend',name:'Ironbark Goanna-Fiend',k:3,boss:true,glb:'goanna-fiend',scale:.7,lv:44,hp:17600,drop:'Ironbark Plate',rx:1.3,cloud:0xff8a3a,
+   anim:{fan:'attack1',sweep:'attack2',web:'special_ember_spit',rush:'heavy'},
+   moves:{fan:'Tail Lash',sweep:'Ground Slam',web:'Ember Spit',rush:'Fiend Charge'},phases:['','II · Ember Haze','III · Ironbark Frenzy']}
+];
+// Which boss stands on which battle map. The Valley Bridge spider is the existing Queen Weaver model.
+export const BOSS_ZONES={bsalt:'platycrab',bflow:'thorny_strider',bdig:'goanna_fiend'};

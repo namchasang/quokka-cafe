@@ -1,0 +1,149 @@
+{
+ "_about": "Server rules for the battle system (battle chat, 19 Dec 2026). Every value is copied from combat-data.json or from supabase/qc_battle.sql (limits marked qc_battle.sql). No new numbers. For chat 1 (accounts/Supabase) to turn into SQL; not wired into the game.",
+ "formulas": {
+  "xp": "(8 + 2*monster_level) * species_mult; normal species mult by kind [capy .9, boar 1.2, bee 1, other 1] (scene.js XPM), elite x3, boss x4",
+  "coins": "max(3, 1 + floor(monster_level/3)) * (elite x3, boss x10)",
+  "weak_penalty": "Kip 8+ levels above the monster: xp x0.25, coins 1",
+  "party_room": "kills in boss-party rooms never advance card counters and roll no boss card (combat-data.json cards.counter, team board)",
+  "xp_to_next": "60 + 10*lv",
+  "level_cap": 50
+ },
+ "cards": {
+  "drop_chance": {
+   "common": 0.01,
+   "medium": 0.005,
+   "rare": 0.001
+  },
+  "pity": {
+   "common": {
+    "N": 150,
+    "rule": "soft pity from kill 75: +0.0013 per kill; hard guarantee at kill 150"
+   },
+   "medium": {
+    "N": 300,
+    "rule": "soft pity from kill 150: +0.0007 per kill; hard guarantee at kill 300"
+   },
+   "rare": {
+    "N": 600,
+    "rule": "soft pity from kill 300: +0.00035 per kill; hard guarantee at kill 600"
+   }
+  },
+  "boss_card": "0.5% per kill, no pity and no first-kill guarantee (Paul, 19 Dec 2026: hard on purpose); about 200 kills on average",
+  "counter": "per account and per species, saved server side, reset when the card drops; kills in boss-party rooms do not advance it",
+  "expected_kills_without_pity_vs_with": {
+   "common": "100 -> about 66",
+   "medium": "200 -> about 125",
+   "rare": "1000 -> about 307"
+  }
+ },
+ "limits_from_qc_battle_sql": {
+  "min_gap_between_kills_ms": 1500,
+  "kills_per_hour": 600,
+  "boss_kills_per_boss_per_day": 10,
+  "boss_min_fight_ms_plausibility_floor": 45000,
+  "normal_min_fight_ms_default": 1500
+ },
+ "bosses": [
+  {
+   "species": "platycrab",
+   "map": "bsalt",
+   "level": 8,
+   "hp": 5760,
+   "drop_item": "salt_crystal",
+   "drop_every_kill": true,
+   "xp": 96,
+   "coins": 30,
+   "card_chance": 0.005,
+   "card_pity": null,
+   "party_hp_scale_per_extra_player": 0.6
+  },
+  {
+   "species": "thorny_strider",
+   "map": "bflow",
+   "level": 34,
+   "hp": 14560,
+   "drop_item": "spinifex_thorn",
+   "drop_every_kill": true,
+   "xp": 304,
+   "coins": 120,
+   "card_chance": 0.005,
+   "card_pity": null,
+   "party_hp_scale_per_extra_player": 0.6
+  },
+  {
+   "species": "goanna_fiend",
+   "map": "bdig",
+   "level": 44,
+   "hp": 17600,
+   "drop_item": "ironbark_plate",
+   "drop_every_kill": true,
+   "xp": 384,
+   "coins": 150,
+   "card_chance": 0.005,
+   "card_pity": null,
+   "party_hp_scale_per_extra_player": 0.6
+  },
+  {
+   "species": "weaver_spider",
+   "map": "tgorge",
+   "level": 26,
+   "hp": 12000,
+   "drop_item": "queens_thread",
+   "drop_every_kill": true,
+   "xp": 240,
+   "coins": 90,
+   "card_chance": 0.005,
+   "card_pity": null,
+   "party_hp_scale_per_extra_player": 0.6
+  }
+ ],
+ "normal_species_by_map": {
+  "bsalt": [
+   "scuttler",
+   "emu"
+  ],
+  "bflow": [
+   "scuttler",
+   "wombat",
+   "emu"
+  ],
+  "outpost": [
+   "scuttler",
+   "wombat"
+  ],
+  "bdig": [
+   "wombat",
+   "emu",
+   "scuttler",
+   "goanna (elite, Lv 48)"
+  ]
+ },
+ "outback_species": [
+  {
+   "species": "scuttler",
+   "drop_item": "Horned Scale",
+   "elite": false
+  },
+  {
+   "species": "emu",
+   "drop_item": "Red Plume",
+   "elite": false
+  },
+  {
+   "species": "wombat",
+   "drop_item": "Spiny Quill",
+   "elite": false
+  },
+  {
+   "species": "goanna",
+   "drop_item": "Ironbark Plate",
+   "elite": true
+  }
+ ],
+ "monster_levels_by_map": "fixed per species (Paul, 19 Dec 2026): no scaling to Kip level; scene.js must drop the (1+.09*(lv-1)) HP scaling",
+ "open_items": [
+  "normal and elite species rows still missing in qc_battle_species (only the 4 bosses are in)",
+  "normal monsters have no material drop in the data except the species drop names above (scene.js), counts only",
+  "stamina costs are client side only"
+ ]
+}

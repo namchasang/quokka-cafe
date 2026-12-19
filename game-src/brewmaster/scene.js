@@ -1,5 +1,6 @@
 import {journalCss} from "./journal-design.js";
-import {OUTBACK,OUTBACK_ZONES,buildOutback} from "./outback.js";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js";
+import {buildBossModel,playClip} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
@@ -12,7 +13,7 @@ export function mount(host,THREE,signal,cafeLink){
  const body=shadow.querySelector('.brewRoot');
  const journalStyle=globalThis.document.createElement('style');
  journalStyle.textContent=journalCss;shadow.append(journalStyle);
- const bookStyle=globalThis.document.createElement('style');if(!document.getElementById('qcNumFont')){const f=document.createElement('style');f.id='qcNumFont';f.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";document.head.append(f)}bookStyle.textContent=bookCss;shadow.append(bookStyle);
+ const bookStyle=globalThis.document.createElement('style');if(!globalThis.document.getElementById('qcNumFont')){const f=globalThis.document.createElement('style');f.id='qcNumFont';f.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";globalThis.document.head.append(f)}bookStyle.textContent=bookCss;shadow.append(bookStyle);
  const document={body,createElement:tag=>globalThis.document.createElement(tag),getElementById:id=>shadow.getElementById(id)};
  const requestAnimationFrame=cb=>globalThis.requestAnimationFrame(t=>{if(!signal.aborted)cb(t)});
  const listen=(key,fn)=>globalThis.addEventListener(key,fn,{capture:key!=='blur',signal});
@@ -527,6 +528,40 @@ function outbackCreature(sp){
  root.add(g);shadow(root);
  return {root,g,k:sp.k,parts,legs,mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
 }
+// Skinned Blender bosses (Platycrab, Thorny-Strider, Goanna-Fiend). The entity works at once; the model
+// is fetched and attached when its .glb arrives. pose() drives the clips by name (see poseBoss).
+const bossInk=new T.MeshBasicMaterial({color:0x5a3d2b,side:T.BackSide});
+bossInk.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*0.045;')};
+const bossGlow=new T.MeshBasicMaterial({vertexColors:true});
+const bossBuf=new Map();
+function bossCreature(sp){
+ const root=group(),g=group(0,0,0,root),mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
+ const parts={eyes:new T.Object3D(),head:new T.Object3D()};
+ const e={root,g,k:3,parts,legs:[],mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab),skel:null,mt:0};
+ shadow(root);
+ if(!bossBuf.has(sp.glb))bossBuf.set(sp.glb,fetch(new URL('../../assets/monsters/'+sp.glb+'.glb?v=boss1',import.meta.url),{signal}).then(r=>{if(!r.ok)throw new Error('boss model '+sp.glb+' '+r.status);return r.arrayBuffer()}));
+ bossBuf.get(sp.glb).then(buf=>{
+  if(signal?.aborted)return;
+  const m=buildBossModel(T,buf,{mat,ink:bossInk,glow:bossGlow,lit:.64});
+  m.root.scale.setScalar(sp.scale);g.add(m.root);e.skel=m;playClip(T,m,'idle')
+ }).catch(err=>console.warn('[battle]',err.message));
+ return e
+}
+function poseBoss(e,i,moving){
+ const m=e.skel,w=e.wind>0?1-e.wind/e.duration:0;
+ e.mat.emissive.setHex(e.flash>0?0x99664a:0x000000);
+ if(e.flash<=0)e.mat.emissive.setRGB(.1+w*.42,.07+w*.12,.046+w*.035);
+ if(!m)return;
+ let clip='idle';
+ const A=e.ob.anim;
+ if(e.wind>0)clip=w<.62?'telegraph':(A[e.kind]||'attack1');
+ else if(e.rush>0)clip='run';
+ else if(e.flash>.06)clip='hit';
+ else if(moving)clip='walk';
+ // an attack clip is played once per wind-up, so its restart is forced when the move changes
+ if(clip!==m.cur){m.restart=true;playClip(T,m,clip,clip==='hit'?.3:clip==='run'?.5:0)}
+ const dt=Math.min(.1,Math.max(0,time-(e.mt||time)));e.mt=time;m.mixer.update(dt)
+}
 function creature(k){
  const root=group(),g=group(0,0,0,root),parts={},legs=[];
  const mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
@@ -545,6 +580,7 @@ function creature(k){
  return {root,g,k,parts,legs,mat,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
 }
 function pose(e,i,moving){
+ if(e.ob?.glb)return poseBoss(e,i,moving);
  const {g,k,parts,legs}=e,w=e.wind>0?1-e.wind/e.duration:0,b=Math.sin(time*4+i);
  g.position.y=e.ob?(moving?.03:.01)*(1+b):k===2?.74+.13*b:(moving?.055:.023)*(1+b);
  g.rotation.z=(moving?.045:.016)*b;
@@ -677,31 +713,32 @@ function onFootCombat(){
  return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
 }
 function nextHuntTarget(){
- const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||data.lv>=26));
+ const living=foes.filter(enemy=>enemy.hp>0&&(enemy.k!==3||enemy.ob||data.lv>=26));
  return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
 }
 function toggleHunt(){
  autoHunt=!autoHunt;
  if(!autoHunt)select(null);
  world.onFoot?.(onFootCombat());
- paintAttack();
+ paintAttackRef?.();
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
+let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack / Esc used to call it from here and threw ReferenceError
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
 const MAPLV={tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
-const BOSSHP={queen:12000,megalania:17600};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
+const BOSSHP={queen:12000};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
 const GAP=(a,b)=>1+Math.max(-.5,Math.min(.5,.05*(a-b)));// +-5% per level of difference, capped at +-50%
 const XPM=[.9,1.2,1,4],COINM=[1,1.2,1,10];
 function fixedHp(e){
  const lv=e.level;
- if(e.k===3)return e.ob?BOSSHP[e.ob.id]||BOSSHP.megalania:BOSSHP.queen;
+ if(e.k===3)return e.ob?.hp||BOSSHP.queen;
  return Math.round((40+14*lv)*(e.elite||e.ob?.elite?2:1)*(e.ob&&!e.ob.elite?(e.ob.hpx||1)/1.1:1));
 }
 function pickLevel(k,x,z,sp){
  if(trial)return 1;
- if(k===3)return sp?44:26;
+ if(k===3)return sp?.lv||26;
  if(!MAPLV[world.z])console.warn('[battle] no monster level range for map',world.z,'- using Lv 1-5; add it to MAPLV and combat-data.json');
  const r=MAPLV[world.z]||[1,5];
  if(sp?.elite)return world.z==='bdig'?48:r[1];
@@ -709,7 +746,7 @@ function pickLevel(k,x,z,sp){
  const t=Math.min(1,d/span);return Math.round(r[0]+t*(r[1]-r[0]))
 }
 function localSpawn(k,x,z,sp){
- const e=trial?threadling():sp?outbackCreature(sp):creature(k);
+ const e=trial?threadling():sp?.glb?bossCreature(sp):sp?outbackCreature(sp):creature(k);
  e.fixLv=pickLevel(k,x,z,sp);
  foes.push(e);spawn(e,x,z);e.home=e.p.clone();
  return e
@@ -721,15 +758,23 @@ function populate(){
  }else if(OUTBACK_ZONES[world.z]){
    const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)if(x>K.x1&&K.walk(x,z))cells.push([x,z]);
-   if(world.z==='bdig'){
-     // boss and elite sit far from where Kip arrives; the rest are ordinary monsters
+   if(BOSS_ZONES[world.z]){
+     // the boss (and on bdig the elite) sit far from where Kip arrives; the rest are ordinary monsters
      cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
-     const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1],OUTBACK[4]);
-     const at=cells.findIndex(c=>boss&&Math.hypot(c[0]-boss[0],c[1]-boss[1])>16);
-     if(at>=0){const c=cells.splice(at,1)[0];localSpawn(1,c[0],c[1],OUTBACK[3])}
+     const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1],BOSS_DEFS.find(d=>d.id===BOSS_ZONES[world.z]));
+     if(world.z==='bdig'){
+      const at=cells.findIndex(c=>boss&&Math.hypot(c[0]-boss[0],c[1]-boss[1])>16);
+      if(at>=0){const c=cells.splice(at,1)[0];localSpawn(1,c[0],c[1],OUTBACK[3])}
+     }
    }
    cells.forEach(([x,z],i)=>{const sp=OUTBACK[list[i%list.length]];localSpawn(sp.k,x,z,sp)})
- }else if(!['tgorge','tlow','sjar'].includes(world.z)){
+ }else if(world.z==='tgorge'){
+   // Valley Bridge: the Queen Weaver spider boss (Lv 26, HP 12000) waits at the far end; no other monsters
+   const K=world.K,cells=[];
+   for(let z=K.z1+4;z<K.z2;z+=6)for(let x=K.x1+4;x<K.x2;x+=6)if(K.walk(x,z))cells.push([x,z]);
+   cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
+   if(cells[0])localSpawn(3,cells[0][0],cells[0][1])
+ }else if(!['tlow','sjar'].includes(world.z)){
    const K=world.K,cx=(K.x1+K.x2)/2;
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
      if(x>K.x1&&K.walk(x,z))localSpawn(foes.length%3,x,z)
@@ -758,7 +803,7 @@ api.objective=()=>{const e=foes.find(a=>a.hp>0);return e?{x:e.p.x,z:e.p.z}:{}};
 function select(e){
  world.stop();focus=null;
  if(!e||e.hp<=0)return;
- if(e.k===3&&data.lv<26)return world.toast((e.name||'Queen Weaver')+' · Lv. 26',2);
+ if(e.k===3&&!e.ob&&data.lv<26)return world.toast((e.name||'Queen Weaver')+' · Lv. 26',2);
  focus=e;skillAudio.enable();lastWalk=time;
  if(autoHunt&&e.p.distanceTo(p)>attackRange)world.walk(e.p);
 }
@@ -862,7 +907,7 @@ function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=true;hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
 $('modal').hidden=true;setAuto(false)}
-function dmgFont(){if(document.getElementById('qcNumFont'))return;const st=document.createElement('style');st.id='qcNumFont';st.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";document.head.append(st)}
+function dmgFont(){if(globalThis.document.getElementById('qcNumFont'))return;const st=globalThis.document.createElement('style');st.id='qcNumFont';st.textContent="@font-face{font-family:'QCNum';src:url('fonts/kanit-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}";globalThis.document.head.append(st)}
 const STAR=(()=>{const a=[];for(let i=0;i<24;i++){const r=i%2?58:100,t=i/24*6.2832;a.push((50+r*.5*Math.cos(t)).toFixed(1)+'% '+(50+r*.5*Math.sin(t)).toFixed(1)+'%')}return 'polygon('+a.join(',')+')'})();
 function dmgPop(q,amount,o={}){dmgFont();const el=tag();el.className='dmg'+(o.crit?' crit':'')+(o.heal?' heal':'')+(o.hurt?' hurt':'');
  const txt=(o.heal?'+':o.hurt?'−':'')+Math.round(amount).toLocaleString('en-US');
@@ -1906,6 +1951,7 @@ function createBrewmaster(){
  }
  const ids=[0,1,2,3],bar=()=>preset().bar??=[0,1,2,3];
 
+paintAttackRef=()=>paintAttack();
 function paintAttack(){
  const button=buttons[4]?.parentNode;
  if(!button)return;
@@ -1955,7 +2001,7 @@ function paintAttack(){
  function glyph(i){return itemArtwork(i,'gear-art')}
  // Inventory icons (Paul, 19 Dec 2026): one sheet img/item-icons.webp, 10 columns x 14 rows, number = row*10+col (item no. 1 is index 0)
  const ICON={health:60,stamina:63,thread:94,'drop-0':122,'drop-1':121,'drop-2':78,'drop-3':86,
-  'ob-scuttler':109,'ob-emu':53,'ob-wombat':114,'ob-goanna':37,'ob-megalania':101,
+  'ob-scuttler':109,'ob-emu':53,'ob-wombat':114,'ob-goanna':37,'ob-platycrab':101,'ob-thorny_strider':94,'ob-goanna_fiend':37,
   'crop-straw':120,'crop-tom':120,'crop-chili':120,'crop-dragon':129,'crop-pump':133,'crop-basil':121,'crop-lgrass':121,'crop-bokchoy':121,'crop-fish':118,
   'fish-blowie':114,'fish-boot':97,'fish-squid':116,
   'fossil-ammonite':119,'fossil-shark':101,'fossil-strom':82,'fossil-coin':83,'fossil-thyla':111,'fossil-shellf':119,'fossil-clay':90};
@@ -1986,7 +2032,7 @@ function paintAttack(){
    {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
    {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
   ];
-  if(!world.viewOnly)OUTBACK.forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
+  if(!world.viewOnly)OUTBACK.concat(BOSS_DEFS).forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
   if(!world.viewOnly)drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
   if(!world.viewOnly)items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
   const worldItems=cafeLink.items?.()||[];
@@ -2168,7 +2214,7 @@ function paintAttack(){
  function recycle(a){a.m.visible=false;(a.run.id===1?discs:pool).push(a.m)}
  // Balance and synergy resolve per target on impact, including in-flight combos.
  function resolveHit(run,e){
-  if(e.hp<=0||ended||(e.k===3&&data.lv<26))return;e.engaged=true;
+  if(e.hp<=0||ended||(e.k===3&&!e.ob&&data.lv<26))return;e.engaged=true;
   if(e.dodge&&e.dodgeCd<=0&&!practice&&!trial&&Math.random()<e.dodge){e.dodgeCd=1.6;e.flash=0;dmgTag(e.p,'dodge');if(combatMotion.dodge)combatMotion.dodge(e,p.x<e.p.x?1:-1);else e.p.x+=(p.x<e.p.x?.35:-.35);return}
   const n=run.id,base=power(n),marked=n===2&&e.markUntil>time;
   const {damage:amount,critical}=outgoing(base,e,marked);
@@ -2382,6 +2428,10 @@ function frame(t){sampleFps(t);
  updateTarget();requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+// QA only (tools/qa-battle-boss.mjs): set window.__BQA_ON before mount to drive the battle with a virtual clock.
+if(globalThis.__BQA_ON)globalThis.__BQA={step,foes,data,p,hero,toggleHunt,select,max,
+ get hp(){return hp},set hp(v){hp=v},get ended(){return ended},get time(){return time},get energy(){return energy},set energy(v){energy=v},
+ get autoHunt(){return autoHunt},set paused(v){paused=v},get paused(){return paused},float:()=>document.getElementById('float'),setHp:(e,v)=>{e.hp=e.max=v}};
 
 
 const cover=$('lobbyScreen'),meter=$('steamBar'),evade=$('evade');
@@ -2694,7 +2744,7 @@ ${tgKind('miss','#4a4f66','#ffffff 0%,#c9cde0 55%,#8f95b3 100%')}${tgKind('dodge
    }
    if(modal()||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
    if(!trial&&e.key.toLowerCase()==='l'){e.stopImmediatePropagation();$('openBook').click();return}
-   if(e.key==='Escape'&&(focus||autoHunt)){e.stopImmediatePropagation();autoHunt=false;select(null);paintAttack();return}
+   if(e.key==='Escape'&&(focus||autoHunt)){e.stopImmediatePropagation();autoHunt=false;select(null);paintAttackRef?.();return}
    if(!world.journalOnly&&e.code==='Space'&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
      e.preventDefault();e.stopImmediatePropagation();toggleHunt();return;
    }
