@@ -1,0 +1,202 @@
+-- Quokka Cafe battle rewards on the server (WO-0 blocker 4, lead chat, 19 Dec 2026). NOT run yet, NOT wired into the game yet.
+-- Run once in Supabase -> SQL Editor AFTER qc_accounts_rank_shop.sql and qc_gm.sql. Safe to run again.
+-- Numbers come from game-src/brewmaster/data/combat-data.json (monster_formulas, kip_curve, cards, bosses, maps).
+-- Rule (contract section 9): XP, coins, drops and cards are decided HERE after a kill is reported, never trusted from the local save.
+-- What the server can and cannot know: the browser still runs the fight, so the server checks plausibility, not the fight itself:
+--   the map and level must fit the table, kills cannot come faster than min_gap_ms, a boss fight must last at least min_fight_ms,
+--   caps per hour and per boss per day apply, and every grant is logged. A modified client can still report kills at the allowed pace.
+-- Gems are never granted here.
+
+-- ===== data tables (public to read, no write policies: only this file changes them) =====
+create table if not exists public.qc_battle_maps (
+  map text primary key,
+  lv_min int not null,
+  lv_max int not null,
+  elite_max int not null           -- highest level an elite there may report
+);
+alter table public.qc_battle_maps enable row level security;
+drop policy if exists "qc battle maps are public" on public.qc_battle_maps;
+create policy "qc battle maps are public" on public.qc_battle_maps for select using (true);
+
+insert into public.qc_battle_maps (map, lv_min, lv_max, elite_max) values
+  ('tgorge', 18, 26, 30), ('tlow', 1, 5, 7), ('sjar', 12, 18, 22), ('bsalt', 3, 8, 10),
+  ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 42, 48)
+on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_max, elite_max = excluded.elite_max;
+
+-- one row per monster species the server accepts. kind: normal | elite | boss.
+-- card_rarity: common | medium | rare (normal species with a card) or 'boss' (flat 0.5%, no pity).
+create table if not exists public.qc_battle_species (
+  species text primary key,
+  map text not null references public.qc_battle_maps(map),
+  kind text not null check (kind in ('normal','elite','boss')),
+  xp_mult numeric not null default 1,
+  card_rarity text check (card_rarity in ('common','medium','rare','boss')),
+  drop_item text,
+  boss_level int,                  -- bosses report exactly this level
+  min_fight_ms int not null default 1500
+);
+alter table public.qc_battle_species enable row level security;
+drop policy if exists "qc battle species are public" on public.qc_battle_species;
+create policy "qc battle species are public" on public.qc_battle_species for select using (true);
+
+-- the four bosses (combat-data.json "bosses"; target fight 90-110 s, so 45 s is the plausibility floor)
+insert into public.qc_battle_species (species, map, kind, card_rarity, drop_item, boss_level, min_fight_ms) values
+  ('platycrab',     'bsalt',  'boss', 'boss', 'salt_crystal',    8, 45000),
+  ('weaver_spider', 'tgorge', 'boss', 'boss', 'queens_thread',  26, 45000),
+  ('thorny_strider','bflow',  'boss', 'boss', 'spinifex_thorn', 34, 45000),
+  ('goanna_fiend',  'bdig',   'boss', 'boss', 'ironbark_plate', 44, 45000)
+on conflict (species) do update set map = excluded.map, kind = excluded.kind, card_rarity = excluded.card_rarity,
+  drop_item = excluded.drop_item, boss_level = excluded.boss_level, min_fight_ms = excluded.min_fight_ms;
+
+-- TODO for the battle chat: add one row per normal monster and elite (the Fern ones and outback.js species), for example
+--   insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, drop_item) values
+--     ('sand_scuttler', 'bsalt', 'normal', 1, 'common', null), ('ironbark_goanna_brute', 'bdig', 'elite', 1, 'medium', null);
+-- Until a species has a row, qc_battle_kill answers 'species' and grants nothing.
+
+-- ===== the player's battle state =====
+create table if not exists public.qc_battle (
+  user_id uuid primary key references auth.users on delete cascade,
+  lv int not null default 1 check (lv between 1 and 50),
+  xp int not null default 0 check (xp >= 0),
+  coins int not null default 0 check (coins >= 0),   -- coins earned from fights; the game adds them to its own wallet
+  pity jsonb not null default '{}'::jsonb,           -- species -> kills since its last card
+  cards jsonb not null default '{}'::jsonb,          -- species -> cards owned
+  drops jsonb not null default '{}'::jsonb,          -- drop item -> count
+  boss_kills jsonb not null default '{}'::jsonb,     -- species -> total kills
+  boss_day jsonb not null default '{}'::jsonb,       -- {"d": "yyyy-mm-dd", species: kills today}
+  hour_start timestamptz not null default now(),
+  hour_kills int not null default 0,
+  last_kill_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.qc_battle enable row level security;
+drop policy if exists "qc own battle" on public.qc_battle;
+create policy "qc own battle" on public.qc_battle for select to authenticated using (user_id = auth.uid());
+
+create table if not exists public.qc_battle_log (
+  id bigserial primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  map text, species text, kind text, lv int,
+  xp int, coins int, card boolean, party boolean,
+  at timestamptz not null default now()
+);
+alter table public.qc_battle_log enable row level security;
+drop policy if exists "qc own battle log" on public.qc_battle_log;
+create policy "qc own battle log" on public.qc_battle_log for select to authenticated using (user_id = auth.uid());
+
+-- ===== one reported kill =====
+-- p_map, p_species: what died. p_level: the monster's own level. p_fight_ms: how long the fight lasted.
+-- p_party: killed in a boss-party room (owner's device ran it): pity does not advance, boss cards are not rolled.
+-- Returns {ok, xp, coins, lv, levelup, card, drop, pity} or {ok:false, reason}.
+create or replace function public.qc_battle_kill(p_map text, p_species text, p_level int, p_fight_ms int default 0, p_party boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  b qc_battle%rowtype;
+  v_lv int; v_xp int; v_coins int; v_pity jsonb; v_cards jsonb; v_drops jsonb; v_bk jsonb; v_hs timestamptz; v_hk int;
+  m qc_battle_maps%rowtype;
+  sp qc_battle_species%rowtype;
+  base_xp numeric; mult numeric := 1; cmult numeric := 1; gx int; gc int;
+  p int; n int; ch numeric; soft_from int; step numeric; hard int; got boolean := false;
+  need int; lvl_up boolean := false; today text := to_char(now() at time zone 'utc', 'YYYY-MM-DD');
+  bd jsonb; bkills int;
+  min_gap interval := interval '1500 milliseconds';
+begin
+  if me is null then return jsonb_build_object('ok', false, 'reason', 'signin'); end if;
+  select * into m from qc_battle_maps where map = p_map;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'map'); end if;
+  select * into sp from qc_battle_species where species = p_species;
+  if not found or sp.map <> p_map then return jsonb_build_object('ok', false, 'reason', 'species'); end if;
+  -- level must fit the table
+  if sp.kind = 'boss' then
+    if p_level is distinct from sp.boss_level then return jsonb_build_object('ok', false, 'reason', 'level'); end if;
+  elsif sp.kind = 'elite' then
+    if p_level < m.lv_min or p_level > m.elite_max then return jsonb_build_object('ok', false, 'reason', 'level'); end if;
+  else
+    if p_level < m.lv_min or p_level > m.lv_max then return jsonb_build_object('ok', false, 'reason', 'level'); end if;
+  end if;
+  if coalesce(p_fight_ms, 0) < sp.min_fight_ms then return jsonb_build_object('ok', false, 'reason', 'too fast'); end if;
+
+  insert into qc_battle (user_id) values (me) on conflict do nothing;
+  select * into b from qc_battle where user_id = me for update;
+  v_lv := b.lv; v_xp := b.xp; v_coins := b.coins; v_pity := b.pity; v_cards := b.cards; v_drops := b.drops;
+  v_bk := b.boss_kills; v_hs := b.hour_start; v_hk := b.hour_kills;
+
+  -- pace: gap between kills, and a cap per hour
+  if b.last_kill_at is not null and now() - b.last_kill_at < min_gap then return jsonb_build_object('ok', false, 'reason', 'pace'); end if;
+  if now() - v_hs >= interval '1 hour' then v_hs := now(); v_hk := 0; end if;
+  if v_hk >= 600 then return jsonb_build_object('ok', false, 'reason', 'hour cap'); end if;
+
+  -- boss: at most 10 kills per boss per day
+  bd := case when b.boss_day ->> 'd' = today then b.boss_day else jsonb_build_object('d', today) end;
+  if sp.kind = 'boss' then
+    bkills := coalesce((bd ->> p_species)::int, 0);
+    if bkills >= 10 then return jsonb_build_object('ok', false, 'reason', 'boss daily cap'); end if;
+    bd := bd || jsonb_build_object(p_species, bkills + 1);
+  end if;
+
+  -- XP and coins (monster_formulas): xp (8+2*lv)*species mult (boss x4, elite x3); coins max(3,1+lv/3) x (elite 3, boss 10)
+  mult := case sp.kind when 'boss' then 4 when 'elite' then 3 else 1 end;
+  cmult := case sp.kind when 'boss' then 10 when 'elite' then 3 else 1 end;
+  gx := floor((8 + 2 * p_level) * sp.xp_mult * mult);
+  gc := greatest(3, 1 + p_level / 3) * cmult;
+  if v_lv >= p_level + 8 then gx := floor(gx * 0.25); gc := 1; end if;   -- weak_penalty
+
+  -- level up (kip_curve): need 60 + 10*lv, cap 50
+  v_xp := v_xp + gx;
+  while v_lv < 50 and v_xp >= 60 + 10 * v_lv loop
+    v_xp := v_xp - (60 + 10 * v_lv); v_lv := v_lv + 1; lvl_up := true;
+  end loop;
+  if v_lv >= 50 then v_xp := 0; end if;
+  v_coins := v_coins + gc;
+
+  -- cards (cards): boss flat 0.5% with no pity (not rolled in party rooms); others 1% / .5% / .1% with soft and hard pity
+  if sp.card_rarity = 'boss' then
+    if not p_party and random() < 0.005 then got := true; end if;
+  elsif sp.card_rarity is not null and not p_party then
+    p := coalesce((v_pity ->> p_species)::int, 0) + 1;
+    if sp.card_rarity = 'common' then ch := 0.01; soft_from := 75;  step := 0.0013;  hard := 150;
+    elsif sp.card_rarity = 'medium' then ch := 0.005; soft_from := 150; step := 0.0007;  hard := 300;
+    else ch := 0.001; soft_from := 300; step := 0.00035; hard := 600; end if;
+    if p > soft_from then ch := ch + step * (p - soft_from); end if;
+    if p >= hard or random() < ch then got := true; end if;
+    v_pity := v_pity || jsonb_build_object(p_species, case when got then 0 else p end);
+  end if;
+  if got then
+    n := coalesce((v_cards ->> p_species)::int, 0) + 1;
+    v_cards := v_cards || jsonb_build_object(p_species, n);
+  end if;
+
+  -- material drop: bosses always give their drop item; normal species only when a drop item is set (no random roll here yet)
+  if sp.drop_item is not null and sp.kind = 'boss' then
+    v_drops := v_drops || jsonb_build_object(sp.drop_item, coalesce((v_drops ->> sp.drop_item)::int, 0) + 1);
+  end if;
+  if sp.kind = 'boss' then
+    v_bk := v_bk || jsonb_build_object(p_species, coalesce((v_bk ->> p_species)::int, 0) + 1);
+  end if;
+
+  update qc_battle set lv = v_lv, xp = v_xp, coins = v_coins, pity = v_pity, cards = v_cards, drops = v_drops,
+    boss_kills = v_bk, boss_day = bd, hour_start = v_hs, hour_kills = v_hk + 1,
+    last_kill_at = now(), updated_at = now() where user_id = me;
+  insert into qc_battle_log (user_id, map, species, kind, lv, xp, coins, card, party)
+    values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party);
+
+  return jsonb_build_object('ok', true, 'xp', gx, 'coins', gc, 'lv', v_lv, 'levelup', lvl_up, 'card', got,
+    'drop', case when sp.kind = 'boss' then sp.drop_item else null end);
+end $$;
+
+-- the player's own battle state (level, xp, cards, drops, boss kills)
+create or replace function public.qc_battle_me()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare b qc_battle%rowtype;
+begin
+  if auth.uid() is null then return null; end if;
+  insert into qc_battle (user_id) values (auth.uid()) on conflict do nothing;
+  select * into b from qc_battle where user_id = auth.uid();
+  return jsonb_build_object('lv', b.lv, 'xp', b.xp, 'coins', b.coins, 'cards', b.cards, 'drops', b.drops, 'boss_kills', b.boss_kills);
+end $$;
+
+revoke execute on function public.qc_battle_kill(text, text, int, int, boolean) from public, anon;
+grant execute on function public.qc_battle_kill(text, text, int, int, boolean) to authenticated;
+revoke execute on function public.qc_battle_me() from public, anon;
+grant execute on function public.qc_battle_me() to authenticated;
