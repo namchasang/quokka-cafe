@@ -117,35 +117,47 @@ function brewGoal(){
     {zone:'fernpub',x:7130.4,z:2.6,label:'Adventurer Pub · Moss',bw:true}
 }
 const brewHopOk=false;let brewChain=null;
-/* the walk carries on by itself in each new map (Paul, 19 Dec 2026: 'อยากให้ต่อเอง'): in the next map Kip walks on to the next gate, then to the monster; it ends after 4 minutes, in Valley Bridge, or when the quest moves on */
-setInterval(()=>{try{const c=brewChain;if(!c)return;if(c.owner!==S||performance.now()-c.t>240000||!brewAllowed()){brewChain=null;return}
+/* Paul, 19 Dec 2026: 'เควส adventurer ตั้งแต่ fremantle มา bricktown มา fern falls และกลับ fern falls ให้ take me there พาเดิน': no more teleports. The route is walked leg by leg:
+   Fremantle Station (ticket gate, Platform 2 red train) -> Brick Town Station gate -> Brick Town -> Salt Lake -> Fern Falls -> pub door, and back out the same way
+   (Fern Falls -> Mill Lake -> Valley Bridge). The walk carries on by itself in each new map (the player still taps gates, doors and the train). It ends after 6 minutes, in the goal map, or when the quest moves on. */
+function bwEdges(){const E=[];try{EDGES.gates.forEach(g=>E.push({a:g.k,b:g.to,pt:()=>g.at||EDGES.place(g),label:'Walk to '+g.label}));
+  EDGES.doors.forEach(D=>{if(D.pos)E.push({a:D.a,b:D.b,pt:()=>D.pos,label:(D.in||'').replace(/^\S+\s*/,'')||'door'});E.push({a:D.b,b:D.a,pt:()=>{const T=TRIPS[D.b],o=D.bPos||(T&&T.K&&(T.K.door||T.K.arrive));return o?[o[0],o[1]+1.2]:null},label:(D.out||'').replace(/^\S+\s*/,'')||'door'});});}catch(e){}return E}
+function bwNext(target){const z0=zoneOf(player.x);if(z0===target)return null;const E=bwEdges(),prev={[z0]:null},q=[z0];
+  while(q.length){const z=q.shift();if(z===target)break;E.filter(e=>e.a===z&&!(e.b in prev)).forEach(e=>{prev[e.b]=e;q.push(e.b)});}
+  if(!(target in prev))return null;let e=prev[target];while(e&&e.a!==z0)e=prev[e.a];if(!e)return null;const p=e.pt();return p?{x:p[0],z:p[1],label:e.label,edge:e}:null}
+window.__BWROUTE={next:bwNext,edges:bwEdges};
+function bwStation(q){/* inside the two Brick Town line stations */
+  const here=zoneOf(player.x);
+  if(here==='r2fre'){const cx=RAIL2.STATIONS.fre.x;
+    if(player.z>1.95)return {x:cx,z:2.45,label:'Ticket gate · tap to go onto the platforms'};
+    return {x:cx,z:-9.2,label:'Red train · Platform 2 · tap Board when it stops'};}
+  if(here==='r2brk')return {x:RAIL2.STATIONS.brk.x,z:1.45,label:'Station gate · tap to go out to Brick Town'};
+  return null}
+setInterval(()=>{try{const c=brewChain;if(!c)return;if(c.owner!==S||performance.now()-c.t0>360000||!brewAllowed()){brewChain=null;return}
   if(typeof running==='undefined'||!running||overlay||transit||TAKEME.path||!ui.dlg.hidden)return;
-  const z=zoneOf(player.x);if(z===c.from)return;
-  if(z==='tgorge'){brewChain=null;const g=brewGoal();if(g?.bw&&g.zone==='tgorge')TAKEME.start({...g,bw:false});return}
-  c.from=z;c.t=performance.now();const g=brewGoal();if(g?.bw&&g.zone==='tgorge')brewTravel(g);else brewChain=null}catch(e){}},900);
+  const z=zoneOf(player.x),g=brewGoal();if(!g?.bw){brewChain=null;return}
+  if(z===g.zone){brewChain=null;if(!(z==='r2fre'&&BW01.stage()===1))TAKEME.start({...g,bw:false});return}
+  if(z===c.from&&performance.now()-c.t<3500)return;
+  c.from=z;c.t=performance.now();brewTravel(g)}catch(e){}},900);
 function brewTravel(q){
   if(!brewAllowed()||!q?.bw)return;
   const here=zoneOf(player.x);
   if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
   if(here===q.zone)return TAKEME.start({...q,bw:false});
-  if(q.zone==='brk'){
-    if(here==='r2brk'){const owner0=S;try{__BRICK.enter()}catch(e){return RAIL2.enter('brk')}
-      setTimeout(()=>{if(owner0===S&&brewAllowed()&&zoneOf(player.x)==='brk')TAKEME.start({...q,bw:false})},850);return}
-    return RAIL2.enter('brk');
-  }
+  const go=(P,label)=>{if(!P)return false;toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now()};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
+  /* the two Brick Town line stations and the train */
+  if(here==='r2fre'||here==='r2brk'){if(['brk','fernpub','tgorge'].includes(q.zone)||q.zone==='r2brk'){const P=bwStation(q);if(P)return go(P)}}
+  /* maps joined by gates and doors */
+  if(['brk','bsalt','fern','fernpub','tlow','tgorge','sjar','srp','timber'].includes(here)&&['brk','fernpub','tgorge','fern'].includes(q.zone)){const P=bwNext(q.zone);if(P)return go(P)}
+  if(q.zone==='tgorge'){/* from Rottnest: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge */
+    try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo('tgorge');if(r)return go(r,r.label)}catch(e){}
+    return toast('Walk north from Serpentine Falls through the Jarrah Forest to the Valley Bridge.',3.5)}
+  if(q.zone==='brk'||q.zone==='fernpub'){/* from anywhere else: ferry to Fremantle Station first, then the train */
+    if(here==='island')return toast('Take the ferry to Fremantle Station, then the red train to Brick Town.',3.5);
+    if(q.zone==='brk')return RAIL2.enter('brk')}
   if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
   if(!['fernpub','tgorge'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
-  if(q.zone==='tgorge'){/* walk the real way: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge (Paul, 19 Dec 2026: 'take me there พา teleport ไปหา quest monster เลย แก้เป็นเดินใน map จริง') */
-    try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo('tgorge');if(r){toast(r.label,3.2);brewChain={owner:S,from:here,t:performance.now()};return TAKEME.start({x:r.x,z:r.z,label:r.label})}}catch(e){}
-    if(!brewHopOk)return toast('Walk north from Serpentine Falls through the Jarrah Forest to the Valley Bridge.',3.5);}
-  tripEnsure(q.zone);
-  if(!TRIPS[q.zone].built)return toast('Map unavailable',3);
-  const pub=q.zone==='fernpub';
-  EDGES.hop(pub?7140:5550,pub?8:32,'',q.zone);
-  const owner=S;
-  const follow=()=>{if(owner!==S||!brewAllowed()||zoneOf(player.x)!==q.zone)return;
-    if(pub)TAKEME.start({...q,bw:false})};
-  setTimeout(follow,850);
+  toast('Walk to '+q.label+' using the map exits.',3.2)
 }
 let brewSession=null,brewRetry=0;
 const battleZones=new Set(['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub']);
