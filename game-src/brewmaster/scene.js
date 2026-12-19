@@ -617,6 +617,17 @@ function creature(k){
  root.scale.setScalar([.58,.65,.50,1.06][k]);shadow(root);
  return {root,g,k,parts,legs,mat,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
 }
+/* Paul, 19 Dec 2026: 'monster ยังยืนอยู่กับที่ ไม่เดินไปเดินมา': monsters that nobody has hit wander near their spawn point, resting between short walks. Bosses stay put. */
+function roamStep(e,dt){
+ if(e.actor||trial||practice||ended||e.hp<=0||e.engaged||e.k===3||e.ob?.boss||e.ob?.glb||!e.home)return false;
+ const r=e.rm||(e.rm={x:e.p.x,z:e.p.z,w:Math.random()*2.5,sp:.7+Math.random()*.5});
+ if(r.w>0){r.w-=dt;return false}
+ const dx=r.x-e.p.x,dz=r.z-e.p.z,d=Math.hypot(dx,dz);
+ if(d<.2){r.w=1.2+Math.random()*3.2;const a=Math.random()*6.283,rad=1.5+Math.random()*4;const nx=e.home.x+Math.cos(a)*rad,nz=e.home.z+Math.sin(a)*rad;
+  if(world.K.walk(nx,nz)){r.x=nx;r.z=nz}else{r.x=e.home.x;r.z=e.home.z}return false}
+ const st=Math.min(d,r.sp*dt),nx=e.p.x+dx/d*st,nz=e.p.z+dz/d*st;
+ if(!world.K.walk(nx,nz)){r.x=e.p.x;r.z=e.p.z;r.w=.6;return false}
+ e.p.x=nx;e.p.z=nz;fallsMap.ground(e.p);e.root.rotation.y=Math.atan2(dx,dz);return true}
 function pose(e,i,moving){
  if(e.ob?.glb)return poseBoss(e,i,moving);
  const {g,k,parts,legs}=e,w=e.wind>0?1-e.wind/e.duration:0,b=Math.sin(time*4+i);
@@ -707,7 +718,7 @@ async function reportKill(e,again){
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
   }else{popup(q,r?.reason==='not released'?'This hunting area opens soon':'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
- }catch(err){popup(q,'Not saved to your account yet','#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,true),8000)}
+ }catch(err){const dbg=(()=>{try{return localStorage.getItem('qc-gm')==='1'||/[?&]debugbattle/.test(location.search)}catch(e){return false}})();console.warn('qc_battle_kill failed',err);popup(q,'Not saved to your account yet'+(dbg?' · '+String(err?.message||err).slice(0,70):''),'#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,true),8000)}
 }
 function plannedStrike(e){
  const chain=e.ob?.combo;
@@ -1103,7 +1114,7 @@ if(ended)return;
 for(const [i,e] of foes.entries()){
  if(e.hp>0){
    if(e.engaged&&p.distanceTo(e.p)>15){e.engaged=false;clearPattern(e);e.wind=e.rush=0}
-   if(e.engaged)enemyStep(e,i,dt);else pose(e,i,false)
+   if(e.engaged)enemyStep(e,i,dt);else pose(e,i,roamStep(e,dt))
  }
  if(ended)return
 }

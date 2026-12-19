@@ -296,6 +296,7 @@
 188-daily-gift.js
 188-timbertown-look-lab.js
 188-fernfalls-look-lab.js
+188-columbus-look-lab.js
 188-serpentine-quests.js
 188-camper.js
 188-campshop.js

@@ -192,9 +192,10 @@ async function mountField(z,trial,only=false,view=false){
       const snapshot=[state.coins,...state.bag,tea,beans];
       const next=snapshot.map((v,i)=>now[i]+v-balance[i]);
       state.bag=next.slice(1,5);
-      if(next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)||
-        !Number.isInteger(state.lv)||state.lv<1||state.lv>50||!Number.isSafeInteger(state.xp)||state.xp<0||
-        !Number.isFinite(energy)||energy<0||energy>100)throw Error('Invalid battle result');
+      const why=next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)?'items '+JSON.stringify(next):
+        !Number.isInteger(state.lv)||state.lv<1||state.lv>50?'level '+state.lv:!Number.isSafeInteger(state.xp)||state.xp<0?'xp '+state.xp:
+        !Number.isFinite(energy)||energy<0||energy>100?'stamina '+energy:'';
+      if(why){try{console.warn('Invalid battle result:',why,{now,balance,snapshot});window.__lastStoreError=why}catch(e){}throw Error('Invalid battle result ('+why.split(' ')[0]+')');}
       delete state.coins;delete state.campaign.stock;
       const before={coins:S.coins,stock:S.stock,fernRun:S.fernRun,stamina:S.stamina};
 
