@@ -44,7 +44,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 036-input.js | 2984-3028 | 5 | keys, STUDIO, studioTip, studioClock, ptrs, joyId, rotDrag, joyEnd, ptrUp, rotateCam |
 | 037-interactions.js | 3029-3260 | 47 | current, buildTargets, findTarget, lastAct, camReady, toggleRide, updateActButton, doAction, startBrew, serve |
 | 038-home-interiors-furniture-and-decoratin.js | 3261-3314 | 9 | FURN, FURN_SHOPS, ROOM_W, roomOf, homeBonus, openHome, furnDraw, renderHome, homeTap |
-| 039-bag-inventory-and-outfits.js | 3315-3654 | 28 | WARD, WARD_SHOP, wardOwn, outfit, drawOutfit, kipFrames, applyOutfit, bagTab, openBag, brewAllowed |
+| 039-bag-inventory-and-outfits.js | 3315-3654 | 27 | WARD, WARD_SHOP, wardOwn, outfit, drawOutfit, kipFrames, applyOutfit, bagTab, openBag, brewAllowed |
 | 040-in-game-guide.js | 3655-3773 | 18 | GUIDE_PLACES, GUIDE_NPCS, GUIDE_ACTS, GUIDE_SYS, GUIDE_TRAVEL, GUIDE_KEYS, ZN, guideTab, openGuide, renderGuide |
 | 041-friendship-digging-and-collection-syst.js | 3774-3843 | 11 | SEASONS, seasonOf, dayLabel, FESTIVALS, festToday, calSeason, openCalendar, renderCalendar, FRIENDS, HEARTS |
 | 042-fishing-minigame.js | 3844-3889 | 9 | FISH, FISH_SPOTS, fishG, startFishing, fishTick, drawFish, endFishing, FOSSILS, BUGS, dayRng |

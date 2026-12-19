@@ -3334,7 +3334,7 @@ function kipFrames(){const o=outfit();const col=(WARD.apron[o.apron]||WARD.apron
 function applyOutfit(){if(!player.mesh)return;const nm=spriteMesh(kipFrames(),1.15,1.15);player.mesh.userData.frames=nm.userData.frames;player.mesh.userData.cur=-1;showFrame(player.mesh);nm.geometry.dispose();const bi=BB.indexOf(nm);if(bi>=0)BB.splice(bi,1);const di=DIR4.indexOf(nm);if(di>=0)DIR4.splice(di,1);}
 let bagTab='bag';
 function openBag(){if(!running||overlay)return;if(brewSession?.openJob())return;
-  if(!brewSession&&brewAllowed()&&BW01.unlocked()){brewRetry=0;brewField(zoneOf(player.x));let n=0;const t=setInterval(()=>{if(overlay||++n>40)return clearInterval(t);if(brewSession?.openJob())clearInterval(t)},250);return}
+  if(!brewSession&&brewAllowed()){brewRetry=0;brewField(zoneOf(player.x));let n=0;const t=setInterval(()=>{if(overlay||++n>40)return clearInterval(t);if(brewSession?.openJob())clearInterval(t)},250);return}
  bagTab='bag';renderBag();showOverlay('bag');}
 function brewAllowed(){
   return !VISIT&&!LIVE&&!RIDE&&!player.carry&&!transit&&running&&window.__FERN?.canTravel?.()&&
@@ -3455,7 +3455,7 @@ function brewField(z){
   if(brewSession&&(!brewSession.valid()||(brewSession.only&&battle&&z!=='fernpub')))brewSession.leave();
   if(brewSession||performance.now()<brewRetry||!brewAllowed())return;
   // Battle Journal on every map (Paul, 19 Dec 2026): outside the battle maps only the journal is mounted.
-  if(!battle){if(BW01.unlocked())mountField(z,false,true);return}
+  if(!battle){mountField(z,false,true);return}
   const trial=BW01.stage()>=4&&BW01.stage()<=6&&z==='tgorge';
   if(trial||BW01.unlocked())mountField(z,trial)
 }
