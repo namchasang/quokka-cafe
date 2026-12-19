@@ -313,7 +313,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-quadcreek.js | 32872-32932 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 32933-33109 | 24 | COZY_LIVE, COZY |
 | 188-langbtn.js | 33110-33129 | 2 | LANGBTN_LIVE |
-| 188-treesee.js | 33130-33141 | 0 |  |
-| 188-vip.js | 33142-33181 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-zz-collide-perf.js | 33182-33235 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33236-33248 | 2 | SHOT |
+| 188-login-tip.js | 33130-33159 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33160-33171 | 0 |  |
+| 188-vip.js | 33172-33211 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-zz-collide-perf.js | 33212-33265 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33266-33278 | 2 | SHOT |

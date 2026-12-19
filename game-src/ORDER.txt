@@ -306,6 +306,7 @@
 188-quadcreek.js
 188-cozy-look-lab.js
 188-langbtn.js
+188-login-tip.js
 188-treesee.js
 188-vip.js
 188-zz-collide-perf.js
