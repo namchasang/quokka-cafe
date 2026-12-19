@@ -25910,7 +25910,7 @@ if(NGFREO_LIVE)(()=>{
   function fenn(){
     if(!S.ng)S.ng={};
     const first=!S.ng.met;S.ng.met=1;
-    if(first)say([{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}],popup);
+    if(first)say([{who:'Kip',text:'Fremantle… I’m finally here.'},{who:'Kip',text:'Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty on Rottnest, all my own.'},{who:'Kip',text:'First, I need to find the way across to the island.'},{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}],popup);
     else if(gm()&&S.ng.path==='battle'&&BW01.stage()===0)BW01.log();
     else say([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}],popup);}
   NG.fenn=fenn;NG.popup=popup;
