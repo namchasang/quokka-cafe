@@ -524,7 +524,10 @@ fernInk.customProgramCacheKey=()=>'fern-ink';
 const fernEyes=new T.MeshBasicMaterial({vertexColors:true});
 // Rigid Blender joints share their buffers; hit tint and poses belong to each enemy.
 const brickAssets=new Map();
+// Wildflower visual variant: keep the registered combat, loot and quest archetype.
+let plainsEmus=0;
 const brickLooks={
+ roo:['red-kangaroo',.445],
  scuttler:['sand-scuttler',.35],emu:['scrub-emu',.52],wombat:['bush-wombat',.46],goanna:['goanna-brute',.7],
  platycrab:['platycrab',1.15],thorny_strider:['thorny-strider',.91],goanna_fiend:['goanna-fiend',1.26]
 };
@@ -552,13 +555,20 @@ function fitBrick({doc,shapes},e){
  });
  doc.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])));
  const model=nodes[doc.scenes[doc.scene||0].nodes[0]];
- const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR',...(['emu','thorny_strider'].includes(e.ob.id)?[]:['HindL','HindR'])].map(k=>model.getObjectByName(k));
+ const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR',...(!e.roo&&['emu','thorny_strider'].includes(e.ob.id)?[]:['HindL','HindR'])].map(k=>model.getObjectByName(k));
  if(!head||!back||feet.some(x=>!x))throw Error('Brick model joints missing');
- model.scale.setScalar(brickLooks[e.ob.id][1]);
+ model.scale.setScalar(brickLooks[e.roo?'roo':e.ob.id][1]);
+ if(e.roo){
+  e.name='Red Kangaroo';
+  e.ob={...e.ob,name:e.name,moves:{rush:'Bounding Kick',fan:'Roo Roar'}};
+  e.balance=model.getObjectByName('Balance');
+  e.paws=['PawL','PawR'].map(k=>model.getObjectByName(k))
+ }
  e.g.clear();e.g.add(model);e.parts={head,back,eyes:new T.Group()};e.legs=feet;e.brickModel=model
 }
 function loadBrick(e,fallback){
- const look=brickLooks[e.ob.id];
+ e.roo=world.z==='bflow'&&e.ob.id==='emu'&&plainsEmus++%2===0;
+ const look=brickLooks[e.roo?'roo':e.ob.id];
  if(!look){fallback?.();return}
  const [file]=look;
  if(!brickAssets.has(file))brickAssets.set(file,fetch(new URL('../../assets/monsters/'+file+'-v2.glb',import.meta.url),{signal})
@@ -669,6 +679,14 @@ function pose(e,i,moving){
   }
   parts.head.rotation.x-=.08;
   parts.back.scale.y=1+.024*b;
+  if(e.roo){
+   const hop=e.rush>0?Math.sin(pi*Math.min(1,e.rush/Math.max(.001,e.length))):moving?Math.max(0,Math.sin(time*9+i)):0;
+   g.position.y=.012*(1+b)+hop*(e.rush>0?.41:.21);
+   e.balance.rotation.x=-.13*hop;
+   for(const paw of e.paws)paw.rotation.x=.46*hop;
+   legs.forEach((leg,j)=>leg.rotation.x=j<2?.18*hop+.04*b:-.39*hop);
+   return
+  }
   legs.forEach((leg,j)=>leg.rotation.x=(moving||e.rush>0?.46:.025)*Math.sin(time*(e.rush>0?20:9)+(j===1||j===2?pi:0)))
  }
  if(k===0&&!trial&&parts.cap)parts.cap.scale.setScalar(1+.28*w+.026*b);
