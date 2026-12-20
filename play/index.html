@@ -15875,7 +15875,12 @@ const ISLAND_STORE=[];
   /* after the last page, start as soon as the island is built (it keeps loading while the story is read) */
   function whenReady(f){if(ready())return f();const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:89;background:#1a120c;display:grid;place-items:center;color:#fbf3e4;font:700 17px inherit';v.textContent='Kip is on his way to the island…';document.body.appendChild(v);
     (function w(){if(ready()){v.remove();f();return;}setTimeout(w,300);})();}
-  startGame=function(data){if(data)return _sg.apply(this,arguments);const self=this,args=arguments;story(()=>whenReady(()=>_sg.apply(self,args)));};
+  startGame=function(data){if(data)return _sg.apply(this,arguments);const self=this,args=arguments;
+    /* new games start at Fremantle Station: the story pages play on the first ferry to Rottnest instead (Paul, 20 Dec 2026:
+       'ย้าย prologue ไว้หลังจากที่ผู้เล่นเลือก cozy choice แล้วซื้อตั๋วนั่งเรือไป rottnest ครั้งแรก'; part 188-newgame-freo calls __STORY.open) */
+    let late=false;try{late=!!(window.__RAIL2&&__RAIL2.on)&&!/[?&#]storystart\b/.test(location.search+location.hash);}catch(e){}
+    if(late)return whenReady(()=>_sg.apply(self,args));
+    story(()=>whenReady(()=>_sg.apply(self,args)));};
   window.__STORY={open:story,PAGES};
 })();
 // ---------- Café and jetty upgrades from the Island Builder (Look Lab ?ibup, nightly feature loop 19 Nov 2026) ----------
@@ -26534,7 +26539,9 @@ if(NGFREO_LIVE)(()=>{
       if(!S.ng.lines){S.ng.lines=1;setTimeout(()=>{if(!dlgOpen())say(['Kip: Mum, Dad… I made it to Rottnest.','Kip: Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty, all my own.','Kip: Now to save enough so you can come live here too.',{who:'How to play',text:'Tourists arrive on the ferries from Fremantle, about once an hour. Walk to the counter to make what they want, then carry it to their table.'},{who:'How to play',text:'At 4pm the café closes. Explore the island, tend your garden and help the locals. Days end at 10pm.'}]);},2500);}
       if(S.track==='story_cozy')S.track=null;try{save();}catch(e){}}
     if(z==='island'&&S.ng.arr&&NG.held.length&&!dlgOpen()&&!overlay&&!transit&&(NG.ta=NG.ta||Date.now())&&Date.now()-NG.ta>(NG.kipSaid?4500:15000)){NG.hold=0;const h=NG.held.shift();_say(h[0],h[1]);}}catch(e){}},700);
-  const _hg=hubGo;hubGo=function(m,z){try{if(m==='ferry'&&z==='island'&&S&&S.ng)S.ng.ticket=1;}catch(e){}return _hg.apply(this,arguments);};
+  const _hg=hubGo;hubGo=function(m,z){try{if(m==='ferry'&&z==='island'&&S&&S.ng){S.ng.ticket=1;
+      /* the comic story pages play once, on Kip's first ferry to Rottnest, then the ferry goes (Paul, 20 Dec 2026) */
+      if(!S.ng.story&&window.__STORY&&!/[?&#]noprologue\b/.test(location.search+location.hash)){S.ng.story=1;try{save();}catch(e){}const self=this,args=arguments;__STORY.open(()=>_hg.apply(self,args));return;}}}catch(e){}return _hg.apply(this,arguments);};
 })();
 // ---------- Quokka Farm: the garden as its own sub-map (Look Lab ?farm; Paul, 12 Dec 2026) ----------
 // 'อยากเพิ่ม sub map ใน rottnest map เป็นแปลงผักที่สามารถปลูกพืชได้ วิธีเข้าคือเดินไปที่ hut ที่มีแปลงผักใน map แล้วกดเข้า จากนั้นก็จะเข้ามา

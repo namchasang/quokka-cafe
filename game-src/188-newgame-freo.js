@@ -80,5 +80,7 @@ if(NGFREO_LIVE)(()=>{
       if(!S.ng.lines){S.ng.lines=1;setTimeout(()=>{if(!dlgOpen())say(['Kip: Mum, Dad… I made it to Rottnest.','Kip: Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty, all my own.','Kip: Now to save enough so you can come live here too.',{who:'How to play',text:'Tourists arrive on the ferries from Fremantle, about once an hour. Walk to the counter to make what they want, then carry it to their table.'},{who:'How to play',text:'At 4pm the café closes. Explore the island, tend your garden and help the locals. Days end at 10pm.'}]);},2500);}
       if(S.track==='story_cozy')S.track=null;try{save();}catch(e){}}
     if(z==='island'&&S.ng.arr&&NG.held.length&&!dlgOpen()&&!overlay&&!transit&&(NG.ta=NG.ta||Date.now())&&Date.now()-NG.ta>(NG.kipSaid?4500:15000)){NG.hold=0;const h=NG.held.shift();_say(h[0],h[1]);}}catch(e){}},700);
-  const _hg=hubGo;hubGo=function(m,z){try{if(m==='ferry'&&z==='island'&&S&&S.ng)S.ng.ticket=1;}catch(e){}return _hg.apply(this,arguments);};
+  const _hg=hubGo;hubGo=function(m,z){try{if(m==='ferry'&&z==='island'&&S&&S.ng){S.ng.ticket=1;
+      /* the comic story pages play once, on Kip's first ferry to Rottnest, then the ferry goes (Paul, 20 Dec 2026) */
+      if(!S.ng.story&&window.__STORY&&!/[?&#]noprologue\b/.test(location.search+location.hash)){S.ng.story=1;try{save();}catch(e){}const self=this,args=arguments;__STORY.open(()=>_hg.apply(self,args));return;}}}catch(e){}return _hg.apply(this,arguments);};
 })();

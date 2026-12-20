@@ -39,6 +39,11 @@
   /* after the last page, start as soon as the island is built (it keeps loading while the story is read) */
   function whenReady(f){if(ready())return f();const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:89;background:#1a120c;display:grid;place-items:center;color:#fbf3e4;font:700 17px inherit';v.textContent='Kip is on his way to the island…';document.body.appendChild(v);
     (function w(){if(ready()){v.remove();f();return;}setTimeout(w,300);})();}
-  startGame=function(data){if(data)return _sg.apply(this,arguments);const self=this,args=arguments;story(()=>whenReady(()=>_sg.apply(self,args)));};
+  startGame=function(data){if(data)return _sg.apply(this,arguments);const self=this,args=arguments;
+    /* new games start at Fremantle Station: the story pages play on the first ferry to Rottnest instead (Paul, 20 Dec 2026:
+       'ย้าย prologue ไว้หลังจากที่ผู้เล่นเลือก cozy choice แล้วซื้อตั๋วนั่งเรือไป rottnest ครั้งแรก'; part 188-newgame-freo calls __STORY.open) */
+    let late=false;try{late=!!(window.__RAIL2&&__RAIL2.on)&&!/[?&#]storystart\b/.test(location.search+location.hash);}catch(e){}
+    if(late)return whenReady(()=>_sg.apply(self,args));
+    story(()=>whenReady(()=>_sg.apply(self,args)));};
   window.__STORY={open:story,PAGES};
 })();
