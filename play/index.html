@@ -32401,7 +32401,7 @@ FERN.authorize=async function(user,gm){
       for(let i=0;i<n*.4;i++){const a=r()*6.3;spots.push([POOL.x+Math.cos(a)*POOL.rx*(1.08+r()*.25),POOL.z+Math.sin(a)*POOL.rz*(1.08+r()*.25),.5+r()*.8]);}
       for(let i=0;i<n*.4;i++){const x=-46+r()*92;spots.push([x,zc(x)+1.2+r()*2.4,.5+r()*1]);}
       const ok=spots.filter(([x,z])=>!PATHS.some(Pp=>segD(x,z,Pp)<1.3)&&!(Math.abs(x-PUB.x)<9&&z>-8&&z<11)&&Math.hypot(x-ARR[0],z-ARR[1])>3&&Math.abs(z-BRIDGE.z)>2.2&&Math.hypot(x-HOME[0],z-HOME[1])>4.5);
-      if(FERNROCK){rocks2(R,ok.map(([x,z,s])=>{const sy=s*(.6+r()*.25);return{x,z,y:C.gH(x,z)+sy*.3,sx:s*(1+r()*.4),sy,sz:s*(.9+r()*.35),ry:r()*6.3};}));ok.forEach(([x,z,s])=>{if(s>.6)C.solids&&C.solids.push([x-s*.7,z-s*.7,x+s*.7,z+s*.7]);});}else{
+      if(NOROCK){}else if(FERNROCK){rocks2(R,ok.map(([x,z,s])=>{const sy=s*(.6+r()*.25);return{x,z,y:C.gH(x,z)+sy*.3,sx:s*(1+r()*.4),sy,sz:s*(.9+r()*.35),ry:r()*6.3};}));ok.forEach(([x,z,s])=>{if(s>.6)C.solids&&C.solids.push([x-s*.7,z-s*.7,x+s*.7,z+s*.7]);});}else{
       const rg=new THREE.DodecahedronGeometry(1,0),mg=new THREE.SphereGeometry(1,7,5,0,Math.PI*2,0,Math.PI*.42);
       const RM=new THREE.InstancedMesh(rg,new THREE.MeshLambertMaterial({color:'#8d8b80',flatShading:true}),ok.length),MM=new THREE.InstancedMesh(mg,new THREE.MeshLambertMaterial({color:'#4c7330',flatShading:true}),ok.length);
       const M4=new THREE.Matrix4(),Qt=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),Sc=new THREE.Vector3();
@@ -32489,7 +32489,7 @@ FERN.authorize=async function(user,gm){
      (remembered qc-fernrock). Rounded weathered granite like the Serpentine falls: a few noise-shaped boulder shapes (icosahedron detail 3, smooth
      shading) with the colour baked into the vertices (grey-brown granite, darker cracks, pale lichen, moss on the tops that face the sky), one
      instanced mesh per shape. Used for the cliff stacks, the pool rocks and the Fern Falls 2 boulders. */
-  const FERNROCK=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernrock\b/.test(q))localStorage.removeItem('qc-fernrock');else if(/[?&#]fernrock\b/.test(q))localStorage.setItem('qc-fernrock','1');return localStorage.getItem('qc-fernrock')==='1'||FERN2;}catch(e){return FERN2;}})();FERN.rock2=FERNROCK;
+  const FERNROCK=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernrock\b/.test(q))localStorage.removeItem('qc-fernrock');else if(/[?&#]fernrock\b/.test(q))localStorage.setItem('qc-fernrock','1');return localStorage.getItem('qc-fernrock')==='1';}catch(e){return false;}})();FERN.rock2=FERNROCK;
   let RSH=null;function rockShapes(){if(RSH)return RSH;RSH=[];
     const h3=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
     const vn=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);let o=0;
@@ -32516,7 +32516,9 @@ FERN.authorize=async function(user,gm){
       L.forEach((r,i)=>{e.set((r.rx||0)*.4,r.ry||(i*2.1),0);q.setFromEuler(e);M4.compose(new THREE.Vector3(r.x,r.y,r.z),q,new THREE.Vector3(r.sx,r.sy,r.sz));m.setMatrixAt(i,M4);
         col.setRGB(1,1,1).offsetHSL(0,0,((i*29)%9-4)*.012);m.setColorAt(i,col);});
       m.castShadow=true;m.receiveShadow=true;m.__pxSkip=1;m.__islKeep=1;R.add(m);});}
-  function rocks(R,list){if(FERNROCK)return rocks2(R,list.map(r=>Object.assign({},r,{sy:r.sy*1.15,y:r.y+r.sy*.05})));const geo=new THREE.DodecahedronGeometry(1,0),n=list.length,a=new THREE.InstancedMesh(geo,rockMat,n),b=new THREE.InstancedMesh(geo,mossMat,n),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+  /* no rocks in Fern Falls for now (Paul, 20 Dec 2026: 'ก้อนหินใหม่ก็ไม่สวย เอาออกไปก่อน'); ?fernrocks = old angular rocks, with ?fernrock the rounded ones */
+  const NOROCK=!/[?&#]fernrocks?\b/.test(location.search+location.hash);FERN.norock=NOROCK;
+  function rocks(R,list){if(NOROCK)return;if(FERNROCK)return rocks2(R,list.map(r=>Object.assign({},r,{sy:r.sy*1.15,y:r.y+r.sy*.05})));const geo=new THREE.DodecahedronGeometry(1,0),n=list.length,a=new THREE.InstancedMesh(geo,rockMat,n),b=new THREE.InstancedMesh(geo,mossMat,n),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
     list.forEach((r,i)=>{e.set(r.rx||0,r.ry||0,0);q.setFromEuler(e);M4.compose(new THREE.Vector3(r.x,r.y,r.z),q,new THREE.Vector3(r.sx,r.sy,r.sz));a.setMatrixAt(i,M4);col.setHSL(.08,.04,.5+((i*29)%9)*.025);a.setColorAt(i,col);
       M4.compose(new THREE.Vector3(r.x,r.y+r.sy*.72,r.z),q,new THREE.Vector3(r.sx*.86,r.sy*.32,r.sz*.86));b.setMatrixAt(i,M4);});
     [a,b].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.__pxSkip=1;m.__islKeep=1;R.add(m);});}
