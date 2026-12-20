@@ -297,7 +297,7 @@ function create(o){o=o||{};const GAMMA=!!o.gammaOut;let Q=QL[o.quality]||QL.high
       for(let j=0;j<3;j++)for(let i=0;i<4;i++){const y=.53+j*.5,z=-.55+i*.42;b.cyl(.1,.14,'#c8603a',sx,y,z,0,0,0);b.s(.1,LEAF[(i+j)%4],sx,y+.18,z,1,.8,1,.4);if((i+j)%2)b.s(.03,['#e8504a','#f2d040','#fff6e8'][(i+j)%3],sx+.04,y+.25,z+.05,1,1,1,.4);}}
     /* tools on the front wall */b.cyl(.025,1.1,'#8a5a2e',w/2-.35,.15,d/2+.06,0,.08,0);b.box(.22,.2,.03,'#7a7e84',w/2-.35,.2,d/2+.07,0,0);b.cyl(.025,1.0,'#8a5a2e',w/2-.6,.2,d/2+.06,0,-.06,0);b.box(.3,.04,.05,'#7a7e84',w/2-.62,1.2,d/2+.07,0,0);
     b.box(.7,.45,.05,'#e9cf9a',-.1,h-.28,d/2+.07,0,0);
-    if(p.home&&p.porch){/* porch: a timber deck with a step; a verandah adds posts, a little lean-to roof and rails */const pd=1.5,pw=w*.9;
+    if(p.home&&p.porch){/* porch: a timber deck with a step; a verandah adds posts, a little lean-to roof and rails */const pd=1.05,pw=w*.9;
       for(let i=0;i<Math.round(pw/.2);i++)b.box(.19,.12,pd,['#b88a52','#a8743f','#c4955c'][i%3],-pw/2+.1+i*pw/Math.round(pw/.2),.06,d/2+pd/2+.02,0,0);b.box(1.2,.06,.4,'#a8743f',-.1,.03,d/2+pd+.2,0,0);
       if(p.porch==='verandah'){const pc=p.porchCol||'#f2ead8';[-pw/2+.08,pw/2-.08].forEach(x=>{b.box(.1,h*.92,.1,pc,x,h*.46,d/2+pd-.06,0,0);b.box(.1,h*.92,.1,pc,x,h*.46,d/2+.1,0,0);});
         b.box(pw+.3,.06,pd+.3,p.roof||rc,0,h*.92+.05,d/2+pd/2,0,0,.18,0);b.box(pw+.1,.08,.08,pc,0,h*.92-.02,d/2+pd-.06,0,0);
