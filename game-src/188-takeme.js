@@ -42,7 +42,7 @@ if(TAKEME.on){
     const p=plan(q.x,q.z);TAKEME.cap=400000;
     if(q.combat&&(!p||!p.length))TAKEME.nextCombat=performance.now()+4000;
     if(!p||!p.length){
-      if(!q.combat)toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
+      if(!q.combat)toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.zone=zoneOf(player.x);TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};
@@ -52,6 +52,8 @@ if(TAKEME.on){
   const _up=updatePlayer;updatePlayer=function(dt){
     if(TAKEME.path){const user=joyId!==null||['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k));
       if(user||overlay||!running){stop();return _up(dt);}
+      /* Paul, 20 Dec 2026: after a gate or ride the old map's path pulled Kip along the new map's edge; a new map = a new plan (the Adventurer chain asks again) */
+      if(transit||zoneOf(player.x)!==TAKEME.zone){stop();return _up(dt);}
       const P=TAKEME.path;let w=P[TAKEME.i];while(w&&Math.hypot(w[0]-player.x,w[1]-player.z)<.45){TAKEME.i++;w=P[TAKEME.i];}
       if(!w){stop();popText('Here!',{x:player.x,y:2,z:player.z});return _up(dt);}
       let dx=w[0]-player.x,dz=w[1]-player.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
