@@ -26418,6 +26418,40 @@ if(BWQ_LIVE)(()=>{
       if(t){const old=t.act;t.act=()=>{if(!(S.brick&&S.brick.vest))return old();BW01.log();};}}}catch(e){}return T;};
   window.__BWQUEST={stage,mine,ADVLV,HUNTS};
 })();
+// ---------- Answer buttons in the talk box (Paul, 20 Dec 2026: 'ให้เลือกตอบเป็นปุ่มคำตอบ แบบไหน ขอดู') ----------
+// Look Lab `?dlgchoice` (remembered qc-dlgchoice, `?nodlgchoice` clears), DLGCHOICE_LIVE=false, window.__DLGCHOICE.
+// A say() line may carry `choices:[{icon,label,sub,disabled,act}]`: the line shows with answer buttons under its text inside the
+// same talk box; tapping the box or Space does not move on, only a button (or keys 1-9). Used by Stationmaster Fenn's
+// 'Where to today?' (part 188-newgame-freo) instead of the separate 'Two ways to start' window while the lab is on.
+const DLGCHOICE_LIVE=false;
+(function(){
+  const DC=window.__DLGCHOICE={pending:null};
+  let lab=false;try{const q=location.search;if(/[?&]nodlgchoice/.test(q))localStorage.removeItem('qc-dlgchoice');else if(/[?&]dlgchoice/.test(q))localStorage.setItem('qc-dlgchoice','1');lab=localStorage.getItem('qc-dlgchoice')==='1';}catch(e){}
+  DC.on=DLGCHOICE_LIVE||lab;
+  const st=document.createElement('style');st.textContent=
+    '#dlgCh{display:flex;flex-direction:column;gap:8px;margin-top:12px}'
+   +'#dlgCh button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:14px;cursor:pointer;'
+   +'background:linear-gradient(#fffdf6,#f6e7c6);border:2px solid #c08a52;box-shadow:inset 0 0 0 2px #fffaf0,0 3px 0 #8a5a2e;color:#3d2717;font:600 15px var(--ui,inherit);transition:transform .08s}'
+   +'#dlgCh button:hover,#dlgCh button:focus-visible{background:linear-gradient(#fff6d8,#ffe2a0);border-color:#e0903a}'
+   +'#dlgCh button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #fffaf0,0 1px 0 #8a5a2e}'
+   +'#dlgCh button[disabled]{opacity:.55;cursor:default;filter:grayscale(.4)}'
+   +'#dlgCh .ic{font-size:22px;text-align:center}#dlgCh .lb{display:block;font-weight:700;font-size:15px;line-height:1.2}'
+   +'#dlgCh small{display:block;font-weight:400;font-size:12px;opacity:.78;margin-top:2px;line-height:1.25}'
+   +'#dlgCh .k{width:22px;height:22px;border-radius:50%;background:#c08a52;color:#fffaf0;font:700 12px/22px var(--ui,inherit);text-align:center}'
+   +'#dlg.hasCh{cursor:default!important}#dlg.hasCh .more{display:none!important}body.dlgChoosing #act,body.dlgChoosing #h2act{visibility:hidden!important}';
+  document.head.appendChild(st);
+  function box(){let b=document.getElementById('dlgCh');if(!b){b=document.createElement('div');b.id='dlgCh';ui.dlg.appendChild(b);}return b;}
+  function clear(){DC.pending=null;const b=document.getElementById('dlgCh');if(b)b.remove();ui.dlg.classList.remove('hasCh');document.body.classList.remove('dlgChoosing');}
+  function pick(i){const p=DC.pending;if(!p)return;const c=p[i];if(!c||c.disabled)return;clear();dlgQ=[];const d=dlgDone;dlgDone=null;ui.dlg.hidden=true;try{c.act&&c.act();}catch(e){console.warn(e);}void d;}
+  DC.pick=pick;
+  const _nl=nextLine;nextLine=function(){if(DC.pending)return;/* only a button moves on */
+    const l=dlgQ[0];_nl.apply(this,arguments);
+    if(l&&l.choices&&!ui.dlg.hidden){DC.pending=l.choices;const b=box();ui.dlg.classList.add('hasCh');document.body.classList.add('dlgChoosing');
+      b.innerHTML=l.choices.map((c,i)=>'<button type="button" data-i="'+i+'"'+(c.disabled?' disabled':'')+'><span class="ic">'+(c.icon||'')+'</span><span><span class="lb">'+c.label+'</span>'+(c.sub?'<small>'+c.sub+'</small>':'')+'</span><span class="k">'+(i+1)+'</span></button>').join('');
+      b.querySelectorAll('button').forEach(x=>{x.addEventListener('pointerdown',e=>{e.stopPropagation();});x.onclick=e=>{e.stopPropagation();pick(+x.dataset.i);};});}};
+  const _say=say;say=function(){clear();return _say.apply(this,arguments);};
+  addEventListener('keydown',e=>{if(!DC.pending||ui.dlg.hidden)return;const n=parseInt(e.key,10);if(n>=1&&n<=DC.pending.length){e.preventDefault();e.stopPropagation();pick(n-1);}else if(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E'){e.preventDefault();e.stopPropagation();}},true);
+})();
 // ---------- New game starts at Fremantle Station (WO-1, Paul 19 Dec 2026, option ก) ----------
 // Every NEW game (all players): after the three comic pages (part 188-prologue-newgame) Kip is put on Fremantle Station's forecourt,
 // Stationmaster Fenn talks to him and a popup shows the two ways: Adventurer (battle; real for GM accounts, 'coming soon' for everyone
@@ -26447,17 +26481,23 @@ if(NGFREO_LIVE)(()=>{
     try{save();}catch(e){}
     if(p==='battle'){let st=false;try{st=BW01.stage()===0&&BW01.fennStart();}catch(e){}if(!st){try{BW01.log();}catch(e){}}return;}
     if(S.ng&&!S.ng.cards){S.ng.cards=1;try{openQuest('main',true);}catch(e){}}}
+  /* the two-ways choice as answer buttons in the talk box (part 188-dlgchoice, Look Lab ?dlgchoice) or the old window */
+  function sayPick(lines){const DC=window.__DLGCHOICE;if(!(DC&&DC.on))return say(lines,popup);const g=gm(),L=lines.slice(),last=Object.assign({},L.pop());
+    last.choices=[{icon:'⚔️',label:'Adventurer · battle',sub:g?'Ride the red train to Brick Town and fight your way to the Adventurer Pub.':(window.__FERN&&__FERN.live?'Sign in with Google (Account in the menu) to play the battle line.':'Coming soon: the adventurers’ guild opens soon.'),disabled:!g,act:()=>choose('battle')},
+      {icon:'☕',label:'Cozy · Kip’s café',sub:'Buy a ferry ticket at the ticket room and sail to Rottnest.',act:()=>choose('cozy')}];
+    L.push(last);say(L);}
+  NG.sayPick=sayPick;
   function fenn(){
     if(!S.ng)S.ng={};
     const first=!S.ng.met;S.ng.met=1;
-    if(first)say([{who:'Kip',text:'Fremantle… I’m finally here.'},{who:'Kip',text:'Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty on Rottnest, all my own.'},{who:'Kip',text:'First, I need to find the way across to the island.'},{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}],popup);
+    if(first)sayPick([{who:'Kip',text:'Fremantle… I’m finally here.'},{who:'Kip',text:'Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty on Rottnest, all my own.'},{who:'Kip',text:'First, I need to find the way across to the island.'},{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}]);
     else if(gm()&&S.ng.path==='battle'&&BW01.stage()===0){if(!BW01.fennStart())BW01.log();}
-    else say([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}],popup);}
+    else sayPick([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}]);}
   /* Fenn can be talked to by everyone, any time (Paul, 20 Dec 2026: 'คุยกับ fenn ไม่ได้': the tap point used to exist only on a new game (non-GM) or at BW01 stage 0 (GM)) */
   function fennAny(){try{if(S.ng)return fenn();}catch(e){}
     /* every talk with Fenn ends at the two-ways window while the Adventurer path has not started */
     let pick=true;try{pick=!(typeof BW01!=='undefined'&&BW01.stage()>0);}catch(e){}
-    say([{who:'Stationmaster Fenn',text:'G’day, Kip! Trains, ferries… it all starts here at Fremantle Station.'},{who:'Stationmaster Fenn',text:pick?'Where to today? The cozy way home to your café, or the adventurer’s road?':'The red train to Brick Town leaves from Platform 2, over the footbridge. Ferry tickets to Rottnest are at the ticket room, left end of Platform 1.'}],pick?popup:undefined);}
+    (pick?sayPick:say)([{who:'Stationmaster Fenn',text:'G’day, Kip! Trains, ferries… it all starts here at Fremantle Station.'},{who:'Stationmaster Fenn',text:pick?'Where to today? The cozy way home to your café, or the adventurer’s road?':'The red train to Brick Town leaves from Platform 2, over the footbridge. Ferry tickets to Rottnest are at the ticket room, left end of Platform 1.'}]);}
   NG.fenn=fenn;NG.popup=popup;NG.fennAny=fennAny;
   /* new game: swallow the café opening lines, go to the station, talk to Fenn */
   const _say=say;NG.held=[];say=function(lines,done){try{/* new game: Rottnest's own welcome lines (chapter intro, café how-to...) wait until Kip first lands on the island (Paul, 19 Dec 2026) */const kipL=Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:'');if(kipL&&S&&S.ng&&S.ng.arr)NG.kipSaid=1;if(NG.hold&&!NG.kipSaid&&running&&zoneOf(player.x)==='island'&&!kipL){NG.held.push([lines,done]);return;}}catch(e){}try{if(NG.swallow&&Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:(lines[0]&&lines[0].text)||'')){NG.swallow=0;return;}}catch(e){}return _say.apply(this,arguments);};

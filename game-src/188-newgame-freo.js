@@ -27,17 +27,23 @@ if(NGFREO_LIVE)(()=>{
     try{save();}catch(e){}
     if(p==='battle'){let st=false;try{st=BW01.stage()===0&&BW01.fennStart();}catch(e){}if(!st){try{BW01.log();}catch(e){}}return;}
     if(S.ng&&!S.ng.cards){S.ng.cards=1;try{openQuest('main',true);}catch(e){}}}
+  /* the two-ways choice as answer buttons in the talk box (part 188-dlgchoice, Look Lab ?dlgchoice) or the old window */
+  function sayPick(lines){const DC=window.__DLGCHOICE;if(!(DC&&DC.on))return say(lines,popup);const g=gm(),L=lines.slice(),last=Object.assign({},L.pop());
+    last.choices=[{icon:'⚔️',label:'Adventurer · battle',sub:g?'Ride the red train to Brick Town and fight your way to the Adventurer Pub.':(window.__FERN&&__FERN.live?'Sign in with Google (Account in the menu) to play the battle line.':'Coming soon: the adventurers’ guild opens soon.'),disabled:!g,act:()=>choose('battle')},
+      {icon:'☕',label:'Cozy · Kip’s café',sub:'Buy a ferry ticket at the ticket room and sail to Rottnest.',act:()=>choose('cozy')}];
+    L.push(last);say(L);}
+  NG.sayPick=sayPick;
   function fenn(){
     if(!S.ng)S.ng={};
     const first=!S.ng.met;S.ng.met=1;
-    if(first)say([{who:'Kip',text:'Fremantle… I’m finally here.'},{who:'Kip',text:'Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty on Rottnest, all my own.'},{who:'Kip',text:'First, I need to find the way across to the island.'},{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}],popup);
+    if(first)sayPick([{who:'Kip',text:'Fremantle… I’m finally here.'},{who:'Kip',text:'Uni’s done, and the dream I’ve had since I was little starts today: a café by the jetty on Rottnest, all my own.'},{who:'Kip',text:'First, I need to find the way across to the island.'},{who:'Stationmaster Fenn',text:'Welcome to Fremantle Station! Trains, ferries… it all starts here.'},{who:'Stationmaster Fenn',text:gm()?'Want to try the adventurer’s road, or the quiet café life on Rottnest?':'The adventurers’ guild opens soon. For now, the ticket room on Platform 1 sells ferry tickets to Rottnest Island.'}]);
     else if(gm()&&S.ng.path==='battle'&&BW01.stage()===0){if(!BW01.fennStart())BW01.log();}
-    else say([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}],popup);}
+    else sayPick([{who:'Stationmaster Fenn',text:gm()?'Changed your mind? Pick a road.':'The adventurers’ guild opens soon. The ticket room is at the left end of Platform 1.'}]);}
   /* Fenn can be talked to by everyone, any time (Paul, 20 Dec 2026: 'คุยกับ fenn ไม่ได้': the tap point used to exist only on a new game (non-GM) or at BW01 stage 0 (GM)) */
   function fennAny(){try{if(S.ng)return fenn();}catch(e){}
     /* every talk with Fenn ends at the two-ways window while the Adventurer path has not started */
     let pick=true;try{pick=!(typeof BW01!=='undefined'&&BW01.stage()>0);}catch(e){}
-    say([{who:'Stationmaster Fenn',text:'G’day, Kip! Trains, ferries… it all starts here at Fremantle Station.'},{who:'Stationmaster Fenn',text:pick?'Where to today? The cozy way home to your café, or the adventurer’s road?':'The red train to Brick Town leaves from Platform 2, over the footbridge. Ferry tickets to Rottnest are at the ticket room, left end of Platform 1.'}],pick?popup:undefined);}
+    (pick?sayPick:say)([{who:'Stationmaster Fenn',text:'G’day, Kip! Trains, ferries… it all starts here at Fremantle Station.'},{who:'Stationmaster Fenn',text:pick?'Where to today? The cozy way home to your café, or the adventurer’s road?':'The red train to Brick Town leaves from Platform 2, over the footbridge. Ferry tickets to Rottnest are at the ticket room, left end of Platform 1.'}]);}
   NG.fenn=fenn;NG.popup=popup;NG.fennAny=fennAny;
   /* new game: swallow the café opening lines, go to the station, talk to Fenn */
   const _say=say;NG.held=[];say=function(lines,done){try{/* new game: Rottnest's own welcome lines (chapter intro, café how-to...) wait until Kip first lands on the island (Paul, 19 Dec 2026) */const kipL=Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:'');if(kipL&&S&&S.ng&&S.ng.arr)NG.kipSaid=1;if(NG.hold&&!NG.kipSaid&&running&&zoneOf(player.x)==='island'&&!kipL){NG.held.push([lines,done]);return;}}catch(e){}try{if(NG.swallow&&Array.isArray(lines)&&lines.length&&/^Kip: Mum, Dad/.test(typeof lines[0]==='string'?lines[0]:(lines[0]&&lines[0].text)||'')){NG.swallow=0;return;}}catch(e){}return _say.apply(this,arguments);};
