@@ -795,8 +795,8 @@ async function reportKill(e,again){
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
   }else if(r?.reason==='pace'&&(paceTry[args.p_kill_id]=(paceTry[args.p_kill_id]||0)+1)<=3){setTimeout(()=>reportKill(e,args),1700+Math.random()*1700)/* two kills inside the server's 1.5 s gap (area skill, one-shot chain): send it again a little later, same id */
-  }else{popup(q,r?.reason==='not released'?'This hunting area opens soon':'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
- }catch(err){const dbg=(()=>{try{return localStorage.getItem('qc-gm')==='1'||/[?&]debugbattle/.test(location.search)}catch(e){return false}})();console.warn('qc_battle_kill failed',err);popup(q,'Not saved to your account yet'+(dbg?' · '+String(err?.message||err).slice(0,70):''),'#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,args),8000)}
+  }else{if(r?.reason==='not released')popup(q,'This hunting area opens soon','#d9d9d9');/* Paul 20 Dec 2026: no 'Reward not saved yet' text */globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
+ }catch(err){const dbg=(()=>{try{return localStorage.getItem('qc-gm')==='1'||/[?&]debugbattle/.test(location.search)}catch(e){return false}})();console.warn('qc_battle_kill failed',err);if(dbg)popup(q,'Not saved to your account yet · '+String(err?.message||err).slice(0,70),'#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,args),8000)}
 }
 function plannedStrike(e){
  const chain=e.ob?.combo;

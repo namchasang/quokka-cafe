@@ -318,10 +318,11 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-quadcreek.js | 33330-33390 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 33391-33567 | 24 | COZY_LIVE, COZY |
 | 188-hudwood-look-lab.js | 33568-33617 | 6 | HUDWOOD_PLAYERS |
-| 188-langbtn.js | 33618-33637 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33638-33667 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33668-33679 | 0 |  |
-| 188-vip.js | 33680-33719 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-perfhud.js | 33720-33740 | 2 | PERF |
-| 188-zz-collide-perf.js | 33741-33794 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33795-33807 | 2 | SHOT |
+| 188-ringwood-look-lab.js | 33618-33684 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 33685-33704 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33705-33734 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33735-33746 | 0 |  |
+| 188-vip.js | 33747-33786 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-perfhud.js | 33787-33807 | 2 | PERF |
+| 188-zz-collide-perf.js | 33808-33861 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33862-33874 | 2 | SHOT |
