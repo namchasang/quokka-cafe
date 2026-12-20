@@ -60,5 +60,9 @@ const CARDREVEAL=(function(){const q=location.search+location.hash;
     try{const AC=new (window.AudioContext||window.webkitAudioContext)(),t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.07,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.6);o.connect(g);g.connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.7);});setTimeout(()=>AC.close(),1500);}catch(e){}
     let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.remove('in');setTimeout(()=>d.remove(),400);};
     d.addEventListener('pointerdown',e=>{e.stopPropagation();close();});setTimeout(close,6000);return true;}catch(e){console.warn('cardfx',e);return false;}};
+  /* ?cardfxdemo: show a few sample reveals once the game runs (preview for Paul; tap to see the next) */
+  if(/[?&#]cardfxdemo\b/.test(q)){const L=[['platycrab',{card_lv:3,card_up:1}],['honeybee',{card_lv:1}],['goanna',{card_lv:2}],['kip_brewmaster',{card_lv:2}]];let i=0;
+    const nx=()=>{if(i>=L.length)return;const c=L[i++];R.show(c[0],'',c[1]);const d=document.getElementById('crfx');if(d)d.addEventListener('pointerdown',()=>setTimeout(nx,500));};
+    (function w(){try{if(typeof running!=='undefined'&&running)return setTimeout(nx,2500);}catch(e){}setTimeout(w,1000);})();}
   return R;})();
 window.__CARDREVEAL=CARDREVEAL;
