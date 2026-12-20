@@ -5,7 +5,7 @@
 // Album bonus: each different card owned gives +0.5% attack and +0.5% max HP, <= +10% each. The Brewmaster's own character card is always on.
 // scene.js reads __CARDS.bonus() (fractions: atk hp regen heal speed cdr taken cost) in combatStats, max, regen, value(3), pace, incoming, skill cost.
 // Lives as the 'Cards' tab of the Battle Journal (after Inventory); the journal itself is GM-only for now. Bonuses count for GM or ?cards until Paul says 'ขึ้นเกมได้' (CARDS_PLAYERS). ?nocards = off. Not for sale, not tradeable (no gems, no Flint).
-var CARDS_PLAYERS=false;
+var CARDS_PLAYERS=true;
 const CARDS={on:!/[?&#]nocards\b/.test(location.search+location.hash)};
 window.__CARDS=CARDS;
 if(CARDS.on)(()=>{try{
