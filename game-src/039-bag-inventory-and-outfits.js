@@ -33,6 +33,8 @@ function brewAllowed(view){
 const BW01={
   stage:()=>S.bw01?.stage??0,
   unlocked:()=>S.bw01?.stage===9,
+  /* Fenn starts the Adventurer path himself (Paul, 20 Dec 2026: 'ปุ่มนายสถานียังอยู่ แก้เควสให้คุยกับ NPC Fenn') */
+  fennStart(){if(!this.step(0,1))return false;say([{who:'Stationmaster Fenn',text:'อยากเป็นนักผจญภัยใช่ไหม? Moss ที่ Adventurer Pub สอนชงกาแฟกับฝึกสู้ แถมยังดูแลคาเฟ่ได้เหมือนเดิม'},{who:'Stationmaster Fenn',text:'ขึ้นรถไฟสายสีแดงที่ชานชาลา 2 ไป Brick Town พอถึงแล้วออกจากสถานีไปคุยกับ Ted นายสถานีในเมือง ดูเส้นทางได้ในหน้าเควสเสมอ'}]);return true;},
   step(from,to){
     if(!brewAllowed()||this.stage()!==from||to!==from+1)return false;
     const before=S.bw01;
@@ -62,9 +64,9 @@ const BW01={
       const b=document.getElementById('go-bw01');if(b)b.textContent='เลือก';
     };
     const talk=(who,text)=>say([{who,text}]);
-    if(!n&&z!=='r2fre')return row('Fremantle Station','ไปพบนายสถานีเพื่อเลือกเส้นทางนักผจญภัย',()=>RAIL2.enter('fre'));
-    if(!n)return row('คุยกับนายสถานี · เลือก Adventurer','เรียนชงกาแฟกับ Moss และฝึกสู้ โดยยังดูแลคาเฟ่ได้',()=>{
-      if(this.step(0,1))talk('นายสถานี Fremantle','ไป Brick Town ใช่ไหม? ขึ้นรถไฟสายสีแดงที่ชานชาลา 2 พอถึงแล้วออกจากสถานีไปคุยกับ Ted นายสถานีในเมือง ดูเส้นทางได้ในหน้าเควสเสมอ')
+    if(!n&&z!=='r2fre')return row('Fremantle Station','ไปคุยกับ Fenn นายสถานีเพื่อเลือกเส้นทางนักผจญภัย',()=>RAIL2.enter('fre'));
+    if(!n)return row('คุยกับ Fenn นายสถานี · เลือก Adventurer','เรียนชงกาแฟกับ Moss และฝึกสู้ โดยยังดูแลคาเฟ่ได้',()=>{
+      this.fennStart();
     });
     if(n===1){
       if(z!=='r2fre')return row('กลับไป Fremantle Station','ต้องขึ้นรถไฟจากชานชาลา 2',()=>RAIL2.enter('fre'));
@@ -109,7 +111,7 @@ function brewHunt(){return {zone:'tgorge',x:5550,z:32,label:'Valley Bridge · Th
 function brewGoal(){
   const n=BW01.stage();
   if(n>=9||!brewAllowed())return null;
-  if(!n)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle Station',bw:true};
+  if(!n)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle Station · Fenn',bw:true};
   if(n===1)return {zone:'r2fre',x:2127,z:4.2,label:'Fremantle → Brick Town',bw:true};
   if(n===2){let t=[1942.4,-21.4];try{const N=window.__BRICKQ.NPC.ted;t=N.x!=null?[N.x,N.z]:N.where();}catch(e){}return {zone:'brk',x:t[0],z:t[1],label:'Brick Town · Ted',bw:true};}
   if(n>=4&&n<=6)return {...brewHunt(),...brewSession?.objective?.()};

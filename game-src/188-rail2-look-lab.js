@@ -210,7 +210,7 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* tap points: board, wait, stairs between platforms, the gate out */
     K.targets=TT=>{for(let i=TT.length-1;i>=0;i--)if(/^Tour van|^Ask the guide/.test(TT[i].label||''))TT.splice(i,1);
       if(brewAllowed()&&k==='fre'&&BW01.stage()===0)
-        TT.push({x:CX+2,z:4.2,r:2.8,label:'Adventurer · นายสถานี Fremantle',act:()=>BW01.log()});
+        TT.push({x:CX+2,z:4.2,r:2.8,label:'Talk to Stationmaster Fenn',act:()=>{try{if(window.__NGFREO&&__NGFREO.fennAny)return __NGFREO.fennAny();}catch(e){}if(!BW01.fennStart())BW01.log();}});
       for(const o of trains){const t=o.t,r=S0.state(t),v=r.vis,L=RAIL2[t.line];
         const onIt=t.p2?(P2&&player.z<P2.z2&&player.z>P2.z1):(player.z>P1.z1&&player.z<2);if(!onIt)continue;
         if(v&&v.ph==='dwell'&&doorsOf(v.q,r.DW)>.85){for(let ci=0;ci<L.cars;ci++){const cx=CX+(ci-(L.cars-1)/2)*5.2;TT.push({x:cx,z:t.pz,r:2.6,label:'Board · '+L.name+' · pick a stop',act:()=>RAIL2.boardMenu(k,t.line)/* through RAIL2 so the world map can wrap it */});}}

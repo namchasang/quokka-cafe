@@ -6,7 +6,7 @@
 // (Brick Town) and Barkeep Moss (the pub) take their lines; Ted's tap point opens the quest step while the quest waits at step 3.
 const BWQ_LIVE=!/[?&#]nobwquest\b/.test(location.search+location.hash);
 if(BWQ_LIVE)(()=>{
-  const ST=['คุยกับนายสถานีที่ Fremantle Station เพื่อเลือก Adventurer','ขึ้นรถไฟสายสีแดง (ชานชาลา 2) ไป Brick Town','ออกจากสถานีไปคุยกับ Ted นายสถานีใน Brick Town','ไปพบ Moss ที่ Adventurer Pub · Fern Falls','ฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean 3 เมล็ด (ปุ่มถ้วยหรือ J)','ส่ง Bitter Bean ให้ Moss','ชง Beginner Flat White ที่กระดานในผับ'];
+  const ST=['คุยกับ Fenn นายสถานีที่ Fremantle Station เพื่อเลือก Adventurer','ขึ้นรถไฟสายสีแดง (ชานชาลา 2) ไป Brick Town','ออกจากสถานีไปคุยกับ Ted นายสถานีใน Brick Town','ไปพบ Moss ที่ Adventurer Pub · Fern Falls','ฝึกสู้ที่ Valley Bridge เก็บ Bitter Bean 3 เมล็ด (ปุ่มถ้วยหรือ J)','ส่ง Bitter Bean ให้ Moss','ชง Beginner Flat White ที่กระดานในผับ'];
   /* required Kip level per chapter (Paul, 20 Dec 2026: last quest at Lv 46; was 45 until Paul changed it the same day). Boss levels from combat-data.json: Platycrab 8, Weaver 26 (scene.js gate), Thorny-Strider 34, Goanna-Fiend 44 */
   const ADVLV={0:1,1:1,2:1,3:5,4:7,5:26,6:32,7:42,8:46};
   const HUNTS=[[3,'Friends at the Bar · your pub friend joins'],[4,'The Salt Lake Guardian · Platycrab (boss Lv 8)'],[5,'The Bridge Weaver · Queen Weaver (boss Lv 26)'],[6,'Plains Hunt · Thorny-Strider (boss Lv 34)'],[7,'Diggings Danger · Goanna-Fiend (boss Lv 44)'],[8,'Guild Hero · the last chapter']];
