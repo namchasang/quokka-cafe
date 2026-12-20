@@ -103,6 +103,12 @@ create table if not exists public.qc_battle (
   last_kill_at timestamptz,
   updated_at timestamptz not null default now()
 );
+alter table public.qc_battle add column if not exists dust int not null default 0;   -- Card Dust: copies past Lv 5 (Paul 20 Dec 2026)
+-- card level from copies owned: normal cards need 1/2/4/7/11 copies for Lv 1-5 (extra copies 1,2,3,4), boss cards 1/2/3/5/7 (1,1,2,2)
+create or replace function public.qc_card_lv(n int, boss boolean) returns int language sql immutable as $f$
+  select case when n <= 0 then 0
+    when boss then case when n >= 7 then 5 when n >= 5 then 4 when n >= 3 then 3 when n >= 2 then 2 else 1 end
+    else case when n >= 11 then 5 when n >= 7 then 4 when n >= 4 then 3 when n >= 2 then 2 else 1 end end $f$;
 alter table public.qc_battle enable row level security;
 drop policy if exists "qc own battle" on public.qc_battle;
 create policy "qc own battle" on public.qc_battle for select to authenticated using (user_id = auth.uid());
@@ -130,6 +136,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   me uuid := auth.uid();
   b qc_battle%rowtype;
+  c_old int := 0; c_new int := 0; cmax int; v_dust int;
   v_lv int; v_xp int; v_coins int; v_pity jsonb; v_cards jsonb; v_drops jsonb; v_bk jsonb; v_hs timestamptz; v_hk int;
   m qc_battle_maps%rowtype;
   sp qc_battle_species%rowtype;
@@ -160,7 +167,7 @@ begin
 
   insert into qc_battle (user_id) values (me) on conflict do nothing;
   select * into b from qc_battle where user_id = me for update;
-  v_lv := b.lv; v_xp := b.xp; v_coins := b.coins; v_pity := b.pity; v_cards := b.cards; v_drops := b.drops;
+  v_dust := b.dust; v_lv := b.lv; v_xp := b.xp; v_coins := b.coins; v_pity := b.pity; v_cards := b.cards; v_drops := b.drops;
   v_bk := b.boss_kills; v_hs := b.hour_start; v_hk := b.hour_kills;
 
   -- pace: gap between kills, and a cap per hour
@@ -204,7 +211,11 @@ begin
     v_pity := v_pity || jsonb_build_object(p_species, case when got then 0 else p end);
   end if;
   if got then
-    n := coalesce((v_cards ->> p_species)::int, 0) + 1;
+    n := coalesce((v_cards ->> p_species)::int, 0);
+    c_old := qc_card_lv(n, sp.card_rarity = 'boss');
+    cmax := case when sp.card_rarity = 'boss' then 7 else 11 end;
+    if n >= cmax then v_dust := v_dust + 1; else n := n + 1; end if;   -- a copy past Lv 5 becomes Card Dust
+    c_new := qc_card_lv(n, sp.card_rarity = 'boss');
     v_cards := v_cards || jsonb_build_object(p_species, n);
   end if;
 
@@ -216,14 +227,14 @@ begin
     v_bk := v_bk || jsonb_build_object(p_species, coalesce((v_bk ->> p_species)::int, 0) + 1);
   end if;
 
-  update qc_battle set lv = v_lv, xp = v_xp, coins = v_coins, pity = v_pity, cards = v_cards, drops = v_drops,
+  update qc_battle set lv = v_lv, xp = v_xp, coins = v_coins, pity = v_pity, cards = v_cards, dust = v_dust, drops = v_drops,
     boss_kills = v_bk, boss_day = bd, hour_start = v_hs, hour_kills = v_hk + 1,
     last_kill_at = now(), updated_at = now() where user_id = me;
   insert into qc_battle_log (user_id, map, species, kind, lv, xp, coins, card, party, kill_id)
     values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party, p_kill_id);
 
   return jsonb_build_object('ok', true, 'xp', gx, 'coins', gc, 'lv', v_lv, 'levelup', lvl_up, 'card', got,
-    'drop', sp.drop_item);
+    'card_lv', c_new, 'card_up', got and c_new > c_old, 'dust', v_dust, 'drop', sp.drop_item);
 end $$;
 
 -- the player's own battle state (level, xp, cards, drops, boss kills)
@@ -234,7 +245,7 @@ begin
   if auth.uid() is null then return null; end if;
   insert into qc_battle (user_id) values (auth.uid()) on conflict do nothing;
   select * into b from qc_battle where user_id = auth.uid();
-  return jsonb_build_object('lv', b.lv, 'xp', b.xp, 'coins', b.coins, 'cards', b.cards, 'drops', b.drops, 'boss_kills', b.boss_kills);
+  return jsonb_build_object('lv', b.lv, 'xp', b.xp, 'coins', b.coins, 'cards', b.cards, 'card_lv', (select coalesce(jsonb_object_agg(k, qc_card_lv(v::int, coalesce((select card_rarity='boss' from qc_battle_species sp where sp.species=k limit 1), false))), '{}'::jsonb) from jsonb_each_text(b.cards) as t(k,v)), 'dust', b.dust, 'drops', b.drops, 'boss_kills', b.boss_kills);
 end $$;
 
 drop function if exists public.qc_battle_kill(text, text, int, int, boolean);

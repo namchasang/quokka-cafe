@@ -791,7 +791,7 @@ async function reportKill(e,again){
   if(r&&r.ok){
    /* Paul 20 Dec 2026: no 'Saved to account' text; the +XP shows on Kip */
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
-   if(r.card)cardBox(e.ob?.name||e.name||'monster');
+   if(r.card)cardBox(e.ob?.name||e.name||'monster',r);
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
   }else if(r?.reason==='pace'&&(paceTry[args.p_kill_id]=(paceTry[args.p_kill_id]||0)+1)<=3){setTimeout(()=>reportKill(e,args),1700+Math.random()*1700)/* two kills inside the server's 1.5 s gap (area skill, one-shot chain): send it again a little later, same id */
@@ -1096,7 +1096,7 @@ function dmgTag(q,kind,amount){dmgFont();if(!TAGS[kind])kind='miss';const el=tag
  el.innerHTML='<span class="in"><span class="n" data-t="'+txt+'">'+txt+'</span>'+(kind==='regen'?'<span class="sp s1">✦</span><span class="sp s3">✦</span>':'')+'</span>';
  const a={el,q:q.clone(),t:.8};texts.push(a);return a}
 globalThis.__dmgTag=dmgTag;/* `window` in this module is a local stand-in object (line 21): real globals go through globalThis */
-function cardBox(name){/* Paul 20 Dec 2026: a card drop shows a centre-screen box for 5 s */try{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:200;background:linear-gradient(#fffefb,#ffe9b8);border:4px solid #e0903a;border-radius:18px;padding:22px 34px;text-align:center;font:700 22px Kanit,sans-serif;color:#7a3f12;box-shadow:0 10px 40px #0007;transition:transform .35s,opacity .4s;opacity:0;pointer-events:none';d.innerHTML='🎉 Congratulations! 🎉<br><span style="font-size:17px;font-weight:600">You got a card'+(name?': '+String(name).replace(/[<>&]/g,''):'')+'!</span>';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.opacity=1;d.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),450)},5000)}catch(_){}}
+function cardBox(name,r){/* Paul 20 Dec 2026: a card drop shows a centre-screen box for 5 s */try{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:200;background:linear-gradient(#fffefb,#ffe9b8);border:4px solid #e0903a;border-radius:18px;padding:22px 34px;text-align:center;font:700 22px Kanit,sans-serif;color:#7a3f12;box-shadow:0 10px 40px #0007;transition:transform .35s,opacity .4s;opacity:0;pointer-events:none';d.innerHTML='🎉 Congratulations! 🎉<br><span style="font-size:17px;font-weight:600">You got a card'+(name?': '+String(name).replace(/[<>&]/g,''):'')+'!</span>'+(r&&r.card_lv?'<br><span style="font-size:15px;font-weight:600">'+(r.card_up&&r.card_lv>1?'Card level up! Lv '+r.card_lv:'Card Lv '+r.card_lv)+(r.dust&&!r.card_up&&r.card_lv>=5?' · +1 Card Dust':'')+'</span>':'');document.body.appendChild(d);requestAnimationFrame(()=>{d.style.opacity=1;d.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),450)},5000)}catch(_){}}
 function popup(q,str,color='#fff9bd'){let el=tag();el.style.cssText='font-size:18px;color:'+color;el.textContent=str;texts.push({el,q:q.clone(),t:.88})}
 function fx(q,r,c){let m=ring(c);show(m,q,r);effects.push({m,r,t:.32})}
 function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}kip.setExp(win?'happy':'shy');menu(win?'Trail cleared!':'Rest at the café',win?'Queen Weaver defeated · +1 Silk':'Kip needs a break. You keep your rewards.')}
