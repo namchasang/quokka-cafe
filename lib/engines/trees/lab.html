@@ -12,8 +12,14 @@ const C=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.5,260);C.position
 const sun=new THREE.DirectionalLight(0xffdcb0,2.7);sun.position.set(30,30,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:130});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;S.add(sun);
 S.add(new THREE.HemisphereLight(0x8fa8f0,0x3a4630,.3));
 const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:'#5a8c43',roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;S.add(g);
-const T=TreeEngine.create();const NEW=/[?&]new\b/.test(location.search);const P=NEW?[['fig',-11,-8],['norfolk',0,-11],['palm',10,-8],['palm',13,-2],['wattle',-6,4],['wattle',-2,7],['saltbush',4,6],['saltbush',6,8],['saltbush',2,9],['fig',12,7]]:[['pine',-12,-10],['pep',-4,-8],['gum',5,-9],['bottle',12,-7],['bush',-8,2],['islandpine',-2,4],['islandpine',2,6],['teatree',8,3],['teatree',-12,8],['islandpine',13,9],['fig',-24,-4],['norfolk',22,-14],['palm',22,2],['wattle',-20,10],['saltbush',18,10]];
+const T=TreeEngine.create();const NEW=/[?&]new\b/.test(location.search);const NAT=/[?&]natives\b/.test(location.search);
+/* ?natives (Paul, 20 Dec 2026): the local natives, trees in a back row, flowers and shrubs in front, a 1.5-high marker for scale */
+const NK=['gumnut','maple','willow','jacaranda','banksia','grasstree','fanpalm','coconut'],FK=['kangaroopaw','grevillea','paperdaisy'];
+const PN=[];NK.forEach((k,i)=>{PN.push([k,-24.5+i*7,-7]);});FK.forEach((k,i)=>{for(let j=0;j<3;j++)PN.push([k,-13+i*11+j*2.2-(j===1?0:0),7+(j===1?1.2:0)]);});
+if(NAT){const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.5,10),new THREE.MeshLambertMaterial({color:'#e8c9a0'}));m.position.set(-27,.75,0);S.add(m);}
+const P=NAT?PN:NEW?[['fig',-11,-8],['norfolk',0,-11],['palm',10,-8],['palm',13,-2],['wattle',-6,4],['wattle',-2,7],['saltbush',4,6],['saltbush',6,8],['saltbush',2,9],['fig',12,7]]:[['pine',-12,-10],['pep',-4,-8],['gum',5,-9],['bottle',12,-7],['bush',-8,2],['islandpine',-2,4],['islandpine',2,6],['teatree',8,3],['teatree',-12,8],['islandpine',13,9],['fig',-24,-4],['norfolk',22,-14],['palm',22,2],['wattle',-20,10],['saltbush',18,10]];
 P.forEach(([k,x,z],i)=>T.plant(k,x,0,z,i*977+13,1));S.add(T.build());
+window.__TL={look(x,y,z,tx,ty,tz){C.position.set(x,y,z);ctl.target.set(tx,ty,tz);ctl.update();}};if(NAT){C.position.set(0,12,30);ctl.target.set(0,3.5,0);ctl.update();document.getElementById('i').textContent='Tree Engine Lab: local natives (gumnut, maple, willow, jacaranda, banksia, grasstree, fanpalm, coconut; kangaroopaw, grevillea, paperdaisy) · cylinder = 1.5 high';}
 let t0=performance.now();(function f(){requestAnimationFrame(f);T.update((performance.now()-t0)/1000);R.render(S,C);})();
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();});
 </script></body></html>

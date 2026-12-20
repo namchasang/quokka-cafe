@@ -4,7 +4,7 @@
                                   density:{tuft:2.2,flower:.35,bush:.03,tree:.012},keepOut:(x,z)=>bool,seed:1,chunk:10,radius:40,palette});
    each frame: F.update(time,camX,camZ,{push:[x,z],reveal:[x,z,r]})  // reveal: tree crowns within r of x,z thin out so the player stays visible
    each frame: F.update(time,camX,camZ)   // builds chunks near the camera, drops far ones, sways everything in the wind
-   F.setWind(strength)  F.setQuality(0..2)  F.addTree(x,z,{kind:'gum'|'pine'|'peppermint'|'palm'|'islandpine'|'teatree'|'wattle'|'saltbush'|'daisybush'|'fig'|'norfolk'|'datepalm',size})
+   F.setWind(strength)  F.setQuality(0..2)  F.addTree(x,z,{kind:'gum'|'pine'|'peppermint'|'palm'|'islandpine'|'teatree'|'wattle'|'saltbush'|'daisybush'|'fig'|'norfolk'|'datepalm'|'gumnut'|'maple'|'willow'|'jacaranda'|'banksia'|'grasstree'|'fanpalm'|'coconut'|'kangaroopaw'|'grevillea'|'paperdaisy',size})
    create option treeKeepOut:(x,z)=>bool keeps trees (not grass) further off rails and buildings so crowns never overhang them
    create option gammaOut:true for a host renderer with linear output (no sRGB encoding step)
    create option mix:'rottnest' = island pine and tea tree woodland with wattle, saltbush and daisy bush
@@ -53,8 +53,10 @@ const DEFPAL={/* Rottnest palette: grey-olive heath, muted lawn blades, white an
      grey saltbush and daisy bush, the big settlement trees (fig, Norfolk pine) and the date palm */
   islandpine:['#3c5634','#46623c','#527044','#3e5432'],teatree:['#56664a','#627258','#6f7e62','#4c5a42'],wattle:['#4a6232','#56703a','#e3c23c','#f0d24a'],
   saltbush:['#7d8a72','#8c9a80','#9aa88e','#6f7c66'],daisybush:['#5f6e54','#6c7b60','#f4f1e6','#7a886c'],fig:['#2e5a2a','#386a32','#447a3a','#2a4e26'],
-  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],fir:['#1a3a2c','#204434','#28503c','#183428'],firwall:['#1c3c2e','#224636','#2a523e','#1a3628'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],
-  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',fir:'#4a3426',firwall:'#4a3426',datepalm:'#9a8462'}};
+  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],fir:['#1a3a2c','#204434','#28503c','#183428'],firwall:['#1c3c2e','#224636','#2a523e','#1a3628'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],gumnut:['#2f4c2c','#3d6038','#507a46','#f1e8c8'],maple:['#b92f1e','#d9622a','#eca23a','#9aa83a'],willow:['#5f7e34','#76943e','#8fac4e','#a9c262'],jacaranda:['#4c7a40','#9a70d0','#b48ee0','#7b52b8'],
+  banksia:['#2e4a34','#3c5e40','#527654','#d6b52e'],grasstree:['#5e7030','#788a3c','#95a04c','#b3b462'],fanpalm:['#3c6c32','#4e8040','#639650'],coconut:['#4e7e32','#629440','#7aa850'],
+  kangaroopaw:['#4c7e38','#5e9244','#d0202c','#e6d23a'],grevillea:['#385c36','#477044','#d8321c','#e8782a'],paperdaisy:['#809a7a','#ffffff','#f2a8c4','#f6d23a'],
+  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',fir:'#4a3426',firwall:'#4a3426',datepalm:'#9a8462',gumnut:'#6a4838',maple:'#6e625a',willow:'#5e5444',jacaranda:'#6a5a4c',banksia:'#5a4a40',grasstree:'#2c2824',fanpalm:'#8a7a68',coconut:'#8a7050',kangaroopaw:'#5a8a3a',grevillea:'#5b4838',paperdaisy:'#5b4838'}};
 /* the island mix: woodland of island pine and tea tree, with wattle, saltbush and daisy bush between (figs, Norfolk pines and palms are planted by hand near buildings) */
 const ROTT_MIX=['islandpine','islandpine','islandpine','teatree','teatree','teatree','wattle','saltbush','daisybush'];
 function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindAt,B=o.bounds,CS=o.chunk||10,RAD=o.radius||40,pal=Object.assign({},DEFPAL,o.palette||{}),D=Object.assign({tuft:2.2,flower:.35,bush:.03,tree:.012},o.density||{});
@@ -74,7 +76,11 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
     wattle:{h:2.6,R:1.6,n:70,trunk:.08,flat:.8,low:true},saltbush:{h:.9,R:.9,n:34,trunk:.04,flat:.6,low:true},daisybush:{h:1.1,R:1,n:38,trunk:.04,flat:.7,low:true},
     fig:{h:7.5,R:4.2,n:170,trunk:.55,flat:.62,wide:6},norfolk:{h:12,R:2,n:110,trunk:.22,cone:true,tiers:9,disc:true},datepalm:{h:6.5,R:2.4,n:30,trunk:.3,fronds:true},
     /* Timber Town mountain firs (Paul, 13 Dec 2026): fir = the Tree Engine's fir; firwall = this engine's own cheap instanced cone, for the
-       dense forest walls round a map (no Tree Engine mapping, so it stays instanced) */fir:{h:9.5,R:1.9,n:100,trunk:.2,cone:true,tiers:8,col:true},firwall:{h:10,R:2.1,n:70,trunk:.22,cone:true,tiers:7,col:true}};
+       dense forest walls round a map (no Tree Engine mapping, so it stays instanced) */fir:{h:9.5,R:1.9,n:100,trunk:.2,cone:true,tiers:8,col:true},firwall:{h:10,R:2.1,n:70,trunk:.22,cone:true,tiers:7,col:true},
+    /* local natives (Paul, 20 Dec 2026): the Tree Engine draws them; these crowns are only the fallback when no Tree Engine is given */
+    gumnut:{h:9.5,R:3.6,n:150,trunk:.4,flat:.72},maple:{h:7,R:3,n:130,trunk:.26,flat:.8},willow:{h:7.5,R:3.4,n:130,trunk:.36,flat:.9},jacaranda:{h:8.5,R:4,n:150,trunk:.28,flat:.5},
+    banksia:{h:3.6,R:1.9,n:80,trunk:.18,flat:.7,twist:true},grasstree:{h:3,R:1.5,n:60,trunk:.25,flat:.5,low:true},fanpalm:{h:9.5,R:2.4,n:30,trunk:.28,fronds:true},coconut:{h:8.4,R:2.6,n:30,trunk:.28,fronds:true},
+    kangaroopaw:{h:1.6,R:.7,n:26,trunk:.03,flat:.9,low:true},grevillea:{h:1.5,R:1,n:44,trunk:.04,flat:.8,low:true},paperdaisy:{h:.8,R:.8,n:36,trunk:.03,flat:.6,low:true}};
   const TR={};for(const k in KINDS){const s=KINDS[k];let cg;
     if(s.cone){const parts=[],nt=s.tiers||5;for(let t=0;t<nt;t++){const f=t/nt,y=s.h*(s.col?.12:.35)+f*s.h*(s.col?.82:.65),R=s.R*(s.col?(1-f*.7):nt>5?(1-f*.8):(1-t*.17));const c=crown(R,Math.round(s.n/nt),0,20+t+k.length);
         /* Norfolk pine: thin flat discs (tiers of branches); island pine: a narrow dense column */if(s.disc)c.scale(1,.28,1);c.translate(0,y,0);parts.push(c);}cg=merge(parts);}
@@ -91,7 +97,7 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      every tree this engine grows or is given with addTree is the Tree Lab's tree, sized to this engine's own height for the kind.
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
-    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4],fir:['fir',13]}:{},TEbuf=[],TElive=new Set();
+    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4],fir:['fir',13],gumnut:['gumnut',10.6],maple:['maple',8.2],willow:['willow',8],jacaranda:['jacaranda',9.6],banksia:['banksia',4.4],grasstree:['grasstree',4.4],fanpalm:['fanpalm',9.8],coconut:['coconut',8.4],kangaroopaw:['kangaroopaw',2],grevillea:['grevillea',1.8],paperdaisy:['paperdaisy',.9]}:{},TEbuf=[],TElive=new Set();
   /* speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก'): one Tree Engine per density, shared by every chunk. A new one per chunk painted
      all its leaf and bark textures again each time a chunk loaded (a hitch while walking) and never freed them. */
   const TEc={};function teOf(){const d=Q===0?.4:Q===1?.6:.9;if(!TEc[d]){TEc[d]=TEN.create({gammaOut:GAMMA,density:d});TElive.add(TEc[d]);}return TEc[d];}

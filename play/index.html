@@ -16196,7 +16196,7 @@ g.TerrainEngine={create};})(typeof window!=='undefined'?window:this);
                                   density:{tuft:2.2,flower:.35,bush:.03,tree:.012},keepOut:(x,z)=>bool,seed:1,chunk:10,radius:40,palette});
    each frame: F.update(time,camX,camZ,{push:[x,z],reveal:[x,z,r]})  // reveal: tree crowns within r of x,z thin out so the player stays visible
    each frame: F.update(time,camX,camZ)   // builds chunks near the camera, drops far ones, sways everything in the wind
-   F.setWind(strength)  F.setQuality(0..2)  F.addTree(x,z,{kind:'gum'|'pine'|'peppermint'|'palm'|'islandpine'|'teatree'|'wattle'|'saltbush'|'daisybush'|'fig'|'norfolk'|'datepalm',size})
+   F.setWind(strength)  F.setQuality(0..2)  F.addTree(x,z,{kind:'gum'|'pine'|'peppermint'|'palm'|'islandpine'|'teatree'|'wattle'|'saltbush'|'daisybush'|'fig'|'norfolk'|'datepalm'|'gumnut'|'maple'|'willow'|'jacaranda'|'banksia'|'grasstree'|'fanpalm'|'coconut'|'kangaroopaw'|'grevillea'|'paperdaisy',size})
    create option treeKeepOut:(x,z)=>bool keeps trees (not grass) further off rails and buildings so crowns never overhang them
    create option gammaOut:true for a host renderer with linear output (no sRGB encoding step)
    create option mix:'rottnest' = island pine and tea tree woodland with wattle, saltbush and daisy bush
@@ -16245,8 +16245,10 @@ const DEFPAL={/* Rottnest palette: grey-olive heath, muted lawn blades, white an
      grey saltbush and daisy bush, the big settlement trees (fig, Norfolk pine) and the date palm */
   islandpine:['#3c5634','#46623c','#527044','#3e5432'],teatree:['#56664a','#627258','#6f7e62','#4c5a42'],wattle:['#4a6232','#56703a','#e3c23c','#f0d24a'],
   saltbush:['#7d8a72','#8c9a80','#9aa88e','#6f7c66'],daisybush:['#5f6e54','#6c7b60','#f4f1e6','#7a886c'],fig:['#2e5a2a','#386a32','#447a3a','#2a4e26'],
-  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],fir:['#1a3a2c','#204434','#28503c','#183428'],firwall:['#1c3c2e','#224636','#2a523e','#1a3628'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],
-  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',fir:'#4a3426',firwall:'#4a3426',datepalm:'#9a8462'}};
+  norfolk:['#2a4a2c','#325634','#3c623c','#2a442a'],fir:['#1a3a2c','#204434','#28503c','#183428'],firwall:['#1c3c2e','#224636','#2a523e','#1a3628'],datepalm:['#6c7a48','#7c8a52','#8c9a5e'],gumnut:['#2f4c2c','#3d6038','#507a46','#f1e8c8'],maple:['#b92f1e','#d9622a','#eca23a','#9aa83a'],willow:['#5f7e34','#76943e','#8fac4e','#a9c262'],jacaranda:['#4c7a40','#9a70d0','#b48ee0','#7b52b8'],
+  banksia:['#2e4a34','#3c5e40','#527654','#d6b52e'],grasstree:['#5e7030','#788a3c','#95a04c','#b3b462'],fanpalm:['#3c6c32','#4e8040','#639650'],coconut:['#4e7e32','#629440','#7aa850'],
+  kangaroopaw:['#4c7e38','#5e9244','#d0202c','#e6d23a'],grevillea:['#385c36','#477044','#d8321c','#e8782a'],paperdaisy:['#809a7a','#ffffff','#f2a8c4','#f6d23a'],
+  bark:{gum:'#d8cfc0',pine:'#5a3a26',pepper:'#6a4a32',palm:'#8a7458',islandpine:'#5b4632',teatree:'#8b7d6a',wattle:'#5e4a38',saltbush:'#6e6252',daisybush:'#6e6252',fig:'#8f8676',norfolk:'#6a5040',fir:'#4a3426',firwall:'#4a3426',datepalm:'#9a8462',gumnut:'#6a4838',maple:'#6e625a',willow:'#5e5444',jacaranda:'#6a5a4c',banksia:'#5a4a40',grasstree:'#2c2824',fanpalm:'#8a7a68',coconut:'#8a7050',kangaroopaw:'#5a8a3a',grevillea:'#5b4838',paperdaisy:'#5b4838'}};
 /* the island mix: woodland of island pine and tea tree, with wattle, saltbush and daisy bush between (figs, Norfolk pines and palms are planted by hand near buildings) */
 const ROTT_MIX=['islandpine','islandpine','islandpine','teatree','teatree','teatree','wattle','saltbush','daisybush'];
 function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindAt,B=o.bounds,CS=o.chunk||10,RAD=o.radius||40,pal=Object.assign({},DEFPAL,o.palette||{}),D=Object.assign({tuft:2.2,flower:.35,bush:.03,tree:.012},o.density||{});
@@ -16266,7 +16268,11 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
     wattle:{h:2.6,R:1.6,n:70,trunk:.08,flat:.8,low:true},saltbush:{h:.9,R:.9,n:34,trunk:.04,flat:.6,low:true},daisybush:{h:1.1,R:1,n:38,trunk:.04,flat:.7,low:true},
     fig:{h:7.5,R:4.2,n:170,trunk:.55,flat:.62,wide:6},norfolk:{h:12,R:2,n:110,trunk:.22,cone:true,tiers:9,disc:true},datepalm:{h:6.5,R:2.4,n:30,trunk:.3,fronds:true},
     /* Timber Town mountain firs (Paul, 13 Dec 2026): fir = the Tree Engine's fir; firwall = this engine's own cheap instanced cone, for the
-       dense forest walls round a map (no Tree Engine mapping, so it stays instanced) */fir:{h:9.5,R:1.9,n:100,trunk:.2,cone:true,tiers:8,col:true},firwall:{h:10,R:2.1,n:70,trunk:.22,cone:true,tiers:7,col:true}};
+       dense forest walls round a map (no Tree Engine mapping, so it stays instanced) */fir:{h:9.5,R:1.9,n:100,trunk:.2,cone:true,tiers:8,col:true},firwall:{h:10,R:2.1,n:70,trunk:.22,cone:true,tiers:7,col:true},
+    /* local natives (Paul, 20 Dec 2026): the Tree Engine draws them; these crowns are only the fallback when no Tree Engine is given */
+    gumnut:{h:9.5,R:3.6,n:150,trunk:.4,flat:.72},maple:{h:7,R:3,n:130,trunk:.26,flat:.8},willow:{h:7.5,R:3.4,n:130,trunk:.36,flat:.9},jacaranda:{h:8.5,R:4,n:150,trunk:.28,flat:.5},
+    banksia:{h:3.6,R:1.9,n:80,trunk:.18,flat:.7,twist:true},grasstree:{h:3,R:1.5,n:60,trunk:.25,flat:.5,low:true},fanpalm:{h:9.5,R:2.4,n:30,trunk:.28,fronds:true},coconut:{h:8.4,R:2.6,n:30,trunk:.28,fronds:true},
+    kangaroopaw:{h:1.6,R:.7,n:26,trunk:.03,flat:.9,low:true},grevillea:{h:1.5,R:1,n:44,trunk:.04,flat:.8,low:true},paperdaisy:{h:.8,R:.8,n:36,trunk:.03,flat:.6,low:true}};
   const TR={};for(const k in KINDS){const s=KINDS[k];let cg;
     if(s.cone){const parts=[],nt=s.tiers||5;for(let t=0;t<nt;t++){const f=t/nt,y=s.h*(s.col?.12:.35)+f*s.h*(s.col?.82:.65),R=s.R*(s.col?(1-f*.7):nt>5?(1-f*.8):(1-t*.17));const c=crown(R,Math.round(s.n/nt),0,20+t+k.length);
         /* Norfolk pine: thin flat discs (tiers of branches); island pine: a narrow dense column */if(s.disc)c.scale(1,.28,1);c.translate(0,y,0);parts.push(c);}cg=merge(parts);}
@@ -16283,7 +16289,7 @@ function create(o){GAMMA=!!o.gammaOut;const scene=o.scene,H=o.heightAt,K=o.kindA
      every tree this engine grows or is given with addTree is the Tree Lab's tree, sized to this engine's own height for the kind.
      Palms stay this engine's own (the Tree Engine has none). Each chunk is one Tree Engine group (a few draws); placed trees share one. */
   const TEN=o.treeEngine||null,TEK=TEN?{gum:['gum',9.6],pine:['pine',11.5],pepper:['pep',6.6],peppermint:['pep',6.6],islandpine:['islandpine',8],teatree:['teatree',4.4],
-    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4],fir:['fir',13]}:{},TEbuf=[],TElive=new Set();
+    wattle:['wattle',3.6],saltbush:['saltbush',1],daisybush:['bush',1.7],fig:['fig',9.5],norfolk:['norfolk',15.5],palm:['palm',8.4],datepalm:['palm',8.4],fir:['fir',13],gumnut:['gumnut',10.6],maple:['maple',8.2],willow:['willow',8],jacaranda:['jacaranda',9.6],banksia:['banksia',4.4],grasstree:['grasstree',4.4],fanpalm:['fanpalm',9.8],coconut:['coconut',8.4],kangaroopaw:['kangaroopaw',2],grevillea:['grevillea',1.8],paperdaisy:['paperdaisy',.9]}:{},TEbuf=[],TElive=new Set();
   /* speed (Paul, 5 Dec 2026: 'map rottnest ช้ามาก'): one Tree Engine per density, shared by every chunk. A new one per chunk painted
      all its leaf and bark textures again each time a chunk loaded (a hitch while walking) and never freed them. */
   const TEc={};function teOf(){const d=Q===0?.4:Q===1?.6:.9;if(!TEc[d]){TEc[d]=TEN.create({gammaOut:GAMMA,density:d});TElive.add(TEc[d]);}return TEc[d];}
@@ -18940,7 +18946,8 @@ function drawCell(g,kind,ox,oy,r){
   const pal=PAL[kind],C=128;
   g.save();g.beginPath();g.rect(ox,oy,C,C);g.clip();g.translate(ox,oy);
   const pick=(t)=>{let k=Math.floor(t*pal.length+(r()-.5)*2.2);return pal[Math.max(0,Math.min(pal.length-1,k))];};
-  if(kind==='palm'){/* a frond segment: a rib up the middle, long narrow leaflets out both sides, drooping at their tips */
+  if(NATIVE[kind]){NATIVE[kind](g,r,pick,(ox>0?1:0)+(oy>0?0:2));}
+  else if(kind==='palm'){/* a frond segment: a rib up the middle, long narrow leaflets out both sides, drooping at their tips */
     g.strokeStyle='#6a5a32';g.lineWidth=3;g.beginPath();g.moveTo(64,128);g.lineTo(64,0);g.stroke();
     for(let k=0;k<26;k++){const y=124-k*4.8;for(const sg of[-1,1]){const len=34+r()*12,a=sg*(1.05+r()*.2)-Math.PI/2;g.strokeStyle=pick(.25+r()*.6);g.lineWidth=3.2;g.beginPath();g.moveTo(64,y);
       g.quadraticCurveTo(64+Math.cos(a)*len*.6,y+Math.sin(a)*len*.6-4,64+Math.cos(a)*len,y+Math.sin(a)*len+8);g.stroke();}}
@@ -18990,6 +18997,82 @@ function drawCell(g,kind,ox,oy,r){
 }
 PAL.fig=['#1c3a22','#24482a','#2f5a33','#3c6e3d','#538a4c','#74a862'];PAL.norfolk=['#123022','#183c2a','#214c34','#2c5e40','#3d744e','#56905e'];PAL.palm=['#3a5a2a','#4a6e32','#5c823a','#719646','#8aaa56','#a8c06c'];PAL.wattle=['#4a5a3a','#5a6c44','#6c7e50','#80925c','#97a86c','#b0bc80'];PAL.saltbush=['#8a9a90','#9caba2','#aebcb2','#c0ccc2','#d0dad0','#e0e8e0'];
 PAL.fir=['#0f2a22','#14362a','#1b4433','#24543e','#33684c','#4a805c'];PAL.islandpine=['#14301f','#1b3d27','#244d31','#2f5e3a','#3f7246','#558a55'];PAL.teatree=['#2f3f2b','#3b4d34','#4a5e40','#5c704e','#73865f','#8e9e76'];
+/* local natives (Paul, 20 Dec 2026: 'เพิ่มต้นไม้ท้องถิ่น gumnut, maple, willow, jacaranda, ปาล์ม ดอกไม้ท้องถิ่น ~10 สายพันธุ์'):
+   gumnut (marri), maple, willow, jacaranda, banksia, grasstree, fanpalm, coconut + kangaroopaw, grevillea, paperdaisy. Each has its own painted leaf atlas
+   (4 cells of 128 px) drawn by NATIVE[kind](g,r,pick,cell) and its own builder further down. */
+PAL.gumnut=['#243c24','#2f4c2c','#3d6038','#507a46','#6c9658','#8cb070'];
+PAL.maple=['#7a1f18','#a92d1c','#cc4a22','#e2742c','#eca23a','#f2c75a'];
+PAL.willow=['#4c6a2c','#5f7e34','#76943e','#8fac4e','#a9c262','#c4d680'];
+PAL.jacaranda=['#5c3c94','#7b52b8','#9a70d0','#b48ee0','#cfb0f0','#e6d4fa'];
+PAL.banksia=['#22382a','#2e4a34','#3c5e40','#527654','#718e6a','#9aae86'];
+PAL.grasstree=['#4a5a22','#5e7030','#788a3c','#95a04c','#b3b462','#cfc87a'];
+PAL.fanpalm=['#2e5a2a','#3c6c32','#4e8040','#639650','#7eac62','#9cc280'];
+PAL.coconut=['#3e6a2a','#4e7e32','#629440','#7aa850','#98c064','#b9d680'];
+PAL.kangaroopaw=['#3c6a2e','#4c7e38','#5e9244','#74a656','#90bc6c','#aed28a'];
+PAL.grevillea=['#2c4a2c','#385c36','#477044','#5b8654','#78a068','#98ba84'];
+PAL.paperdaisy=['#6e8a6a','#809a7a','#94ac8e','#a8bea2','#bccfb6','#d0dfcb'];
+const NATIVE={};
+function dot(g,x,y,rx,ry,col,rot){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.2832);g.fill();}
+function serrLeaf(g,x,y,len,wid,ang,col){g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=col;g.beginPath();g.moveTo(0,-len/2);
+  const n=6;for(let i=1;i<=n;i++){const t=i/n,yy=-len/2+len*t,w=wid*Math.sin(t*3.14);g.lineTo(w,yy-len/n*.45);g.lineTo(w*.45,yy);}
+  for(let i=n;i>=1;i--){const t=i/n,yy=-len/2+len*t,w=wid*Math.sin(t*3.14);g.lineTo(-w*.45,yy);g.lineTo(-w,yy-len/n*.45);}g.closePath();g.fill();g.restore();}
+function lobed(g,x,y,s,ang,col,dark){g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=col;g.beginPath();
+  for(let i=0;i<10;i++){const a=i/10*6.2832-1.5708,rr=(i%2?.46:1)*s;g[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr);}g.closePath();g.fill();
+  g.strokeStyle=dark;g.lineWidth=.8;for(let i=0;i<5;i++){const a=i/5*6.2832-1.5708;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*s*.8,Math.sin(a)*s*.8);g.stroke();}g.restore();}
+function fan(g,col,tip,dead,r){g.save();for(let i=0;i<23;i++){const a=-1.35+i/22*2.7,len=96+Math.cos(a*1.2)*6,x1=64+Math.sin(a)*len,y1=124-Math.cos(a)*len;
+    g.strokeStyle=i%2?col[0]:col[1];g.lineWidth=7.5;g.lineCap='round';g.beginPath();g.moveTo(64,124);g.quadraticCurveTo(64+Math.sin(a)*len*.55,124-Math.cos(a)*len*.6,x1,y1+(dead?10:6)*Math.abs(a));g.stroke();
+    g.strokeStyle=tip;g.lineWidth=1.2;g.beginPath();g.moveTo(64,124);g.lineTo(x1*.5+32,(124+y1)/2);g.stroke();}g.restore();}
+function paw(g,col,col2,r){g.save();g.strokeStyle='#4f8a36';g.lineWidth=5;g.beginPath();g.moveTo(64,124);g.lineTo(64,70);g.stroke();
+  for(let i=0;i<6;i++){const a=-1.1+i*.44,x=64+Math.sin(a)*34,y=22+Math.abs(a)*14;
+    const gr=g.createLinearGradient(64,80,x,y);gr.addColorStop(0,col2);gr.addColorStop(.45,col2);gr.addColorStop(.55,col);gr.addColorStop(1,col);
+    g.strokeStyle=gr;g.lineWidth=11;g.lineCap='round';g.beginPath();g.moveTo(64,76);g.quadraticCurveTo(64+Math.sin(a)*14,52,x,y);g.stroke();
+    for(let k=0;k<26;k++){const t=r(),px=64+(x-64)*t+(r()-.5)*11,py=76+(y-76)*t+(r()-.5)*8;g.strokeStyle=r()<.5?col:'rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.lineTo(px+(r()-.5)*5,py-r()*4);g.stroke();}}g.restore();}
+function daisy(g,x,y,s,col,mid,r){for(let i=0;i<11;i++){const a=i/11*6.2832;dot(g,x+Math.cos(a)*s*.62,y+Math.sin(a)*s*.62,s*.48,s*.2,col,a);}dot(g,x,y,s*.3,s*.3,mid);}
+NATIVE.gumnut=(g,r,pick,ci)=>{
+  for(let i=0;i<150;i++){const x=10+r()*108,y=6+r()*116;leafShape(g,x,y,22+r()*10,4.6,Math.PI*.15+(r()-.5)*1.7,pick(1-y/128*.8),r()<.3?pick(.9):null);}
+  if(ci>=2)for(let b=0;b<(ci===2?9:3);b++){const x=16+r()*96,y=14+r()*90;for(let k=0;k<26;k++){const a=r()*6.28,l=4+r()*9;g.strokeStyle=r()<.5?'#f6efd2':'#fff8e0';g.lineWidth=1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}dot(g,x,y,3,3,'#e8d89a');}
+  if(ci>=2)for(let b=0;b<(ci===3?12:3);b++){const x=14+r()*100,y=14+r()*100;dot(g,x,y,5.2,6.4,'#6e4426');dot(g,x,y-5,4.4,2.2,'#9a7650');dot(g,x-1.5,y+1,1.6,2.4,'rgba(255,220,170,.5)');}
+};
+NATIVE.maple=(g,r,pick)=>{const lights=[0,1,2,3,4,5];
+  for(let i=0;i<70;i++){const x=12+r()*104,y=10+r()*108,s=11+r()*7;lobed(g,x,y,s,r()*6.28,pick(.15+r()*.85),'rgba(60,10,6,.55)');}};
+NATIVE.willow=(g,r,pick)=>{
+  for(let i=0;i<120;i++){const x=6+r()*116,y=r()*128,len=34+r()*40;leafShape(g,x,y,len,1.7+r()*.8,(r()-.5)*.28,pick(.15+r()*.8),null);}
+  g.strokeStyle='rgba(70,60,30,.7)';g.lineWidth=1.2;for(let i=0;i<10;i++){const x=8+i*12+r()*4;g.beginPath();g.moveTo(x,0);g.lineTo(x+(r()-.5)*6,128);g.stroke();}};
+NATIVE.jacaranda=(g,r,pick,ci)=>{
+  const fern=(x,y,s,ang)=>{g.save();g.translate(x,y);g.rotate(ang);g.strokeStyle='#3d6a34';g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(0,-s);g.stroke();
+    for(let k=1;k<9;k++){const yy=-s*k/9,l=s*.28*(1-k/12);for(const sg of[-1,1]){g.fillStyle=k%2?'#4c8040':'#5c9250';g.beginPath();g.ellipse(sg*l*.5,yy,l*.5,1.8,sg*.5,0,6.28);g.fill();}}g.restore();};
+  if(ci===3){for(let i=0;i<26;i++)fern(8+r()*112,120-r()*50,40+r()*30,(r()-.5)*1.6);for(let i=0;i<30;i++)dot(g,10+r()*108,10+r()*108,2.6,3.8,pick(.2+r()*.5),r()*3);return;}
+  for(let i=0;i<8;i++)fern(8+r()*112,125-r()*40,34+r()*26,(r()-.5)*1.6);
+  for(let i=0;i<(ci===2?200:150);i++){const x=8+r()*112,y=8+r()*112,c=pick(.1+r()*.8);dot(g,x,y,3+r()*1.6,4.4+r()*2,c,r()*3.14);if(r()<.3)dot(g,x-1,y-1,1.4,2,'rgba(255,255,255,.35)',0);}};
+NATIVE.banksia=(g,r,pick,ci)=>{
+  for(let i=0;i<70;i++){const x=10+r()*108,y=8+r()*112;serrLeaf(g,x,y,24+r()*10,6.4,Math.PI*.15+(r()-.5)*1.8,pick(.1+r()*.6));}
+  if(ci>=2)for(let b=0;b<(ci===2?3:2);b++){const x=26+r()*76,y=34+r()*60;g.fillStyle=ci===2?'#d6b52e':'#b88a24';g.beginPath();g.ellipse(x,y,9,21,(r()-.5)*.3,0,6.28);g.fill();
+    for(let k=0;k<54;k++){const a=r()*6.28,rr=Math.sqrt(r());dot(g,x+Math.cos(a)*rr*8,y+Math.sin(a)*rr*19,1.1,1.7,r()<.5?'#f2de6a':'#8a6418');}
+    g.strokeStyle='rgba(60,40,10,.4)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,9,21,0,0,6.28);g.stroke();}};
+NATIVE.grasstree=(g,r,pick,ci)=>{
+  if(ci===2){g.fillStyle='#6a4a2a';g.fillRect(60,0,8,128);for(let k=0;k<420;k++){const y=r()*118,x=64+(r()-.5)*24;g.strokeStyle=r()<.5?'#f2e8cc':'#d9c9a0';g.lineWidth=1.2;g.beginPath();g.moveTo(64,y);g.lineTo(x,y+(r()-.5)*5);g.stroke();}return;}
+  for(let i=0;i<46;i++){const x=6+r()*116,len=70+r()*50,ang=(r()-.5)*.28;g.strokeStyle=pick(.1+r()*.85);g.lineWidth=1.8+r()*1.5;g.lineCap='round';
+    g.beginPath();g.moveTo(x,128-r()*10);g.quadraticCurveTo(x+ang*60,128-len*.6,x+ang*130,128-len);g.stroke();}};
+NATIVE.fanpalm=(g,r,pick,ci)=>{if(ci===3)fan(g,['#8a6a3e','#a07e4c'],'#4e3a22',true,r);else fan(g,[pick(.25),pick(.65)],'#25451f',false,r);};
+NATIVE.coconut=(g,r,pick,ci)=>{
+  if(ci===3){const sp=[[46,70,19],[80,64,18],[62,92,20],[100,92,16],[30,96,15]];for(const [x,y,s] of sp){dot(g,x,y,s,s*1.1,r()<.5?'#6c7a2c':'#8a7a34');dot(g,x-s*.3,y-s*.35,s*.35,s*.25,'rgba(255,255,220,.35)');g.strokeStyle='rgba(60,40,10,.5)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,s*.55,s*1.1,0,0,6.28);g.stroke();}
+    g.strokeStyle='#5a4a2a';g.lineWidth=3;g.beginPath();g.moveTo(64,0);g.lineTo(64,50);g.stroke();return;}
+  g.strokeStyle='#7a6a34';g.lineWidth=3;g.beginPath();g.moveTo(64,128);g.lineTo(64,0);g.stroke();
+  for(let k=0;k<30;k++){const y=124-k*4.1;for(const sg of[-1,1]){const len=40+r()*14-k*.3,a=sg*(1.0+r()*.22)-Math.PI/2;g.strokeStyle=pick(.2+r()*.65);g.lineWidth=2.6;g.beginPath();g.moveTo(64,y);
+    g.quadraticCurveTo(64+Math.cos(a)*len*.6,y+Math.sin(a)*len*.6-3,64+Math.cos(a)*len,y+Math.sin(a)*len+12);g.stroke();}}};
+NATIVE.kangaroopaw=(g,r,pick,ci)=>{
+  if(ci===2){paw(g,'#e6d23a','#5a9a3a',r);return;}if(ci===3){paw(g,'#d0202c','#4f8a36',r);return;}
+  for(let i=0;i<9;i++){const x=10+r()*108,len=72+r()*44,ang=(r()-.5)*.5;g.save();g.translate(x,128);g.rotate(ang);g.fillStyle=pick(.1+r()*.8);g.beginPath();g.moveTo(-3.6,0);g.quadraticCurveTo(-1,-len*.6,0,-len);g.quadraticCurveTo(2,-len*.6,3.6,0);g.fill();
+    g.strokeStyle='rgba(20,50,20,.35)';g.lineWidth=.8;g.beginPath();g.moveTo(0,0);g.lineTo(0,-len+6);g.stroke();g.restore();}};
+NATIVE.grevillea=(g,r,pick,ci)=>{
+  for(let i=0;i<150;i++){const x=6+r()*116,y=6+r()*116,a=r()*6.28;g.strokeStyle=pick(.1+r()*.8);g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*15,y+Math.sin(a)*15);g.stroke();}
+  if(ci>=2)for(let b=0;b<(ci===2?7:12);b++){const x=14+r()*100,y=14+r()*100;g.strokeStyle=ci===2?'#d8321c':'#e8782a';g.lineWidth=1.6;
+    for(let k=0;k<13;k++){const a=-1.4+k*.22;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*10,y-8+Math.sin(a)*6,x+Math.cos(a)*15,y+Math.sin(a)*13);g.stroke();}dot(g,x,y,2.6,2.6,'#f4e0a0');}};
+NATIVE.paperdaisy=(g,r,pick,ci)=>{
+  for(let i=0;i<60;i++){const x=8+r()*112,y=8+r()*112,a=r()*6.28;leafShape(g,x,y,13+r()*6,2.4,a,pick(.2+r()*.6),null);}
+  const cols=ci===1?['#fffaf0','#ffffff','#f6efe6']:ci===2?['#f2a8c4','#ee86ae','#f8c4d6']:ci===3?['#f6d23a','#f2b82a','#ffe36a']:['#ffffff','#f6a8c4','#f6d23a'];
+  if(ci>=1)for(let i=0;i<18;i++)daisy(g,10+r()*108,10+r()*108,6+r()*5,cols[(r()*cols.length)|0],'#d89a1c',r);
+  else for(let i=0;i<5;i++)daisy(g,10+r()*108,10+r()*108,6+r()*4,cols[(r()*3)|0],'#d89a1c',r);};
 const LEAF={};
 for(const k of Object.keys(PAL)){
   const cv=mk(256,256),g=cv.getContext('2d'),r=rng(k.length*131+k.charCodeAt(0));
@@ -19021,6 +19104,14 @@ const BARK={
       g.strokeStyle='#3e3020';g.lineWidth=1.2;g.stroke();}return canvasTex(cv,false,true);})()
 };
 
+
+function ringTex(base,dark,light){const cv=mk(64,128),g=cv.getContext('2d'),r=rng(base.length*29+5);g.fillStyle=base;g.fillRect(0,0,64,128);
+  for(let y=0;y<128;y+=7){g.fillStyle=dark;g.fillRect(0,y,64,2.2);g.fillStyle=light;g.fillRect(0,y+3,64,1.3);}
+  for(let i=0;i<60;i++){g.fillStyle=r()<.5?dark:light;g.globalAlpha=.4;g.fillRect(r()*64,r()*128,1,4+r()*10);g.globalAlpha=1;}return canvasTex(cv,false,true);}
+Object.assign(BARK,{gumnut:barkTex('#6a4838','#4a3026','#8a6450'),maple:barkTex('#6e625a','#4c423c','#8a7e74'),willow:barkTex('#5e5444','#3e362a','#7a6e58'),
+  jacaranda:barkTex('#6a5a4c','#4a3c30','#887466'),banksia:barkTex('#5a4a40','#3a2e28','#78645a'),grasstree:barkTex('#2c2824','#1a1614','#46403a'),
+  fanpalm:ringTex('#8a7a68','#5a4c3e','#b0a08a'),coconut:ringTex('#8a7050','#5a4430','#b09470'),kangaroopaw:barkTex('#5a8a3a','#3e6a2a','#78a850'),
+  grevillea:barkTex('#5b4838','#3d2f24','#76604c'),paperdaisy:barkTex('#5b4838','#3d2f24','#76604c')});
 
 const SP={};for(const k of Object.keys(PAL))SP[k]={leaf:new Batch(),bark:new Batch()};
 function pine(x,z,s){
@@ -19172,7 +19263,84 @@ function fir(x,z,s){/* a mountain fir / spruce (Paul, 13 Dec 2026, Timber Town: 
         B.leaf.card(c,up,dir,sz*.8,sz,(r()-.5)*.3,(r()*4)|0,nc,sw,.5);if(tt>.3)B.leaf.card(c,side.clone().add(V(0,.25,0)),dir.clone().add(V(0,.2,0)),sz*.6,sz*.9,(r()-.5)*.3,(r()*4)|0,nc,sw,.5);}}}
   for(let k=0;k<3;k++){const a=k*2.1+r();B.leaf.card(V(x,H-.2,z),V(Math.cos(a),.3,Math.sin(a)),UP,.45,1.2,0,(r()*4)|0,V(x,H-1.4,z),.6,.5);}
   INFO.push({kind:'fir',x,z,h:H,w:5.4});}
-const BUILD={pine,pep,gum,bush,bottle,islandpine,teatree,fig,norfolk,palm,wattle,saltbush,fir};
+/* ---------- local natives (Paul, 20 Dec 2026), built the lab's way ---------- */
+function ball(B,c,rad,n,sz0,nc,sway,r,cellFn,flat){for(let k=0;k<n;k++){const d=randUnit(r);d.y=Math.abs(d.y)*(flat||.85)-.12;d.normalize();
+  const p=c.clone().addScaledVector(d,rad*(.45+.55*r())),sz=sz0*(.85+r()*.4);B.leaf.card(p,d,UP,sz,sz*1.08,r()*6.28,cellFn?cellFn():(r()*4)|0,nc,sway,.5);}}
+function trunk(B,x,z,H,lean,seg,r1,r2,s,sides){let prev=V(x,0,z);const pts=[prev];for(let k=1;k<=seg;k++){const t=k/seg,p=V(x+lean[0]*t*t+Math.sin(t*4+s)*.07,H*t,z+lean[1]*t*t);limb(B,prev,p,r1+(r2-r1)*(k-1)/seg,r1+(r2-r1)*k/seg,sides||8);prev=p;pts.push(p);}return pts;}
+function gumnut(x,z,s){/* marri: a thick rough-barked trunk, wide limbs, a heavy crown of glossy leaves with cream blossom and big brown gumnuts */
+  const r=rng(s),B=SP.gumnut,H=9+r()*2,pts=trunk(B.bark,x,z,H*.45,[(r()-.5)*.8,(r()-.5)*.8],3,.55,.38,s,9),fork=pts[3],nc=V(x,H*.5,z),limbs=4+((r()*2)|0);
+  for(let i=0;i<limbs;i++){const a=i/limbs*6.2832+r()*.6,rr=2+r()*1.6,mid=V(fork.x+Math.cos(a)*rr*.5,fork.y+H*.2,fork.z+Math.sin(a)*rr*.5),end=V(fork.x+Math.cos(a)*rr,H*(.82+r()*.2),fork.z+Math.sin(a)*rr);
+    limb(B.bark,fork,mid,.3,.2,7);limb(B.bark,mid,end,.2,.08,6);
+    ball(B,end,1.7+r()*.4,50,1.3,nc,.6,r);ball(B,mid.clone().lerp(end,.5).add(V(0,.4,0)),1.25,26,1.3,nc,.6,r);}
+  ball(B,V(fork.x,H*.98,fork.z),1.8,40,1.3,nc,.6,r);
+  INFO.push({kind:'gumnut',x,z,h:H+1.6,w:7.5});}
+function maple(x,z,s){/* a round, dense crown of lobed leaves in autumn reds and golds, a few fallen leaves under it */
+  const r=rng(s),B=SP.maple,H=6.4+r()*1.2,pts=trunk(B.bark,x,z,H*.42,[(r()-.5)*.4,(r()-.5)*.4],3,.3,.2,s,8),top=pts[3],cc=V(x,H*.78,z),nc=V(x,H*.6,z);
+  for(let i=0;i<6;i++){const a=i/6*6.2832+r()*.6,rr=1.1+r()*1,c=V(cc.x+Math.cos(a)*rr,cc.y+(r()-.4)*1.2,cc.z+Math.sin(a)*rr);limb(B.bark,top,c.clone().lerp(top,.35),.11,.05,5);ball(B,c,1.5+r()*.4,42,1.5,nc,.55,r);}
+  ball(B,cc.clone().add(V(0,.9,0)),1.7,44,1.5,nc,.55,r);
+  for(let k=0;k<9;k++){const a=r()*6.28,rr=.9+r()*2.8;B.leaf.card(V(x+Math.cos(a)*rr,.04,z+Math.sin(a)*rr),UP,V(Math.cos(a),0,Math.sin(a)),.9,.9,r()*6.28,(r()*4)|0,V(x,-4,z),0,.6);}
+  INFO.push({kind:'maple',x,z,h:H+1.8,w:6});}
+function willow(x,z,s){/* weeping willow: a leaning trunk, arching limbs and long thin curtains of leaves hanging nearly to the ground */
+  const r=rng(s),B=SP.willow,H=6.6+r()*1,lx=(r()-.5)*.8,lz=(r()-.5)*.8,pts=trunk(B.bark,x,z,H*.6,[lx,lz],4,.45,.3,s,9),top=pts[4],nc=V(x,H*.45,z),limbs=5;
+  for(let i=0;i<limbs;i++){const a=i/limbs*6.2832+r()*.6,rr=2.4+r()*1.4,mid=V(top.x+Math.cos(a)*rr*.5,top.y+.9+r()*.5,top.z+Math.sin(a)*rr*.5),end=V(top.x+Math.cos(a)*rr,top.y+.1+r()*.6,top.z+Math.sin(a)*rr);
+    limb(B.bark,top,mid,.2,.14,6);limb(B.bark,mid,end,.14,.05,5);ball(B,mid.clone().add(V(0,.5,0)),.9,12,1.3,nc,.5,r);
+    for(let k=0;k<30;k++){const t=.3+k/30*.8,c=mid.clone().lerp(end,Math.min(1,t)).add(V((r()-.5)*.9,0,(r()-.5)*.9)),len=Math.max(1.4,c.y-.2-r()*2.2),dir=V(Math.cos(a),0,Math.sin(a)),side=V(-Math.sin(a),0,Math.cos(a));
+      const cc=c.clone().add(V(0,-len/2,0));B.leaf.card(cc,dir,UP,.62,len,(r()-.5)*.12,(r()*4)|0,V(x,cc.y,z),1.1,.2);if(r()<.6)B.leaf.card(cc,side,UP,.55,len,(r()-.5)*.12,(r()*4)|0,V(x,cc.y,z),1.1,.2);}}
+  ball(B,V(top.x,top.y+1.2,top.z),1.3,30,1.4,nc,.6,r);
+  INFO.push({kind:'willow',x,z,h:H+1.4,w:8});}
+function jacaranda(x,z,s){/* a wide flat-topped crown of lilac-purple blossom clouds over fern-like leaves; a purple carpet fallen on the ground */
+  const r=rng(s),B=SP.jacaranda,H=8+r()*1.4,pts=trunk(B.bark,x,z,H*.5,[(r()-.5)*1,(r()-.5)*1],4,.34,.22,s,8),fork=pts[4],nc=V(x,H*.55,z),limbs=5,cell=()=>{const q=r();return q<.9?(r()*3)|0:3;};
+  for(let i=0;i<limbs;i++){const a=i/limbs*6.2832+r()*.5,rr=3+r()*1.6,mid=V(fork.x+Math.cos(a)*rr*.5,fork.y+1.2+r()*.5,fork.z+Math.sin(a)*rr*.5),end=V(fork.x+Math.cos(a)*rr,H*(.8+r()*.14),fork.z+Math.sin(a)*rr);
+    limb(B.bark,fork,mid,.2,.14,6);limb(B.bark,mid,end,.14,.06,5);ball(B,end,1.8+r()*.3,48,1.55,nc,.5,r,cell,.7);ball(B,mid.clone().lerp(end,.5).add(V(0,.8,0)),1.5,32,1.5,nc,.5,r,cell,.7);}
+  ball(B,V(fork.x,H*.97,fork.z),2,44,1.6,nc,.5,r,cell,.7);
+  for(let k=0;k<10;k++){const a=r()*6.28,rr=.8+r()*3.8;B.leaf.card(V(x+Math.cos(a)*rr,.04,z+Math.sin(a)*rr),UP,V(Math.cos(a),0,Math.sin(a)),1.9,1.9,r()*6.28,(r()*3)|0,V(x,-4,z),0,.6);}
+  INFO.push({kind:'jacaranda',x,z,h:H+1.6,w:9});}
+function banksia(x,z,s){/* a gnarled low tree: twisted stems, dark serrated leaves and upright yellow candle-cones */
+  const r=rng(s),B=SP.banksia,H=3.4+r()*.9,stems=2+((r()*2)|0),nc=V(x,H*.3,z),cell=()=>r()<.55?(r()*2)|0:2+((r()*2)|0);
+  for(let i=0;i<stems;i++){const a=i/stems*6.2832+r()*.8,lean=.5+r()*.6,pts=[];for(let k=0;k<=3;k++){const t=k/3;pts.push(V(x+Math.cos(a)*lean*t*1.6+Math.sin(t*5+s+i)*.18,H*.78*t,z+Math.sin(a)*lean*t*1.6+Math.cos(t*4+i)*.15));}
+    for(let k=0;k<3;k++)limb(B.bark,pts[k],pts[k+1],.2-.04*k,.16-.04*k,6);const top=pts[3];
+    for(let j=0;j<2;j++){const b=a+(j?.9:-.9),c=V(top.x+Math.cos(b)*.8,top.y+.2+r()*.4,top.z+Math.sin(b)*.8);limb(B.bark,top,c.clone().lerp(top,.3),.1,.05,5);ball(B,c,.9,36,1.15,nc,.4,r,cell);}
+    ball(B,top.clone().add(V(0,.5,0)),1,36,1.15,nc,.4,r,cell);
+    for(let q=0;q<4;q++){const b=r()*6.28,c=top.clone().add(V(Math.cos(b)*.6,1.05+r()*.5,Math.sin(b)*.6));B.leaf.card(c,V(Math.cos(b),.1,Math.sin(b)),UP,1.2,1.9,(r()-.5)*.3,2+((r()*2)|0),nc,.25,.4);}}
+  INFO.push({kind:'banksia',x,z,h:H+1,w:5});}
+function grasstree(x,z,s){/* a balga: a short black trunk, a big skirt of drooping grass blades, one tall spear with a cream flower spike */
+  const r=rng(s),B=SP.grasstree,Hh=1.2+r()*1,top=V(x+(r()-.5)*.3,Hh,z+(r()-.5)*.3),nc=V(x,Hh-1,z);limb(B.bark,V(x,0,z),top,.3,.25,8);limb(B.bark,V(x,-.05,z),V(x,.5,z),.38,.3,8);
+  for(let k=0;k<62;k++){const a=r()*6.2832,up=r()<.3,d1=V(Math.cos(a)*.7,up?1.1:.65,Math.sin(a)*.7).normalize(),L1=up?1.4:1.1,p1=top.clone().addScaledVector(d1,L1),
+      d2=V(Math.cos(a),up?-.1:-.55,Math.sin(a)).normalize(),L2=1.2+r()*1,side=V(-Math.sin(a),0,Math.cos(a)),cell=[0,1,3][(r()*3)|0];
+    B.leaf.card(top.clone().addScaledVector(d1,L1/2),side,d1,.8,L1,0,cell,nc,.5,.4);B.leaf.card(p1.clone().addScaledVector(d2,L2/2),side,d2,.8,L2,(r()-.5)*.2,cell,nc,.9,.4);}
+  const st=top.clone().add(V(.1,3.2+r()*.6,.05));limb(B.bark,top.clone().add(V(0,.4,0)),st,.05,.035,5);
+  B.leaf.card(st.clone().add(V(0,-.9,0)),V(1,0,0),UP,.5,1.9,0,2,nc,.3,.4);B.leaf.card(st.clone().add(V(0,-.9,0)),V(0,0,1),UP,.5,1.9,0,2,nc,.3,.4);
+  INFO.push({kind:'grasstree',x,z,h:Hh+3.5,w:3.4});}
+function fanpalm(x,z,s){/* a tall slim ringed trunk, a round head of pleated fan fronds, a skirt of old brown fans hanging down the top */
+  const r=rng(s),B=SP.fanpalm,H=8+r()*3,lx=(r()-.5)*.8,lz=(r()-.5)*.8,pts=trunk(B.bark,x,z,H,[lx,lz],6,.34,.24,s,9),top=pts[6].clone(),nc=top.clone().add(V(0,-1.6,0));
+  for(let f=0;f<15;f++){const a=f/15*6.2832+r()*.3,ring=f%2,lift=ring?.55:.12,dir=V(Math.cos(a),lift,Math.sin(a)).normalize(),base=top.clone().addScaledVector(dir,.5),
+      side=new THREE.Vector3().crossVectors(dir,UP).normalize(),face=new THREE.Vector3().crossVectors(side,dir).normalize(),c=base.clone().addScaledVector(dir,1.35);c.y-=ring?0:.2;
+    limb(B.bark,top.clone().add(V(0,-.1,0)),base,.05,.04,4);B.leaf.card(c,face.y<0?face.negate():face,dir,3.3,3.1,0,(r()*3)|0,nc,.6,.5);}
+  for(let k=0;k<18;k++){const a=k/18*6.2832+r()*.4,c=top.clone().add(V(Math.cos(a)*(.5+r()*.45),-.8-r()*2.4,Math.sin(a)*(.5+r()*.45)));B.leaf.card(c,V(Math.cos(a),.2,Math.sin(a)),UP,2.4,2.9,Math.PI+(r()-.5)*.5,3,nc,.35,.5);}
+  INFO.push({kind:'fanpalm',x,z,h:H+1.8,w:6.5});}
+function coconut(x,z,s){/* a long curved ringed trunk, a head of feathery drooping fronds and a bunch of coconuts */
+  const r=rng(s),B=SP.coconut,H=7+r()*2,a0=r()*6.28,L=1.4+r()*.8,lx=Math.cos(a0)*L,lz=Math.sin(a0)*L,pts=trunk(B.bark,x,z,H,[lx,lz],8,.34,.2,s,9),top=pts[8].clone(),nc=top.clone().add(V(0,-1.4,0));
+  for(let f=0;f<15;f++){const a=f/15*6.2832+r()*.3,lift=f%3===0?.9:f%3===1?.4:.05,Lf=3.6+r()*.9,dir=V(Math.cos(a),0,Math.sin(a));let p0=top.clone();const seg=5;
+    for(let k=1;k<=seg;k++){const t=k/seg,p=top.clone().addScaledVector(dir,Lf*t);p.y+=lift*1.8*Math.sin(t*1.5)-t*t*2.6;const sd=p.clone().sub(p0),len=sd.length();sd.normalize();const c=p0.clone().lerp(p,.5),
+        face=new THREE.Vector3().crossVectors(sd,new THREE.Vector3().crossVectors(UP,sd).normalize()).normalize();B.leaf.card(c,face.y<0?face.negate():face,sd,1.7*(1-t*.3),len*1.3,0,(r()*3)|0,nc,.35+.6*t,.6);p0=p;}}
+  for(let k=0;k<3;k++){const a=r()*6.28;B.leaf.card(top.clone().add(V(Math.cos(a)*.35,-.55,Math.sin(a)*.35)),V(Math.cos(a),.3,Math.sin(a)),UP,1.1,1.1,(r()-.5)*.5,3,nc,.2,.5);}
+  INFO.push({kind:'coconut',x,z,h:H+1.4,w:7});}
+function kangaroopaw(x,z,s){/* strap leaves in a fan and tall furry stems topped with red-and-green (and yellow) paws */
+  const r=rng(s),B=SP.kangaroopaw,nc=V(x,-.4,z);
+  for(let i=0;i<9;i++){const a=r()*6.2832,dir=V(Math.cos(a)*.3,1,Math.sin(a)*.3).normalize(),L=.9+r()*.5,c=V(x+Math.cos(a)*.18,L/2,z+Math.sin(a)*.18);B.leaf.card(c,V(-Math.sin(a),0,Math.cos(a)),dir,.3,L,0,(r()*2)|0,nc,.5,.4);B.leaf.card(c,V(Math.cos(a),0,Math.sin(a)),dir,.26,L,0,(r()*2)|0,nc,.5,.4);}
+  const ns=3+((r()*2)|0);
+  for(let i=0;i<ns;i++){const a=i/ns*6.2832+r(),top=V(x+Math.cos(a)*.35,1.35+r()*.5,z+Math.sin(a)*.35);limb(B.bark,V(x+Math.cos(a)*.1,0,z+Math.sin(a)*.1),top,.04,.03,4);const cell=r()<.7?3:2;
+    B.leaf.card(top.clone().add(V(0,.1,0)),V(Math.cos(a),0,Math.sin(a)),UP,.85,.85,0,cell,V(x,.4,z),.6,.4);B.leaf.card(top.clone().add(V(0,.1,0)),V(-Math.sin(a),0,Math.cos(a)),UP,.8,.8,0,cell,V(x,.4,z),.6,.4);}
+  INFO.push({kind:'kangaroopaw',x,z,h:2,w:1.6});}
+function grevillea(x,z,s){/* a rounded shrub of fine dark leaves smothered in red and orange spider flowers */
+  const r=rng(s),B=SP.grevillea,nc=V(x,-.3,z),n=2+((r()*2)|0),cell=()=>r()<.5?(r()*2)|0:2+((r()*2)|0);
+  for(let i=0;i<n;i++){const c=V(x+(r()-.5)*.9,.7+r()*.4,z+(r()-.5)*.9);ball(B,c,.75+r()*.25,38,.95,nc,.3,r,cell,.9);}
+  INFO.push({kind:'grevillea',x,z,h:1.8,w:2.4});}
+function paperdaisy(x,z,s){/* a low clump of silvery leaves covered in papery white, pink and yellow daisies */
+  const r=rng(s),B=SP.paperdaisy,nc=V(x,-.4,z),n=3+((r()*2)|0);
+  for(let i=0;i<n;i++){const c=V(x+(r()-.5)*1.1,.3+r()*.15,z+(r()-.5)*1.1);ball(B,c,.45,28,.7,nc,.3,r,()=>r()<.25?0:1+((r()*3)|0),.9);}
+  INFO.push({kind:'paperdaisy',x,z,h:.9,w:1.8});}
+const BUILD={pine,pep,gum,bush,bottle,islandpine,teatree,fig,norfolk,palm,wattle,saltbush,fir,gumnut,maple,willow,jacaranda,banksia,grasstree,fanpalm,coconut,kangaroopaw,grevillea,paperdaisy};
 function plant(kind,x,y,z,seed,scale){const f=BUILD[kind];if(!f)return null;BX=x;BY=y;BZ=z;SC=scale||1;const n=INFO.length;
   const st=[];for(const k in SP){st.push([SP[k].leaf,SP[k].leaf.v],[SP[k].bark,SP[k].bark.v]);}
   f(x,z,seed|0);const inf=INFO[n],sc=SC;
@@ -19186,7 +19354,7 @@ function build(){const G=new THREE.Group();G.name='treeEngine';
     if(SP[k].bark.v){const b=new THREE.Mesh(SP[k].bark.build(),seeify(new THREE.MeshLambertMaterial({map:BARK[k]}),'B'));b.castShadow=b.receiveShadow=true;b.name='bark_'+k;G.add(b);}
     SP[k]={leaf:new Batch(),bark:new Batch()};}
   return G;}
-return{plant,build,update(t){U.time.value=t;},setWind(w){U.wind.value=w;},info:INFO,kinds:Object.keys(BUILD)};}
+return{plant,build,atlas:k=>LEAF[k]&&LEAF[k].image,update(t){U.time.value=t;},setWind(w){U.wind.value=w;},info:INFO,kinds:Object.keys(BUILD)};}
 window.TreeEngine={create,setSee(a,b,on,min){SEE.uA.value.copy(a);SEE.uB.value.copy(b);SEE.uOn.value=on?1:0;if(min!=null)SEE.uMin.value=min;},SEE};})();
 // ---------- Mine Kit Engine (Paul Perth Library, lib/engines/minekit/minekit.js), embedded for the engine-built maps. Re-embed after engine changes (tools/engines-embed.py). ----------
 /* Mine Kit Engine (Paul Perth Library, lib/engines/minekit/minekit.js) · Paul, 12 Dec 2026 ("Mine Kit Engine กับ Brick Town เวอร์ชันละเอียด")
