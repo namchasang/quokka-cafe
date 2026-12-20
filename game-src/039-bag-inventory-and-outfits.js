@@ -161,28 +161,37 @@ function brewTravel(q){
   const here=zoneOf(player.x);
   if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
   if(here===q.zone)return TAKEME.start({...q,bw:false});
-  const go=(P,label)=>{if(!P)return false;toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now(),q:q.mon?q:null};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
-  if(shoreHunts[q.zone]){
-    const to=here==='freo'?q.zone:'freo';
-    const gate=EDGES.gates.find(v=>v.k===here&&v.to===to);
-    const at=gate&&EDGES.place(gate);
-    if(at)return go({x:at[0],z:at[1],label:gate.la||'Beach hunt'});
-    return toast('Travel to Fremantle and follow the beach exit.',3)
-  }
-  /* the two Brick Town line stations and the train */
-  if(here==='r2fre'||here==='r2brk'){if(['brk','bsalt','bflow','bdig','outpost','fernpub','tgorge'].includes(q.zone)||q.zone==='r2brk'){const P=bwStation(q);if(P)return go(P)}}
-  /* maps joined by gates and doors */
-  if(['brk','bsalt','bflow','bdig','outpost','fern','fernpub','tlow','tgorge','sjar','srp','timber'].includes(here)&&['brk','bsalt','bflow','bdig','outpost','tlow','sjar','fernpub','tgorge','fern'].includes(q.zone)){const P=bwNext(q.zone);if(P)return go(P)}
-  if(['tgorge','tlow','sjar'].includes(q.zone)){/* from Rottnest: Marlo's van -> Serpentine -> Jarrah Forest -> Valley Bridge */
-    try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo('tgorge');if(r)return go(r,r.label)}catch(e){}
-    return toast('Walk north from Serpentine Falls through the Jarrah Forest to the Valley Bridge.',3.5)}
-  if(['brk','fernpub','bsalt','bflow','bdig','outpost'].includes(q.zone)){/* from anywhere else: ferry to Fremantle Station first, then the train */
-    if(here==='island')return toast('Take the ferry to Fremantle Station, then the red train to Brick Town.',3.5);
-    if(q.zone!=='fernpub')return RAIL2.enter('brk')}
-  if(q.zone==='r2fre'||q.zone==='r2brk')return RAIL2.enter(q.zone.slice(2));
-  if(!['fernpub','tgorge','tlow','sjar','bsalt','bflow','bdig','outpost'].includes(q.zone)||!TRIPS[q.zone])return toast('Map unavailable',3);
-  toast('Walk to '+q.label+' using the map exits.',3.2)
+  const go=(P,label)=>{if(!P)return false;const near=Math.hypot(player.x-P.x,player.z-P.z)<2.6;if(near&&brewChain&&brewChain.from===here){brewChain.t=performance.now();return true}if(!near)toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now(),q:q.mon?q:null};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
+  /* every other start (Paul, 20 Dec 2026: 'เชค take me there ในหน้า monster tab ... ทุกปุ่มทุก monster'): one router over walk gates, doors,
+     Marlo's van, Gus's ferry, the red train, the Outpost shuttle and the Fremantle Station gate; the chain above re-asks at each new map */
+  const skip=new Set();let r=null;for(let k=0;k<5;k++){r=huntRoute(here,q.zone,skip);if(!r)break;let P=null;try{P=r.pt()}catch(e){}if(P)return go(P,P.label);skip.add(r)}
+  if(!r&&(q.zone==='r2fre'||q.zone==='r2brk'))return RAIL2.enter(q.zone.slice(2));
+  toast(r?'Kip can’t find the way from here yet.':(here==='island'||here==='r2fre'||here==='brk'?'No open way to '+(q.label||'that map')+' from here yet.':'Head back to Fremantle Station or Rottnest first.'),3.2)
 }
+/* hunt router: zone graph with weights; a locked gate costs a lot so open ways win, but it is still shown (its 🔒 message tells what opens it) */
+function huntTgt(re){try{const t=buildTargets().find(t=>t&&re.test(t.label||''));return t?{x:t.x,z:t.z,label:String(t.label).replace(/^[^A-Za-z0-9]+/,'')}:null}catch(e){return null}}
+function huntEdges(){const E=[];const lk=g=>{try{return !!(EDGES.lockFn&&EDGES.lockFn(g))}catch(e){return false}};
+  try{EDGES.gates.forEach(g=>E.push({a:g.k,b:g.to,w:1+(lk(g)?30:0),pt:()=>{const p=g.at||EDGES.place(g);return p?{x:p[0],z:p[1],label:'Walk to '+g.label}:null}}));
+    EDGES.doors.forEach(D=>{if(D.pos)E.push({a:D.a,b:D.b,w:1+(lk({k:D.a,to:D.b})?30:0),pt:()=>({x:D.pos[0],z:D.pos[1],label:(D.in||'').replace(/^\S+\s*/,'')||'door'})});
+      E.push({a:D.b,b:D.a,w:1,pt:()=>{const T=TRIPS[D.b],o=D.bPos||(T&&T.K&&(T.K.door||T.K.arrive));return o?{x:o[0],z:o[1]+1.2,label:(D.out||'').replace(/^\S+\s*/,'')||'door'}:null}});});}catch(e){}
+  const add=(a,b,w,f)=>E.push({a,b,w,pt:f});
+  add('island','srp',3,()=>{const C=window.__CAMPFISH,d=C&&(C.door||C.npc);return d?{x:d.x,z:d.z,label:'Ride to Serpentine Falls with Marlo'}:(huntTgt(/Ride to Serpentine Falls with Marlo/)||(()=>{try{const g=C&&C.spot||IBMAP.gp('gp_marlo');return g?{x:g.x,z:g.z+2.4,label:'Ride to Serpentine Falls with Marlo'}:null}catch(e){return null}})())});
+  add('srp','island',3,()=>huntTgt(/Ride home with Marlo/));
+  add('island','r2fre',3,()=>typeof gus!=='undefined'&&gus?{x:gus.x,z:gus.z,label:'Talk to Gus · ferry to Fremantle Station'}:null);
+  add('r2fre','island',3,()=>player.z>1.95?huntTgt(/Gate · tap on to the platforms/):huntTgt(/Ticket office · ferry to Rottnest/));
+  add('r2fre','brk',3,()=>bwStation());
+  add('brk','r2fre',3,()=>huntTgt(/Platform 1 · train to Fremantle/)&&!huntTgt(/Gate · tap on to the platform/)?huntTgt(/Platform 1 · train to Fremantle/):(huntTgt(/Gate · tap on to the platform/)||huntTgt(/Platform 1 · train to Fremantle/)));
+  add('brk','outpost',2,()=>huntTgt(/Shuttle · Brick Outpost/));
+  add('outpost','brk',2,()=>huntTgt(/Shuttle · Brick Town/));
+  let pass=true;try{pass=freoUnlocked();}catch(e){}
+  add('r2fre','freo',2+(pass?0:30),()=>player.z>1.95?huntTgt(/Gate · tap on to the platforms/):huntTgt(/^\W*Gate · (?!tap on)/));
+  add('freo','r2fre',2,()=>huntTgt(/^Enter Fremantle Station/));
+  return E}
+function huntRoute(from,to,skip){if(from===to)return null;let E=huntEdges();if(skip&&skip.size){const ks=[...skip].map(e=>e.a+'>'+e.b+'>'+e.w);E=E.filter(e=>!ks.includes(e.a+'>'+e.b+'>'+e.w))}const dist={[from]:0},prev={},open=[from],done=new Set();
+  while(open.length){open.sort((a,b)=>dist[a]-dist[b]);const z=open.shift();if(done.has(z))continue;done.add(z);if(z===to)break;
+    E.forEach(e=>{if(e.a!==z)return;const d=dist[z]+e.w;if(dist[e.b]==null||d<dist[e.b]){dist[e.b]=d;prev[e.b]=e;open.push(e.b)}})}
+  if(dist[to]==null)return null;let e=prev[to];while(e&&e.a!==from)e=prev[e.a];return e||null}
+window.__HUNTROUTE={route:huntRoute,edges:huntEdges};
 let brewSession=null,brewRetry=0;
 /* job outfit on the game's own Kip (part 188-anime-cast): every battle map once a job is unlocked; off in towns */
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};

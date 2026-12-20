@@ -76,6 +76,8 @@ const local=()=>{try{localStorage.setItem('qc-style',JSON.stringify(D));}catch(e
 const store=()=>{local();try{if(bound&&bound===S){S.style=D;save();}}catch(e){}};
 function bind(){try{if(typeof S==='undefined'||!S||typeof running==='undefined'||!running||bound===S)return;bound=S;
     if(S.style&&Array.isArray(S.style.own))D=Object.assign(D0(),JSON.parse(JSON.stringify(S.style)));
+    else if(S.ng||(S.day||1)<=1&&!(S.servedTotal>0)){/* a new game starts in Island Vibes (Paul, 20 Dec 2026: 'เริ่มเกมใหม่ ให้ใส่ชุด island vibe ตั้งแต่แรก') */
+      D=D0();D.set='island';try{localStorage.setItem('qc-style-moved','1');}catch(e){}}
     else{let moved=false;try{moved=!!localStorage.getItem('qc-style-moved');}catch(e){}if(moved)D=D0();try{localStorage.setItem('qc-style-moved','1');}catch(e){}}
     D.own=D.own.filter(id=>BY[id]);Object.keys(D.wear||{}).forEach(k=>{if(!BY[D.wear[k]])delete D.wear[k];});S.style=D;local();}catch(e){console.warn('style bind',e);}}
 setInterval(bind,1000);ST.bind=bind;
