@@ -3552,7 +3552,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon10-spin2x',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon11-spin2x',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -34036,7 +34036,7 @@ if(JOBQ.on)(()=>{try{
 // Deck: 3 slots, 4th/5th/6th open at battle level 15/30/45 (proposal). Saved in S.cardDeck (rides the cloud save). Deck bonus per stat <= +15%.
 // Album bonus: each different card owned gives +0.5% attack and +0.5% max HP, <= +10% each. The Brewmaster's own character card is always on.
 // scene.js reads __CARDS.bonus() (fractions: atk hp regen heal speed cdr taken cost) in combatStats, max, regen, value(3), pace, incoming, skill cost.
-// Visible to GM or ?cards until Paul says 'ขึ้นเกมได้' (CARDS_PLAYERS). ?nocards = off. Not for sale, not tradeable (no gems, no Flint).
+// Lives as the 'Cards' tab of the Battle Journal (after Inventory); the journal itself is GM-only for now. Bonuses count for GM or ?cards until Paul says 'ขึ้นเกมได้' (CARDS_PLAYERS). ?nocards = off. Not for sale, not tradeable (no gems, no Flint).
 var CARDS_PLAYERS=false;
 const CARDS={on:!/[?&#]nocards\b/.test(location.search+location.hash)};
 window.__CARDS=CARDS;
@@ -34083,37 +34083,29 @@ if(CARDS.on)(()=>{try{
     const n=T.filter(c=>c.kind!=='hero'&&copies(c)>0).length;const alb=Math.min(.1,n*.005);b.atk+=alb;b.hp+=alb;
     return b;};
   CARDS.ready=()=>{try{return running&&!VISIT&&(CARDS_PLAYERS||isGM()||/[?&#]cards\b/.test(location.search+location.hash));}catch(e){return false;}};
-  async function refresh(){try{if(!AUTH||!AUTH.user)return;const j=await acRpc('qc_battle_me');if(j){CARDS.me=j;if(CARDS.ovOn)render();}}catch(e){}}
+  async function refresh(){try{if(!AUTH||!AUTH.user)return;const j=await acRpc('qc_battle_me');if(j){CARDS.me=j;render();}}catch(e){}}
   CARDS.refresh=refresh;
   setInterval(()=>{if(CARDS.ready()&&(!CARDS.t||Date.now()-CARDS.t>90000)){CARDS.t=Date.now();refresh();}},4000);
-  /* ---------------- the album ---------------- */
-  const css=document.createElement('style');css.textContent='#cdOv{position:fixed;inset:0;z-index:73;display:none;align-items:center;justify-content:center;background:rgba(30,25,15,.45)}#cdOv.on{display:flex}#cdOv .c{width:min(860px,96vw);max-height:92vh;overflow:auto;background:#fdf6e7;border:4px solid #a8703f;border-radius:18px;padding:12px 14px;box-shadow:0 6px 0 #6e4220;font-family:Kanit,sans-serif;color:#5a3a1e;scrollbar-width:none}#cdOv .c::-webkit-scrollbar{display:none}#cdOv h3{margin:0 0 4px;font-size:20px}#cdOv .sub{font-size:12.5px;color:#7a5a3c;margin-bottom:8px}#cdOv .deck{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}#cdOv .slot{width:82px;height:62px;border:2px dashed #c8a070;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;background:#fff8ea;background-size:cover;background-position:center;color:#a07c50}#cdOv .slot.lock{background:#efe2cc;color:#b9a07a}#cdOv .slot.f{border-style:solid;color:#fff;text-shadow:0 1px 3px #000;font-weight:600}#cdOv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}#cdOv .cd{border-radius:12px;border:3px solid var(--b);background:linear-gradient(#fffaf0,var(--a));overflow:hidden;cursor:pointer;position:relative}#cdOv .cd.no{filter:grayscale(.9) brightness(.85);opacity:.75;cursor:default}#cdOv .cd.in{outline:3px solid #2f9f5a}#cdOv .art{height:88px;background-size:cover;background-position:center}#cdOv .nm{padding:4px 7px 0;font-weight:600;font-size:13px}#cdOv .st{padding:0 7px;font-size:12px;color:#8a3d12;font-weight:600}#cdOv .ft{padding:2px 7px 6px;font-size:10.5px;color:#7a5a3c}#cdOv .lv{position:absolute;top:4px;right:4px;background:#5a3a1e;color:#ffd98a;border-radius:8px;padding:0 6px;font-size:11px}#cdOv .common{--a:#e8c9a4;--b:#a86a3c}#cdOv .medium{--a:#dbe6ee;--b:#93a4b3}#cdOv .boss{--a:#ffe9a8;--b:#e0903a}#cdOv .hero{--a:#bdeee6;--b:#2f8f8a}#cdOv button.x{float:right;font:inherit;border:2px solid #a8703f;background:#fff;border-radius:10px;padding:2px 12px;cursor:pointer}#cdOv .tot{font-size:12.5px;margin:4px 0 8px}';
-  document.head.appendChild(css);
-  const ov=document.createElement('div');ov.id='cdOv';ov.setAttribute('data-notr','');document.body.appendChild(ov);
-  const mark={common:'COMMON',medium:'ELITE',boss:'BOSS',hero:'CHARACTER'};
-  function render(){const sl=slots(),dk=deck();const me=CARDS.me;
-    const b=CARDS.bonus(),tot=Object.keys(b).filter(k=>b[k]>0).map(k=>LBL[k].replace(' −','')+(/−/.test(LBL[k])?' −':' +')+(b[k]*100).toFixed(1).replace(/\.0$/,'')+'%').join(' · ');
-    let h='<button class="x" data-x="1">✕</button><h3>🃏 Card album</h3><div class="sub">Win cards in battle. Extra copies level a card up by themselves; past Lv 5 a copy becomes Card Dust ('+((me&&me.dust)||0)+'). Tap an owned card to put it in your deck. Cards cannot be sold or traded.</div>';
-    if(!(AUTH&&AUTH.user))h+='<div class="sub"><b>Sign in with Google</b> to collect cards.</div>';
-    h+='<div class="deck">';for(let i=0;i<6;i++){const c=T.find(x=>x.id===dk[i]);h+=i<sl?(c?'<div class="slot f" data-rm="'+c.id+'" style="background-image:linear-gradient(#0003,#0006),url(art/cards/'+c.art+'.webp)">'+c.name.split(' ').slice(-2).join(' ')+'<br>Lv '+lvFor(c)+'</div>':'<div class="slot">Empty slot</div>'):'<div class="slot lock">🔒 battle Lv '+[0,0,0,15,30,45][i]+'</div>';}
-    h+='</div><div class="tot"><b>Active bonus:</b> '+(tot||'none yet')+' <span style="color:#a07c50">(deck ≤ +15% each, album ≤ +10%)</span></div><div class="grid">';
+  /* ---------------- the album: a page of the Battle Journal (tab 'Cards' after Inventory, Paul 20 Dec 2026) ---------------- */
+  const css=document.createElement('style');css.textContent='.cdw{font-family:Kanit,sans-serif;color:#5a3a1e}.cdw h3{margin:0 0 4px;font-size:20px}.cdw .c_sub{font-size:12.5px;color:#7a5a3c;margin-bottom:8px}.cdw .c_deck{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.cdw .c_slot{width:82px;height:62px;border:2px dashed #c8a070;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;background:#fff8ea;background-size:cover;background-position:center;color:#a07c50}.cdw .c_slot.c_lock{background:#efe2cc;color:#b9a07a}.cdw .c_slot.c_f{border-style:solid;color:#fff;text-shadow:0 1px 3px #000;font-weight:600;cursor:pointer}.cdw .c_grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.cdw .c_cd{border-radius:12px;border:3px solid var(--b);background:linear-gradient(#fffaf0,var(--a));overflow:hidden;cursor:pointer;position:relative}.cdw .c_cd.c_no{filter:grayscale(.9) brightness(.85);opacity:.75;cursor:default}.cdw .c_cd.c_in{outline:3px solid #2f9f5a}.cdw .c_art{width:100%;aspect-ratio:4/3;background-size:cover;background-position:center top}.cdw .c_cd.c_hero .c_art{aspect-ratio:4/5}.cdw .c_nm{padding:4px 7px 0;font-weight:600;font-size:13px}.cdw .c_st{padding:0 7px;font-size:12px;color:#8a3d12;font-weight:600}.cdw .c_ft{padding:2px 7px 6px;font-size:10.5px;color:#7a5a3c}.cdw .c_lv{position:absolute;top:4px;right:4px;background:#5a3a1e;color:#ffd98a;border-radius:8px;padding:0 6px;font-size:11px}.cdw .c_common{--a:#e8c9a4;--b:#a86a3c}.cdw .c_medium{--a:#dbe6ee;--b:#93a4b3}.cdw .c_boss{--a:#ffe9a8;--b:#e0903a}.cdw .c_hero{--a:#bdeee6;--b:#2f8f8a}.cdw .c_tot{font-size:12.5px;margin:4px 0 8px}';
+  css.id='cdStyle';document.head.appendChild(css);
+  function html(){const sl=slots(),dk=deck();const me=CARDS.me;
+    const b=CARDS.bonus(),tot=Object.keys(b).filter(k=>b[k]>0).map(k=>LBL[k].replace(' \u2212','')+(/\u2212/.test(LBL[k])?' \u2212':' +')+(b[k]*100).toFixed(1).replace(/\.0$/,'')+'%').join(' \u00B7 ');
+    let h='<h3>\u{1F0CF} Card album</h3><div class="c_sub">Win cards in battle. Extra copies level a card up by themselves; past Lv 5 a copy becomes Card Dust ('+((me&&me.dust)||0)+'). Tap an owned card to put it in your deck. Cards cannot be sold or traded.</div>';
+    if(!(AUTH&&AUTH.user))h+='<div class="c_sub"><strong>Sign in with Google</strong> to collect cards.</div>';
+    h+='<div class="c_deck">';for(let i=0;i<6;i++){const c=T.find(x=>x.id===dk[i]);h+=i<sl?(c?'<div class="c_slot c_f" data-rm="'+c.id+'" style="background-image:linear-gradient(#0003,#0006),url(art/cards/'+c.art+'.webp)">'+c.name.split(' ').slice(-2).join(' ')+'<br>Lv '+lvFor(c)+'</div>':'<div class="c_slot">Empty slot</div>'):'<div class="c_slot c_lock">\u{1F512} battle Lv '+[0,0,0,15,30,45][i]+'</div>';}
+    h+='</div><div class="c_tot"><strong>Active bonus:</strong> '+(tot||'none yet')+' <span style="color:#a07c50">(deck \u2264 +15% each, album \u2264 +10%)</span></div><div class="c_grid">';
     T.forEach(c=>{const l=lvFor(c),n=copies(c),own=l>0,nx=c.kind==='hero'?null:need(c.kind==='boss')[Math.min(l,4)];
-      h+='<div class="cd '+c.kind+(own?'':' no')+(dk.includes(c.id)?' in':'')+'" data-c="'+c.id+'"><div class="art" style="background-image:url(art/cards/'+c.art+'.webp)"></div>'+(own?'<span class="lv">Lv '+l+'</span>':'')+'<div class="nm">'+c.name+'</div><div class="st">'+LBL[c.st[0]]+(own?(/−/.test(LBL[c.st[0]])?' ':' +')+pct(c,l)+'%':' ?')+'</div><div class="ft">'+(c.kind==='hero'?(own?'Job card · level follows your battle level':c.from):(own?'Copies '+n+(l<5?' / '+nx:' · max')+(dk.includes(c.id)?' · in deck':''):c.from))+'</div></div>';});
-    h+='</div>';ov.innerHTML='<div class="c">'+h+'</div>';}
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return;}
-    const rm=e.target.closest('[data-rm]');if(rm){S.cardDeck=(S.cardDeck||[]).filter(i=>i!==rm.dataset.rm);try{save();}catch(x){}render();return;}
+      h+='<div class="c_cd '+'c_'+c.kind+(own?'':' c_no')+(dk.includes(c.id)?' c_in':'')+'" data-c="'+c.id+'"><div class="c_art" style="background-image:url(art/cards/'+c.art+'.webp)"></div>'+(own?'<span class="c_lv">Lv '+l+'</span>':'')+'<div class="c_nm">'+c.name+'</div><div class="c_st">'+LBL[c.st[0]]+(own?(/\u2212/.test(LBL[c.st[0]])?' ':' +')+pct(c,l)+'%':' ?')+'</div><div class="c_ft">'+(c.kind==='hero'?(own?'Job card \u00B7 level follows your battle level':c.from):(own?'Copies '+n+(l<5?' / '+nx:' \u00B7 max')+(dk.includes(c.id)?' \u00B7 in deck':''):c.from))+'</div></div>';});
+    h+='</div>';return '<div class="cdw">'+h+'</div>';}
+  function render(){if(!CARDS.host||!CARDS.host.isConnected)return;CARDS.host.innerHTML=html();}
+  function click(e){const rm=e.target.closest('[data-rm]');if(rm){S.cardDeck=(S.cardDeck||[]).filter(i=>i!==rm.dataset.rm);try{save();}catch(x){}render();return;}
     const cd=e.target.closest('[data-c]');if(!cd)return;const c=T.find(x=>x.id===cd.dataset.c);if(!c||c.kind==='hero'||lvFor(c)<1)return;
     S.cardDeck=S.cardDeck||[];const k=S.cardDeck.indexOf(c.id);if(k>=0)S.cardDeck.splice(k,1);else if(deck().length<slots())S.cardDeck.push(c.id);else{try{toast('Deck full: tap a deck card to take it out',2.2);}catch(x){}return;}
-    try{save();}catch(x){}render();});
-  function open(){refresh();CARDS.ovOn=true;render();ov.classList.add('on');}
-  function close(){CARDS.ovOn=false;ov.classList.remove('on');}
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-  CARDS.open=open;CARDS.close=close;CARDS.render=render;
-  (function add(n){const u=document.getElementById('langBtn')||document.getElementById('tiltBtn')||document.getElementById('unstuckBtn');if(!u)return n<60&&setTimeout(()=>add((n||0)+1),500);
-    if(document.getElementById('cardsBtn'))return;
-    const b=document.createElement('button');b.id='cardsBtn';b.type='button';b.className='panel hudBtn more';b.setAttribute('data-notr','');b.textContent='🃏 Cards';b.style.display='none';
-    b.addEventListener('click',e=>{e.stopPropagation();setTimeout(open,0);});u.parentNode.insertBefore(b,u);
-    setInterval(()=>{b.style.display=CARDS.ready()?'':'none';},1500);})(0);
+    try{save();}catch(x){}render();}
+  /* the journal calls this with its #sheet element when the Cards tab is open */
+  CARDS.mount=function(el){try{const rn=el.getRootNode();if(rn&&rn!==document&&!rn.querySelector('#cdStyle')){const c2=css.cloneNode(true);c2.id='cdStyle';rn.appendChild(c2);}}catch(e){}if(CARDS.host!==el){CARDS.host=el;el.addEventListener('click',click);}CARDS.host=el;refresh();render();};
+  CARDS.render=render;CARDS.html=html;
 }catch(e){console.error('cards',e);}})();
 /* Collision for vehicles and big props, plus lighter frames while walking (Paul, 15 Dec 2026: a player said Kip walks through cars and
    buildings and the frame rate drops when walking around). `?nocolp` = no collision additions, `?noshadowt` = shadows every frame.

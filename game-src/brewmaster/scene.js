@@ -2372,13 +2372,14 @@ function monThumb(id){
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
   panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);
-  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
+  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[6,'Cards'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
   const slots=(a,kind)=>`<div class="row">${a.map((n,i)=>`<button data-${kind}="${i}" class="node slot ${swap===i?'picked':''} ${kind==='priority'&&!s.enabled[n]?'dim':''}">${icon(n)}${i+1} · ${specs[n][0]}</button>`).join('')}</div>`;
   const wasMon=monPrev===5;monPrev=page;
   if(page===3){renderInventory();return}
+   if(page===6){const C=globalThis.__CARDS;if(C&&C.mount)C.mount($('sheet'));else $('sheet').innerHTML='<div class="card">Cards are not available yet.</div>';return}
   if(page===4){renderJobs();return}
   if(page===5){if(!wasMon)monFilter='My level';renderMonsters();return}
   if(page===0){equipment()
