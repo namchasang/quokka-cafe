@@ -33619,8 +33619,8 @@ var HUDWOOD_PLAYERS=false;
 // Look Lab `?ringwood` (remembered in localStorage 'qc-ringwood', `?noringwood` clears). A skin over HUD 2's ring menu (#h2wheel, part 188-hud2): a round wooden
 // disc with a hanging brass ring and cord, oak leaves and brass straps between the buttons, seven cream buttons in wood rings with a cream scroll label over
 // the lower edge, and Kip in the centre inside a beaded brass ring. Colours stay the HUD 2 cream / wood / orange set. Nothing in the menu's logic changes.
-// RINGWOOD_LIVE=false until Paul says 'ขึ้นเกมได้'. window.__RINGWOOD.
-var RINGWOOD_LIVE=false;
+// RINGWOOD_LIVE=true (live 20 Dec 2026, Paul: ขึ้นเกมได้). ?noringwood clears only the device lab flag. window.__RINGWOOD.
+var RINGWOOD_LIVE=true;
 (function(){
   let on=false;
   try{const q=location.search;if(/[?&]ringwood\b/.test(q))localStorage.setItem('qc-ringwood','1');if(/[?&]noringwood\b/.test(q))localStorage.removeItem('qc-ringwood');on=RINGWOOD_LIVE||localStorage.getItem('qc-ringwood')==='1';}catch(e){}
