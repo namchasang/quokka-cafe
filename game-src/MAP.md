@@ -281,7 +281,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 28620-28694 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 28695-28737 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 28738-28763 | 4 |  |
-| 188-i18n-more.js | 28764-28765 | 93 | embedded data, do not open |
+| 188-i18n-more.js | 28764-28765 | 117 | embedded data, do not open |
 | 188-map2.js | 28766-28970 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 28971-28997 | 3 |  |
 | 188-theme-intro.js | 28998-29044 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
