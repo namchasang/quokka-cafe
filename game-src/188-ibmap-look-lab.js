@@ -91,9 +91,11 @@ window.__IBMAP=IBMAP;
         for(let i=0;i<I.length;i+=3)if(up[I[i]]||up[I[i+1]]||up[I[i+2]])keep.push(I[i],I[i+1],I[i+2]);IBMAP.cut=(IBMAP.cut||0)+(I.length-keep.length)/3;g.setIndex(keep);}});IBMAP.sunk=n;}
   function teardown(){const g=IBMAP.grp;if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();});IBMAP.grp=null;IBMAP.I=null;IBMAP.done=false;}
   /* GM only: a button that opens the Master Island Builder on the same island; coming back to the game rebuilds the island with the edits */
-  function gmButton(){if(!isGM()||document.getElementById('ibmGM'))return;const b=document.createElement('button');b.id='ibmGM';b.textContent='🛠️ Master Builder';
-    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:40;padding:8px 14px;border-radius:999px;border:0;background:#1e2a3a;color:#ffd84a;font:700 14px system-ui;box-shadow:0 3px 0 rgba(0,0,0,.3)';
-    b.onclick=()=>{try{save();}catch(e){}location.href='./lib/engines/editor/master.html?from=game&slot='+SLOT;};document.body.appendChild(b);IBMAP.gmBtn=b;
+  function gmButton(){if(!isGM()||document.getElementById('ibmGM'))return;
+    /* in the Settings sheet, not top right (Paul, 20 Dec 2026: 'ซ่อนปุ่ม master builder ขวาบนไว้ใน setting ในเกม') */
+    const u=document.getElementById('langBtn')||document.getElementById('unstuckBtn')||document.getElementById('saveBtn');if(!u){setTimeout(gmButton,800);return;}
+    const b=document.createElement('button');b.id='ibmGM';b.type='button';b.className='panel hudBtn more';b.setAttribute('data-notr','');b.textContent='🛠️ Master Builder';
+    b.onclick=()=>{try{save();}catch(e){}location.href='./lib/engines/editor/master.html?from=game&slot='+SLOT;};u.parentNode.insertBefore(b,u);IBMAP.gmBtn=b;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;let t=null;try{t=localStorage.getItem('ppl-mapedit-master');}catch(e){}if(t&&t!==IBMAP.mtxt){teardown();try{build();toast('อัปเดตเกาะจาก Master Builder แล้ว');}catch(e){console.error('ibmap rebuild',e);}}});}
   /* speed (Paul, 14 Nov 2026: slow and laggy on the phone): plants only round the camera, as far as the view reaches; fewer on phones */
   const GQ=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),FOLR=GQ.startsWith('l')?16:GQ.startsWith('m')?22:28;
@@ -120,7 +122,7 @@ window.__IBMAP=IBMAP;
       /* phones (Paul, 15 Nov 2026: iPhone 12 lagged): still meshes merged into a few draws, fewer folk, a coarser ground on Medium/Low */merge:true,terrain:GQ.startsWith('l')?{res:2.1}:GQ.startsWith('m')?{res:1.5}:undefined,lifeScale:GQ.startsWith('l')?.1:GQ.startsWith('m')?.18:.45,lifeNear:(GQ.startsWith('h')?60:38)*K,seaBed:(xb,zb)=>{const g=toGame(xb,zb);try{return SEA4.bedL(g[0],g[1])*K;}catch(e){return (L()-2)*K;}},waterLevel:L()*K});
     sinkOldLand(I);
     IBMAP.I=I;try{if(I.E.fol.setQuality)I.E.fol.setQuality(GQ.startsWith('l')?0:GQ.startsWith('m')?1:2);}catch(e){}grp.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.receiveShadow=true;}});
-    IBMAP.nHid=hideOld();gmButton();oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);if(IBMAP.colN==null)IBMAP.colN=colliders.length;IBMAP.done=true;spotsReach();
+    IBMAP.nHid=hideOld();gmButton();IBMAP.gmButton=gmButton;if(!IBMAP.gmT)IBMAP.gmT=setInterval(gmButton,3000);/* GM can be known only after sign-in */oldWalkersOff();skyMake();mapRefresh();IBMAP.ms=Math.round(performance.now()-t0);if(IBMAP.colN==null)IBMAP.colN=colliders.length;IBMAP.done=true;spotsReach();
     veilOff();console.log('IBMAP built ('+IBMAP.src+'): '+doc.bld.length+' buildings, '+doc.roads.length+' roads, '+doc.paths.length+' paths, hid '+IBMAP.nHid+' old pieces, '+IBMAP.ms+' ms (engines '+I.ms+' ms)');}
   /* the old ambient walkers followed the old island's paths: on the new island the Life Engine's folk walk the map's own paths */
   function oldWalkersOff(){try{walkers.forEach(w=>{if(w.zone==='island'){w.zone='island-old';w.m.visible=false;w.sh.visible=false;}});}catch(e){}}
@@ -204,7 +206,7 @@ window.__IBMAP=IBMAP;
       for(let i=IBMAP.colN||0;i<colliders.length;i++){const c=colliders[i];if(c.x1!=null){if(x>c.x1&&x<c.x2&&z>c.z1&&z<c.z2)return true;}else if(c.r!=null&&Math.hypot(x-c.x,z-c.z)<c.r)return true;}return false;}
     if(!onNew(x,z)&&!cafePath(x,z))return _bl(x,z);const m=toMap(x,z),I=IBMAP.I;const onP=onPathMap(m[0],m[1],.3*K);if(I.heightAt(m[0],m[1])/K<L()+(onP?-.25:.02))return true/* the new island's sea (a path through the shallows is fine) */;return I.solidAt(m[0],m[1],.25*K);};
   let tStart=performance.now();
-  (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn)IBMAP.gmBtn.style.display=on&&!document.body.classList.contains('studio')?'':'none';if(!on)return;
+  (function loop(){requestAnimationFrame(loop);if(!IBMAP.done||!IBMAP.grp)return;const on=typeof zoneOf==='function'&&zoneOf(camTarget.x)==='island';IBMAP.grp.visible=on;if(skyG)skyG.visible=on;if(IBMAP.gmBtn){const hb=!on;if(IBMAP.gmBtn.hidden!==hb)IBMAP.gmBtn.hidden=hb;}if(!on)return;
     const t=(performance.now()-tStart)/1000,c=toMap(camTarget.x,camTarget.z),p=toMap(player.x,player.z);IBMAP.player=player;
     const nt=typeof NIGHT!=='undefined'?NIGHT:0;IBMAP.I.update(t,c[0],c[1],{push:p,reveal:[p[0],p[1],2.6*K],night:nt});skyTick(t,nt);
     if((IBMAP.k=(IBMAP.k||0)+1)%180===0){{const back=IBMAP.hidden.filter(o=>o.__islKeep);if(back.length){IBMAP.hidden=IBMAP.hidden.filter(o=>!o.__islKeep);back.forEach(unstash);try{applyBiz();}catch(e){}}}IBMAP.hidden.forEach(o=>{o.visible=false;});keep=keepSet();/* 3D models made after the island */hideOld();}})();

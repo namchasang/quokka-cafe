@@ -133,7 +133,7 @@ body.hud2 #rideBtn small,body.hud2 #frBtn small{color:#8a6a4a!important}
 body.hud2 #rideBtn{right:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u)*194)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*14)!important;width:calc(var(--h2u)*62)!important;height:calc(var(--h2u)*62)!important;z-index:6}
 body.hud2 #frBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*170)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important;border-color:#e0708a!important;color:#a23a5a!important}
 body.hud2 #rot{right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*84)!important;grid-template-columns:repeat(4,calc(var(--h2u)*40))!important;gap:calc(var(--h2u)*6)!important}
-body.hud2 #ibmGM{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;transform:none!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*134)!important;padding:6px 12px!important;font:700 12px Fredoka,system-ui,sans-serif!important}
+body.hud2 #ibmGM.__old{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;transform:none!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*134)!important;padding:6px 12px!important;font:700 12px Fredoka,system-ui,sans-serif!important}
 body.hud2 #rot button{width:calc(var(--h2u)*40)!important;height:calc(var(--h2u)*40)!important;border-radius:50%!important;background:rgba(253,246,231,.92)!important;border:calc(var(--h2u)*2.5) solid #a8703f!important;color:#6e4220!important;font-size:calc(var(--h2u)*18)!important;padding:0!important}
 /* dialogue on parchment */
 @media (min-height:521px) and (min-width:900px){body.hud2 #dlg:not([style*=top]){bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*136)!important;max-width:min(760px,calc(100vw - 2*var(--h2u)*420))!important;min-width:min(520px,90vw)}}
@@ -237,7 +237,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
 @media (max-height:520px){#h2quest .obj{display:none}}
 /* tall phones: coins drop under the pause and menu buttons so the pills never run into them */
 @media (max-width:560px){#h2tr{flex-wrap:wrap;justify-content:flex-end;width:calc(var(--h2u)*150);row-gap:calc(var(--h2u)*8)}#h2coins{order:2}
-  body.hud2 #rot{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*150)!important}body.hud2 #ibmGM{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*206)!important}}
+  body.hud2 #rot{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*150)!important}body.hud2 #ibmGM.__old{top:calc(env(safe-area-inset-top,0px) + var(--h2u)*206)!important}}
 `;document.head.appendChild(css);
   // ---- build ----
   const H=document.createElement('div');H.id='hud2';H.hidden=true;H.setAttribute('aria-label','Game HUD');
