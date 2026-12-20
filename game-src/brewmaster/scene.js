@@ -1111,7 +1111,7 @@ if(trial){
  return
 }
 rewardEnemy(e);reportKill(e);const lvGap=trial?0:data.lv-(e.level||data.lv),weak=lvGap>=8;data.coins+=weak?1:Math.round(Math.max(3,1+Math.floor((e.level||1)/3))*(e.ob?.boss||e.k===3?10:COINM[e.k]||1)*(e.ob?.elite?3:1));/* whole coins only: COINM 1.2 (Leaf Boar) gave 3.6 coins and the save refused the result ('Invalid battle result (items)', Paul 19 Dec 2026) */if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
-e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(weak?.25:1));popup(e.p,'+'+xp+' XP · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
+e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(lvGap>5?0:1));/* Paul 20 Dec 2026: a monster more than 5 levels below Kip gives no XP */popup(e.p,(xp?'+'+xp+' XP':'No XP (level too low)')+' · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
 
@@ -2293,16 +2293,18 @@ function paintAttack(){
  }
  function renderMonsters(){
   const all=buildBestiary(data,{maplv:MAPLV,hp:fixedHp,bossHp:BOSSHP.queen});
-  const list=all.filter(m=>monFilter==='All'||m.kind===monFilter);
+  /* sorted by level (lowest first), so players can pick what fits their own level; 'My level' = within 5 levels (below that a kill gives no XP) */
+  const near=m=>m.lv[1]>=data.lv-5&&m.lv[0]<=data.lv+5;
+  const list=all.filter(m=>monFilter==='All'||(monFilter==='My level'?near(m):m.kind===monFilter)).sort((p,q)=>p.lv[0]-q.lv[0]||p.lv[1]-q.lv[1]);
   if(!all.find(m=>m.id===monSel))monSel=all[0].id;
   const m=all.find(x=>x.id===monSel);
   const open=z=>{try{return !!cafeLink.huntOpen?.(z)}catch(e){return false}};
   const lvT=r=>r[0]===r[1]?'Lv '+r[0]:'Lv '+r[0]+'–'+r[1],hpT=r=>r[0]===r[1]?r[0].toLocaleString():r[0].toLocaleString()+'–'+r[1].toLocaleString();
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><i style="background:${x.color}"></i><span><strong>${esc(x.name)}</strong><small>${x.kind} · ${lvT(x.lv)}</small></span>${x.got?'<em>✓</em>':''}</button>`;
+  const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><i style="background:${x.color}"></i><span><strong>${esc(x.name)}</strong><small>${x.kind} · ${lvT(x.lv)}${data.lv-x.lv[1]>5?' · no XP at your level':near(x)?' · good for you':''}</small></span>${x.got?'<em>✓</em>':''}</button>`;
   const mapBtns=m.maps.map(z=>`<button class="mon-go ${open(z)?'':'locked'}" data-monzone="${z}" ${open(z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[z]||z)}${open(z)?'':' · not open yet'}</button>`).join('');
   $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
-   <nav class="mon-tabs">${['All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f}</button>`).join('')}</nav>
+   <nav class="mon-tabs">${['All','My level','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f}</button>`).join('')}</nav>
    <div class="mon-rows">${list.map(row).join('')}</div></section>
    <section class="monster-details"><img class="mon-pic" alt="" data-pic="${m.id}" hidden><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
    <p class="mon-blurb">${esc(m.blurb)}</p>
