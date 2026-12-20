@@ -1,3 +1,4 @@
+import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
@@ -754,6 +755,7 @@ function pose(e,i,moving){
  if(k===2&&parts['wing-1'])for(const s of [-1,1])parts['wing'+s].rotation.z=s*Math.sin(time*36)*.53;
  if(k===3&&parts.crown){parts.crown.position.y=.34+.026*b+.15*w;g.rotation.x=-w*.16}
 }
+const spells=monsterFX(T,scene,signal,ground,qualityScale);
 function clearPattern(e){
  if(e.pattern){scene.remove(e.pattern);e.pattern.geometry.dispose();e.pattern.material.dispose();e.pattern=null}
  e.warn.visible=e.edge.visible=false
@@ -791,7 +793,7 @@ function hazardTick(dt){
 }
 function wound(e){
  if(inv>0||e.struck||ended)return;
- e.struck=true;
+ e.struck=true;spells.hit(e,p);
  const loss=incoming(e);
  hp=Math.max(0,hp-loss);combatMotion.hurt(e.p.x<p.x?-1:1);inv=boost(3)?.55:.8;dmgPop(p,loss,{hurt:1});
  if(!hp)finish(false)
@@ -851,14 +853,14 @@ function enemyStep(e,i,dt){
  const phase=boss?(e.hp/e.max<=.3?3:e.hp/e.max<=.65?2:1):1;
  if(phase!==e.phase&&e.wind<=0&&e.rush<=0){
   if(e.spin)e.spinRest=0;
-  e.phase=phase;e.cycle=0;fx(e.p,3,0xffcc57);popup(e.p,e.ob?.phases?e.ob.phases[phase-1]:phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
+  e.phase=phase;e.cycle=0;spells.burst(e,"phase");fx(e.p,3,0xffcc57);popup(e.p,e.ob?.phases?e.ob.phases[phase-1]:phase===2?'II · Silk Maze':'III · Royal Frenzy');e.rest=.55
  }
  if(e.rush>0){
   const t=Math.min(e.rush,dt*11);e.rush-=t;
   fallsMap.move(e.p,e.forward,t);
   const v=p.clone().sub(e.origin),f=e.forward,h=v.dot(f);
   if(h>=0&&h<=e.length&&Math.abs(v.x*f.z-v.z*f.x)<e.width&&e.p.distanceTo(p)<e.width+.2)wound(e);
-  if(e.rush<=0){clearPattern(e);fx(e.p,1,0xffc455);if(k===2)trap(e.p,1.05,0xffad13)}
+  if(e.rush<=0){clearPattern(e);spells.burst(e,"land");fx(e.p,1,0xffc455);if(k===2)trap(e.p,1.05,0xffad13)}
   return
  }
  if(e.wind>0){
@@ -869,7 +871,7 @@ function enemyStep(e,i,dt){
   e.rest=boss?(phase===3?.67:1):1.44;e.wait=.24;
   if(e.spin){e.spinRest=e.rest;e.spin(e.spinMoves[e.kind],e.spinHits[e.kind])}
   if(['rush','dive'].includes(e.kind)){e.rush=Math.max(.001,e.length);return}
-  clearPattern(e);
+  clearPattern(e);spells.burst(e,'cast');
   if(e.kind==='fan'){
    const v=p.clone().sub(e.origin);v.y=0;
    if(v.length()<=e.length&&v.normalize().dot(e.forward)>=Math.cos(.94))wound(e);
@@ -1127,6 +1129,7 @@ function rewardEnemy(e){
 }
 function qualityScale(){return {Low:.75,Medium:1,High:1.6}[campaign.quality]||1}
 function quitHazards(){
+ spells.clear();
  pools.slice().forEach(removeTrap);
  foes.forEach(clearPattern);
 }
@@ -1271,6 +1274,7 @@ for(const [i,e] of foes.entries()){
  }
  if(ended)return
 }
+spells.tick(dt,foes,time);
 }
 
 
