@@ -3593,7 +3593,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon25-noprof',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon26-noping',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -35874,7 +35874,14 @@ const SLIMSTAT_LIVE=true;
    /* Paul, 20 Dec 2026: 'ข้างหน้าแถบมีอักษรบอกว่าคือค่าอะไร' */
    +'#h2battleStatus i{position:relative!important;overflow:visible!important;margin-left:30px!important}#h2battleStatus i b{border-radius:6px}'
    +'#h2battleStatus i:before{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;text-align:right;font:900 10px/1 system-ui;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}'
-   +'#h2battleStatus i.hp:before{content:"HP";color:#ffd0c8}#h2battleStatus i.sta:before{content:"STA";color:#c8ffe6}';
+   +'#h2battleStatus i.hp:before{content:"HP";color:#ffd0c8}#h2battleStatus i.sta:before{content:"STA";color:#c8ffe6}'
+   /* Paul, 20 Dec 2026: 'ลบใบไม้ออก และข้างหน้า HP กับ STA เพิ่มชื่อ Kip กับ level' */
+   +'#h2battleStatus#h2battleStatus:before,#h2battleStatus#h2battleStatus:after{display:none!important;content:none!important}'
+   +'#h2battleStatus#h2battleStatus{display:grid!important;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;width:min(290px,40vw)!important}'
+   +'#h2battleStatus#h2battleStatus>div{display:block!important;grid-column:1;grid-row:1/3;white-space:nowrap;line-height:1}'
+   +'#h2battleStatus>div span{display:none!important}'
+   +'#h2battleStatus>div strong{font:900 12px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}'
+   +'#h2battleStatus i{grid-column:2}';
   document.head.appendChild(st);
 })();
 // ---------- See-through walk stick, Look Lab (Paul, 20 Dec 2026: 'วงกลมปุ่มควบคุมให้เปนโปร่งแสงเส้นจางๆ เพื่อบอกว่าให้กดจากจอมือถือตรงนี้') ----------

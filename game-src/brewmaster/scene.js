@@ -1966,8 +1966,8 @@ function impactCue(n,q,hop,second){
  const tint=[0xffbd48,0x65ffff,0xff7725,0,0xffefc1][n];
  brewMagic.impact(n,q,second);
  burst(q,tint,[6,5,20,0,8][n]);
- if(n===0){skillAudio.play('double',second?1.12:1);shake=Math.max(shake,.047)}
- if(n===1)skillAudio.play('skip',[1,1.12,1.33,1.5][hop]);
+ if(n===0){shake=Math.max(shake,.047)}/* skill 1 hit sound removed (Paul, 20 Dec 2026) */
+ /* skill 2 hit sound 'skip' removed (Paul, 20 Dec 2026) */
  if(n===2){
   ceramics.play('Splash',q,.72,2.68);
   shake=.18;
