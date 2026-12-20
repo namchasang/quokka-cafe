@@ -313,9 +313,11 @@
 188-vivid-look-lab.js
 188-filter-look-lab.js
 188-hudwood-look-lab.js
+188-ringwood-look-lab.js
 188-langbtn.js
 188-login-tip.js
 188-treesee.js
 188-vip.js
+188-perfhud.js
 188-zz-collide-perf.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
