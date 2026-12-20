@@ -343,4 +343,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-hudfit.js | 35618-35659 | 4 |  |
 | 188-slimstat-look-lab.js | 35660-35680 | 2 | SLIMSTAT_LIVE |
 | 188-ghostpad-look-lab.js | 35681-35697 | 1 | GHOSTPAD_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35698-35710 | 2 | SHOT |
+| 188-smallpills-look-lab.js | 35698-35709 | 1 | SMALLPILLS_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35710-35722 | 2 | SHOT |
