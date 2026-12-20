@@ -142,6 +142,19 @@
    "emu",
    "scuttler",
    "goanna (elite, Lv 48)"
+  ],
+  "fleigh": [
+   "scuttler",
+   "emu",
+   "cococrab",
+   "kitewing"
+  ],
+  "fsouth": [
+   "scuttler",
+   "emu",
+   "wombat",
+   "bubblebell",
+   "shell_otter"
   ]
  },
  "outback_species": [
@@ -523,6 +536,62 @@
     "card_chance": 0.01,
     "material_drop_server": "Spiny Quill",
     "material_drop_local_scene_js": "Spiny Quill",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "cococrab",
+    "map": "fleigh",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 38,
+    "level_max": 38,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Coconut Shard",
+    "material_drop_local_scene_js": "Coconut Shard",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "kitewing",
+    "map": "fleigh",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 41,
+    "level_max": 41,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Kite Plume",
+    "material_drop_local_scene_js": "Kite Plume",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "bubblebell",
+    "map": "fsouth",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 44,
+    "level_max": 44,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Bubble Jelly",
+    "material_drop_local_scene_js": "Bubble Jelly",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "shell_otter",
+    "map": "fsouth",
+    "kind": "normal",
+    "xp_mult": 1,
+    "level_min": 48,
+    "level_max": 48,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Rose Shell",
+    "material_drop_local_scene_js": "Rose Shell",
     "material_drop_every_kill": true
    }
   ],

@@ -13,10 +13,111 @@ export const OUTBACK=[
   {id:'scuttler',name:'Sand-Scuttler',k:2,dodge:.25,hpx:.8,xp:22,coins:3,drop:'Horned Scale',combo:['dive','puff'],moves:{dive:'Sand Pounce',puff:'Dust Burst'}},
   {id:'emu',name:'Scrub-Emu',k:1,dodge:.25,hpx:.95,xp:32,coins:4,drop:'Red Plume',combo:['rush','fan'],moves:{rush:'Scrub Kick',fan:'Shriek'}},
   {id:'wombat',name:'Bush-Wombat',k:0,hpx:1.5,xp:28,coins:4,drop:'Spiny Quill',combo:['rush','web'],cloud:0xd9833a,moves:{rush:'Roll Bash',web:'Earth Dig'}},
-  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,dodge:.15,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',combo:['rush','sweep','fan'],moves:{rush:'Armor Crush',sweep:'Tail Sweep',fan:'Fang Snap'}}
+  {id:'goanna',name:'Ironbark Goanna-Brute',k:1,elite:true,dodge:.15,hpx:2.6,rx:1.35,xp:95,coins:12,drop:'Ironbark Plate',combo:['rush','sweep','fan'],moves:{rush:'Armor Crush',sweep:'Tail Sweep',fan:'Fang Snap'}},
+  {id:'cococrab',name:'Cococrab',map:'fleigh',lv:38,k:0,hpx:1.25,xp:30,drop:'Coconut Shard',combo:['sweep','rush'],moves:{sweep:'Coconut Clap',rush:'Side Scuttle'},cloud:0xff8742},
+  {id:'kitewing',name:'Kitewing',map:'fleigh',lv:41,k:2,hpx:.9,xp:30,drop:'Kite Plume',combo:['dive','fan'],moves:{dive:'Kite Dive',fan:'Gust Fan'},cloud:0x62e7ff},
+  {id:'bubblebell',name:'Bubblebell',map:'fsouth',lv:44,k:0,hpx:1,xp:30,drop:'Bubble Jelly',combo:['web','puff'],moves:{web:'Tide Pool',puff:'Bubble Pop'},cloud:0xbf94ff},
+  {id:'shell_otter',name:'Shell Otter',map:'fsouth',lv:48,k:1,hpx:1.2,xp:30,drop:'Rose Shell',combo:['rush','sweep'],moves:{rush:'Shell Slide',sweep:'Tail Splash'},cloud:0xffabc1}
 ];
 const LIT=.66;
+// One vertex-colour batch per moving joint. Local forward is +Z.
+function shoreModel(T,id,mat){
+ const batches=new Map(),legs=[],parts={};
+ function joint(parent,x=0,y=0,z=0){
+  const j=new T.Group();j.position.set(x,y,z);parent?.add(j);return j
+ }
+ const g=joint(),h=parts.head=joint(g),cream=0xffedbc,ink=0x271732,gold=0xffaa32;
+ function oval(j,c,x,y,z,u,v,w,roll=0,pitch=0){
+  let q=batches.get(j);if(!q)batches.set(j,q={p:[],n:[],c:[],i:[]});
+  const geo=new T.SphereGeometry(1,u+v+w>.8?20:10,u+v+w>.8?14:8);
+  geo.scale(u,v,w);geo.rotateZ(roll);geo.rotateX(pitch);geo.translate(x,y,z);
+  const a=geo.attributes,base=q.p.length/3,col=new T.Color(c);
+  for(let i=0;i<a.position.count;i++){
+   const f=.81+.19*a.normal.getY(i);
+   q.c.push(col.r*f,col.g*f,col.b*f)
+  }
+  q.p.push(...a.position.array);q.n.push(...a.normal.array);
+  for(const i of geo.index.array)q.i.push(base+i);
+  geo.dispose()
+ }
+ function face(y,z,x){
+  const eyes=parts.eyes=joint(h,0,y,z);
+  for(const s of [-1,1]){
+   oval(eyes,ink,s*x,0,0,.066,.093,.055);
+   oval(eyes,0xffffff,s*x-.015,.036,.047,.023,.026,.014);
+   oval(eyes,0xa85a40,s*x,-.047,.043,.031,.015,.009);
+   oval(h,0xff816f,s*(x+.07),y-.078,z-.034,.073,.032,.04)
+  }
+ }
+ const crab=id==='cococrab',bird=id==='kitewing',bell=id==='bubblebell';
+ if(crab){
+  h.position.y=.44;
+  oval(h,0xa6412b,0,.13,-.09,.51,.43,.48);
+  oval(h,0xff643a,0,0,.15,.47,.29,.39);
+  oval(h,cream,0,-.12,.28,.32,.159,.26);face(.035,.51,.164);
+  for(const s of [-1,1]){
+   for(let n=0;n<3;n++){
+    const leg=joint(g,s*.31,.28,.23-n*.23);legs.push(leg);
+    oval(leg,0xd33e32,s*.13,-.105,0,.095,.228,.083,s*.74)
+   }
+   const claw=parts['claw'+s]=joint(h,s*.4,0,.2);
+   oval(claw,0xff582e,s*.21,.04,.13,.191,.21,.17);
+   oval(claw,gold,s*.28,.188,.137,.1,.155,.14,-s*.3);
+   oval(claw,cream,s*.11,.153,.157,.061,.108,.097,s*.38);
+   oval(h,0x72bc38,s*.14,.587,-.04,.236,.064,.098,s*.55)
+  }
+  for(let i=0;i<3;i++)oval(h,0xffbf70,.105*(i-1),.432+(i%2)*.046,.198,.045,.044,.041)
+ }else if(bird){
+  h.position.set(0,.15,.22);
+  oval(g,0x237987,0,0,-.09,.325,.31,.48);
+  oval(h,cream,0,0,0,.336,.325,.316);face(.02,.278,.137);
+  oval(h,gold,0,-.05,.348,.106,.061,.119);
+  for(const s of [-1,1]){
+   oval(h,0x18aed0,s*.1,.293,-.073,.07,.09,.23,0,.51);
+   oval(g,0x146597,s*.097,0,-.54,.093,.043,.361,0,.22);
+   const wing=parts['fin'+s]=joint(g,s*.21,.05,0);
+   for(let i=0;i<6;i++)oval(wing,[0x155381,0x1995b1,0x65dad3,cream,gold,cream][i],s*(.28+.04*i),.015*i,.15-i*.098,.34+.03*i,.053,.119,s*(.18-.059*i))
+  }
+ }else if(bell){
+  oval(h,0x8761c9,0,0,0,.45,.36,.45);
+  oval(h,0x71e2eb,0,.094,0,.44,.353,.44);face(.027,.412,.144);
+  for(let i=0;i<10;i++){
+   const x=Math.sin(i*.628),z=Math.cos(i*.628);
+   oval(h,i%2?0xe89aec:0xffd8fa,x*.392,-.125,z*.392,.152,.11,.144);
+   const arm=joint(h,x*.295,-.16,z*.295);legs.push(arm);
+   oval(arm,0xad78dc,0,-.128,0,.044,.19+.035*(i%3),.044);
+   oval(arm,0xffcc84,0,-.303-.035*(i%3),0,.06,.069,.06)
+  }
+  oval(h,0xffffff,-.142,.349,.195,.088,.039,.07);
+  oval(h,0xb8ffff,.04,.46,-.04,.086,.086,.086)
+ }else{
+  h.position.set(0,.794,.086);
+  oval(g,0x92452b,0,.398,0,.323,.39,.305);
+  oval(g,cream,0,.388,.157,.243,.315,.176);
+  oval(h,0xc26a33,0,0,0,.401,.355,.355);face(.028,.321,.15);
+  for(const s of [-1,1]){
+   oval(h,0x793622,s*.306,.237,-.04,.121,.123,.089);
+   oval(h,0xf89668,s*.306,.237,.004,.078,.077,.068);
+   oval(h,cream,s*.079,-.073,.313,.116,.093,.081);
+   for(let n=0;n<3;n++)oval(h,cream,s*.254,-.072+n*.029,.269,.153,.005,.005,s*(n-1)*.17);
+   const leg=joint(g,s*.176,.172,.04);legs.push(leg);
+   oval(leg,0x653128,0,-.075,.049,.136,.095,.174);
+   oval(g,0x763626,s*.216,.43,.238,.093,.176,.099,s*.45)
+  }
+  for(let n=-2;n<=2;n++)oval(g,n%2?0xff8294:0xffcab3,.052*n,.389,.355,.047,.14,.036,-n*.345);
+  oval(h,ink,0,-.039,.393,.057,.038,.035);
+  parts.tail=joint(g,0,.202,-.213);oval(parts.tail,0x88432c,0,0,-.26,.123,.102,.362,0,.16)
+ }
+ for(const [j,q] of batches){
+  const geo=new T.BufferGeometry();
+  for(const [key,arr] of [['position',q.p],['normal',q.n],['color',q.c]])geo.setAttribute(key,new T.Float32BufferAttribute(arr,3));
+  geo.setIndex(q.i);j.add(new T.Mesh(geo,mat))
+ }
+ return {g,parts,legs}
+}
+
 export function buildOutback(T,id,env){
+  if(OUTBACK.some(s=>s.id===id&&s.map))return shoreModel(T,id,env.mat);
   const g=new T.Group(),parts={},legs=[],tailBits=[];
   const rgb=h=>[(h>>16&255)/255*LIT,(h>>8&255)/255*LIT,(h&255)/255*LIT];
   function paint(geo,hex,pos,scl,rot){

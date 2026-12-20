@@ -95,7 +95,7 @@
     35
    ],
    "boss": "Galecrest Ray",
-   "note": "North arena only. Boss encounter."
+   "note": "North gold boss arena and south blue monster pack. Other species roam the beach."
   },
   {
    "id": "fsouth",
@@ -106,7 +106,7 @@
     40
    ],
    "boss": "Coral Regent",
-   "note": "North arena only. Boss encounter."
+   "note": "North gold boss arena and south blue monster pack. Other species roam the beach."
   }
  ],
  "safe_maps": [

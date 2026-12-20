@@ -1,8 +1,8 @@
 import {journalCss} from "./journal-design.js";
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach2";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?jt7";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach3";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -691,7 +691,7 @@ function roamStep(e,dt){
  const r=e.rm||(e.rm={x:e.p.x,z:e.p.z,w:Math.random()*2.5,sp:.7+Math.random()*.5});
  if(r.w>0){r.w-=dt;return false}
  const dx=r.x-e.p.x,dz=r.z-e.p.z,d=Math.hypot(dx,dz);
- if(d<.2){r.w=1.2+Math.random()*3.2;const a=Math.random()*6.283,rad=1.5+Math.random()*4;const nx=e.home.x+Math.cos(a)*rad,nz=e.home.z+Math.sin(a)*rad;
+ if(d<.2){r.w=1.2+Math.random()*3.2;const a=Math.random()*6.283,rad=e.ob?.map ? .6+Math.random()*1.25 : 1.5+Math.random()*4;const nx=e.home.x+Math.cos(a)*rad,nz=e.home.z+Math.sin(a)*rad;
   if(world.K.walk(nx,nz)){r.x=nx;r.z=nz}else{r.x=e.home.x;r.z=e.home.z}return false}
  const st=Math.min(d,r.sp*dt),nx=e.p.x+dx/d*st,nz=e.p.z+dz/d*st;
  if(!world.K.walk(nx,nz)){r.x=e.p.x;r.z=e.p.z;r.w=.6;return false}
@@ -716,6 +716,19 @@ function pose(e,i,moving){
  }
  if(e.ob){if(parts.tail)parts.tail.rotation.y=(.16+.5*w)*Math.sin(time*(2.4+w*6)+i);if(parts.jaw)parts.jaw.rotation.x=.05+.34*w+.04*b}
  legs.forEach((leg,j)=>leg.rotation.x=(moving?.52:.055)*Math.sin(time*12+pi*((j%2)^+(leg.position.x>0))));
+ if(e.ob?.map){
+  const id=e.ob.id,beat=Math.sin(time*9+i);
+  if(id==='cococrab')for(const s of [-1,1])parts['claw'+s].rotation.z=s*(.16*beat+w*1.25);
+  if(id==='kitewing'){
+   g.position.y=.89+.08*b-.22*w-(e.rush>0?.31:0);
+   for(const s of [-1,1])parts['fin'+s].rotation.z=s*(.22+.43*beat+w*.52)
+  }
+  if(id==='bubblebell'){
+   g.position.y+=.82+.075*b;
+   legs.forEach((leg,n)=>leg.rotation.z=.28*Math.sin(time*4+n*.64));
+  }
+  if(id==='shell_otter')g.rotation.x=e.rush>0?.56:.045*beat;
+ }
  if(e.brickModel){
   const strike=w*w*Math.sin(pi*w)*2.4;
   e.brickModel.rotation.y=e.kind==='sweep'?strike*2.6:0;
@@ -923,6 +936,7 @@ function pickLevel(k,x,z,sp){
  if(k===3)return sp?.lv||26;
  if(!MAPLV[world.z])console.warn('[battle] no monster level range for map',world.z,'- using Lv 1-5; add it to MAPLV and combat-data.json');
  const r=MAPLV[world.z]||[1,5];
+ if(sp?.map)return sp.lv;
  if(sp?.elite)return world.z==='bdig'?48:r[1];
  const d=Math.hypot(x-p.x,z-p.z),span=Math.max(30,(world.K?Math.hypot(world.K.x2-world.K.x1,world.K.z2-world.K.z1):80)*.7);
  const t=Math.min(1,d/span);return Math.round(r[0]+t*(r[1]-r[0]))
@@ -938,13 +952,22 @@ function populate(){
  if(trial){
    for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
  }else if(world.shore){
+   if(world.pack){
+   const {x,z}=world.pack,list=OUTBACK.filter(sp=>sp.map===world.z);
+   [[-3,-2],[3,-2],[2.5,2.5],[-2.5,2.5]].forEach(([u,v],i)=>{
+     const sp=list[i%list.length];
+     for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+       if(world.K.walk(x+u+dx,z+v+dz)){localSpawn(sp.k,x+u+dx,z+v+dz,sp);break}
+     }
+   })
+   }
    const {x,z}=world.shore,sp=BOSS_DEFS.find(d=>d.id===BOSS_ZONES[world.z]);
    for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){
      if(world.K.walk(x+dx,z+dz)){localSpawn(3,x+dx,z+dz,sp);break}
    }
    /* ordinary monsters across the beach, outside the boss ring (Paul, 20 Dec 2026: Leighton Lv 38-44, South Beach Lv 44-50) */
    {const K=world.K,ids=world.z==='fsouth'?['scuttler','emu','wombat']:['scuttler','emu'],cells=[];
-    for(let zz=K.z1+6;zz<K.z2;zz+=11)for(let xx=K.x1+6;xx<K.x2;xx+=11)if(K.walk(xx,zz)&&Math.hypot(xx-x,zz-z)>world.shore.r+5&&Math.hypot(xx-p.x,zz-p.z)>8)cells.push([xx,zz]);
+    for(let zz=K.z1+6;zz<K.z2;zz+=11)for(let xx=K.x1+6;xx<K.x2;xx+=11)if(K.walk(xx,zz)&&Math.hypot(xx-x,zz-z)>world.shore.r+5&&(!world.pack||Math.hypot(xx-world.pack.x,zz-world.pack.z)>world.pack.r+1)&&Math.hypot(xx-p.x,zz-p.z)>8)cells.push([xx,zz]);
     cells.filter((_,i)=>i%2===0).slice(0,10).forEach(([xx,zz],i)=>{const sp=OUTBACK.find(o=>o.id===ids[i%ids.length]);if(sp)localSpawn(sp.k,xx,zz,sp)})}
  }else if(OUTBACK_ZONES[world.z]){
    const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
@@ -984,7 +1007,7 @@ function populate(){
 function spreadLevels(){
  if(trial||!MAPLV[world.z])return;
  const K=world.K,cx=(K.x1+K.x2)/2,boss=foes.find(f=>f.k===3),groups={near:[],far:[]};
- for(const e of foes){if(e.k===3||e.elite||e.ob?.elite||e.ob?.boss)continue;
+ for(const e of foes){if(e.k===3||e.elite||e.ob?.elite||e.ob?.boss||e.ob?.map)continue;
   const far=BAND_FAR[world.z]&&boss&&Math.sign(e.p.x-cx)!==Math.sign(boss.p.x-cx);groups[far?'far':'near'].push(e)}
  for(const key of ['near','far']){const list=groups[key],band=key==='far'?BAND_FAR[world.z]:MAPLV[world.z];if(!list.length)continue;
   list.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p));
@@ -1242,7 +1265,7 @@ for(const [i,e] of foes.entries()){
  if(e.hp>0){
    if(e.engaged&&p.distanceTo(e.p)>15){e.engaged=false;clearPattern(e);e.wind=e.rush=0}
    if(e.engaged)enemyStep(e,i,dt);else pose(e,i,roamStep(e,dt))
-   if(world.shore&&e.p.distanceTo(e.home)>world.shore.r-1){
+   if(world.shore&&(e.ob?.map?Math.hypot(e.p.x-world.pack.x,e.p.z-world.pack.z)>world.pack.r-1:e.p.distanceTo(e.home)>world.shore.r-1)){
      e.p.copy(e.home);e.rush=e.wind=0;clearPattern(e);e.wait=.65
    }
  }
@@ -2395,7 +2418,7 @@ function monThumb(id){
   const lvMaps=x=>[...new Set(x.byMap.slice().sort((p,q)=>p.lv[0]-q.lv[0]).map(b=>rT(b.lv)))].join(', ');
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><img class="mon-th" alt="" data-pic="${x.id}"${monImg.has(x.id)?'':' hidden'}><span><strong>${esc(x.name)}</strong><small>${x.kind} · Lv ${lvMaps(x)}${x.byMap.every(b=>data.lv-b.lv[1]>5)?' · no XP at your level':near(x)?' · good for you':''}</small></span>${x.got?'<em>✓</em>':''}</button>`;
-  const mapBtns=m.byMap.map(b=>`<button class="mon-go ${open(b.z)?'':'locked'}" data-monzone="${b.z}" ${open(b.z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[b.z]||b.z)} · ${lvT(b.lv)}${open(b.z)?'':' · not open yet'}</button>`).join('');
+  const mapBtns=m.byMap.map(b=>`<button class="mon-go ${open(b.z)?'':'locked'}" data-pack="${m.shorePack?1:0}" data-monzone="${b.z}" ${open(b.z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[b.z]||b.z)} · ${lvT(b.lv)}${open(b.z)?'':' · not open yet'}</button>`).join('');
   const found=m.byMap.map(b=>`<div class="mon-map${nearR(b.lv)?' near':''}"><span>${esc(MAP_NAME[b.z]||b.z)}</span> · ${lvT(b.lv)} · HP ${hpT(b.hp)}</div>`).join('');
   $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
    <nav class="mon-tabs">${['My level','All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f==='My level'?'My level (Lv '+data.lv+')':f}</button>`).join('')}</nav>
@@ -2487,7 +2510,7 @@ function monThumb(id){
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.mon!=null){monSel=d.mon;render();return}
   if(d.monfilter!=null){monFilter=d.monfilter;render();return}
-  if(d.monzone!=null){const ok=cafeLink.huntGo?.(d.monzone);if(ok!==false){panel.close()}return}
+  if(d.monzone!=null){const ok=cafeLink.huntGo?.(d.monzone,d.pack==='1');if(ok!==false){panel.close()}return}
   if(d.view!=null){view=+d.view;render();return}
   if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();preview();return}
   if(d.set!=null){settings.index=+d.set;swap=-1}

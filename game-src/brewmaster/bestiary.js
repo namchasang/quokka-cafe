@@ -1,7 +1,7 @@
 // Battle Journal "Monsters" tab (Paul, 20 Dec 2026: 'เพิ่มหน้าต่าง monster และ boss ใน battle journal เป็นอีก tab ใหม่
 // มีลิสต์ monster, boss ข้อมูลพื้นฐานแบบสรุป และปุ่มกด take me there พาเดินไปหาอัตโนมัติ').
 // One list built from the real battle tables (levels, HP, drops, maps) so the page never disagrees with the fights.
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?faunaBeach2";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?faunaTide4";
 
 export const MAP_NAME={fleigh:'Leighton Beach',fsouth:'South Beach',tlow:'Mill Lake',sjar:'Jarrah Forest',tgorge:'Valley Bridge',bsalt:'Salt Lake',bflow:'Wildflower Plains',bdig:'Old Diggings',outpost:'Brick Outpost'};
 // Fern trail monsters: scene.js creature(k) = Capy Mushroom, Leaf Boar, Honeybee; the boss is Queen Weaver.
@@ -23,11 +23,15 @@ export function buildBestiary(data,ctx){
  FERN.forEach(f=>{const lv=range(f.maps);
   out.push({...f,kind:'Monster',lv,byMap:per(f,0,f.maps),hp:hpRange(f,lv,0),got:data.bag?.[f.bag]||0,moves:[f.style]})});
  OUTBACK.forEach((sp,i)=>{
-  const maps=[...Object.keys(OUTBACK_ZONES).filter(z=>sp.elite?z==='bdig':OUTBACK_ZONES[z].includes(i)),...(sp.elite?[]:Object.keys(BEACH).filter(z=>BEACH[z].includes(i)))];
-  const lv=sp.elite?[48,48]:range(maps);
-  out.push({id:sp.id,name:sp.name,kind:sp.elite?'Elite':'Monster',lv,byMap:per({elite:sp.elite,ob:sp},sp.k,maps,sp.elite?48:0),hp:hpRange({elite:sp.elite,ob:sp},lv,sp.k),drop:sp.drop,got:data.ob?.[sp.id]||0,maps,
+  const maps=sp.map?[sp.map]:[...Object.keys(OUTBACK_ZONES).filter(z=>sp.elite?z==='bdig':OUTBACK_ZONES[z].includes(i)),...(sp.elite?[]:Object.keys(BEACH).filter(z=>BEACH[z].includes(i)))];
+  const lv=sp.map?[sp.lv,sp.lv]:sp.elite?[48,48]:range(maps);
+  out.push({id:sp.id,shorePack:!!sp.map,name:sp.name,kind:sp.elite?'Elite':'Monster',lv,byMap:per({elite:sp.elite,ob:sp},sp.k,maps,sp.map?sp.lv:sp.elite?48:0),hp:hpRange({elite:sp.elite,ob:sp},lv,sp.k),drop:sp.drop,got:data.ob?.[sp.id]||0,maps,
    moves:Object.values(sp.moves||{}),dodge:sp.dodge||0,color:sp.id==='scuttler'?'#c9a25a':sp.id==='emu'?'#8c5a3a':sp.id==='wombat'?'#7b6a58':'#8a4a2a',
-   blurb:{scuttler:'A quick sand crab that pounces out of the dirt and bursts into dust. It sometimes dodges your cups.',
+   blurb:{cococrab:'Blue circle south of the surf club. Step back when both claws rise.',
+    kitewing:'Southern dunes. Sidestep its dive and approach behind its wings.',
+    bubblebell:'South-east blue circle. Leave the violet tide pool before it bursts.',
+    shell_otter:'South-east blue circle. Dodge the slide and pull back before the tail sweep.',
+    scuttler:'A quick sand crab that pounces out of the dirt and bursts into dust. It sometimes dodges your cups.',
     emu:'A tall scrub bird with a mean kick and a shriek. Hard to hit, it dodges now and then.',
     wombat:'Slow and sturdy. Rolls into you and digs the ground up; plan on a longer fight.',
     goanna:'An armoured elite lizard that lives at the Old Diggings. Tail sweeps and fang snaps hit hard.'}[sp.id]||''});
