@@ -21,7 +21,7 @@ if(BWQ_LIVE)(()=>{
     /* chapters (Paul, 20 Dec 2026: 'ทำระบุ chapter ในหน้า main quest'; contract 11c: Prelude + Ch 1-8) */
     /* level per chapter (Paul, 20 Dec 2026: 'ให้แต่ละเควสผูกกับ level ไปเรื่อยๆ จนถึงเควสสุดท้ายเล่นได้ที่ LV.45'): bosses in level order, not any order */
     const CH=['Prelude','Prelude','Prelude','Ch 1','Ch 2','Ch 2','Ch 2'];steps.forEach((st,i)=>{st[0]=CH[i]+' · Lv 1 · '+st[0];});
-    const head=n<3?'Prelude · Lv 1: The road to the pub':n===3?'Ch 1/8 · Lv 1: Welcome to the Pub':n<9?'Ch 2/8 · Lv 1: First Light Fight':'Ch 2/8 done · next: Ch 3 (Lv '+ADVLV[3]+') Friends at the Bar, from Wally at Salt Lake';
+    const head=n<3?'Prelude · Lv 1: The road to the pub':n===3?'Ch 1/8 · Lv 1: Welcome to the Pub':n<9?'Ch 2/8 · Lv 1: First Light Fight':'Prelude to Ch 2 complete (Ch 3 onward is the next Main quest)';
     L.push({id:'story_adventurer',title:'⚔️ Adventurer · '+head,giver:'Moss · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Stationmaster Ted, then Moss at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster. The first boss, Queen Weaver, waits at the Valley Bridge.',steps,reward:'Brewmaster',open:true});
     /* Ch 3-8 are real quests now (part 188-advstory; Paul, 20 Dec 2026) */
     return L;};
