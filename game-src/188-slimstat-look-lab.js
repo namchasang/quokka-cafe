@@ -3,7 +3,7 @@
 // `?slimstat` (remembered qc-slimstat, `?noslimstat` clears), SLIMSTAT_LIVE=false, window.__SLIMSTAT: the HUD's Kip status card
 // (#h2battleStatus, part 188-hud2) loses its card, name, numbers and the STA/XP line: two thin bars only (red HP, green stamina)
 // on a see-through backing at the top centre.
-const SLIMSTAT_LIVE=false;
+const SLIMSTAT_LIVE=true;
 (function(){
   let lab=false;try{const q=location.search+location.hash;if(/[?&#]noslimstat\b/.test(q))localStorage.removeItem('qc-slimstat');else if(/[?&#]slimstat\b/.test(q))localStorage.setItem('qc-slimstat','1');lab=localStorage.getItem('qc-slimstat')==='1';}catch(e){}
   const on=SLIMSTAT_LIVE||lab;window.__SLIMSTAT={on};if(!on)return;
