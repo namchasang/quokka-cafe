@@ -92,6 +92,17 @@ if(EDGES.on)(()=>{try{
       if(d.sea)try{if(typeof WaterSea!=='undefined'&&C.I){C.SEA=WaterSea.create({renderer,scene,camera,heightAt:(x,z)=>C.I.heightAt(x-CX,z-CZ),bounds:{x0:CX-GN,z0:CZ-GN,w:GN*2,h:GN*2},heightRes:[384,384],ground:null,level:WL,run:d.run==null?.2:d.run,wetScale:.3,size:GN*2,meshSize:GN*6});
         C.SEA.mesh.name='sea_'+k;C.SEA.mesh.visible=false;}}catch(e){console.warn(k+' sea',e);}
       const R=C.R=new THREE.Group();R.name=k+'Built';R.position.set(CX,0,CZ);G.add(R);
+      const hunt=shoreHunts[k];
+      if(hunt){
+        const ring=new THREE.BufferGeometry(),points=[];
+        for(let j=0;j<96;j++){
+          const a=j*Math.PI/48,x=hunt.x-CX+hunt.r*Math.cos(a),z=hunt.z-CZ+hunt.r*Math.sin(a);
+          points.push(new THREE.Vector3(x,C.gH(x,z)+.09,z))
+        }
+        ring.setFromPoints(points);
+        const border=new THREE.LineLoop(ring,new THREE.LineBasicMaterial({color:0xffad48}));
+        border.name=hunt.name+' โ€ข Lv '+hunt.lv;R.add(border)
+      }
       try{C.BK=BuildingKit.create({scene:R,heightAt:(x,z)=>C.gH(x,z),gammaOut:GO()});}catch(e){}
       try{const PG=new THREE.Group();R.add(PG);C.P=PropsEngine.create({scene:PG,heightAt:(x,z)=>C.gH(x,z),gammaOut:GO()});}catch(e){}
       try{const VG=new THREE.Group();R.add(VG);C.V=VehicleEngine.create({scene:VG,heightAt:(x,z)=>C.gH(x,z),waterLevel:WL,gammaOut:true,seed:k.length*7});try{C.V.setBlockers&&C.V.setBlockers(()=>{if(zoneOf(player.x)!==k)return null;const big=player.bike||(window.__ROADTRIP&&__ROADTRIP.car&&__ROADTRIP.car.on);return[[player.x-C.CX,player.z-C.CZ,big?1.4:.5]];});}catch(e){}}catch(e){}

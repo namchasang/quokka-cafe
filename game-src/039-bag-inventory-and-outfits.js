@@ -140,7 +140,15 @@ setInterval(()=>{try{const c=brewChain;if(!c)return;if(c.owner!==S||performance.
   if(z===c.from&&performance.now()-c.t<3500)return;
   c.from=z;c.t=performance.now();brewTravel(g)}catch(e){}},900);
 /* Monsters tab (Paul, 20 Dec 2026): Take me there for any battle map; the final walk goes to the middle of the map where the monsters stand. */
-function monAim(q){const K=TRIPS[q.zone]?.K;if(K&&K.x1!=null)return {...q,x:(K.x1+K.x2)/2,z:(K.z1+K.z2)/2};return q}
+const shoreHunts={
+ fleigh:{x:4595,z:-25,r:8,name:'Galecrest Ray',lv:35},
+ fsouth:{x:6046,z:-32,r:10,name:'Coral Regent',lv:40}
+};
+function shoreInside(z){
+ const a=shoreHunts[z];
+ return !a||Math.hypot(player.x-a.x,player.z-a.z)<=a.r
+}
+function monAim(q){const a=shoreHunts[q.zone];if(a)return {...q,x:a.x,z:a.z+4,label:a.name};const K=TRIPS[q.zone]?.K;if(K&&K.x1!=null)return {...q,x:(K.x1+K.x2)/2,z:(K.z1+K.z2)/2};return q}
 window.__MONHUNT={open:z=>battleZones.has(z),go:z=>{if(!battleZones.has(z))return false;const q=monAim({zone:z,x:5550,z:32,label:'Monster hunt',bw:true,mon:true});brewTravel(q);return true}};
 function brewTravel(q){
   if(!brewAllowed()||!q?.bw)return;
@@ -148,6 +156,13 @@ function brewTravel(q){
   if(here===q.zone&&q.zone==='r2fre'&&BW01.stage()===1)return BW01.log();
   if(here===q.zone)return TAKEME.start({...q,bw:false});
   const go=(P,label)=>{if(!P)return false;toast(label||P.label,3);brewChain={owner:S,from:here,t:performance.now(),t0:brewChain?.t0||performance.now(),q:q.mon?q:null};TAKEME.start({x:P.x,z:P.z,label:P.label});return true};
+  if(shoreHunts[q.zone]){
+    const to=here==='freo'?q.zone:'freo';
+    const gate=EDGES.gates.find(v=>v.k===here&&v.to===to);
+    const at=gate&&EDGES.place(gate);
+    if(at)return go({x:at[0],z:at[1],label:gate.la||'Beach hunt'});
+    return toast('Travel to Fremantle and follow the beach exit.',3)
+  }
   /* the two Brick Town line stations and the train */
   if(here==='r2fre'||here==='r2brk'){if(['brk','bsalt','bflow','bdig','outpost','fernpub','tgorge'].includes(q.zone)||q.zone==='r2brk'){const P=bwStation(q);if(P)return go(P)}}
   /* maps joined by gates and doors */
@@ -163,11 +178,11 @@ function brewTravel(q){
   toast('Walk to '+q.label+' using the map exits.',3.2)
 }
 let brewSession=null,brewRetry=0;
-const BZ_ALL=['bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['tgorge','fernpub','tlow','sjar','outpost'];
+const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost'];
 /* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
 const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
 function brewField(z){
-  const battle=battleZones.has(z)&&!!TRIPS[z]?.built;
+  const battle=shoreInside(z)&&battleZones.has(z)&&!!TRIPS[z]?.built;
   if(brewSession&&(!brewSession.valid()||(brewSession.only&&battle&&z!=='fernpub')))brewSession.leave();
   if(brewSession||performance.now()<brewRetry||!brewAllowed())return;
   // Battle Journal on every map (Paul, 19 Dec 2026): outside the battle maps only the journal is mounted.
@@ -181,7 +196,7 @@ async function mountField(z,trial,only=false,view=false){
   const owner=S,slot=SLOT,user=AUTH.user,group=new THREE.Group();
   const T=only?{G:new THREE.Group(),K:{h:()=>0,walk:()=>true,x1:-50,x2:50,z1:-50,z2:50}}:TRIPS[z];
   const current=()=>!signal.aborted&&brewAllowed(view)&&S===owner&&SLOT===slot&&user===AUTH.user;
-  const valid=()=>current()&&(only?!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z)&&(trial?BW01.stage()>=4&&BW01.stage()<=6:(only||BW01.unlocked()));
+  const valid=()=>current()&&(only?!shoreInside(zoneOf(player.x))||!battleZones.has(zoneOf(player.x))||!TRIPS[zoneOf(player.x)]?.built||zoneOf(player.x)==='fernpub':zoneOf(player.x)===z&&shoreInside(z))&&(trial?BW01.stage()>=4&&BW01.stage()<=6:(only||BW01.unlocked()));
   let game;
   brewSession={only,view,valid,leave,hud:()=>valid()&&!view?game?.hud?.():null,openJob:()=>valid()&&!!game?.openJob?.(),openBag:()=>valid()&&!!game?.openBag?.(),objective:()=>game?.objective?.()};
   const session=brewSession;
@@ -230,7 +245,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon11-spin2x-fine1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon11-spin2x-fine1-beach1',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -238,7 +253,7 @@ async function mountField(z,trial,only=false,view=false){
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',viewOnly:view,
+    const world={group,shore:shoreHunts[z],K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',viewOnly:view,
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       onFoot(inCombat){
         document.body.classList.toggle('combatOnFoot',inCombat);

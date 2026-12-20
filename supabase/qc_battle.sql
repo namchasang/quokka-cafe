@@ -59,6 +59,14 @@ insert into public.qc_battle_species (species, map, kind, card_rarity, drop_item
 on conflict (species, map) do update set kind = excluded.kind, card_rarity = excluded.card_rarity,
   drop_item = excluded.drop_item, boss_level = excluded.boss_level, min_fight_ms = excluded.min_fight_ms;
 
+insert into public.qc_battle_maps(map,lv_min,lv_max,elite_max,released) values
+('fleigh',30,35,35,true),('fsouth',35,40,40,true)
+on conflict(map) do update set lv_min=excluded.lv_min,lv_max=excluded.lv_max,elite_max=excluded.elite_max,released=true;
+insert into public.qc_battle_species(species,map,kind,card_rarity,drop_item,boss_level,min_fight_ms) values
+('galecrest','fleigh','boss','boss','gale_pearl',35,45000),
+('regent','fsouth','boss','boss','coral_crown',40,45000)
+on conflict(species,map) do update set kind=excluded.kind,card_rarity=excluded.card_rarity,drop_item=excluded.drop_item,boss_level=excluded.boss_level,min_fight_ms=excluded.min_fight_ms;
+
 -- Ordinary and elite monsters: generated from game-src/brewmaster/data/server-rules.json species_rows (battle chat, 19 Dec 2026).
 -- Card rarity and the material drop (every kill) come from that file.
 insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, drop_item) values

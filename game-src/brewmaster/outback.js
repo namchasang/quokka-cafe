@@ -138,6 +138,10 @@ export function buildOutback(T,id,env){
 // `scale` is the load scale (Goanna-Fiend uses its data field load_scale .7 on top of the base).
 // Goanna-Fiend replaces the generic Megalania boss at Old Diggings (Paul, 19 Dec 2026 09:57).
 export const BOSS_DEFS=[
+  {id:'galecrest',name:'Galecrest Ray',k:3,boss:true,glb:'galecrest-fine-v2',scale:1,lv:35,hp:11400,drop:'Gale Pearl',rx:1.3,cloud:0x63dfed,
+   combo:['rush','fan','web','fan'],moves:{rush:'Wind Dive',fan:'Crosswind',web:'Crest Wave'},phases:['','II ยท Crosswinds','III ยท High Surf']},
+  {id:'regent',name:'Coral Regent',k:3,boss:true,glb:'regent-fine-v2',scale:1,lv:40,hp:12500,drop:'Coral Crown',rx:1.4,cloud:0xff9896,
+   combo:['fan','sweep','web','sweep'],moves:{fan:'Pearl Tide',sweep:'Shell Guard',web:'Foam Pulse'},phases:['','II ยท Pearl Reef','III ยท Spring Tide']},
   {id:'platycrab',name:'Coral-Shell Platycrab',k:3,boss:true,glb:'platycrab',scale:1.4,lv:8,hp:4400,drop:'Salt Crystal',rx:1.3,cloud:0xf2f4ff,
    anim:{fan:'attack1',sweep:'attack2',web:'special_salt_burst',rush:'heavy'},
    moves:{fan:'Claw Sweep',sweep:'Shell Slam',web:'Salt Burst',rush:'Pincer Rush'},phases:['','II · Salt Storm','III · Shell Frenzy']},
@@ -149,4 +153,4 @@ export const BOSS_DEFS=[
    moves:{fan:'Tail Lash',sweep:'Ground Slam',web:'Ember Spit',rush:'Fiend Charge'},phases:['','II · Ember Haze','III · Ironbark Frenzy']}
 ];
 // Which boss stands on which battle map. The Valley Bridge spider is the existing Queen Weaver model.
-export const BOSS_ZONES={bsalt:'platycrab',bflow:'thorny_strider',bdig:'goanna_fiend'};
+export const BOSS_ZONES={fleigh:'galecrest',fsouth:'regent',bsalt:'platycrab',bflow:'thorny_strider',bdig:'goanna_fiend'};

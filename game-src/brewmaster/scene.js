@@ -1,8 +1,8 @@
 import {journalCss} from "./journal-design.js";
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna2";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach1";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?mon4";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?mon4";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach1";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -527,7 +527,7 @@ const fernEyes=new T.MeshBasicMaterial({vertexColors:true});
 const brickAssets=new Map();
 // Wildflower visual variant: keep the registered combat, loot and quest archetype.
 let plainsEmus=0;
-const brickLooks={
+const brickLooks={galecrest:['galecrest-fine',1.12],regent:['regent-fine',1.18],
  roo:['red-kangaroo',.445],
  scuttler:['sand-scuttler',.35],emu:['scrub-emu',.52],wombat:['bush-wombat',.46],goanna:['goanna-brute',.7],
  weaver:['weaver-fine',1],platycrab:['platycrab-fine',1.15],thorny_strider:['spinifex-motion',.91],goanna_fiend:['goanna-fiend-fine',1.26]
@@ -592,7 +592,7 @@ function fitBrick({doc,shapes,read},e){
  if(e.royal||e.ob?.glb){
   const id=e.royal?'weaver':e.ob.id;
   const moves=e.royal?{fan:'Silk Fan',sweep:'Leg Sweep',web:'Silk Snare',rush:'Royal Rush'}:e.ob.moves;
-  const hits={weaver:{fan:25,sweep:22,web:29,rush:20},platycrab:{fan:23,sweep:30,web:29,rush:22},goanna_fiend:{fan:26,sweep:28,web:25,rush:22}};
+  const hits={galecrest:{rush:25,fan:27,web:29},regent:{fan:29,sweep:22,web:24},weaver:{fan:25,sweep:22,web:29,rush:20},platycrab:{fan:23,sweep:30,web:29,rush:22},goanna_fiend:{fan:26,sweep:28,web:25,rush:22}};
   e.spin=spinRig(doc,read,nodes,model,moves);
   e.spinMoves=moves;e.spinHits=hits[id]||spinHits;
   e.g.clear();e.g.add(model);e.g.position.set(0,0,0);e.g.rotation.set(0,0,0);
@@ -641,6 +641,7 @@ function bossCreature(sp){
  const e={root,g,k:3,parts,legs:[],mat,ob:sp,name:sp.name,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab),skel:null,mt:0};
  shadow(root);
  loadBrick(e,()=>{
+ if(sp.id==='galecrest'||sp.id==='regent'){world.toast?.('Boss model unavailable. Re-enter the arena to retry.',4);e.root.visible=false;e.hp=0;e.returnAt=Infinity;return}
  if(!bossBuf.has(sp.glb))bossBuf.set(sp.glb,fetch(new URL('../../assets/monsters/'+sp.glb+'.glb?v=boss1',import.meta.url),{signal}).then(r=>{if(!r.ok)throw new Error('boss model '+sp.glb+' '+r.status);return r.arrayBuffer()}));
  bossBuf.get(sp.glb).then(buf=>{
   if(signal?.aborted)return;
@@ -904,7 +905,7 @@ let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
-const MAPLV={tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
+const MAPLV={fleigh:[30,35],fsouth:[35,40],tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
 const BOSSHP={queen:9100};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
 const GAP=(a,b)=>1+Math.max(-.5,Math.min(.5,.05*(a-b)));// +-5% per level of difference, capped at +-50%
 const XPM=[.9,1.2,1,4],COINM=[1,1.2,1,10];
@@ -932,6 +933,11 @@ function populate(){
  if(world.journalOnly)return;
  if(trial){
    for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
+ }else if(world.shore){
+   const {x,z}=world.shore,sp=BOSS_DEFS.find(d=>d.id===BOSS_ZONES[world.z]);
+   for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){
+     if(world.K.walk(x+dx,z+dz)){localSpawn(3,x+dx,z+dz,sp);break}
+   }
  }else if(OUTBACK_ZONES[world.z]){
    const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)if(x>K.x1&&K.walk(x,z))cells.push([x,z]);
@@ -966,7 +972,7 @@ function populate(){
 }
 function refresh(){
  if(world.journalOnly)return;
- if(!trial)for(const m of scene.parent.children){
+ if(!trial&&!world.shore)for(const m of scene.parent.children){
    if(!m.userData.trailId||!m.visible||residents.has(m))continue;
    const k=types.indexOf(m.name);if(k<0)continue;
    const e=localSpawn(k,m.position.x,m.position.z);
@@ -1213,6 +1219,9 @@ for(const [i,e] of foes.entries()){
  if(e.hp>0){
    if(e.engaged&&p.distanceTo(e.p)>15){e.engaged=false;clearPattern(e);e.wind=e.rush=0}
    if(e.engaged)enemyStep(e,i,dt);else pose(e,i,roamStep(e,dt))
+   if(world.shore&&e.p.distanceTo(e.home)>world.shore.r-1){
+     e.p.copy(e.home);e.rush=e.wind=0;clearPattern(e);e.wait=.65
+   }
  }
  if(ended)return
 }
@@ -1293,7 +1302,7 @@ function enter(){
  document.body.dataset.zone='field';clear();
  const health=hp,st=energy;reset();hp=health;energy=st;
  $('keys').style.display='flex';$('auto').hidden=false;back.hidden=false;act.hidden=true;$('float').hidden=false;
- brew.reset();area.textContent='Valley Bridge';
+ brew.reset();area.textContent=MAP_NAME[world.z]||'Valley Bridge';
 }
 function interact(){}
 // jobs/outfits.js
@@ -2231,7 +2240,7 @@ function paintAttack(){
    {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
    {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
   ];
-  if(!world.viewOnly)OUTBACK.concat(BOSS_DEFS).forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+' in the outback.'})});
+  if(!world.viewOnly)OUTBACK.concat(BOSS_DEFS).forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+'.'})});
   if(!world.viewOnly)drops.forEach((name,i)=>items.push({id:'drop-'+i,tile:i+8,name,type:'Monster drops',count:data.bag[i],note:'Dropped by '+types[i]+' in Fern Falls.'}));
   if(!world.viewOnly)items.push({id:'thread',tile:12,name:'Queen’s Thread',type:'Rewards',count:data.thread||0,note:'Reward for defeating Queen Weaver.'});
   const worldItems=cafeLink.items?.()||[];
@@ -2600,7 +2609,7 @@ const turn=document.createElement('dialog');
 
 turn.id='turn';
 
-turn.innerHTML='<div>↻</div><b>Rotate your device</b><p>Play Valley Bridge in landscape</p>';
+turn.innerHTML='<div>↻</div><b>Rotate your device</b><p>Play in landscape</p>';
 
 document.body.append(turn);
 

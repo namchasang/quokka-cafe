@@ -85,6 +85,28 @@
    ],
    "boss": "boss Goanna-Fiend",
    "note": "one elite at Lv 48 (the top of the table)"
+  },
+  {
+   "id": "fleigh",
+   "name": "Leighton Beach",
+   "area": "freo",
+   "monster_level": [
+    30,
+    35
+   ],
+   "boss": "Galecrest Ray",
+   "note": "North arena only. Boss encounter."
+  },
+  {
+   "id": "fsouth",
+   "name": "South Beach",
+   "area": "freo",
+   "monster_level": [
+    35,
+    40
+   ],
+   "boss": "Coral Regent",
+   "note": "North arena only. Boss encounter."
   }
  ],
  "safe_maps": [
@@ -147,6 +169,22 @@
    "party_hp_scale_per_extra_player": 0.6,
    "target_fight_seconds": "90-110 at the recommended level",
    "card": "boss card 0.5% per kill, no pity (Paul: hard on purpose)"
+  },
+  {
+   "id": "galecrest",
+   "name": "Galecrest Ray",
+   "map": "fleigh",
+   "recommended_level": 35,
+   "hp": 11400,
+   "drop": "gale_pearl"
+  },
+  {
+   "id": "regent",
+   "name": "Coral Regent",
+   "map": "fsouth",
+   "recommended_level": 40,
+   "hp": 12500,
+   "drop": "coral_crown"
   }
  ],
  "boss_notes": "Table stretched to Lv 1-50 (Paul chose option 1, 19 Dec 2026). Order is free (11c): out of order costs more stamina and is harder. scene.js gates Queen Weaver at Lv 20; raise to 26. Lv 43-50 monsters appear only on Old Diggings (top) and its elite; Columbus Town later adds the rest.",

@@ -95,6 +95,30 @@
    "card_chance": 0.005,
    "card_pity": null,
    "party_hp_scale_per_extra_player": 0.6
+  },
+  {
+   "species": "galecrest",
+   "map": "fleigh",
+   "level": 35,
+   "hp": 11400,
+   "drop_item": "gale_pearl",
+   "drop_every_kill": true,
+   "xp": 312,
+   "coins": 120,
+   "card_chance": 0.005,
+   "card_pity": null
+  },
+  {
+   "species": "regent",
+   "map": "fsouth",
+   "level": 40,
+   "hp": 12500,
+   "drop_item": "coral_crown",
+   "drop_every_kill": true,
+   "xp": 352,
+   "coins": 140,
+   "card_chance": 0.005,
+   "card_pity": null
   }
  ],
  "normal_species_by_map": {
@@ -440,7 +464,9 @@
    "tgorge": "weaver_spider",
    "bsalt": "platycrab",
    "bflow": "thorny_strider",
-   "bdig": "goanna_fiend"
+   "bdig": "goanna_fiend",
+   "fleigh": "galecrest",
+   "fsouth": "regent"
   },
   "_decision": "Paul 19 Dec 2026 11:44: ordinary monsters = common card 1% (combat-data.json cards), material drop every kill with the scene.js names; elite card/drop still undecided; Fern species ids approved; tlow and sjar get the Fern set; server is the final judge once qc_battle.sql is run and tested. Elite goanna (Lv 48): medium card 0.5% (Paul agreed 19 Dec 2026 11:58); pity for medium follows combat-data.json cards.pity (300)."
  },

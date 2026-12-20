@@ -1,9 +1,9 @@
 // Battle Journal "Monsters" tab (Paul, 20 Dec 2026: 'เพิ่มหน้าต่าง monster และ boss ใน battle journal เป็นอีก tab ใหม่
 // มีลิสต์ monster, boss ข้อมูลพื้นฐานแบบสรุป และปุ่มกด take me there พาเดินไปหาอัตโนมัติ').
 // One list built from the real battle tables (levels, HP, drops, maps) so the page never disagrees with the fights.
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?fauna2";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?faunaBeach1";
 
-export const MAP_NAME={tlow:'Mill Lake',sjar:'Jarrah Forest',tgorge:'Valley Bridge',bsalt:'Salt Lake',bflow:'Wildflower Plains',bdig:'Old Diggings',outpost:'Brick Outpost'};
+export const MAP_NAME={fleigh:'Leighton Beach',fsouth:'South Beach',tlow:'Mill Lake',sjar:'Jarrah Forest',tgorge:'Valley Bridge',bsalt:'Salt Lake',bflow:'Wildflower Plains',bdig:'Old Diggings',outpost:'Brick Outpost'};
 // Fern trail monsters: scene.js creature(k) = Capy Mushroom, Leaf Boar, Honeybee; the boss is Queen Weaver.
 const FERN=[
  {id:'capy',name:'Capy Mushroom',style:'Puffs spore clouds',drop:'Caps',bag:0,maps:['tlow','sjar','tgorge'],color:'#b9783f',
@@ -37,7 +37,9 @@ export function buildBestiary(data,ctx){
   const maps=Object.keys(BOSS_ZONES).filter(z=>BOSS_ZONES[z]===b.id);
   out.push({id:b.id,name:b.name,kind:'Boss',lv:[b.lv,b.lv],byMap:maps.map(z=>({z,lv:[b.lv,b.lv],hp:[b.hp,b.hp]})),hp:[b.hp,b.hp],drop:b.drop,got:data.ob?.[b.id]||0,maps,moves:Object.values(b.moves||{}),
    color:b.id==='platycrab'?'#d96a5a':b.id==='thorny_strider'?'#c9b45a':'#c4552a',
-   blurb:{platycrab:'A coral-shelled crab at Salt Lake. Claw sweeps, shell slams and a salt burst; it gets wilder in phase III.',
+   blurb:{galecrest:'North dunes at Leighton Beach. Step into the gold circle and dodge sideways when the ray dives.',
+    regent:'East of the South Beach entrance. Step out of Shell Guard, then strike between pulses.',
+    platycrab:'A coral-shelled crab at Salt Lake. Claw sweeps, shell slams and a salt burst; it gets wilder in phase III.',
     thorny_strider:'A long-legged spinifex bird at the Wildflower Plains. Watch for the thorn volley and the long-leg dash.',
     goanna_fiend:'The Old Diggings boss. Ember spit and ground slams; the haze thickens in phase II.'}[b.id]||''});
  });
