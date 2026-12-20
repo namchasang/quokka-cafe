@@ -28985,7 +28985,7 @@ var EDGES_LIVE=false;
 /* Live for players (Paul, 13 Dec 2026: 'ขึ้นเกมจริงแค่ Serpentine (srps, sjar, sdam, sscarp) ... Brick Town (bsalt, bdig, bflow, Outpost)'):
    only these edge maps exist outside the Look Lab; each opens through a quest from an NPC of its parent town: EDGES.lockFn(gate) returns a 🔒 message to keep a gate shut. ?noedges = none. */
 /* approved list: 'srps','sjar','sdam','sscarp','bsalt','bdig','bflow' (+ Brick Outpost, OUTPOST_LIVE); they go in here once their opening quests exist (Serpentine and Brick Town chats) */
-const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber','cer2','rcoast','lan2','pin2'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
+const EDGES_LIVE_IDS=/[?&#]noedges\b/.test(location.search+location.hash)?[]:['srps','sjar','sdam','sscarp','bsalt','bdig','bflow','tgorge','tlow','timber','cer2','rcoast','lan2','pin2','fharb','fleigh','fmole','fsouth'];/* Timber Town maps live (Paul, 13 Dec 2026: 'เอา map timbertown เข้าเกมส์ได้'); opened by the 'tmade' line, part 188-timbertown */
 const EDGES_LAB=/[?&#](edges|edge=\w+|cbd2|airport|cer2|roadtrip)\b/.test(location.search+location.hash);
 const EDGES={live:EDGES_LIVE,lab:EDGES_LAB,liveIds:EDGES_LIVE_IDS,ok:id=>EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.includes(id),off:{},on:(EDGES_LIVE||EDGES_LAB||EDGES_LIVE_IDS.length>0)&&typeof TRIPS!=='undefined'&&typeof TRIP_ON!=='undefined'&&TRIP_ON,
   drop:(location.search+location.hash).match(/[?&#]edge=(\w+)/),gates:[],maps:{}};
@@ -31836,7 +31836,7 @@ if(TIMBER.on)(()=>{try{
    textures; the Timber Kit uses a 3-step toon gradient. This layer gives every Timber Kit toon material a smooth 24-step gradient
    (soft light falloff like the pub), keeps the painted textures, and adds a light grain overlay to the town ground in the lab.
    Materials are changed in place (not swapped) because the kit's tick() drives MAT.win/glow/pool by reference. window.__TTLOOK3. */
-var TTLOOK3_LIVE=false;
+var TTLOOK3_LIVE=true;/* live 20 Dec 2026 (Paul) */
 const TTLOOK3=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook3\b/.test(q))localStorage.removeItem('qc-ttlook3');else if(/[?&#]ttlook3\b/.test(q))localStorage.setItem('qc-ttlook3','1');}catch(e){}
   let on=TTLOOK3_LIVE;try{on=on||localStorage.getItem('qc-ttlook3')==='1';}catch(e){}
   if(/[?&#]nottlook3\b/.test(q))on=false;
@@ -33643,7 +33643,7 @@ window.__FILTER=FILTER;
 // A skin over HUD 2: dark carved timber frames, gold rims, leaf corners, cream text, wooden banner for the character bar. Choice saved in
 // localStorage 'qc-hudstyle' ('wood' | 'cream'); `?hudwood` / `?hudcream` set it from the address. The Settings button shows for GM accounts and with
 // ?hudwood until Paul says 'ขึ้นเกมได้' (HUDWOOD_PLAYERS). window.__HUDWOOD.
-var HUDWOOD_PLAYERS=false;
+var HUDWOOD_PLAYERS=true;/* live 20 Dec 2026 (Paul) */
 (function(){
   const W=window.__HUDWOOD={set,get:()=>cur,PLAYERS:()=>HUDWOOD_PLAYERS};let cur='cream';
   try{const q=location.search;if(/[?&]hudwood\b/.test(q))localStorage.setItem('qc-hudstyle','wood');if(/[?&]hudcream\b/.test(q))localStorage.setItem('qc-hudstyle','cream');cur=localStorage.getItem('qc-hudstyle')==='wood'?'wood':'cream';}catch(e){}

@@ -3,7 +3,7 @@
    textures; the Timber Kit uses a 3-step toon gradient. This layer gives every Timber Kit toon material a smooth 24-step gradient
    (soft light falloff like the pub), keeps the painted textures, and adds a light grain overlay to the town ground in the lab.
    Materials are changed in place (not swapped) because the kit's tick() drives MAT.win/glow/pool by reference. window.__TTLOOK3. */
-var TTLOOK3_LIVE=false;
+var TTLOOK3_LIVE=true;/* live 20 Dec 2026 (Paul) */
 const TTLOOK3=(()=>{const q=location.search+location.hash;try{if(/[?&#]nottlook3\b/.test(q))localStorage.removeItem('qc-ttlook3');else if(/[?&#]ttlook3\b/.test(q))localStorage.setItem('qc-ttlook3','1');}catch(e){}
   let on=TTLOOK3_LIVE;try{on=on||localStorage.getItem('qc-ttlook3')==='1';}catch(e){}
   if(/[?&#]nottlook3\b/.test(q))on=false;

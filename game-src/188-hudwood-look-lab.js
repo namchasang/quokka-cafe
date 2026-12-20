@@ -2,7 +2,7 @@
 // A skin over HUD 2: dark carved timber frames, gold rims, leaf corners, cream text, wooden banner for the character bar. Choice saved in
 // localStorage 'qc-hudstyle' ('wood' | 'cream'); `?hudwood` / `?hudcream` set it from the address. The Settings button shows for GM accounts and with
 // ?hudwood until Paul says 'ขึ้นเกมได้' (HUDWOOD_PLAYERS). window.__HUDWOOD.
-var HUDWOOD_PLAYERS=false;
+var HUDWOOD_PLAYERS=true;/* live 20 Dec 2026 (Paul) */
 (function(){
   const W=window.__HUDWOOD={set,get:()=>cur,PLAYERS:()=>HUDWOOD_PLAYERS};let cur='cream';
   try{const q=location.search;if(/[?&]hudwood\b/.test(q))localStorage.setItem('qc-hudstyle','wood');if(/[?&]hudcream\b/.test(q))localStorage.setItem('qc-hudstyle','cream');cur=localStorage.getItem('qc-hudstyle')==='wood'?'wood':'cream';}catch(e){}
