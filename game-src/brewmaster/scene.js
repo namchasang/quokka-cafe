@@ -1977,7 +1977,7 @@ function impactCue(n,q,hop,second){
    emit(q,0xffbc65,new V(5*Math.cos(a),3.6,5*Math.sin(a)),.13,.68);
   }
  }
- if(n===4)skillAudio.play('tap',1,.55);
+ /* normal-attack hit 'tap' removed (Paul, 20 Dec 2026) */
 }
 function latteCue(){
  ceramics.play('Halo',p,1.48,1.81,true);
