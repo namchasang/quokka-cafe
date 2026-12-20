@@ -26457,10 +26457,9 @@ if(BWQ_LIVE)(()=>{
     /* chapters (Paul, 20 Dec 2026: 'ทำระบุ chapter ในหน้า main quest'; contract 11c: Prelude + Ch 1-8) */
     /* level per chapter (Paul, 20 Dec 2026: 'ให้แต่ละเควสผูกกับ level ไปเรื่อยๆ จนถึงเควสสุดท้ายเล่นได้ที่ LV.45'): bosses in level order, not any order */
     const CH=['Prelude','Prelude','Prelude','Ch 1','Ch 2','Ch 2','Ch 2'];steps.forEach((st,i)=>{st[0]=CH[i]+' · Lv 1 · '+st[0];});
-    const head=n<3?'Prelude · Lv 1: The road to the pub':n===3?'Ch 1/8 · Lv 1: Welcome to the Pub':n<9?'Ch 2/8 · Lv 1: First Light Fight':'Ch 2/8 done · Ch 3 (Lv '+ADVLV[3]+') coming soon';
+    const head=n<3?'Prelude · Lv 1: The road to the pub':n===3?'Ch 1/8 · Lv 1: Welcome to the Pub':n<9?'Ch 2/8 · Lv 1: First Light Fight':'Ch 2/8 done · next: Ch 3 (Lv '+ADVLV[3]+') Friends at the Bar, from Wally at Salt Lake';
     L.push({id:'story_adventurer',title:'⚔️ Adventurer · '+head,giver:'Moss · Adventurer Pub',desc:'Choose the Adventurer path, take the red train to Brick Town, meet Stationmaster Ted, then Moss at the Adventurer Pub in Fern Falls. Train at Valley Bridge, collect three Bitter Beans and brew your first Beginner Flat White to become a Brewmaster. The first boss, Queen Weaver, waits at the Valley Bridge.',steps,reward:'Brewmaster',open:true});
-    /* limited opening (Paul, 19 Dec 2026): the other guild hunts wait */
-    L.push({id:'story_hunts_soon',title:'⚔️ Adventurer · Ch 3-8 · coming soon · up to Lv 46',giver:'Moss · Adventurer Pub',desc:'The next chapters open soon, one after another as Kip levels up. Each chapter needs the level shown; the last one, Guild Hero, opens at Lv 46 once all four bosses are beaten. Your level now: Lv '+kLv()+'. Queen Weaver can already be fought at the Valley Bridge.',steps:HUNTS.map(h=>['Ch '+h[0]+' · Lv '+ADVLV[h[0]]+' · '+h[1],false]),reward:'Guild rewards',open:true,locked:true});
+    /* Ch 3-8 are real quests now (part 188-advstory; Paul, 20 Dec 2026) */
     return L;};
   const _tt=trackTarget;
   trackTarget=function(id){
@@ -35528,7 +35527,7 @@ if(ADVS.on)(()=>{try{
   const say1=(who,text,cb)=>say([{who,text}],cb);
   const cx=k=>{try{const T=TRIPS[k];return(T.x1+T.x2)/2;}catch(e){return 0;}};
   const KW=k=>{try{return TRIPS[k].K.walk;}catch(e){return()=>true;}};
-  const MAPN={bflow:'Wildflower Plains',bdig:'Old Diggings',fleigh:'Leighton Beach',fsouth:'South Beach',fernpub:'the Adventurer Pub'};
+  const MAPN={bsalt:'Salt Lake',tgorge:'Valley Bridge',bflow:'Wildflower Plains',bdig:'Old Diggings',fleigh:'Leighton Beach',fsouth:'South Beach',fernpub:'the Adventurer Pub'};
   /* ---------------- the cast ---------------- */
   const NPC={};ADVS.NPC=NPC;
   const npc=(id,o)=>NPC[id]=Object.assign({id,h:1.5,C:null,x:null,z:null},o);
@@ -35545,6 +35544,13 @@ if(ADVS.on)(()=>{try{
     patch:re({name:'Breaker',hat:{k:'cap',c:'#e8402e',b:'#b8301e'},acc:{scarf:'#f2c230'},cloth:{shirt:'#e8402e',pat:'plain',trim:'#f4f0e6',pants:'#2a4a7a',shorts:true}})});
   npc('marina',{k:'fsouth',name:'Marina',cast:'nonna',h:1.3,want:()=>[cx('fsouth')-3,4],
     patch:re({name:'Marina',fur:'#4a8a8a',fur2:'#c8e8d8',shell:'#3a5a6a',shellRim:'#e8c890',acc:{scarf:'#e86a8a'}})});
+  /* Ch 3-5 (Paul, 20 Dec 2026: 'สร้างเลย เสร็จแล้วขึ้นเกมจริง'; script claude/quokka-cafe-adventurer-story-quests.md): Lunch Tin, Salt Lake Guardian, Bridge Weaver */
+  npc('wally',{k:'bsalt',name:'Wally',cast:'remy',h:1.3,want:()=>[cx('bsalt')-34,22],
+    patch:re({name:'Wally',fur:'#8e8f96',fur2:'#e6e2da',hat:null,acc:{scarf:'#7ab0d8'},cloth:{shirt:'#7ab0d8',pat:'plain',trim:'#f4f0e6',pants:'#5a5a6a',boots:'#4a3020',shorts:false,long:true}})});
+  npc('skipper',{k:'bsalt',name:'Skipper Flo',cast:'mina',h:1.35,want:()=>[cx('bsalt')-24,22],
+    patch:re({name:'Skipper Flo',hat:{k:'cap',c:'#2a5a9a',b:'#1e4478'},acc:{scarf:'#f4f0e6'},cloth:{shirt:'#f4f0e6',pat:'plain',trim:'#2a5a9a',pants:'#2a4a7a',shorts:true}})});
+  npc('tamsin',{k:'tgorge',name:'Tamsin',cast:'bob',h:1.5,want:()=>[cx('tgorge')+8,33],
+    patch:re({name:'Tamsin',fur:'#7a6a5a',fur2:'#d8c8b0',acc:{hivis:false},hat:{k:'cap',c:'#8a5a2a',b:'#6a4220'},cloth:{shirt:'#4a7a4a',pat:'plain',trim:'#f4f0e6',pants:'#4a3a2a',boots:'#4a3020',shorts:false,long:true}})});
   function mk(n){const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[n.cast]));if(n.patch)n.patch(sp);const C=ANIME_CHARS.create(sp,{gammaOut:true});
     C.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});C.root.__islKeep=1;C.root.scale.setScalar(n.h*.95/(sp.h||1.6));return C;}
   const at=id=>{const n=NPC[id];if(n.x==null){try{const w=n.want();const p=freeAt(n.k,w[0],w[1],n);n.x=p[0];n.z=p[1];}catch(e){return null;}}return[n.x,n.z];};
@@ -35567,6 +35573,31 @@ if(ADVS.on)(()=>{try{
   const T=(l,tp)=>({l,tp,talk:true});
   function def(q){QS[q.id]=q;q.steps=q.mk(q);delete q.mk;q.mood='heart';q.steps.forEach(s=>{s.zone=q.zone;s.chk=()=>false;});SIDEQ.push(q);return q;}
   const OUT=['scuttler','emu','wombat'];
+  const TGM=['capy_mushroom','leaf_boar','honeybee'];
+  def({id:'st_tin',ch:3,lv:5,zone:'bsalt',title:'Ch 3 · Friends at the Bar: The Lunch Tin',giver:'Wally',coins:120,keep:null,
+    desc:'Wally, the shy koala who sits at the end of the pub bar, lost his lunch tin on the Salt Lake road and is too scared to go back for it. Calm the Sand-Scuttlers until the tin turns up and bring it back. (Recommended Lv 5-8.)',
+    outro:'Wally shares his lunch with Kip: a lamington the size of a brick. A friend at the bar is a friend for the road.',
+    mk:q=>[T('Talk to Wally on the Salt Lake road',()=>at('wally')),
+      K(q.id,1,'Calm Sand-Scuttlers on the salt flat',6,'scuttler'),
+      G(q.id,2,'Find the lunch tin in the salt crust',1,()=>{const c=cx('bsalt');return[[c-4,10]];},'\u{1F96B} Pick up the lunch tin','Dented, dusty and still warm. It smells of lamington.'),
+      T('Give Wally his lunch tin',()=>at('wally'))]});
+  def({id:'st_guardian',ch:4,lv:7,zone:'bsalt',title:'Ch 4 · The Salt Lake Guardian',giver:'Skipper Flo',coins:400,keep:'Frost Shard (salt)',after:'st_tin',
+    desc:'The Land Yacht Club cannot sail: something big has dug in at the far edge of the lake and the small animals are hiding on the course. Clear the course, follow the scrape marks and face the Platycrab. (Recommended Lv 7-10.)',
+    outro:'A splinter of blue ice falls out of the Platycrab\u2019s shell and does not melt on the hot salt. It points north-east.',
+    mk:q=>[T('Talk to Skipper Flo at the Land Yacht Club',()=>at('skipper')),
+      K(q.id,1,'Calm Sand-Scuttlers on the course',8,'scuttler'),
+      K(q.id,2,'Calm Scrub-Emus on the course',5,'emu'),
+      G(q.id,3,'Follow the scrape marks to the lake edge',3,()=>{const c=cx('bsalt');return[[c+12,2],[c+26,-8],[c+36,-18]];},'\u{1F43E} Follow the scrape marks','Deep furrows in the salt, and a cold draught from further on.'),
+      K(q.id,4,'Defeat the Coral-Shell Platycrab',1,'platycrab'),
+      T('Tell Skipper Flo the course is clear',()=>at('skipper'))]});
+  def({id:'st_weaver',ch:5,lv:26,zone:'tgorge',title:'Ch 5 · The Bridge Weaver',giver:'Tamsin',coins:700,keep:'Frost Shard (silk)',
+    desc:'Tamsin keeps the ropes of the Valley Bridge. Something is spinning silk across the gorge, anchoring it to the posts, and the bridge is humming in the wind. Calm the gorge, cut four silk anchors and face the Queen Weaver. (Recommended Lv 26-28.)',
+    outro:'The Queen Weaver folds her legs and sinks into the gorge. In the last strand of silk hangs a sliver of ice that never drips. North, again.',
+    mk:q=>[T('Talk to Tamsin at the south end of the bridge',()=>at('tamsin')),
+      K(q.id,1,'Calm the monsters round the bridge',12,TGM),
+      G(q.id,2,'Cut the silk anchors',4,()=>{const c=cx('tgorge');return[[c-14,30],[c+18,28],[c-20,16],[c+22,14]];},'\u2702\uFE0F Cut a silk anchor','The silk snaps with a twang and the bridge stops humming a little.'),
+      K(q.id,3,'Defeat Queen Weaver',1,'weaver_spider'),
+      T('Tell Tamsin the bridge is quiet',()=>at('tamsin'))]});
   def({id:'st_plains',ch:6,lv:32,zone:'bflow',title:'Ch 6 · Plains Hunt',giver:'Banksia',coins:900,keep:'Frost Shard (thorn)',
     desc:'After the Valley Bridge, the cold splinters keep turning up further north-east. Banksia, who keeps the Bush Honey stall on the Wildflower Plains, says the animals will not settle and a long-legged bird is stamping out her daisies. Calm the plains, set honey bait and face the Thorny-Strider. (Recommended Lv 32-41.)',
     outro:'Among the thorns the Thorny-Strider left behind lies a sliver of blue ice that does not melt in the sun. It points north.',
@@ -35641,6 +35672,15 @@ if(ADVS.on)(()=>{try{
     if((n||0)<20)setTimeout(()=>hook((n||0)+1),1000);})(0);
   /* ---------------- talking ---------------- */
   const LINES={
+    st_tin:{who:'Wally',ask:[{who:'Wally',text:'Oh. H-hello. You\u2019re the one with the guild badge. I\u2026 I lost my lunch tin on the Salt Lake road and there are scuttlers everywhere.'},{who:'Wally',text:'Would you mind? Calm the scuttlers, and when the tin turns up, bring it back. It has a lamington in it. It\u2019s my favourite.'}],
+      wait:'Six scuttlers calmed, then look for a dented tin in the salt. Thank you, thank you.',
+      back:[{who:'Wally',text:'My tin! You found it! Here, have half the lamington. I\u2019ll sit with you at the bar any time.'}]},
+    st_guardian:{who:'Skipper Flo',ask:[{who:'Skipper Flo',text:'Ahoy, guild badge! The yachts have been parked three days. Something big dug in at the far edge of the lake and now every critter on the course is hiding.'},{who:'Skipper Flo',text:'Calm the scuttlers and emus, follow the scrape marks to the edge, and have a word with the shell-backed fellow. Dodge the claw sweep, strike when it slams.'}],
+      wait:'Eight scuttlers, five emus, three scrape marks, then the big crab. Sails up when you\u2019re done.',
+      back:[{who:'Skipper Flo',text:'Look at the course! Not a critter in sight. And that splinter of ice, cold on a hot day. Take it to the guild.'}]},
+    st_weaver:{who:'Tamsin',ask:[{who:'Tamsin',text:'You\u2019re from the guild? Thank goodness. Silk, all across the bridge. Anchored to every post, and something big is reeling it in from the middle.'},{who:'Tamsin',text:'Calm the monsters round the bridge, cut four of the silk anchors so the deck stops humming, and then face her. Queen Weaver. She webs the deck and drops in from above.'}],
+      wait:'Twelve calmed, four anchors cut, then the Queen. Mind the webs on the deck.',
+      back:[{who:'Tamsin',text:'The bridge has gone quiet. Quiet as a church. And a strand of silk with ice in it. I wouldn\u2019t touch that. Take it to the guild.'}]},
     st_plains:{who:'Banksia',ask:[{who:'Banksia',text:'Oh, a guild badge! Thank goodness. My bees won\u2019t leave the hives, the emus are sleeping in the honey stall, and something with long legs keeps flattening the daisies.'},{who:'Banksia',text:'Calm ten of the restless ones, put out three of my honey pots, and whatever comes for the honey\u2026 well. That\u2019s your department, love.'}],
       wait:'Ten calmed, three pots set, then the big one. The daisies are counting on you.',
       back:[{who:'Banksia',text:'You did it! And what\u2019s that, a bit of ice? In this heat? Keep it. It gives me the shivers.'}]},
@@ -35661,8 +35701,8 @@ if(ADVS.on)(()=>{try{
       back:[{who:'Juniper',text:'There, easy. And remember Auto tonic when a boss starts throwing circles about.'}]},
     st_hero:{who:'Moss',ask:[],wait:'',back:[{who:'Moss',text:'Let\u2019s see them, then. Salt, silk, thorn, ember. Lay them on the bar.'}]}};
   function talk(id){const q=QS[id],s=step(id),L=LINES[id],who=L.who;
-    if(s>=q.steps.length){say1(who,{st_plains:'The daisies are standing up again. Come back for honey any time.',st_digs:'The shafts are quiet. I can hear myself think.',st_gale:'Best swell all season. Thanks, Kip.',st_coral:'The reef is coming back. Slowly.',st_hero:'Guild Hero. The road north opens soon. Stay ready.',st_tonic:'Red for health, blue for stamina. Fifteen and twelve coins, love.'}[id]);return;}
-    if(!opened(q)){say1(who,{st_digs:'Help Banksia on the Wildflower Plains first, Kip. Then come back to the diggings.',st_coral:'Breaker at Leighton Beach needs a hand first. Then come back.',st_hero:'Finish the Plains and the Diggings first, Kip. Then bring me what the bosses left behind.'}[id]||'Not yet, Kip.');return;}
+    if(s>=q.steps.length){say1(who,{st_tin:'The lamington was delicious. Thank you again.',st_guardian:'The yachts are sailing again. Fair winds, Kip.',st_weaver:'The bridge is humming a happy tune now.',st_plains:'The daisies are standing up again. Come back for honey any time.',st_digs:'The shafts are quiet. I can hear myself think.',st_gale:'Best swell all season. Thanks, Kip.',st_coral:'The reef is coming back. Slowly.',st_hero:'Guild Hero. The road north opens soon. Stay ready.',st_tonic:'Red for health, blue for stamina. Fifteen and twelve coins, love.'}[id]);return;}
+    if(!opened(q)){say1(who,{st_guardian:'Help Wally find his lunch tin first, Kip. Then come to the club.',st_digs:'Help Banksia on the Wildflower Plains first, Kip. Then come back to the diggings.',st_coral:'Breaker at Leighton Beach needs a hand first. Then come back.',st_hero:'Finish the Plains and the Diggings first, Kip. Then bring me what the bosses left behind.'}[id]||'Not yet, Kip.');return;}
     if(s===0&&kLv()<q.lv){say1(who,'Come back at about level '+q.lv+', Kip. This one needs steadier paws. (Your level: '+kLv()+'.)');return;}
     if(q.final&&s===0){const m=bossMiss();if(m.length){say([{who,text:'The keepsakes are only half the story, Kip. A Guild Hero has stood up to all four great bosses. Come back when you have beaten these:'},{who,text:m.map(b=>'⚔️ '+b[1]+' · '+b[2]).join('\n')}]);return;}}
     if(q.final){if(s===0){S.sq=S.sq||{};adv(id,L.back);}return;}
@@ -35673,7 +35713,7 @@ if(ADVS.on)(()=>{try{
   function pick(id,idx,i){const a=A(),key=id+':'+idx;a.g[key]=a.g[key]||[];if(a.g[key].includes(i))return;a.g[key].push(i);const s=QS[id].steps[idx];
     toast(s.gather.msg,2.4);if(a.g[key].length>=s.gather.n){toast('\u2714 '+s.l.replace(/ \(\d+\/\d+\)$/,''),3);adv(id,[]);}else{try{save();}catch(e){}}}
   /* ---------------- tap points ---------------- */
-  const QOF={banksia:'st_plains',rusty:'st_digs',breaker:'st_gale',marina:'st_coral'};
+  const QOF={wally:'st_tin',skipper:'st_guardian',tamsin:'st_weaver',banksia:'st_plains',rusty:'st_digs',breaker:'st_gale',marina:'st_coral'};
   let _bt=buildTargets;function buildTargets0(){return _bt();}
   buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zone();
       if(z==='fernpub'&&battleOk()&&!done('st_tonic')){const j=TT.find(t=>/Juniper/.test(t.label||''));if(j){const s0=step('st_tonic');TT.push({x:j.x+1.6,z:j.z+.8,r:1.5,label:(s0===1?'💬 ':'❗ ')+'Juniper · how tonics work',act:()=>talk('st_tonic')});}}
