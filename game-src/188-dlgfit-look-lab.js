@@ -1,6 +1,6 @@
 /* NPC dialog box that fits its text (Paul, 19 Dec 2026: 'กล่องบทสนทนา NPC ปรับความสูงตามจำนวนบรรทัด'; Look Lab ?dlgfit, remembered qc-dlgfit, ?nodlgfit clears; DLGFIT_LIVE=false) */
 (function(){
-var DLGFIT_LIVE=false;
+var DLGFIT_LIVE=true;
 var on=DLGFIT_LIVE;
 try{const q=location.search;if(/[?&]nodlgfit\b/.test(q))localStorage.removeItem('qc-dlgfit');else if(/[?&]dlgfit\b/.test(q))localStorage.setItem('qc-dlgfit','1');if(localStorage.getItem('qc-dlgfit')==='1')on=true;}catch(e){}
 if(!on)return;
