@@ -181,7 +181,7 @@ begin
   cmult := case sp.kind when 'boss' then 10 when 'elite' then 3 else 1 end;
   gx := floor((8 + 2 * p_level) * sp.xp_mult * mult);
   gc := greatest(3, 1 + p_level / 3) * cmult;
-  if v_lv >= p_level + 8 then gx := floor(gx * 0.25); gc := 1; end if;   -- weak_penalty
+  if v_lv - p_level > 5 then gx := 0; gc := 1; end if;   -- weak_penalty (Paul, 20 Dec 2026): Kip more than 5 levels above = 0 XP, 1 coin
 
   -- level up (kip_curve): need round(60 + 10*lv + 0.4*lv^2) (steeper top end, Paul 19 Dec 2026), cap 50
   v_xp := v_xp + gx;
