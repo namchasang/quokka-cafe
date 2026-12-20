@@ -34488,10 +34488,9 @@ if(PERF.on){try{
            shader per light count; the count differed per map, 15-29, so programs piled up). This can change how a lamp-heavy
            place looks (more than LB lamps near Kip), so it is a Look Lab switch: compare screenshots before it goes live. */
 const PERF2={p2:false,p3:false,p4:false,SR:.6,off4:new Set(),hid:new Set(),hidL:new Set(),LB:8,LR:160,R:150,n:0,t4:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
-(function(){let q=location.search+location.hash;
- try{if(/[?&#]noperf2\b/.test(q)){localStorage.removeItem('qc-perf2');localStorage.removeItem('qc-perf3');localStorage.removeItem('qc-perf4');}
-  PERF2.p2=/[?&#]perf2\b/.test(q)||localStorage.getItem('qc-perf2')==='1';PERF2.p3=/[?&#]perf3\b/.test(q)||localStorage.getItem('qc-perf3')==='1';PERF2.p4=/[?&#]perf4\b/.test(q)||localStorage.getItem('qc-perf4')==='1';if(/[?&#]perf4\b/.test(q))localStorage.setItem('qc-perf4','1');
-  if(/[?&#]perf2\b/.test(q))localStorage.setItem('qc-perf2','1');if(/[?&#]perf3\b/.test(q))localStorage.setItem('qc-perf3','1');}catch(e){PERF2.p2=/[?&#]perf2\b/.test(q);PERF2.p3=/[?&#]perf3\b/.test(q);}
+/* live 20 Dec 2026 (Paul: 'เปิดทั้งหมด'): perf2, perf3 and perf4 are ON for everyone. ?noperf2 turns all three off for the visit (also ?noperf3 / ?noperf4 one by one). */
+(function(){let q=location.search+location.hash;const no=n=>new RegExp('[?&#]no'+n+'\\b').test(q);
+ PERF2.p2=!(no('perf2'));PERF2.p3=!(no('perf2')||no('perf3'));PERF2.p4=!(no('perf2')||no('perf4'));
 })();
 if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  const B=new THREE.Box3(),V3=new THREE.Vector3();
