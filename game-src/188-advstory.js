@@ -11,12 +11,12 @@
 // Same machinery as part 188-jobquests (SIDEQ quests moved on only by this part; kills from the battle scene through __JOBQ.kill, which this
 // part wraps). Finishing a chapter pays coins and quest XP (part 188-questxp, server table qc_battle_quest_xp). Players see the chapters only
 // with GM accounts or ?advstory until Paul says 'ขึ้นเกมได้' (ADVS_PLAYERS). ?noadvstory = off. QA: __ADVS.
-var ADVS_PLAYERS=false;
+var ADVS_PLAYERS=true;/* live for every battle player (Paul, 20 Dec 2026: 'เปิดเนื้อเรื่อง Ch 6–8 ให้ผู้เล่นทุกคนเลย') */
 const ADVS={on:!/[?&#]noadvstory\b/.test(location.search+location.hash)&&typeof SIDEQ!=='undefined'&&typeof ANIME_CHARS!=='undefined'&&typeof EDGES!=='undefined'};
 window.__ADVS=ADVS;
 if(ADVS.on)(()=>{try{
   const zone=()=>{try{return zoneOf(player.x);}catch(e){return null;}};
-  const ok=()=>{try{return running&&!VISIT&&(ADVS_PLAYERS||isGM()||/[?&#]advstory\b/.test(location.search+location.hash));}catch(e){return false;}};
+  const ok=()=>{try{return running&&!VISIT&&((ADVS_PLAYERS&&typeof brewAllowed==='function'&&brewAllowed())||isGM()||/[?&#]advstory\b/.test(location.search+location.hash));}catch(e){return false;}};
   const A=()=>{S.advs=S.advs||{};S.advs.c=S.advs.c||{};S.advs.g=S.advs.g||{};S.advs.keep=S.advs.keep||{};return S.advs;};
   const step=id=>(S.sq&&S.sq[id])||0;
   const done=id=>{const q=QS[id];return !!q&&step(id)>=q.steps.length;};
@@ -97,7 +97,7 @@ if(ADVS.on)(()=>{try{
       K(q.id,3,'Defeat the Coral Regent',1,'regent'),
       T('Give Marina the crown point',()=>at('marina'))]});
   def({id:'st_hero',ch:8,lv:46,zone:'fernpub',title:'Ch 8 · Guild Hero',giver:'Moss',coins:2000,keep:null,after:['st_digs'],final:true,
-    desc:'The keepsakes from the four great hunts, and every one of them points the same way. Take them to Moss at the Adventurer Pub. (Recommended Lv 46.)',
+    desc:'The keepsakes from the four great hunts, and every one of them points the same way. Beat all four great bosses (Platycrab, Queen Weaver, Thorny-Strider, Goanna-Fiend), then take them to Moss at the Adventurer Pub. (Recommended Lv 46.)',
     outro:'Moss lays the four keepsakes on the bar. Turned any way you like, they swing back to point north, at the mountains. Moss pours Kip a coffee, and for the first time this season it is not bitter. \u201CWhatever is waking up there, Guild Hero, it\u2019s the reason. The road north opens soon.\u201D',
     mk:q=>[T('Take the four keepsakes to Moss at the Adventurer Pub',()=>mossAt())]});
   function mossAt(){try{const T0=buildTargets0().find(t=>/Moss/.test(t.label||'')&&zone()==='fernpub');if(T0)return[T0.x,T0.z];}catch(e){}return null;}
@@ -125,7 +125,11 @@ if(ADVS.on)(()=>{try{
     try{save();}catch(e){}if(L.length)say(L,cb);else if(cb)cb();}
   ADVS.adv=adv;
   function bump(id,idx,n){const a=A();a.c[id+':'+idx]=Math.min(n,(a.c[id+':'+idx]||0)+1);if(a.c[id+':'+idx]>=n){toast('\u2714 '+QS[id].steps[idx].l.replace(/ \(\d+\/\d+\)$/,''),3);adv(id,[]);}else{try{save();}catch(e){}toast(QS[id].steps[idx].l,1.8);}}
-  ADVS.kill=function(sp,map){if(!ok())return;for(const id in QS){const q=QS[id],i=step(id),s=q.steps[i];if(i===0||!s||!s.kill||q.zone!==map)continue;if(![].concat(s.kill.what).includes(sp))continue;bump(id,i,s.kill.n);}};
+  /* Ch 8 needs the four great bosses beaten (Paul, 20 Dec 2026: 'เพิ่มเงื่อนไขปราบบอสครบ 4 ตัวให้ Ch 8'): from the server's boss_kills (qc_battle_me via part 188-cards) or a kill seen here */
+  const BOSS4=[['platycrab','Platycrab','Salt Lake','bsalt'],['weaver_spider','Queen Weaver','Valley Bridge','tgorge'],['thorny_strider','Thorny-Strider','Wildflower Plains','bflow'],['goanna_fiend','Goanna-Fiend','Old Diggings','bdig']];
+  function bossMiss(){const a=A();a.bk=a.bk||{};let bk={};try{bk=(window.__CARDS&&__CARDS.me&&__CARDS.me.boss_kills)||{};}catch(e){}return BOSS4.filter(b=>!(a.bk[b[0]]||(+bk[b[0]]||0)>0));}
+  ADVS.bossMiss=bossMiss;
+  ADVS.kill=function(sp,map){try{if(BOSS4.some(b=>b[0]===sp)){const a=A();a.bk=a.bk||{};a.bk[sp]=1;}}catch(e){}if(!ok())return;for(const id in QS){const q=QS[id],i=step(id),s=q.steps[i];if(i===0||!s||!s.kill||q.zone!==map)continue;if(![].concat(s.kill.what).includes(sp))continue;bump(id,i,s.kill.n);}};
   /* the battle scene calls __JOBQ.kill after every counted kill: pass it on */
   (function hook(n){const J=window.__JOBQ;if(J&&J.kill&&!J.kill.__advs){const k0=J.kill;J.kill=function(){try{ADVS.kill.apply(null,arguments);}catch(e){}return k0.apply(this,arguments);};J.kill.__advs=1;return;}
     if(J&&!J.kill){J.kill=function(){try{ADVS.kill.apply(null,arguments);}catch(e){}};J.kill.__advs=1;return;}
@@ -156,6 +160,7 @@ if(ADVS.on)(()=>{try{
     if(s>=q.steps.length){say1(who,{st_plains:'The daisies are standing up again. Come back for honey any time.',st_digs:'The shafts are quiet. I can hear myself think.',st_gale:'Best swell all season. Thanks, Kip.',st_coral:'The reef is coming back. Slowly.',st_hero:'Guild Hero. The road north opens soon. Stay ready.',st_tonic:'Red for health, blue for stamina. Fifteen and twelve coins, love.'}[id]);return;}
     if(!opened(q)){say1(who,{st_digs:'Help Banksia on the Wildflower Plains first, Kip. Then come back to the diggings.',st_coral:'Breaker at Leighton Beach needs a hand first. Then come back.',st_hero:'Finish the Plains and the Diggings first, Kip. Then bring me what the bosses left behind.'}[id]||'Not yet, Kip.');return;}
     if(s===0&&kLv()<q.lv){say1(who,'Come back at about level '+q.lv+', Kip. This one needs steadier paws. (Your level: '+kLv()+'.)');return;}
+    if(q.final&&s===0){const m=bossMiss();if(m.length){say([{who,text:'The keepsakes are only half the story, Kip. A Guild Hero has stood up to all four great bosses. Come back when you have beaten these:'},{who,text:m.map(b=>'⚔️ '+b[1]+' · '+b[2]).join('\n')}]);return;}}
     if(q.final){if(s===0){S.sq=S.sq||{};adv(id,L.back);}return;}
     if(s===0){adv(id,L.ask);return;}
     if(s===q.steps.length-1){adv(id,L.back);return;}

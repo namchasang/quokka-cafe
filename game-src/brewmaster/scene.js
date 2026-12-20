@@ -2249,10 +2249,11 @@ function paintAttack(){
   return `<span class="item-art item-icon ${extra}" style="--ix:${(i%10)*100/9}%;--iy:${Math.floor(i/10)*100/13}%" aria-hidden="true"></span>`;
  }
  function useTonic(kind){
+  if((globalThis.__tonicNext||0)>performance.now())return;
   if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));
   else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100) energy=Math.min(100,energy+35);
   else return;
-  data.tonics[kind]--;
+  data.tonics[kind]--;globalThis.__tonicNext=performance.now()+4000;
   save();
  }
  const inventoryFilters=['All','Consumables','Monster drops','Rewards','World items'];
@@ -2679,11 +2680,14 @@ function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.to
  return data.hotbar}
 function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
 function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}hbTonic(k);hbPaint()}
+/* one tonic every 4 s, hotbar, journal and auto alike (Paul, 20 Dec 2026: 'ใส่ 4 วินาทีแหละยากดี'); real seconds, shared through globalThis */
+function tonicWait(){const w=(globalThis.__tonicNext||0)-performance.now();if(w>0){try{popup(p,'Tonic ready in '+Math.ceil(w/1000)+'s','#ffe7a8')}catch(e){}return true}return false}
 function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is scoped inside the journal code (ReferenceError on every key 5-0 / tap) */
+ if(tonicWait())return false;
  if(kind==='health'&&data.tonics.health>0&&hp<max())hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));/* 40 HP or 30% of max HP (Paul 20 Dec 2026: tonics stay useful at high level) */
  else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100)energy=Math.min(100,energy+35);
- else return;
- data.tonics[kind]--;save();try{globalThis.__ADVS_TONIC?.(kind)}catch(e){}
+ else return false;
+ data.tonics[kind]--;globalThis.__tonicNext=performance.now()+4000;save();try{globalThis.__ADVS_TONIC?.(kind)}catch(e){}return true;
 }
 /* Auto tonic (Paul, 20 Dec 2026: the fight drinks a tonic by itself when HP is low): Health Tonic at HP <= data.autoTonic % (default 35, 0 = off),
    Stamina Tonic below 15 stamina; one drink every 4 s; not in the Lv 1 trial or practice. Uses the same tonics as the hotbar. */
@@ -2692,8 +2696,8 @@ function autoTonic(){
  if(!data.tonicTip&&!trial&&!practice&&!world.viewOnly&&!world.journalOnly&&hp>0&&hp<max()*.5){data.tonicTip=1;save();try{world.toast('💡 Tip: tonics heal you in a fight. Juniper sells them at the Adventurer Pub, and Kip drinks one by himself at low HP (Battle Journal › Auto Combat).',6)}catch(e){}}
  const lim=data.autoTonic??35;if(!lim||trial||practice||world.viewOnly||world.journalOnly||ended||!(hp>0)||time-tonicAt<4)return;
  data.tonics??={health:2,stamina:2};
- if(hp<=max()*lim/100&&data.tonics.health>0){tonicAt=time;hbTonic('health');popup(p,'Auto tonic ❤️','#ffb3c1');try{hbPaint()}catch(e){}}
- else if(energy<15&&data.tonics.stamina>0&&foes.some(f=>f.hp>0&&f.engaged)){tonicAt=time;hbTonic('stamina');popup(p,'Auto tonic ⚡','#bdf5ff');try{hbPaint()}catch(e){}}
+ if(hp<=max()*lim/100&&data.tonics.health>0){tonicAt=time;if(hbTonic('health'))popup(p,'Auto tonic ❤️','#ffb3c1');try{hbPaint()}catch(e){}}
+ else if(energy<15&&data.tonics.stamina>0&&foes.some(f=>f.hp>0&&f.engaged)){tonicAt=time;if(hbTonic('stamina'))popup(p,'Auto tonic ⚡','#bdf5ff');try{hbPaint()}catch(e){}}
 }
 function hbClear(i){const H=hbData();if(H[i]){H[i]=null;save();hbPaint()}}
 for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';let t=null,long=false;

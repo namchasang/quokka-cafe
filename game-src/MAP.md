@@ -281,7 +281,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 28620-28694 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 28695-28737 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 28738-28763 | 4 |  |
-| 188-i18n-more.js | 28764-28765 | 117 | embedded data, do not open |
+| 188-i18n-more.js | 28764-28765 | 118 | embedded data, do not open |
 | 188-map2.js | 28766-28970 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 28971-28997 | 3 |  |
 | 188-theme-intro.js | 28998-29044 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -333,7 +333,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-jobquests.js | 34744-34888 | 17 | JOBQ_PLAYERS, JOBQ |
 | 188-questxp.js | 34889-34911 | 1 |  |
 | 188-feedback.js | 34912-34945 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 34946-35139 | 24 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35140-35216 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35217-35270 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35271-35283 | 2 | SHOT |
+| 188-advstory.js | 34946-35144 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35145-35221 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35222-35275 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35276-35288 | 2 | SHOT |
