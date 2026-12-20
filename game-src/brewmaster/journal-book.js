@@ -320,7 +320,7 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal .job-mini .job-row .line small,.brewRoot #book.brew-journal .job-mini .job-row .line em{font-size:10px}
 .brewRoot #book.brew-journal .job-mini .job-row .meter{margin:2px 6px 0;transform:scaleY(.7);transform-origin:top}
 /* bars about 70% of each page (Paul, 20 Dec 2026) */
-.brewRoot #book.brew-journal .job-mini .job-row{width:70%}
+.brewRoot #book.brew-journal .job-mini .job-row,.brewRoot #book.brew-journal .job-mini .job-col>h3{width:70%;margin-left:auto;margin-right:auto}
 /* each page scrolls on its own, so a tall right page no longer stretches the profile page and pushes Kip out of the frame */
 .brewRoot #book.brew-journal:not(.inventory-page):not(.job-page):not(.monster-page) main{overflow:hidden;grid-template-rows:minmax(0,100%)}
 .brewRoot #book.brew-journal:not(.inventory-page):not(.job-page):not(.monster-page) main>*:not(#ribbon){min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
