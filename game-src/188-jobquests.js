@@ -5,8 +5,8 @@
 //   adv_guardian  The Acorn Shield     Lv 8   Mudge at Brick Outpost      (calm 6 Bush-Wombats, 5 acorns, 3 Sand-Scuttlers)
 //   adv_ranger    Boomerang Season     Lv 15  Quill in the Jarrah Forest   (3 boar tracks, 8 Leaf Boars, tusk and bark)
 //   adv_tide      Songs of the Shell   Lv 22  Coral at Mill Lake           (4 singing shells, 6 Honeybees, 4 Capy Mushrooms, tune the staff)
-// Finishing a quest records the job as unlocked in S.advq.jobs (and the starter weapon in S.advq.gear). SWITCHING the fighting job is NOT built yet:
-// the battle scene still runs Brewmaster only (data.job=3 in scene.js); the quest text says so. Stand-in models: Mudge (wombat) is a recoloured
+// Quest completion records the unlock and starter weapon for Battle Journal > Job Gear.
+// Stand-in models: Mudge (wombat) is a recoloured
 // koala, Quill (echidna) a recoloured possum; the Anime Character Engine has no wombat or echidna yet.
 // Maps: Brick Outpost, Jarrah Forest and Mill Lake are in the battle line's open maps (part 039 BZ_FIRST) and this part opens the Outpost gate (EDGES.open).
 // Players see the quests only with GM accounts or ?jobq until Paul says 'ขึ้นเกมได้' (JOBQ_PLAYERS). ?nojobq = off. QA: __JOBQ.
@@ -62,7 +62,7 @@ if(JOBQ.on)(()=>{try{
   const killL=(id,idx,t,n,what)=>({get l(){return t+' ('+Math.min(n,kc(id,idx))+'/'+n+')';},zone:QS[id]?QS[id].zone:null,kill:{n,what}});
   function finish(q,L){const a=A();a.jobs[q.job]=a.jobs[q.job]||Date.now();a.gear[q.job]=q.gear;const pay=rw(q.coins);S.coins+=pay;
     L.push({who:'\u{1F49B} Job quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});
-    L.push({who:'\u2694\uFE0F '+q.jobName+' unlocked',text:q.gear+' added to your gear. Your '+q.jobName+' training is recorded; swapping jobs at the pub wall opens with the guild\u2019s job-hall update.'});
+    L.push({who:'\u2694\uFE0F '+q.jobName+' unlocked',text:q.gear+' added to your gear. Your '+q.jobName+' training is complete.'});
     try{const x=window.__QXP&&__QXP.grant(q.id);if(x)L.push({who:'\u2728 Battle XP',text:'+'+x+' XP for '+q.title+'.'});}catch(e){}
     if(S.track==='sq_'+q.id)S.track=null;}
   function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();if(i>=q.steps.length)finish(q,L);
