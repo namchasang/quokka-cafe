@@ -24,7 +24,7 @@
     {const f=PT.fire;f.children.forEach(c=>{if(c.isMesh&&c.geometry&&/Dodecahedron|Cylinder/.test(c.geometry.type))c.visible=false;});const g=DK.build('campfire');g.children.forEach(c=>{if(c.material&&c.material.isMeshBasicMaterial)c.visible=false;});skip(g);f.add(g);}
     /* Marlo's motorhome = the Garage camper van, on the same spot, as long as the old one */
     {const v=PT.van,ry=v.rotation.y;v.rotation.y=0;v.updateMatrixWorld(true);const s=new THREE.Box3().setFromObject(v).getSize(new THREE.Vector3());v.rotation.y=ry;const sc=CK.root.scale.x||1,len=Math.max(s.x,s.z)/sc;
-      v.children.forEach(c=>{c.visible=false;});const ids=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.ids)||['van'];const g=garage(ids,len,CS.VAN_COL,{w:CS.VAN_COL,r:'#f4ecd8'});g.rotation.y=Math.PI;v.add(g);CS.van=g;}
+      v.children.forEach(c=>{c.visible=false;});const ids=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.ids)||['van'];/* same size as Kip's van (Paul, 20 Dec 2026) */const kl=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.len)||5;const g=garage(ids,Math.min(len,kl/sc),CS.VAN_COL,{w:CS.VAN_COL,r:'#f4ecd8'});g.rotation.y=Math.PI;v.add(g);CS.van=g;}
     mark();}
   /* the quad bike is built the first time Kip is near: swap it when it shows up */
   function quad(){const Q=window.__ATV;if(!Q||!Q.g||Q.g.__cs)return;Q.g.__cs=1;Q.g.children.forEach(c=>{c.visible=false;});const g=garage(['quad'],1.55,CS.QUAD_COL);g.rotation.y=-Math.PI/2;Q.g.add(g);CS.quad=g;}

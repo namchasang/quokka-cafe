@@ -32381,6 +32381,41 @@ FERN.authorize=async function(user,gm){
         P.push(x-sa*w,y,z+ca*w,x+sa*w,y,z-ca*w);U.push(0,t,1,t);if(i<SEG){const k=base+i*2;I.push(k,k+2,k+1,k+1,k+2,k+3);}}base+=(SEG+1)*2;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;}
   /* Fern Falls 2: brook, bed, bank boulders, footbridge (see FERN2 above) */
+  /* Serpentine-style meadow on Fern Falls, Look Lab (Paul, 20 Dec 2026: 'ทำพื้นหญ้าแบบนี้ใน map fern falls'):
+     the camp's ground dressing from the Stream & Falls Engine's lush look, laid on Fern Falls' own ground: sedge and grass clumps,
+     wildflower drifts (white, pink, lilac, yellow, blue) and red-brown leaf-litter patches. ?fernmeadow (remembered qc-fernmeadow, ?nofernmeadow clears). */
+  var MEADOW_LIVE=false;const MEADOW=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernmeadow\b/.test(q))localStorage.removeItem('qc-fernmeadow');else if(/[?&#]fernmeadow\b/.test(q))localStorage.setItem('qc-fernmeadow','1');}catch(e){}
+    let on=MEADOW_LIVE;try{on=on||localStorage.getItem('qc-fernmeadow')==='1';}catch(e){}return on&&!/[?&#]nofernmeadow\b/.test(q);})();FERN.meadow=MEADOW;
+  function meadow(R,C,r,q,off){
+    const hs=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);},sm=t=>t*t*(3-2*t);
+    const vn=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z),fx=sm(x-ix),fz=sm(z-iz);const a=hs(ix,iz),b=hs(ix+1,iz),c=hs(ix,iz+1),d=hs(ix+1,iz+1);return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz;};
+    const fbm=(x,z)=>(vn(x,z)*.6+vn(x*2.1+7,z*2.1)*.3+vn(x*4.3,z*4.3+3)*.1);
+    const cnv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);return t;};
+    const ok=(x,z,pad)=>!off(x,z)&&z>(-46)&&Math.abs(x)<48&&Math.abs(z)<48;
+    const free=(x,z)=>!(PATHS.some(P=>segD(x,z,P)<1.4)||(Math.abs(x-PUB.x)<9&&z>-8&&z<11)||poolQ(x,z)<1.3||Math.hypot(x-ARR[0],z-ARR[1])<3||Math.hypot(x-HOME[0],z-HOME[1])<4.5||(FERN2&&segD(x,z,BROOK)<1.8)||Math.abs(z-zc(x))<2.6||z<zc(x)+1);
+    /* crossed cards, lit like the ground (up normals), both windings */
+    const cross=()=>{const g0=new THREE.PlaneGeometry(1,1).translate(0,.5,0),g1=g0.clone().rotateY(Math.PI/2),pos=[],uv=[],nr=[],ix=[];let o=0;[g0,g1].forEach(g=>{pos.push(...g.attributes.position.array);uv.push(...g.attributes.uv.array);for(let i=0;i<g.attributes.position.count;i++)nr.push(0,1,0);const qi=g.index.array;for(let i=0;i<qi.length;i+=3)ix.push(qi[i]+o,qi[i+1]+o,qi[i+2]+o,qi[i]+o,qi[i+2]+o,qi[i+1]+o);o+=g.attributes.position.count;});
+      const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gg.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));gg.setIndex(ix);return gg;};
+    const place=(geo,mat,L,f)=>{const im=new THREE.InstancedMesh(geo,mat,L.length),d=new THREE.Object3D();L.forEach((e,i)=>{f(d,e);d.updateMatrix();im.setMatrixAt(i,d.matrix);if(e.c)im.setColorAt(i,e.c);});im.receiveShadow=true;im.__pxSkip=1;R.add(im);return im;};
+    /* 1. sedge and grass clumps */
+    const sedT=cnv(128,128,(g,w,h)=>{for(let i=0;i<30;i++){const x=w*.15+Math.random()*w*.7;g.strokeStyle=['#5d7a34','#7a8f44','#4a6a2c','#8a9a4c'][i%4];g.lineWidth=2+Math.random()*2;g.beginPath();g.moveTo(w/2+(x-w/2)*.25,h);g.quadraticCurveTo(x,h*.55,x+(Math.random()-.5)*34,h*(.05+Math.random()*.35));g.stroke();}});
+    const SL=[],NS=[700,1100,1600][q];for(let t=0;t<NS*4&&SL.length<NS;t++){const x=-48+r()*96,z=-48+r()*96;if(!free(x,z))continue;if(fbm(x*.12,z*.12)<.42&&r()>.25)continue;
+      SL.push({x,z,s:.55+r()*.55,c:new THREE.Color().setHSL(.2+r()*.06,.38+r()*.2,.5+r()*.18)});}
+    place(cross(),new THREE.MeshLambertMaterial({map:sedT,alphaTest:.45,side:THREE.DoubleSide}),SL,(d,e)=>{d.position.set(e.x,C.gH(e.x,e.z)-.04,e.z);d.rotation.set((r()-.5)*.15,r()*3,(r()-.5)*.15);d.scale.set(e.s*(1+r()*.4),e.s,e.s);});
+    /* 2. wildflower drifts */
+    const flT=cnv(128,128,(g,w,h)=>{[[30,52],[62,34],[94,58],[46,78],[80,82],[20,88]].forEach(([x,y],i)=>{g.strokeStyle='#5a6a50';g.lineWidth=2;g.beginPath();g.moveTo(x+(i%2?4:-4),h-2);g.quadraticCurveTo(x,y+30,x,y+3);g.stroke();
+      g.fillStyle='#fff';for(let k=0;k<5;k++){const a=k*1.2566;g.beginPath();g.arc(x+Math.cos(a)*6,y+Math.sin(a)*6,5,0,7);g.fill();}g.fillStyle='#fff2a8';g.beginPath();g.arc(x,y,3.2,0,7);g.fill();});});
+    const cols=[0xffffff,0xffffff,0xffc4d6,0xffa6c4,0xd7c6ff,0xffe680,0x8fb4ff,0x7aa0f0,0x8fb4ff],FL=[],NF=[1400,2200,3200][q];
+    for(let t=0;t<NF*4&&FL.length<NF;t++){const x=-48+r()*96,z=-48+r()*96;if(!free(x,z))continue;if(fbm(x*.17+11,z*.17)<.5&&r()>.08)continue;FL.push({x,z,s:.4+r()*.35,c:new THREE.Color(cols[r()*cols.length|0])});}
+    place(cross(),new THREE.MeshLambertMaterial({map:flT,alphaTest:.5,side:THREE.DoubleSide}),FL,(d,e)=>{d.position.set(e.x,C.gH(e.x,e.z)-.02,e.z);d.rotation.set(0,r()*3,0);d.scale.set(e.s*1.3,e.s,e.s*1.3);});
+    /* 3. leaf-litter patches: sickle leaves and twigs, red-brown */
+    const litT=cnv(128,128,(g,w,h)=>{for(let i=0;i<70;i++){const x=10+Math.random()*108,y=10+Math.random()*108,a=Math.random()*6.3,l=5+Math.random()*9;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=['#8a4a2a','#a8603a','#6e3e24','#b8804a','#7a5a32'][i%5];g.beginPath();g.ellipse(0,0,l,l*.32,0,0,7);g.fill();g.restore();}
+      for(let i=0;i<8;i++){g.strokeStyle='#5a3e26';g.lineWidth=1.6;g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*50,y+(Math.random()-.5)*50);g.stroke();}
+      const m=g.createRadialGradient(w/2,h/2,w*.2,w/2,h/2,w*.5);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=m;g.fillRect(0,0,w,h);});
+    const LL=[],NL=[120,190,280][q];for(let t=0;t<NL*5&&LL.length<NL;t++){const x=-48+r()*96,z=-48+r()*96;if(!free(x,z))continue;if(fbm(x*.07+30,z*.07)<.55)continue;LL.push({x,z,s:1.6+r()*2.2});}
+    place(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:litT,alphaTest:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),LL,(d,e)=>{d.position.set(e.x,C.gH(e.x,e.z)+.03,e.z);d.rotation.set(0,r()*6.3,0);d.scale.set(e.s,1,e.s*(.8+r()*.4));});
+    FERN.meadowN={sedge:SL.length,flowers:FL.length,litter:LL.length};
+  }
   function fern2(R,C,r,q){const SWm=window.__SERPWATER&&__SERPWATER.mat;const P=[];
     for(let i=0;i<BROOK.length-1;i++){const [ax,az]=BROOK[i],[bx,bz]=BROOK[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.ceil(L/.7));for(let k=0;k<n;k++)P.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n]);}P.push(BROOK[BROOK.length-1].slice());
     for(let it=0;it<3;it++)for(let i=1;i<P.length-1;i++)P[i]=[(P[i-1][0]+P[i][0]*2+P[i+1][0])/4,(P[i-1][1]+P[i][1]*2+P[i+1][1])/4];
@@ -32836,6 +32871,7 @@ FERN.authorize=async function(user,gm){
           if(PATHS.some(P=>segD(x,z,P)<1.6)||(Math.abs(x-PUB.x)<9&&z>-8&&z<11)||poolQ(x,z)<1.15||segD(x,z,OUT)<2||Math.hypot(x-ARR[0],z-ARR[1])<3)continue;if(Math.abs(z-zc(x))<2.6&&!(x>RAMP[0]&&x<RAMP[1]))continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);}
       if(FERN2)try{fern2(R,C,r,q);}catch(e){console.warn('fern2',e);}
+      if(MEADOW)try{meadow(R,C,r,q,offPlace);}catch(e){console.warn('fernmeadow',e);}
       /* Timber Kit: lanterns along the path, signposts, barrels and a fence round the beer garden; the lookout bench */
       const K=kitIn(C);[[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));
       K.signpost('SALT LAKE  ←',-40,11.2,.1);K.signpost('MILL LAKE  →',40,10.6,-.1);K.signpost('FERN FALLS',-3,16,.15);K.signpost('PLATEAU  ↑',-27,-12,.2);
@@ -33815,7 +33851,7 @@ if(CAMPER.on)(()=>{try{
     {const f=PT.fire;f.children.forEach(c=>{if(c.isMesh&&c.geometry&&/Dodecahedron|Cylinder/.test(c.geometry.type))c.visible=false;});const g=DK.build('campfire');g.children.forEach(c=>{if(c.material&&c.material.isMeshBasicMaterial)c.visible=false;});skip(g);f.add(g);}
     /* Marlo's motorhome = the Garage camper van, on the same spot, as long as the old one */
     {const v=PT.van,ry=v.rotation.y;v.rotation.y=0;v.updateMatrixWorld(true);const s=new THREE.Box3().setFromObject(v).getSize(new THREE.Vector3());v.rotation.y=ry;const sc=CK.root.scale.x||1,len=Math.max(s.x,s.z)/sc;
-      v.children.forEach(c=>{c.visible=false;});const ids=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.ids)||['van'];const g=garage(ids,len,CS.VAN_COL,{w:CS.VAN_COL,r:'#f4ecd8'});g.rotation.y=Math.PI;v.add(g);CS.van=g;}
+      v.children.forEach(c=>{c.visible=false;});const ids=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.ids)||['van'];/* same size as Kip's van (Paul, 20 Dec 2026) */const kl=(window.__CAMPER&&__CAMPER.RIGS&&__CAMPER.RIGS.van.len)||5;const g=garage(ids,Math.min(len,kl/sc),CS.VAN_COL,{w:CS.VAN_COL,r:'#f4ecd8'});g.rotation.y=Math.PI;v.add(g);CS.van=g;}
     mark();}
   /* the quad bike is built the first time Kip is near: swap it when it shows up */
   function quad(){const Q=window.__ATV;if(!Q||!Q.g||Q.g.__cs)return;Q.g.__cs=1;Q.g.children.forEach(c=>{c.visible=false;});const g=garage(['quad'],1.55,CS.QUAD_COL);g.rotation.y=-Math.PI/2;Q.g.add(g);CS.quad=g;}
