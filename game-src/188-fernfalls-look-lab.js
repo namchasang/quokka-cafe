@@ -870,12 +870,20 @@ FERN.authorize=async function(user,gm){
       try{P.npc(R,'dad',{name:'Moss',fur:'#9a7a58',hat:null,prop:'cup',cloth:{shirt:'#f2ead6',pat:'plain',trim:'#2f6a5a',apron:'#2f6a5a',pants:'#4a3a2a'},acc:{scarf:'#2f6a5a'}},-12.4,-1,Math.PI/2);}catch(e){}
       /* Mara is gone (Paul, 19 Dec 2026): Barkeep Moss gives the Adventurer quest */
       try{P.npc(R,'hoot',{name:'Juniper',prop:null,hat:{k:'bandana',c:'#3f6b4a',b:'#e8d8a8'},cloth:{shirt:'#3f6b4a',trim:'#e8d8a8',apron:'#e8d8a8',pants:'#4a3a2a'},acc:{scarf:'#c8553d'}},-11.05,7.1,Math.PI/2);}catch(e){}
+      /* Flint the numbat, gear trader (contract section 10; Paul, 20 Dec 2026 'ทำทั้ง 1,2,3 เลย'): possum body recoloured, leather apron, goggles band.
+         Counter with a small weapon rack by the right palm, front of the hall; buys battle gear (window.__GEAR.shop). Shown only while gear is open to this account. */
+      try{if(window.__GEAR&&__GEAR.on){const fx=6.5,fz=7.1;P.bx(R,2.2,1,.7,'#6a4a2e',fx,.5,fz);P.bx(R,2.4,.08,.86,'#4a2e18',fx,1.04,fz);
+        const rk=P.bx(R,1.6,.08,.08,'#5a3a22',fx+.1,1.9,fz-1.35);[-.5,0,.5].forEach((d,i)=>{P.bx(R,.07,1.1,.04,['#c8c8c8','#d8b040','#b0b0b8'][i],fx+.1+d,1.55,fz-1.3);});
+        P.bx(R,.1,2.1,.1,'#5a3a22',fx-.75,1.05,fz-1.38);P.bx(R,.1,2.1,.1,'#5a3a22',fx+.95,1.05,fz-1.38);
+        P.solid(fx-1.15,fz-.4,fx+1.15,fz+.4);P.solid(fx-.9,fz-1.5,fx+1.1,fz-1.2);
+        P.npc(R,'remy',{name:'Flint',fur:'#b0623e',hat:{k:'bandana',c:'#3a2a1c',b:'#d8b040'},prop:null,cloth:{shirt:'#efe2c4',pat:'plain',trim:'#6a4024',apron:'#6a4024',pants:'#3a2a1c'},acc:{scarf:'#d8b040'}},fx-1.75,fz+.55,.35);}}catch(e){}/* beside the counter, in front, so the palm and the counter never hide him */
       pubGuests(R,P,q);},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
       if(P.WIN){const n=nt();updateGlow(P,n,true);if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
       TT.push({x:PX-8.9,z:7.1,r:1.5,label:'🧪 Juniper · battle tonics',act:tonics});
+      try{if(window.__GEAR&&__GEAR.on&&__GEAR.ready&&__GEAR.ready())TT.push({x:PX+4.9,z:8.5,r:1.6,label:'⚒️ Flint · sell gear',act:()=>__GEAR.shop()});}catch(e){}
       TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:()=>FERN.board()});
       (P.JOBP||[]).forEach((j,i)=>TT.push({x:PX+j.x,z:Z1+1.6,r:1.3,label:'🖼 '+j.n+' · Kip’s job',act:()=>job(i)}));
       TT.push({x:PX+12,z:-3.4,r:2,label:'🛏️ Rest upstairs · 20 coins',act:rest});

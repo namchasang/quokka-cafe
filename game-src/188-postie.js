@@ -70,21 +70,30 @@ if(POSTIE.on){
       o.innerHTML=`<div style="width:min(360px,92vw);background:#fbf4e4;border:3px solid #8a5a32;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px #0006;font:14px system-ui;color:#3a2614">
         <div style="font:800 17px system-ui;margin-bottom:2px">📮 ${POSTIE.name} · Post Run</div>
         <div style="opacity:.8;margin-bottom:6px">Hop on my mail run to another town. ${POSTIE.fare} coins a trip · you have ${S.coins} coins.</div>${rows||'<div>No other town is open yet.</div>'}
-        <button type="button" id="postX" style="margin-top:8px;width:100%;padding:9px;border:0;border-radius:12px;background:#c8b08a;color:#3a2410;font:700 14px system-ui;cursor:pointer">Maybe later</button></div>`;
-      document.body.appendChild(o);o.querySelector('#postX').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close();});
+        ${homeRow(here)}<button type="button" id="postX" style="margin-top:8px;width:100%;padding:9px;border:0;border-radius:12px;background:#c8b08a;color:#3a2410;font:700 14px system-ui;cursor:pointer">Maybe later</button></div>`;
+      document.body.appendChild(o);o.querySelector('#postX').onclick=close;{const hb=o.querySelector('#postHome');if(hb)hb.onclick=()=>{setHome(here);show();};}o.addEventListener('click',e=>{if(e.target===o)close();});
       o.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(!canGo(t))return;if(fareOf(t)&&!pay(fareOf(t)))return;close();go(t);});};
     if(first)say([{who:POSTIE.name,text:'G’day! Ken’s the name, post’s the game. I run the mail between every town that’s open to you.'},
       {who:POSTIE.name,text:'For '+POSTIE.fare+' coins you can ride along with the mailbags and be there in a jiffy. Where to?'}],show);else show();}
   POSTIE.open=open;
+  /* Start point (Paul, 20 Dec 2026: 'เมนูของ Ken มีปุ่มเพิ่ม "📍 ตั้งเป็นจุดเริ่มเกม" ได้ในทุกเมืองที่ Ken อยู่ ขึ้นเกมจริง'): free, saved as S.home (cloud save too).
+     Part 188-rail2's start move reads it: the game opens in that town by Ken's post box; a town that is locked by then falls back to Fremantle Station. No S.home = Fremantle Station. */
+  const homeOf=()=>T(()=>S.home||'r2fre','r2fre');POSTIE.homeOf=homeOf;
+  function setHome(z){S.home=z;try{save();}catch(e){}toast('📍 Start point saved',2.2);}
+  POSTIE.setHome=setHome;
+  function homeRow(here){const h=homeOf(),is=h===here||(here==='r2fre'&&!S.home);
+    return '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#efe3c6;font:13px system-ui">'+(is?'<div style="font-weight:700">📍 This town is your start point ✓</div>':
+      '<div style="margin-bottom:6px"><span>Start point now:</span> <b>'+nameOf(h)+'</b></div><button type="button" id="postHome" style="width:100%;padding:9px;border:0;border-radius:10px;background:#3f7a4a;color:#fff;font:700 14px system-ui;cursor:pointer">📍 Set as my start point</button>')+
+      '<div style="opacity:.75;margin-top:5px;font-size:12px">When you open the game, Kip starts here by my post box. Free.</div></div>';}
   /* landing: same arrival spots the towns use */
-  function go(t){const nm=nameOf(t);transit=true;fadeTarget=.95;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show(t==='brk'?'brk':t,9000,true);}catch(e){}/* Paul, 15 Dec 2026: painting while the new map loads */setTimeout(()=>{try{
+  function go(t,quiet){const nm=nameOf(t);transit=true;fadeTarget=.95;try{if(window.__SCENES&&__SCENES.on&&__SCENES.show)__SCENES.show(t==='brk'?'brk':t,9000,true);}catch(e){}/* Paul, 15 Dec 2026: painting while the new map loads */setTimeout(()=>{try{
       if(t==='brk'&&window.__BRICK&&__BRICK.enter){fadeTarget=0;transit=false;__BRICK.enter();try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}return;}
       let X,Z;if(t==='island'){const p=IW(0,2.9);const f=freeNear(p.x,p.z);X=f[0];Z=f[1];}
       else if(TRIPS[t]){tripEnsure(t);const K=TRIPS[t].K;X=K.arrive[0];Z=K.arrive[1];if(t==='r2fre'){Z=4.2;}/* forecourt, outside the gates, like the ferry */}
       else{const s=(SAFE_SPOTS[t]||[])[0];const f=freeNear(s[0],s[1]);X=f[0];Z=f[1];}
       player.carry=null;player.lying=false;player.x=X;player.z=Z;player.bike=!!(player.bike&&!/^(farm|qshed|r2|fmkt|airarr)/.test(zoneOf(X)));try{player.mesh.position.set(X,groundY(X,Z),Z);}catch(e){}
-      S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
-    fadeTarget=0;transit=false;toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},900);}
+      if(!quiet)S.time+=30;updateCamera(0,true);try{if(window.__SCENES&&__SCENES.hide)__SCENES.hide(1400);}catch(e){}try{hideOverlays();}catch(e){}S.seenZ=S.seenZ||{};S.seenZ[zoneOf(X)]=1;}catch(e){console.warn('postie go',e);}
+    fadeTarget=0;transit=false;if(!quiet)toast('📮 Arrived in '+nm+' with the mail',2.2);try{save();}catch(e){}},quiet?60:900);}
   POSTIE.go=go;POSTIE.canGo=canGo;
   /* tap point */
   {const _bt=buildTargets;buildTargets=function(){const TT=_bt.apply(this,arguments);try{const z=zoneOf(player.x),m=POSTIE.M[z];
