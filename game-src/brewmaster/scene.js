@@ -1,7 +1,7 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js?jt5";
+import {bookCss} from "./journal-book.js?jt7";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach3";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
@@ -1442,6 +1442,21 @@ function dress(){
  const casting=combatMotion.showSkillProps();
  equipBrew(active?[1,21,26,31,36,41,46][currentLook()-firstBrewLook]:0,noHiddenParts,casting);
 }
+
+/* The game's own Kip wears the job outfit on monster maps too (Paul, 20 Dec 2026: 'ใส่ชุด job ทุกแมปที่มีมอนสเตอร์ แล้วถอดเมื่อกลับเมือง'):
+   the bike rider and the walking Kip outside a full battle session. Part 188-anime-cast kip2Sync calls __JOBDRESS(C,on) every frame;
+   'on' comes from part 039 __JOBMAP (a battle map and a job unlocked). The journal's 'Job outfit: OFF' switch wins. */
+const jobDress=new Map();
+const jobDressFn=(C,on)=>{try{
+ if(!C||!C.arms||!C.body||!C.apron)return false;
+ on=!!on&&data.jobFit!==false&&data.job===3;
+ let d=jobDress.get(C);
+ if(!on){if(d&&d.on){d.on=false;d.equip(0)}return false}
+ if(!d){d={equip:equipmentFor(C,true),on:false};jobDress.set(C,d)}
+ d.on=true;d.equip([1,21,26,31,36,41,46][currentLook()-firstBrewLook]||1,noHiddenParts,false);return true}catch(e){return false}};
+jobDressFn.make=()=>ANIME_CHARS.create({...ANIME_CHARS.CAST.kip},{gammaOut:true});/* QA */
+globalThis.__JOBDRESS=jobDressFn;
+signal.addEventListener('abort',()=>{jobDress.forEach((d,C)=>{try{d.equip(0)}catch(e){}const rm=[];C.root.traverse(o=>{if(o.isGroup&&/^\d\d-/.test(o.name||''))rm.push(o)});rm.forEach(o=>o.parent&&o.parent.remove(o))});jobDress.clear();if(globalThis.__JOBDRESS===jobDressFn)globalThis.__JOBDRESS=null},{once:true});
 
 const compass=$('radar').getContext('2d');
 

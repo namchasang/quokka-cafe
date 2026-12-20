@@ -3500,6 +3500,8 @@ function brewTravel(q){
   toast('Walk to '+q.label+' using the map exits.',3.2)
 }
 let brewSession=null,brewRetry=0;
+/* job outfit on the game's own Kip (part 188-anime-cast): every battle map once a job is unlocked; off in towns */
+window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};
 const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost','bsalt','bflow','bdig'];/* Paul 20 Dec 2026: Salt Lake, Wildflower Plains, Old Diggings open to every signed-in player */
 /* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
 const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
@@ -3567,7 +3569,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon20-jt5',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon21-jobfit2',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -18788,7 +18790,9 @@ if(ANIME.on)(()=>{
      happy (!), curious (?) or unsure (sorry, hmm, ...), otherwise normal; a short happy wave when coins or a quest reward pop up is left for later. */
   let exTxt=null,exE='normal';
   function kip2Sync(C){if(!C||!C.kip2)return;const KS=window.__KIPSETS,ks=KS&&KS.cur&&KS.cur();/* an outfit set from the Style Studio Look Lab (part 188-kipsets) wins over S.outfit */
-    if(ks){try{KS.apply(C,ks);}catch(e){}}else try{if(KS)KS.apply(C,null);const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
+    const JD=window.__JOBDRESS;let job=!!(JD&&window.__JOBMAP&&window.__JOBMAP());/* job outfit on battle maps (Paul, 20 Dec 2026), from the battle module */
+    if(job){try{if(KS)KS.apply(C,null);C.wear({apron:true,hat:C.__hard?'hard':null,acc:null});if(!JD(C,true))job=false;}catch(e){job=false;}}else if(JD)JD(C,false);
+    if(job){}else if(ks){try{KS.apply(C,ks);}catch(e){}}else try{if(KS)KS.apply(C,null);const o=(typeof S!=='undefined'&&S.outfit)||{},A=typeof WARD!=='undefined'?WARD.apron:{};
       const col=o.apron&&o.apron!=='green'&&A[o.apron]&&A[o.apron].col;C.wear({apron:col||true,hat:C.__hard?'hard':(o.hat||null),acc:o.acc||null});}catch(e){}
     try{let e='normal';if(ui.dlg&&!ui.dlg.hidden&&ui.dlgWho.textContent==='Kip'){const tx=ui.dlgTxt.textContent;if(tx!==exTxt){exTxt=tx;
           exE=/sorry|oh no|oops|uh[- ]oh|not sure|nervous|i hope|maybe|\.\.\.|…/i.test(tx)?'shy':/\?\s*$|\bhmm|wonder|\bwho\b|\bwhat\b|\bwhere\b|\bwhy\b/i.test(tx)?'curious':/!|thank|love|great|wow|yes/i.test(tx)?'happy':'normal';}e=exE;}else exTxt=null;
