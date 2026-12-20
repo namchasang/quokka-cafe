@@ -1012,8 +1012,9 @@ const input=new Set(),joy=new V(),dir=new V(),aim=new V(),mark=ring(0xfffc95),ef
 // equipment/stats.js
 const gear=data.fallsGear??=[0,0,0,0,0,0];
 data.brewXP??=0;
-const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>boost(3)?6.3:5.3,interval=()=>boost(0)?.56:.68,regen=()=>boost(4)?15:11;
-const max=()=>100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0),need=()=>Math.round(60+10*data.lv+.4*data.lv*data.lv);/* steeper top end (Paul, 19 Dec 2026) */
+const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>(boost(3)?6.3:5.3)*(1+(CB().speed||0)),interval=()=>boost(0)?.56:.68,regen=()=>(boost(4)?15:11)*(1+(CB().regen||0));
+const CB=()=>(globalThis.__CARDS&&globalThis.__CARDS.bonus&&globalThis.__CARDS.bonus())||{};
+const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round(60+10*data.lv+.4*data.lv*data.lv);/* steeper top end (Paul, 19 Dec 2026) */
 
 const campaign=data.campaign??={};
 campaign.tiers??=Array(6).fill(0);
@@ -1036,11 +1037,11 @@ const tierSum=()=>campaign.tiers.reduce((a,b)=>a+b,0);
 function combatStats(){
  const trail=trailSet();
  return {
-  atk:100+9*(data.lv-1)+2*tierSum()+(trail<=2?8:0),
+  atk:Math.round((100+9*(data.lv-1)+2*tierSum()+(trail<=2?8:0))*(1+(CB().atk||0))),
   def:armor()*4+(learned(2)?15:0)+(trail>=4?12:0),
   crit:.05+(learned(0)?.1:0)+(trail===0?.08:0),
   multiplier:1.25+.05*campaign.tiers[5],
-  reduction:(learned(1)?.12:0)+campaign.tiers[4]*.04,
+  reduction:Math.min(.6,(learned(1)?.12:0)+campaign.tiers[4]*.04+(CB().cdr||0)),
   hp:max(),speed:1/interval()
  };
 }
@@ -1056,7 +1057,7 @@ function outgoing(base,enemy,marked){
 function incoming(enemy){
  const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1);
  const gap=practice||trial?1:GAP(enemy.level||data.lv,data.lv);
- return Math.max(1,Math.round(strength*gap*100/(100+combatStats().def)));
+ return Math.max(1,Math.round(strength*gap*100/(100+combatStats().def)*(1-(CB().taken||0))));
 }
 function rewardEnemy(e){
  clearPattern(e);
@@ -1129,7 +1130,7 @@ function use(i){if(data.job===3)return brew.cast(brew.slot(i));
 
 if(zone!=='field'||paused||cd[i]>0||energy<moves[i][5]||dash>0)return;
 
-let e=nearest();if(!e)return;active=true;cd[i]=moves[i][4];energy-=moves[i][5];
+let e=nearest();if(!e)return;active=true;cd[i]=moves[i][4];energy-=Math.round(moves[i][5]*(1-(CB().cost||0)));
 
 if(i===0){aim.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));if(dir.lengthSq())aim.copy(dir);else aim.subVectors(p,e.p).normalize();dash=.17;inv=.36;fx(p,1.6,0x89ffff);return}
 
@@ -1958,7 +1959,7 @@ function createBrewmaster(){
  let page=1,chosen=0,swap=-1,portrait;
  const ranks=data.brewRanks??=[1,1,1,1];
  const points=()=>Math.min(8,data.lv+1)-ranks.reduce((t,n)=>t+n-1,0);
- const value=n=>[22,28,45,40,16][n]+(n===3?(boost(4)?0:6):(boost(5)?0:2)+(mastery()-1)+(n===4?(boost(0)?0:3):0))+(n===4?0:(ranks[n]-1)*[4,5,8,8][n]);
+ const value=n=>Math.round((n===3?1+(CB().heal||0):1)*(([22,28,45,40,16][n])+(n===3?(boost(4)?0:6):(boost(5)?0:2)+(mastery()-1)+(n===4?(boost(0)?0:3):0))+(n===4?0:(ranks[n]-1)*[4,5,8,8][n])));
  const power=n=>Math.round(value(n)*combatStats().atk/100);
  const info=n=>[`Throw two cups for ${power(0)} damage each.`,`Hit up to ${rules.targets} foes for ${power(1)} each. Bounces reach 5 m.`,`Deal ${power(2)} damage in a ${rules.radius} m radius.`,`Recover ${value(3)} HP and ${boost(1)?25:35} stamina.`][n];
 
@@ -2561,7 +2562,7 @@ function monThumb(id){
   brewMagic.cast(n);
   if(n===0)ceramics.play('Halo',p,.68,1.35,true);
   if(!practice&&n<4)campaign.casts[n]++;
-  cd[n]=n===4?interval():cooldownFor(specs[n][4]);energy-=specs[n][5];lock=Math.max(releaseTime,n===4?.19:boost(2)?.38:.28);return true
+  cd[n]=n===4?interval():cooldownFor(specs[n][4]);energy-=Math.round(specs[n][5]*(1-(CB().cost||0)));lock=Math.max(releaseTime,n===4?.19:boost(2)?.38:.28);return true
  }
 
 // ai/auto-combat.js

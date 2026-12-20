@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/home/claude/quokka-cafe';
+const srv=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':p.endsWith('.html')?'text/html':p.endsWith('.js')?'text/javascript':p.endsWith('.webp')?'image/webp':'application/octet-stream'});fs.createReadStream(p).pipe(r);}).listen(0);
+await new Promise(r=>srv.on('listening',r));
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--no-proxy-server','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:1100,height:700}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.route(u=>!u.hostname.endsWith('localhost')&&u.hostname!=='127.0.0.1',r=>r.abort());
+await pg.addInitScript(()=>{try{localStorage.setItem('qc-gfx','low');localStorage.setItem('qc-radio-tip','1');}catch(e){}});
+await pg.goto(`http://127.0.0.1:${srv.address().port}/__t.html?cards&startisland&nofixcam`,{waitUntil:'commit',timeout:120000});
+await pg.waitForFunction(()=>window.__t&&window.__t.ev("typeof IBMAP!=='undefined'&&IBMAP.done"),null,{timeout:300000,polling:2000});
+await pg.evaluate(()=>{const T=window.__t;T.startGame({});});
+await pg.waitForTimeout(8000);
+const r=await pg.evaluate(()=>{const T=window.__t;return T.ev(`(()=>{const C=window.__CARDS;AUTH.user={id:'x'};C.me={lv:20,cards:{emu:11,platycrab:7,wombat:4,leaf_boar:1},card_lv:{emu:5,platycrab:5,wombat:3,leaf_boar:1},dust:2};S.cardDeck=['emu','platycrab','wombat'];S.fernRun={lv:20};return JSON.stringify({ready:C.ready(),b:C.bonus()})})()`)});
+console.log(r);
+await pg.evaluate(()=>window.__t.ev('window.__CARDS.open()'));await pg.waitForTimeout(1500);
+await pg.screenshot({path:'/tmp/cards.png'});console.log('errs',errs.join('|'));await b.close();srv.close();
