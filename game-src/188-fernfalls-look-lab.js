@@ -374,7 +374,7 @@ FERN.authorize=async function(user,gm){
   const POOL={x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
   const HOME=[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
   const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=[8,-14];
-  const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=FERN2?[[8,10.4],[9.2,0],[9.4,-10],[9.8,-17]]:[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,20]];
+  const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=FERN2?[[8,10.4],[9.2,0],[9.4,-10],[9.8,-17]]:[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,46]];/* Paul, 20 Dec 2026: the arrival path runs on south to the Leighton Beach gate */
   const PATHS=[PM,PD,PP,PR,PA];
   const poolQ=(lx,lz)=>{const a=Math.atan2(lz-POOL.z,lx-POOL.x),w=1+.1*Math.sin(a*3);return Math.hypot((lx-POOL.x)/POOL.rx,(lz-POOL.z)/POOL.rz)/w;};
   const hAt=(lx,lz)=>{let h=2.15+.28*Math.sin(lx*.11)*Math.cos(lz*.09)+Math.max(0,(-lz-10))*.012;const c=zc(lx);
@@ -535,6 +535,9 @@ FERN.authorize=async function(user,gm){
   EDGES.link('bsalt','e','fern','w',{pb:[CX-45,8.2],la:'Fern Falls',lb:'Salt Lake'});
   /* Paul, 17 Dec 2026: 'ย้ายทางเข้า map fern falls มาแถวๆ ที่ kip ยืนอยู่ จะได้ไม่ติด lake': Mill Lake's west gate stands at the south-west corner by the arrival road, not across the lake (pb is world x/z, Mill Lake centre x 5710) */
   EDGES.link('fern','e','tlow','w',{pa:[CX+45,8.2],pb:[5665,34],la:'Mill Lake',lb:'Fern Falls'});
+  /* Paul, 20 Dec 2026 ('ทำทางเชื่อมใหม่ ตรงที่ kip ยืนอยู่ ทำทางเชื่อมไป leighton beach'): south end of the arrival path -> Leighton Beach.
+     Same lock as Leighton's Fremantle gate (EDGES.gated: Skipper Lou's quest; GMs walk through). */
+  try{EDGES.link('fern','s','fleigh','e',{pa:[CX,45],la:'Leighton Beach',lb:'Fern Falls'});}catch(e){console.warn('fern>fleigh link',e);}
 
   /* ======================= 2. The Adventurer Pub (inside) ======================= */
   const PX=7140,RW=30,RD2=22,X1=-15,X2=15,Z1=-11,Z2=11,MEZ={x1:8,x2:15,z1:-11,z2:4,y:3},ST={x1:9.1,x2:10.9,z1:4,z2:9},NST=8;
