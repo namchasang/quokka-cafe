@@ -339,6 +339,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-monhunt-track.js | 35409-35449 | 4 |  |
 | 188-questxp.js | 35450-35472 | 1 |  |
 | 188-feedback.js | 35473-35506 | 5 | FEEDBACK_LIVE |
+<<<<<<< HEAD
 | 188-advstory.js | 35507-35761 | 33 | ADVS_PLAYERS, ADVS |
 | 188-cards.js | 35762-35838 | 9 | CARDS_PLAYERS, CARDS |
 | 188-gear.js | 35839-36070 | 30 | GEAR_LIVE, GEAR |
@@ -351,3 +352,17 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-ambience-look-lab.js | 36297-36423 | 14 | AMBIENCE_LIVE |
 | 188-talk-dismount.js | 36424-36438 | 1 |  |
 | 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36439-36451 | 2 | SHOT |
+=======
+| 188-advstory.js | 35507-35762 | 33 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35763-35839 | 9 | CARDS_PLAYERS, CARDS |
+| 188-gear.js | 35840-36071 | 30 | GEAR_LIVE, GEAR |
+| 188-raidboard-look-lab.js | 36072-36131 | 7 | RAIDB_LIVE, RAIDB |
+| 188-zz-collide-perf.js | 36132-36185 | 4 | COLP_LIVE |
+| 188-hudfit.js | 36186-36227 | 4 |  |
+| 188-slimstat-look-lab.js | 36228-36263 | 4 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 36264-36280 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 36281-36292 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 36293-36419 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36420-36434 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36435-36447 | 2 | SHOT |
+>>>>>>> 5e60edb (Show the Adventurer chapters quest to the battle account even while the battle gate waits)

@@ -237,7 +237,8 @@ if(ADVS.on)(()=>{try{
   /* Ch 3-8 as one Main-tab quest (Paul, 21 Dec 2026: 'ไม่มีใน main quest นะ'): the chapters sat only in the Side list */
   const CHORD=['st_tin','st_guardian','st_weaver','st_plains','st_digs','st_hero'];
   const chNext=()=>CHORD.find(id=>QS[id]&&!done(id))||null;
-  const _QM=QUESTS;QUESTS=function(){const L=_QM.apply(this,arguments);if(!ok())return L;
+  const shown=()=>{try{return !VISIT&&(isGM()||(typeof AUTH!=='undefined'&&AUTH.user&&typeof FERN!=='undefined'&&AUTH.user===FERN.brewAccount)||/[?&#]advstory\b/.test(location.search+location.hash));}catch(e){return false;}};/* the log lists them for the battle account even while ok() waits (token, ride, transit) */
+  const _QM=QUESTS;QUESTS=function(){const L=_QM.apply(this,arguments);if(!shown())return L;
     try{const steps=[],nx=chNext(),lv=kLv();
       CHORD.forEach((id,i)=>{const q=QS[id];if(!q)return;steps.push(['Ch '+(i+3)+' · Lv '+q.lv+' · '+q.title.replace(/^Ch \d+ · /,'')+' · '+q.giver+', '+MAPN[q.zone],done(id)]);
         if(id===nx){const k=step(id),st=q.steps[k];if(k===0&&lv<q.lv)steps.push(['   ↳ Reach Lv '+q.lv+' first (now Lv '+lv+')',false]);else if(k===0&&!opened(q))steps.push(['   ↳ Finish the chapter before first',false]);else if(st)steps.push(['   ↳ '+st.l,false]);}});
@@ -247,7 +248,7 @@ if(ADVS.on)(()=>{try{
     }catch(e){}return L;};
   const _tt3=trackTarget;trackTarget=function(id){if(id!=='story_chapters')return _tt3.apply(this,arguments);if(!ok())return null;
     const nx=chNext();if(!nx)return null;try{return sqTarget(nx);}catch(e){return null;}};
-  const _sq3=sqQuests;sqQuests=function(){return _sq3().filter(r=>!CHORD.includes(String(r.id).replace(/^sq_/,'')));};
+  const _sq3=sqQuests;sqQuests=function(){if(!shown())return _sq3();return _sq3().filter(r=>!CHORD.includes(String(r.id).replace(/^sq_/,'')));};
   setInterval(()=>{try{if(S&&/^sq_st_(tin|guardian|weaver|plains|digs|hero)$/.test(S.track||''))S.track='story_chapters';}catch(e){}},2000);
   /* the story maps open for anyone on the story (gates of the edge maps) */
   setInterval(()=>{try{if(!ok()||!EDGES.open)return;S.edgeOpen=S.edgeOpen||{};for(const id in QS){const q=QS[id];if(q.zone==='fernpub')continue;if((step(id)>0||opened(q)&&kLv()>=q.lv)&&!S.edgeOpen[q.zone])EDGES.open(q.zone);}}catch(e){}},3000);
