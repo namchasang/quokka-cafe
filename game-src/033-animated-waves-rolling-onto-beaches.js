@@ -55,6 +55,8 @@ drawSg();const sgTex=ctex(sgC);SIGN_TEX.add(sgTex);if(document.fonts&&document.f
 const sparkWaterC=(()=>{const c=mk(32,32),x=c.getContext('2d');const r=mulberry32(55);x.fillStyle='#ffffff';for(let i=0;i<6;i++)x.fillRect(r()*32|0,r()*32|0,1+(r()*2|0),1);return c;})();
 const sparkWater=flat(640,640,new THREE.MeshBasicMaterial({map:ctex(sparkWaterC,{rep:[220,220]}),transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}),70,-.14,2);sparkWater.receiveShadow=false;
 // seagulls
+/* no birds on any map (Paul, 20 Dec 2026: 'ลบนกออกจากทุก map'); ?birds = back. Kept: the one gull perched on the wharf plaza for the photo quest */
+window.NOBIRDS=!/[?&#]birds\b/.test(location.search+location.hash);
 const GULL_A=["g..........g","gg........gg",".gww....wwg.","..wwwwwwwwy.","....wwww....","............"];
 const GULL_B=["............","............","..wwwwwwwwy.",".gwwwwwwwwg.","gg........gg","g..........g"];
 const gullPal={g:'#7d8590',w:'#f4f4f0',y:'#e8a33a'};
@@ -85,7 +87,7 @@ function weatherTick(dt,t){const W=WEATHERS[(typeof S!=='undefined'&&S.wx)||0];c
   snorks.forEach((sn,i)=>{sn.m.position.y=-.27+Math.sin(t*2+i*1.7)*.04;});
   for(const tr of trees)tr.m.rotation.z=Math.sin(t*1.6+tr.x*.7)*(.01+.055*wxC.wind);
   /* on Rottnest the three gulls fly their own wide loops round the island instead of circling Kip (Paul, 7 Dec 2026) */const islG=camTarget.x<99.5&&camTarget.x>-260;
-  /* no gulls circling Kip on the other maps (Paul, 16 Dec 2026: 'เอานกบินตาม kip ออก'); ?skygulls = back */const noG=!islG&&!/[?&#]skygulls\b/.test(location.search+location.hash);
-  gulls.forEach((g,i)=>{if(noG){g.m.visible=false;g.sh.visible=false;g.__go=1;return;}if(g.__go){g.__go=0;g.m.visible=true;g.sh.visible=true;}/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
+  /* no gulls circling Kip on the other maps (Paul, 16 Dec 2026: 'เอานกบินตาม kip ออก'); ?skygulls = back */const noG=(window.NOBIRDS&&!(islG&&window.__GULLPERCH&&window.__GULLPERCH()))||!islG&&!/[?&#]skygulls\b/.test(location.search+location.hash);
+  gulls.forEach((g,i)=>{if(noG||(window.NOBIRDS&&i>0)){g.m.visible=false;g.sh.visible=false;g.__go=1;return;}if(g.__go){g.__go=0;g.m.visible=true;g.sh.visible=true;}/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
     const dx=-Math.sin(a)*rx,dz=Math.cos(a)*rz;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
 

@@ -2834,6 +2834,8 @@ drawSg();const sgTex=ctex(sgC);SIGN_TEX.add(sgTex);if(document.fonts&&document.f
 const sparkWaterC=(()=>{const c=mk(32,32),x=c.getContext('2d');const r=mulberry32(55);x.fillStyle='#ffffff';for(let i=0;i<6;i++)x.fillRect(r()*32|0,r()*32|0,1+(r()*2|0),1);return c;})();
 const sparkWater=flat(640,640,new THREE.MeshBasicMaterial({map:ctex(sparkWaterC,{rep:[220,220]}),transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}),70,-.14,2);sparkWater.receiveShadow=false;
 // seagulls
+/* no birds on any map (Paul, 20 Dec 2026: 'ลบนกออกจากทุก map'); ?birds = back. Kept: the one gull perched on the wharf plaza for the photo quest */
+window.NOBIRDS=!/[?&#]birds\b/.test(location.search+location.hash);
 const GULL_A=["g..........g","gg........gg",".gww....wwg.","..wwwwwwwwy.","....wwww....","............"];
 const GULL_B=["............","............","..wwwwwwwwy.",".gwwwwwwwwg.","gg........gg","g..........g"];
 const gullPal={g:'#7d8590',w:'#f4f4f0',y:'#e8a33a'};
@@ -2864,8 +2866,8 @@ function weatherTick(dt,t){const W=WEATHERS[(typeof S!=='undefined'&&S.wx)||0];c
   snorks.forEach((sn,i)=>{sn.m.position.y=-.27+Math.sin(t*2+i*1.7)*.04;});
   for(const tr of trees)tr.m.rotation.z=Math.sin(t*1.6+tr.x*.7)*(.01+.055*wxC.wind);
   /* on Rottnest the three gulls fly their own wide loops round the island instead of circling Kip (Paul, 7 Dec 2026) */const islG=camTarget.x<99.5&&camTarget.x>-260;
-  /* no gulls circling Kip on the other maps (Paul, 16 Dec 2026: 'เอานกบินตาม kip ออก'); ?skygulls = back */const noG=!islG&&!/[?&#]skygulls\b/.test(location.search+location.hash);
-  gulls.forEach((g,i)=>{if(noG){g.m.visible=false;g.sh.visible=false;g.__go=1;return;}if(g.__go){g.__go=0;g.m.visible=true;g.sh.visible=true;}/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
+  /* no gulls circling Kip on the other maps (Paul, 16 Dec 2026: 'เอานกบินตาม kip ออก'); ?skygulls = back */const noG=(window.NOBIRDS&&!(islG&&window.__GULLPERCH&&window.__GULLPERCH()))||!islG&&!/[?&#]skygulls\b/.test(location.search+location.hash);
+  gulls.forEach((g,i)=>{if(noG||(window.NOBIRDS&&i>0)){g.m.visible=false;g.sh.visible=false;g.__go=1;return;}if(g.__go){g.__go=0;g.m.visible=true;g.sh.visible=true;}/* one gull sits still on Rottnest so 'Catch a seagull on camera' can be done (Paul, 14 Dec 2026) */if(islG&&i===0&&window.__GULLPERCH){const p=window.__GULLPERCH();if(p){g.m.position.set(p[0],p[2],p[1]);setFrame(g.m,(Math.sin(t*.9)>.85)?1:0);g.m.scale.x=1;g.sh.position.set(p[0],p[2]-.3,p[1]);return;}}const a=islG?t*(.018+i*.004)+g.ph*1.9:t*g.sp+g.ph;const rx=islG?95+i*14+Math.sin(t*.05+i)*12:g.r,rz=islG?60+i*9+Math.cos(t*.04+i)*10:g.r*.6;const x=(islG?-38:camTarget.x)+Math.cos(a)*rx,z=(islG?-.5:camTarget.z-2)+Math.sin(a)*rz;g.m.position.set(x,g.h+Math.sin(t*2+g.ph)*.2,z);setFrame(g.m,Math.floor(t*4+g.ph)%2);
     const dx=-Math.sin(a)*rx,dz=Math.cos(a)*rz;g.m.scale.x=(dx*Math.cos(yaw)-dz*Math.sin(yaw))>0?1:-1;g.sh.position.set(x+1.2,.04,z-.6);});}
 
 // ---------- night life: fairy lights, glowing plankton, butterflies ----------
@@ -15768,7 +15770,7 @@ const MORE3D={on:typeof GROUND3D!=='undefined'&&GROUND3D.on,list:[],n:{}};
         const c=cols[(rnd()*cols.length)|0];const fm=new THREE.Mesh(new THREE.IcosahedronGeometry(.045+rnd()*.025,0),TM(c));fm.position.set(x,h,z);g.add(fm);const lf=S(.05,1.6,.3,.7,st,x+.03,h*.4,z);lf.rotation.z=.6;g.add(lf);}
       g.position.copy(o.position);g.rotation.copy(o.rotation);g.rotation.x=0;g.rotation.z=0;g.scale.copy(o.scale);g.scale.y=Math.abs(g.scale.y);(o.parent||scene).add(g);o.visible=false;MORE3D.n.flower=(MORE3D.n.flower||0)+1;});}
   let st=0;(function tick(){const t=performance.now()/1000;st-=1/60;if(st<=0){st=2;try{scan();fire();if(t>20)flowers();}catch(e){console.warn('more3d',e);}}
-    for(const e of MORE3D.list){const s=e.src,sw=e.k==='swan'&&isl(s)/* no black swans on Rottnest (Paul, 7 Dec 2026: 'ลบนกดำๆ') */,on=!sw&&!!s.parent&&s.visible&&isl(s);e.g.visible=on;mats(s).forEach(m=>{if(m.__m3v===undefined)m.__m3v=m.visible;m.visible=(on||sw)?false:m.__m3v;});if(!on)continue;
+    for(const e of MORE3D.list){const s=e.src,sw=(e.k==='swan'&&isl(s))||(e.k==='pelican'&&window.NOBIRDS)/* no black swans on Rottnest (Paul, 7 Dec 2026: 'ลบนกดำๆ') */,on=!sw&&!!s.parent&&s.visible&&isl(s);e.g.visible=on;mats(s).forEach(m=>{if(m.__m3v===undefined)m.__m3v=m.visible;m.visible=(on||sw)?false:m.__m3v;});if(!on)continue;
       const dx=s.position.x-e.px,dz=s.position.z-e.pz;e.px=s.position.x;e.pz=s.position.z;if(dx*dx+dz*dz>1e-6){const h=Math.atan2(dx,dz);let d=h-e.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yaw+=d*.15;}
       e.g.position.copy(s.position);e.g.rotation.y=e.yaw;if(e.k==='dolphin')e.g.rotation.x=-Math.cos(t*2.6+e.px)*.5;}
     if(MORE3D.fire){MORE3D.fire.fl.forEach((m,i)=>{m.scale.set(1+Math.sin(t*9+i)*.12,1+Math.sin(t*11+i*2)*.2,1+Math.cos(t*8+i)*.12);m.rotation.y=t*(1+i);});}
@@ -17544,7 +17546,7 @@ function create(o){GAMMA=!!o.gammaOut;FOLK_ON=o.folk!==false;HIVIS=!!o.hivis;con
     P.forEach((p,i)=>{if(!p||p.length<2)return;[0,1].forEach(e=>{const q=e?p[p.length-1]:p[0];P.forEach((o,j)=>{if(j===i||!o||o.length<2)return;const[d,sj]=proj(o,q[0],q[1]);if(d<1.6)LINK[i][e].push([j,sj]);});});});}
   const nextPath=a=>{const e=a.s>=1?1:0,L=LINK[a.pi]&&LINK[a.pi][e];if(!L||!L.length||r()<.12)return false;const[j,sj]=L[r()*L.length|0];a.pi=j;a.s=Math.max(0,Math.min(1,sj));a.dir=sj<.02?1:sj>.98?-1:(r()<.5?1:-1);return true;};
   const where=test=>{for(let i=0;i<80;i++){const x=B[0]+r()*(B[2]-B[0]),z=B[1]+r()*(B[3]-B[1]);if(test(x,z))return[x,z];}return[0,0];};
-  function spawn(kind,n,op){op=op||{};for(let i=0;i<n;i++){const G=MAKE[kind](r);G.traverse(q=>{q.__pxSkip=1;});scene.add(G);const a={kind,G,x:0,z:0,y:0,h:r()*6.28,v:0,t:r()*10,st:'go',ph:r()*6,op};
+  function spawn(kind,n,op){op=op||{};if(globalThis.NOBIRDS&&(kind==='gull'||kind==='pelican'||kind==='flock'))return;for(let i=0;i<n;i++){const G=MAKE[kind](r);G.traverse(q=>{q.__pxSkip=1;});scene.add(G);const a={kind,G,x:0,z:0,y:0,h:r()*6.28,v:0,t:r()*10,st:'go',ph:r()*6,op};
       if(kind==='walker'||kind==='jogger'||kind==='cyclist'){a.pi=r()*P.length|0;a.s=r();a.dir=r()<.5?1:-1;a.side=(r()-.5)*.5;a.v={walker:1.1,jogger:2.8,cyclist:4.2}[kind]*(.85+r()*.3);
         if(kind==='cyclist'){const bk=new THREE.Group();[-.4,.4].forEach(z=>{const w=new THREE.Mesh(new THREE.TorusGeometry(.28,.03,6,16),TM('#26282c'));w.rotation.y=Math.PI/2;w.position.set(0,.29,z);bk.add(w);});const f=new THREE.Mesh(BOX,TM(SHIRT[r()*8|0]));f.scale.set(.04,.04,.8);f.position.y=.55;bk.add(f);G.add(bk);G.userData.bike=bk;G.userData.legs.forEach(l=>l.position.y+=.25);}}
       else if(kind==='quokka'||kind==='kangaroo'||kind==='deer'){[a.x,a.z]=where((x,z)=>K(x,z)==='grass');a.home=[a.x,a.z];}
@@ -17711,7 +17713,7 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 c=mix(uHor,uTop,pow(y,
       cum.visible=LAY.cumulus&&night<.8;cum.children.forEach(G=>{G.position.x+=G.userData.v*dt*(wx.wind+.3);if(G.position.x>220)G.position.x=-220;G.children.forEach(m=>{m.material.color.copy(lerpC(C('#ffffff'),C('#ffc8a0'),low*.7)).lerp(C('#30344a'),night);});});
       ff.visible=LAY.fireflies&&night>.25;ff.position.copy(c);ff.material.opacity=Math.min(1,night*1.4)*(.6+.4*Math.sin(t*3));{const p=ff.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,1+Math.abs(Math.sin(t*.5+i))*2.5);p.setX(i,p.getX(i)+Math.sin(t+i)*.01);}p.needsUpdate=true;}
       dust.visible=LAY.dust&&day>.5;dust.position.copy(c);dust.material.opacity=.25+.5*low;{const p=dust.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*.08;if(y>12)y=0;p.setY(i,y);}p.needsUpdate=true;}
-      birds.visible=LAY.birds&&night<.5;const ba=t*.04;birds.position.set(c.x+Math.cos(ba)*70,30+Math.sin(t*.2)*3,c.z+Math.sin(ba)*70);birds.rotation.y=-ba;birds.children.forEach((b,i)=>b.children.forEach(w=>w.rotation.x=0,b.children.forEach(w=>{w.rotation.z=w.userData.s*Math.sin(t*5+i)*.5;})));
+      birds.visible=LAY.birds&&night<.5&&!globalThis.NOBIRDS;const ba=t*.04;birds.position.set(c.x+Math.cos(ba)*70,30+Math.sin(t*.2)*3,c.z+Math.sin(ba)*70);birds.rotation.y=-ba;birds.children.forEach((b,i)=>b.children.forEach(w=>w.rotation.x=0,b.children.forEach(w=>{w.rotation.z=w.userData.s*Math.sin(t*5+i)*.5;})));
       shoot.visible=LAY.shootingstars&&night>.6;if(shoot.visible){if(shootT<0&&Math.random()<dt*.15){shootT=0;const a=Math.random()*6.28;shoot.position.set(c.x+Math.cos(a)*120,70+Math.random()*30,c.z+Math.sin(a)*120);shoot.lookAt(c.x,shoot.position.y,c.z);shoot.rotation.z=-.3;}
         if(shootT>=0){shootT+=dt;shoot.translateX(dt*60);shoot.material.opacity=Math.max(0,1-shootT*1.5);if(shootT>.8)shootT=-1;}}
       rays.visible=LAY.godrays&&day>.4&&sd.y>.15;if(rays.visible){rays.position.copy(c).addScaledVector(sd,10);rays.lookAt(c.x+sd.x*100,c.y+sd.y*100,c.z+sd.z*100);rays.rotateX(Math.PI/2);rays.children.forEach((m,i)=>{m.material.opacity=.035+.02*Math.sin(t*.3+i)+.03*low;});}
@@ -20614,7 +20616,7 @@ let F={x:0,z:0,a:0};const wx=(lx,lz)=>F.x+lx*Math.cos(F.a)-lz*Math.sin(F.a),wz=(
 const toL=(x,z)=>{const dx=x-F.x,dz=z-F.z,c=Math.cos(F.a),s=Math.sin(F.a);return[dx*c+dz*s,-dx*s+dz*c];};
 const solids=[],berths=[],spots={fish:[]},lamps=[],gulls=[],boats=[],ropes=[],flags=[];let P=null,D=null,pont=null,gang=null,t=0;
 const api={root,solids,berths,spots,
-  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});
+  build(op){op=Object.assign({x:0,z:0,ang:0,len:32,width:3,deck:1.3,head:{len:9,width:14},pontoon:true,boats:2,gulls:5},op||{});if(globalThis.NOBIRDS)op.gulls=0;
     /* style (Wharf Builder): deck tone, roof / kiosk / flag colours; items: switch each decor piece on or off */
     const ST=Object.assign({deck:'#b08a62',roof:'#3f7d8a',kiosk:'#c8443a',flag:'#2f6fb0',rail:'#9a8468'},op.style||{}),IT=Object.assign({shelter:1,kiosk:1,lamps:1,flag:1,fishTable:1,crabPots:1,crates:1,lifeRing:1,bunting:0,benches:0,planters:0,lights:0},op.items||{});if(!IT.pontoon&&op.items&&op.items.pontoon===0)op.pontoon=false;P=op;F={x:op.x,z:op.z,a:op.ang||0};
     const W=op.width,Lp=op.len,HL=op.head.len,HW=op.head.width,DY=SEA+op.deck,G=grp(op.x,0,op.z,-(op.ang||0));
