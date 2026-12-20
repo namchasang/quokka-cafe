@@ -6,11 +6,12 @@
 import { start, mount, sleep } from './fight-lib.mjs';
 const [mode = 'grind', zone = 'tlow', lvS = '1', a4 = '', a5 = ''] = process.argv.slice(2);
 const DELAY = +(process.env.DELAY || 0), lv = +lvS, H = await start(), { pg, errs } = await H.page();
-const m = await mount(pg, zone, { lv, half: 50 });
+const SHORE = { fleigh: { x: 0, z: -10, r: 8, name: 'Galecrest Ray', lv: 35 }, fsouth: { x: 0, z: -10, r: 10, name: 'Coral Regent', lv: 40 } };
+const m = await mount(pg, zone, { lv, half: 50, shore: mode === 'boss' ? SHORE[zone] : undefined });
 if (m.ok !== true) { console.log(JSON.stringify({ mode, zone, lv, error: m.ok, errs })); await H.close(); process.exit(1); }
 for (let i = 0; i < 30; i++) { const pend = await pg.evaluate(() => window.__BQA.foes.filter(f => f.ob && f.ob.glb && !f.skel).length); if (!pend) break; await sleep(500); }
 const res = await pg.evaluate(async ([mode, lv, a4, a5, DELAY]) => {
-  const Q = window.__BQA, QA = window.QA, D = Q.data, need = l => Math.round(60 + 10 * l + .4 * l * l);
+  const Q = window.__BQA, QA = window.QA, D = Q.data, need = l => Math.round((60 + 10 * l + .4 * l * l) * (1 + l / 5));
   const boss = Q.foes.find(f => f.k === 3);
   let xp = 0, kills = 0, t = 0, death = null, minHp = 1, hurt = 0, last = Q.hp;
   const keepLv = () => { if (D.lv !== lv) { xp += need(lv) - pxp + D.xp; } else xp += D.xp - pxp; D.lv = lv; D.xp = 0; pxp = 0; };

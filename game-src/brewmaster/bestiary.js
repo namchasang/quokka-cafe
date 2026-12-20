@@ -15,14 +15,15 @@ const FERN=[
 ];
 /* data: the journal's save; ctx: {maplv, hp(e)} from scene.js */
 export function buildBestiary(data,ctx){
- const L=ctx.maplv,range=zs=>{const a=zs.map(z=>L[z]).filter(Boolean);return a.length?[Math.min(...a.map(r=>r[0])),Math.max(...a.map(r=>r[1]))]:[1,5]};
+ /* Old Diggings far side Lv 43-48 and beach monsters (Paul, 20 Dec 2026: Lv 35-50 for levelling) */
+ const L={...ctx.maplv,bdig:[ctx.maplv.bdig?.[0]||33,48]},BEACH={fleigh:[0,1],fsouth:[0,1,2]},range=zs=>{const a=zs.map(z=>L[z]).filter(Boolean);return a.length?[Math.min(...a.map(r=>r[0])),Math.max(...a.map(r=>r[1]))]:[1,5]};
  const hpRange=(sp,lv,k)=>[ctx.hp({level:lv[0],k,elite:sp.elite,ob:sp.ob}),ctx.hp({level:lv[1],k,elite:sp.elite,ob:sp.ob})];
  const per=(sp,k,maps,fixed)=>maps.map(z=>{const lv=fixed?[fixed,fixed]:(L[z]||[1,5]);return{z,lv,hp:hpRange(sp,lv,k)}});
  const out=[];
  FERN.forEach(f=>{const lv=range(f.maps);
   out.push({...f,kind:'Monster',lv,byMap:per(f,0,f.maps),hp:hpRange(f,lv,0),got:data.bag?.[f.bag]||0,moves:[f.style]})});
  OUTBACK.forEach((sp,i)=>{
-  const maps=Object.keys(OUTBACK_ZONES).filter(z=>sp.elite?z==='bdig':OUTBACK_ZONES[z].includes(i));
+  const maps=[...Object.keys(OUTBACK_ZONES).filter(z=>sp.elite?z==='bdig':OUTBACK_ZONES[z].includes(i)),...(sp.elite?[]:Object.keys(BEACH).filter(z=>BEACH[z].includes(i)))];
   const lv=sp.elite?[48,48]:range(maps);
   out.push({id:sp.id,name:sp.name,kind:sp.elite?'Elite':'Monster',lv,byMap:per({elite:sp.elite,ob:sp},sp.k,maps,sp.elite?48:0),hp:hpRange({elite:sp.elite,ob:sp},lv,sp.k),drop:sp.drop,got:data.ob?.[sp.id]||0,maps,
    moves:Object.values(sp.moves||{}),dodge:sp.dodge||0,color:sp.id==='scuttler'?'#c9a25a':sp.id==='emu'?'#8c5a3a':sp.id==='wombat'?'#7b6a58':'#8a4a2a',

@@ -2,7 +2,7 @@ import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach1";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?mon4";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach1";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach2";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -824,7 +824,7 @@ function beginMove(e,d){
  e.kind=kind;e.struck=false;e.origin=e.p.clone();e.forward=new V().subVectors(p,e.p);e.forward.y=0;
  if(!e.forward.lengthSq())e.forward.z=1;e.forward.normalize();
  e.root.rotation.y=Math.atan2(e.forward.x,e.forward.z);
- e.duration=e.wind=({puff:.94,rush:1.05,dive:.86,fan:1.12,sweep:1.1,web:1.22})[kind]-(phase===3?.14:0);
+ e.duration=e.wind=({puff:.94,rush:1.05,dive:.86,fan:1.12,sweep:1.1,web:1.22})[kind]+(e.k===3?BOSSPH.warn[(phase||1)-1]:phase===3?-.14:0);
  e.length=kind==='fan'?5.6:Math.min(deck?d:d+.64,5.8);
  e.width=deck?.42:e.k===3?.95:.64;
  e.center=kind==='web'?p.clone():e.p.clone();
@@ -892,7 +892,9 @@ function onFootCombat(){
 }
 function nextHuntTarget(){
  const living=foes.filter(enemy=>enemy.hp>0&&!(enemy.skipUntil>time));
- return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
+ /* Paul 20 Dec 2026: Auto Attack goes for monsters that give XP (not more than 5 levels below Kip) before the weak ones */
+ const noXp=e=>!trial&&data.lv-(e.level||data.lv)>5;
+ return living.sort((a,b)=>(noXp(a)-noXp(b))||a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
 }
 function toggleHunt(){
  autoHunt=!autoHunt;
@@ -905,7 +907,9 @@ let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
-const MAPLV={fleigh:[30,35],fsouth:[35,40],tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
+const MAPLV={fleigh:[38,44],fsouth:[44,50],tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
+/* Old Diggings: the half of the map across from the boss holds Lv 43-48 (Paul, 20 Dec 2026: Lv 35-50 for levelling) */
+const BAND_FAR={bdig:[43,48]};
 const BOSSHP={queen:9100};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
 const GAP=(a,b)=>1+Math.max(-.5,Math.min(.5,.05*(a-b)));// +-5% per level of difference, capped at +-50%
 const XPM=[.9,1.2,1,4],COINM=[1,1.2,1,10];
@@ -938,6 +942,10 @@ function populate(){
    for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){
      if(world.K.walk(x+dx,z+dz)){localSpawn(3,x+dx,z+dz,sp);break}
    }
+   /* ordinary monsters across the beach, outside the boss ring (Paul, 20 Dec 2026: Leighton Lv 38-44, South Beach Lv 44-50) */
+   {const K=world.K,ids=world.z==='fsouth'?['scuttler','emu','wombat']:['scuttler','emu'],cells=[];
+    for(let zz=K.z1+6;zz<K.z2;zz+=11)for(let xx=K.x1+6;xx<K.x2;xx+=11)if(K.walk(xx,zz)&&Math.hypot(xx-x,zz-z)>world.shore.r+5&&Math.hypot(xx-p.x,zz-p.z)>8)cells.push([xx,zz]);
+    cells.filter((_,i)=>i%2===0).slice(0,10).forEach(([xx,zz],i)=>{const sp=OUTBACK.find(o=>o.id===ids[i%ids.length]);if(sp)localSpawn(sp.k,xx,zz,sp)})}
  }else if(OUTBACK_ZONES[world.z]){
    const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)if(x>K.x1&&K.walk(x,z))cells.push([x,z]);
@@ -969,6 +977,18 @@ function populate(){
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)
      if(x>K.x1&&K.walk(x,z))localSpawn(foes.length%3,x,z)
  }
+ spreadLevels();
+}
+/* Every map's ordinary monsters cover its whole level range (measured 20 Dec 2026: the distance rule left the top levels out, e.g. Old
+   Diggings only Lv 33-38): sorted by distance from where Kip arrives, nearest = lowest, farthest = highest. Bosses and elites keep theirs. */
+function spreadLevels(){
+ if(trial||!MAPLV[world.z])return;
+ const K=world.K,cx=(K.x1+K.x2)/2,boss=foes.find(f=>f.k===3),groups={near:[],far:[]};
+ for(const e of foes){if(e.k===3||e.elite||e.ob?.elite||e.ob?.boss)continue;
+  const far=BAND_FAR[world.z]&&boss&&Math.sign(e.p.x-cx)!==Math.sign(boss.p.x-cx);groups[far?'far':'near'].push(e)}
+ for(const key of ['near','far']){const list=groups[key],band=key==='far'?BAND_FAR[world.z]:MAPLV[world.z];if(!list.length)continue;
+  list.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p));
+  list.forEach((e,i)=>{e.fixLv=e.level=Math.round(band[0]+(list.length>1?i/(list.length-1):0)*(band[1]-band[0]));e.hp=e.max=fixedHp(e)})}
 }
 function refresh(){
  if(world.journalOnly)return;
@@ -1029,7 +1049,7 @@ const gear=data.fallsGear??=[0,0,0,0,0,0];
 data.brewXP??=0;
 const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>(boost(3)?6.3:5.3)*(1+(CB().speed||0)),interval=()=>boost(0)?.56:.68,regen=()=>(boost(4)?15:11)*(1+(CB().regen||0));
 const CB=()=>(globalThis.__CARDS&&globalThis.__CARDS.bonus&&globalThis.__CARDS.bonus())||{};
-const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round(60+10*data.lv+.4*data.lv*data.lv);/* steeper top end (Paul, 19 Dec 2026) */
+const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round((60+10*data.lv+.4*data.lv*data.lv)*(1+data.lv/5))/* x(1+lv/5): Paul 20 Dec 2026, about 8-10 h of play to Lv 50 */;/* steeper top end (Paul, 19 Dec 2026) */
 
 const campaign=data.campaign??={};
 campaign.tiers??=Array(6).fill(0);
@@ -1069,8 +1089,11 @@ function outgoing(base,enemy,marked){
  const damage=Math.round(base*gap*(1+stacks*.1)*(critical?stats.multiplier:1)*100/(100+defense));
  return {critical,damage:Math.max(1,damage)};
 }
+/* Boss phases (Paul, 20 Dec 2026: Auto Attack must not beat a boss; players dodge by hand): phase 1 hits soft with a long warning,
+   phase 2 normal, phase 3 hits hard with a short warning. Tuned with tools/qa-battle/adv-time.mjs (auto loses, a dodger 0.5 s late wins). */
+const BOSSPH={dmg:[.5,.8,1.25],warn:[.3,.12,-.08]};
 function incoming(enemy){
- const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1);
+ const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1)*(enemy.k===3?BOSSPH.dmg[(enemy.phase||1)-1]:1);
  const gap=practice||trial?1:GAP(enemy.level||data.lv,data.lv);
  return Math.max(1,Math.round(strength*gap*100/(100+combatStats().def)*(1-(CB().taken||0))));
 }
@@ -2748,7 +2771,7 @@ requestAnimationFrame(frame)
    replaces S.fernRun with this copy on every save; an edit to S.fernRun alone would be lost while a session is open. */
 {const addTonic=(kind,n)=>{if(!['health','stamina'].includes(kind)||!(n>0))return false;data.tonics??={health:2,stamina:2};data.tonics[kind]=(data.tonics[kind]||0)+n;save();try{hbPaint()}catch(e){}return true};
  globalThis.__BREWTONIC=addTonic;signal.addEventListener('abort',()=>{if(globalThis.__BREWTONIC===addTonic)delete globalThis.__BREWTONIC})}
-if(globalThis.__BQA_ON)globalThis.__BQA={step,foes,data,p,hero,toggleHunt,select,max,
+if(globalThis.__BQA_ON)globalThis.__BQA={BOSSPH,step,foes,data,p,hero,toggleHunt,select,max,
  get hp(){return hp},set hp(v){hp=v},get ended(){return ended},get time(){return time},get energy(){return energy},set energy(v){energy=v},
  get autoHunt(){return autoHunt},set paused(v){paused=v},get paused(){return paused},float:()=>document.getElementById('float'),setHp:(e,v)=>{e.hp=e.max=v}};
 

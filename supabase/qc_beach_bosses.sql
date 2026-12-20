@@ -1,6 +1,6 @@
 begin;
 insert into public.qc_battle_maps(map,lv_min,lv_max,elite_max,released) values
-('fleigh',30,35,35,true),('fsouth',35,40,40,true)
+('fleigh',38,44,44,true),('fsouth',44,50,50,true)
 on conflict(map) do update set lv_min=excluded.lv_min,lv_max=excluded.lv_max,elite_max=excluded.elite_max,released=true;
 insert into public.qc_battle_species(species,map,kind,card_rarity,drop_item,boss_level,min_fight_ms) values
 ('galecrest','fleigh','boss','boss','gale_pearl',35,45000),

@@ -144,9 +144,9 @@ const shoreHunts={
  fleigh:{x:4595,z:-25,r:8,name:'Galecrest Ray',lv:35},
  fsouth:{x:6046,z:-32,r:10,name:'Coral Regent',lv:40}
 };
+/* Paul 20 Dec 2026: the beaches have ordinary monsters across the whole map now, so the battle runs everywhere there (the boss still keeps to its ring) */
 function shoreInside(z){
- const a=shoreHunts[z];
- return !a||Math.hypot(player.x-a.x,player.z-a.z)<=a.r
+ return true
 }
 function monAim(q){const a=shoreHunts[q.zone];if(a)return {...q,x:a.x,z:a.z+4,label:a.name};const K=TRIPS[q.zone]?.K;if(K&&K.x1!=null)return {...q,x:(K.x1+K.x2)/2,z:(K.z1+K.z2)/2};return q}
 window.__MONHUNT={open:z=>battleZones.has(z),go:z=>{if(!battleZones.has(z))return false;const q=monAim({zone:z,x:5550,z:32,label:'Monster hunt',bw:true,mon:true});brewTravel(q);return true}};
@@ -245,7 +245,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon12-spin2x-fine1-beach1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon13-spin2x-fine1-beach2',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');

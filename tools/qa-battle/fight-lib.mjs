@@ -31,7 +31,7 @@ QA.mount=async(zone,o={})=>{
  const holder=new THREE.Group();scene.add(holder);const ac=new AbortController();
  QA.pausedFlag=false;QA.walkMode=o.walkMode||'ok';
  const world={group:holder,K:{h:()=>0,x1:-half,x2:half,z1:-half,z2:half,walk:o.kwalk||((x,z)=>Math.abs(x)<=half&&Math.abs(z)<=half)},camera,renderer,player,z:zone,valid:()=>!QA.invalid,
-  paused:()=>!!QA.pausedFlag,journalOnly:!!o.journalOnly,viewOnly:!!o.viewOnly,_goal:null,
+  paused:()=>!!QA.pausedFlag,shore:o.shore||undefined,journalOnly:!!o.journalOnly,viewOnly:!!o.viewOnly,_goal:null,
   onFoot(v){QA.calls.onFoot++;if(v&&player.bike){player.bike=false}},
   walk(p){QA.calls.walk++;const m=QA.walkMode;if(m==='none')return;if(m==='flaky'&&Math.random()<.5)return;world._goal={x:p.x,z:p.z}},
   stop(){QA.calls.stop++;world._goal=null},walking(){QA.calls.walking++;return !!world._goal},

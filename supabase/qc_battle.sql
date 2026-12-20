@@ -22,7 +22,7 @@ create policy "qc battle maps are public" on public.qc_battle_maps for select us
 
 insert into public.qc_battle_maps (map, lv_min, lv_max, elite_max) values
   ('tgorge', 18, 26, 30), ('tlow', 1, 5, 7), ('sjar', 12, 18, 22), ('bsalt', 3, 8, 10),
-  ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 42, 48)
+  ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 48, 48)
 on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_max, elite_max = excluded.elite_max;
 update public.qc_battle_maps set released = true where map in ('tgorge','tlow','sjar','outpost');
 
@@ -60,7 +60,7 @@ on conflict (species, map) do update set kind = excluded.kind, card_rarity = exc
   drop_item = excluded.drop_item, boss_level = excluded.boss_level, min_fight_ms = excluded.min_fight_ms;
 
 insert into public.qc_battle_maps(map,lv_min,lv_max,elite_max,released) values
-('fleigh',30,35,35,true),('fsouth',35,40,40,true)
+('fleigh',38,44,44,true),('fsouth',44,50,50,true)  -- Paul 20 Dec 2026: ordinary monsters for Lv 35-50 (bosses keep boss_level)
 on conflict(map) do update set lv_min=excluded.lv_min,lv_max=excluded.lv_max,elite_max=excluded.elite_max,released=true;
 insert into public.qc_battle_species(species,map,kind,card_rarity,drop_item,boss_level,min_fight_ms) values
 ('galecrest','fleigh','boss','boss','gale_pearl',35,45000),
@@ -90,7 +90,12 @@ insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, 
   ('honeybee','tlow','normal',1,'common','Honey'),
   ('capy_mushroom','sjar','normal',0.9,'common','Caps'),
   ('leaf_boar','sjar','normal',1.2,'common','Leaves'),
-  ('honeybee','sjar','normal',1,'common','Honey')
+  ('honeybee','sjar','normal',1,'common','Honey'),
+  ('scuttler','fleigh','normal',0.733,'common','Horned Scale'),
+  ('emu','fleigh','normal',1.067,'common','Red Plume'),
+  ('scuttler','fsouth','normal',0.733,'common','Horned Scale'),
+  ('emu','fsouth','normal',1.067,'common','Red Plume'),
+  ('wombat','fsouth','normal',0.933,'common','Spiny Quill')
 on conflict (species, map) do update set kind = excluded.kind, xp_mult = excluded.xp_mult, card_rarity = excluded.card_rarity, drop_item = excluded.drop_item;
 -- QA 19 Dec 2026: the 1.5 s floor refused honest quick kills of ordinary monsters ('too fast'); only bosses keep a floor. Fixes tables made by earlier versions of this file.
 alter table public.qc_battle_species alter column min_fight_ms set default 0;
@@ -200,8 +205,8 @@ begin
 
   -- level up (kip_curve): need round(60 + 10*lv + 0.4*lv^2) (steeper top end, Paul 19 Dec 2026), cap 50
   v_xp := v_xp + gx;
-  while v_lv < 50 and v_xp >= round(60 + 10 * v_lv + 0.4 * v_lv * v_lv) loop
-    v_xp := v_xp - round(60 + 10 * v_lv + 0.4 * v_lv * v_lv)::int; v_lv := v_lv + 1; lvl_up := true;
+  while v_lv < 50 and v_xp >= round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0)) loop
+    v_xp := v_xp - round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0))::int; v_lv := v_lv + 1; lvl_up := true;
   end loop;
   if v_lv >= 50 then v_xp := 0; end if;
   v_coins := v_coins + gc;

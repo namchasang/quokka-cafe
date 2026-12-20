@@ -5,7 +5,7 @@
   "coins": "max(3, 1 + floor(monster_level/3)) * (elite x3, boss x10)",
   "weak_penalty": "Kip more than 5 levels above the monster (kip_level - monster_level > 5): xp 0, coins 1 (Paul, 20 Dec 2026; was 8+ levels: xp x0.25, coins 1)",
   "party_room": "kills in boss-party rooms never advance card counters and roll no boss card (combat-data.json cards.counter, team board)",
-  "xp_to_next": "60 + 10*lv",
+  "xp_to_next": "round((60 + 10*lv + 0.4*lv^2) * (1 + lv/5))  (Paul 20 Dec 2026, about 8-10 h to Lv 50)",
   "level_cap": 50
  },
  "cards": {
@@ -320,7 +320,7 @@
     "kind": "normal",
     "xp_mult": 0.933,
     "level_min": 33,
-    "level_max": 42,
+    "level_max": 48,
     "spawns_now": true,
     "card_rarity": "common",
     "card_chance": 0.01,
@@ -334,7 +334,7 @@
     "kind": "normal",
     "xp_mult": 1.067,
     "level_min": 33,
-    "level_max": 42,
+    "level_max": 48,
     "spawns_now": true,
     "card_rarity": "common",
     "card_chance": 0.01,
@@ -348,7 +348,7 @@
     "kind": "normal",
     "xp_mult": 0.733,
     "level_min": 33,
-    "level_max": 42,
+    "level_max": 48,
     "spawns_now": true,
     "card_rarity": "common",
     "card_chance": 0.01,
@@ -453,6 +453,76 @@
     "material_drop_server": "Honey",
     "material_drop_local_scene_js": "Honey",
     "material_drop_every_kill": true
+   },
+   {
+    "species": "scuttler",
+    "map": "fleigh",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 38,
+    "level_max": 44,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "emu",
+    "map": "fleigh",
+    "kind": "normal",
+    "xp_mult": 1.067,
+    "level_min": 38,
+    "level_max": 44,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Red Plume",
+    "material_drop_local_scene_js": "Red Plume",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "scuttler",
+    "map": "fsouth",
+    "kind": "normal",
+    "xp_mult": 0.733,
+    "level_min": 44,
+    "level_max": 50,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Horned Scale",
+    "material_drop_local_scene_js": "Horned Scale",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "emu",
+    "map": "fsouth",
+    "kind": "normal",
+    "xp_mult": 1.067,
+    "level_min": 44,
+    "level_max": 50,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Red Plume",
+    "material_drop_local_scene_js": "Red Plume",
+    "material_drop_every_kill": true
+   },
+   {
+    "species": "wombat",
+    "map": "fsouth",
+    "kind": "normal",
+    "xp_mult": 0.933,
+    "level_min": 44,
+    "level_max": 50,
+    "spawns_now": true,
+    "card_rarity": "common",
+    "card_chance": 0.01,
+    "material_drop_server": "Spiny Quill",
+    "material_drop_local_scene_js": "Spiny Quill",
+    "material_drop_every_kill": true
    }
   ],
   "maps_without_spawns_today": {
@@ -478,6 +548,7 @@
    "old": "gap >= 8: xp x0.25, coins 1",
    "new": "gap > 5: xp 0, coins 1",
    "sql_todo": "chat 1: change the weak-penalty check in qc_battle_kill to (kip_level - p_level) > 5 with xp 0"
-  }
+  },
+  "20 Dec 2026 (Paul): levels across each map's full range, Old Diggings far side Lv 43-48, Leighton 38-44 and South Beach 44-50 ordinary monsters (bosses unchanged), XP need x(1+lv/5), Auto Attack prefers monsters that give XP, boss damage/warning by phase"
  ]
 }
