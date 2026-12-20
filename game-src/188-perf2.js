@@ -7,10 +7,10 @@
            zero-strength lights top the count up to LB, so every map draws with the same number of lights (r128 builds a new
            shader per light count; the count differed per map, 15-29, so programs piled up). This can change how a lamp-heavy
            place looks (more than LB lamps near Kip), so it is a Look Lab switch: compare screenshots before it goes live. */
-const PERF2={p2:false,p3:false,p4:false,SR:.6,off4:new Set(),hid:new Set(),hidL:new Set(),LB:8,LR:160,R:150,n:0,t4:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
+const PERF2={p2:false,p3:false,p4:false,SR:.6,off4:new Set(),hid:new Set(),hidL:new Set(),hidAt:new WeakMap(),p5:false,FREE_MS:45000,freed:0,LB:8,LR:160,R:150,n:0,t4:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
 /* live 20 Dec 2026 (Paul: 'เปิดทั้งหมด'): perf2, perf3 and perf4 are ON for everyone. ?noperf2 turns all three off for the visit (also ?noperf3 / ?noperf4 one by one). */
 (function(){let q=location.search+location.hash;const no=n=>new RegExp('[?&#]no'+n+'\\b').test(q);
- PERF2.p2=!(no('perf2'));PERF2.p3=!(no('perf2')||no('perf3'));PERF2.p4=!(no('perf2')||no('perf4'));
+ PERF2.p2=!(no('perf2'));PERF2.p3=!(no('perf2')||no('perf3'));PERF2.p4=!(no('perf2')||no('perf4'));PERF2.p5=PERF2.p2&&!no('freegpu');
 })();
 if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  const B=new THREE.Box3(),V3=new THREE.Vector3();
@@ -19,6 +19,15 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  /* world-space box of a top-level group, cached while its child count does not change */
  function box(o){let c=PERF2.seen.get(o);if(c&&c.k===o.children.length)return c;
   o.updateWorldMatrix(true,true);B.setFromObject(o);c={k:o.children.length,b:B.clone(),n:count(o)};PERF2.seen.set(o,c);return c;}
+ const GU=new Set();
+ function freeGpu(root){let n=0;GU.clear();
+  root.traverse(o=>{if(!o.isMesh&&!o.isPoints&&!o.isLine)return;const g=o.geometry;if(g&&!GU.has(g)){GU.add(g);g.dispose();n++;}
+   const ms=Array.isArray(o.material)?o.material:[o.material];
+   ms.forEach(m=>{if(!m||GU.has(m))return;GU.add(m);if(m.isShaderMaterial)return;
+    ['map','emissiveMap','alphaMap','normalMap','roughnessMap','aoMap','bumpMap'].forEach(k=>{const t=m[k];
+     if(t&&!GU.has(t)&&!t.isRenderTargetTexture&&!t.isCompressedTexture&&t.image&&t.image.width){GU.add(t);t.dispose();n++;}});});});
+  return n;}
+ PERF2.freeGpu=freeGpu;
  function step(){
   if(typeof running!=='undefined'&&!running)return;if(typeof overlay!=='undefined'&&overlay==='sty')return;
   const p=kip();
@@ -29,11 +38,15 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
     if(!o.visible&&!PERF2.hid.has(o))return;               /* hidden by somebody else: not mine */
     const c=box(o);if(c.n<40||c.b.isEmpty())return;
     const far=c.b.distanceToPoint(p)>PERF2.R;
-    if(far&&o.visible){o.visible=false;PERF2.hid.add(o);PERF2.n++;}
-    else if(!far&&PERF2.hid.has(o)){o.visible=true;PERF2.hid.delete(o);}   /* the accessor of part 188-speed puts a parked group back */
+    if(far&&o.visible){o.visible=false;PERF2.hid.add(o);PERF2.hidAt.set(o,performance.now());PERF2.n++;}
+    else if(!far&&PERF2.hid.has(o)){o.visible=true;PERF2.hid.delete(o);PERF2.hidAt.delete(o);o.__gpuFree=0;}   /* the accessor of part 188-speed puts a parked group back */
    });
    /* a group I hid that somebody else showed again stays theirs */
-   PERF2.hid.forEach(o=>{if(o.visible)PERF2.hid.delete(o)});
+   PERF2.hid.forEach(o=>{if(o.visible){PERF2.hid.delete(o);PERF2.hidAt.delete(o);o.__gpuFree=0;}});
+   /* WO-8 item 1 (Paul, 20 Dec 2026 'ทำ 1'): a map hidden for FREEGPU_MS gives its graphics-card memory back (geometry buffers and picture
+      textures; the data stays in the page and goes up again by itself the next time the map is drawn). The page's own memory is not freed. */
+   if(PERF2.p5){const nw=performance.now();let one=false;
+    PERF2.hid.forEach(o=>{if(one||o.__gpuFree||nw-(PERF2.hidAt.get(o)||nw)<PERF2.FREE_MS)return;one=true;o.__gpuFree=1;PERF2.freed+=freeGpu(o);});}
   }
   if(PERF2.p3){
    const pts=[];
@@ -68,6 +81,8 @@ const TREELOD_LIVE=true; /* live 20 Dec 2026 (Paul: 'ขึ้นเกมได
 (function(){let q=location.search+location.hash,on=false;try{on=TREELOD_LIVE&&!/[?&#]notreelod\b/.test(q);}catch(e){on=TREELOD_LIVE;}
  window.__TREELOD={on,set(v,a){this.on=!!v;if(window.TreeEngine&&TreeEngine.setLod)TreeEngine.setLod(!!v,a);}};
  /* distances follow the camera: the zoomed-out game camera stands 35-60 units from Kip, so trees within ~22 units of Kip keep every card */
- window.__TREELOD.tick=function(){if(!this.on)return;try{const pp=new THREE.Vector3(player.x,0,player.z),cw=new THREE.Vector3();camera.getWorldPosition(cw);const d=cw.distanceTo(pp);this.set(true,{cam:cw,s0:d+22,s1:d+75,h0:d+16,h1:d+55});}catch(e){}};
+ window.__TREELOD.tick=function(){if(!this.on)return;try{const pp=new THREE.Vector3(player.x,0,player.z),cw=new THREE.Vector3();camera.getWorldPosition(cw);const d=cw.distanceTo(pp);const gl=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),f=gl.startsWith('l')?.55:gl.startsWith('m')?.8:1;
+ /* WO-8 item 4 (Paul, 20 Dec 2026): Low / Medium thin the crowns and the tree shadows sooner and harder (High as before) */
+ this.set(true,{cam:cw,s0:d+22*f,s1:d+75*f,h0:d+16*f,h1:d+55*f,share:f<1?(f<.6?.72:.64):undefined,hshare:f<1?(f<.6?.85:.78):undefined});}catch(e){}};
  (function lp(){try{window.__TREELOD.tick()}catch(e){}setTimeout(lp,500)})();
  if(on)window.__TREELOD.set(true);})();

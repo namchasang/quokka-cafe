@@ -13,7 +13,7 @@ window.__COLP={};
   /* ---------- frames ---------- */
   if(!/[?&#]noshadowt\b/.test(QS)){
     try{renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}catch(e){}
-    let fr=0;const every=()=>{const g=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase();return g.startsWith('l')?3:2;};
+    let fr=0;const every=()=>{const g=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase();return g.startsWith('l')?4:2;};
     (function tick(){requestAnimationFrame(tick);fr++;if(fr%every()===0){try{renderer.shadowMap.needsUpdate=true;}catch(e){}}})();
     window.__COLP.shadowT=true;
   }

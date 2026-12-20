@@ -22,7 +22,7 @@ if(typeof BMLOOK!=='undefined'&&BMLOOK)(()=>{
        although the camera, capped at zoom 1.8, sees about 25 units round Kip. Same 260-unit extent, same cell size near Kip (inner radius SEALOD.r0), cells that grow 10% a step beyond it;
        the vertex shader's runup/crest detail sits within sight, the outer ring only has to hold the far sea. ?nosealod = the even grid. */
     BM.stp=260/360;
-    if(SEALOD_ON)try{const seg=gq.startsWith('l')?160:gq.startsWith('m')?240:360,s0=260/seg,half=130,r0=SEALOD.r0,g=SEALOD.grow,pos=[0];let x=0,c=s0;
+    if(SEALOD_ON)try{const seg=gq.startsWith('l')?160:gq.startsWith('m')?240:360,s0=260/seg,half=130,r0=gq.startsWith('l')?30:gq.startsWith('m')?36:SEALOD.r0,g=gq.startsWith('l')?1.16:gq.startsWith('m')?1.13:SEALOD.grow,pos=[0];let x=0,c=s0;
       while(x+s0<=r0+1e-6){x+=s0;pos.push(x);}
       while(x<half-1e-6){c*=g;x=Math.min(x+c,half);pos.push(x);}
       const co=pos.slice(1).reverse().map(v=>-v).concat(pos),n=co.length,P=new Float32Array(n*n*3),I=new Uint32Array((n-1)*(n-1)*6);
