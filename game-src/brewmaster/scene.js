@@ -789,7 +789,7 @@ async function reportKill(e,again){
   if(!cafeLink.rpc)throw Error('no rpc');
   const r=await cafeLink.rpc('qc_battle_kill',args);
   if(r&&r.ok){
-   popup(q,'Saved to account · +'+(r.xp??0)+' XP · +'+(r.coins??0)+' coins','#aeffbc');
+   /* Paul 20 Dec 2026: no 'Saved to account' text; the +XP shows on Kip */
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
    if(r.card)popup(q,'Monster card found!','#ffda85');
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
@@ -1114,7 +1114,7 @@ if(trial){
  return
 }
 rewardEnemy(e);reportKill(e);const lvGap=trial?0:data.lv-(e.level||data.lv),weak=lvGap>5;/* Paul 20 Dec 2026: same 5-level rule as XP: more than 5 levels below Kip = 1 coin */data.coins+=weak?1:Math.round(Math.max(3,1+Math.floor((e.level||1)/3))*(e.ob?.boss||e.k===3?10:COINM[e.k]||1)*(e.ob?.elite?3:1));/* whole coins only: COINM 1.2 (Leaf Boar) gave 3.6 coins and the save refused the result ('Invalid battle result (items)', Paul 19 Dec 2026) */if(task&&++credit>=6){task=false;data.coins+=25;popup(p,'Hunt +25 coins')}
-e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(lvGap>5?0:1));/* Paul 20 Dec 2026: a monster more than 5 levels below Kip gives no XP */popup(e.p,(xp?'+'+xp+' XP':'No XP (level too low)')+' · '+(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
+e.root.visible=e.warn.visible=e.edge.visible=false;e.el.hidden=true;count++;if(e.ob){data.ob??={};data.ob[e.ob.id]=(data.ob[e.ob.id]||0)+1}else data.bag[e.k]++;if(count%3===0){data.tonics??={health:2,stamina:2};data.tonics[count%6===3?'health':'stamina']++}let xp=Math.round((8+2*(e.level||1))*(e.ob?.boss||e.k===3?4:e.ob?.elite?3:(e.ob?.xp?e.ob.xp/30:XPM[e.k]))*(lvGap>5?0:1));/* Paul 20 Dec 2026: a monster more than 5 levels below Kip gives no XP */popup(p,xp?'+'+xp+' XP':'No XP (level too low)','#aeffbc');popup(e.p,(e.ob?e.ob.drop:drops[e.k]));if(data.lv<50)data.xp+=xp;if(data.job===3)data.brewXP=Math.min(900,data.brewXP+xp);
 while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;if(data.lv>=21&&(data.lv-1)%5===0)popup(p,brewLooks[unlockedLook()],'#ffda85');hp=max();popup(p,'Level up!','#9dffcb');fx(p,4,0xffd035)}
 if(data.lv===50)data.xp=0;save()}
 
