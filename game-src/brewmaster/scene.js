@@ -1,8 +1,8 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js?mon1";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?mon1";
+import {bookCss} from "./journal-book.js?mon2";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?mon2";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -2257,6 +2257,40 @@ function paintAttack(){
  }
  /* Monsters tab (Paul, 20 Dec 2026): every monster and boss with a short summary and Take me there. */
  let monSel='capy',monFilter='All';
+ /* Small monster picture for the details page (Paul, 20 Dec 2026: 'ใส่รูป monster เล็กๆ ในนี้'): the real battle model drawn once into a tiny canvas, cached. */
+ const monImg=new Map();
+ function monThumb(id){
+  if(monImg.has(id))return monImg.get(id);
+  const pr=new Promise(res=>{
+   let e=null,r=null,ts=null;
+   const done=url=>{try{if(e){ts&&ts.remove(e.root);e.el&&e.el.remove()}if(r){r.dispose();r.forceContextLoss()}}catch(x){}res(url)};
+   try{
+    const fi=['capy','boar','bee','queen'].indexOf(id),ob=OUTBACK.find(o=>o.id===id),bd=BOSS_DEFS.find(o=>o.id===id);
+    e=fi>=0?creature(fi):ob?outbackCreature(ob):bd?bossCreature(bd):null;
+    if(!e)return done('');
+    ts=new T.Scene();ts.add(e.root);e.root.position.set(0,0,0);e.root.rotation.y=.55;
+    ts.add(new T.HemisphereLight(0xfffff1,0x916354,1.3));
+    const l1=new T.DirectionalLight(0xfff0d2,1.5);l1.position.set(-3,5,4);ts.add(l1);
+    const l2=new T.DirectionalLight(0xffbd60,1.2);l2.position.set(3,2,-4);ts.add(l2);
+    r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(260,200,false);
+    const cam=new T.PerspectiveCamera(30,1.3,.1,80);
+    let last='',still=0,n=0;
+    const tick=()=>{
+     if(signal.aborted)return done('');
+     const bb=new T.Box3().setFromObject(e.root),k=[bb.min.x,bb.min.y,bb.min.z,bb.max.x,bb.max.y,bb.max.z].map(v=>v.toFixed(2)).join();
+     still=k===last?still+1:0;last=k;n++;
+     if((still>=3&&n>=4)||n>26){
+      const c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),m=Math.max(sz.y*1.25,sz.x*.95/1.3,sz.z*.6,.2),dist=m/2/Math.tan(15*Math.PI/180);
+      cam.position.set(c.x+dist*.34,c.y+dist*.28,c.z+dist*.93);cam.lookAt(c.x,c.y-sz.y*.02,c.z);
+      try{r.render(ts,cam);return done(r.domElement.toDataURL('image/png'))}catch(x){return done('')}
+     }
+     setTimeout(tick,200)
+    };
+    setTimeout(tick,250)
+   }catch(x){done('')}
+  });
+  monImg.set(id,pr);return pr
+ }
  function renderMonsters(){
   const all=buildBestiary(data,{maplv:MAPLV,hp:fixedHp,bossHp:BOSSHP.queen});
   const list=all.filter(m=>monFilter==='All'||m.kind===monFilter);
@@ -2270,13 +2304,14 @@ function paintAttack(){
   $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
    <nav class="mon-tabs">${['All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f}</button>`).join('')}</nav>
    <div class="mon-rows">${list.map(row).join('')}</div></section>
-   <section class="monster-details"><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
+   <section class="monster-details"><img class="mon-pic" alt="" data-pic="${m.id}" hidden><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
    <p class="mon-blurb">${esc(m.blurb)}</p>
    <dl><dt>Level</dt><dd>${lvT(m.lv)}</dd><dt>HP</dt><dd>${hpT(m.hp)}</dd>
    <dt>Found in</dt><dd>${m.maps.map(z=>esc(MAP_NAME[z]||z)).join(', ')}</dd>
    <dt>Drops</dt><dd>${esc(m.drop)} <small>(collected ${m.got})</small>${m.extra?' <small>· '+esc(m.extra)+'</small>':''}</dd>
    <dt>Moves</dt><dd>${m.moves.map(esc).join(' · ')}</dd>${m.dodge?'<dt>Special</dt><dd>Sometimes dodges ('+Math.round(m.dodge*100)+'%)</dd>':''}</dl>
    <div class="mon-goes">${mapBtns}</div></section></div>`;
+  const pid=m.id;monThumb(pid).then(u=>{const im=$('sheet').querySelector('.mon-pic');if(u&&im&&im.dataset.pic===pid){im.src=u;im.hidden=false}});
  }
  function renderInventory(){
   $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
