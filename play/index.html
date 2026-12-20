@@ -1081,17 +1081,17 @@ const CW_ON=WEL4_ON&&CW_LIVE,CW_RD=CW_ON?-1.4:0,CW_DN=CW_ON?-3.6:0;// CBD footpa
 var PXB_LIVE=true;const PXB_ON=PXB_LIVE||/[?&#]pxb\b/.test(location.search+location.hash);// Look Lab: pixel buildings (3d shapes, pixel skins), Rottnest first
 if(CINE_ON||PXB_ON){rt.depthTexture=new THREE.DepthTexture(2,2);rt.depthTexture.type=THREE.UnsignedIntType;}
 const post=new THREE.ShaderMaterial({
-  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0},paint:{value:0}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
+  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0},paint:{value:0},satK:{value:1},conK:{value:1}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:[
-  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;uniform float paint;varying vec2 vUv;',
+  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;uniform float paint;uniform float satK;uniform float conK;varying vec2 vUv;',
   'vec3 box4(vec2 uv,float o){vec2 t=o/res;return(texture2D(tDiffuse,uv+vec2(t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(-t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(t.x,-t.y)).rgb+texture2D(tDiffuse,uv-t).rgb)*.25;}',
   'vec3 disc(vec2 uv,float r){vec3 a=vec3(0.);for(int i=0;i<14;i++){float fi=float(i);float ang=fi*2.39996;float rr=sqrt((fi+.5)/14.)*r;a+=texture2D(tDiffuse,uv+vec2(cos(ang),sin(ang))*rr/res).rgb;}return a/14.;}',
   'void main(){vec3 base=texture2D(tDiffuse,vUv).rgb;'+(PXB_ON?'if(outl>.5&&toon<.5){vec2 o=1./res;float z=pxZ(vUv);float e=max(max(pxZ(vUv+vec2(o.x,0.)),pxZ(vUv-vec2(o.x,0.))),max(pxZ(vUv+vec2(0.,o.y)),pxZ(vUv-vec2(0.,o.y))))-z;base=mix(base,base*vec3(.34,.3,.4),smoothstep(.05+z*.05,.1+z*.1,e)*.85);}':'')+'vec3 bl0=box4(vUv,1.5);base=base+(base-bl0)*.3*(1.-toon);float d=abs(vUv.y-focus);float b=smoothstep(.2,.68,d)*blurK;vec3 col=base;',
   'b*=1.-toon;if(b>.01){col=mix(base,disc(vUv,b*6.*px),b);}',
   'vec3 wide=disc(vUv,15.*px);col+=max(wide-vec3(.62),0.)*1.05*bloomK;',
   'col*=tint;'+(true?'{float L0=dot(col,vec3(.299,.587,.114));col*=mix(vec3(1.),mix(vec3(.96,.99,1.03),vec3(1.04,1.01,.95),smoothstep(.25,.7,L0)),1.-toon);}':'')+'float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.1-.14*toon);col=(col-.5)*1.08+.5;col=mix(col*vec3(.92,.97,1.08),col,smoothstep(.15,.6,l));',
-  'if(paint>.001){float pl=dot(col,vec3(.299,.587,.114));vec3 pg=col*.92+vec3(.04,.035,.05)*(1.-pl);pg=mix(vec3(pl),pg,1.15);pg*=mix(vec3(.97,.99,1.05),vec3(1.05,1.01,.95),smoothstep(.3,.85,pl));col=mix(col,pg,paint);}'+/* storybook grade (Look Lab ?farmpaint): lifted shadows, richer colour, warm highlights */
+  '{float sl=dot(col,vec3(.299,.587,.114));col=mix(vec3(sl),col,satK);col=(col-.5)*conK+.5;}'+'if(paint>.001){float pl=dot(col,vec3(.299,.587,.114));vec3 pg=col*.92+vec3(.04,.035,.05)*(1.-pl);pg=mix(vec3(pl),pg,1.15);pg*=mix(vec3(.97,.99,1.05),vec3(1.05,1.01,.95),smoothstep(.3,.85,pl));col=mix(col,pg,paint);}'+/* storybook grade (Look Lab ?farmpaint): lifted shadows, richer colour, warm highlights */
   'vec2 q=vUv-.5;col*=1.-dot(q,q)*(.9-.5*toon)*(1.-.65*paint);col=mix(col,vec3(.05,.06,.12),fade);gl_FragColor=vec4(col,1.);}'].join('\n'),
   depthTest:false,depthWrite:false});
 const postScene=new THREE.Scene();const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -33570,6 +33570,75 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   paint();
   }
 })();
+/* ===== Vivid colour look (Paul, 20 Dec 2026: 'ให้เกมปัจจุบันทำภาพให้สีสดแบบนี้' + 'ทำเลย', from the Fern Falls HD Look Lab) =====
+   Look Lab: ?vivid (remembered as qc-vivid until ?novivid). VIVID_LIVE=true (live 20 Dec 2026, Paul: ขึ้นเกมได้). window.__VIVID
+   What made the lab picture vivid was not a filter: unlit yellow-green foliage with bright tips, a patchy meadow, a warm peach ground
+   bounce under a pale blue sky, minty haze. Here, only in Fern Falls and the Serpentine maps (VIVID.ZONES):
+   (1) every lit (Lambert) material gets a patched shader: green parts get saturated, brighter and yellower, plus a self-lit share
+       (VIVID.self) so shade never greys them; non-green things (rock, wood, paths) only get a small lift. One shared uniform, 0 elsewhere.
+   (2) light: sky 0xc1e0fa, ground 0xefab86, sun 0xffe9bd pulled toward the lab values (VIVID.lit).
+   (3) haze colour pulled toward the lab's #b3d8cb (VIVID.haze).
+   Characters (toon materials), water and sky shaders are untouched. */
+var VIVID_LIVE=true;
+const VIVID=(function(){const q=location.search+location.hash;
+  try{if(/[?&#]novivid\b/.test(q))localStorage.removeItem('qc-vivid');else if(/[?&#]vivid\b/.test(q))localStorage.setItem('qc-vivid','1');}catch(e){}
+  let lab=false;try{lab=localStorage.getItem('qc-vivid')==='1';}catch(e){}
+  const V={lab,on:VIVID_LIVE||lab,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
+  V.uni={value:0};V.k=1;try{const q=parseFloat(localStorage.getItem('qc-vivid-k'));if(q>=0&&q<=1.5)V.k=q;}catch(e){}if(!V.on)return V;
+  const seen=new WeakSet();
+  function patch(m){if(seen.has(m))return;seen.add(m);const prev=m.onBeforeCompile;
+    m.onBeforeCompile=function(sh){if(prev)prev.apply(this,arguments);sh.uniforms.uViv=V.uni;
+      sh.fragmentShader='uniform float uViv;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        {float vl=dot(diffuseColor.rgb,vec3(.299,.587,.114));float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
+         vec3 sa=mix(vec3(vl),diffuseColor.rgb,${V.sat.toFixed(2)});sa.r*=1.+.05*gr;sa*=${V.lift.toFixed(2)};
+         diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.05,sa,gr),uViv);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        {float g2=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*${V.self.toFixed(2)}*g2*uViv;}`);};
+    const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|viv';};m.needsUpdate=true;V.patched++;}
+  const zn=()=>{let z=null;try{z=zoneOf(player.x);}catch(e){}return z;};V.zn=zn;
+  let lastZ=null,acc=0;
+  function sweep(){scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshLambertMaterial)patch(m);});});}
+  V.sweep=sweep;
+  /* light + haze after the game's own time-of-day pass */
+  const SKY=new THREE.Color(0xc1e0fa),GND=new THREE.Color(0xefab86),SUN=new THREE.Color(0xffe9bd),HAZE=new THREE.Color('#b3d8cb');
+  {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{
+    if(!V.ZONES[zn()])return;const h=S.time/60,d=Math.max(0,Math.min(1,(h-6.5)/1.5))*Math.max(0,Math.min(1,(19-h)/1.5));if(d<=0)return;
+    if(V.hold)return;const k=V.lit*d*V.k;hemi.color.lerp(SKY,k);hemi.groundColor.lerp(GND,k);hemi.intensity*=1+.2*k;sun.color.lerp(SUN,k);
+    if(scene.fog)scene.fog.color.lerp(HAZE,V.haze*d);}catch(e){}};}
+  V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=!!V.ZONES[z];V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
+    if(inZ&&z!==lastZ){lastZ=z;sweep();setTimeout(sweep,2500);}if(!inZ)lastZ=null;};
+  try{setInterval(()=>V.tick(.5),500);}catch(e){}
+  /* Settings: 'Vivid colours' slider 0-150% (0 = off), next to Background blur / Outline, saved qc-vivid-k (Paul, 20 Dec 2026) */
+  (function add(n){const a=document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('vivRow'))return;
+    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px';
+    r.innerHTML='<span style="flex:none">Vivid colours</span><input id="vivSl" type="range" min="0" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="vivVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
+    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
+    const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
+    sl.addEventListener('input',()=>{V.k=sl.value/100;try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}shw();try{applyTime();}catch(e){}});})(0);
+  return V;})();
+window.__VIVID=VIVID;
+/* ===== Whole-picture filter sliders (Paul, 20 Dec 2026: 'ทำตัวปรับอื่น เช่น ความอิ่มสี/คอนทราสต์ของทั้งภาพ'; 'ขอ look lab ดู') =====
+   Look Lab: ?filter (remembered qc-filter until ?nofilter). FILTER_LIVE=true (live 20 Dec 2026). window.__FILTER
+   Two Settings sliders under Vivid colours / Background blur / Outline: Saturation and Contrast, 50-150% (100 = the game as before).
+   They drive the post shader's satK / conK (part 010) for every map; saved qc-sat / qc-con. Without ?filter nothing shows and nothing changes.
+   Note: while Cinematic mode's own final pass is drawing (COZY, off today) these two do not reach it. */
+var FILTER_LIVE=true;
+const FILTER=(function(){const q=location.search+location.hash;
+  try{if(/[?&#]nofilter\b/.test(q))localStorage.removeItem('qc-filter');else if(/[?&#]filter\b/.test(q))localStorage.setItem('qc-filter','1');}catch(e){}
+  let lab=false;try{lab=localStorage.getItem('qc-filter')==='1';}catch(e){}
+  const F={lab,on:FILTER_LIVE||lab,sat:1,con:1};if(!F.on)return F;
+  const rd=(k)=>{try{const v=parseFloat(localStorage.getItem(k));return v>=.5&&v<=1.5?v:1;}catch(e){return 1;}};
+  F.sat=rd('qc-sat');F.con=rd('qc-con');
+  F.apply=()=>{try{post.uniforms.satK.value=F.sat;post.uniforms.conK.value=F.con;}catch(e){}};F.apply();
+  (function add(n){const a=document.getElementById('vivRow')||document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('fltRow'))return;
+    const mk=(id,label,key,get,set)=>{const r=document.createElement('div');r.className='panel hudBtn more';r.id=id;r.style.cssText='display:flex;align-items:center;gap:10px';
+      r.innerHTML='<span style="flex:none">'+label+'</span><input type="range" min="50" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
+      const sl=r.querySelector('input'),vl=r.querySelector('b');sl.value=Math.round(get()*100);const shw=()=>{vl.textContent=sl.value+'%';};shw();
+      ['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
+      sl.addEventListener('input',()=>{set(sl.value/100);try{localStorage.setItem(key,String(sl.value/100));}catch(e){}F.apply();shw();});return r;};
+    const r1=mk('fltRow','Saturation','qc-sat',()=>F.sat,v=>F.sat=v),r2=mk('fltRow2','Contrast','qc-con',()=>F.con,v=>F.con=v);
+    a.parentNode.insertBefore(r1,a.nextSibling);r1.parentNode.insertBefore(r2,r1.nextSibling);})(0);
+  return F;})();
+window.__FILTER=FILTER;
 // HUD style 2 · Forest wood (Paul, 19 Dec 2026: 'ทำ looklab ของ hud แบบที่ 2 ให้เลือกได้ใน setting เกม', from his carved-wood + leaf HUD picture).
 // A skin over HUD 2: dark carved timber frames, gold rims, leaf corners, cream text, wooden banner for the character bar. Choice saved in
 // localStorage 'qc-hudstyle' ('wood' | 'cream'); `?hudwood` / `?hudcream` set it from the address. The Settings button shows for GM accounts and with
