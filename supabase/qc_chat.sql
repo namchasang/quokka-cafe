@@ -70,6 +70,11 @@ create table if not exists public.qc_chat_log (
   why text,
   created_at timestamptz not null default now()
 );
+-- the name shown in chat is one the player types in the game (Paul, 20 Dec 2026: 'ให้ผู้เล่นตั้งชื่อในเกมเองก่อนแชทครั้งแรก'),
+-- never the Google name, so a real name is not shown on World chat
+alter table public.qc_chat_users add column if not exists nick text;
+alter table public.qc_chat_users add column if not exists nick_at timestamptz;
+create unique index if not exists qc_chat_users_nick on public.qc_chat_users (lower(nick));
 alter table public.qc_chat_users enable row level security;
 alter table public.qc_chat enable row level security;
 alter table public.qc_chat_friends enable row level security;
@@ -163,12 +168,32 @@ begin
     end loop;
   end if;
   return jsonb_build_object('ok',true,'id',me,'fcode',u.fcode,
-    'nick',(select nick from qc_accounts where user_id = me),
+    'nick',u.nick,
     'muted_until',case when u.muted_until > now() then u.muted_until end,
     'friends',coalesce((select jsonb_agg(jsonb_build_object('id',x.o,'nick',coalesce(a.nick,'Friend'),'ok',x.ok,'mine',x.mine,'ch',qc_chat_dm(me,x.o)) order by a.nick)
        from (select case when f.a = me then f.b else f.a end o, f.ok, f.a = me mine from qc_chat_friends f where f.a = me or f.b = me) x
-       left join qc_accounts a on a.user_id = x.o),'[]'::jsonb),
-    'blocked',coalesce((select jsonb_agg(jsonb_build_object('id',b.blocked,'nick',coalesce(a.nick,'Player'))) from qc_chat_blocks b left join qc_accounts a on a.user_id = b.blocked where b.user_id = me),'[]'::jsonb));
+       left join qc_chat_users a on a.user_id = x.o),'[]'::jsonb),
+    'blocked',coalesce((select jsonb_agg(jsonb_build_object('id',b.blocked,'nick',coalesce(a.nick,'Player'))) from qc_chat_blocks b left join qc_chat_users a on a.user_id = b.blocked where b.user_id = me),'[]'::jsonb));
+end $$;
+
+-- set my chat name: 3-16 characters, passes the chat check with no masked word, no contact details,
+-- no staff-looking names, not taken; can be changed once a day after the first time
+create or replace function public.qc_chat_set_nick(p_nick text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); u qc_chat_users%rowtype; n text := btrim(regexp_replace(coalesce(p_nick,''), '\s+', ' ', 'g')); chk jsonb;
+begin
+  if me is null then return jsonb_build_object('ok',false,'why','signin'); end if;
+  perform qc_chat_me();
+  select * into u from qc_chat_users where user_id = me;
+  if u.nick is not null and u.nick_at > now() - interval '1 day' and lower(u.nick) <> lower(n) then return jsonb_build_object('ok',false,'why','nick_day'); end if;
+  if char_length(n) < 3 or char_length(n) > 16 then return jsonb_build_object('ok',false,'why','nick_len'); end if;
+  if n ~ '[<>@#/\\:"`]' or regexp_replace(n, '\D', '', 'g') ~ '\d{4,}' then return jsonb_build_object('ok',false,'why','nick_bad'); end if;
+  if qc_chat_fold(n) ~ '(admin|moderator|^mod$|^gm$|gamemaster|official|support|staff|quokkacafe|anthropic|claude)' then return jsonb_build_object('ok',false,'why','nick_bad'); end if;
+  chk := qc_chat_check(n);
+  if not (chk->>'ok')::boolean or coalesce((chk->>'sev')::int,0) > 0 then return jsonb_build_object('ok',false,'why','nick_bad'); end if;
+  if exists(select 1 from qc_chat_users where lower(nick) = lower(n) and user_id <> me) then return jsonb_build_object('ok',false,'why','nick_taken'); end if;
+  update qc_chat_users set nick = n, nick_at = now() where user_id = me;
+  return jsonb_build_object('ok',true,'nick',n);
 end $$;
 
 create or replace function public.qc_chat_strike(me uuid, p_ch text, p_body text, p_why text) returns timestamptz
@@ -198,7 +223,7 @@ begin
   perform qc_chat_me();
   select * into u from qc_chat_users where user_id = me;
   if u.muted_until > now() then return jsonb_build_object('ok',false,'why','muted','until',u.muted_until); end if;
-  select nick into nk from qc_accounts where user_id = me;
+  nk := u.nick;
   if nk is null or btrim(nk) = '' then return jsonb_build_object('ok',false,'why','nick'); end if;
   if p_ch is null or (p_ch <> 'world' and p_ch !~ '^dm:[0-9a-f-]{36}:[0-9a-f-]{36}$') then return jsonb_build_object('ok',false,'why','channel'); end if;
   if p_ch <> 'world' then
@@ -327,7 +352,7 @@ end $$;
 
 do $$ declare f text; begin
   foreach f in array array['qc_chat_me()','qc_chat_send(text,text,text)','qc_chat_since(text,bigint)','qc_chat_heads()','qc_chat_report(bigint,text)',
-    'qc_chat_block(uuid,boolean)','qc_chat_friend(text)','qc_chat_friend_answer(uuid,boolean)','qc_chat_gm(text,bigint,uuid,int)'] loop
+    'qc_chat_block(uuid,boolean)','qc_chat_friend(text)','qc_chat_friend_answer(uuid,boolean)','qc_chat_gm(text,bigint,uuid,int)','qc_chat_set_nick(text)'] loop
     execute 'revoke execute on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated';
   end loop;

@@ -20,7 +20,7 @@ const CHAT=(function(){const q=location.search+location.hash;
     e_smile:'😊',e_love:'😍',e_cool:'😎',e_wow:'😮',e_sad:'😢',e_quokka:'🐾',e_coffee:'☕',e_star:'⭐'};
   const WHY={slow:'Slow down a little, then try again.',dup:'You just sent that.',muted:'Chat is paused for your account until',contact:'Links, phone numbers, e-mail and social app names can’t be shared in chat. Stay safe!',
     words:'That message has words that aren’t allowed here.',long:'That message is too long (140 letters max).',empty:'Type a message first.',friends:'You can only chat here with friends.',
-    blocked:'You can’t chat with this player.',nick:'Set a player name in Account & Shop first.',signin:'Sign in with Google to chat.',channel:'That chat is not available.',quick:'That phrase is not available.',kind:'That message is not available.',code:'No player has that friend code.',self:'That is your own friend code.'};
+    blocked:'You can’t chat with this player.',nick:'Pick a chat name first.',nick_len:'Names are 3 to 16 letters.',nick_bad:'That name can’t be used. Try another one.',nick_taken:'Someone already has that name.',nick_day:'You can change your chat name once a day.',signin:'Sign in with Google to chat.',channel:'That chat is not available.',quick:'That phrase is not available.',kind:'That message is not available.',code:'No player has that friend code.',self:'That is your own friend code.'};
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const rpc=async(fn,a)=>{try{return await acRpc(fn,a||{});}catch(e){return {ok:false,why:'net',err:String(e&&e.message||e)};}};
   const css=`#chatBtn{position:fixed;z-index:58;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 232px);width:50px;height:50px;border-radius:50%;
@@ -84,19 +84,31 @@ const CHAT=(function(){const q=location.search+location.hash;
     if(f)return drawFriends();
     if(!signed()){log.innerHTML='<div class="sys">'+T('Sign in with Google to chat.')+'</div><div style="text-align:center"><button id="chatSign" style="border:0;border-radius:10px;padding:8px 14px;background:#e0903a;color:#fff;font:700 13px system-ui;cursor:pointer">'+T('Sign in')+'</button></div>';
       const s=document.getElementById('chatSign');if(s)s.onclick=()=>{C.close();try{openAcct();}catch(e){}};inp.style.display='none';return;}
+    if(C.me&&(!C.me.nick||C.naming)){inp.style.display='none';document.getElementById('chatQuick').style.display='none';return nameForm(log,!C.me.nick);}
     const L=C.msgs[C.ch]||[],hidden=C.hide||{};
     log.innerHTML=(L.length?'':'<div class="sys">'+T(C.ch==='world'?'Say hello to everyone on the island!':'Say hello to your friend!')+'</div>')+L.filter(m=>!hidden[m.id]).map(line).join('');
     if(C.me&&C.me.muted_until)log.innerHTML+='<div class="sys">'+T(WHY.muted)+' '+new Date(C.me.muted_until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</div>';
     log.scrollTop=log.scrollHeight;log.querySelectorAll('.m').forEach(d=>d.onclick=e=>menu(e,d));
     if(L.length)C.seen[C.ch]=L[L.length-1].id;badge();}
+  /* a chat name the player picks (never their Google name): asked before the first message */
+  function nameForm(el,first){const cur=(C.me&&C.me.nick)||'';
+    el.innerHTML='<div class="sys" style="opacity:1;font-size:13.5px">'+T(first?'Pick a name for chat. Everyone on World chat will see it.':'Change your chat name')+'</div>'+
+      '<div style="font-size:12px;opacity:.75;text-align:center;margin:0 0 8px">'+T('Don’t use your real name. 3 to 16 letters.')+'</div>'+
+      '<div style="display:flex;gap:6px;justify-content:center"><input id="chatNick" maxlength="16" value="'+esc(cur)+'" placeholder="'+esc(T('e.g. Sunny Quokka'))+'" style="background:#fff!important;color:#4a2f1d!important;border:2px solid #d9bf8e;border-radius:8px;padding:6px 8px;font:15px system-ui;width:170px">'+
+      '<button id="chatNickOk" style="border:0;border-radius:8px;padding:6px 12px;background:#e0903a;color:#fff;font:700 13px system-ui;cursor:pointer">'+T('Save')+'</button></div>';
+    const i=el.querySelector('#chatNick'),ok=el.querySelector('#chatNickOk');
+    const go=async()=>{const v=(i.value||'').trim();if(!v)return;ok.disabled=true;const j=await rpc('qc_chat_set_nick',{p_nick:v});ok.disabled=false;
+      if(j&&j.ok){C.naming=false;await C.loadMe();toast(T('Chat name saved.'),2);draw();}else toast(T(WHY[j&&j.why]||'Could not reach the server. Try again soon.'),4);};
+    ok.onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter')go();});setTimeout(()=>{try{i.focus();}catch(e){}},50);}
   function drawFriends(){const d=document.getElementById('chatFr');if(!signed()){d.innerHTML='<div class="sys">'+T('Sign in with Google to chat.')+'</div>';return;}
     const me=C.me||{},F=fr();
-    d.innerHTML='<div>'+T('Your friend code')+'</div><div class="code">'+esc(me.fcode||'……')+'</div><div style="font-size:12px;opacity:.75;margin:2px 0 10px">'+T('Give it only to people you know. They type it here to send you a friend request.')+'</div>'+
+    d.innerHTML=(me.nick?'<div class="row"><span>🏷️ '+T('Chat name')+': <b>'+esc(me.nick)+'</b></span><button class="g" id="chatRen">'+T('Change')+'</button></div>':'')+'<div>'+T('Your friend code')+'</div><div class="code">'+esc(me.fcode||'……')+'</div><div style="font-size:12px;opacity:.75;margin:2px 0 10px">'+T('Give it only to people you know. They type it here to send you a friend request.')+'</div>'+
       '<div style="display:flex;gap:6px;align-items:center;margin-bottom:10px"><input id="chatCode" maxlength="6" placeholder="ABC123"><button id="chatAdd">'+T('Add friend')+'</button></div>'+
       F.filter(f=>!f.ok&&!f.mine).map(f=>'<div class="row"><span>📨 '+esc(f.nick)+'</span><button data-ok="'+f.id+'">'+T('Accept')+'</button><button class="g" data-no="'+f.id+'">'+T('Decline')+'</button></div>').join('')+
       F.filter(f=>!f.ok&&f.mine).map(f=>'<div class="row"><span>⏳ '+esc(f.nick)+' · '+T('waiting')+'</span><button class="g" data-no="'+f.id+'">'+T('Cancel')+'</button></div>').join('')+
       F.filter(f=>f.ok).map(f=>'<div class="row"><span>🤝 '+esc(f.nick)+'</span><button data-ch="'+f.ch+'">'+T('Chat')+'</button><button class="g" data-no="'+f.id+'">'+T('Remove')+'</button></div>').join('')+
       ((me.blocked||[]).length?'<div style="margin-top:10px;font-size:12px;opacity:.75">'+T('Blocked')+'</div>'+(me.blocked||[]).map(b=>'<div class="row"><span>🚫 '+esc(b.nick)+'</span><button class="g" data-unblock="'+b.id+'">'+T('Unblock')+'</button></div>').join(''):'');
+    const rn=d.querySelector('#chatRen');if(rn)rn.onclick=()=>{C.naming=true;C.go('world');};
     d.querySelector('#chatAdd').onclick=async()=>{const v=(d.querySelector('#chatCode').value||'').trim().toUpperCase();if(!v)return;const j=await rpc('qc_chat_friend',{p_code:v});
       toast(j&&j.ok?(j.friends?T('You are friends now!'):T('Friend request sent.')):T(WHY[j&&j.why]||'Could not reach the server. Try again soon.'),3);await C.loadMe();draw();};
     d.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{await rpc('qc_chat_friend_answer',{p_user:b.dataset.ok,p_ok:true});await C.loadMe();draw();});
@@ -126,6 +138,7 @@ const CHAT=(function(){const q=location.search+location.hash;
   C.send=async(body,kind)=>{if(!signed())return toast(T(WHY.signin),3);const j=await rpc('qc_chat_send',{p_ch:C.ch,p_kind:kind,p_body:body});
     if(j&&j.ok){C.quick=false;drawQuick();await C.pull(C.ch);draw();return true;}
     let msg=T(WHY[j&&j.why]||'Could not reach the server. Try again soon.');if(j&&j.until)msg+=(j.why==='muted'?' ':' '+T('Chat paused until')+' ')+new Date(j.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    if(j&&j.why==='nick'){await C.loadMe();if(C.me)C.me.nick=null;draw();}
     toast(msg,4);if(j&&j.until){await C.loadMe();draw();}return false;};
   C.sendText=async()=>{const i=document.getElementById('chatTxt');if(!i)return;const v=i.value.trim();if(!v)return;
     /* the same contact check the server does, so nobody waits for a refusal (the server still decides) */

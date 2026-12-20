@@ -281,7 +281,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 28625-28699 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 28700-28742 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 28743-28768 | 4 |  |
-| 188-i18n-more.js | 28769-28770 | 123 | embedded data, do not open |
+| 188-i18n-more.js | 28769-28770 | 124 | embedded data, do not open |
 | 188-map2.js | 28771-28975 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 28976-29002 | 3 |  |
 | 188-theme-intro.js | 29003-29049 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -328,14 +328,14 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-login-tip.js | 34530-34559 | 3 | KEY, ov, close, eligible, calm |
 | 188-treesee.js | 34560-34571 | 0 |  |
 | 188-vip.js | 34572-34635 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
-| 188-chat.js | 34636-34778 | 19 | CHAT_LIVE, CHAT |
-| 188-perfhud.js | 34779-34799 | 2 | PERF |
-| 188-perf2.js | 34800-34894 | 8 | PERF2, TREELOD_LIVE |
-| 188-beta.js | 34895-34924 | 1 |  |
-| 188-jobquests.js | 34925-35088 | 19 | JOBQ_PLAYERS, JOBQ |
-| 188-questxp.js | 35089-35111 | 1 |  |
-| 188-feedback.js | 35112-35145 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 35146-35344 | 25 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35345-35421 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35422-35475 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35476-35488 | 2 | SHOT |
+| 188-chat.js | 34636-34791 | 21 | CHAT_LIVE, CHAT |
+| 188-perfhud.js | 34792-34812 | 2 | PERF |
+| 188-perf2.js | 34813-34907 | 8 | PERF2, TREELOD_LIVE |
+| 188-beta.js | 34908-34937 | 1 |  |
+| 188-jobquests.js | 34938-35101 | 19 | JOBQ_PLAYERS, JOBQ |
+| 188-questxp.js | 35102-35124 | 1 |  |
+| 188-feedback.js | 35125-35158 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 35159-35357 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35358-35434 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35435-35488 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35489-35501 | 2 | SHOT |

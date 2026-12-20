@@ -4303,5 +4303,18 @@
 "🌅 Good morning!",
 "🌙 Good night!",
 "🤝 Want to be friends?",
-"⏱️ Back soon!"
+"⏱️ Back soon!",
+"Pick a chat name first.",
+"Names are 3 to 16 letters.",
+"That name can’t be used. Try another one.",
+"Someone already has that name.",
+"You can change your chat name once a day.",
+"Pick a name for chat. Everyone on World chat will see it.",
+"Change your chat name",
+"Don’t use your real name. 3 to 16 letters.",
+"e.g. Sunny Quokka",
+"Save",
+"Chat name saved.",
+"Chat name",
+"Change"
 ]
