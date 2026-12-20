@@ -24,7 +24,7 @@ insert into public.qc_battle_maps (map, lv_min, lv_max, elite_max) values
   ('tgorge', 18, 26, 30), ('tlow', 1, 5, 7), ('sjar', 12, 18, 22), ('bsalt', 3, 8, 10),
   ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 42, 48)
 on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_max, elite_max = excluded.elite_max;
-update public.qc_battle_maps set released = true where map = 'tgorge';
+update public.qc_battle_maps set released = true where map in ('tgorge','tlow','sjar','outpost');
 
 -- one row per monster species the server accepts. kind: normal | elite | boss.
 -- card_rarity: common | medium | rare (normal species with a card) or 'boss' (flat 0.5%, no pity).
