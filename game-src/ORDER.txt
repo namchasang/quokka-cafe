@@ -334,4 +334,5 @@
 188-cards.js
 188-zz-collide-perf.js
 188-hudfit.js
+188-slimstat-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
