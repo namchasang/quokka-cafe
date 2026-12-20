@@ -839,7 +839,8 @@ FERN.authorize=async function(user,gm){
     S.fern=S.fern||{};
     if(!allowed){say1('Juniper','Tonics are for guild adventurers, love. Come back once Moss has signed you up.');return;}
     if(!S.fern.juniper){S.fern.juniper=1;try{save();}catch(e){}say([{who:'Juniper',text:'Ah, a new face! I’m Juniper. Red bottles mend scrapes, blue ones put the spring back in your step.'},
-      {who:'Juniper',text:'Put them on your hotbar before a hunt. You’ll thank me when a boss starts throwing circles about.'}]);return;}
+      {who:'Juniper',text:'Put them on your hotbar before a hunt. You’ll thank me when a boss starts throwing circles about.'},
+      {who:'Juniper',text:'And if your paws are busy dodging, you’ll drink one by yourself when your health runs low. Set when in the Battle Journal, under Auto Combat.'}]);return;}
     const opts=TONICS.map(([k,n,note,c])=>({id:'tn'+k,name:n,note:note+' · you have '+tonicHave(k),lock:null,fare:c,btn:'Buy',ride:()=>{if(buyTonic(k))setTimeout(()=>{if(!overlay)tonics();},60);}}));
     openTravel('🧪 Juniper’s tonics','Coins only · tonics go to your battle bag and hotbar',opts,'Buy one at a time');
     opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}

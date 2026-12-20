@@ -2437,7 +2437,8 @@ function monThumb(id){
    <div class="card">Available skills<p>Tap to add or remove a skill from automatic use.</p><div class="row">${ids.map(n=>`<button class="node ${s.enabled[n]?'picked':''}" data-use="${n}">${icon(n)}${specs[n][6]}<small>${s.enabled[n]?'✓ Auto':'Manual'}</small></button>`).join('')}</div></div>
    <div class="card"><div class="line">Priority <small>${s.skills?s.enabled.some(Boolean)?'First ready skill wins':'Select a skill above':'Auto Skill is off'}</small></div><p>${swap<0?'Tap two slots to swap priority. Dimmed skills are skipped.':'Choose another priority to swap with '+(swap+1)+'.'}</p>${slots(s.order,'priority')}</div>
    <div class="card line"><label>Honey Latte · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>
-   <div class="card line"><label>Auto tonic · HP ≤ <select id="tonicLimit">${[0,25,35,50].map(v=>`<option value="${v}" ${(data.autoTonic??35)===v?'selected':''}>${v?v+'%':'Off'}</option>`).join('')}</select></label><small>❤️ ${data.tonics?.health||0} · ⚡ ${data.tonics?.stamina||0} left</small></div>`
+   <div class="card line"><label>Auto tonic · HP ≤ <select id="tonicLimit">${[0,25,35,50].map(v=>`<option value="${v}" ${(data.autoTonic??35)===v?'selected':''}>${v?v+'%':'Off'}</option>`).join('')}</select></label><small>❤️ ${data.tonics?.health||0} · ⚡ ${data.tonics?.stamina||0} left</small></div>
+   <p>Buy tonics from Juniper at the Adventurer Pub in Fern Falls. You also find one every 3 kills.</p>`
   }
  }
 
@@ -2685,6 +2686,7 @@ function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is s
    Stamina Tonic below 15 stamina; one drink every 4 s; not in the Lv 1 trial or practice. Uses the same tonics as the hotbar. */
 let tonicAt=-9;
 function autoTonic(){
+ if(!data.tonicTip&&!trial&&!practice&&!world.viewOnly&&!world.journalOnly&&hp>0&&hp<max()*.5){data.tonicTip=1;save();try{world.toast('💡 Tip: tonics heal you in a fight. Juniper sells them at the Adventurer Pub, and Kip drinks one by himself at low HP (Battle Journal › Auto Combat).',6)}catch(e){}}
  const lim=data.autoTonic??35;if(!lim||trial||practice||world.viewOnly||world.journalOnly||ended||!(hp>0)||time-tonicAt<4)return;
  data.tonics??={health:2,stamina:2};
  if(hp<=max()*lim/100&&data.tonics.health>0){tonicAt=time;hbTonic('health');popup(p,'Auto tonic ❤️','#ffb3c1');try{hbPaint()}catch(e){}}
