@@ -10,7 +10,7 @@
 // koala, Quill (echidna) a recoloured possum; the Anime Character Engine has no wombat or echidna yet.
 // Maps: Brick Outpost, Jarrah Forest and Mill Lake are in the battle line's open maps (part 039 BZ_FIRST) and this part opens the Outpost gate (EDGES.open).
 // Players see the quests only with GM accounts or ?jobq until Paul says 'ขึ้นเกมได้' (JOBQ_PLAYERS). ?nojobq = off. QA: __JOBQ.
-var JOBQ_PLAYERS=false;/* set true after Paul's go-ahead */
+var JOBQ_PLAYERS=true;/* Paul, 20 Dec 2026: 'เควสปลดอาชีพ (jobq) เปิดตลอดไปสำหรับทุกคน' */
 const JOBQ={on:!/[?&#]nojobq\b/.test(location.search+location.hash)&&typeof SIDEQ!=='undefined'&&typeof ANIME_CHARS!=='undefined'&&typeof EDGES!=='undefined'};
 window.__JOBQ=JOBQ;
 if(JOBQ.on)(()=>{try{

@@ -31142,13 +31142,20 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     if(dC){const a=Math.atan2(player.x-DUSTY[0],player.z-DUSTY[1]);dC.root.rotation.y=a;dC.update(.05,0);}
     /* step 1: arriving at the roadhouse */
     if(QSTEP()===1&&zoneOf(player.x)==='rcoast'&&!transit&&!dlgOpen()){const M=RT.maps.rcoast;if(M&&M.rh&&Math.hypot(player.x-M.C.CX-M.rh[0],player.z-M.rh[1])<6)qAdv([{who:'Kip',text:'The Coastline Roadhouse! A pie, a full tank and a cold iced coffee. Proper road trip stuff.'},{who:'Roadhouse cook',text:'Heading north, love? Lancelin’s just up the road. Have a go on the big dune if you’ve never done it, it’s a hoot.'}],'lan2');}}catch(e){}},50);
+  /* Paul, 20 Dec 2026: no phone call / popup when the car arrives; 'First Road Trip' starts only when Kip walks up and talks to Dusty */
+  function firstTrip(id){S.rt=S.rt||{};['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));
+    try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
+    cAdv([{who:'Dusty',text:'Kip! Word is you’ve got your own wheels now. Congratulations, mate!'},
+      {who:'Dusty',text:'A new car needs a proper first road trip. Take the Coast Road north from the forecourt, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
+      {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);}
   function dusty(){const st=QSTEP();
+    {const id=CSTEP()===0&&ownedCar();if(id){firstTrip(id);return;}}
     if(st===0){if(!qOpen()){say([{who:'Dusty',text:'G’day! Dusty, Coast Road Car Hire. Get that café of yours running on its own first, mate, then come see me about a road trip.'}]);return;}
       qAdv([{who:'Dusty',text:'G’day, Kip! Dusty, Coast Road Car Hire. You look like a quokka who needs a road trip.'},{who:'Dusty',text:'I’ve got a little red car with a surfboard on the roof. Free for you. Drive her north: roadhouse first, then Lancelin, then the Pinnacles.'},
         {who:'Dusty',text:'Want a different car? Tap “Choose your car” here or by the car any time. Got your own in the Garage? Pick “Drive this one” and you’ll take that instead.'}],'rcoast');return;}
     if(st<RQ.steps.length){say([{who:'Dusty',text:['','The road starts at the arrow on the right of the forecourt. Stop at the Coastline Roadhouse on the way, best pies on the coast.','Lancelin’s next. Hire a sandboard and ride the big white dune.','Last stop, the Pinnacles. Snap a photo of one of the named spires for me!'][st]}]);return;}
     say([{who:'Dusty',text:['Back in one piece! The car’s yours whenever you want her.','Fancy another run up the coast? The road’s always open.','Cervantes is just past the Pinnacles if you’re hungry for crayfish.'][RD()%3]}]);}
-  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='r2fre'){const st=QSTEP();T.push({x:DUSTY[0],z:DUSTY[1]+1.1,r:1.6,label:(st===0&&qOpen()?'❗ ':'💬 ')+'Talk to Dusty · car hire',act:dusty});}}catch(e){}return T;};}
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='r2fre'){const st=QSTEP();T.push({x:DUSTY[0],z:DUSTY[1]+1.1,r:1.6,label:((st===0&&qOpen())||(CSTEP()===0&&ownedCar())?'❗ ':'💬 ')+'Talk to Dusty · car hire',act:dusty});}}catch(e){}return T;};}
   /* quest arrows: through the road gates towards the step's map */
   {const _tg=sqTarget;sqTarget=function(id){if(id!==QID)return _tg.apply(this,arguments);const st=RQ.steps[QSTEP()];if(!st)return null;const z=zoneOf(player.x);
     if(z===st.zone){let P=null;try{if(st.zone==='r2fre')P=DUSTY;else if(st.zone==='rcoast'){const M=RT.maps.rcoast;P=[M.C.CX+M.rh[0],M.rh[1]];}else if(st.zone==='lan2'){const M=RT.maps.lan2;P=[M.C.CX+M.sbt[0],M.sbt[1]];}else{const M=RT.maps.pin2;P=[M.C.CX+M.named[0],M.named[1]+2];}}catch(e){}return P?{x:P[0],z:P[1],label:st.l}:null;}
@@ -31173,11 +31180,6 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
   let inCar=false,lastZc=null;
   setInterval(()=>{try{if(!running||transit)return;const z=zoneOf(player.x);
     if(RT.ids.includes(z))inCar=!!(CAR.on||(player.bike&&garCar()));
-    if(CSTEP()===0&&!overlay&&!dlgOpen()&&!VISIT){const id=ownedCar();if(id){S.rt=S.rt||{};
-      ['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
-      cAdv([{who:'📞 Dusty',text:'Kip! Dusty here, Coast Road Car Hire. Word is you’ve got your own wheels now. Congratulations, mate!'},
-        {who:'📞 Dusty',text:'A new car needs a proper first road trip. Come to Fremantle Station, take the Coast Road north, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
-        {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
     if(z!==lastZc){const was=lastZc;lastZc=z;const st=CSTEP();
       if(st===1&&z==='rcoast'&&was==='r2fre')cAdv([{who:'Kip',text:'Open road, sea on the left, my own car. This is the life!'}]);
       else if(st===2&&z==='pin2'&&inCar)cAdv([{who:'Kip',text:'The Pinnacles! Thousands of stone spires in the yellow sand. Cervantes is just up the road.'}]);
@@ -34908,35 +34910,41 @@ const TREELOD_LIVE=true; /* live 20 Dec 2026 (Paul: 'ขึ้นเกมได
  this.set(true,{cam:cw,s0:d+22*f,s1:d+75*f,h0:d+16*f,h1:d+55*f,share:f<1?(f<.6?.72:.64):undefined,hshare:f<1?(f<.6?.85:.78):undefined});}catch(e){}};
  (function lp(){try{window.__TREELOD.tick()}catch(e){}setTimeout(lp,500)})();
  if(on)window.__TREELOD.set(true);})();
-/* Close beta (Paul, 20 Dec 2026: รายชื่ออีเมลใน Supabase; แจก gem, รถ, ชุดบ้าน the shed, beta badge, เงิน). Server list qc_beta
-   (supabase/qc_beta.sql, RPCs qc_is_beta / qc_beta_claim). A signed-in tester gets the Beta Tester Pack once: the server adds gems + owned
-   cars + house sets; this part adds 5,000 coins and the Deco Kit piece 'betabadge' once per save (S.betaGift). window.__BETA.on = tester
-   (opens beta-only features such as the job quests). ?nobeta = off. QA: __BETA.check(). */
+/* Beta window (Paul, 20 Dec 2026). Server: supabase/qc_beta.sql + qc_beta2.sql. Config row qc_beta_cfg (mode off/list/all + dates) is set from the
+   GM Console (gm.html). RPC qc_beta_claim(): in mode 'all' every signed-in player between the dates gets 300 gems once per account; emails in
+   qc_beta also get the cars and Kip's home styles (full pack). This part, once per save (S.betaGift), adds 5,000 coins, a camper van (like the
+   Garage's coin van) and the Deco Kit piece 'betabadge'. After the window closes, new players get nothing more; what they got stays.
+   window.__BETA.on = tester (qc_is_beta: list or GM), kept for beta-only features. ?nobeta = off. QA: __BETA.check(). */
 (function(){
-  const COINS=5000;let on=false,busy=false,lastTry=0;
-  const B=window.__BETA={get on(){return on;},check:()=>run(true),COINS};
-  function pack(first){
+  const COINS=5000;let on=false,busy=false,lastTry=0,done=false;
+  const B=window.__BETA={get on(){return on;},get done(){return done;},check:()=>run(true),COINS};
+  function pack(j){
     S.betaGift=S.betaGift||0;
     if(S.betaGift)return false;
     S.betaGift=1;S.coins=(S.coins||0)+COINS;
     S.cafeOwn=S.cafeOwn||{};S.cafeOwn.betabadge=1;S.cafeInv=S.cafeInv||{};S.cafeInv.betabadge=(S.cafeInv.betabadge||0)+1;
-    try{toast('\uD83C\uDF81 Beta Tester Pack: +'+COINS+' coins, Beta badge, 300 gems, cars and Kip\u2019s home styles',6);}catch(e){}
+    let van=false;
+    try{const own=window.GAR&&GAR.ownsVan?GAR.ownsVan():!!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));
+      if(!own){S.garage=S.garage||{};S.garage.van=1;S.cars=S.cars||{retro:1};S.cars.camper=1;S.camper=S.camper||{at:'fre'};van=true;}}catch(e){}
+    try{toast('\uD83C\uDF81 Beta Tester Pack: +300 gems, +'+COINS+' coins'+(van?', a camper van':'')+', Beta badge'+(j&&j.listed?', cars and Kip\u2019s home styles':''),7);}catch(e){}
     try{save&&save();}catch(e){}
     return true;}
   async function run(force){
-    if(busy||!running||/[?&#]nobeta\b/.test(location.search+location.hash))return;
+    if(busy||(done&&!force)||!running||/[?&#]nobeta\b/.test(location.search+location.hash))return;
     if(typeof AUTH==='undefined'||!AUTH.s||!AUTH.user)return;
     const now=Date.now();if(!force&&now-lastTry<60000)return;lastTry=now;busy=true;
     try{
-      on=(await acRpc('qc_is_beta'))===true;
-      if(on){
-        const j=await acRpc('qc_beta_claim');
-        if(j&&j.ok){
-          if(j.first)try{await authRefreshMe();}catch(e){}
-          if(!S.betaGift)pack(j.first);}}
-    }catch(e){}
+      const j=await acRpc('qc_beta_claim');
+      if(j&&j.ok){
+        done=true;
+        if(j.first||j.full_first)try{await authRefreshMe();}catch(e){}
+        if(!S.betaGift)pack(j);
+        try{on=(await acRpc('qc_is_beta'))===true;}catch(e){}}
+      else if(j&&j.reason==='closed'){done=true;
+        try{on=(await acRpc('qc_is_beta'))===true;}catch(e){}}}
+    catch(e){}
     busy=false;}
-  setInterval(()=>{try{if(!on)run(false);}catch(e){}},5000);
+  setInterval(()=>{try{run(false);}catch(e){}},5000);
 })();
 // ---------- Job unlock quests (Paul, 20 Dec 2026: 'ทำเควสเปิดอีก 3 อาชีพ' -> 'ทำบท quest มาได้เลย เปิดทุก map ที่เกี่ยวข้องในเควสให้เข้าได้เลย') ----------
 // Design: claude/quokka-cafe-adventurer-main-story-lv50.md section 1. Kip starts as Brewmaster; each of the other three jobs is unlocked by one
@@ -34950,7 +34958,7 @@ const TREELOD_LIVE=true; /* live 20 Dec 2026 (Paul: 'ขึ้นเกมได
 // koala, Quill (echidna) a recoloured possum; the Anime Character Engine has no wombat or echidna yet.
 // Maps: Brick Outpost, Jarrah Forest and Mill Lake are in the battle line's open maps (part 039 BZ_FIRST) and this part opens the Outpost gate (EDGES.open).
 // Players see the quests only with GM accounts or ?jobq until Paul says 'ขึ้นเกมได้' (JOBQ_PLAYERS). ?nojobq = off. QA: __JOBQ.
-var JOBQ_PLAYERS=false;/* set true after Paul's go-ahead */
+var JOBQ_PLAYERS=true;/* Paul, 20 Dec 2026: 'เควสปลดอาชีพ (jobq) เปิดตลอดไปสำหรับทุกคน' */
 const JOBQ={on:!/[?&#]nojobq\b/.test(location.search+location.hash)&&typeof SIDEQ!=='undefined'&&typeof ANIME_CHARS!=='undefined'&&typeof EDGES!=='undefined'};
 window.__JOBQ=JOBQ;
 if(JOBQ.on)(()=>{try{

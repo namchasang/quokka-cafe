@@ -295,13 +295,20 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
     if(dC){const a=Math.atan2(player.x-DUSTY[0],player.z-DUSTY[1]);dC.root.rotation.y=a;dC.update(.05,0);}
     /* step 1: arriving at the roadhouse */
     if(QSTEP()===1&&zoneOf(player.x)==='rcoast'&&!transit&&!dlgOpen()){const M=RT.maps.rcoast;if(M&&M.rh&&Math.hypot(player.x-M.C.CX-M.rh[0],player.z-M.rh[1])<6)qAdv([{who:'Kip',text:'The Coastline Roadhouse! A pie, a full tank and a cold iced coffee. Proper road trip stuff.'},{who:'Roadhouse cook',text:'Heading north, love? Lancelin’s just up the road. Have a go on the big dune if you’ve never done it, it’s a hoot.'}],'lan2');}}catch(e){}},50);
+  /* Paul, 20 Dec 2026: no phone call / popup when the car arrives; 'First Road Trip' starts only when Kip walks up and talks to Dusty */
+  function firstTrip(id){S.rt=S.rt||{};['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));
+    try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
+    cAdv([{who:'Dusty',text:'Kip! Word is you’ve got your own wheels now. Congratulations, mate!'},
+      {who:'Dusty',text:'A new car needs a proper first road trip. Take the Coast Road north from the forecourt, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
+      {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);}
   function dusty(){const st=QSTEP();
+    {const id=CSTEP()===0&&ownedCar();if(id){firstTrip(id);return;}}
     if(st===0){if(!qOpen()){say([{who:'Dusty',text:'G’day! Dusty, Coast Road Car Hire. Get that café of yours running on its own first, mate, then come see me about a road trip.'}]);return;}
       qAdv([{who:'Dusty',text:'G’day, Kip! Dusty, Coast Road Car Hire. You look like a quokka who needs a road trip.'},{who:'Dusty',text:'I’ve got a little red car with a surfboard on the roof. Free for you. Drive her north: roadhouse first, then Lancelin, then the Pinnacles.'},
         {who:'Dusty',text:'Want a different car? Tap “Choose your car” here or by the car any time. Got your own in the Garage? Pick “Drive this one” and you’ll take that instead.'}],'rcoast');return;}
     if(st<RQ.steps.length){say([{who:'Dusty',text:['','The road starts at the arrow on the right of the forecourt. Stop at the Coastline Roadhouse on the way, best pies on the coast.','Lancelin’s next. Hire a sandboard and ride the big white dune.','Last stop, the Pinnacles. Snap a photo of one of the named spires for me!'][st]}]);return;}
     say([{who:'Dusty',text:['Back in one piece! The car’s yours whenever you want her.','Fancy another run up the coast? The road’s always open.','Cervantes is just past the Pinnacles if you’re hungry for crayfish.'][RD()%3]}]);}
-  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='r2fre'){const st=QSTEP();T.push({x:DUSTY[0],z:DUSTY[1]+1.1,r:1.6,label:(st===0&&qOpen()?'❗ ':'💬 ')+'Talk to Dusty · car hire',act:dusty});}}catch(e){}return T;};}
+  {const _b3=buildTargets;buildTargets=function(){const T=_b3.apply(this,arguments);try{if(zoneOf(player.x)==='r2fre'){const st=QSTEP();T.push({x:DUSTY[0],z:DUSTY[1]+1.1,r:1.6,label:((st===0&&qOpen())||(CSTEP()===0&&ownedCar())?'❗ ':'💬 ')+'Talk to Dusty · car hire',act:dusty});}}catch(e){}return T;};}
   /* quest arrows: through the road gates towards the step's map */
   {const _tg=sqTarget;sqTarget=function(id){if(id!==QID)return _tg.apply(this,arguments);const st=RQ.steps[QSTEP()];if(!st)return null;const z=zoneOf(player.x);
     if(z===st.zone){let P=null;try{if(st.zone==='r2fre')P=DUSTY;else if(st.zone==='rcoast'){const M=RT.maps.rcoast;P=[M.C.CX+M.rh[0],M.rh[1]];}else if(st.zone==='lan2'){const M=RT.maps.lan2;P=[M.C.CX+M.sbt[0],M.sbt[1]];}else{const M=RT.maps.pin2;P=[M.C.CX+M.named[0],M.named[1]+2];}}catch(e){}return P?{x:P[0],z:P[1],label:st.l}:null;}
@@ -326,11 +333,6 @@ if(typeof EDGES!=='undefined'&&EDGES.on&&typeof EDGEMAP!=='undefined'&&EDGEMAP.m
   let inCar=false,lastZc=null;
   setInterval(()=>{try{if(!running||transit)return;const z=zoneOf(player.x);
     if(RT.ids.includes(z))inCar=!!(CAR.on||(player.bike&&garCar()));
-    if(CSTEP()===0&&!overlay&&!dlgOpen()&&!VISIT){const id=ownedCar();if(id){S.rt=S.rt||{};
-      ['rcoast','lan2','pin2'].forEach(k=>EDGES.open(k));try{if(!(S.garage&&S.garage.car)){S.garage=S.garage||{};S.garage.car=id;}}catch(e){}
-      cAdv([{who:'📞 Dusty',text:'Kip! Dusty here, Coast Road Car Hire. Word is you’ve got your own wheels now. Congratulations, mate!'},
-        {who:'📞 Dusty',text:'A new car needs a proper first road trip. Come to Fremantle Station, take the Coast Road north, through Lancelin and the Pinnacles, all the way to Cervantes. Nok will feed you when you get there.'},
-        {who:'Dusty',text:'Your car is picked in the Garage (Drive this one); ride with V or the Ride button once you’re off Rottnest.'}]);return;}}
     if(z!==lastZc){const was=lastZc;lastZc=z;const st=CSTEP();
       if(st===1&&z==='rcoast'&&was==='r2fre')cAdv([{who:'Kip',text:'Open road, sea on the left, my own car. This is the life!'}]);
       else if(st===2&&z==='pin2'&&inCar)cAdv([{who:'Kip',text:'The Pinnacles! Thousands of stone spires in the yellow sand. Cervantes is just up the road.'}]);

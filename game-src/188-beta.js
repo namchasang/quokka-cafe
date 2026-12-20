@@ -1,30 +1,36 @@
-/* Close beta (Paul, 20 Dec 2026: รายชื่ออีเมลใน Supabase; แจก gem, รถ, ชุดบ้าน the shed, beta badge, เงิน). Server list qc_beta
-   (supabase/qc_beta.sql, RPCs qc_is_beta / qc_beta_claim). A signed-in tester gets the Beta Tester Pack once: the server adds gems + owned
-   cars + house sets; this part adds 5,000 coins and the Deco Kit piece 'betabadge' once per save (S.betaGift). window.__BETA.on = tester
-   (opens beta-only features such as the job quests). ?nobeta = off. QA: __BETA.check(). */
+/* Beta window (Paul, 20 Dec 2026). Server: supabase/qc_beta.sql + qc_beta2.sql. Config row qc_beta_cfg (mode off/list/all + dates) is set from the
+   GM Console (gm.html). RPC qc_beta_claim(): in mode 'all' every signed-in player between the dates gets 300 gems once per account; emails in
+   qc_beta also get the cars and Kip's home styles (full pack). This part, once per save (S.betaGift), adds 5,000 coins, a camper van (like the
+   Garage's coin van) and the Deco Kit piece 'betabadge'. After the window closes, new players get nothing more; what they got stays.
+   window.__BETA.on = tester (qc_is_beta: list or GM), kept for beta-only features. ?nobeta = off. QA: __BETA.check(). */
 (function(){
-  const COINS=5000;let on=false,busy=false,lastTry=0;
-  const B=window.__BETA={get on(){return on;},check:()=>run(true),COINS};
-  function pack(first){
+  const COINS=5000;let on=false,busy=false,lastTry=0,done=false;
+  const B=window.__BETA={get on(){return on;},get done(){return done;},check:()=>run(true),COINS};
+  function pack(j){
     S.betaGift=S.betaGift||0;
     if(S.betaGift)return false;
     S.betaGift=1;S.coins=(S.coins||0)+COINS;
     S.cafeOwn=S.cafeOwn||{};S.cafeOwn.betabadge=1;S.cafeInv=S.cafeInv||{};S.cafeInv.betabadge=(S.cafeInv.betabadge||0)+1;
-    try{toast('\uD83C\uDF81 Beta Tester Pack: +'+COINS+' coins, Beta badge, 300 gems, cars and Kip\u2019s home styles',6);}catch(e){}
+    let van=false;
+    try{const own=window.GAR&&GAR.ownsVan?GAR.ownsVan():!!((S.cars&&S.cars.camper)||(S.garage&&S.garage.van));
+      if(!own){S.garage=S.garage||{};S.garage.van=1;S.cars=S.cars||{retro:1};S.cars.camper=1;S.camper=S.camper||{at:'fre'};van=true;}}catch(e){}
+    try{toast('\uD83C\uDF81 Beta Tester Pack: +300 gems, +'+COINS+' coins'+(van?', a camper van':'')+', Beta badge'+(j&&j.listed?', cars and Kip\u2019s home styles':''),7);}catch(e){}
     try{save&&save();}catch(e){}
     return true;}
   async function run(force){
-    if(busy||!running||/[?&#]nobeta\b/.test(location.search+location.hash))return;
+    if(busy||(done&&!force)||!running||/[?&#]nobeta\b/.test(location.search+location.hash))return;
     if(typeof AUTH==='undefined'||!AUTH.s||!AUTH.user)return;
     const now=Date.now();if(!force&&now-lastTry<60000)return;lastTry=now;busy=true;
     try{
-      on=(await acRpc('qc_is_beta'))===true;
-      if(on){
-        const j=await acRpc('qc_beta_claim');
-        if(j&&j.ok){
-          if(j.first)try{await authRefreshMe();}catch(e){}
-          if(!S.betaGift)pack(j.first);}}
-    }catch(e){}
+      const j=await acRpc('qc_beta_claim');
+      if(j&&j.ok){
+        done=true;
+        if(j.first||j.full_first)try{await authRefreshMe();}catch(e){}
+        if(!S.betaGift)pack(j);
+        try{on=(await acRpc('qc_is_beta'))===true;}catch(e){}}
+      else if(j&&j.reason==='closed'){done=true;
+        try{on=(await acRpc('qc_is_beta'))===true;}catch(e){}}}
+    catch(e){}
     busy=false;}
-  setInterval(()=>{try{if(!on)run(false);}catch(e){}},5000);
+  setInterval(()=>{try{run(false);}catch(e){}},5000);
 })();
