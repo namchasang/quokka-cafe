@@ -35045,7 +35045,7 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
    const ms=Array.isArray(o.material)?o.material:[o.material];
    ms.forEach(m=>{if(!m||GU.has(m))return;GU.add(m);if(m.isShaderMaterial)return;
     ['map','emissiveMap','alphaMap','normalMap','roughnessMap','aoMap','bumpMap'].forEach(k=>{const t=m[k];
-     if(t&&!GU.has(t)&&!t.isRenderTargetTexture&&!t.isCompressedTexture&&t.image&&t.image.width){GU.add(t);t.dispose();n++;}});});});
+     /* textures stay on the card (Paul, 20 Dec 2026: Brick Town ground turned white): engines redraw shared canvases for the next map, so a re-upload read another map's picture */void t;});});});
   return n;}
  PERF2.freeGpu=freeGpu;
  function step(){
