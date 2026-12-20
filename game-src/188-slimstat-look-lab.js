@@ -12,6 +12,10 @@ const SLIMSTAT_LIVE=false;
    +'padding:5px 7px!important;border-radius:10px!important;transform:translateX(-50%)!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important}'
    +'#h2battleStatus>div,#h2battleStatus small{display:none!important}'
    +'#h2battleStatus i{height:8px!important;margin:2px 0!important;background:rgba(0,0,0,.28)!important;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset!important}'
-   +'#h2battleStatus i:first-of-type{margin-top:0!important}#h2battleStatus i:last-of-type{margin-bottom:0!important}';
+   +'#h2battleStatus i:first-of-type{margin-top:0!important}#h2battleStatus i:last-of-type{margin-bottom:0!important}'
+   /* Paul, 20 Dec 2026: 'ข้างหน้าแถบมีอักษรบอกว่าคือค่าอะไร' */
+   +'#h2battleStatus i{position:relative!important;overflow:visible!important;margin-left:30px!important}#h2battleStatus i b{border-radius:6px}'
+   +'#h2battleStatus i:before{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;text-align:right;font:900 10px/1 system-ui;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}'
+   +'#h2battleStatus i.hp:before{content:"HP";color:#ffd0c8}#h2battleStatus i.sta:before{content:"STA";color:#c8ffe6}';
   document.head.appendChild(st);
 })();

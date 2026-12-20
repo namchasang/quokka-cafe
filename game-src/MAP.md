@@ -341,5 +341,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cards.js | 35487-35563 | 9 | CARDS_PLAYERS, CARDS |
 | 188-zz-collide-perf.js | 35564-35617 | 4 | COLP_LIVE |
 | 188-hudfit.js | 35618-35659 | 4 |  |
-| 188-slimstat-look-lab.js | 35660-35676 | 1 | SLIMSTAT_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35677-35689 | 2 | SHOT |
+| 188-slimstat-look-lab.js | 35660-35680 | 2 | SLIMSTAT_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35681-35693 | 2 | SHOT |
