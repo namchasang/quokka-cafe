@@ -530,7 +530,7 @@ let plainsEmus=0;
 const brickLooks={
  roo:['red-kangaroo',.445],
  scuttler:['sand-scuttler',.35],emu:['scrub-emu',.52],wombat:['bush-wombat',.46],goanna:['goanna-brute',.7],
- platycrab:['platycrab',1.15],thorny_strider:['spinifex-motion',.91],goanna_fiend:['goanna-fiend',1.26]
+ weaver:['weaver-fine',1],platycrab:['platycrab-fine',1.15],thorny_strider:['spinifex-motion',.91],goanna_fiend:['goanna-fiend-fine',1.26]
 };
 function brickGeometry(buf){
  const {doc,read}=parseGLB(buf);
@@ -547,14 +547,14 @@ function brickGeometry(buf){
 }
 // Spinifex Atlas V2: 24 fps, 49 samples including the closing pose.
 const spinHits={fan:20,sweep:26,web:27,rush:19};
-function spinRig(doc,read,nodes,model){
+function spinRig(doc,read,nodes,model,moves){
  const clips=new Map(doc.animations.map(clip=>[clip.name,clip.channels.map(ch=>{
   const obj=nodes[ch.target.node],key={translation:'position',rotation:'quaternion',scale:'scale'}[ch.target.path];
   const {array,n,count}=read(clip.samplers[ch.sampler].output);
   if(count!==49||!obj[key])throw Error('Invalid Spinifex track');
   return {obj,key,array,n,tmp:obj[key].clone()}
  })]));
- for(const name of ['Idle','Stride','Beak Fan','Stilt Stomp','Thorn Volley','Long-Leg Dash'])
+ for(const name of ['Idle','Stride',...Object.values(moves)])
   if(!clips.has(name))throw Error('Missing Spinifex clip '+name);
  return function sample(name,frame){
   const k=Math.min(47,Math.floor(frame)),t=frame-k;
@@ -563,7 +563,7 @@ function spinRig(doc,read,nodes,model){
    if(n===4)v.slerp(tmp,t);else v.lerp(tmp,t)
   }
   // World motion and contact distance are already handled by fallsMap.move.
-  if(name==='Long-Leg Dash')model.position.z=0
+  if(name===moves.rush)model.position.z=0
  }
 }
 function poseSpin(e,moving){
@@ -571,11 +571,11 @@ function poseSpin(e,moving){
  const wind=e.wind>0?1-e.wind/e.duration:0;
  if(e.flash>0)e.mat.emissive.setHex(0x99664a);
  else e.mat.emissive.setRGB(.1+wind*.42,.07+wind*.12,.046+wind*.035);
- const hit=spinHits[e.kind];
+ const hit=e.spinHits[e.kind];
  if(hit&&e.engaged&&(e.wind>0||e.rush>0||e.rest>0&&e.spinRest)){
   const release=e.kind==="rush"?hit+2:hit;
   const frame=e.wind>0?hit*wind:e.rush>0?hit+2*(1-e.rush/Math.max(.001,e.length)):release+(48-release)*Math.max(0,1-e.rest/e.spinRest);
-  e.spin(e.ob.moves[e.kind],Math.min(48,frame))
+  e.spin(e.spinMoves[e.kind],Math.min(48,frame))
  }else e.spin(moving?'Stride':'Idle',(time*24)%48)
 }
 function fitBrick({doc,shapes,read},e){
@@ -589,12 +589,19 @@ function fitBrick({doc,shapes,read},e){
  });
  doc.nodes.forEach((n,i)=>n.children?.forEach(j=>nodes[i].add(nodes[j])));
  const model=nodes[doc.scenes[doc.scene||0].nodes[0]];
+ if(e.royal||e.ob?.glb){
+  const id=e.royal?'weaver':e.ob.id;
+  const moves=e.royal?{fan:'Silk Fan',sweep:'Leg Sweep',web:'Silk Snare',rush:'Royal Rush'}:e.ob.moves;
+  const hits={weaver:{fan:25,sweep:22,web:29,rush:20},platycrab:{fan:23,sweep:30,web:29,rush:22},goanna_fiend:{fan:26,sweep:28,web:25,rush:22}};
+  e.spin=spinRig(doc,read,nodes,model,moves);
+  e.spinMoves=moves;e.spinHits=hits[id]||spinHits;
+  e.g.clear();e.g.add(model);e.g.position.set(0,0,0);e.g.rotation.set(0,0,0);
+  e.g.scale.setScalar(brickLooks[id][1]);e.brickModel=model;return
+ }
  const [head,back,...feet]=['Cheeks','Mantle','FrontL','FrontR',...(!e.roo&&['emu','thorny_strider'].includes(e.ob.id)?[]:['HindL','HindR'])].map(k=>model.getObjectByName(k));
  if(!head||!back||feet.some(x=>!x))throw Error('Brick model joints missing');
- const scale=brickLooks[e.roo?'roo':e.ob.id][1];
- if(e.ob.id==='thorny_strider'){
-  e.spin=spinRig(doc,read,nodes,model);e.g.scale.setScalar(scale)
- }else model.scale.setScalar(scale);
+ const scale=brickLooks[e.royal?'weaver':e.roo?'roo':e.ob.id][1];
+ model.scale.setScalar(scale);
  if(e.roo){
   e.name='Red Kangaroo';
   e.ob={...e.ob,name:e.name,moves:{rush:'Bounding Kick',fan:'Roo Roar'}};
@@ -604,8 +611,8 @@ function fitBrick({doc,shapes,read},e){
  e.g.clear();e.g.add(model);e.parts={head,back,eyes:new T.Group()};e.legs=feet;e.brickModel=model
 }
 function loadBrick(e,fallback){
- e.roo=world.z==='bflow'&&e.ob.id==='emu'&&plainsEmus++%2===0;
- const look=brickLooks[e.roo?'roo':e.ob.id];
+ e.roo=!e.royal&&world.z==='bflow'&&e.ob.id==='emu'&&plainsEmus++%2===0;
+ const look=brickLooks[e.royal?'weaver':e.roo?'roo':e.ob.id];
  if(!look){fallback?.();return}
  const [file]=look;
  if(!brickAssets.has(file))brickAssets.set(file,fetch(new URL('../../assets/monsters/'+file+'-v2.glb',import.meta.url),{signal})
@@ -658,7 +665,7 @@ function poseBoss(e,i,moving){
  if(clip!==m.cur){m.restart=true;playClip(T,m,clip,clip==='hit'?.3:clip==='run'?.5:0)}
  const dt=Math.min(.1,Math.max(0,time-(e.mt||time)));e.mt=time;m.mixer.update(dt)
 }
-function creature(k){
+function creature(k,royal=k===3){
  const root=group(),g=group(0,0,0,root),parts={},legs=[];
  const mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:fernRamp,emissive:0x1a120c});
  for(const {node,geo} of guardianModels[k]){
@@ -673,7 +680,9 @@ function creature(k){
   parts.head.add(parts[key])
  }
  root.scale.setScalar([.58,.65,.50,1.06][k]);shadow(root);
- return {root,g,k,parts,legs,mat,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)}
+ const e={root,g,k,parts,legs,mat,p:root.position,el:tag(),warn:ring(0xff4732,.5,.01),edge:ring(0xfff2ab)};
+ if(royal){e.royal=true;loadBrick(e)}
+ return e
 }
 /* Paul, 19 Dec 2026: 'monster ยังยืนอยู่กับที่ ไม่เดินไปเดินมา': monsters that nobody has hit wander near their spawn point, resting between short walks. Bosses stay put. */
 function roamStep(e,dt){
@@ -844,7 +853,7 @@ function enemyStep(e,i,dt){
   else e.warn.scale.setScalar(e.radius*(1-e.wind/e.duration));
   if(e.wind>0)return;
   e.rest=boss?(phase===3?.67:1):1.44;e.wait=.24;
-  if(e.spin){e.spinRest=e.rest;e.spin(e.ob.moves[e.kind],spinHits[e.kind])}
+  if(e.spin){e.spinRest=e.rest;e.spin(e.spinMoves[e.kind],e.spinHits[e.kind])}
   if(['rush','dive'].includes(e.kind)){e.rush=Math.max(.001,e.length);return}
   clearPattern(e);
   if(e.kind==='fan'){
@@ -871,7 +880,7 @@ function enemyStep(e,i,dt){
 }
 
 function threadling(){
- const e=creature(3);e.parts.crown.visible=false;e.root.scale.setScalar(.48);
+ const e=creature(3,false);e.parts.crown.visible=false;e.root.scale.setScalar(.48);
  e.k=0;return e;
 }
 const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
