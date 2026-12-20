@@ -36236,6 +36236,14 @@ const SLIMSTAT_LIVE=true;
    +'#h2battleStatus>div strong{font:900 12px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}'
    +'#h2battleStatus i{grid-column:2}';
   document.head.appendChild(st);
+  /* Paul, 21 Dec 2026: 'ให้กรอบสถานะ kip ตรงกลางบนความสูงเท่ากรอบบอกวันเวลา': same top and height as the date/time pill (#h2time),
+     measured on screen (it may be scaled by smallpills / Forest wood), still centred left-right */
+  const fit=()=>{const t=document.getElementById('h2time'),b=document.getElementById('h2battleStatus');if(!t||!b)return;
+    const r=t.getBoundingClientRect();if(!r.height)return;const top=Math.round(r.top)+'px',h=Math.round(r.height)+'px';
+    if(b.style.getPropertyValue('top')!==top)b.style.setProperty('top',top,'important');
+    if(b.style.getPropertyValue('height')!==h){b.style.setProperty('height',h,'important');b.style.setProperty('box-sizing','border-box','important');
+      b.style.setProperty('padding-top','0','important');b.style.setProperty('padding-bottom','0','important');b.style.setProperty('align-content','center','important');}};
+  setInterval(fit,500);addEventListener('resize',fit);window.__SLIMSTAT.fit=fit;
 })();
 // ---------- See-through walk stick, Look Lab (Paul, 20 Dec 2026: 'วงกลมปุ่มควบคุมให้เปนโปร่งแสงเส้นจางๆ เพื่อบอกว่าให้กดจากจอมือถือตรงนี้') ----------
 // `?ghostpad` (remembered qc-ghostpad, `?noghostpad` clears), GHOSTPAD_LIVE=false, window.__GHOSTPAD: the HUD 2 walk stick (#movePad)

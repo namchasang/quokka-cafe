@@ -345,9 +345,9 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-raidboard-look-lab.js | 36056-36115 | 7 | RAIDB_LIVE, RAIDB |
 | 188-zz-collide-perf.js | 36116-36169 | 4 | COLP_LIVE |
 | 188-hudfit.js | 36170-36211 | 4 |  |
-| 188-slimstat-look-lab.js | 36212-36239 | 3 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 36240-36256 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 36257-36268 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 36269-36395 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 36396-36410 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36411-36423 | 2 | SHOT |
+| 188-slimstat-look-lab.js | 36212-36247 | 4 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 36248-36264 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 36265-36276 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 36277-36403 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36404-36418 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36419-36431 | 2 | SHOT |
