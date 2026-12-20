@@ -3,10 +3,10 @@
 // After Queen Weaver (Lv 26) the story follows the Frost Shards: every boss leaves something cold that points north.
 //   st_plains   Ch 6  Plains Hunt          Lv 32  Wildflower Plains  Banksia (honey stall)  10 plains monsters, 3 honey bait pots, Thorny-Strider
 //   st_digs     Ch 7  Diggings Danger      Lv 42  Old Diggings       Rusty (Miner's Hut)    12 monsters, 4 cold shafts, Goanna-Brute, Goanna-Fiend
-//   st_hero     Ch 8  Guild Hero           Lv 45  Adventurer Pub     Moss                   the boss keepsakes on the bar; Act 2 (Columbus) teased
+//   st_hero     Ch 8  Guild Hero           Lv 46  Adventurer Pub     Moss                   the boss keepsakes on the bar; Act 2 (Columbus) teased
 //   st_gale     Coast Wind on the Water    Lv 38  Leighton Beach     Breaker (surf club)    10 beach monsters, 3 gale feathers, Galecrest Ray (Lv 44)
 //   st_coral    Coast The Coral Crown      Lv 44  South Beach        Marina (diver)         12 beach monsters, 4 coral pieces, Coral Regent (Lv 50)
-// Chapter numbers and levels follow part 188-bwquest ADVLV (Paul, 20 Dec 2026: the last quest at Lv 45): Plains -> Diggings -> Guild Hero.
+// Chapter numbers and levels follow part 188-bwquest ADVLV (Paul, 20 Dec 2026: the last quest at Lv 46): Plains -> Diggings -> Guild Hero.
 // The two coast chapters are extra story for Lv 38-50: Wind on the Water opens at Lv 38, The Coral Crown after it.
 // Same machinery as part 188-jobquests (SIDEQ quests moved on only by this part; kills from the battle scene through __JOBQ.kill, which this
 // part wraps). Finishing a chapter pays coins and quest XP (part 188-questxp, server table qc_battle_quest_xp). Players see the chapters only
@@ -96,8 +96,8 @@ if(ADVS.on)(()=>{try{
       G(q.id,2,'Bring up pieces of frozen coral',4,()=>{const c=cx('fsouth');return[[c-14,-6],[c-18,-18],[c-10,-26],[c-22,4]];},'\u{1FAB8} Pick up frozen coral','Pale coral, cold enough to sting.'),
       K(q.id,3,'Defeat the Coral Regent',1,'regent'),
       T('Give Marina the crown point',()=>at('marina'))]});
-  def({id:'st_hero',ch:8,lv:45,zone:'fernpub',title:'Ch 8 · Guild Hero',giver:'Moss',coins:2000,keep:null,after:['st_digs'],final:true,
-    desc:'The keepsakes from the four great hunts, and every one of them points the same way. Take them to Moss at the Adventurer Pub. (Recommended Lv 45.)',
+  def({id:'st_hero',ch:8,lv:46,zone:'fernpub',title:'Ch 8 · Guild Hero',giver:'Moss',coins:2000,keep:null,after:['st_digs'],final:true,
+    desc:'The keepsakes from the four great hunts, and every one of them points the same way. Take them to Moss at the Adventurer Pub. (Recommended Lv 46.)',
     outro:'Moss lays the four keepsakes on the bar. Turned any way you like, they swing back to point north, at the mountains. Moss pours Kip a coffee, and for the first time this season it is not bitter. \u201CWhatever is waking up there, Guild Hero, it\u2019s the reason. The road north opens soon.\u201D',
     mk:q=>[T('Take the four keepsakes to Moss at the Adventurer Pub',()=>mossAt())]});
   function mossAt(){try{const T0=buildTargets0().find(t=>/Moss/.test(t.label||'')&&zone()==='fernpub');if(T0)return[T0.x,T0.z];}catch(e){}return null;}
