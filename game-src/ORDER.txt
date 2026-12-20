@@ -315,6 +315,7 @@
 188-vivid-look-lab.js
 188-filter-look-lab.js
 188-hudwood-look-lab.js
+188-guide2-look-lab.js
 188-ringwood-look-lab.js
 188-langbtn.js
 188-login-tip.js

@@ -322,6 +322,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-vivid-look-lab.js | 33788-33833 | 5 | VIVID_LIVE, VIVID |
 | 188-filter-look-lab.js | 33834-33856 | 2 | FILTER_LIVE, FILTER |
 | 188-hudwood-look-lab.js | 33857-33906 | 6 | HUDWOOD_PLAYERS |
+<<<<<<< Updated upstream
 | 188-ringwood-look-lab.js | 33907-33973 | 7 | RINGWOOD_LIVE |
 | 188-langbtn.js | 33974-33993 | 2 | LANGBTN_LIVE |
 | 188-login-tip.js | 33994-34023 | 3 | KEY, ov, close, eligible, calm |
@@ -333,3 +334,17 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-cards.js | 34307-34383 | 9 | CARDS_PLAYERS, CARDS |
 | 188-zz-collide-perf.js | 34384-34437 | 4 | COLP_LIVE |
 | 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34438-34450 | 2 | SHOT |
+=======
+| 188-guide2-look-lab.js | 33907-34045 | 23 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
+| 188-ringwood-look-lab.js | 34046-34112 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 34113-34132 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 34133-34162 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 34163-34174 | 0 |  |
+| 188-vip.js | 34175-34214 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-perfhud.js | 34215-34235 | 2 | PERF |
+| 188-perf2.js | 34236-34292 | 4 | PERF2 |
+| 188-jobquests.js | 34293-34436 | 17 | JOBQ_PLAYERS, JOBQ |
+| 188-cards.js | 34437-34513 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 34514-34567 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34568-34580 | 2 | SHOT |
+>>>>>>> Stashed changes
