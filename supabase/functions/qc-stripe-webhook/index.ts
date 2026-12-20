@@ -36,6 +36,12 @@ Deno.serve(async (req) => {
   const periodEnd = (x: any) => { const t = x?.lines?.data?.[0]?.period?.end ?? x?.current_period_end ?? x?.items?.data?.[0]?.current_period_end; return t ? new Date(t * 1000).toISOString() : null; };
   if (ev.type === 'invoice.paid') {
     if (!o.subscription && !o.parent?.subscription_details) return new Response('not a subscription invoice');
+    // A $0 invoice (the 1-day free trial) gives no gems: only the trial status and its end (Paul, 20 Dec 2026).
+    if (!(Number(o.amount_paid) > 0)) {
+      const { data, error } = await sb.rpc('qc_vip_status', { p_customer: o.customer, p_status: 'trialing', p_end: periodEnd(o) });
+      if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 });
+      return Response.json({ ok: true, trial: true });
+    }
     const { data, error } = await sb.rpc('qc_vip_paid', { p_ref: o.id, p_customer: o.customer, p_end: periodEnd(o) });
     if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 }); // Stripe retries
     return Response.json(data);
