@@ -4318,5 +4318,17 @@
 "Chat name",
 "Change",
 "Where to today? The cozy way home to your café, or the adventurer’s road?",
-"Hide HUD"
+"Hide HUD",
+"Defeat # monsters (#/#)",
+"Defeat # monsters near your level (#/#)",
+"Fight in # different hunting maps (#/#)",
+"Defeat # monsters within # minute (#/#)",
+"Visit the Adventurer Pub (#/#)",
+"Hunt # monsters at * (#/#)",
+"⚔️ Today’s hunts",
+"Guild board · Adventurer Pub",
+"Three hunting tasks every day for adventurers. Each pays # coins, and finishing all three pays a # coin bonus. New hunts every morning.",
+"Daily hunt done: * · +#",
+"All daily hunts done! Bonus +#",
+"⚔️ Today’s tasks are hunts from the guild board. See Quests → Daily."
 ]

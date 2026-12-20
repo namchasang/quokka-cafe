@@ -328,6 +328,7 @@
 188-beta.js
 188-gmconfig.js
 188-jobquests.js
+188-dailyhunt.js
 188-questxp.js
 188-feedback.js
 188-advstory.js
@@ -338,4 +339,5 @@
 188-ghostpad-look-lab.js
 188-smallpills-look-lab.js
 188-ambience-look-lab.js
+188-talk-dismount.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js

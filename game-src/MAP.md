@@ -282,7 +282,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 28723-28797 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 28798-28840 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 28841-28866 | 4 |  |
-| 188-i18n-more.js | 28867-28868 | 124 | embedded data, do not open |
+| 188-i18n-more.js | 28867-28868 | 126 | embedded data, do not open |
 | 188-map2.js | 28869-29073 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 29074-29100 | 3 |  |
 | 188-theme-intro.js | 29101-29147 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -335,14 +335,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-beta.js | 35011-35046 | 2 |  |
 | 188-gmconfig.js | 35047-35066 | 1 |  |
 | 188-jobquests.js | 35067-35230 | 19 | JOBQ_PLAYERS, JOBQ |
-| 188-questxp.js | 35231-35253 | 1 |  |
-| 188-feedback.js | 35254-35287 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 35288-35486 | 25 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35487-35563 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35564-35617 | 4 | COLP_LIVE |
-| 188-hudfit.js | 35618-35659 | 4 |  |
-| 188-slimstat-look-lab.js | 35660-35680 | 2 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 35681-35697 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 35698-35709 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 35710-35836 | 14 | AMBIENCE_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35837-35849 | 2 | SHOT |
+| 188-dailyhunt.js | 35231-35288 | 6 |  |
+| 188-questxp.js | 35289-35311 | 1 |  |
+| 188-feedback.js | 35312-35345 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 35346-35544 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35545-35621 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35622-35675 | 4 | COLP_LIVE |
+| 188-hudfit.js | 35676-35717 | 4 |  |
+| 188-slimstat-look-lab.js | 35718-35738 | 2 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 35739-35755 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 35756-35767 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 35768-35894 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 35895-35909 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35910-35922 | 2 | SHOT |

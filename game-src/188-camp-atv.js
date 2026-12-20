@@ -2,7 +2,7 @@
 // A red quad bike parked by Marlo's motorhome. "Ride the quad bike": Kip sits on it and rides 1.5 times his walking speed anywhere he can
 // walk (wades the creeks, climbs what he can climb); "Park the quad bike" leaves it where he stops. Leaving the camp parks it too.
 (()=>{if(typeof CAMPPARK==='undefined'||!CAMPPARK.on)return;
-  const Q={g:null,on:false,x:0,z:0,h:0,wheels:[],spin:0};window.__ATV=Q;
+  const Q={g:null,on:false,x:0,z:0,h:0,wheels:[],spin:0};window.__ATV=Q;Q.park=()=>park();
   function build(){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)}),red=L('#c8342c'),blk=L('#232428'),grey=L('#8a8d92'),seat=L('#2e2f36');
     const add=(geo,m,x,y,z,r)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(r)o.rotation.set(...r);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
     add(new THREE.BoxGeometry(.62,.22,1.25),red,0,.42,0);add(new THREE.BoxGeometry(.7,.12,.42),red,0,.56,.42);add(new THREE.BoxGeometry(.7,.12,.4),red,0,.56,-.46);/* fenders */
