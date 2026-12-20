@@ -4,7 +4,7 @@
 // opens the Raid Boss window: three raids from the design doc (claude/quokka-cafe-raid-dungeon.md, WO-9) with the level needed, whether
 // Kip has beaten that boss in the open, and rewarded runs left today (3 a real day). Nothing can be entered yet: each row says 'Coming soon'
 // until WO-9 sets window.__RAID.enter(id) (and canEnter), then the button goes live by itself. '📜 Quest board' keeps the old board.
-var RAIDB_LIVE=false;
+var RAIDB_LIVE=true;
 const RAIDB=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?&#]noraidboard\b/.test(q))localStorage.removeItem('qc-raidboard');else if(/[?&#]raidboard\b/.test(q))localStorage.setItem('qc-raidboard','1');dev=localStorage.getItem('qc-raidboard')==='1';}catch(e){}
   const R={dev,ROWS:[
     {id:'silkarena',n:'Silk Arena',boss:'Queen Weaver',sp:'weaver_spider',lv:30,ic:'🕸️',map:'Valley Bridge'},
