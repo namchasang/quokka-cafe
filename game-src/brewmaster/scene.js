@@ -1231,17 +1231,22 @@ resize();reset();
 
 function place(el,q,y){let a=q.clone();a.y+=y;a.add(origin).project(cam);el.style.visibility=Math.abs(a.x)>1.02||Math.abs(a.y)>1.05||Math.abs(a.z)>1?'hidden':'visible';el.style.left=(a.x+1)*50+'%';el.style.top=(1-a.y)*50+'%'}
 
+/* WO-8 step 6 (20 Dec 2026): write a HUD value only when it changed (a textContent write rebuilds the text node and dirties layout every frame) */
+const GV=new V();
+function hudTx(id,v){const el=$(id);v=String(v);if(el.__v!==v){el.__v=v;el.textContent=v}}
+function hudW(id,v){const el=$(id);if(el.__w!==v){el.__w=v;el.style.width=v}}
 function hud(dt){
 
-$('lv').textContent=data.lv;$('hp').textContent='♥ '+hp+'/'+max();$('life').style.width=hp/max()*100+'%';$('energy').style.width=energy+'%';$('exp').textContent='XP '+(data.lv===50?'MAX':data.xp+' / '+need())+'   ·   STA '+Math.floor(energy);$('xp').style.width=(data.lv===50?100:data.xp/need()*100)+'%';
+hudTx('lv',data.lv);hudTx('hp','♥ '+hp+'/'+max());hudW('life',hp/max()*100+'%');hudW('energy',energy+'%');hudTx('exp','XP '+(data.lv===50?'MAX':data.xp+' / '+need())+'   ·   STA '+Math.floor(energy));hudW('xp',(data.lv===50?100:data.xp/need()*100)+'%');
 
-$('goal').textContent=trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=26?'Defeat Queen Weaver':'Trail cleared';$('loot').textContent='Loot  × '+data.bag.reduce((a,b)=>a+b,0);
+hudTx('goal',trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=26?'Defeat Queen Weaver':'Trail cleared');hudTx('loot','Loot  × '+data.bag.reduce((a,b)=>a+b,0));
 
 buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
 // Keep labels clear of the minimap, native menu and the lower controls.
 const labels=[];
 for(const e of foes)if(e.hp>0){
+ if(p.distanceToSquared(e.p)>2025&&!e.engaged&&e.k!==3){if(e.el.style.visibility!=='hidden')e.el.style.visibility='hidden';continue}/* WO-8 step 6: no label work for monsters past 45 units */
  const a=e.p.clone();a.y-=.15;a.project(cam);
  const x=(a.x+1)*innerWidth/2,y=(1-a.y)*innerHeight/2;
  const mobile=innerHeight<=520||innerWidth<=850;
@@ -2704,9 +2709,13 @@ function frame(t){sampleFps(t);
   let attr=m.geometry.attributes.position,scale=m.scale.x;
   if(scale>.001){
    m.rotation.z=0;
+   /* WO-8 step 6: skip a mark that has not moved or changed size since its last ground fit, and reuse one vector (was a new Vector3 per vertex per frame) */
+   const gk=m.geometry.id+','+m.position.x+','+m.position.y+','+m.position.z+','+scale;
+   if(m.__gk===gk)continue;m.__gk=gk;
+   const gv=GV;
    for(let i=0;i<attr.count;i++){
-    let v=new V(m.position.x+attr.getX(i)*scale,0,m.position.z-attr.getY(i)*scale);
-    fallsMap.ground(v);attr.setZ(i,(v.y+.095-m.position.y)/scale)
+    gv.set(m.position.x+attr.getX(i)*scale,0,m.position.z-attr.getY(i)*scale);
+    fallsMap.ground(gv);attr.setZ(i,(gv.y+.095-m.position.y)/scale)
    }attr.needsUpdate=true
   }
  }
