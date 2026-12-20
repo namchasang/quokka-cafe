@@ -326,7 +326,8 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-treesee.js | 33816-33827 | 0 |  |
 | 188-vip.js | 33828-33867 | 4 | VIP_LIVE, VIP_LINK, VIP |
 | 188-perfhud.js | 33868-33888 | 2 | PERF |
-| 188-jobquests.js | 33889-34032 | 17 | JOBQ_PLAYERS, JOBQ |
-| 188-cards.js | 34033-34109 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 34110-34163 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34164-34176 | 2 | SHOT |
+| 188-perf2.js | 33889-33945 | 4 | PERF2 |
+| 188-jobquests.js | 33946-34089 | 17 | JOBQ_PLAYERS, JOBQ |
+| 188-cards.js | 34090-34166 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 34167-34220 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34221-34233 | 2 | SHOT |
