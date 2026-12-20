@@ -322,15 +322,15 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-vivid-look-lab.js | 34029-34074 | 5 | VIVID_LIVE, VIVID |
 | 188-filter-look-lab.js | 34075-34097 | 2 | FILTER_LIVE, FILTER |
 | 188-hudwood-look-lab.js | 34098-34147 | 6 | HUDWOOD_PLAYERS |
-| 188-guide2-look-lab.js | 34148-34286 | 23 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
-| 188-ringwood-look-lab.js | 34287-34353 | 7 | RINGWOOD_LIVE |
-| 188-langbtn.js | 34354-34373 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 34374-34403 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 34404-34415 | 0 |  |
-| 188-vip.js | 34416-34455 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-perfhud.js | 34456-34476 | 2 | PERF |
-| 188-perf2.js | 34477-34550 | 6 | PERF2, TREELOD_LIVE |
-| 188-jobquests.js | 34551-34694 | 17 | JOBQ_PLAYERS, JOBQ |
-| 188-cards.js | 34695-34771 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 34772-34825 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34826-34838 | 2 | SHOT |
+| 188-guide2-look-lab.js | 34148-34290 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
+| 188-ringwood-look-lab.js | 34291-34357 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 34358-34377 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 34378-34407 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 34408-34419 | 0 |  |
+| 188-vip.js | 34420-34459 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-perfhud.js | 34460-34480 | 2 | PERF |
+| 188-perf2.js | 34481-34554 | 6 | PERF2, TREELOD_LIVE |
+| 188-jobquests.js | 34555-34698 | 17 | JOBQ_PLAYERS, JOBQ |
+| 188-cards.js | 34699-34775 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 34776-34829 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34830-34842 | 2 | SHOT |
