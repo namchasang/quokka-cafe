@@ -423,3 +423,53 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     show(i);};
   HUD2.draw=draw;HUD2.wheel=wheel;window.__HUD2=HUD2;
 })();
+/* Battle maps (Paul, 20 Dec 2026: 'ถ้ามีปุ่ม action ขึ้นใน map ต่อสู้ ให้ย้ายปุ่ม action ไปอยู่ทางซ้ายของปุ่ม auto skill ให้ปุ่มขนาดเท่ากัน'):
+   while body.combatOnFoot the action button sits just left of the battle's Auto Skill button (#routine in #fieldBattle's shadow root),
+   the same size as it. Placed by measuring that button; falls back to the CSS spot above when it is not there. */
+(function actBesideAuto(){
+  const act=document.getElementById('act');let last='';
+  function step(){
+    try{
+      if(!document.body.classList.contains('combatOnFoot')){if(last){act.style.removeProperty('left');act.style.removeProperty('top');act.style.removeProperty('right');act.style.removeProperty('bottom');act.style.removeProperty('width');act.style.removeProperty('height');last='';}return;}
+      const h=document.getElementById('fieldBattle'),r=h&&h.shadowRoot&&h.shadowRoot.getElementById('routine');
+      if(!r||!r.offsetParent){return;}
+      const b=r.getBoundingClientRect();if(!b.width)return;
+      const s=Math.round(b.width),x=Math.round(b.left-s-8),y=Math.round(b.top+(b.height-s)/2),k=x+','+y+','+s;if(k===last)return;last=k;
+      act.style.setProperty('left',x+'px','important');act.style.setProperty('top',y+'px','important');
+      act.style.setProperty('right','auto','important');act.style.setProperty('bottom','auto','important');
+      act.style.setProperty('width',s+'px','important');act.style.setProperty('height',s+'px','important');
+    }catch(e){}
+  }
+  if(act)setInterval(step,300);
+})();
+/* Battle buttons skin (Paul, 20 Dec 2026: 'ปรับปุ่ม attack ให้ design สวยประมาณในภาพ', his mock-up: carved wood rings, crossed swords, cream
+   uppercase labels, square wood hotbar slots with a number tab). A <style> put into the battle's shadow root (#fieldBattle), so the battle
+   module's own file is untouched. Attack = the last #keys button; Auto Skill = #routine; hotbar = #hotbar. */
+(function battleSkin(){
+  const SW="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke-linecap="round" stroke-linejoin="round"><g><path d="M14 10l26 26" stroke="#3a2210" stroke-width="9"/><path d="M14 10l26 26" stroke="#e9eef2" stroke-width="5"/><path d="M14 10l26 26" stroke="#fff" stroke-width="1.6" opacity=".8"/><path d="M34 42l8-8" stroke="#3a2210" stroke-width="9"/><path d="M34 42l8-8" stroke="#d9a43c" stroke-width="5"/><path d="M42 42l8 8" stroke="#3a2210" stroke-width="8"/><path d="M42 42l8 8" stroke="#8a4f22" stroke-width="4"/></g><g transform="translate(64 0) scale(-1 1)"><path d="M14 10l26 26" stroke="#3a2210" stroke-width="9"/><path d="M14 10l26 26" stroke="#e9eef2" stroke-width="5"/><path d="M14 10l26 26" stroke="#fff" stroke-width="1.6" opacity=".8"/><path d="M34 42l8-8" stroke="#3a2210" stroke-width="9"/><path d="M34 42l8-8" stroke="#d9a43c" stroke-width="5"/><path d="M42 42l8 8" stroke="#3a2210" stroke-width="8"/><path d="M42 42l8 8" stroke="#8a4f22" stroke-width="4"/></g></g></svg>');
+  const WOOD='radial-gradient(circle at 50% 32%,#8a5a33 0,#6a4022 46%,#47290f 100%)';
+  const css=`
+.brewRoot #ui #keys button[aria-label^="Attack"]{background:${WOOD}!important;border:5px solid #d9a64a!important;color:#fff3d0!important;
+ box-shadow:0 0 0 3px #4a2a12,0 5px 0 #2c1809,0 8px 12px #0006,inset 0 0 0 3px #7a4a26,inset 0 -6px 12px #0005!important;
+ font:900 15px/1 'QCNum','Kanit',system-ui,sans-serif!important;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 2px 0 #2a1608,0 0 4px #2a1608!important;
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.brewRoot #ui #keys button[aria-label^="Attack"] em{font-size:0!important;display:block!important;width:46px!important;height:40px!important;background:url("${SW}") center/contain no-repeat!important;border:0!important;box-shadow:none!important;margin:0 0 2px}
+.brewRoot #ui #keys button[aria-label^="Attack"] em svg{display:none!important}
+.brewRoot #ui #keys button[aria-label^="Attack"] small{font:800 10px/1 'QCNum','Kanit',system-ui,sans-serif!important;color:#ffd58a!important;letter-spacing:.08em;margin-top:1px}
+.brewRoot #ui #keys button[aria-label^="Attack"]:after{display:none!important}
+.brewRoot #ui #keys button[aria-label="Attack · On"]{border-color:#ffd25a!important;box-shadow:0 0 0 3px #4a2a12,0 0 14px 4px #ffcf5a99,0 5px 0 #2c1809,inset 0 0 0 3px #7a4a26!important}
+.brewRoot #ui #keys button[aria-label="Attack · On"] small{color:#9cf08a!important}
+.brewRoot #ui #automation #routine{width:62px!important;height:62px!important;border-radius:50%!important;padding:0!important;background:${WOOD}!important;border:4px solid #d9a64a!important;
+ box-shadow:0 0 0 2px #4a2a12,0 4px 0 #2c1809,0 6px 10px #0006,inset 0 0 0 2px #7a4a26!important;color:#fff3d0!important;
+ font:900 11px/1.05 'QCNum','Kanit',system-ui,sans-serif!important;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 0 #2a1608!important;white-space:normal!important}
+.brewRoot #ui #automation #routine:before{display:none!important}
+.brewRoot #ui #automation #routine.on{border-color:#8fe07a!important;box-shadow:0 0 0 2px #24461b,0 0 12px 3px #8fe07a88,0 4px 0 #2c1809,inset 0 0 0 2px #3f6a2a!important;background:radial-gradient(circle at 50% 32%,#4f7a36,#2d4d1e 60%,#1f3514)!important}
+.brewRoot #ui #hotbar{background:none!important;border:0!important;box-shadow:none!important;gap:9px!important;padding:0!important}
+.brewRoot #ui #hotbar button{width:54px!important;height:54px!important;border-radius:10px!important;border:4px solid #b98845!important;
+ background:radial-gradient(circle at 50% 40%,#6a4528,#3a2310)!important;box-shadow:0 0 0 2px #3a2210,0 4px 0 #24130a,inset 0 0 0 2px #7a5230!important;overflow:visible}
+.brewRoot #ui #hotbar button i{left:-6px!important;top:-8px!important;width:18px;height:18px;border-radius:5px;background:#5a3519;border:2px solid #d9a64a;display:grid;place-items:center;color:#fff3d0!important;font:800 11px/1 'QCNum','Kanit',system-ui,sans-serif!important}
+.brewRoot #ui #hotbar button.empty{opacity:1!important}.brewRoot #ui #hotbar button.empty:after{content:''!important}
+@media(max-width:900px),(max-height:560px){.brewRoot #ui #hotbar button{width:44px!important;height:44px!important}.brewRoot #ui #automation #routine{width:54px!important;height:54px!important;font-size:10px!important}}`;
+  setInterval(()=>{try{const h=document.getElementById('fieldBattle'),r=h&&h.shadowRoot;if(!r||r.getElementById('atkSkin'))return;
+    const s=document.createElement('style');s.id='atkSkin';s.textContent=css;(r.querySelector('.brewRoot')||r).appendChild(s);}catch(e){}},500);
+})();

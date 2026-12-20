@@ -3043,7 +3043,7 @@ ${tgKind('miss','#4a4f66','#ffffff 0%,#c9cde0 55%,#8f95b3 100%')}${tgKind('dodge
 @keyframes dmgBurst{0%{transform:translate(-50%,-52%) scale(.3) rotate(-25deg)}100%{transform:translate(-50%,-52%) scale(1) rotate(0)}}
 @keyframes dmgTw{from{opacity:.35;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
  .brewRoot,#ui{position:fixed!important;inset:0!important;background:transparent!important;pointer-events:none!important;font-family:inherit!important}
- .brewRoot>*:not(#ui,dialog,style,#guild),#ui>*:not(#keys,#automation,#float,#targetCard,#stats,#openBook,#guildOpen),#auto{display:none!important}
+ .brewRoot>*:not(#ui,dialog,style,#guild),#ui>*:not(#keys,#automation,#float,#targetCard,#stats,#openBook,#guildOpen,#hotbar),#auto{display:none!important}
  #float{pointer-events:none!important}
  #float .mob{font:700 clamp(11px,1.25vw,15px)/1.25 system-ui;color:white;transform:translateX(-50%);padding:2px 6px;border-radius:10px;background:#35231bc4;white-space:nowrap}
  #float .mob.locked{outline:2px solid #ffc348;color:#ffe399}

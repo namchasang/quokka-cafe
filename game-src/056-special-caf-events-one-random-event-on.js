@@ -8,7 +8,13 @@ function evToday(id){return !!(S&&S.ev&&S.ev.day===S.day&&S.ev.id===id&&!VISIT);
 function evCur(){return S&&S.ev&&S.ev.day===S.day?EVENTS[S.ev.id]:null;}
 function evRoll(force){if(VISIT)return;if(!force&&S.ev&&S.ev.day===S.day)return;if(!force&&((S.day||1)<3||S.wx===3||Math.random()>.22)){S.ev={day:S.day,id:null};return;}
   const ids=Object.keys(EVENTS).filter(k=>EVENTS[k].need());const id=force||ids[Math.floor(Math.random()*ids.length)];S.ev={day:S.day,id,served0:0};save();}
-function evAnnounce(){const e=evCur();if(!e)return;say([{who:e.icon+' Special event',text:e.name+'! '+e.desc}]);}
+/* Only on Rottnest (Paul, 20 Dec 2026: 'เอาหน้าต่างนี้ออก ถ้าเล่นอยู่ battle map ระบบใน rottnest ไม่ต้องเปิด'): away from the island the
+   café event is not announced; it is told once Kip is back on the island the same game day. */
+let evPend=-1;
+function evOnIsland(){try{return zoneOf(player.x)==='island';}catch(e){return true;}}
+function evAnnounce(){const e=evCur();if(!e)return;if(!evOnIsland()){evPend=S.day;return;}evPend=-1;say([{who:e.icon+' Special event',text:e.name+'! '+e.desc}]);}
+setInterval(()=>{try{if(evPend<0||typeof running==='undefined'||!running)return;if(evPend!==S.day){evPend=-1;return;}
+  if(evOnIsland()&&!transit&&!overlay&&ui.dlg.hidden)evAnnounce();}catch(e){}},2000);
 function evOnServe(c){if(evToday('sick')){S.coins+=3;S.earned+=3;popText('+3 solo',{x:c.x,y:2.4,z:c.z});}if(evToday('heat')&&c.order==='smo'){S.coins+=2;S.earned+=2;}
   if(c.critic){const fast=c.patience/c.max>.5;S.ev.criticDone=1;if(fast){S.coins+=80;S.earned+=80;toast('\u{1F9D0} The critic loved it! \u2605\u2605\u2605\u2605\u2605 review \u00b7 +80 coins',4);}else{S.coins+=20;toast('\u{1F9D0} \u201cA little slow, but delicious.\u201d \u2605\u2605\u2605 review \u00b7 +20 coins',4);}}}
 function evClose(){if(evToday('sick')&&!S.ev.paid){S.ev.paid=1;const fam=staff.some(s=>s.fam);if((S.served||0)>=8){S.coins+=60;toast('\u{1F4AA} '+(fam?'You, Mum and Dad':'You ran the caf\u00e9 alone and')+' served '+S.served+' orders! +60 coin bonus',4);}else toast(fam?'Phew! Thank goodness for Mum and Dad. The team is back tomorrow.':'Phew, a tough day alone. Your team is back tomorrow.',3);}
