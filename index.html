@@ -116,7 +116,7 @@ aside{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);overflow-y:
 .hhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
 .hhead h2{margin:0;font-weight:700;font-size:clamp(28px,5vw,40px);color:var(--deep)}
 .hhead p{margin:4px 0 0;max-width:560px;font-size:16px;line-height:1.55;color:#4a5965}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
 .step{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #eadfcd;box-shadow:0 4px 0 #eadfcd}
 .step figure{margin:0;position:relative;aspect-ratio:16/10;background:#d9e8ee}
 .step img{width:100%;height:100%;object-fit:cover;display:block}
@@ -168,6 +168,8 @@ aside{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);overflow-y:
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (max-aspect-ratio:1/1){.bg{background-image:url(img/world-tall.webp);background-position:center 30%}.spark{display:none}.scrim{background:linear-gradient(180deg,rgba(6,38,66,.55) 0%,rgba(6,38,66,0) 45%,rgba(6,38,66,.5) 100%)}}
 @media (max-width:760px){.hero{margin:8px auto 0;text-align:center;align-items:center}.btns{justify-content:center}nav .links{display:none}.brand span{display:none}#radioBtn span{display:none}#radioBtn{padding:0 11px}header{padding:12px}.card{flex-basis:78%}.help{text-align:center}.first{min-height:100vh;min-height:100svh}.more{display:grid;place-items:center;align-self:center;width:44px;height:44px;margin-bottom:14px;border-radius:50%;background:rgba(255,255,255,.85);color:var(--teal);animation:bob 1.8s ease-in-out infinite}#news{padding-top:12px}}
+@media (max-height:520px) and (orientation:landscape){nav .links{display:none}.brand span{display:none}#radioBtn span{display:none}#radioBtn{padding:0 11px}#guideBtn [data-th]{display:none}#guideBtn{padding:0 11px}header{padding:10px 16px}.hero{min-height:calc(100svh - 64px)}}
+nav .links a,.brand span{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bg,.spark,aside{animation:none}.track{scroll-behavior:auto}}
 /* Quokka Café &amp; Adventure cover art (Paul, 19 Dec 2026): same layout as before, new picture and wood / cream / gold colours from it; the logo is in the picture so the h1 is for screen readers only */
 .bg{background:url(img/cover-quokka-adventure.webp) center 30%/cover no-repeat}
@@ -190,7 +192,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);whi
 .mbox h2{margin:0;font-weight:600;font-size:26px;color:#4a2c0f}.mbox p{margin:0;font-size:15px;line-height:1.55;color:#5a3c1e}
 .mbox .btn{justify-content:center;min-height:52px;font-size:17px}.mbox .btn-play{font-size:18px;min-height:56px;padding:0 18px}
 .mx{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(138,90,43,.15);color:#4a2c0f;font-size:0;cursor:pointer}.mx:after{content:"\00d7";font-size:24px;line-height:34px}
-.pls{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.pls{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
 .pl{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1px solid #eadfcd;box-shadow:0 4px 0 #eadfcd;background:#d9e8ee}.pl img{width:100%;height:100%;object-fit:cover;display:block}
 .pl .nm{position:absolute;left:12px;bottom:12px;padding:6px 14px;border-radius:999px;background:rgba(58,38,20,.85);color:#fff3d6;font-weight:600;font-size:15px}
 .pl .sn{position:absolute;top:12px;right:12px;padding:5px 12px;border-radius:999px;background:#c4682e;color:#fff;font-weight:600;font-size:13px}.pl.soon img{filter:saturate(.8) brightness(.92)}
