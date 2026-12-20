@@ -1049,7 +1049,7 @@ const gear=data.fallsGear??=[0,0,0,0,0,0];
 data.brewXP??=0;
 const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>(boost(3)?6.3:5.3)*(1+(CB().speed||0)),interval=()=>boost(0)?.56:.68,regen=()=>(boost(4)?15:11)*(1+(CB().regen||0));
 const CB=()=>(globalThis.__CARDS&&globalThis.__CARDS.bonus&&globalThis.__CARDS.bonus())||{};
-const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round((60+10*data.lv+.4*data.lv*data.lv)*(1+data.lv/5))/* x(1+lv/5): Paul 20 Dec 2026, about 8-10 h of play to Lv 50 */;/* steeper top end (Paul, 19 Dec 2026) */
+const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round((60+10*data.lv+.4*data.lv*data.lv)*(1+data.lv/5)*(1+Math.max(0,data.lv-26)/24))/* Paul 20 Dec 2026: x(1+lv/5), and from Lv 27 up to x2 more by Lv 50 *//* x(1+lv/5): Paul 20 Dec 2026, about 8-10 h of play to Lv 50 */;/* steeper top end (Paul, 19 Dec 2026) */
 
 const campaign=data.campaign??={};
 campaign.tiers??=Array(6).fill(0);
@@ -2770,7 +2770,10 @@ requestAnimationFrame(frame)
 /* Pub apothecary (part 188-fernfalls, Paul 20 Dec 2026): tonics bought in the pub go into THIS session's data, because store() in part 039
    replaces S.fernRun with this copy on every save; an edit to S.fernRun alone would be lost while a session is open. */
 {const addTonic=(kind,n)=>{if(!['health','stamina'].includes(kind)||!(n>0))return false;data.tonics??={health:2,stamina:2};data.tonics[kind]=(data.tonics[kind]||0)+n;save();try{hbPaint()}catch(e){}return true};
- globalThis.__BREWTONIC=addTonic;signal.addEventListener('abort',()=>{if(globalThis.__BREWTONIC===addTonic)delete globalThis.__BREWTONIC})}
+ globalThis.__BREWTONIC=addTonic;
+ /* quest XP (Paul 20 Dec 2026: a quest gives 30-50% of its level's XP; part 188-questxp) */
+ {const addXp=n=>{if(!(n>0)||data.lv>=50)return false;data.xp+=Math.round(n);while(data.xp>=need()&&data.lv<50){data.xp-=need();data.lv++;hp=max();popup(p,'Level up!','#9dffcb')}if(data.lv===50)data.xp=0;save();return {lv:data.lv,xp:data.xp}};
+  globalThis.__BREWXP=addXp;signal.addEventListener('abort',()=>{if(globalThis.__BREWXP===addXp)delete globalThis.__BREWXP})}signal.addEventListener('abort',()=>{if(globalThis.__BREWTONIC===addTonic)delete globalThis.__BREWTONIC})}
 if(globalThis.__BQA_ON)globalThis.__BQA={BOSSPH,step,foes,data,p,hero,toggleHunt,select,max,
  get hp(){return hp},set hp(v){hp=v},get ended(){return ended},get time(){return time},get energy(){return energy},set energy(v){energy=v},
  get autoHunt(){return autoHunt},set paused(v){paused=v},get paused(){return paused},float:()=>document.getElementById('float'),setHp:(e,v)=>{e.hp=e.max=v}};

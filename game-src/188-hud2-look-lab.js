@@ -320,7 +320,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const maxHp=live?.maxHp??(100+5*(lv-1)+(gear?.[1]===1?20:0)+(gear?.[5]===1?12:0));
     const hp=Math.ceil(Math.min(maxHp,live?.hp??save?.health??maxHp));
     const stamina=Math.floor(live?.stamina??S.stamina??100);
-    const xp=live?.xp??save?.xp??0, maxXp=live?.maxXp??Math.round((60+10*lv+.4*lv*lv)*(1+lv/5));
+    const xp=live?.xp??save?.xp??0, maxXp=live?.maxXp??Math.round((60+10*lv+.4*lv*lv)*(1+lv/5)*(1+Math.max(0,lv-26)/24));
     const cameraButton=document.getElementById('camBtn');
     H.querySelector('#h2photo').hidden=!!live?.combat||!cameraButton||cameraButton.hidden||cameraButton.disabled||!cameraButton.classList.contains('ready');
     battleHud.querySelector('strong').textContent='Kip · Lv. '+lv;

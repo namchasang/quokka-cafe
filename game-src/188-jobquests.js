@@ -63,6 +63,7 @@ if(JOBQ.on)(()=>{try{
   function finish(q,L){const a=A();a.jobs[q.job]=a.jobs[q.job]||Date.now();a.gear[q.job]=q.gear;const pay=rw(q.coins);S.coins+=pay;
     L.push({who:'\u{1F49B} Job quest complete',text:q.title+' · +'+pay+' coins. '+q.outro});
     L.push({who:'\u2694\uFE0F '+q.jobName+' unlocked',text:q.gear+' added to your gear. Your '+q.jobName+' training is recorded; swapping jobs at the pub wall opens with the guild\u2019s job-hall update.'});
+    try{const x=window.__QXP&&__QXP.grant(q.id);if(x)L.push({who:'\u2728 Battle XP',text:'+'+x+' XP for '+q.title+'.'});}catch(e){}
     if(S.track==='sq_'+q.id)S.track=null;}
   function adv(id,lines,cb){const q=QS[id];S.sq=S.sq||{};const i=step(id)+1;S.sq[id]=i;const L=(lines||[]).slice();if(i>=q.steps.length)finish(q,L);
     try{save();}catch(e){}if(L.length)say(L,cb);else if(cb)cb();}

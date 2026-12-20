@@ -205,8 +205,8 @@ begin
 
   -- level up (kip_curve): need round(60 + 10*lv + 0.4*lv^2) (steeper top end, Paul 19 Dec 2026), cap 50
   v_xp := v_xp + gx;
-  while v_lv < 50 and v_xp >= round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0)) loop
-    v_xp := v_xp - round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0))::int; v_lv := v_lv + 1; lvl_up := true;
+  while v_lv < 50 and v_xp >= round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0) * (1 + greatest(0, v_lv - 26) / 24.0)) loop
+    v_xp := v_xp - round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0) * (1 + greatest(0, v_lv - 26) / 24.0))::int; v_lv := v_lv + 1; lvl_up := true;
   end loop;
   if v_lv >= 50 then v_xp := 0; end if;
   v_coins := v_coins + gc;
@@ -266,3 +266,49 @@ revoke execute on function public.qc_battle_kill(text, text, int, int, boolean, 
 grant execute on function public.qc_battle_kill(text, text, int, int, boolean, text) to authenticated;
 revoke execute on function public.qc_battle_me() from public, anon;
 grant execute on function public.qc_battle_me() to authenticated;
+
+-- Quest XP (Paul, 20 Dec 2026: a quest gives 30-50% of the XP needed at its level). Once per account per quest.
+-- The game asks after the quest's last step (part 188-questxp); the server holds the level and share, the client cannot pick the amount.
+create table if not exists public.qc_battle_quest_xp (
+  quest text primary key,
+  level int not null check (level between 1 and 50),
+  pct numeric not null check (pct > 0 and pct <= 0.5)
+);
+alter table public.qc_battle_quest_xp enable row level security;
+insert into public.qc_battle_quest_xp (quest, level, pct) values
+  ('bw01', 1, 0.5), ('adv_guardian', 8, 0.4), ('adv_ranger', 15, 0.4), ('adv_tide', 22, 0.4)
+on conflict (quest) do update set level = excluded.level, pct = excluded.pct;
+create table if not exists public.qc_battle_quest_log (
+  user_id uuid not null references auth.users on delete cascade,
+  quest text not null,
+  xp int not null,
+  at timestamptz not null default now(),
+  primary key (user_id, quest)
+);
+alter table public.qc_battle_quest_log enable row level security;
+
+create or replace function public.qc_battle_quest(p_quest text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid(); q qc_battle_quest_xp%rowtype; v_lv int; v_xp int; gx int; lvl_up boolean := false;
+begin
+  if me is null then return jsonb_build_object('ok', false, 'reason', 'signin'); end if;
+  select * into q from qc_battle_quest_xp where quest = p_quest;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'quest'); end if;
+  if exists (select 1 from qc_battle_quest_log where user_id = me and quest = p_quest) then
+    return jsonb_build_object('ok', true, 'dup', true);
+  end if;
+  gx := round(round((60 + 10 * q.level + 0.4 * q.level * q.level) * (1 + q.level / 5.0) * (1 + greatest(0, q.level - 26) / 24.0)) * q.pct);
+  insert into qc_battle (user_id) values (me) on conflict do nothing;
+  select lv, xp into v_lv, v_xp from qc_battle where user_id = me for update;
+  if v_lv < 50 then v_xp := v_xp + gx; end if;
+  while v_lv < 50 and v_xp >= round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0) * (1 + greatest(0, v_lv - 26) / 24.0)) loop
+    v_xp := v_xp - round((60 + 10 * v_lv + 0.4 * v_lv * v_lv) * (1 + v_lv / 5.0) * (1 + greatest(0, v_lv - 26) / 24.0))::int; v_lv := v_lv + 1; lvl_up := true;
+  end loop;
+  if v_lv >= 50 then v_xp := 0; end if;
+  update qc_battle set lv = v_lv, xp = v_xp where user_id = me;
+  insert into qc_battle_quest_log (user_id, quest, xp) values (me, p_quest, gx);
+  return jsonb_build_object('ok', true, 'xp', gx, 'lv', v_lv, 'levelup', lvl_up);
+end $$;
+revoke execute on function public.qc_battle_quest(text) from public, anon;
+grant execute on function public.qc_battle_quest(text) to authenticated;

@@ -5,8 +5,9 @@
   "coins": "max(3, 1 + floor(monster_level/3)) * (elite x3, boss x10)",
   "weak_penalty": "Kip more than 5 levels above the monster (kip_level - monster_level > 5): xp 0, coins 1 (Paul, 20 Dec 2026; was 8+ levels: xp x0.25, coins 1)",
   "party_room": "kills in boss-party rooms never advance card counters and roll no boss card (combat-data.json cards.counter, team board)",
-  "xp_to_next": "round((60 + 10*lv + 0.4*lv^2) * (1 + lv/5))  (Paul 20 Dec 2026, about 8-10 h to Lv 50)",
-  "level_cap": 50
+  "xp_to_next": "round((60 + 10*lv + 0.4*lv^2) * (1 + lv/5) * (1 + max(0, lv-26)/24))  (Paul 20 Dec 2026)",
+  "level_cap": 50,
+  "quest_xp": "RPC qc_battle_quest(p_quest): once per account per quest, round(xp_to_next(quest level) * pct), pct 0.4 (table qc_battle_quest_xp)"
  },
  "cards": {
   "drop_chance": {
