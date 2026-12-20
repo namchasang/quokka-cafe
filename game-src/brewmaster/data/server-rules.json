@@ -3,7 +3,7 @@
  "formulas": {
   "xp": "(8 + 2*monster_level) * species_mult; normal species mult by kind [capy .9, boar 1.2, bee 1, other 1] (scene.js XPM), elite x3, boss x4",
   "coins": "max(3, 1 + floor(monster_level/3)) * (elite x3, boss x10)",
-  "weak_penalty": "Kip 8+ levels above the monster: xp x0.25, coins 1",
+  "weak_penalty": "Kip more than 5 levels above the monster (kip_level - monster_level > 5): xp 0, coins 1 (Paul, 20 Dec 2026; was 8+ levels: xp x0.25, coins 1)",
   "party_room": "kills in boss-party rooms never advance card counters and roll no boss card (combat-data.json cards.counter, team board)",
   "xp_to_next": "60 + 10*lv",
   "level_cap": 50
@@ -100,8 +100,9 @@
  "normal_species_by_map": {
   "bsalt": [
    "scuttler",
-   "emu"
-  , "wombat"],
+   "emu",
+   "wombat"
+  ],
   "bflow": [
    "scuttler",
    "wombat",
@@ -442,5 +443,15 @@
    "bdig": "goanna_fiend"
   },
   "_decision": "Paul 19 Dec 2026 11:44: ordinary monsters = common card 1% (combat-data.json cards), material drop every kill with the scene.js names; elite card/drop still undecided; Fern species ids approved; tlow and sjar get the Fern set; server is the final judge once qc_battle.sql is run and tested. Elite goanna (Lv 48): medium card 0.5% (Paul agreed 19 Dec 2026 11:58); pity for medium follows combat-data.json cards.pity (300)."
- }
+ },
+ "changes": [
+  {
+   "date": "2026-12-20",
+   "by": "Paul",
+   "rule": "weak_penalty",
+   "old": "gap >= 8: xp x0.25, coins 1",
+   "new": "gap > 5: xp 0, coins 1",
+   "sql_todo": "chat 1: change the weak-penalty check in qc_battle_kill to (kip_level - p_level) > 5 with xp 0"
+  }
+ ]
 }
