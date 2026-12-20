@@ -60,4 +60,14 @@ if(SCENES.on)(()=>{
   if(typeof renderQuest==='function'){const _rq=renderQuest;renderQuest=function(){const r=_rq.apply(this,arguments);
     try{const pic=document.querySelector('#questOv .h2rp .pic');if(pic){const id=(document.querySelector('#questOv .row.on')||{}).dataset;const qid=id&&id.q;
       const q=qid?QUESTS().find(x=>x.id===qid):null;const u=SCENES.questPic(q);if(u){pic.style.backgroundImage='url('+u+')';pic.style.backgroundPosition='50% 50%';}}}catch(e){}return r;};}
+  /* the ferry ride to Rottnest crosses open sea with old 2D folk on the jetty: Paul's Rottnest painting covers it until Kip stands on the island
+     (Paul, 20 Dec 2026: 'เมื่อลองซื้อตั๋วเรือ ให้ใส่ art/scene เกาะ rottnest island มาบังฉาก'; ?noferryart = off) */
+  if(typeof hubGo==='function'&&!/[?&#]noferryart\b/.test(location.search+location.hash)){const _hgS=hubGo;hubGo=function(m,z){let on=false;
+    try{on=m==='ferry'&&z==='island'&&zoneOf(player.x)!=='island';}catch(e){}
+    if(on)SCENES.show('island',60000,true,P+'rottnest-jetty-fishing.webp','Rottnest Island');
+    const r=_hgS.apply(this,arguments);
+    if(on){const t0=Date.now(),x0=player.x,z0=player.z;let seen=0;(function w(){let done=false;try{const isl=zoneOf(player.x)==='island';if(!transit&&!isl&&Date.now()-t0>1200&&Math.hypot(player.x-x0,player.z-z0)<.5)done=true;/* refused (no coins...): Kip never moved */
+        if(isl&&!transit){seen=seen||Date.now();if(Date.now()-seen>700)done=true;}else seen=0;}catch(e){done=true;}
+      if(done||Date.now()-t0>45000)return SCENES.hide(200);setTimeout(w,250);})();}
+    return r;};}
 })();

@@ -3,7 +3,7 @@
 // A say() line may carry `choices:[{icon,label,sub,disabled,act}]`: the line shows with answer buttons under its text inside the
 // same talk box; tapping the box or Space does not move on, only a button (or keys 1-9). Used by Stationmaster Fenn's
 // 'Where to today?' (part 188-newgame-freo) instead of the separate 'Two ways to start' window while the lab is on.
-const DLGCHOICE_LIVE=false;
+const DLGCHOICE_LIVE=true;
 (function(){
   const DC=window.__DLGCHOICE={pending:null};
   let lab=false;try{const q=location.search;if(/[?&]nodlgchoice/.test(q))localStorage.removeItem('qc-dlgchoice');else if(/[?&]dlgchoice/.test(q))localStorage.setItem('qc-dlgchoice','1');lab=localStorage.getItem('qc-dlgchoice')==='1';}catch(e){}
