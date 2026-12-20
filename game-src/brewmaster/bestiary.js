@@ -17,24 +17,25 @@ const FERN=[
 export function buildBestiary(data,ctx){
  const L=ctx.maplv,range=zs=>{const a=zs.map(z=>L[z]).filter(Boolean);return a.length?[Math.min(...a.map(r=>r[0])),Math.max(...a.map(r=>r[1]))]:[1,5]};
  const hpRange=(sp,lv,k)=>[ctx.hp({level:lv[0],k,elite:sp.elite,ob:sp.ob}),ctx.hp({level:lv[1],k,elite:sp.elite,ob:sp.ob})];
+ const per=(sp,k,maps,fixed)=>maps.map(z=>{const lv=fixed?[fixed,fixed]:(L[z]||[1,5]);return{z,lv,hp:hpRange(sp,lv,k)}});
  const out=[];
  FERN.forEach(f=>{const lv=range(f.maps);
-  out.push({...f,kind:'Monster',lv,hp:hpRange(f,lv,0),got:data.bag?.[f.bag]||0,moves:[f.style]})});
+  out.push({...f,kind:'Monster',lv,byMap:per(f,0,f.maps),hp:hpRange(f,lv,0),got:data.bag?.[f.bag]||0,moves:[f.style]})});
  OUTBACK.forEach((sp,i)=>{
   const maps=Object.keys(OUTBACK_ZONES).filter(z=>sp.elite?z==='bdig':OUTBACK_ZONES[z].includes(i));
   const lv=sp.elite?[48,48]:range(maps);
-  out.push({id:sp.id,name:sp.name,kind:sp.elite?'Elite':'Monster',lv,hp:hpRange({elite:sp.elite,ob:sp},lv,sp.k),drop:sp.drop,got:data.ob?.[sp.id]||0,maps,
+  out.push({id:sp.id,name:sp.name,kind:sp.elite?'Elite':'Monster',lv,byMap:per({elite:sp.elite,ob:sp},sp.k,maps,sp.elite?48:0),hp:hpRange({elite:sp.elite,ob:sp},lv,sp.k),drop:sp.drop,got:data.ob?.[sp.id]||0,maps,
    moves:Object.values(sp.moves||{}),dodge:sp.dodge||0,color:sp.id==='scuttler'?'#c9a25a':sp.id==='emu'?'#8c5a3a':sp.id==='wombat'?'#7b6a58':'#8a4a2a',
    blurb:{scuttler:'A quick sand crab that pounces out of the dirt and bursts into dust. It sometimes dodges your cups.',
     emu:'A tall scrub bird with a mean kick and a shriek. Hard to hit, it dodges now and then.',
     wombat:'Slow and sturdy. Rolls into you and digs the ground up; plan on a longer fight.',
     goanna:'An armoured elite lizard that lives at the Old Diggings. Tail sweeps and fang snaps hit hard.'}[sp.id]||''});
  });
- out.push({id:'queen',name:'Queen Weaver',kind:'Boss',lv:[26,26],hp:[ctx.bossHp,ctx.bossHp],drop:'Silk',got:data.bag?.[3]||0,extra:data.thread?'Queen’s Thread ×'+data.thread:'Queen’s Thread (first win)',maps:['tgorge'],
+ out.push({id:'queen',name:'Queen Weaver',kind:'Boss',lv:[26,26],byMap:[{z:'tgorge',lv:[26,26],hp:[ctx.bossHp,ctx.bossHp]}],hp:[ctx.bossHp,ctx.bossHp],drop:'Silk',got:data.bag?.[3]||0,extra:data.thread?'Queen’s Thread ×'+data.thread:'Queen’s Thread (first win)',maps:['tgorge'],
   color:'#6a4f8f',moves:['Silk webs','Thread rush'],blurb:'Waits at the far end of Valley Bridge with her spiderlings on the way. The first boss of the Adventurer trail.'});
  BOSS_DEFS.forEach(b=>{
   const maps=Object.keys(BOSS_ZONES).filter(z=>BOSS_ZONES[z]===b.id);
-  out.push({id:b.id,name:b.name,kind:'Boss',lv:[b.lv,b.lv],hp:[b.hp,b.hp],drop:b.drop,got:data.ob?.[b.id]||0,maps,moves:Object.values(b.moves||{}),
+  out.push({id:b.id,name:b.name,kind:'Boss',lv:[b.lv,b.lv],byMap:maps.map(z=>({z,lv:[b.lv,b.lv],hp:[b.hp,b.hp]})),hp:[b.hp,b.hp],drop:b.drop,got:data.ob?.[b.id]||0,maps,moves:Object.values(b.moves||{}),
    color:b.id==='platycrab'?'#d96a5a':b.id==='thorny_strider'?'#c9b45a':'#c4552a',
    blurb:{platycrab:'A coral-shelled crab at Salt Lake. Claw sweeps, shell slams and a salt burst; it gets wilder in phase III.',
     thorny_strider:'A long-legged spinifex bird at the Wildflower Plains. Watch for the thorn volley and the long-leg dash.',

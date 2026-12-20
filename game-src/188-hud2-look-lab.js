@@ -128,7 +128,7 @@ body.hud2 #rideBtn,body.hud2 #frBtn{width:calc(var(--h2u)*72)!important;height:c
   box-shadow:0 calc(var(--h2u)*3) 0 #6e4220,0 4px 10px rgba(0,0,0,.25)!important;color:#4a3020!important;font-family:Fredoka,Mitr,sans-serif!important;font-weight:600!important;font-size:calc(var(--h2u)*14)!important}
 body.combatOnFoot #rideBtn{visibility:hidden!important;pointer-events:none!important}
 body.hud2 #rideBtn small,body.hud2 #frBtn small{color:#8a6a4a!important}
-body.hud2 #rideBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*38)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important}
+body.hud2 #rideBtn{right:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u)*2)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*2)!important;width:calc(var(--h2u)*62)!important;height:calc(var(--h2u)*62)!important;z-index:6}
 body.hud2 #frBtn{right:calc(env(safe-area-inset-right,0px) + var(--h2u)*170)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u)*150)!important;border-color:#e0708a!important;color:#a23a5a!important}
 body.hud2 #rot{right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*84)!important;grid-template-columns:repeat(4,calc(var(--h2u)*40))!important;gap:calc(var(--h2u)*6)!important}
 body.hud2 #ibmGM{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;transform:none!important;top:calc(env(safe-area-inset-top,0px) + var(--h2u)*134)!important;padding:6px 12px!important;font:700 12px Fredoka,system-ui,sans-serif!important}

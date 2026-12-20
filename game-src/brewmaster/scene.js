@@ -1,8 +1,8 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?fauna2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js?mon2";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?mon2";
+import {bookCss} from "./journal-book.js?mon4";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?mon4";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -2267,10 +2267,11 @@ function paintAttack(){
  /* Monsters tab (Paul, 20 Dec 2026): every monster and boss with a short summary and Take me there. */
  let monSel='capy',monFilter='All';
  /* Small monster picture for the details page (Paul, 20 Dec 2026: 'ใส่รูป monster เล็กๆ ในนี้'): the real battle model drawn once into a tiny canvas, cached. */
- const monImg=new Map();
- function monThumb(id){
+ const monImg=new Map();let monQ=Promise.resolve(),monPrev=-1;
+function monThumb(id){
   if(monImg.has(id))return monImg.get(id);
-  const pr=new Promise(res=>{
+  /* one at a time, so the list never holds many WebGL contexts at once */
+  const pr=monQ.then(()=>new Promise(res=>{
    let e=null,r=null,ts=null;
    const done=url=>{try{if(e){ts&&ts.remove(e.root);e.el&&e.el.remove()}if(r){r.dispose();r.forceContextLoss()}}catch(x){}res(url)};
    try{
@@ -2278,9 +2279,10 @@ function paintAttack(){
     e=fi>=0?creature(fi):ob?outbackCreature(ob):bd?bossCreature(bd):null;
     if(!e)return done('');
     ts=new T.Scene();ts.add(e.root);e.root.position.set(0,0,0);e.root.rotation.y=.55;
-    ts.add(new T.HemisphereLight(0xfffff1,0x916354,1.3));
-    const l1=new T.DirectionalLight(0xfff0d2,1.5);l1.position.set(-3,5,4);ts.add(l1);
-    const l2=new T.DirectionalLight(0xffbd60,1.2);l2.position.set(3,2,-4);ts.add(l2);
+    /* softer lights than before (Paul, 20 Dec 2026: 'ทำสีภาพให้สดขึ้น'): the old three lights added up to white and washed the colours out */
+    ts.add(new T.HemisphereLight(0xffffff,0x8a6a58,.8));
+    const l1=new T.DirectionalLight(0xfff4de,.9);l1.position.set(-3,5,4);ts.add(l1);
+    const l2=new T.DirectionalLight(0xffc27a,.5);l2.position.set(3,2,-4);ts.add(l2);
     r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(260,200,false);
     const cam=new T.PerspectiveCamera(30,1.3,.1,80);
     let last='',still=0,n=0;
@@ -2291,38 +2293,52 @@ function paintAttack(){
      if((still>=3&&n>=4)||n>26){
       const c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),m=Math.max(sz.y*1.25,sz.x*.95/1.3,sz.z*.6,.2),dist=m/2/Math.tan(15*Math.PI/180);
       cam.position.set(c.x+dist*.34,c.y+dist*.28,c.z+dist*.93);cam.lookAt(c.x,c.y-sz.y*.02,c.z);
-      try{r.render(ts,cam);return done(r.domElement.toDataURL('image/png'))}catch(x){return done('')}
+      try{
+       r.render(ts,cam);
+       /* a little more colour and contrast on the way out */
+       const o=document.createElement('canvas');o.width=260;o.height=200;const g=o.getContext('2d');g.filter='saturate(1.55) contrast(1.12) brightness(.98)';g.drawImage(r.domElement,0,0);
+       return done(o.toDataURL('image/png'))
+      }catch(x){return done('')}
      }
      setTimeout(tick,200)
     };
     setTimeout(tick,250)
    }catch(x){done('')}
-  });
+  }));
+  monQ=pr.catch(()=>{});
   monImg.set(id,pr);return pr
  }
  function renderMonsters(){
   const all=buildBestiary(data,{maplv:MAPLV,hp:fixedHp,bossHp:BOSSHP.queen});
-  /* sorted by level (lowest first), so players can pick what fits their own level; 'My level' = within 5 levels (below that a kill gives no XP) */
-  const near=m=>m.lv[1]>=data.lv-5&&m.lv[0]<=data.lv+5;
-  const list=all.filter(m=>monFilter==='All'||(monFilter==='My level'?near(m):m.kind===monFilter)).sort((p,q)=>p.lv[0]-q.lv[0]||p.lv[1]-q.lv[1]);
+  /* 'My level' = a map level range within 5 levels of Kip's level (equal or up to 5 apart); it is what opens first */
+  const nearR=r=>r[1]>=data.lv-5&&r[0]<=data.lv+5;
+  const near=m=>m.byMap.some(b=>nearR(b.lv));
+  const keep=m=>monFilter==='All'||(monFilter==='My level'?near(m):m.kind===monFilter);
+  if(monFilter==='My level'&&!all.some(near))monFilter='All';
+  const list=all.filter(keep).sort((p,q)=>p.lv[0]-q.lv[0]||p.lv[1]-q.lv[1]);
+  if(!list.some(m=>m.id===monSel)&&list.length)monSel=list[0].id;
   if(!all.find(m=>m.id===monSel))monSel=all[0].id;
   const m=all.find(x=>x.id===monSel);
   const open=z=>{try{return !!cafeLink.huntOpen?.(z)}catch(e){return false}};
-  const lvT=r=>r[0]===r[1]?'Lv '+r[0]:'Lv '+r[0]+'–'+r[1],hpT=r=>r[0]===r[1]?r[0].toLocaleString():r[0].toLocaleString()+'–'+r[1].toLocaleString();
+  const rT=r=>r[0]===r[1]?String(r[0]):r[0]+'–'+r[1],lvT=r=>'Lv '+rT(r),hpT=r=>r[0]===r[1]?r[0].toLocaleString():r[0].toLocaleString()+'–'+r[1].toLocaleString();
+  /* the real levels: one range per map where the monster stands (the same monster is stronger on a later map) */
+  const lvMaps=x=>[...new Set(x.byMap.slice().sort((p,q)=>p.lv[0]-q.lv[0]).map(b=>rT(b.lv)))].join(', ');
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><i style="background:${x.color}"></i><span><strong>${esc(x.name)}</strong><small>${x.kind} · ${lvT(x.lv)}${data.lv-x.lv[1]>5?' · no XP at your level':near(x)?' · good for you':''}</small></span>${x.got?'<em>✓</em>':''}</button>`;
-  const mapBtns=m.maps.map(z=>`<button class="mon-go ${open(z)?'':'locked'}" data-monzone="${z}" ${open(z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[z]||z)}${open(z)?'':' · not open yet'}</button>`).join('');
+  const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><img class="mon-th" alt="" data-pic="${x.id}"${monImg.has(x.id)?'':' hidden'}><span><strong>${esc(x.name)}</strong><small>${x.kind} · Lv ${lvMaps(x)}${x.byMap.every(b=>data.lv-b.lv[1]>5)?' · no XP at your level':near(x)?' · good for you':''}</small></span>${x.got?'<em>✓</em>':''}</button>`;
+  const mapBtns=m.byMap.map(b=>`<button class="mon-go ${open(b.z)?'':'locked'}" data-monzone="${b.z}" ${open(b.z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[b.z]||b.z)} · ${lvT(b.lv)}${open(b.z)?'':' · not open yet'}</button>`).join('');
+  const found=m.byMap.map(b=>`<div class="mon-map${nearR(b.lv)?' near':''}"><span>${esc(MAP_NAME[b.z]||b.z)}</span> · ${lvT(b.lv)} · HP ${hpT(b.hp)}</div>`).join('');
   $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
-   <nav class="mon-tabs">${['All','My level','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f}</button>`).join('')}</nav>
+   <nav class="mon-tabs">${['My level','All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f==='My level'?'My level (Lv '+data.lv+')':f}</button>`).join('')}</nav>
    <div class="mon-rows">${list.map(row).join('')}</div></section>
-   <section class="monster-details"><img class="mon-pic" alt="" data-pic="${m.id}" hidden><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
+   <section class="monster-details"><small class="mon-kind ${m.kind.toLowerCase()}">${m.kind}</small><h2>${esc(m.name)}</h2>
    <p class="mon-blurb">${esc(m.blurb)}</p>
-   <dl><dt>Level</dt><dd>${lvT(m.lv)}</dd><dt>HP</dt><dd>${hpT(m.hp)}</dd>
-   <dt>Found in</dt><dd>${m.maps.map(z=>esc(MAP_NAME[z]||z)).join(', ')}</dd>
+   <dl><dt>Found in</dt><dd>${found}</dd>
    <dt>Drops</dt><dd>${esc(m.drop)} <small>(collected ${m.got})</small>${m.extra?' <small>· '+esc(m.extra)+'</small>':''}</dd>
    <dt>Moves</dt><dd>${m.moves.map(esc).join(' · ')}</dd>${m.dodge?'<dt>Special</dt><dd>Sometimes dodges ('+Math.round(m.dodge*100)+'%)</dd>':''}</dl>
    <div class="mon-goes">${mapBtns}</div></section></div>`;
-  const pid=m.id;monThumb(pid).then(u=>{const im=$('sheet').querySelector('.mon-pic');if(u&&im&&im.dataset.pic===pid){im.src=u;im.hidden=false}});
+  /* pictures: cached ones at once, the rest as they are drawn (one by one, list order) */
+  const sh=$('sheet'),put=(id,u)=>{if(!u)return;sh.querySelectorAll('.mon-th[data-pic="'+id+'"]').forEach(im=>{im.src=u;im.hidden=false})};
+  list.forEach(x=>monThumb(x.id).then(u=>put(x.id,u)));
  }
  function renderInventory(){
   $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
@@ -2354,9 +2370,10 @@ function paintAttack(){
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
   const slots=(a,kind)=>`<div class="row">${a.map((n,i)=>`<button data-${kind}="${i}" class="node slot ${swap===i?'picked':''} ${kind==='priority'&&!s.enabled[n]?'dim':''}">${icon(n)}${i+1} · ${specs[n][0]}</button>`).join('')}</div>`;
+  const wasMon=monPrev===5;monPrev=page;
   if(page===3){renderInventory();return}
   if(page===4){renderJobs();return}
-  if(page===5){renderMonsters();return}
+  if(page===5){if(!wasMon)monFilter='My level';renderMonsters();return}
   if(page===0){equipment()
   }else if(page===1){
    let n=chosen,m=specs[n];

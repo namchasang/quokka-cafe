@@ -278,7 +278,9 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal .mon-rows::-webkit-scrollbar{display:none}
 .brewRoot #book.brew-journal .mon-row{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-radius:12px;border:2px solid #d9bf8e;background:#fff8e6;font:inherit;color:#4a3320;cursor:pointer}
 .brewRoot #book.brew-journal .mon-row.sel{border-color:#e0903a;background:#ffe9b8}
-.brewRoot #book.brew-journal .mon-row i{width:26px;height:26px;border-radius:50%;border:2px solid #5a3d2b;flex:none}
+.brewRoot #book.brew-journal .mon-row .mon-th{width:68px;height:52px;object-fit:contain;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 60%,#fff6dc,#ecd29a);border:2px solid #d9b06a}
+.brewRoot #book.brew-journal .mon-row .mon-th[hidden]{display:block;visibility:hidden}
+.brewRoot #book.brew-journal .mon-map{padding:2px 0}.brewRoot #book.brew-journal .mon-map.near{color:#3f7a2c;font-weight:700}
 .brewRoot #book.brew-journal .mon-row span{flex:1;min-width:0}
 .brewRoot #book.brew-journal .mon-row strong{display:block;font-size:15px;font-weight:700}
 .brewRoot #book.brew-journal .mon-row small{opacity:.75}
@@ -299,7 +301,7 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
  .brewRoot #book.brew-journal .monster-layout{gap:70px}
  .brewRoot #book.brew-journal .monster-details h2{font-size:22px}
  .brewRoot #book.brew-journal .mon-row{padding:5px 8px}.brewRoot #book.brew-journal .mon-row strong{font-size:13px}
- .brewRoot #book.brew-journal .mon-pic{width:96px;height:74px}
+ .brewRoot #book.brew-journal .mon-row .mon-th{width:52px;height:40px}
  .brewRoot #book.brew-journal .mon-blurb,.brewRoot #book.brew-journal .monster-details dl{font-size:12px}
  .brewRoot #book.brew-journal .mon-go{padding:7px 10px;font-size:12px}
 }
