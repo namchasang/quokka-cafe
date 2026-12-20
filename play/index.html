@@ -1081,17 +1081,17 @@ const CW_ON=WEL4_ON&&CW_LIVE,CW_RD=CW_ON?-1.4:0,CW_DN=CW_ON?-3.6:0;// CBD footpa
 var PXB_LIVE=true;const PXB_ON=PXB_LIVE||/[?&#]pxb\b/.test(location.search+location.hash);// Look Lab: pixel buildings (3d shapes, pixel skins), Rottnest first
 if(CINE_ON||PXB_ON){rt.depthTexture=new THREE.DepthTexture(2,2);rt.depthTexture.type=THREE.UnsignedIntType;}
 const post=new THREE.ShaderMaterial({
-  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0},paint:{value:0},satK:{value:1},conK:{value:1}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
+  uniforms:Object.assign({tDiffuse:{value:rt.texture},res:{value:new THREE.Vector2(2,2)},tint:{value:new THREE.Vector3(1,1,1)},focus:{value:.45},px:{value:DPR},fade:{value:0},bloomK:{value:1},blurK:{value:1},toon:{value:TOONR?1:0},paint:{value:0}},PXB_ON?{tDepth:{value:null},outl:{value:0},nf:{value:new THREE.Vector2(.1,200)}}:{}),
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:[
-  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;uniform float paint;uniform float satK;uniform float conK;varying vec2 vUv;',
+  (PXB_ON?'uniform sampler2D tDepth;uniform float outl;uniform vec2 nf;float pxZ(vec2 u){float d=texture2D(tDepth,u).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}':'')+'uniform sampler2D tDiffuse;uniform vec2 res;uniform vec3 tint;uniform float focus;uniform float px;uniform float fade;uniform float bloomK;uniform float blurK;uniform float toon;uniform float paint;varying vec2 vUv;',
   'vec3 box4(vec2 uv,float o){vec2 t=o/res;return(texture2D(tDiffuse,uv+vec2(t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(-t.x,t.y)).rgb+texture2D(tDiffuse,uv+vec2(t.x,-t.y)).rgb+texture2D(tDiffuse,uv-t).rgb)*.25;}',
   'vec3 disc(vec2 uv,float r){vec3 a=vec3(0.);for(int i=0;i<14;i++){float fi=float(i);float ang=fi*2.39996;float rr=sqrt((fi+.5)/14.)*r;a+=texture2D(tDiffuse,uv+vec2(cos(ang),sin(ang))*rr/res).rgb;}return a/14.;}',
   'void main(){vec3 base=texture2D(tDiffuse,vUv).rgb;'+(PXB_ON?'if(outl>.5&&toon<.5){vec2 o=1./res;float z=pxZ(vUv);float e=max(max(pxZ(vUv+vec2(o.x,0.)),pxZ(vUv-vec2(o.x,0.))),max(pxZ(vUv+vec2(0.,o.y)),pxZ(vUv-vec2(0.,o.y))))-z;base=mix(base,base*vec3(.34,.3,.4),smoothstep(.05+z*.05,.1+z*.1,e)*.85);}':'')+'vec3 bl0=box4(vUv,1.5);base=base+(base-bl0)*.3*(1.-toon);float d=abs(vUv.y-focus);float b=smoothstep(.2,.68,d)*blurK;vec3 col=base;',
   'b*=1.-toon;if(b>.01){col=mix(base,disc(vUv,b*6.*px),b);}',
   'vec3 wide=disc(vUv,15.*px);col+=max(wide-vec3(.62),0.)*1.05*bloomK;',
   'col*=tint;'+(true?'{float L0=dot(col,vec3(.299,.587,.114));col*=mix(vec3(1.),mix(vec3(.96,.99,1.03),vec3(1.04,1.01,.95),smoothstep(.25,.7,L0)),1.-toon);}':'')+'float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,1.1-.14*toon);col=(col-.5)*1.08+.5;col=mix(col*vec3(.92,.97,1.08),col,smoothstep(.15,.6,l));',
-  '{float sl=dot(col,vec3(.299,.587,.114));col=mix(vec3(sl),col,satK);col=(col-.5)*conK+.5;}'+'if(paint>.001){float pl=dot(col,vec3(.299,.587,.114));vec3 pg=col*.92+vec3(.04,.035,.05)*(1.-pl);pg=mix(vec3(pl),pg,1.15);pg*=mix(vec3(.97,.99,1.05),vec3(1.05,1.01,.95),smoothstep(.3,.85,pl));col=mix(col,pg,paint);}'+/* storybook grade (Look Lab ?farmpaint): lifted shadows, richer colour, warm highlights */
+  'if(paint>.001){float pl=dot(col,vec3(.299,.587,.114));vec3 pg=col*.92+vec3(.04,.035,.05)*(1.-pl);pg=mix(vec3(pl),pg,1.15);pg*=mix(vec3(.97,.99,1.05),vec3(1.05,1.01,.95),smoothstep(.3,.85,pl));col=mix(col,pg,paint);}'+/* storybook grade (Look Lab ?farmpaint): lifted shadows, richer colour, warm highlights */
   'vec2 q=vUv-.5;col*=1.-dot(q,q)*(.9-.5*toon)*(1.-.65*paint);col=mix(col,vec3(.05,.06,.12),fade);gl_FragColor=vec4(col,1.);}'].join('\n'),
   depthTest:false,depthWrite:false});
 const postScene=new THREE.Scene();const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -3552,7 +3552,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon7-spin2x',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon6-spin2',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -33565,75 +33565,6 @@ if(COZY.on&&typeof renderer!=='undefined'&&TOONR&&!TOONR_POST)(function(){
   paint();
   }
 })();
-/* ===== Vivid colour look (Paul, 20 Dec 2026: 'ให้เกมปัจจุบันทำภาพให้สีสดแบบนี้' + 'ทำเลย', from the Fern Falls HD Look Lab) =====
-   Look Lab: ?vivid (remembered as qc-vivid until ?novivid). VIVID_LIVE=false. window.__VIVID
-   What made the lab picture vivid was not a filter: unlit yellow-green foliage with bright tips, a patchy meadow, a warm peach ground
-   bounce under a pale blue sky, minty haze. Here, only in Fern Falls and the Serpentine maps (VIVID.ZONES):
-   (1) every lit (Lambert) material gets a patched shader: green parts get saturated, brighter and yellower, plus a self-lit share
-       (VIVID.self) so shade never greys them; non-green things (rock, wood, paths) only get a small lift. One shared uniform, 0 elsewhere.
-   (2) light: sky 0xc1e0fa, ground 0xefab86, sun 0xffe9bd pulled toward the lab values (VIVID.lit).
-   (3) haze colour pulled toward the lab's #b3d8cb (VIVID.haze).
-   Characters (toon materials), water and sky shaders are untouched. */
-var VIVID_LIVE=false;
-const VIVID=(function(){const q=location.search+location.hash;
-  try{if(/[?&#]novivid\b/.test(q))localStorage.removeItem('qc-vivid');else if(/[?&#]vivid\b/.test(q))localStorage.setItem('qc-vivid','1');}catch(e){}
-  let lab=false;try{lab=localStorage.getItem('qc-vivid')==='1';}catch(e){}
-  const V={lab,on:VIVID_LIVE||lab,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
-  V.uni={value:0};V.k=1;try{const q=parseFloat(localStorage.getItem('qc-vivid-k'));if(q>=0&&q<=1.5)V.k=q;}catch(e){}if(!V.on)return V;
-  const seen=new WeakSet();
-  function patch(m){if(seen.has(m))return;seen.add(m);const prev=m.onBeforeCompile;
-    m.onBeforeCompile=function(sh){if(prev)prev.apply(this,arguments);sh.uniforms.uViv=V.uni;
-      sh.fragmentShader='uniform float uViv;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        {float vl=dot(diffuseColor.rgb,vec3(.299,.587,.114));float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
-         vec3 sa=mix(vec3(vl),diffuseColor.rgb,${V.sat.toFixed(2)});sa.r*=1.+.05*gr;sa*=${V.lift.toFixed(2)};
-         diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.05,sa,gr),uViv);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-        {float g2=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*${V.self.toFixed(2)}*g2*uViv;}`);};
-    const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|viv';};m.needsUpdate=true;V.patched++;}
-  const zn=()=>{let z=null;try{z=zoneOf(player.x);}catch(e){}return z;};V.zn=zn;
-  let lastZ=null,acc=0;
-  function sweep(){scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshLambertMaterial)patch(m);});});}
-  V.sweep=sweep;
-  /* light + haze after the game's own time-of-day pass */
-  const SKY=new THREE.Color(0xc1e0fa),GND=new THREE.Color(0xefab86),SUN=new THREE.Color(0xffe9bd),HAZE=new THREE.Color('#b3d8cb');
-  {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{
-    if(!V.ZONES[zn()])return;const h=S.time/60,d=Math.max(0,Math.min(1,(h-6.5)/1.5))*Math.max(0,Math.min(1,(19-h)/1.5));if(d<=0)return;
-    if(V.hold)return;const k=V.lit*d*V.k;hemi.color.lerp(SKY,k);hemi.groundColor.lerp(GND,k);hemi.intensity*=1+.2*k;sun.color.lerp(SUN,k);
-    if(scene.fog)scene.fog.color.lerp(HAZE,V.haze*d);}catch(e){}};}
-  V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=!!V.ZONES[z];V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
-    if(inZ&&z!==lastZ){lastZ=z;sweep();setTimeout(sweep,2500);}if(!inZ)lastZ=null;};
-  try{setInterval(()=>V.tick(.5),500);}catch(e){}
-  /* Settings: 'Vivid colours' slider 0-150% (0 = off), next to Background blur / Outline, saved qc-vivid-k (Paul, 20 Dec 2026) */
-  (function add(n){const a=document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('vivRow'))return;
-    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px';
-    r.innerHTML='<span style="flex:none">Vivid colours</span><input id="vivSl" type="range" min="0" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="vivVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-    a.parentNode.insertBefore(r,a.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
-    const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
-    sl.addEventListener('input',()=>{V.k=sl.value/100;try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}shw();try{applyTime();}catch(e){}});})(0);
-  return V;})();
-window.__VIVID=VIVID;
-/* ===== Whole-picture filter sliders (Paul, 20 Dec 2026: 'ทำตัวปรับอื่น เช่น ความอิ่มสี/คอนทราสต์ของทั้งภาพ'; 'ขอ look lab ดู') =====
-   Look Lab: ?filter (remembered qc-filter until ?nofilter). FILTER_LIVE=false. window.__FILTER
-   Two Settings sliders under Vivid colours / Background blur / Outline: Saturation and Contrast, 50-150% (100 = the game as before).
-   They drive the post shader's satK / conK (part 010) for every map; saved qc-sat / qc-con. Without ?filter nothing shows and nothing changes.
-   Note: while Cinematic mode's own final pass is drawing (COZY, off today) these two do not reach it. */
-var FILTER_LIVE=false;
-const FILTER=(function(){const q=location.search+location.hash;
-  try{if(/[?&#]nofilter\b/.test(q))localStorage.removeItem('qc-filter');else if(/[?&#]filter\b/.test(q))localStorage.setItem('qc-filter','1');}catch(e){}
-  let lab=false;try{lab=localStorage.getItem('qc-filter')==='1';}catch(e){}
-  const F={lab,on:FILTER_LIVE||lab,sat:1,con:1};if(!F.on)return F;
-  const rd=(k)=>{try{const v=parseFloat(localStorage.getItem(k));return v>=.5&&v<=1.5?v:1;}catch(e){return 1;}};
-  F.sat=rd('qc-sat');F.con=rd('qc-con');
-  F.apply=()=>{try{post.uniforms.satK.value=F.sat;post.uniforms.conK.value=F.con;}catch(e){}};F.apply();
-  (function add(n){const a=document.getElementById('vivRow')||document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('fltRow'))return;
-    const mk=(id,label,key,get,set)=>{const r=document.createElement('div');r.className='panel hudBtn more';r.id=id;r.style.cssText='display:flex;align-items:center;gap:10px';
-      r.innerHTML='<span style="flex:none">'+label+'</span><input type="range" min="50" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-      const sl=r.querySelector('input'),vl=r.querySelector('b');sl.value=Math.round(get()*100);const shw=()=>{vl.textContent=sl.value+'%';};shw();
-      ['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
-      sl.addEventListener('input',()=>{set(sl.value/100);try{localStorage.setItem(key,String(sl.value/100));}catch(e){}F.apply();shw();});return r;};
-    const r1=mk('fltRow','Saturation','qc-sat',()=>F.sat,v=>F.sat=v),r2=mk('fltRow2','Contrast','qc-con',()=>F.con,v=>F.con=v);
-    a.parentNode.insertBefore(r1,a.nextSibling);r1.parentNode.insertBefore(r2,r1.nextSibling);})(0);
-  return F;})();
-window.__FILTER=FILTER;
 // HUD style 2 · Forest wood (Paul, 19 Dec 2026: 'ทำ looklab ของ hud แบบที่ 2 ให้เลือกได้ใน setting เกม', from his carved-wood + leaf HUD picture).
 // A skin over HUD 2: dark carved timber frames, gold rims, leaf corners, cream text, wooden banner for the character bar. Choice saved in
 // localStorage 'qc-hudstyle' ('wood' | 'cream'); `?hudwood` / `?hudcream` set it from the address. The Settings button shows for GM accounts and with
@@ -33683,73 +33614,6 @@ var HUDWOOD_PLAYERS=false;
   apply();
   const t0=setInterval(()=>{if(document.body.classList.contains('hud2')){apply();clearInterval(t0);}},800);
   console.log('HUD wood skin ready ('+cur+')');
-})();
-// Ring menu medallion (Paul, 20 Dec 2026: 'แก้เมนู hud setting ให้เปนแบบภาพ ... แต่ปรับใช้โทนสีเดิม ขอ looklab', from his carved-wood medallion picture).
-// Look Lab `?ringwood` (remembered in localStorage 'qc-ringwood', `?noringwood` clears). A skin over HUD 2's ring menu (#h2wheel, part 188-hud2): a round wooden
-// disc with a hanging brass ring and cord, oak leaves and brass straps between the buttons, seven cream buttons in wood rings with a cream scroll label over
-// the lower edge, and Kip in the centre inside a beaded brass ring. Colours stay the HUD 2 cream / wood / orange set. Nothing in the menu's logic changes.
-// RINGWOOD_LIVE=false until Paul says 'ขึ้นเกมได้'. window.__RINGWOOD.
-var RINGWOOD_LIVE=false;
-(function(){
-  let on=false;
-  try{const q=location.search;if(/[?&]ringwood\b/.test(q))localStorage.setItem('qc-ringwood','1');if(/[?&]noringwood\b/.test(q))localStorage.removeItem('qc-ringwood');on=RINGWOOD_LIVE||localStorage.getItem('qc-ringwood')==='1';}catch(e){}
-  const API=window.__RINGWOOD={on:()=>on,set(v){on=!!v;try{if(v)localStorage.setItem('qc-ringwood','1');else localStorage.removeItem('qc-ringwood');}catch(e){}apply();}};
-  const N=7,RAD=150,BOX=440;
-  const css=`
-  body.ringWood #h2wheel .w{width:calc(var(--h2u)*${BOX});height:calc(var(--h2u)*${BOX});overflow:visible;
-    background:radial-gradient(circle at 50% 38%,#d6a066 0 0,#c48f55 0 45%,#a8703f 46% 100%),#a8703f;
-    box-shadow:0 0 0 calc(var(--h2u)*7) #7a4a22,0 0 0 calc(var(--h2u)*11) #e0903a,0 0 0 calc(var(--h2u)*14) #6e4220,0 calc(var(--h2u)*10) calc(var(--h2u)*26) rgba(0,0,0,.4)}
-  body.ringWood #h2wheel .w:before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
-    background:repeating-linear-gradient(97deg,rgba(110,66,32,.0) 0 9px,rgba(110,66,32,.13) 10px 11px,rgba(255,226,170,.10) 12px 13px,rgba(110,66,32,0) 14px 24px);
-    -webkit-mask:radial-gradient(circle,#000 0 99%,transparent 100%);mask:radial-gradient(circle,#000 0 99%,transparent 100%)}
-  body.ringWood #h2wheel .w>svg.rw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  body.ringWood #h2wheel .it,body.ringWood #h2wheel .c{box-sizing:border-box}
-  body.ringWood #h2wheel .it{width:calc(var(--h2u)*96);height:calc(var(--h2u)*96);padding:calc(var(--h2u)*10) 0 calc(var(--h2u)*20);
-    background:radial-gradient(circle at 50% 38%,#fffdf4,#f6e8c8 70%,#ecd6a8);border:calc(var(--h2u)*5) solid #8a5a30;
-    box-shadow:0 0 0 calc(var(--h2u)*3) #e0903a,0 calc(var(--h2u)*4) 0 calc(var(--h2u)*3) #6e4220,0 calc(var(--h2u)*8) calc(var(--h2u)*12) rgba(0,0,0,.35),inset 0 0 calc(var(--h2u)*8) rgba(138,90,48,.25);z-index:2}
-  body.ringWood #h2wheel .it i{width:calc(var(--h2u)*44);height:calc(var(--h2u)*44);margin-top:calc(var(--h2u)*-4)}
-  body.ringWood #h2wheel .it span{position:absolute;left:50%;bottom:calc(var(--h2u)*-12);transform:translateX(-50%);white-space:nowrap;
-    padding:calc(var(--h2u)*3) calc(var(--h2u)*12);font:700 calc(var(--h2u)*15)/1.1 Fredoka,Mitr,sans-serif;color:#4a3020;
-    background:linear-gradient(#fffaf0,#f3e1b8);border:calc(var(--h2u)*2.5) solid #a8703f;border-radius:calc(var(--h2u)*7);box-shadow:0 calc(var(--h2u)*3) 0 #6e4220}
-  body.ringWood #h2wheel .it:active{transform:translate(-50%,-47%)}
-  body.ringWood #h2wheel .c{width:calc(var(--h2u)*118);height:calc(var(--h2u)*118);padding:calc(var(--h2u)*16);z-index:3;
-    background:radial-gradient(circle at 50% 38%,#fffdf4,#f3e1b8);border:calc(var(--h2u)*5) solid #8a5a30;
-    box-shadow:0 0 0 calc(var(--h2u)*4) #e0903a,0 0 0 calc(var(--h2u)*7) #6e4220,0 calc(var(--h2u)*8) calc(var(--h2u)*16) rgba(0,0,0,.4)}
-  body.ringWood #h2wheel .c:before{content:'';position:absolute;inset:calc(var(--h2u)*-20);border-radius:50%;pointer-events:none;
-    background:repeating-conic-gradient(#f6c44f 0 3.2deg,transparent 3.2deg 10deg);
-    -webkit-mask:radial-gradient(circle,transparent 0 69%,#000 70% 79%,transparent 80%);mask:radial-gradient(circle,transparent 0 69%,#000 70% 79%,transparent 80%)}
-  body.ringWood #h2wheel .c:after{content:'';position:absolute;inset:calc(var(--h2u)*-26);border-radius:50%;pointer-events:none;border:calc(var(--h2u)*3) solid #6e4220;box-shadow:0 0 0 calc(var(--h2u)*3) #e0903a}`;
-  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  // decoration: leaves, brass straps, hanging ring + cord, all in HUD 2 colours (viewBox = the disc in px at --h2u 1)
-  function deco(){
-    const lf='<path d="M0 -17C10 -13 12 -5 8 -1C14 3 12 11 4 12C6 17 0 22 0 22C0 22 -6 17 -4 12C-12 11 -14 3 -8 -1C-12 -5 -10 -13 0 -17Z" fill="#d89a3c" stroke="#7a4a22" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 -12V18" stroke="#7a4a22" stroke-width="1.6" fill="none"/>';
-    let s='<svg class="rw" viewBox="0 0 '+BOX+' '+BOX+'" xmlns="http://www.w3.org/2000/svg">';
-    s+='<path d="M258 -6C282 -2 300 12 304 38" fill="none" stroke="#6e4220" stroke-width="9" stroke-linecap="round"/><path d="M258 -6C282 -2 300 12 304 38" fill="none" stroke="#c48f55" stroke-width="4.5" stroke-dasharray="3 5" stroke-linecap="round"/>';
-    s+='<circle cx="220" cy="-22" r="20" fill="none" stroke="#6e4220" stroke-width="10"/><circle cx="220" cy="-22" r="20" fill="none" stroke="#f6c44f" stroke-width="5.5"/>';
-    s+='<path d="M206 -4h28l5 14h-38z" fill="#e0903a" stroke="#6e4220" stroke-width="3" stroke-linejoin="round"/><circle cx="220" cy="-6" r="4" fill="#fffdf4" stroke="#6e4220" stroke-width="2"/>';
-    s+='<circle cx="220" cy="220" r="205" fill="none" stroke="#7a4a22" stroke-width="3" opacity=".55"/><circle cx="220" cy="220" r="196" fill="none" stroke="#ffe2aa" stroke-width="1.6" opacity=".35"/>';
-    for(let i=0;i<N;i++){
-      const a=(-90+(i+.5)*360/N)*Math.PI/180,deg=a*180/Math.PI;
-      const sx=220+Math.cos(a)*RAD,sy=220+Math.sin(a)*RAD,lx=220+Math.cos(a)*188,ly=220+Math.sin(a)*188;
-      s+='<g transform="translate('+sx.toFixed(1)+' '+sy.toFixed(1)+') rotate('+(deg+90).toFixed(1)+')"><rect x="-6" y="-17" width="12" height="34" rx="4" fill="#e0903a" stroke="#6e4220" stroke-width="2.6"/><circle cy="-8" r="2.2" fill="#fffdf4" stroke="#6e4220" stroke-width="1"/><circle cy="8" r="2.2" fill="#fffdf4" stroke="#6e4220" stroke-width="1"/></g>';
-      s+='<g transform="translate('+lx.toFixed(1)+' '+ly.toFixed(1)+') rotate('+(deg+90-28).toFixed(1)+') scale(.9)">'+lf+'</g><g transform="translate('+lx.toFixed(1)+' '+ly.toFixed(1)+') rotate('+(deg+90+28).toFixed(1)+') scale(.9)">'+lf+'</g>';
-    }
-    return s+'</svg>';
-  }
-  function place(W,onFlag){
-    const its=W.querySelectorAll('.it');
-    its.forEach((it,i)=>{
-      if(onFlag){if(it.dataset.l0===undefined){it.dataset.l0=it.style.left;it.dataset.t0=it.style.top;}
-        const a=(-90+i*360/N)*Math.PI/180;it.style.left=(50+Math.cos(a)*RAD/BOX*100).toFixed(2)+'%';it.style.top=(50+Math.sin(a)*RAD/BOX*100).toFixed(2)+'%';}
-      else if(it.dataset.l0!==undefined){it.style.left=it.dataset.l0;it.style.top=it.dataset.t0;}
-    });
-    const w=W.querySelector('.w');if(!w)return;let d=w.querySelector('svg.rw');
-    if(onFlag&&!d){w.insertAdjacentHTML('afterbegin',deco());}
-    if(!onFlag&&d)d.remove();
-  }
-  function apply(){document.body.classList.toggle('ringWood',on);const W=document.getElementById('h2wheel');if(W)place(W,on);}
-  const t0=setInterval(()=>{if(document.getElementById('h2wheel')&&document.body.classList.contains('hud2')){apply();clearInterval(t0);}},600);
-  if(on)console.log('Ring menu medallion skin ready');
 })();
 // ---------- Language button in Settings (Paul, 17 Dec 2026: 'เพิ่มปุ่มเลือกภาษา', ?nolangbtn = off) ----------
 // A '🌐 Language' button in the ☰ Settings sheet opens a small card with the seven languages; it calls the same setLang() as the title screen.
@@ -33853,27 +33717,6 @@ if(VIP.on)(function add(n){
 })(0);
 /* a GM-only way in until it opens: console / Settings button later */
 VIP.QA={open:()=>VIP.open()};
-/* Performance ruler (Paul, 20 Dec 2026; WO-8 step 0, claude/quokka-cafe-performance-plan.md): open the game with ?perf to see an
-   overlay of fps, frame ms (average and worst of the last 2 s), draw calls, triangles, shader programs, geometries, textures, heap,
-   lights, visible meshes and the map. Tap it to copy a one-line report (for Paul to send). window.__PERF.report().
-   Off unless ?perf (or #perf). Changes nothing else: it only turns renderer.info.autoReset off and resets it once a frame. */
-const PERF={on:/[?&#]perf\b/.test(location.search+location.hash),f:[],last:0,slow:0,txt:'',scene:{m:0,l:0,t:0},t2:0};window.__PERF=PERF;
-PERF.row=function(){let z='?';try{z=zoneOf(player.x)}catch(_){}
- const i=renderer.info,m=performance.memory,f=PERF.f,n=f.length||1,avg=f.reduce((a,b)=>a+b,0)/n,worst=f.reduce((a,b)=>Math.max(a,b),0);
- return{map:z,gfx:(typeof GFX!=='undefined'&&GFX.level)||'',fps:Math.round(1000/Math.max(1,avg)),avgMs:+avg.toFixed(1),worstMs:Math.round(worst),calls:PERF.calls|0,tris:PERF.tris|0,programs:(i.programs||[]).length,geoms:i.memory.geometries,tex:i.memory.textures,heapMB:m?Math.round(m.usedJSHeapSize/1048576):null,lights:PERF.scene.l,meshes:PERF.scene.m,ua:/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)?'touch':'desktop',dpr:+(window.devicePixelRatio||1).toFixed(2)}};
-PERF.report=function(){const r=PERF.row();return Object.entries(r).map(([k,v])=>k+'='+v).join(' ')};
-if(PERF.on){try{
- renderer.info.autoReset=false;
- const el=document.createElement('div');el.id='perfHud';el.style.cssText='position:fixed;left:6px;top:6px;z-index:300;background:#000b;color:#9dffcb;font:11px/1.35 monospace;padding:6px 8px;border-radius:6px;white-space:pre;pointer-events:auto;max-width:92vw';
- document.body.appendChild(el);
- el.onclick=()=>{const s=PERF.report();try{navigator.clipboard.writeText(s)}catch(_){}el.dataset.c='1';setTimeout(()=>delete el.dataset.c,1200)};
- const tick=t=>{const i=renderer.info;PERF.calls=i.render.calls;PERF.tris=i.render.triangles;i.reset();
-  if(PERF.last){const d=t-PERF.last;PERF.f.push(d);const cut=t-2000;while(PERF.f.length>240)PERF.f.shift();if(d>50)PERF.slow++}
-  PERF.last=t;
-  if(t-PERF.t2>2000){PERF.t2=t;let m=0,l=0;try{scene.traverse(o=>{if(o.isMesh&&o.visible)m++;else if(o.isLight)l++})}catch(_){}PERF.scene={m,l};
-   const r=PERF.row();el.textContent=(el.dataset.c?'copied!\n':'')+'map '+r.map+'  '+r.fps+' fps  avg '+r.avgMs+' ms  worst '+r.worstMs+' ms  slow>50: '+PERF.slow+'\ncalls '+r.calls+'  tris '+r.tris+'\nprograms '+r.programs+'  geoms '+r.geoms+'  tex '+r.tex+'\nheap '+(r.heapMB??'n/a')+' MB  lights '+r.lights+'  meshes '+r.meshes+'\n(tap = copy report)'}
-  requestAnimationFrame(tick)};
- requestAnimationFrame(tick)}catch(e){console.warn('perf hud',e)}}
 /* Collision for vehicles and big props, plus lighter frames while walking (Paul, 15 Dec 2026: a player said Kip walks through cars and
    buildings and the frame rate drops when walking around). `?nocolp` = no collision additions, `?noshadowt` = shadows every frame.
    Collision: the Island Builder's buildings already block (IslandMap `solidAt`); this adds the moving and parked vehicles of the Rottnest
