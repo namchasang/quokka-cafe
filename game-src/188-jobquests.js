@@ -15,7 +15,7 @@ const JOBQ={on:!/[?&#]nojobq\b/.test(location.search+location.hash)&&typeof SIDE
 window.__JOBQ=JOBQ;
 if(JOBQ.on)(()=>{try{
   const zone=()=>{try{return zoneOf(player.x);}catch(e){return null;}};
-  const ok=()=>{try{return running&&!VISIT&&(JOBQ_PLAYERS||isGM()||/[?&#]jobq\b/.test(location.search+location.hash));}catch(e){return false;}};
+  const ok=()=>{try{return running&&!VISIT&&(JOBQ_PLAYERS||isGM()||(window.__BETA&&__BETA.on)||/[?&#]jobq\b/.test(location.search+location.hash));}catch(e){return false;}};
   const A=()=>{S.advq=S.advq||{};S.advq.jobs=S.advq.jobs||{};S.advq.gear=S.advq.gear||{};S.advq.c=S.advq.c||{};S.advq.g=S.advq.g||{};return S.advq;};
   const step=id=>(S.sq&&S.sq[id])||0;
   const kLv=()=>{try{return S.fernRun?.lv||1;}catch(e){return 1;}};
