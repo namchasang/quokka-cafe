@@ -34639,7 +34639,7 @@ VIP.QA={open:()=>VIP.open()};
 // Server: supabase/qc_chat.sql. Every message goes through qc_chat_send, which does all the checking (contact details,
 // word list with look-alike spelling, rate limit, strikes -> mute, reports -> hide). The game only shows the result.
 // Look Lab: ?chat (remembered qc-chat, ?nochat clears) or a GM account. CHAT_LIVE=true opens it for every signed-in player.
-var CHAT_LIVE=false;
+var CHAT_LIVE=true;
 const CHAT=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nochat\b/.test(q))localStorage.removeItem('qc-chat');else if(/[?&#]chat\b/.test(q))localStorage.setItem('qc-chat','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-chat')==='1';}catch(e){}
