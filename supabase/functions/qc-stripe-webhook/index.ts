@@ -42,6 +42,14 @@ Deno.serve(async (req) => {
       if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 });
       return Response.json({ ok: true, trial: true });
     }
+    // Yearly plan (Paul, 20 Dec 2026, "ทาง ก"): a paid invoice covering more than 40 days only extends the membership;
+    // the 1,000 gems are claimed in the game once a month (qc_vip_claim, supabase/qc_vip_year.sql).
+    const per = o.lines?.data?.[0]?.period;
+    if (per && Number(per.end) - Number(per.start) > 40 * 86400) {
+      const { data, error } = await sb.rpc('qc_vip_year', { p_ref: o.id, p_customer: o.customer, p_end: periodEnd(o) });
+      if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 });
+      return Response.json(data);
+    }
     const { data, error } = await sb.rpc('qc_vip_paid', { p_ref: o.id, p_customer: o.customer, p_end: periodEnd(o) });
     if (error || (data && data.ok === false)) return new Response(error?.message ?? 'customer not linked yet', { status: 500 }); // Stripe retries
     return Response.json(data);

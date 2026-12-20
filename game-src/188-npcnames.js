@@ -27,11 +27,16 @@ if(NPCNAMES.on)(()=>{
     for(const r of NPCNAMES.reg){const R=r.C.root;if(r.sp.kip||r.sp.name==='folk'||!R.parent||!shown(R))continue;
       R.getWorldPosition(W);V.copy(W);scene.worldToLocal(V);const dx=V.x-player.x,dz=V.z-player.z,d=Math.hypot(dx,dz);if(d>NPCNAMES.MAXD||R===player.mesh)continue;
       let nm=null,bd=3.2;for(const s of spots){const q=Math.hypot(s[0]-V.x,s[1]-V.z);if(q<bd){bd=q;nm=s[2];}}
-      const own=r.sp.name&&r.sp.name!=='folk'?r.sp.name:null;
+      /* own spec names that are role ids ('guardian', 'brewmaster') are not names: only capitalised ones count (Paul, 20 Dec 2026) */
+      const own=r.sp.name&&r.sp.name!=='folk'&&/^[A-Z]/.test(r.sp.name)?r.sp.name:null;
       if(nm&&own&&own.toLowerCase().includes(nm.toLowerCase()))nm=own;/* 'Gus' -> 'Captain Gus' */
-      const name=nm||own;if(!name)continue;L.push([d,W.clone(),name]);}
-    L.sort((a,b)=>a[0]-b[0]);const used=new Set();let i=0;
-    for(const [d,P,name] of L){if(used.has(name)&&d>2)continue;used.add(name);if(i>=14)break;
+      L.push({d,P:W.clone(),nm,bd:nm?bd:99,own});}
+    /* a tap point's name goes to the ONE model nearest that tap point; others near it keep their own name or none
+       (Paul, 20 Dec 2026: 'moss กับ npc มีบาร์ชื่อเดียวกัน') */
+    const best=new Map();for(const e of L)if(e.nm){const b=best.get(e.nm);if(!b||e.bd<b.bd)best.set(e.nm,e);}
+    const L2=[];for(const e of L){let name=e.nm&&best.get(e.nm)===e?e.nm:(e.own&&e.own!==e.nm&&!best.has(e.own)?e.own:null);if(name)L2.push([e.d,e.P,name]);}
+    L2.sort((a,b)=>a[0]-b[0]);const used=new Set();let i=0;
+    for(const [d,P,name] of L2){if(used.has(name))continue;used.add(name);if(i>=14)break;
       P.project(camera);if(P.z>1||P.z<-1)continue;const x=(P.x*.5+.5)*w,y=(-P.y*.5+.5)*h;if(x<-60||x>w+60||y<-20||y>h+20)continue;
       const e=el(i++);e.style.display='block';if(e.textContent!==name)e.textContent=name;
       e.style.opacity=d<=NPCNAMES.FULLD?1:Math.max(0,1-(d-NPCNAMES.FULLD)/(NPCNAMES.MAXD-NPCNAMES.FULLD));

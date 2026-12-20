@@ -17,8 +17,15 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  function kip(){V3.set(player.x,0,player.z);return V3;}  /* world x = player.x (checked against the group boxes in QA); the mesh can lag a frame or two behind a map change */
  function count(o){let n=0;o.traverse(()=>{n++});return n}
  /* world-space box of a top-level group, cached while its child count does not change */
- function box(o){let c=PERF2.seen.get(o);if(c&&c.k===o.children.length)return c;
-  o.updateWorldMatrix(true,true);B.setFromObject(o);c={k:o.children.length,b:B.clone(),n:count(o)};PERF2.seen.set(o,c);return c;}
+ /* (Paul, 20 Dec 2026: 'ตัว kip มันกระพริบ'): a group that moves (characters, vehicles) is measured again, not taken from the cache */
+ function box(o){let c=PERF2.seen.get(o);const px=o.position.x,pz=o.position.z;
+  if(c&&c.k===o.children.length&&Math.abs(c.px-px)<.5&&Math.abs(c.pz-pz)<.5)return c;
+  o.updateWorldMatrix(true,true);B.setFromObject(o);c={k:o.children.length,b:B.clone(),n:c&&c.k===o.children.length?c.n:count(o),px,pz};PERF2.seen.set(o,c);return c;}
+ /* a group that holds Kip (his anime model, his bike or car) is never hidden */
+ function hasKip(o){if(o.__perf2Kip!==undefined&&o.__perf2KipT>performance.now()-3000)return o.__perf2Kip;let k=false;
+  try{const pm=player.mesh;o.traverse(x=>{if(k)return;if(x===pm||(x.userData&&(x.userData.kip||x.userData.isKip)))k=true;});}catch(e){}
+  if(!k){try{const W=new THREE.Vector3();if(player.mesh){player.mesh.getWorldPosition(W);}const c=PERF2.seen.get(o);if(c&&c.b.distanceToPoint(W)<6&&c.n<400)k=true;}catch(e){}}
+  o.__perf2Kip=k;o.__perf2KipT=performance.now();return k;}
  const GU=new Set();
  function freeGpu(root){let n=0;GU.clear();
   root.traverse(o=>{if(!o.isMesh&&!o.isPoints&&!o.isLine)return;const g=o.geometry;if(g&&!GU.has(g)){GU.add(g);g.dispose();n++;}
@@ -34,15 +41,15 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
   if(PERF2.p2){
    const keep=new Set();
    scene.children.slice().forEach(o=>{
-    if(o.isLight||o.isCamera||o===player.mesh||!o.children.length)return;
+    if(o.isLight||o.isCamera||o===player.mesh||!o.children.length||o.__perf2Skip)return;
     if(!o.visible&&!PERF2.hid.has(o))return;               /* hidden by somebody else: not mine */
     const c=box(o);if(c.n<40||c.b.isEmpty())return;
-    const far=c.b.distanceToPoint(p)>PERF2.R;
+    const far=c.b.distanceToPoint(p)>PERF2.R&&!hasKip(o);
     if(far&&o.visible){o.visible=false;PERF2.hid.add(o);PERF2.hidAt.set(o,performance.now());PERF2.n++;}
     else if(!far&&PERF2.hid.has(o)){o.visible=true;PERF2.hid.delete(o);PERF2.hidAt.delete(o);o.__gpuFree=0;}   /* the accessor of part 188-speed puts a parked group back */
    });
    /* a group I hid that somebody else showed again stays theirs */
-   PERF2.hid.forEach(o=>{if(o.visible){PERF2.hid.delete(o);PERF2.hidAt.delete(o);o.__gpuFree=0;}});
+   PERF2.hid.forEach(o=>{if(o.visible){o.__perf2Skip=1;PERF2.hid.delete(o);PERF2.hidAt.delete(o);o.__gpuFree=0;}});
    /* WO-8 item 1 (Paul, 20 Dec 2026 'ทำ 1'): a map hidden for FREEGPU_MS gives its graphics-card memory back (geometry buffers and picture
       textures; the data stays in the page and goes up again by itself the next time the map is drawn). The page's own memory is not freed. */
    if(PERF2.p5){const nw=performance.now();let one=false;

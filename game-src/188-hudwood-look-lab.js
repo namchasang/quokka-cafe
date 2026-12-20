@@ -21,6 +21,8 @@ var HUDWOOD_PLAYERS=true;/* live 20 Dec 2026 (Paul) */
   body.hud2.hudWood #h2coins span{color:#ffe9a8!important}
   body.hud2.hudWood .h2rb,body.hud2.hudWood #rideBtn,body.hud2.hudWood #frBtn,body.hud2.hudWood #rot button{background:radial-gradient(circle at 50% 35%,#7a502d,#3b2312)!important;border-color:#d9a64a!important;box-shadow:0 calc(var(--h2u)*3) 0 #2c1809,inset 0 2px #9a6a3c,0 4px 10px rgba(0,0,0,.35)!important;color:#ffe9a8!important}
   body.hud2.hudWood .h2rb svg,body.hud2.hudWood .h2rb i{color:#ffe9a8!important;fill:currentColor}
+  /* pause bars readable on the dark wood button (Paul, 20 Dec 2026: 'ปรับให้สัญลักษณ์ pause ตรงกลางเห็นชัด'): cream bars with a dark edge, a little bigger */
+  body.hud2.hudWood #h2pause svg{transform:scale(1.55);filter:drop-shadow(0 1px 0 rgba(0,0,0,.7))}body.hud2.hudWood #h2pause svg rect{fill:#ffe9a8!important;stroke:#2a170a;stroke-width:2}
   body.hud2.hudWood .h2sq,body.hud2.hudWood #h2photo{background:linear-gradient(#7a502d,#3b2312)!important;border-color:#d9a64a!important;color:#ffe9a8!important;box-shadow:inset 0 0 0 calc(var(--h2u)*2) #ffffff18,0 calc(var(--h2u)*4) 0 #2c1809,0 6px 12px rgba(0,0,0,.35)!important}
   body.hud2.hudWood .h2sq *,body.hud2.hudWood #h2photo *{color:#ffe9a8!important}
   body.hud2.hudWood #movePad{background:radial-gradient(circle,#4a2d18 0 60%,#3b2312 61%)!important;box-shadow:0 0 0 calc(var(--h2u)*5) #6b4527,0 0 0 calc(var(--h2u)*7) #d9a64a,0 0 0 calc(var(--h2u)*10) #2c1809,0 6px 14px rgba(0,0,0,.4)!important}

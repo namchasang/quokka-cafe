@@ -7,7 +7,7 @@ if(STMASTER_LIVE)(()=>{
   const DEF={r2fre:{st:'fre',pos:[2.9,4.1],cast:'bob'}};/* Ned at Brick Town Station is gone (Paul, 19 Dec 2026: only Stationmaster Ted, who stands in the town, part 188-brickquests) */
   const G={},M={};
   function build(z){const d=DEF[z];let S;try{S=RAIL2.STATIONS[d.st];}catch(e){}if(!S||typeof ANIME_CHARS==='undefined')return;const g=new THREE.Group();g.__islKeep=1;g.position.set(S.x,0,0);G[z]=g;
-    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[d.cast]));sp.hat={k:'captain',c:'#24406a',b:'#f2c230'};sp.prop=null;sp.acc=Object.assign({},sp.acc,{hivis:true});
+    try{const sp=JSON.parse(JSON.stringify(ANIME_CHARS.CAST[d.cast]));sp.hat={k:'captain',c:'#24406a',b:'#f2c230'};sp.name='Stationmaster Fenn';/* name tag (was the cast's 'Bob') */sp.prop=null;sp.acc=Object.assign({},sp.acc,{hivis:true});
       const m=ANIME_CHARS.create(sp,{gammaOut:true});m.root.traverse(o=>{o.__pxSkip=1;if(o.isMesh)o.castShadow=true;});
       m.root.scale.setScalar(1.45*.95/(sp.h||1.6));m.root.position.set(d.pos[0],0,d.pos[1]);g.add(m.root);M[z]=m;}catch(e){console.warn('station person',e);}
     scene.add(g);}
