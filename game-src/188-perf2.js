@@ -7,13 +7,13 @@
            zero-strength lights top the count up to LB, so every map draws with the same number of lights (r128 builds a new
            shader per light count; the count differed per map, 15-29, so programs piled up). This can change how a lamp-heavy
            place looks (more than LB lamps near Kip), so it is a Look Lab switch: compare screenshots before it goes live. */
-const PERF2={p2:false,p3:false,hid:new Set(),hidL:new Set(),LB:8,LR:160,R:150,n:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
+const PERF2={p2:false,p3:false,p4:false,SR:.6,off4:new Set(),hid:new Set(),hidL:new Set(),LB:8,LR:160,R:150,n:0,t4:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
 (function(){let q=location.search+location.hash;
- try{if(/[?&#]noperf2\b/.test(q)){localStorage.removeItem('qc-perf2');localStorage.removeItem('qc-perf3');}
-  PERF2.p2=/[?&#]perf2\b/.test(q)||localStorage.getItem('qc-perf2')==='1';PERF2.p3=/[?&#]perf3\b/.test(q)||localStorage.getItem('qc-perf3')==='1';
+ try{if(/[?&#]noperf2\b/.test(q)){localStorage.removeItem('qc-perf2');localStorage.removeItem('qc-perf3');localStorage.removeItem('qc-perf4');}
+  PERF2.p2=/[?&#]perf2\b/.test(q)||localStorage.getItem('qc-perf2')==='1';PERF2.p3=/[?&#]perf3\b/.test(q)||localStorage.getItem('qc-perf3')==='1';PERF2.p4=/[?&#]perf4\b/.test(q)||localStorage.getItem('qc-perf4')==='1';if(/[?&#]perf4\b/.test(q))localStorage.setItem('qc-perf4','1');
   if(/[?&#]perf2\b/.test(q))localStorage.setItem('qc-perf2','1');if(/[?&#]perf3\b/.test(q))localStorage.setItem('qc-perf3','1');}catch(e){PERF2.p2=/[?&#]perf2\b/.test(q);PERF2.p3=/[?&#]perf3\b/.test(q);}
 })();
-if(PERF2.p2||PERF2.p3)(()=>{
+if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  const B=new THREE.Box3(),V3=new THREE.Vector3();
  function kip(){V3.set(player.x,0,player.z);return V3;}  /* world x = player.x (checked against the group boxes in QA); the mesh can lag a frame or two behind a map change */
  function count(o){let n=0;o.traverse(()=>{n++});return n}
@@ -49,9 +49,18 @@ if(PERF2.p2||PERF2.p3)(()=>{
    while(PERF2.pad.length<PERF2.LB){const l=new THREE.PointLight(0xffffff,0,1);l.__pad=1;l.position.set(0,-9999,0);scene.add(l);PERF2.pad.push(l);}
    const need=Math.max(0,PERF2.LB-on);PERF2.pad.forEach((l,i)=>{l.visible=i<need});
   }
+  if(PERF2.p4&&(++PERF2.t4%3===0)){
+   /* WO-8 step 4: small pieces (radius under PERF2.SR units: litter, flowers, tufts, small props) stop casting shadows; the sun shadow
+      map keeps trees, buildings, vehicles, people. Instanced and skinned meshes are left alone. */
+   const Bs=new THREE.Sphere(),Sv=new THREE.Vector3();
+   scene.traverseVisible(o=>{if(!o.isMesh||!o.castShadow||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry)return;
+    const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingSphere)return;
+    o.getWorldScale(Sv);const r=g.boundingSphere.radius*Math.max(Math.abs(Sv.x),Math.abs(Sv.y),Math.abs(Sv.z));
+    if(r<PERF2.SR){o.castShadow=false;PERF2.off4.add(o);}});
+  }
   PERF2.last=Object.keys({a:1}).length?'hidden groups '+PERF2.hid.size+' / lights hidden '+PERF2.hidL.size:'';
  }
  /* an own light group keeps its place: lights I hid come back when Kip is near again; nobody else sets visible on them */
  (function loop(){try{step()}catch(e){console.warn('perf2',e)}setTimeout(loop,600);})();
- PERF2.step=step;PERF2.off=function(){PERF2.p2=PERF2.p3=false;PERF2.hid.forEach(o=>{o.visible=true});PERF2.hid.clear();PERF2.hidL.forEach(l=>{l.visible=true});PERF2.hidL.clear();PERF2.pad.forEach(l=>{l.visible=false});};
+ PERF2.step=step;PERF2.off=function(){PERF2.p4=false;PERF2.off4.forEach(o=>{o.castShadow=true});PERF2.off4.clear();PERF2.p2=PERF2.p3=false;PERF2.hid.forEach(o=>{o.visible=true});PERF2.hid.clear();PERF2.hidL.forEach(l=>{l.visible=true});PERF2.hidL.clear();PERF2.pad.forEach(l=>{l.visible=false});};
 })();
