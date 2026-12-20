@@ -127,8 +127,8 @@ if(JOBQ.on)(()=>{try{
         const fresh=s===0&&kLv()>=QS[qid].lv,back=s===L-1;TT.push({x:n.x,z:n.z+1.1,r:1.7,label:(fresh?'\u2757 ':back?'\u2705 ':s>=L?'':'\u{1F4AC} ')+'Talk to '+n.name,act:()=>talk(id)});}
       for(const qid in QS){const q=QS[qid];if(q.zone!==z)continue;const i=step(qid),s=q.steps[i];if(!s||!s.gather)continue;
         spots(qid,i,s.gather.wants).forEach((p,j)=>{if(got(qid,i).includes(j))return;TT.push({x:p[0],z:p[1],r:1.7,label:s.gather.verb,act:()=>pick(qid,i,j)});});}
-      /* Moss's board at the pub points to the three job people */
-      if(z==='fernpub'){const m=TT.find(t=>/Moss/.test(t.label||''));if(m)TT.push({x:m.x+2.2,z:m.z,r:1.6,label:'\u{1F4DC} Guild board \u00B7 job openings',act:()=>say([{who:'Guild board',text:'\u2694\uFE0F Guardian: Mudge, Brick Outpost wharf (about Lv 8).'},{who:'Guild board',text:'\u{1F3F9} Ranger: Quill, Jarrah Forest track (about Lv 15).'},{who:'Guild board',text:'\u{1F30A} Tide Mage: Coral, Mill Lake (about Lv 22). Each job opens with one favour.'}])});}
+      /* the guild board sits at the pub's adventure board beside Mara (Paul, 20 Dec 2026: 'ย้ายปุ่ม Guild board ไปไว้ที่กระดานผจญภัยข้าง Mara') */
+      if(z==='fernpub'){const m=TT.find(t=>/Adventure board/.test(t.label||''));if(m)TT.push({x:m.x-1.5,z:m.z,r:1.6,label:'\u{1F4DC} Guild board \u00B7 job openings',act:()=>say([{who:'Guild board',text:'\u2694\uFE0F Guardian: Mudge, Brick Outpost wharf (about Lv 8).'},{who:'Guild board',text:'\u{1F3F9} Ranger: Quill, Jarrah Forest track (about Lv 15).'},{who:'Guild board',text:'\u{1F30A} Tide Mage: Coral, Mill Lake (about Lv 22). Each job opens with one favour.'}])});}
     }catch(e){console.warn('jobq targets',e);}return TT;};
   /* Take me there: the step's map by the battle line's own way in, then the spot */
   const _tg=sqTarget;sqTarget=function(id){const q=QS[id];if(!q)return _tg.apply(this,arguments);const s=q.steps[step(id)];if(!s)return null;const z=zone();

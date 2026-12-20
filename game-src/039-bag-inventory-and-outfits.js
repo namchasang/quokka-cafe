@@ -192,6 +192,8 @@ function huntRoute(from,to,skip){if(from===to)return null;let E=huntEdges();if(s
     E.forEach(e=>{if(e.a!==z)return;const d=dist[z]+e.w;if(dist[e.b]==null||d<dist[e.b]){dist[e.b]=d;prev[e.b]=e;open.push(e.b)}})}
   if(dist[to]==null)return null;let e=prev[to];while(e&&e.a!==from)e=prev[e.a];return e||null}
 window.__HUNTROUTE={route:huntRoute,edges:huntEdges};
+/* Paul, 20 Dec 2026 ('แก้ไม่ให้เควส Bring Mum & Dad ขึ้น track ตลอดเวลา'): an Adventurer's HUD card falls back to the Adventurer story, not the café's main goal (parts 067b, 188-hud2) */
+window.__advPath=()=>{try{const p=S.ng&&S.ng.path;return p==='battle'||(p!=='cozy'&&BW01.stage()>=1)}catch(e){return false}};
 let brewSession=null,brewRetry=0;
 /* job outfit on the game's own Kip (part 188-anime-cast): every battle map once a job is unlocked; off in towns */
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};

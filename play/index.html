@@ -3521,6 +3521,8 @@ function huntRoute(from,to,skip){if(from===to)return null;let E=huntEdges();if(s
     E.forEach(e=>{if(e.a!==z)return;const d=dist[z]+e.w;if(dist[e.b]==null||d<dist[e.b]){dist[e.b]=d;prev[e.b]=e;open.push(e.b)}})}
   if(dist[to]==null)return null;let e=prev[to];while(e&&e.a!==from)e=prev[e.a];return e||null}
 window.__HUNTROUTE={route:huntRoute,edges:huntEdges};
+/* Paul, 20 Dec 2026 ('แก้ไม่ให้เควส Bring Mum & Dad ขึ้น track ตลอดเวลา'): an Adventurer's HUD card falls back to the Adventurer story, not the café's main goal (parts 067b, 188-hud2) */
+window.__advPath=()=>{try{const p=S.ng&&S.ng.path;return p==='battle'||(p!=='cozy'&&BW01.stage()>=1)}catch(e){return false}};
 let brewSession=null,brewRetry=0;
 /* job outfit on the game's own Kip (part 188-anime-cast): every battle map once a job is unlocked; off in towns */
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};
@@ -6101,7 +6103,7 @@ function islandGround(){ISL.tg0=performance.now();
 (()=>{
   const CAFEJOB=/^(Make |Serve |Café counter)/,CHORE=/^(Harvest |Water )/;
   function cardQuest(){try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);
-    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){return null;}}
+    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(window.__advPath&&__advPath()?L.find(x=>/^story_adv/.test(x.id)&&!dn(x)):null)||(mq&&!dn(mq)&&!(window.__advPath&&__advPath())?mq:null)||L.find(x=>!dn(x)&&x.id!=='main')||(mq&&!dn(mq)?mq:null)||null;}catch(e){return null;}}
   const _qt=questTarget;
   questTarget=function(){const card=cardQuest();
     if(card&&/^story_/.test(card.id)){let t=null;try{t=trackTarget(card.id);}catch(e){}if(t)return t;
@@ -28117,7 +28119,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const Wx=(typeof WEATHERS!=='undefined'&&WEATHERS[S.wx||0])||{icon:'☀',label:''};
     let q=null,tq=null;try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);tq=L.find(x=>x.id===S.track&&!dn(x))||null;
       /* Paul, 12 Dec 2026: the card stayed on 'Bring Mum & Dad' after it was done and a tracked quest never showed. The card now shows the tracked quest; with none, the main goal while it is unfinished, then the next unfinished quest */
-      const mq=L.find(x=>x.id==='main');q=tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){}
+      const mq=L.find(x=>x.id==='main');q=tq||(window.__advPath&&__advPath()?L.find(x=>/^story_adv/.test(x.id)&&!dn(x)):null)||(mq&&!dn(mq)&&!(window.__advPath&&__advPath())?mq:null)||L.find(x=>!dn(x)&&x.id!=='main')||(mq&&!dn(mq)?mq:null)||null;}catch(e){}
     const ph=(()=>{try{return phase();}catch(e){return'';}})();
     const st=Math.round(S.stamina==null?100:S.stamina);
     const tg=typeof curQuest!=='undefined'?curQuest:null;const remote=tg?.bw&&tg.zone!==zn;const dist=tg?Math.round(Math.hypot(tg.x-player.x,tg.z-player.z)*10):null;
@@ -35229,8 +35231,8 @@ if(JOBQ.on)(()=>{try{
         const fresh=s===0&&kLv()>=QS[qid].lv,back=s===L-1;TT.push({x:n.x,z:n.z+1.1,r:1.7,label:(fresh?'\u2757 ':back?'\u2705 ':s>=L?'':'\u{1F4AC} ')+'Talk to '+n.name,act:()=>talk(id)});}
       for(const qid in QS){const q=QS[qid];if(q.zone!==z)continue;const i=step(qid),s=q.steps[i];if(!s||!s.gather)continue;
         spots(qid,i,s.gather.wants).forEach((p,j)=>{if(got(qid,i).includes(j))return;TT.push({x:p[0],z:p[1],r:1.7,label:s.gather.verb,act:()=>pick(qid,i,j)});});}
-      /* Moss's board at the pub points to the three job people */
-      if(z==='fernpub'){const m=TT.find(t=>/Moss/.test(t.label||''));if(m)TT.push({x:m.x+2.2,z:m.z,r:1.6,label:'\u{1F4DC} Guild board \u00B7 job openings',act:()=>say([{who:'Guild board',text:'\u2694\uFE0F Guardian: Mudge, Brick Outpost wharf (about Lv 8).'},{who:'Guild board',text:'\u{1F3F9} Ranger: Quill, Jarrah Forest track (about Lv 15).'},{who:'Guild board',text:'\u{1F30A} Tide Mage: Coral, Mill Lake (about Lv 22). Each job opens with one favour.'}])});}
+      /* the guild board sits at the pub's adventure board beside Mara (Paul, 20 Dec 2026: 'ย้ายปุ่ม Guild board ไปไว้ที่กระดานผจญภัยข้าง Mara') */
+      if(z==='fernpub'){const m=TT.find(t=>/Adventure board/.test(t.label||''));if(m)TT.push({x:m.x-1.5,z:m.z,r:1.6,label:'\u{1F4DC} Guild board \u00B7 job openings',act:()=>say([{who:'Guild board',text:'\u2694\uFE0F Guardian: Mudge, Brick Outpost wharf (about Lv 8).'},{who:'Guild board',text:'\u{1F3F9} Ranger: Quill, Jarrah Forest track (about Lv 15).'},{who:'Guild board',text:'\u{1F30A} Tide Mage: Coral, Mill Lake (about Lv 22). Each job opens with one favour.'}])});}
     }catch(e){console.warn('jobq targets',e);}return TT;};
   /* Take me there: the step's map by the battle line's own way in, then the spot */
   const _tg=sqTarget;sqTarget=function(id){const q=QS[id];if(!q)return _tg.apply(this,arguments);const s=q.steps[step(id)];if(!s)return null;const z=zone();

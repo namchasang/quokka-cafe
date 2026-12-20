@@ -8,7 +8,7 @@
 (()=>{
   const CAFEJOB=/^(Make |Serve |Café counter)/,CHORE=/^(Harvest |Water )/;
   function cardQuest(){try{const L=QUESTS().filter(x=>x.open),dn=x=>x.steps.length&&x.steps.every(y=>y[1]);
-    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(mq&&!dn(mq)?mq:null)||L.find(x=>!dn(x))||null;}catch(e){return null;}}
+    const tq=L.find(x=>x.id===S.track&&!dn(x)),mq=L.find(x=>x.id==='main');return tq||(window.__advPath&&__advPath()?L.find(x=>/^story_adv/.test(x.id)&&!dn(x)):null)||(mq&&!dn(mq)&&!(window.__advPath&&__advPath())?mq:null)||L.find(x=>!dn(x)&&x.id!=='main')||(mq&&!dn(mq)?mq:null)||null;}catch(e){return null;}}
   const _qt=questTarget;
   questTarget=function(){const card=cardQuest();
     if(card&&/^story_/.test(card.id)){let t=null;try{t=trackTarget(card.id);}catch(e){}if(t)return t;
