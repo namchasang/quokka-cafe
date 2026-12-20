@@ -337,4 +337,5 @@
 188-slimstat-look-lab.js
 188-ghostpad-look-lab.js
 188-smallpills-look-lab.js
+188-ambience-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
