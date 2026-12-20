@@ -34433,7 +34433,7 @@ function build(){const R=ensure();if(!R)return;const D=TABS[tab];const i=Math.mi
  if(P.where){const w=document.createElement('div');w.className='where';w.textContent='\u{1F4CD} '+T(P.where);Rr.appendChild(w);}
  const pg=document.createElement('div');pg.className='pg';pg.innerHTML='<button type="button" class="pv" aria-label="Previous">\u2039</button><span></span><button type="button" class="nx" aria-label="Next">\u203A</button>';pg.querySelector('span').textContent=(i+1)+' / '+D.pages.length;
  const pv=pg.querySelector('.pv'),nx=pg.querySelector('.nx');pv.disabled=i<=0&&tab<=0;nx.disabled=i>=D.pages.length-1&&tab>=TABS.length-1;
- pv.onclick=()=>step(-1);nx.onclick=()=>step(1);Rr.appendChild(pg);{const sn=nav.querySelector('.sel');if(sn)nav.scrollLeft=Math.max(0,sn.offsetLeft-nav.clientWidth/2+sn.offsetWidth/2);}}
+ pv.onclick=()=>step(-1);nx.onclick=()=>step(1);Rr.appendChild(pg);{const sn=nav.querySelector('.sel');if(sn){var nr=nav.getBoundingClientRect(),sr=sn.getBoundingClientRect();nav.scrollLeft=Math.max(0,nav.scrollLeft+sr.left-nr.left-nr.width/2+sr.width/2)};}}
 /* ‹ › turn the page; past the last page of a tab it goes on to the next tab */
 function step(d){const D=TABS[tab];const i=(pgs[D.id]||0)+d;if(i>=0&&i<D.pages.length){pgs[D.id]=i;}else if(d>0&&tab<TABS.length-1){tab++;pgs[TABS[tab].id]=0;}else if(d<0&&tab>0){tab--;pgs[TABS[tab].id]=TABS[tab].pages.length-1;}build();}
 renderGuide=function(){build();};
