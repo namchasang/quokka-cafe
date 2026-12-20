@@ -33,4 +33,9 @@ const SLIMSTAT_LIVE=true;
     if(b.style.getPropertyValue('height')!==h){b.style.setProperty('height',h,'important');b.style.setProperty('box-sizing','border-box','important');
       b.style.setProperty('padding-top','0','important');b.style.setProperty('padding-bottom','0','important');b.style.setProperty('align-content','center','important');}};
   setInterval(fit,500);addEventListener('resize',fit);window.__SLIMSTAT.fit=fit;
+  /* Paul, 21 Dec 2026: 'กดกล่องนี้แล้วเข้าไปหน้า job gear': tapping the status bar opens the Battle Journal on Job Gear */
+  const tapCss=document.createElement('style');tapCss.textContent='#h2battleStatus#h2battleStatus{pointer-events:auto!important;cursor:pointer}#h2battleStatus:active{filter:brightness(1.15)}';document.head.appendChild(tapCss);
+  const open=e=>{e.preventDefault();e.stopPropagation();try{if(typeof overlay!=='undefined'&&overlay)return;if(brewSession?.openJob?.())return;if(typeof openBag==='function')openBag();}catch(x){}};
+  const bind=()=>{const b=document.getElementById('h2battleStatus');if(b&&!b.__tapJob){b.__tapJob=1;b.addEventListener('pointerup',open);b.setAttribute('title','Battle Journal · Job Gear');}};
+  setInterval(bind,1000);bind();window.__SLIMSTAT.openJob=open;
 })();
