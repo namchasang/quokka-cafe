@@ -305,4 +305,26 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
  .brewRoot #book.brew-journal .mon-blurb,.brewRoot #book.brew-journal .monster-details dl{font-size:12px}
  .brewRoot #book.brew-journal .mon-go{padding:7px 10px;font-size:12px}
 }
+/* Job Tree page with the job rows on top (Paul, 20 Dec 2026: 'หน้าหนังสือกับ tab auto battle หลุดกรอบ'): 6 tabs keep clear of the close button, the rows are compact */
+.brewRoot #book.brew-journal header nav{padding-right:72px}
+.brewRoot #book.brew-journal header nav button{padding:10px 14px 8px;font-size:15px;letter-spacing:.02em}
+.brewRoot #book.brew-journal .job-mini{margin:0 0 12px;padding:0 0 10px;border-bottom:2px dashed #c9a46b}
+.brewRoot #book.brew-journal .job-mini .job-layout{column-gap:22px;height:auto}
+.brewRoot #book.brew-journal .job-mini .job-col{min-width:0}
+.brewRoot #book.brew-journal .job-mini .job-col>h3{font-size:16px;margin:0 0 6px;text-align:left}
+.brewRoot #book.brew-journal .job-mini .job-col>h3:after{display:none}
+.brewRoot #book.brew-journal .job-mini .job-row{gap:8px;margin:0 0 6px}
+.brewRoot #book.brew-journal .job-mini .job-ic{width:32px;height:32px;border-radius:8px;border-width:2px}
+.brewRoot #book.brew-journal .job-mini .job-ic svg{width:20px;height:20px}
+.brewRoot #book.brew-journal .job-mini .job-row .line{font-size:14px;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brewRoot #book.brew-journal .job-mini .job-row .line small,.brewRoot #book.brew-journal .job-mini .job-row .line em{font-size:10px}
+.brewRoot #book.brew-journal .job-mini .job-row .meter{margin:2px 6px 0;transform:scaleY(.7);transform-origin:top}
+/* each page scrolls on its own, so a tall right page no longer stretches the profile page and pushes Kip out of the frame */
+.brewRoot #book.brew-journal:not(.inventory-page):not(.job-page):not(.monster-page) main{overflow:hidden;grid-template-rows:minmax(0,100%)}
+.brewRoot #book.brew-journal:not(.inventory-page):not(.job-page):not(.monster-page) main>*:not(#ribbon){min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.brewRoot #book.brew-journal main>*::-webkit-scrollbar{display:none}
+.brewRoot #book.brew-journal:not(.inventory-page):not(.job-page):not(.monster-page) main>aside{overflow:hidden}
+.brewRoot #book.brew-journal aside #model{position:relative;overflow:hidden}
+.brewRoot #book.brew-journal aside #model canvas{position:absolute;inset:0;margin:auto;width:100%!important;height:100%!important;max-width:none;max-height:none;object-fit:contain}
+@media (max-width:900px),(max-height:560px){.brewRoot #book.brew-journal header nav{padding-right:0}.brewRoot #book.brew-journal header nav button{padding:7px 10px 6px;font-size:12px;letter-spacing:0}}
 `;

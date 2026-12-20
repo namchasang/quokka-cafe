@@ -1,7 +1,7 @@
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js?mon4";
+import {bookCss} from "./journal-book.js?jt5";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach3";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
@@ -2313,6 +2313,12 @@ function paintAttack(){
   if(!leisure.length)leisure=['Café Owner','Fisher','Carpenter','Camper'].map((name,i)=>({name,icon:['cafe','fish','wood','camp'][i],color:palette[['cafe','fish','wood','camp'][i]][0],bar:'#d9a43c',locked:true}));
   $('sheet').innerHTML=`<div class="job-layout"><section class="job-col"><h3>Adventurer</h3>${adventurer.map(jobRow).join('')}</section><section class="job-col"><h3>Leisure</h3>${leisure.map(jobRow).join('')}</section></div>`;
  }
+ /* Job levels on the Job Tree page (Paul, 20 Dec 2026: 'เอาข้อมูลใน job ไปใส่ไว้ในหน้าต่าง job tree แล้วลบ tab job ออก'): the same rows as the old
+    Job tab, compact, above the skill tree. renderJobs() is kept but no tab opens it. */
+ function jobsMini(){
+  const keep=$('sheet').innerHTML;renderJobs();const html=$('sheet').innerHTML;$('sheet').innerHTML=keep;
+  return '<div class="job-mini">'+html+'</div>';
+ }
  /* Monsters tab (Paul, 20 Dec 2026): every monster and boss with a short summary and Take me there. */
  let monSel='capy',monFilter='All';
  /* Small monster picture for the details page (Paul, 20 Dec 2026: 'ใส่รูป monster เล็กๆ ในนี้'): the real battle model drawn once into a tiny canvas, cached. */
@@ -2410,11 +2416,12 @@ function monThumb(id){
 
 // ui/pages.js
  function render(){
+  if(page===4)page=1;/* the Job tab is gone (Paul, 20 Dec 2026): its rows live on the Job Tree page */
   panel.classList.toggle("equipment",page===0);
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
   panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);
-  $('pages').innerHTML=[[0,'Job Gear'],[1,'Skill Tree'],[4,'Job'],[3,'Inventory'],[6,'Cards'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
+  $('pages').innerHTML=[[0,'Job Gear'],[1,'Job Tree'],[3,'Inventory'],[6,'Cards'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
   const nodes=ids.map(n=>`<button data-node="${n}" class="node ${chosen===n?'picked':''}">${icon(n)}${specs[n][6]}<small>Lv. ${ranks[n]}/3</small></button>`).join('');
@@ -2422,12 +2429,11 @@ function monThumb(id){
   const wasMon=monPrev===5;monPrev=page;
   if(page===3){renderInventory();return}
    if(page===6){const C=globalThis.__CARDS;if(C&&C.mount)C.mount($('sheet'));else $('sheet').innerHTML='<div class="card">Cards are not available yet.</div>';return}
-  if(page===4){renderJobs();return}
   if(page===5){if(!wasMon)monFilter='My level';renderMonsters();return}
   if(page===0){equipment()
   }else if(page===1){
    let n=chosen,m=specs[n];
-   $('sheet').innerHTML=`<div class="line"><h3>Skill Tree</h3><span>${points()} points left</span><button class="mini" id="refund">Reset ranks</button></div>
+   $('sheet').innerHTML=jobsMini()+`<div class="line"><h3>Skill Tree</h3><span>${points()} points left</span><button class="mini" id="refund">Reset ranks</button></div>
    <div class="root">Ceramic Cup · Basic</div><div class="tree"><div class="row">${nodes}</div></div>
    <div class="card"><div class="line">${m[6]} · Lv. ${ranks[n]}<small>${cooldownFor(m[4])}s cooldown · ${m[5]} STA</small></div><p>${info(n)}</p>
    <div class="line"><small>+1 point per level · 8 total</small><button class="primary mini" id="upgrade" ${points()<=0||ranks[n]>=3?'disabled':''}>${ranks[n]>=3?'Max rank':'Upgrade · 1 pt'}</button></div></div>
