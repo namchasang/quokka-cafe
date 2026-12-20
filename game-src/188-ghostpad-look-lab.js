@@ -2,7 +2,7 @@
 // `?ghostpad` (remembered qc-ghostpad, `?noghostpad` clears), GHOSTPAD_LIVE=false, window.__GHOSTPAD: the HUD 2 walk stick (#movePad)
 // loses its cream/wood disc: only a faint white outline ring, a faint nub and faint W A S D letters, so the game shows through.
 // Beats both the cream and the Forest-wood HUD styles (doubled id). The keys still light up when pressed.
-const GHOSTPAD_LIVE=false;
+const GHOSTPAD_LIVE=true;
 (function(){
   let lab=false;try{const q=location.search+location.hash;if(/[?&#]noghostpad\b/.test(q))localStorage.removeItem('qc-ghostpad');else if(/[?&#]ghostpad\b/.test(q))localStorage.setItem('qc-ghostpad','1');lab=localStorage.getItem('qc-ghostpad')==='1';}catch(e){}
   const on=GHOSTPAD_LIVE||lab;window.__GHOSTPAD={on};if(!on)return;
