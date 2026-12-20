@@ -5,6 +5,8 @@
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
 var ANIME_LIVE=true;var KIPBIG_LIVE=true;var KIP2_H=1.305;/* Kip 2 walking = the seated Kip 2 on the bike (scale .8; Paul, 14 Dec 2026: 'แก้ kip ตอนปกติให้ขนาดเท่าตอนปั่นจักรยาน'); ?kipbig = the 2.3 size *//* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
+/* Kip without his scarf (Paul, 20 Dec 2026: 'สีเดิม ผ้าพันคอออก'): Look Lab ?noscarf (remembered qc-noscarf, ?scarf clears); KIP2_NOSCARF_LIVE=true after Paul's OK */
+var KIP2_NOSCARF_LIVE=false;try{const q=location.search+location.hash;if(/[?&#]scarf\b/.test(q))localStorage.removeItem('qc-noscarf');else if(/[?&#]noscarf\b/.test(q))localStorage.setItem('qc-noscarf','1');window.KIP2_NOSCARF=KIP2_NOSCARF_LIVE||localStorage.getItem('qc-noscarf')==='1';}catch(e){}
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;

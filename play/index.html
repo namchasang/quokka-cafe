@@ -18614,10 +18614,12 @@ function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,
   P(sph(),C.fur,body,[0,.29,0],[.19,.235,.185]);[-1,1].forEach(sd=>P(sph(),C.fur,body,[.115*sd,.165,-.03],[.11,.135,.15]));
   P(sph(),C.cream,body,[0,.265,.04],[.14,.18,.155],null,{noLine:true});bake(body);
   /* the scarf: Kip's signature, with every outfit (own material so its colour can change) */
+  const scarfParts=[];
   const scarfM=new THREE.MeshToonMaterial({color:k2col((sp.acc&&sp.acc.scarf2)||C.scarf,true),gradientMap:MT.gm,shadowSide:THREE.BackSide,emissive:GAMMA?0x1a120c:0x030201});
-  {const g1=new THREE.TorusGeometry(.13,.04,12,28);g1.scale(1,1,.78);const a=one1(g1,scarfM,body,[0,.49,.005],[PI/2,0,0]);a.add(ln(g1));
-   const g2=sph();g2.scale(.034,.032,.03);const b=one1(g2,scarfM,body,[.085,.465,.105]);b.add(ln(g2));
-   const g3=new THREE.ConeGeometry(.03,.1,10);g3.scale(1,1,.4);const c=one1(g3,scarfM,body,[.1,.41,.125],[.25,0,PI]);c.add(ln(g3));}
+  {const g1=new THREE.TorusGeometry(.13,.04,12,28);g1.scale(1,1,.78);const a=one1(g1,scarfM,body,[0,.49,.005],[PI/2,0,0]);a.add(ln(g1));scarfParts.push(a);
+   const g2=sph();g2.scale(.034,.032,.03);const b=one1(g2,scarfM,body,[.085,.465,.105]);b.add(ln(g2));scarfParts.push(b);
+   const g3=new THREE.ConeGeometry(.03,.1,10);g3.scale(1,1,.4);const c=one1(g3,scarfM,body,[.1,.41,.125],[.25,0,PI]);c.add(ln(g3));scarfParts.push(c);}
+  const scarfShow=()=>{const on=!(typeof window!=='undefined'&&window.KIP2_NOSCARF);scarfParts.forEach(m=>m.visible=on);};scarfShow();
   const arms=[-1,1].map(sd=>{const g=grp(body,.15*sd,.4,.05);P(cap(.034,.08),C.fur,g,[0,-.065,0]);P(sph(.034),C.shade,g,[0,-.135,0]);return bake(g);});
   const shell=(a0,a1,gap)=>new THREE.SphereGeometry(1,30,18,PI/2+(gap||0),PI*2-(gap||0)*2,a0,a1-a0);
   /* plain barista apron (cream by default; WARD aprons recolour it) */
@@ -18655,6 +18657,7 @@ function createKip2(sp,o){GAMMA=!!o.gammaOut;const MT=k2mats(),PI=Math.PI,C=K2C,
     if('acc' in w&&w.acc!==accK){if(accK&&ACCS[accK])ACCS[accK].visible=false;accK=ACC[w.acc]?w.acc:null;if(accK){if(!ACCS[accK]){const g=grp(head);ACC[accK](g);bake(g);g.traverse(x=>{x.__pxSkip=1;x.__islKeep=1;});ACCS[accK]=g;}ACCS[accK].visible=true;}}
     if('apron' in w){apron.visible=!!w.apron;if(w.apron)apronM.color.copy(k2col(w.apron===true?C.apron:w.apron,true));}
     if(w.scarf)scarfM.color.copy(k2col(w.scarf,true));
+    scarfShow();
     /* bare: an outfit set brings its own hat (part 188-kipsets), so the head tuft hides without an engine hat */
     if('bare' in w)bare=!!w.bare;tuft.visible=!hatK&&!bare;}
   let exp='normal';
@@ -18709,6 +18712,8 @@ window.ANIME_CHARS={create,CAST,rim:RIM,ink:INK};})();
 // and walk speed from part 188-toon-characters); the toon model and the pixel sprite stay in the scene unseen, so clicks, story code
 // and riders keep working. Faces tilt up a little for the high camera. Rottnest only, like the toon look. ?noanime = old toon cast.
 var ANIME_LIVE=true;var KIPBIG_LIVE=true;var KIP2_H=1.305;/* Kip 2 walking = the seated Kip 2 on the bike (scale .8; Paul, 14 Dec 2026: 'แก้ kip ตอนปกติให้ขนาดเท่าตอนปั่นจักรยาน'); ?kipbig = the 2.3 size *//* Kip twice as tall (Paul, 6 Dec 2026, live: "ขึ้นเกม"); ?kipsmall = old size */
+/* Kip without his scarf (Paul, 20 Dec 2026: 'สีเดิม ผ้าพันคอออก'): Look Lab ?noscarf (remembered qc-noscarf, ?scarf clears); KIP2_NOSCARF_LIVE=true after Paul's OK */
+var KIP2_NOSCARF_LIVE=false;try{const q=location.search+location.hash;if(/[?&#]scarf\b/.test(q))localStorage.removeItem('qc-noscarf');else if(/[?&#]noscarf\b/.test(q))localStorage.setItem('qc-noscarf','1');window.KIP2_NOSCARF=KIP2_NOSCARF_LIVE||localStorage.getItem('qc-noscarf')==='1';}catch(e){}
 var ANIME_FOLK_LIVE=true;/* island folk too (29 Nov 2026); ?noanimefolk = toon folk */
 const ANIME={on:ANIME_LIVE&&!/[?&#]noanime\b/.test(location.search+location.hash),list:[]};
 window.__ANIME=ANIME;
