@@ -321,6 +321,7 @@
 188-login-tip.js
 188-treesee.js
 188-vip.js
+188-chat.js
 188-perfhud.js
 188-perf2.js
 188-beta.js
