@@ -1,7 +1,7 @@
 /* ===== Fishing 3: on-screen gauge (Paul, 21 Dec 2026: 'ตกปลา' from his reference pictures; Look Lab) =====
    Look Lab: ?fish3 (remembered qc-fish3 until ?nofish3). FISH3_LIVE=false. window.__FISH3
    Same rules as fishing 2 (part 188-fish2: wait for the bite, tap, rare fish fight with a needle). Only the look changes:
-   the fishing card is hidden and the game stays on screen; a glowing ring with 'Lv.N Shoal' lies on the water in front of Kip,
+   the fishing card is hidden and the game stays on screen; a glowing ring with the spot's name and 1-5 stars (fish rarity) lies on the water in front of Kip,
    and a curved gauge sits at the bottom: while waiting it breathes, on a bite a gold timer drains along the arc ('Tap now!'),
    in a fight a needle sweeps the arc and the gold zone is the target. Every tap is rated with a big brushed word:
    Perfect / Great / Good / Miss / Too soon / Too slow; a catch shows 'Caught!' with the fish and its stars.
@@ -28,7 +28,7 @@ const FISH3=(function(){const q=location.search+location.hash;
    '#f3 .catch{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}#f3 .catch.on{opacity:1}'+
    '#f3 .catch b{display:block;font:italic 800 clamp(34px,8vmin,64px) Georgia,serif;background:linear-gradient(#fffbe6,#ffd56a 45%,#d98a1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(70,30,0,.75))}'+
    '#f3 .catch span{display:inline-block;margin-top:4px;padding:4px 16px;border-radius:10px;background:rgba(12,20,36,.72);color:#fff3d6;font:600 16px Kanit,system-ui}#f3 .catch i{font-style:normal;color:#ffd56a}'+
-   '#f3lbl{position:fixed;z-index:59;transform:translate(-50%,-50%);font:700 15px Kanit,system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,40,40,.8);pointer-events:none;display:none;white-space:nowrap}body.fish3 #f3lbl{display:block}'+
+   '#f3lbl .st{display:block;text-align:center;font:700 13px Kanit,system-ui;letter-spacing:1px;color:#ffd56a;text-shadow:0 1px 2px #000}'+'#f3lbl{text-align:center;position:fixed;z-index:59;transform:translate(-50%,-50%);font:700 15px Kanit,system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,40,40,.8);pointer-events:none;display:none;white-space:nowrap}body.fish3 #f3lbl{display:block}'+
    '@keyframes f3w{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-4deg)}35%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-4deg)}}'+
    '@keyframes f3b{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}';
   document.head.appendChild(st);
@@ -65,7 +65,7 @@ const FISH3=(function(){const q=location.search+location.hash;
     if(!ringP||ringP.g!==g){const d=waterDir();ringP={g,x:player.x+d[0]*3.6,z:player.z+d[1]*3.6};}
     let y=.06;try{const py=player.mesh.position.y;y=Math.min(py-.25,.08);if(zoneOf(player.x)!=='island')y=py-.45;}catch(e){}
     ring.position.set(ringP.x,y,ringP.z);ring.visible=true;const T=performance.now()/1000,p=1+Math.sin(T*2.2)*.04;ring.scale.set(p,p,p*.85);ring.userData.m[0].material.opacity=.55+.3*Math.abs(Math.sin(T*1.6));
-    const v=new THREE.Vector3();ring.getWorldPosition(v);v.project(camera);lbl.style.left=((v.x+1)/2*innerWidth)+'px';lbl.style.top=((1-v.y)/2*innerHeight)+'px';lbl.textContent='Lv.'+((g.f&&g.f.r)||1)+' Shoal';lbl.style.display=v.z<1?'block':'none';}
+    const v=new THREE.Vector3();ring.getWorldPosition(v);v.project(camera);lbl.style.left=((v.x+1)/2*innerWidth)+'px';lbl.style.top=((1-v.y)/2*innerHeight)+'px';{const r=Math.max(1,Math.min(5,(g.f&&g.f.r)||1));let n=(g.spot&&g.spot.name)||'Fishing spot';try{if(typeof tr==='function')n=tr(n);}catch(e){}lbl.innerHTML='';const a=document.createElement('span');a.textContent=n;const st=document.createElement('b');st.className='st';st.textContent='★'.repeat(r)+'☆'.repeat(5-r);lbl.append(a,st);}lbl.style.display=v.z<1?'block':'none';}
   /* the gauge */
   const A0=Math.PI*1.13,AS=Math.PI*.74,ang=v=>A0+v*AS,CXp=440,CYp=300,RR=250;
   function arc(v0,v1,col,w){cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.arc(CXp,CYp,RR,ang(v0),ang(v1));cx.stroke();}
