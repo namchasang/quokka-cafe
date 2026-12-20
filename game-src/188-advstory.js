@@ -234,6 +234,21 @@ if(ADVS.on)(()=>{try{
     try{const P=bwNext(q.zone);if(P)return P;}catch(e){}
     try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo(q.zone);if(r)return r;}catch(e){}return null;};
   const _sq=sqQuests;sqQuests=function(){return _sq().filter(r=>{const id=String(r.id).replace(/^sq_/,'');return !QS[id]||(id==='st_tonic'?battleOk()&&step(id)>0:ok()&&(step(id)>0||opened(QS[id])));}).map(r=>{const id=String(r.id).replace(/^sq_/,'');if(QS[id])r.giver=QS[id].giver+' \u00B7 '+MAPN[QS[id].zone];return r;});};
+  /* Ch 3-8 as one Main-tab quest (Paul, 21 Dec 2026: 'ไม่มีใน main quest นะ'): the chapters sat only in the Side list */
+  const CHORD=['st_tin','st_guardian','st_weaver','st_plains','st_digs','st_hero'];
+  const chNext=()=>CHORD.find(id=>QS[id]&&!done(id))||null;
+  const _QM=QUESTS;QUESTS=function(){const L=_QM.apply(this,arguments);if(!ok())return L;
+    try{const steps=[],nx=chNext(),lv=kLv();
+      CHORD.forEach((id,i)=>{const q=QS[id];if(!q)return;steps.push(['Ch '+(i+3)+' · Lv '+q.lv+' · '+q.title.replace(/^Ch \d+ · /,'')+' · '+q.giver+', '+MAPN[q.zone],done(id)]);
+        if(id===nx){const k=step(id),st=q.steps[k];if(k===0&&lv<q.lv)steps.push(['   ↳ Reach Lv '+q.lv+' first (now Lv '+lv+')',false]);else if(k===0&&!opened(q))steps.push(['   ↳ Finish the chapter before first',false]);else if(st)steps.push(['   ↳ '+st.l,false]);}});
+      const q0=nx&&QS[nx];
+      L.push({id:'story_chapters',title:'\u2694\uFE0F Adventurer \u00B7 '+(q0?'Ch '+(CHORD.indexOf(nx)+3)+'/8: '+q0.title.replace(/^Ch \d+ \u00B7 /,'').replace(/^Friends at the Bar: /,''):'Chapters 3-8 complete'),giver:'Moss \u00B7 Adventurer Pub',
+        desc:'Chapters 3 to 8 of the guild story, each tied to Kip\u2019s level: Lunch Tin (Lv 5), Salt Lake Guardian (Lv 7), Bridge Weaver (Lv 26), Plains Hunt (Lv 32), Diggings Danger (Lv 42), Guild Hero (Lv 46). Your level now: Lv '+lv+'.',steps});
+    }catch(e){}return L;};
+  const _tt3=trackTarget;trackTarget=function(id){if(id!=='story_chapters')return _tt3.apply(this,arguments);if(!ok())return null;
+    const nx=chNext();if(!nx)return null;try{return sqTarget(nx);}catch(e){return null;}};
+  const _sq3=sqQuests;sqQuests=function(){return _sq3().filter(r=>!CHORD.includes(String(r.id).replace(/^sq_/,'')));};
+  setInterval(()=>{try{if(S&&/^sq_st_(tin|guardian|weaver|plains|digs|hero)$/.test(S.track||''))S.track='story_chapters';}catch(e){}},2000);
   /* the story maps open for anyone on the story (gates of the edge maps) */
   setInterval(()=>{try{if(!ok()||!EDGES.open)return;S.edgeOpen=S.edgeOpen||{};for(const id in QS){const q=QS[id];if(q.zone==='fernpub')continue;if((step(id)>0||opened(q)&&kLv()>=q.lv)&&!S.edgeOpen[q.zone])EDGES.open(q.zone);}}catch(e){}},3000);
   ADVS.ok=ok;ADVS.A=A;ADVS.spots=spots;ADVS.QA={to:(k,lx,lz)=>{try{tripEnsure(k);}catch(e){}const x=(TRIPS[k].x1+TRIPS[k].x2)/2+lx;player.x=x;player.z=lz;try{player.mesh.position.set(x,groundY(x,lz),lz);}catch(e){}updateCamera(0,true);}};
