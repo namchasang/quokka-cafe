@@ -199,6 +199,7 @@ let brewSession=null,brewRetry=0;
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};
 const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost','bsalt','bflow','bdig'];/* Paul 20 Dec 2026: Salt Lake, Wildflower Plains, Old Diggings open to every signed-in player */
 /* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
+const JOBSWITCH_LIVE=false;
 const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
 function brewField(z){
   const battle=shoreInside(z)&&battleZones.has(z)&&!!TRIPS[z]?.built;
@@ -264,7 +265,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon35-cardfx',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon35-cardfx-jobs1',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -295,7 +296,9 @@ async function mountField(z,trial,only=false,view=false){
       {const trSh=setInterval(()=>{const sr=host.shadowRoot;if(!sr)return;clearInterval(trSh);try{if(typeof LANG==='undefined'||LANG==='en')return;trWalk(sr);
         const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){trNode(m.target);continue;}m.addedNodes.forEach(n=>{if(n.nodeType===3)trNode(n);else if(n.nodeType===1)trWalk(n);});}});
         mo.observe(sr,{subtree:true,childList:true,characterData:true});signal.addEventListener('abort',()=>mo.disconnect());}catch(e){}},250);signal.addEventListener('abort',()=>clearInterval(trSh));}
-      game=mount(host,THREE,signal,{world,trial,beans:startStage-4,rpc:(fn,args)=>AUTH.user?acRpc(fn,args):Promise.reject(Error('signed out')),
+      const jobSwitch=!view&&!trial&&(JOBSWITCH_LIVE||gm===true||new URLSearchParams(globalThis.location.search).has('jobswitch'))
+        ?{unlocked:key=>!!S.advq?.jobs?.[key],weapon:key=>S.advq?.gear?.[key]}:null;
+      game=mount(host,THREE,signal,{world,jobSwitch,trial,beans:startStage-4,rpc:(fn,args)=>AUTH.user?acRpc(fn,args):Promise.reject(Error('signed out')),
         earnBean:next=>{
           if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');
         },read:()=>JSON.stringify(state),energy:()=>owner.stamina??100,
@@ -312,7 +315,7 @@ async function mountField(z,trial,only=false,view=false){
             {name:'Café Owner',icon:'cafe',lv:cafeLv(),cur:cafeLv(),max:CAFE_LV.length,cap:cafeLv()>=CAFE_LV.length},
             ...(typeof JOBXP!=='undefined'?JOBXP.rows():[]).map(r=>({name:r.name,icon:r.icon,lv:r.lv,cur:r.cur,max:r.max,unit:r.unit,cap:r.cap}))
           ]},
-        write:view?(d=>{if(!current())throw Error('Session changed');const c=structuredClone(d);delete c.coins;if(c.campaign)delete c.campaign.stock;c.bag=[0,0,0,0];S.bookView=c;save()}):store,exit:leave});
+        write:view?(d=>{if(!current())throw Error('Session changed');const c=structuredClone(d);delete c.coins;if(c.campaign)delete c.campaign.stock;c.bag=[0,0,0,0];S.bookView=c;save()}):(!jobSwitch&&[0,1,2].includes(state.job)?(d,en)=>store({...d,job:state.job},en):store),exit:leave});
       globalThis.addEventListener("pagehide",()=>leave(),{signal});
 
   }catch(e){leave(false,e)}

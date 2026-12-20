@@ -1,3 +1,4 @@
+import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";
@@ -794,7 +795,7 @@ function hazardTick(dt){
 function wound(e){
  if(inv>0||e.struck||ended)return;
  e.struck=true;spells.hit(e,p);
- const loss=incoming(e);
+ const loss=data.job===0?actions.block(incoming(e)):incoming(e);
  hp=Math.max(0,hp-loss);combatMotion.hurt(e.p.x<p.x?-1:1);inv=boost(3)?.55:.8;dmgPop(p,loss,{hurt:1});
  if(!hp)finish(false)
 }
@@ -849,6 +850,7 @@ function beginMove(e,d){
  else {show(e.warn,e.center,.05);show(e.edge,e.center,e.radius)}
 }
 function enemyStep(e,i,dt){
+ if(actions.slow(e))dt*=.55;
  const k=e.k,boss=k===3,d=e.p.distanceTo(p),moving=active&&e.wind<=0&&e.rest<=0&&d>1.4;
  e.flash-=dt;e.dodgeCd-=dt;pose(e,i,moving&&!practice);combatMotion.react(e,dt);if(!active||practice)return;
  const phase=boss?(e.hp/e.max<=.3?3:e.hp/e.max<=.65?2:1):1;
@@ -901,7 +903,7 @@ function threadling(){
  e.k=0;return e;
 }
 const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
-const attackRange=15;
+let attackRange=15;
 let focus=null,lastWalk=0,autoHunt=false,combatUntil=0,huntMiss=0;
 function onFootCombat(){
  return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
@@ -1161,7 +1163,7 @@ function spawn(e,x,z){
 
  e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.level=e.fixLv||(e.k===3?(e.ob?44:26):1);e.hp=e.max=fixedHp(e);Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
 if(trial)e.max=e.hp=36;
- e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;e.__reported=0;e.t0=null;e.skipUntil=0;e.__wd=null;e.__wf=0;/* QA 19 Dec 2026: a respawned monster is a new kill for the server */}
+ e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;e.__reported=0;actions.clearEnemy(e);e.t0=null;e.skipUntil=0;e.__wd=null;e.__wf=0;/* QA 19 Dec 2026: a respawned monster is a new kill for the server */}
 
 function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;if(globalThis.__CRIT3)return true;const C=globalThis.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh);return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
 function reset(){quitHazards();mark.visible=false;
@@ -1209,27 +1211,7 @@ function nearest(){return focus?.hp>0?focus:null}
 
 const moves=[['Dash','Shift','➤','#73ccee',1.15,15],['Spin','K','✺','#ffad4b',3,22],['Brew','U','☕','#82dc9b',9,0],['Bloom','O','✿','#cb99ff',6,32],['Strike','J','✦','#ffc131',.34,0]];
 
-function use(i){if(data.job===3)return brew.cast(brew.slot(i));
-
-if(zone!=='field'||paused||cd[i]>0||energy<moves[i][5]||dash>0)return;
-
-let e=nearest();if(!e)return;active=true;cd[i]=moves[i][4];energy-=Math.round(moves[i][5]*(1-(CB().cost||0)));
-
-if(i===0){aim.set(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));if(dir.lengthSq())aim.copy(dir);else aim.subVectors(p,e.p).normalize();dash=.17;inv=.36;fx(p,1.6,0x89ffff);return}
-
-if(i===2){hp=Math.min(max(),hp+(data.job===3?70:38));energy=Math.min(100,energy+30);fx(p,2,0x49ff97);popup(p,'Brew ♥');return}
-
-hero.rotation.y=Math.atan2(e.p.x-p.x,e.p.z-p.z);hit=.22;
-
-if(i===4){combo=chain>0?combo%3+1:1;chain=.85}
-
-let r=i===4?(data.job===1?4.8:2.35):i===1?3.55:(data.job===2?7:5.3);fx(p,r,i===4?0xfff8bc:i===1?0xff8e2c:0xca66ff);
-
-for(let a of foes)if(a.hp>0&&a.p.distanceTo(p)<=r&&(i!==4||e===a)){
-
-let n=Math.round((i===4?[0,14,17,26][combo]:i===1?33:47)*(1+.09*(data.lv-1)));a.hp-=n;a.flash=.14;if(a.hp<=0)gain(a);else dmgPop(a.p,n)}
-
-}
+function use(i){return brew.cast(brew.slot(i))}
 
 function bound(v){let f=Math.hypot(v.x/11.7,v.z/7.3);if(f>1)v.multiplyScalar(1/f)}
 
@@ -1309,7 +1291,7 @@ pad.onpointerdown=e=>{pointer=e.pointerId;pad.setPointerCapture(pointer);steer(e
 pad.onlostpointercapture=()=>{pointer=null;joy.setScalar(0);$('stick').style.transform=''};
 function clear(){input.clear();held=false;pad.onlostpointercapture()}
 window.onblur=()=>{if(!paused)menu()};
-window.onkeydown=e=>{let k=e.key.toLowerCase();if($('book').open)return;if(k===' ')e.preventDefault();if(e.repeat)return;if(k==='escape'){paused?resume():menu();return}if(paused)return;input.add(k);if(k==='e')interact();if(k==='t'&&zone==='field')$('auto').click();if(data.job===3){if(k==='shift')roll();if(k==='l')$('openBook').click();if(k==='j'||k===' ')use(4);if(/^[1-4]$/.test(k))use(+k-1);return}let i=['shift','k','u','o','j',' '].indexOf(k);if(i>=0)use(Math.min(i,4))};
+window.onkeydown=e=>{let k=e.key.toLowerCase();if($('book').open)return;if(k===' ')e.preventDefault();if(e.repeat)return;if(k==='escape'){paused?resume():menu();return}if(paused)return;input.add(k);if(k==='e')interact();if(k==='t'&&zone==='field')$('auto').click();if(k==='shift')roll();if(k==='l')$('openBook').click();if(k==='j'||k===' ')use(4);if(/^[1-4]$/.test(k))use(+k-1)};
 window.onkeyup=e=>input.delete(e.key.toLowerCase());
 
 // ui/hud.js
@@ -1328,7 +1310,7 @@ hudTx('lv',data.lv);hudTx('hp','♥ '+hp+'/'+max());hudW('life',hp/max()*100+'%'
 
 hudTx('goal',trial?'Bitter Bean '+beans+'/3':practice?'เป้าฟื้นเอง · ใช้สกิลได้ไม่จำกัด':count<6?'Clear the trail  '+count+'/6':count===6&&data.lv>=26?'Defeat Queen Weaver':'Trail cleared');hudTx('loot','Loot  × '+data.bag.reduce((a,b)=>a+b,0));
 
-buttons.forEach((b,j)=>{let i=data.job===3?brew.slot(j):j;b.style.display=cd[i]>.05||energy<moves[i][5]?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
+buttons.forEach((b,j)=>{let i=brew.slot(j);b.style.display=cd[i]>.05||energy<skillCost(moves[i])?'grid':'none';b.textContent=cd[i]?cd[i].toFixed(1):'STA'});
 
 // Keep labels clear of the minimap, native menu and the lower controls.
 const labels=[];
@@ -1362,8 +1344,26 @@ for(let list of [texts,effects])for(let i=list.length-1;i>=0;i--)if(list[i].t<=0
 
 
 let zone='field',ride=0,action,task=false,credit=0;
-const outfits=[],gold=0xf6b846,wood=0x864730,oak=0xc17a44,cream=0xffe4ac,green=0x176367,dark=0x472739,brick=0xb75b42;
-const jobs=['Guardian','Ranger','Tide Mage','Brewmaster'];data.job=3;
+const gold=0xf6b846,wood=0x864730,oak=0xc17a44,cream=0xffe4ac,green=0x176367,dark=0x472739,brick=0xb75b42;
+const jobs=['Guardian','Ranger','Tide Mage','Brewmaster'];
+const jobLink=!trial&&!world.viewOnly?cafeLink.jobSwitch:null;
+if(!available(jobLink,data.job))data.job=3;
+const skillCost=m=>Math.round(m[5]*(1-(CB().cost||0)));
+const actions=createActions({p,foes,now:()=>time,fx,
+ protect:s=>{inv=Math.max(inv,s)},
+ move:(dir,len)=>{fallsMap.move(p,dir,len);world.player.x=p.x;world.player.z=p.z},
+ restore:v=>{const before=hp;hp=Math.min(max(),hp+v);if(hp>before)popup(p,'+'+(hp-before)+' HP')},
+ hit(e,n,base){
+  if(e.hp<=0||ended)return false;
+  e.engaged=true;e.t0??=time;
+  if(e.dodge&&e.dodgeCd<=0&&!practice&&!trial&&Math.random()<e.dodge){e.dodgeCd=1.6;e.flash=0;dmgTag(e.p,'dodge');if(combatMotion.dodge)combatMotion.dodge(e,p.x<e.p.x?1:-1);else e.p.x+=(p.x<e.p.x?.35:-.35);return false}
+  const {damage,critical}=outgoing(Math.round(base),e,false);
+  e.hp-=damage;e.flash=.15;
+  combatMotion.impact(e,n,critical);dmgPop(e.p,damage,{crit:critical});
+  if(e.hp<=0)gain(e);
+  return true;
+ }
+});
 const act=$('act'),back=$('back'),area=$('quest').firstChild;
 function enter(){
  texts.splice(0).forEach(a=>a.el.remove());
@@ -1375,19 +1375,37 @@ function enter(){
 }
 function interact(){}
 // jobs/outfits.js
-for(let i=0;i<4;i++){
- let outfit=group(0,0,0,kip.body),c=[0x254c80,0x458045,0x158f9c,0x9d3340][i];outfits.push(outfit);if(i===3){outfit.userData.hat=group(0,0,0,kip.head);continue}
+function fieldUniform(actor,i){
+ const parts=[],attach=a=>{const g=group(0,0,0,a);g.name='00-Job';parts.push(g);return g};
+ const outfit=attach(actor.body),c=[0x254c80,0x458045,0x158f9c][i];
  ball(outfit,c,0,.294,0,.436,.385,.442);rod(outfit,gold,0,.248,0,.451,.028,.455);
  for(let side of [-1,1])ball(outfit,gold,side*.17,.402,.01,.124,.095,.16);
- let hat=group(0,0,0,kip.head);outfit.userData.hat=hat;
+ const hat=attach(actor.head);
  ball(hat,c,0,.292,0,.53,.164,.46);rod(hat,gold,0,.265,0,.544,.024,.47);
  if(i===0){let disk=rod(outfit,c,0,.31,-.222,.39,.07,.39);disk.rotation.x=pi/2;ball(outfit,gold,0,.31,-.268,.2,.21,.046)}
  if(i===1)ball(hat,0x92c851,.09,.401,0,.09,.29,.06,-.58);
  if(i===2){shape(hat,3,c,0,.44,0,.45,.39,.45);ball(hat,cream,0,.63,0,.075,.075,.075)}
- if(i===3){for(let j=-1;j<=1;j++)ball(hat,cream,.128*j,.375,0,.241,.19,.32)}
+ const hand=attach(actor.arms[1]);
+ if(i===0){
+  const shield=attach(actor.arms[0]);
+  for(const [color,r,z] of [[gold,.22,.12],[wood,.19,.14],[gold,.07,.16]])
+   rod(shield,color,0,-.12,z,r,.03,r).rotation.x=pi/2;
+  rod(hand,wood,0,-.16,0,.025,.18,.025);
+  ball(hand,gold,0,-.06,0,.09,.022,.035);
+  ball(hand,0xe0edf5,0,.12,0,.05,.21,.023);
+ }else if(i===1){
+  for(const s of [-1,1])ball(hand,oak,.08,-.14,s*.1,.036,.035,.17).rotation.y=s*.65;
+  ball(hand,gold,0,-.14,0,.05,.05,.05);
+ }else{
+  rod(hand,wood,0,-.05,0,.025,.93,.025);
+  ball(hand,gold,0,.42,0,.105,.105,.105);
+  ball(hand,0x54f4ff,0,.44,.04,.085,.095,.095);
+ }
+ return parts;
 }
 function equipmentFor(actor,gamma=false){
  const T=THREE,cache=new Map(),maps=new Map();
+ const uniforms=new Map();
  signal.addEventListener('abort',()=>maps.forEach(t=>t.dispose()),{once:true});
  const anchors={body:actor.body,arm0:actor.arms[0],arm1:actor.arms[1]};
  // Read the static, tightly packed single-node GLBs exported by parts.py.
@@ -1452,6 +1470,10 @@ function equipmentFor(actor,gamma=false){
  }
 
  return function equip(level,hidden=new Set(),casting=false){
+  const j=level>0?data.job:3;
+  if(j!==3&&!uniforms.has(j))uniforms.set(j,fieldUniform(actor,j));
+  uniforms.forEach((parts,id)=>parts.forEach(o=>o.visible=id===j));
+  if(j!==3){cache.forEach(g=>g.visible=false);actor.apron.visible=false;fitArms();return}
   const tier=[46,41,36,31,26,21,1].find(v=>level>=v);
   actor.apron.visible=!cache.get(String(tier).padStart(2,'0')+'-Apron')?.parent;
   cache.forEach(g=>g.visible=false);
@@ -1482,11 +1504,12 @@ function studioLook(){const KS=globalThis.__KIPSETS;if(!KS||!KS.apply||!kip.arms
  try{const id=KS.cur?KS.cur():null;KS.apply(kip,id);if(!id)kip.wear({apron:true});studioWas=true;return true}catch(e){return false}}
 function dress(){
  if(studioWas&&data.jobFit!==false){studioWas=false;try{globalThis.__KIPSETS.apply(kip,null);kip.wear({apron:true})}catch(e){}}
- const studio=data.jobFit===false&&studioLook();
- outfits.forEach((o,i)=>{o.visible=!studio&&data.job===i;o.userData.hat.visible=i!==3&&o.visible});
- const active=data.job===3;
+ const studio=data.jobFit===false;
+
+ const active=!studio;
  const casting=combatMotion.showSkillProps();
  equipBrew(active?[1,21,26,31,36,41,46][currentLook()-firstBrewLook]:0,noHiddenParts,casting);
+ if(studio)studioLook();
 }
 
 /* The game's own Kip wears the job outfit on monster maps too (Paul, 20 Dec 2026: 'ใส่ชุด job ทุกแมปที่มีมอนสเตอร์ แล้วถอดเมื่อกลับเมือง'):
@@ -1495,7 +1518,7 @@ function dress(){
 const jobDress=new Map();
 const jobDressFn=(C,on)=>{try{
  if(!C||!C.arms||!C.body||!C.apron)return false;
- on=!!on&&data.jobFit!==false&&data.job===3;
+ on=!!on&&data.jobFit!==false;
  let d=jobDress.get(C);
  if(!on){if(d&&d.on){d.on=false;d.equip(0)}return false}
  if(!d){d={equip:equipmentFor(C,true),on:false};jobDress.set(C,d)}
@@ -1709,6 +1732,7 @@ const combatMotion=(()=>{
    recoil=Math.max(0,recoil-dt);
   }
   for(const prop of [mug,other,dish])prop.rotation.x=-prop.parent.rotation.x-(a?.n===3 ? .72*smooth(a.t/.31)*(1-smooth((a.t-.4)/.44)) : 0);
+  if(data.job!==3)mug.visible=other.visible=dish.visible=false;
   if(!a)return;
   if(!a.fired&&a.t>=a.first){a.fired=1;a.release(a.n===1?dish:mug,false)}
   if(a.n===0&&a.fired===1&&a.t>=a.last){a.fired=2;a.release(other,true)}
@@ -2020,31 +2044,37 @@ function recordCast(run,name){
 
 const brew=createBrewmaster();
 function createBrewmaster(){
- const specs=[
+ const brewSpecs=[
  ['Double','1','Ⅱ','#ffb04f',3,12,'Double Shot','Throw two cups for 22 damage each.'],
  ['Bounce','2','↝','#81dddf',5,18,'Saucer Skip','Bounce to two more foes within 5 m. 28 damage each.'],
  ['Mocha','3','✹','#ff9075',8,25,'Mocha Burst','Deal 45 damage in a 3 m splash.'],
  ['Latte','4','♥','#92df95',12,0,'Honey Latte','Recover 40 HP and 25 stamina before bonuses.'],
  ['Cup','J','☕','#f3b869',.68,0]
  ];
- const base=moves.slice(),shots=[],pool=[];
+ let specs=brewSpecs;
+ const shots=[],pool=[];
  let cooldown=0,lock=0,current=false;
 
 // skills/presets.js
  const defaults=()=>({order:[3,2,1,0],enabled:[true,true,true,true],threshold:60,attack:false,skills:false});
- const settings=data.brew??={index:0,sets:[defaults(),defaults(),defaults()]};
+ const brewSettings=data.brew??={index:0,sets:[defaults(),defaults(),defaults()]};
+ let settings=brewSettings;
  const preset=()=>settings.sets[settings.index];
  function sync(){
-  let b=data.job===3;
-  current=b;
-  $('bag').hidden=!b;$('openBook').hidden=!b;$('routine').hidden=!b||zone!=='field';
-  (b?specs:base).forEach((m,i)=>{
+  const kit=data.job===3?null:loadout(data,defaults);
+  settings=kit||brewSettings;ranks=kit?.ranks||brewRanks;
+  specs=jobMoves[data.job]||brewSpecs;
+  attackRange=kit?specs[4][8]:15;
+
+  current=true;
+  $('bag').hidden=$('openBook').hidden=false;$('routine').hidden=zone!=='field';
+  specs.forEach((m,i)=>{
     moves[i]=m;let btn=buttons[i].parentNode;
     btn.style.setProperty('--c',m[3]);btn.firstChild.textContent=m[2];
     btn.childNodes[1].nodeValue=m[0];btn.querySelector('small').textContent=m[1];
   });
-  if(b){auto=preset().attack;paint();refreshBar()}
-  else setAuto(false);
+  paint();refreshBar();
+
  }
  function paint(){
   let s=preset();
@@ -2059,16 +2089,19 @@ function createBrewmaster(){
 // ui/journal.js
  panel.innerHTML=`
  <header><span>Battle Journal</span><nav id="pages"></nav><button id="done" aria-label="Close">×</button></header><i id="ribbon" aria-hidden="true"></i>
- <main><section id="gear"></section><aside><div><small>VALLEY BRIDGE</small><h2>Kip</h2><div id="rank"></div></div><div id="model"></div><div>Brewmaster<small>Ranged · 15 m</small><small>Drag to rotate</small></div></aside><section id="sheet"></section></main>
+ <main><section id="gear"></section><aside><div><small>VALLEY BRIDGE</small><h2>Kip</h2><div id="rank"></div></div><div id="model"></div><div><span id="roleName"></span><small id="roleRange"></small><small>Drag to rotate</small></div></aside><section id="sheet"></section></main>
  <footer><small id="saveState"></small><button class="primary" id="returnGame">Back to game</button></footer>`;
 
 // skills/ranks.js
  let page=1,chosen=0,swap=-1,portrait;
- const ranks=data.brewRanks??=[1,1,1,1];
+ const brewRanks=data.brewRanks??=[1,1,1,1];
+ let ranks=brewRanks;
  const points=()=>Math.min(8,data.lv+1)-ranks.reduce((t,n)=>t+n-1,0);
- const value=n=>Math.round((n===3?1+(CB().heal||0):1)*(([22,28,45,40,16][n])+(n===3?(boost(4)?0:6):(boost(5)?0:2)+(mastery()-1)+(n===4?(boost(0)?0:3):0))+(n===4?0:(ranks[n]-1)*[4,5,8,8][n])));
+ const value=n=>data.job!==3?specs[n][7]+(n===4?0:(ranks[n]-1)*specs[n][9]):Math.round((n===3?1+(CB().heal||0):1)*(([22,28,45,40,16][n])+(n===3?(boost(4)?0:6):(boost(5)?0:2)+(mastery()-1)+(n===4?(boost(0)?0:3):0))+(n===4?0:(ranks[n]-1)*[4,5,8,8][n])));
  const power=n=>Math.round(value(n)*combatStats().atk/100);
- const info=n=>[`Throw two cups for ${power(0)} damage each.`,`Hit up to ${rules.targets} foes for ${power(1)} each. Bounces reach 5 m.`,`Deal ${power(2)} damage in a ${rules.radius} m radius.`,`Recover ${value(3)} HP and ${boost(1)?25:35} stamina.`][n];
+ const healing=n=>n===3&&data.job!==1;
+ const jobHeal=n=>Math.round(value(n)*(1+(CB().heal||0)));
+ const info=n=>data.job!==3?(healing(n)?'Recover '+jobHeal(n)+(data.job===2?' HP × 3 in spring':' HP + barrier'):data.job===0&&n===1?'Reduce incoming damage for 2 s':power(n)+' damage · '+specs[n][8]+' m'):[`Throw two cups for ${power(0)} damage each.`,`Hit up to ${rules.targets} foes for ${power(1)} each. Bounces reach 5 m.`,`Deal ${power(2)} damage in a ${rules.radius} m radius.`,`Recover ${value(3)} HP and ${boost(1)?25:35} stamina.`][n];
 
 // ui/portrait.js
  let brewStage;
@@ -2130,10 +2163,10 @@ function createBrewmaster(){
      apronMaterials.push({material,color:material.userData.baseTint});
     });
    }
-   const key=equipped.join('');
+   const key=data.job+':'+equipped.join('');
    if(key===previous)return;
    previous=key;
-   variants.forEach((choices,slot)=>choices.forEach((groups,i)=>groups.forEach(group=>{group.visible=equipped[slot]===i})));
+   variants.forEach((choices,slot)=>choices.forEach((groups,i)=>groups.forEach(group=>{group.visible=data.job===3&&equipped[slot]===i})));
    for(const {material:finish,color} of apronMaterials){
     finish.color.copy(color);
     if(equipped[2]===1)finish.color.lerp(new T.Color(0xa38459),.62);
@@ -2145,7 +2178,7 @@ function createBrewmaster(){
   const renderer=createRenderer({alpha:true,antialias:true});
   const canvas=renderer.domElement;
   canvas.className='brew-stage';
-  canvas.setAttribute('aria-label','Kip in Brewmaster gear on a rotating platform');
+  canvas.setAttribute('aria-label','Kip in battle gear on a rotating platform');
   canvas.tabIndex=0;
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new T.Scene(),turntable=new T.Group();
@@ -2211,7 +2244,7 @@ function createBrewmaster(){
   };
   function frame(time){
    frameId=0;
-   if(!panel.open||data.job!==3||page===3)return;
+   if(!panel.open||page===3)return;
    const width=canvas.clientWidth,height=canvas.clientHeight,ratio=renderer.getPixelRatio();
    if(width&&height&&(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))){
     renderer.setSize(width,height,false);
@@ -2258,6 +2291,7 @@ function paintAttack(){
 // ui/skill-bar.js
  const skillIconFiles=['twin-cup','ricochet-saucer','latte-burst','honey-latte'];
  function icon(n){
+  if(data.job!==3)return jobIcon(data.job,n);
   if(n<skillIconFiles.length){
    const src=new URL(skillIconFiles[n]+'.png',import.meta.url).href;
    return `<span class="badge skill-art"><img src="${src}" alt="" draggable="false"></span>`;
@@ -2310,7 +2344,7 @@ function paintAttack(){
   return `<span class="item-art item-icon ${extra}" style="--ix:${(i%10)*100/9}%;--iy:${Math.floor(i/10)*100/13}%" aria-hidden="true"></span>`;
  }
  function useTonic(kind){
-  if((globalThis.__tonicNext||0)>performance.now())return;
+  if(tonicWait())return;
   if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));
   else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100) energy=Math.min(100,energy+35);
   else return;
@@ -2374,6 +2408,7 @@ function paintAttack(){
    {name:'Ranger',icon:'range',color:'#4f8f3f',bar:'#69bb85',locked:true},
    {name:'Tide Mage',icon:'tide',color:'#2f8fc4',bar:'#5aa7d4',locked:true}
   ];
+  if(jobLink)adventurer.slice(1).forEach((r,j)=>Object.assign(r,{locked:!available(jobLink,j),lv:data.lv,cur:data.xp,max:need(),unit:'XP',cap:data.lv>=50}));
   const palette={cafe:['#b5532f','#d9724a'],fish:['#2f86b8','#5aa7d4'],wood:['#b9852e','#e0b24a'],camp:['#4f8f3f','#8cc063']};
   let leisure=[];
   try{leisure=(cafeLink.jobs?.()||[]).map(r=>({...r,color:palette[r.icon]?.[0]||'#8a5a2c',bar:palette[r.icon]?.[1]||'#d9a43c'}))}catch(e){leisure=[]}
@@ -2476,11 +2511,18 @@ function monThumb(id){
  }
  function equipment(){
   let q=kit[selected];
+  $('roleName').textContent=jobs[data.job];
+  $('roleRange').textContent=(data.job===0?'Melee':'Ranged')+' · '+attackRange+' m';
   $('gear').innerHTML=`<h3>Equipment</h3><button class="wear ${data.jobFit===false?'':'picked'}" data-jobfit="1"><div>Job outfit: ${data.jobFit===false?'OFF':'ON'}<small>${data.jobFit===false?'Wearing your Kip Studio outfit':'Wearing the battle outfit for your job'}</small></div></button><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
+  if(data.job!==3){
+   const gearBox=$('gear');
+   for(const child of [...gearBox.children].slice(2))child.remove();
+  }
   try{globalThis.__GEAR?.mount?.($('gear'),selected,()=>equipment())}catch(x){}/* found gear list (part 188-gear) */
-  const f2=v=>typeof v==='number'?+v.toFixed(2):v;let stats=[['Cup damage',f2(power(4))],['Range',f2(attackRange)+' m'],['Attack every',f2(interval())+' s'],['Defence',f2(armor())],['Movement',f2(pace())+' m/s'],['Stamina/s',f2(regen())],['Latte HP',f2(value(3))],['Skill points',points()]];
+  const f2=v=>typeof v==='number'?+v.toFixed(2):v;let stats=[['Attack damage',f2(power(4))],['Range',f2(attackRange)+' m'],['Attack every',f2(data.job===3?interval():cooldownFor(specs[4][4]))+' s'],['Defence',f2(armor())],['Movement',f2(pace())+' m/s'],['Stamina/s',f2(regen())],[specs[3][6],f2(data.job===3?value(3):healing(3)?jobHeal(3):power(3))],['Skill points',points()]];
   $('sheet').innerHTML=`<nav>${['Base Stats','Details'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
-  ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10],['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`
+  ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],...(jobLink?[]:[['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10]]),['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1&&jobLink?`<div class="card"><h3>${jobs[data.job]}</h3><p>Kip shares one level and XP across all jobs.</p>${ids.map(i=>`<p><strong>${specs[i][6]}</strong> · ${info(i)}</p>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`
+  if(jobLink)jobPicker($('sheet'),jobLink,jobs,data.job);
  }
 
 
@@ -2504,8 +2546,8 @@ function monThumb(id){
   }else if(page===1){
    let n=chosen,m=specs[n];
    $('sheet').innerHTML=jobsMini()+`<div class="line"><h3>Skill Tree</h3><span>${points()} points left</span><button class="mini" id="refund">Reset ranks</button></div>
-   <div class="root">Ceramic Cup · Basic</div><div class="tree"><div class="row">${nodes}</div></div>
-   <div class="card"><div class="line">${m[6]} · Lv. ${ranks[n]}<small>${cooldownFor(m[4])}s cooldown · ${m[5]} STA</small></div><p>${info(n)}</p>
+   <div class="root">${specs[4][6]||"Ceramic Cup"} · Basic</div><div class="tree"><div class="row">${nodes}</div></div>
+   <div class="card"><div class="line">${m[6]} · Lv. ${ranks[n]}<small>${cooldownFor(m[4])}s cooldown · ${skillCost(m)} STA</small></div><p>${info(n)}</p>
    <div class="line"><small>+1 point per level · 8 total</small><button class="primary mini" id="upgrade" ${points()<=0||ranks[n]>=3?'disabled':''}>${ranks[n]>=3?'Max rank':'Upgrade · 1 pt'}</button></div></div>
    <div class="card"><div class="line">Manual slots ${tabs}</div><p>${swap<0?'Tap two slots to swap their keys.':'Choose another slot to swap with '+(swap+1)+'.'}</p>${slots(bar(),'manual')}</div>`
   }else{
@@ -2513,7 +2555,7 @@ function monThumb(id){
    <div class="line card"><label><input type="checkbox" id="skills" ${s.skills?'checked':''}> Auto Skill</label></div>
    <div class="card">Available skills<p>Tap to add or remove a skill from automatic use.</p><div class="row">${ids.map(n=>`<button class="node ${s.enabled[n]?'picked':''}" data-use="${n}">${icon(n)}${specs[n][6]}<small>${s.enabled[n]?'✓ Auto':'Manual'}</small></button>`).join('')}</div></div>
    <div class="card"><div class="line">Priority <small>${s.skills?s.enabled.some(Boolean)?'First ready skill wins':'Select a skill above':'Auto Skill is off'}</small></div><p>${swap<0?'Tap two slots to swap priority. Dimmed skills are skipped.':'Choose another priority to swap with '+(swap+1)+'.'}</p>${slots(s.order,'priority')}</div>
-   <div class="card line"><label>Honey Latte · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>
+   <div class="card line" ${data.job===1?'hidden':''}><label>${specs[3][6]} · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>
    <div class="card line"><label>Auto tonic · HP ≤ <select id="tonicLimit">${[0,25,35,50].map(v=>`<option value="${v}" ${(data.autoTonic??35)===v?'selected':''}>${v?v+'%':'Off'}</option>`).join('')}</select></label><small>❤️ ${data.tonics?.health||0} · ⚡ ${data.tonics?.stamina||0} left</small></div>
    <p>Buy tonics from Juniper at the Adventurer Pub in Fern Falls. You also find one every 3 kills.</p>`
   }
@@ -2534,11 +2576,20 @@ function monThumb(id){
  panel.onclick=e=>{
   let btn=e.target.closest('button');if(!btn)return;
   let d=btn.dataset,s=preset();
+  if(d.switchJob!=null){
+   const j=+d.switchJob;
+   if(!jobLink||!available(jobLink,j)||j===data.job)return;
+   if(onFootCombat()||autoHunt||lock>0||shots.length||dash>0||ended){
+    $('saveState').textContent='Stop auto attack and leave combat to switch jobs.';return;
+   }
+   data.job=j;chosen=0;swap=-1;stacks=steam=0;
+   combatMotion.reset();brew.reset();dress();change();return;
+  }
   if(d.tonic!=null){useTonic(d.tonic);updateInventory();return}
   if(d.inventoryFilter!=null){inventoryFilter=d.inventoryFilter;updateInventory();return}
   if(d.inventoryItem!=null){inventorySelection=d.inventoryItem;updateInventory();return}
   if(d.gear!=null){selected=+d.gear;render();return}
-  if(d.jobfit!=null){data.jobFit=data.jobFit===false;change();return}
+  if(d.jobfit!=null){data.jobFit=data.jobFit===false;dress();change();return}
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.mon!=null){monSel=d.mon;render();return}
   if(d.monfilter!=null){monFilter=d.monfilter;render();return}
@@ -2652,9 +2703,22 @@ function monThumb(id){
    bufferedSkill=null;cast(n);
   }else if(bufferedSkill.left<=0)bufferedSkill=null;
  }
+ function castJob(n,automatic){
+  const j=data.job,e=nearest(),m=specs[n],self=healing(n)||(j===0&&(n===1||n===2));
+  if(ended||paused||zone!=='field'||cd[n]>0||energy<skillCost(m)||lock>0)return false;
+  if(!self&&(!e||p.distanceTo(e.p)>m[8]))return false;
+  if(automatic&&healing(n)&&hp>max()*preset().threshold/100)return false;
+  if(automatic&&j===0&&n===2&&(!e||p.distanceTo(e.p)>3))return false;
+  if(!self){active=true;hero.rotation.y=Math.atan2(e.p.x-p.x,e.p.z-p.z)}
+  if(!practice&&!world.journalOnly){combatUntil=time+2;world.onFoot?.(true)}
+  const amount=healing(n)?jobHeal(n):power(n);
+  lock=combatMotion.start(n,(_,second)=>actions.release(j,n,e,ranks[n]||1,amount,second));
+  cd[n]=cooldownFor(m[4]);energy-=skillCost(m);return true
+ }
  function cast(n,automatic=false){
+  if(data.job!==3)return castJob(n,automatic);
   const e=nearest(),s=preset();
-  if((!e&&n!==3)||ended||paused||zone!=='field'||cd[n]>0||energy<specs[n][5])return false;
+  if((!e&&n!==3)||ended||paused||zone!=='field'||cd[n]>0||energy<skillCost(specs[n]))return false;
   if(lock>0){
    if(!automatic&&n<4&&lock<=.18)bufferedSkill={id:n,left:.18};
    return false;
@@ -2688,12 +2752,12 @@ function monThumb(id){
   brewMagic.cast(n);
   if(n===0)ceramics.play('Halo',p,.68,1.35,true);
   if(!practice&&n<4)campaign.casts[n]++;
-  cd[n]=n===4?interval():cooldownFor(specs[n][4]);energy-=Math.round(specs[n][5]*(1-(CB().cost||0)));lock=Math.max(releaseTime,n===4?.19:boost(2)?.38:.28);return true
+  cd[n]=n===4?interval():cooldownFor(specs[n][4]);energy-=skillCost(specs[n]);lock=Math.max(releaseTime,n===4?.19:boost(2)?.38:.28);return true
  }
 
 // ai/auto-combat.js
  function tick(dt){
-  cooldown-=dt;lock-=dt;fly(dt);if(ended)return;flushSkill(dt);if(practice)return;
+  cooldown-=dt;lock-=dt;fly(dt);actions.tick();if(ended)return;flushSkill(dt);if(practice)return;
   let e=nearest(),s=preset();if(!e)return;
   if(p.distanceTo(e.p)>rules.range)return;
 
@@ -2702,7 +2766,7 @@ function monThumb(id){
  }
 
 // jobs/api.js
- return {inspect,slot:i=>practice?i:i===4?4:bar()[i],tick,cast,sync,reset(){bufferedSkill=null;shots.splice(0).forEach(recycle);lock=cooldown=0;sync()}}
+ return {inspect,slot:i=>practice?i:i===4?4:bar()[i],tick,cast,sync,reset(){actions.reset();bufferedSkill=null;shots.splice(0).forEach(recycle);lock=cooldown=0;sync()}}
 }
 
 
@@ -2756,7 +2820,7 @@ function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.to
  /* Paul 20 Dec 2026: tonics go on the hotbar by themselves: a tonic Kip has that is not on the bar takes the first empty slot */
  for(const k of ['health','stamina'])if((data.tonics[k]||0)>0&&!data.hotbar.includes(k)){const i=data.hotbar.indexOf(null);if(i>=0)data.hotbar[i]=k}
  return data.hotbar}
-function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
+function hbPaint(){const H=hbData();hotbar.hidden=!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
 function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}hbTonic(k);hbPaint()}
 /* one tonic every 4 s, hotbar, journal and auto alike (Paul, 20 Dec 2026: 'ใส่ 4 วินาทีแหละยากดี'); real seconds, shared through globalThis */
 function tonicWait(){const w=(globalThis.__tonicNext||0)-performance.now();if(w>0){try{popup(p,'Tonic ready in '+Math.ceil(w/1000)+'s','#ffe7a8')}catch(e){}return true}return false}
@@ -2859,7 +2923,8 @@ function frame(t){sampleFps(t);
   }
  }
  let goal=$('goal').textContent;hud(paused?0:dt);if(!field)$('goal').textContent=goal;
- $('loot').textContent=data.coins.toLocaleString();$('jobtext').textContent=jobs[data.job]+(data.job===3?' · Lv. '+mastery():'');$('jobbar').style.width=(mastery()===10?100:data.brewXP%100)+'%';$('journeyXP').hidden=data.job!==3;
+ $('loot').textContent=data.coins.toLocaleString();$('jobtext').textContent=jobs[data.job]+' · Lv. '+(jobLink?data.lv:mastery());$('jobbar').style.width=(jobLink?(data.lv>=50?100:data.xp*100/need()):mastery()===10?100:data.brewXP%100)+'%';$('journeyXP').hidden=false;
+
  updateTarget();requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
