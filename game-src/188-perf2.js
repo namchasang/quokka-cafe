@@ -1,0 +1,57 @@
+/* WO-8 steps 2 and 3 (Paul, 20 Dec 2026, claude/quokka-cafe-performance-plan.md). Both OFF unless the address has the switch;
+   nothing here is live until Paul says so. window.__PERF2.
+   ?perf2  Only this map stays in the scene: a top-level group of 40+ objects that lies far from Kip (the island while he is in a
+           forest map, a trip map while he is on the island...) is hidden, so part 188-speed parks it (no matrix updates, no traversal
+           per frame). When Kip comes back to it, it is shown again. ?noperf2 clears the remembered switch.
+   ?perf3  A fixed light budget: only the nearest PERF2.LB point lights within PERF2.LR units of Kip stay on, the rest are hidden, and
+           zero-strength lights top the count up to LB, so every map draws with the same number of lights (r128 builds a new
+           shader per light count; the count differed per map, 15-29, so programs piled up). This can change how a lamp-heavy
+           place looks (more than LB lamps near Kip), so it is a Look Lab switch: compare screenshots before it goes live. */
+const PERF2={p2:false,p3:false,hid:new Set(),hidL:new Set(),LB:8,LR:160,R:150,n:0,pad:[],last:'',seen:new WeakMap()};window.__PERF2=PERF2;
+(function(){let q=location.search+location.hash;
+ try{if(/[?&#]noperf2\b/.test(q)){localStorage.removeItem('qc-perf2');localStorage.removeItem('qc-perf3');}
+  PERF2.p2=/[?&#]perf2\b/.test(q)||localStorage.getItem('qc-perf2')==='1';PERF2.p3=/[?&#]perf3\b/.test(q)||localStorage.getItem('qc-perf3')==='1';
+  if(/[?&#]perf2\b/.test(q))localStorage.setItem('qc-perf2','1');if(/[?&#]perf3\b/.test(q))localStorage.setItem('qc-perf3','1');}catch(e){PERF2.p2=/[?&#]perf2\b/.test(q);PERF2.p3=/[?&#]perf3\b/.test(q);}
+})();
+if(PERF2.p2||PERF2.p3)(()=>{
+ const B=new THREE.Box3(),V3=new THREE.Vector3();
+ function kip(){V3.set(player.x,0,player.z);return V3;}  /* world x = player.x (checked against the group boxes in QA); the mesh can lag a frame or two behind a map change */
+ function count(o){let n=0;o.traverse(()=>{n++});return n}
+ /* world-space box of a top-level group, cached while its child count does not change */
+ function box(o){let c=PERF2.seen.get(o);if(c&&c.k===o.children.length)return c;
+  o.updateWorldMatrix(true,true);B.setFromObject(o);c={k:o.children.length,b:B.clone(),n:count(o)};PERF2.seen.set(o,c);return c;}
+ function step(){
+  if(typeof running!=='undefined'&&!running)return;if(typeof overlay!=='undefined'&&overlay==='sty')return;
+  const p=kip();
+  if(PERF2.p2){
+   const keep=new Set();
+   scene.children.slice().forEach(o=>{
+    if(o.isLight||o.isCamera||o===player.mesh||!o.children.length)return;
+    if(!o.visible&&!PERF2.hid.has(o))return;               /* hidden by somebody else: not mine */
+    const c=box(o);if(c.n<40||c.b.isEmpty())return;
+    const far=c.b.distanceToPoint(p)>PERF2.R;
+    if(far&&o.visible){o.visible=false;PERF2.hid.add(o);PERF2.n++;}
+    else if(!far&&PERF2.hid.has(o)){o.visible=true;PERF2.hid.delete(o);}   /* the accessor of part 188-speed puts a parked group back */
+   });
+   /* a group I hid that somebody else showed again stays theirs */
+   PERF2.hid.forEach(o=>{if(o.visible)PERF2.hid.delete(o)});
+  }
+  if(PERF2.p3){
+   const pts=[];
+   scene.traverse(o=>{if(o.isPointLight&&!o.__pad)pts.push(o)});
+   const W=new THREE.Vector3();pts.forEach(l=>{l.getWorldPosition(W);l.__d=W.distanceTo(p)});
+   pts.sort((a,b)=>a.__d-b.__d);
+   let on=0;
+   pts.forEach(l=>{const want=l.__d<=PERF2.LR&&on<PERF2.LB;
+    if(want){on++;if(PERF2.hidL.has(l)){l.visible=true;PERF2.hidL.delete(l);}}
+    else if(l.visible&&!l.__perf2Skip){l.visible=false;PERF2.hidL.add(l);}});
+   /* top up to the budget with zero-strength lights so the shader program is the same on every map */
+   while(PERF2.pad.length<PERF2.LB){const l=new THREE.PointLight(0xffffff,0,1);l.__pad=1;l.position.set(0,-9999,0);scene.add(l);PERF2.pad.push(l);}
+   const need=Math.max(0,PERF2.LB-on);PERF2.pad.forEach((l,i)=>{l.visible=i<need});
+  }
+  PERF2.last=Object.keys({a:1}).length?'hidden groups '+PERF2.hid.size+' / lights hidden '+PERF2.hidL.size:'';
+ }
+ /* an own light group keeps its place: lights I hid come back when Kip is near again; nobody else sets visible on them */
+ (function loop(){try{step()}catch(e){console.warn('perf2',e)}setTimeout(loop,600);})();
+ PERF2.step=step;PERF2.off=function(){PERF2.p2=PERF2.p3=false;PERF2.hid.forEach(o=>{o.visible=true});PERF2.hid.clear();PERF2.hidL.forEach(l=>{l.visible=true});PERF2.hidL.clear();PERF2.pad.forEach(l=>{l.visible=false});};
+})();
