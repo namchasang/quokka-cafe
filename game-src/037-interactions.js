@@ -67,7 +67,7 @@ function findTarget(){let best=null,bs=1e9;for(const t of buildTargets()){const 
   return best;}
 let lastAct='';
 let camReady=false,rideState='',frNear=null;
-function toggleRide(){if(!running||overlay||player.lying||document.body.classList.contains('combatOnFoot'))return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
+function toggleRide(){if(!running||overlay||player.lying||(ui.dlg&&!ui.dlg.hidden)||document.body.classList.contains('combatOnFoot'))return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
 function updateActButton(){const fn=running&&!overlay?nearFriend():null;if(fn!==frNear){frNear=fn;$('#frBtn').hidden=!fn;if(fn)$('#frBtn').firstChild.textContent='\u2665 '+(fn.name.length>9?'Friend':fn.name);}const rs=(S.ownBike?'y':'n')+(player.bike?'1':'0');if(rs!==rideState){rideState=rs;const b=$('#rideBtn');b.classList.toggle('off',!S.ownBike);b.classList.toggle('on',!!player.bike);$('#rideLbl').textContent=player.bike?'Walk':'Ride';}const cr=running&&!overlay&&!!pcCandidate();if(cr!==camReady){camReady=cr;$('#camBtn').classList.toggle('ready',cr);}current=dlgOpen()?null:findTarget();let lbl,off;
   if(dlgOpen()){lbl='Next';off=false;}else if(player.brewing>0){lbl='Brewing…';off=true;}else if(current){lbl=current.label;off=!!current.disabled;}else{lbl='—';off=true;}
   const s=lbl+off;if(s!==lastAct){lastAct=s;ui.actLbl.textContent=lbl;ui.act.classList.toggle('off',off);}

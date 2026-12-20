@@ -3103,7 +3103,7 @@ function findTarget(){let best=null,bs=1e9;for(const t of buildTargets()){const 
   return best;}
 let lastAct='';
 let camReady=false,rideState='',frNear=null;
-function toggleRide(){if(!running||overlay||player.lying||document.body.classList.contains('combatOnFoot'))return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
+function toggleRide(){if(!running||overlay||player.lying||(ui.dlg&&!ui.dlg.hidden)||document.body.classList.contains('combatOnFoot'))return;if(!S.ownBike){toast('Buy your own bike at Mends Servo in South Perth, or rent one from the bike rack on the island.',3.2);return;}player.bike=!player.bike;}
 function updateActButton(){const fn=running&&!overlay?nearFriend():null;if(fn!==frNear){frNear=fn;$('#frBtn').hidden=!fn;if(fn)$('#frBtn').firstChild.textContent='\u2665 '+(fn.name.length>9?'Friend':fn.name);}const rs=(S.ownBike?'y':'n')+(player.bike?'1':'0');if(rs!==rideState){rideState=rs;const b=$('#rideBtn');b.classList.toggle('off',!S.ownBike);b.classList.toggle('on',!!player.bike);$('#rideLbl').textContent=player.bike?'Walk':'Ride';}const cr=running&&!overlay&&!!pcCandidate();if(cr!==camReady){camReady=cr;$('#camBtn').classList.toggle('ready',cr);}current=dlgOpen()?null:findTarget();let lbl,off;
   if(dlgOpen()){lbl='Next';off=false;}else if(player.brewing>0){lbl='Brewing…';off=true;}else if(current){lbl=current.label;off=!!current.disabled;}else{lbl='—';off=true;}
   const s=lbl+off;if(s!==lastAct){lastAct=s;ui.actLbl.textContent=lbl;ui.act.classList.toggle('off',off);}
@@ -3516,7 +3516,9 @@ async function mountField(z,trial,only=false,view=false){
       if(Number.isFinite(state.coins))state.coins=Math.round(state.coins);/* a fight that already holds part-coins (Leaf Boar paid 3.6) still saves */
       // Apply only combat deltas. Café earnings and other bag changes can occur mid-fight.
       const snapshot=[state.coins,...state.bag,tea,beans];
-      const next=snapshot.map((v,i)=>now[i]+v-balance[i]);
+      if(Number.isFinite(state.xp))state.xp=Math.max(0,Math.round(state.xp));
+      const next=snapshot.map((v,i)=>{const n=now[i]+v-balance[i];return Number.isFinite(n)?Math.round(n):n});/* QA 19 Dec 2026: a wallet or stock that already holds a fraction (100.2 coins) failed every battle save */
+      const sta=only||view?S.stamina:energy;/* the Battle Journal session on non-battle maps regenerates battle energy: it must not refill café stamina */
       state.bag=next.slice(1,5);
       const why=next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)?'items '+JSON.stringify(next):
         !Number.isInteger(state.lv)||state.lv<1||state.lv>50?'level '+state.lv:!Number.isSafeInteger(state.xp)||state.xp<0?'xp '+state.xp:
@@ -3525,10 +3527,10 @@ async function mountField(z,trial,only=false,view=false){
       delete state.coins;delete state.campaign.stock;
       const before={coins:S.coins,stock:S.stock,fernRun:S.fernRun,stamina:S.stamina};
 
-      Object.assign(S,{coins:next[0],stock:{...S.stock,tea:next[5],beans:next[6]},fernRun:state,stamina:energy});
+      Object.assign(S,{coins:next[0],stock:{...S.stock,tea:next[5],beans:next[6]},fernRun:state,stamina:sta});
       save();
       const stored=readSlot(slot);
-      if(!stored||stored.coins!==S.coins||stored.stamina!==energy||
+      if(!stored||stored.coins!==S.coins||stored.stamina!==sta||
          JSON.stringify(stored.fernRun)!==JSON.stringify(state)||
          stored.stock?.tea!==next[5]||stored.stock?.beans!==next[6]){
         Object.assign(S,before);throw Error('Save failed');
@@ -24652,7 +24654,7 @@ if(TAKEME.on){
       joyId='takeme';joyV={x:mx,y:mz};try{_up(dt);}finally{joyId=null;joyV={x:0,y:0};}
       /* stuck: no progress for 2 s, plan again once */
       TAKEME.stuck+=dt;if(TAKEME.stuck>2){const moved=Math.hypot(player.x-TAKEME.last[0],player.z-TAKEME.last[1]);TAKEME.last=[player.x,player.z];TAKEME.stuck=0;
-        if(moved<.5){if(TAKEME.replan++<1){const q=TAKEME.goal,p=plan(q.x,q.z);if(p&&p.length){TAKEME.path=p;TAKEME.i=0;}else stop('Kip is stuck. Walk him a bit and try again.');}else stop('Kip is stuck. Walk him a bit and try again.');}}
+        if(moved<.5){if(TAKEME.replan++<1){const q=TAKEME.goal;if(q.combat)TAKEME.cap=60000;const p=plan(q.x,q.z);TAKEME.cap=400000;if(p&&p.length){TAKEME.path=p;TAKEME.i=0;}else stop('Kip is stuck. Walk him a bit and try again.');}else stop('Kip is stuck. Walk him a bit and try again.');}}
       return;}
     return _up(dt);};
   window.__TAKEME=TAKEME;

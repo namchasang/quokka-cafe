@@ -36,7 +36,7 @@ create table if not exists public.qc_battle_species (
   card_rarity text check (card_rarity in ('common','medium','rare','boss')),
   drop_item text,
   boss_level int,                  -- bosses report exactly this level
-  min_fight_ms int not null default 1500,
+  min_fight_ms int not null default 0,   -- only bosses have a floor (45 s); a strong Kip one-shots ordinary monsters, and the gap between kills already limits the pace
   primary key (species, map)          -- the same species (scuttler, emu...) lives on several maps
 );
 -- first version of this file had species alone as the key: move an existing table to (species, map)
@@ -67,6 +67,7 @@ insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, 
   ('honeybee','tgorge','normal',1,'common','Honey'),
   ('scuttler','bsalt','normal',0.733,'common','Horned Scale'),
   ('emu','bsalt','normal',1.067,'common','Red Plume'),
+  ('wombat','bsalt','normal',0.933,'common','Spiny Quill'),
   ('scuttler','bflow','normal',0.733,'common','Horned Scale'),
   ('wombat','bflow','normal',0.933,'common','Spiny Quill'),
   ('emu','bflow','normal',1.067,'common','Red Plume'),
@@ -83,6 +84,9 @@ insert into public.qc_battle_species (species, map, kind, xp_mult, card_rarity, 
   ('leaf_boar','sjar','normal',1.2,'common','Leaves'),
   ('honeybee','sjar','normal',1,'common','Honey')
 on conflict (species, map) do update set kind = excluded.kind, xp_mult = excluded.xp_mult, card_rarity = excluded.card_rarity, drop_item = excluded.drop_item;
+-- QA 19 Dec 2026: the 1.5 s floor refused honest quick kills of ordinary monsters ('too fast'); only bosses keep a floor. Fixes tables made by earlier versions of this file.
+alter table public.qc_battle_species alter column min_fight_ms set default 0;
+update public.qc_battle_species set min_fight_ms = 0 where kind <> 'boss';
 -- ===== the player's battle state =====
 create table if not exists public.qc_battle (
   user_id uuid primary key references auth.users on delete cascade,

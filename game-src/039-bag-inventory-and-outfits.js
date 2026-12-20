@@ -194,7 +194,9 @@ async function mountField(z,trial,only=false,view=false){
       if(Number.isFinite(state.coins))state.coins=Math.round(state.coins);/* a fight that already holds part-coins (Leaf Boar paid 3.6) still saves */
       // Apply only combat deltas. Café earnings and other bag changes can occur mid-fight.
       const snapshot=[state.coins,...state.bag,tea,beans];
-      const next=snapshot.map((v,i)=>now[i]+v-balance[i]);
+      if(Number.isFinite(state.xp))state.xp=Math.max(0,Math.round(state.xp));
+      const next=snapshot.map((v,i)=>{const n=now[i]+v-balance[i];return Number.isFinite(n)?Math.round(n):n});/* QA 19 Dec 2026: a wallet or stock that already holds a fraction (100.2 coins) failed every battle save */
+      const sta=only||view?S.stamina:energy;/* the Battle Journal session on non-battle maps regenerates battle energy: it must not refill café stamina */
       state.bag=next.slice(1,5);
       const why=next.length!==7||next.some(n=>!Number.isSafeInteger(n)||n<0)?'items '+JSON.stringify(next):
         !Number.isInteger(state.lv)||state.lv<1||state.lv>50?'level '+state.lv:!Number.isSafeInteger(state.xp)||state.xp<0?'xp '+state.xp:
@@ -203,10 +205,10 @@ async function mountField(z,trial,only=false,view=false){
       delete state.coins;delete state.campaign.stock;
       const before={coins:S.coins,stock:S.stock,fernRun:S.fernRun,stamina:S.stamina};
 
-      Object.assign(S,{coins:next[0],stock:{...S.stock,tea:next[5],beans:next[6]},fernRun:state,stamina:energy});
+      Object.assign(S,{coins:next[0],stock:{...S.stock,tea:next[5],beans:next[6]},fernRun:state,stamina:sta});
       save();
       const stored=readSlot(slot);
-      if(!stored||stored.coins!==S.coins||stored.stamina!==energy||
+      if(!stored||stored.coins!==S.coins||stored.stamina!==sta||
          JSON.stringify(stored.fernRun)!==JSON.stringify(state)||
          stored.stock?.tea!==next[5]||stored.stock?.beans!==next[6]){
         Object.assign(S,before);throw Error('Save failed');

@@ -59,7 +59,7 @@ if(TAKEME.on){
       joyId='takeme';joyV={x:mx,y:mz};try{_up(dt);}finally{joyId=null;joyV={x:0,y:0};}
       /* stuck: no progress for 2 s, plan again once */
       TAKEME.stuck+=dt;if(TAKEME.stuck>2){const moved=Math.hypot(player.x-TAKEME.last[0],player.z-TAKEME.last[1]);TAKEME.last=[player.x,player.z];TAKEME.stuck=0;
-        if(moved<.5){if(TAKEME.replan++<1){const q=TAKEME.goal,p=plan(q.x,q.z);if(p&&p.length){TAKEME.path=p;TAKEME.i=0;}else stop('Kip is stuck. Walk him a bit and try again.');}else stop('Kip is stuck. Walk him a bit and try again.');}}
+        if(moved<.5){if(TAKEME.replan++<1){const q=TAKEME.goal;if(q.combat)TAKEME.cap=60000;const p=plan(q.x,q.z);TAKEME.cap=400000;if(p&&p.length){TAKEME.path=p;TAKEME.i=0;}else stop('Kip is stuck. Walk him a bit and try again.');}else stop('Kip is stuck. Walk him a bit and try again.');}}
       return;}
     return _up(dt);};
   window.__TAKEME=TAKEME;

@@ -101,7 +101,7 @@
   "bsalt": [
    "scuttler",
    "emu"
-  ],
+  , "wombat"],
   "bflow": [
    "scuttler",
    "wombat",

@@ -45,7 +45,7 @@ function cel(col,o){o=o||{};const m=new THREE.MeshToonMaterial({color:L2(new THR
   m.customProgramCacheKey=()=>'animecel';return m;}
 const INK=new THREE.ShaderMaterial({uniforms:{uW:{value:.011},uC:{value:new THREE.Color(0x2a1a14)}},side:THREE.BackSide,
   vertexShader:'uniform float uW;void main(){vec3 p=position+normal*uW;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}'});if(window.OLU)OLU.reg(INK,false);
+  fragmentShader:'uniform vec3 uC;void main(){gl_FragColor=vec4(uC,1.);}'});if(globalThis.OLU)globalThis.OLU.reg(INK,false);
 function cnv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=ENC();t.anisotropy=4;t.__c=c;return t;}
 /* parts: every mesh also gets an ink hull (skipped for tiny bits) */
 function part(parent,geo,mat,x,y,z,o){o=o||{};const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(o.s)m.scale.set(...o.s);if(o.r)m.rotation.set(...o.r);m.castShadow=true;m.receiveShadow=true;parent.add(m);
@@ -310,7 +310,7 @@ function createAnimal(sp,o){GAMMA=!!o.gammaOut;const cache={};const M=(c,map)=>{
 const K2C={fur:'#AD8259',shade:'#8A6440',cream:'#EAD3B0',ear:'#D9998A',ink:'#3A2A24',apron:'#F3EBDD',blush:'#E79C8C',scarf:'#C8553D',line:0x5A3D2B};
 const K2M={};
 function k2mats(){const k=GAMMA?'g':'l';if(K2M[k])return K2M[k];const gm=new THREE.DataTexture(new Uint8Array([150,150,150,255,208,208,208,255,255,255,255,255]),3,1,THREE.RGBAFormat);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
-  const line=new THREE.MeshBasicMaterial({color:K2C.line,side:THREE.BackSide});if(!GAMMA)line.color.convertSRGBToLinear();line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};line.customProgramCacheKey=()=>'kip2-ink';if(window.OLU)OLU.reg(line,!GAMMA);
+  const line=new THREE.MeshBasicMaterial({color:K2C.line,side:THREE.BackSide});if(!GAMMA)line.color.convertSRGBToLinear();line.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*0.011;');};line.customProgramCacheKey=()=>'kip2-ink';if(globalThis.OLU)globalThis.OLU.reg(line,!GAMMA);
   return K2M[k]={gm,line,toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,shadowSide:THREE.BackSide,emissive:GAMMA?0x1a120c:0x030201}),cloth:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gm,side:THREE.DoubleSide,emissive:GAMMA?0x1a120c:0x030201}),flat:new THREE.MeshBasicMaterial({vertexColors:true})};}
 /* the game adds sun and sky light with no tone mapping (a sunlit face gets ~1.6x its colour): lit colours are stored darker there */
 const k2col=(c,lit)=>{const k=new THREE.Color(c);if(GAMMA){if(lit)k.multiplyScalar(.62);}else k.convertSRGBToLinear();return k;};
@@ -778,22 +778,25 @@ function wound(e){
 // ?nobattleserver (window.__nobattleserver) turns it off for QA.
 const BSERVER=()=>!globalThis.__nobattleserver&&!/[?&]nobattleserver/.test(globalThis.location?.search||'');
 const speciesOf=e=>e.ob?.id||(e.k===3?'weaver_spider':['capy_mushroom','leaf_boar','honeybee'][e.k]);
+const paceTry={};
 async function reportKill(e,again){
  if(trial||practice||world.journalOnly||!BSERVER()||!e.level)return;
  if(!again){if(e.__reported)return;e.__reported=1;e.__kid=Date.now().toString(36)+Math.random().toString(36).slice(2,10)}/* one id per kill: a retry never pays twice (server dedupes) */
  const ms=Math.max(0,Math.round((time-(e.t0??time))*1000)),pos={x:e.p.x,y:e.p.y,z:e.p.z};
+ const args=again&&again.p_kill_id?again:{p_map:world.z,p_species:speciesOf(e),p_level:e.level,p_fight_ms:ms,p_party:false,p_kill_id:e.__kid};/* the retry sends the same payload (the monster may have respawned by then) */
  const q=new V(pos.x,pos.y,pos.z);
  try{
   if(!cafeLink.rpc)throw Error('no rpc');
-  const r=await cafeLink.rpc('qc_battle_kill',{p_map:world.z,p_species:speciesOf(e),p_level:e.level,p_fight_ms:ms,p_party:false,p_kill_id:e.__kid});
+  const r=await cafeLink.rpc('qc_battle_kill',args);
   if(r&&r.ok){
    popup(q,'Saved to account · +'+(r.xp??0)+' XP · +'+(r.coins??0)+' coins','#aeffbc');
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
-   if(r.card)popup(q,'Card: '+r.card,'#ffda85');
+   if(r.card)popup(q,'Monster card found!','#ffda85');
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
+  }else if(r?.reason==='pace'&&(paceTry[args.p_kill_id]=(paceTry[args.p_kill_id]||0)+1)<=3){setTimeout(()=>reportKill(e,args),1700+Math.random()*1700)/* two kills inside the server's 1.5 s gap (area skill, one-shot chain): send it again a little later, same id */
   }else{popup(q,r?.reason==='not released'?'This hunting area opens soon':'Reward not saved yet','#d9d9d9');globalThis.__lastKill={ok:false,reason:r?.reason||'unknown'}}
- }catch(err){const dbg=(()=>{try{return localStorage.getItem('qc-gm')==='1'||/[?&]debugbattle/.test(location.search)}catch(e){return false}})();console.warn('qc_battle_kill failed',err);popup(q,'Not saved to your account yet'+(dbg?' · '+String(err?.message||err).slice(0,70):''),'#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,true),8000)}
+ }catch(err){const dbg=(()=>{try{return localStorage.getItem('qc-gm')==='1'||/[?&]debugbattle/.test(location.search)}catch(e){return false}})();console.warn('qc_battle_kill failed',err);popup(q,'Not saved to your account yet'+(dbg?' · '+String(err?.message||err).slice(0,70):''),'#d9d9d9');globalThis.__lastKill={ok:false,offline:true,err:String(err?.message||err)};if(!again)setTimeout(()=>reportKill(e,args),8000)}
 }
 function plannedStrike(e){
  const chain=e.ob?.combo;
@@ -873,12 +876,12 @@ function threadling(){
 }
 const foes=[],p=hero.position,saveKey='qc.brewmaster.looklab.1';
 const attackRange=15;
-let focus=null,lastWalk=0,autoHunt=false,combatUntil=0;
+let focus=null,lastWalk=0,autoHunt=false,combatUntil=0,huntMiss=0;
 function onFootCombat(){
  return !world.journalOnly&&!ended&&(autoHunt||combatUntil>time||foes.some(enemy=>enemy.hp>0&&enemy.engaged&&p.distanceToSquared(enemy.p)<=225));
 }
 function nextHuntTarget(){
- const living=foes.filter(enemy=>enemy.hp>0&&(true));
+ const living=foes.filter(enemy=>enemy.hp>0&&!(enemy.skipUntil>time));
  return living.sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];
 }
 function toggleHunt(){
@@ -1074,9 +1077,9 @@ function spawn(e,x,z){
 
  e.p.set(x,0,z);fallsMap.ground(e.p);e.root.visible=true;e.el.hidden=false;e.duration=.85;e.level=e.fixLv||(e.k===3?(e.ob?44:26):1);e.hp=e.max=fixedHp(e);Object.assign(e,{wait:.85,wind:0,rest:0,flash:0,rush:0,cycle:0,phase:1,kind:"",markUntil:0});
 if(trial)e.max=e.hp=36;
- e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;}
+ e.elite=!!e.ob?.elite;e.engaged=false;e.dodge=e.ob?.dodge||0;e.dodgeCd=0;e.__reported=0;e.t0=null;e.skipUntil=0;e.__wd=null;e.__wf=0;/* QA 19 Dec 2026: a respawned monster is a new kill for the server */}
 
-function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;if(window.__CRIT3)return true;const C=window.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh);return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
+function riderOnBike(){/* Paul 19 Dec 2026: the game's seated Kip 2 rides the bike; hide the battle Kip once that rider is built (parent-visibility test dropped: it failed and left two Kips) */try{if(!world.player.bike)return false;if(globalThis.__CRIT3)return true;const C=globalThis.__CRIT3,e=C&&C.list.find(x=>x.src===world.player.bikeMesh);return !!(e&&e.model&&e.model.visible!==false&&world.player.bikeMesh&&world.player.bikeMesh.visible!==false)/* any rider the game draws on the bike counts */}catch(er){return false}}
 function reset(){quitHazards();mark.visible=false;
  syncPlayer();hero.visible=!riderOnBike();hp=max();energy=100;active=ended=paused=false;count=inv=dash=combo=chain=hit=0;cd=[0,0,0,0,0];kip.setExp('normal');
 
@@ -1092,11 +1095,11 @@ function dmgTag(q,kind,amount){dmgFont();if(!TAGS[kind])kind='miss';const el=tag
  const txt=TAGS[kind][0]+(kind==='regen'&&amount?' +'+Math.round(amount).toLocaleString('en-US'):'');
  el.innerHTML='<span class="in"><span class="n" data-t="'+txt+'">'+txt+'</span>'+(kind==='regen'?'<span class="sp s1">✦</span><span class="sp s3">✦</span>':'')+'</span>';
  const a={el,q:q.clone(),t:.8};texts.push(a);return a}
-window.__dmgTag=dmgTag;
+globalThis.__dmgTag=dmgTag;/* `window` in this module is a local stand-in object (line 21): real globals go through globalThis */
 function popup(q,str,color='#fff9bd'){let el=tag();el.style.cssText='font-size:18px;color:'+color;el.textContent=str;texts.push({el,q:q.clone(),t:.88})}
 function fx(q,r,c){let m=ring(c);show(m,q,r);effects.push({m,r,t:.32})}
 function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}kip.setExp(win?'happy':'shy');menu(win?'Trail cleared!':'Rest at the café',win?'Queen Weaver defeated · +1 Silk':'Kip needs a break. You keep your rewards.')}
-function menu(title='Paused',msg=zone!=='field'?'WASD / stick · E to interact. Bar changes jobs. Guardian reduces damage, Ranger extends Strike, Tide Mage widens Bloom, Brewmaster throws ceramic cups. Climb the stairs from the front right.':'Move with WASD or the left stick. Hold J to attack. Brewmaster uses 1–4 for skills and L for settings. Dodge out of red circles.'){
+function menu(title='Paused',msg=zone!=='field'?'WASD / stick · E to interact. Bar changes jobs. Guardian reduces damage, Ranger extends Strike, Tide Mage widens Bloom, Brewmaster throws ceramic cups. Climb the stairs from the front right.':'Move with WASD or the left stick. Tap Attack or press Space for Auto Attack. Brewmaster uses 1–4 for skills and 5–0 for the hotbar. Dodge out of red circles.'){
 $('replay').hidden=!ended;paused=true;clear();$('title').textContent=title;$('msg').textContent=msg+'  Lv. '+data.lv+' · '+drops.map((s,i)=>data.bag[i]+' '+s).join(' · ')+(saved?'':' · Session only');$('resume').textContent=ended?'LookLab':'Resume';$('modal').hidden=false}
 function resume(){paused=false;$('modal').hidden=true}
 function gain(e){if(practice||!e.root.visible||ended)return;e.hp=0;
@@ -1154,7 +1157,7 @@ time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt
    if(enemy)select(enemy);
    else if(!trial&&!world.route()){
      lastWalk=time;
-     const home=foes.filter(a=>a.home&&p.distanceToSquared(a.home)>9)
+     const home=foes.filter(a=>a.home&&!(a.skipUntil>time)&&p.distanceToSquared(a.home)>9)
        .sort((a,b)=>p.distanceToSquared(a.home)-p.distanceToSquared(b.home))[0]?.home;
      if(home)world.walk(home);
    }
@@ -1164,10 +1167,16 @@ time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt
  if(target){
    const d=p.distanceTo(target.p);
    if(d<=attackRange){
-     world.stop();show(mark,target.p,target.k===3?1.5:.7);
+     huntMiss=0;world.stop();show(mark,target.p,target.k===3?1.5:.7);
      hero.rotation.y=Math.atan2(target.p.x-p.x,target.p.z-p.z);
    }else if(time-lastWalk>1.2&&(world.walking()||autoHunt&&!world.route())){
-     world.walk(target.p);lastWalk=time;
+     /* QA 19 Dec 2026: three walk requests with no route and no progress = unreachable: skip it for 20 s instead of asking for a path forever */
+     let giveUp=false;
+     if(autoHunt&&!world.route()){if(target.__wd==null||d<target.__wd-.4){target.__wd=d;target.__wf=0}else if((target.__wf=(target.__wf||0)+1)>=3)giveUp=true}
+     if(giveUp){target.skipUntil=time+20;target.__wd=null;target.__wf=0;select(null);lastWalk=time;
+       if(++huntMiss>=3){huntMiss=0;if(autoHunt)toggleHunt();world.toast('Auto Attack stopped: Kip cannot reach the monsters from here.',2.6)}/* three targets in a row: stop instead of circling */
+       else if(huntMiss===1)world.toast('Cannot reach that monster. Trying another.',1.8)}
+     else{world.walk(target.p);lastWalk=time}
    }
  }
  brew.tick(dt);if(ended)return;
@@ -1375,10 +1384,10 @@ const equipBrew=equipmentFor(kip,true);
 const noHiddenParts=new Set();
 /* Journal toggle 'Job outfit' (Paul, 19 Dec 2026): off = Kip wears the Kip Studio outfit (part 188-kipsets) instead of the job's battle outfit */
 let studioWas=false;
-function studioLook(){const KS=window.__KIPSETS;if(!KS||!KS.apply||!kip.arms)return false;
+function studioLook(){const KS=globalThis.__KIPSETS;if(!KS||!KS.apply||!kip.arms)return false;
  try{const id=KS.cur?KS.cur():null;KS.apply(kip,id);if(!id)kip.wear({apron:true});studioWas=true;return true}catch(e){return false}}
 function dress(){
- if(studioWas&&data.jobFit!==false){studioWas=false;try{window.__KIPSETS.apply(kip,null);kip.wear({apron:true})}catch(e){}}
+ if(studioWas&&data.jobFit!==false){studioWas=false;try{globalThis.__KIPSETS.apply(kip,null);kip.wear({apron:true})}catch(e){}}
  const studio=data.jobFit===false&&studioLook();
  outfits.forEach((o,i)=>{o.visible=!studio&&data.job===i;o.userData.hat.visible=i!==3&&o.visible});
  const active=data.job===3;
@@ -2598,7 +2607,13 @@ const hotbar=document.createElement('div');hotbar.id='hotbar';$('ui').append(hot
 {const st=document.createElement('style');st.textContent='#hotbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;padding:7px 9px;background:linear-gradient(#6b4527,#4a2d18);border:2px solid #d9a64a;border-radius:12px;box-shadow:0 4px #2c1809,inset 0 2px #9a6a3c;pointer-events:auto;z-index:3}#hotbar[hidden]{display:none}#hotbar button{position:relative;width:54px;height:54px;border-radius:9px;border:2px solid #2c1809;background:linear-gradient(#5a3a20,#3b2312);box-shadow:inset 0 2px #7d5430;color:#fff;font:700 24px/1 Kanit,system-ui,sans-serif;padding:0;cursor:pointer}#hotbar button i{position:absolute;left:4px;top:2px;font:700 12px/1 Kanit,system-ui,sans-serif;color:#ffe3a3;font-style:normal}#hotbar button b{position:absolute;right:4px;bottom:2px;font:700 14px/1 Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}#hotbar button.empty{opacity:.55}#hotbar button.empty:after{content:"+";font-size:22px;color:#c9a06a}#hotbar button.zero{filter:grayscale(.8) brightness(.7)}#hotbar button:active{transform:translateY(2px)}@media(max-width:700px),(max-height:520px){#hotbar{bottom:8px;gap:5px;padding:5px 7px}#hotbar button{width:44px;height:44px;font-size:20px}}';$('ui').getRootNode().appendChild(st);}
 function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.tonics??={health:2,stamina:2};return data.hotbar}
 function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
-function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}useTonic(k);hbPaint()}
+function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}hbTonic(k);hbPaint()}
+function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is scoped inside the journal code (ReferenceError on every key 5-0 / tap) */
+ if(kind==='health'&&data.tonics.health>0&&hp<max())hp=Math.min(max(),hp+40);
+ else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100)energy=Math.min(100,energy+35);
+ else return;
+ data.tonics[kind]--;save();
+}
 function hbClear(i){const H=hbData();if(H[i]){H[i]=null;save();hbPaint()}}
 for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';let t=null,long=false;
  b.onpointerdown=()=>{long=false;t=setTimeout(()=>{long=true;hbClear(i)},600)};b.onpointerup=b.onpointerleave=()=>{clearTimeout(t)};
