@@ -349,7 +349,7 @@ body.cineOn #hud,body.cineOn #act,body.cineOn #rot,body.cineOn #camBtn,body.cine
 #rdQuick{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
 #wishBtn{display:none!important}
 #bigMap{cursor:pointer}
-#rotateOv{position:fixed;inset:0;z-index:9999;background:#0f1424;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff3d6;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
+#rotateOv{position:fixed;inset:0;z-index:2147483000;background:#0f1424;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff3d6;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
 #rotateOv .rotBox{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:300px}
 #rotateOv b{font-family:'Pixelify Sans',monospace;font-size:22px;color:#f0c86e}
 #rotateOv span{font-size:14px;color:#a9b0cf;line-height:1.5}
@@ -1097,8 +1097,13 @@ const post=new THREE.ShaderMaterial({
 const postScene=new THREE.Scene();const postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 
+/* phones/tablets turned upright (Paul, 20 Dec 2026, iPhone 12 Pro Max: 'เผลอเอียงเครื่อง ... เกมออกโหลดใหม่เลย'): the game is landscape only, so an upright
+   screen never resizes the renderer or its render targets (re-allocating every buffer twice on a rotate is the memory spike iOS kills the tab for);
+   the 'Turn your phone sideways' card covers it and the main loop rests (part 069). `?portrait` = old behaviour. */
+function uprightLock(w,h){try{if(/[?&]portrait\b/.test(location.search))return false;const t=matchMedia('(pointer:coarse)').matches;return t&&Math.min(screen.width||w,screen.height||h)<1100&&h>w;}catch(e){return false;}}
 function resize(){
   const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight;
+  if(uprightLock(w,h)&&resize.done)return;resize.done=1;
   renderer.setSize(w,h,false);
   rt.setSize(Math.max(2,Math.floor(w*DPR)),Math.max(2,Math.floor(h*DPR)));
   post.uniforms.res.value.set(w*DPR,h*DPR);
@@ -5125,7 +5130,8 @@ function togglePause(){if(overlay==='pause'){hideOverlays();return;}openPause();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!overlay&&!VISIT&&!transit)openPause();});
 let PORTRAIT_LOCK=false;
 const ORIENT_LOCK=true;/* Paul, 15 Dec 2026: phones and tablets play in landscape only (`?portrait` = off) */
-function checkOrient(){if(!ORIENT_LOCK||/[?&]portrait\b/.test(location.search)){PORTRAIT_LOCK=false;$('#rotateOv').hidden=true;return;}const mobile=isTouch&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<1100;const port=mobile&&innerHeight>innerWidth;if(port!==PORTRAIT_LOCK){PORTRAIT_LOCK=port;$('#rotateOv').hidden=!port;}}
+function checkOrient(){if(!ORIENT_LOCK||/[?&]portrait\b/.test(location.search)){PORTRAIT_LOCK=false;$('#rotateOv').hidden=true;return;}const mobile=isTouch&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<1100;const port=mobile&&innerHeight>innerWidth;if(port!==PORTRAIT_LOCK){PORTRAIT_LOCK=port;$('#rotateOv').hidden=!port;}document.body.classList.toggle('uprightLock',port);}
+{const st=document.createElement('style');st.textContent='body.uprightLock *{visibility:hidden!important}body.uprightLock #rotateOv,body.uprightLock #rotateOv *{visibility:visible!important}';document.head.appendChild(st);}/* only the turn-sideways card shows while upright (chat, walk stick and the HUD eye sat on top of it) */
 addEventListener('resize',checkOrient);setTimeout(checkOrient,0);addEventListener('orientationchange',()=>setTimeout(checkOrient,120));
 function tryLandscape(){try{if(screen.orientation&&screen.orientation.lock){const go=()=>screen.orientation.lock('landscape').catch(()=>{});if(!document.fullscreenElement&&document.documentElement.requestFullscreen&&isTouch){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(go).catch(go);}else go();}}catch(e){}}
 // ---------- special café events (one random event on some days) ----------
@@ -6227,7 +6233,7 @@ function engCull(){const cx=camTarget.x,cz=camTarget.z,R=ENG.R*Math.max(1,zm||1)
 // map snapshots render the whole zone from above: switch everything on and let the frame matrices follow while they render
 function engSuspend(){if(!ENG.init)return;ENG.sus++;ENG.cells.forEach(c=>{c.on=true;for(const e of c.objs)for(const n of e.d)n.layers.enable(0);});ENG.list.forEach(o=>{if(o)o.matrixAutoUpdate=true;});}
 function engResume(){if(!ENG.init||!ENG.sus)return;ENG.sus--;if(ENG.sus)return;ENG.list.forEach((o,i)=>{if(!o)return;o.updateMatrix();o.matrixAutoUpdate=false;engSnap(i,o);});ENG.cullT=0;}
-function loop(now){requestAnimationFrame(loop);if(overlay==='wx'||overlay==='sty'||overlay==='gar'){last=now;return;}/* 'wx' = the 3D world map (part 188-worldmap) draws with this renderer */// the world map draws itself; the 3D town rests
+function loop(now){requestAnimationFrame(loop);if(PORTRAIT_LOCK&&running){last=now;return;}/* upright phone: draw nothing, keep the GPU quiet until it turns back (Paul, 20 Dec 2026) */if(overlay==='wx'||overlay==='sty'||overlay==='gar'){last=now;return;}/* 'wx' = the 3D world map (part 188-worldmap) draws with this renderer */// the world map draws itself; the 3D town rests
   RAWDT=Math.min(.12,(now-last)/1000);/* Kip keeps his real speed on slow phones (Paul, 15 Nov 2026) */const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
   if(transit&&!RIDE&&fadeTarget<.5){transitT+=dt;if(transitT>6){transit=false;transitT=0;}}else transitT=0;
   if(running&&!overlay&&!PORTRAIT_LOCK)safeRun('update',()=>update(dt));
@@ -24773,10 +24779,24 @@ authLoad();
 (()=>{const h=location.hash||'';if(!/access_token=/.test(h))return;const p=new URLSearchParams(h.slice(1));
   AUTH.s={at:p.get('access_token'),rt:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};AUTH.fresh=true;authKeep();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
+/* Paul, 20 Dec 2026 (iPhone: 'เกมไม่ signin google ให้ ต้องมาทำเองใน setting'): the session was thrown away on ANY failed refresh, including a network
+   hiccup when the phone resumes the tab and two calls refreshing at once with the same one-time refresh token (the second is refused).
+   Now one refresh runs at a time, another tab's newer token in localStorage is used first, and the session is dropped only when the server
+   itself refuses the token (400/401), never on a network error. */
+let AUTH_RF=null;
 async function authToken(){if(!AUTH.s)return null;if(Date.now()<AUTH.s.exp-60000)return AUTH.s.at;
-  try{const r=await fetch(QC_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:QC_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.s.rt})});
-    const j=await r.json();if(!r.ok||!j.access_token)throw 0;AUTH.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};authKeep();return AUTH.s.at;}
-  catch(e){if(navigator.onLine!==false){AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();if(window.__FERN?.on)location.reload();}return null;}}
+  try{const o=JSON.parse(localStorage.getItem('qc-auth')||'null');if(o&&o.rt&&o.rt!==AUTH.s.rt&&o.exp>AUTH.s.exp){AUTH.s=o;if(Date.now()<o.exp-60000)return o.at;}}catch(e){}
+  if(AUTH_RF)return AUTH_RF;
+  AUTH_RF=(async()=>{const rt=AUTH.s.rt;let r;
+    try{r=await fetch(QC_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:QC_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});}
+    catch(e){return null;}/* offline / resumed tab: keep the session, try again on the next call */
+    let j=null;try{j=await r.json();}catch(e){}
+    if(r.ok&&j&&j.access_token){AUTH.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};authKeep();return AUTH.s.at;}
+    if(r.status===400||r.status===401){/* refused: another tab may already hold the next token */
+      try{const o=JSON.parse(localStorage.getItem('qc-auth')||'null');if(o&&o.rt&&o.rt!==rt){AUTH.s=o;return Date.now()<o.exp-60000?o.at:null;}}catch(e){}
+      AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();if(window.__FERN?.on)location.reload();}
+    return null;})();
+  try{return await AUTH_RF;}finally{AUTH_RF=null;}}
 async function acRpc(fn,args){const t=await authToken();const r=await fetch(QC_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:QC_KEY,Authorization:'Bearer '+(t||QC_KEY),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null;}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Network error '+r.status));return j;}
 async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;AUTH.me=null;return null;}

@@ -5,10 +5,24 @@ authLoad();
 (()=>{const h=location.hash||'';if(!/access_token=/.test(h))return;const p=new URLSearchParams(h.slice(1));
   AUTH.s={at:p.get('access_token'),rt:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};AUTH.fresh=true;authKeep();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}})();
+/* Paul, 20 Dec 2026 (iPhone: 'เกมไม่ signin google ให้ ต้องมาทำเองใน setting'): the session was thrown away on ANY failed refresh, including a network
+   hiccup when the phone resumes the tab and two calls refreshing at once with the same one-time refresh token (the second is refused).
+   Now one refresh runs at a time, another tab's newer token in localStorage is used first, and the session is dropped only when the server
+   itself refuses the token (400/401), never on a network error. */
+let AUTH_RF=null;
 async function authToken(){if(!AUTH.s)return null;if(Date.now()<AUTH.s.exp-60000)return AUTH.s.at;
-  try{const r=await fetch(QC_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:QC_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:AUTH.s.rt})});
-    const j=await r.json();if(!r.ok||!j.access_token)throw 0;AUTH.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};authKeep();return AUTH.s.at;}
-  catch(e){if(navigator.onLine!==false){AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();if(window.__FERN?.on)location.reload();}return null;}}
+  try{const o=JSON.parse(localStorage.getItem('qc-auth')||'null');if(o&&o.rt&&o.rt!==AUTH.s.rt&&o.exp>AUTH.s.exp){AUTH.s=o;if(Date.now()<o.exp-60000)return o.at;}}catch(e){}
+  if(AUTH_RF)return AUTH_RF;
+  AUTH_RF=(async()=>{const rt=AUTH.s.rt;let r;
+    try{r=await fetch(QC_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:QC_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});}
+    catch(e){return null;}/* offline / resumed tab: keep the session, try again on the next call */
+    let j=null;try{j=await r.json();}catch(e){}
+    if(r.ok&&j&&j.access_token){AUTH.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};authKeep();return AUTH.s.at;}
+    if(r.status===400||r.status===401){/* refused: another tab may already hold the next token */
+      try{const o=JSON.parse(localStorage.getItem('qc-auth')||'null');if(o&&o.rt&&o.rt!==rt){AUTH.s=o;return Date.now()<o.exp-60000?o.at:null;}}catch(e){}
+      AUTH.s=null;AUTH.user=null;AUTH.me=null;authKeep();if(window.__FERN?.on)location.reload();}
+    return null;})();
+  try{return await AUTH_RF;}finally{AUTH_RF=null;}}
 async function acRpc(fn,args){const t=await authToken();const r=await fetch(QC_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:QC_KEY,Authorization:'Bearer '+(t||QC_KEY),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null;}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Network error '+r.status));return j;}
 async function authRefreshMe(){const t=await authToken();if(!t){AUTH.user=null;AUTH.me=null;return null;}
