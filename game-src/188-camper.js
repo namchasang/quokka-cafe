@@ -52,8 +52,9 @@ if(CAMPER.on)(()=>{try{
   /* ---------- show the right van where Kip is ---------- */
   function tick(){const z=zone(),o=owns(),at=st().at;
     for(const s of ['fre','srp'])if(VAN[s]&&(VAN[s].__rig!==rig()||(rig()==='van'&&G().paintNow&&VAN[s].__paint!==((G().paintNow()||{}).id||'')))){scene.remove(VAN[s]);VAN[s]=null;}/* the rig was changed in the Garage */
-    if(z==='r2fre'&&o&&at==='fre'){if(!VAN.fre){VAN.fre=model();const X=FRE()+FRE_VAN[0]-(LENR()-5)/2;/* a longer rig reaches further up the kerb (the lane past the van has the bus stop), its back stays where the van's is */VAN.fre.position.set(X,0,FRE_VAN[1]);VAN.fre.rotation.y=Math.PI;}VAN.fre.visible=true;}else if(VAN.fre)VAN.fre.visible=false;
-    if(z==='srp'&&o&&at==='srp'&&CAMPPARK.CK){wrapWalk();const P=campSpot();if(P){if(!VAN.srp){VAN.srp=model();}VAN.srp.position.set(P.x,groundY(P.x,P.z),P.z);VAN.srp.rotation.y=P.rot;VAN.srp.visible=true;}}else if(VAN.srp)VAN.srp.visible=false;}
+    const hid=CAMPER.hideAt?CAMPER.hideAt():null;/* the van is parked or being driven elsewhere (part 188-vancamp) */
+    if(z==='r2fre'&&o&&at==='fre'&&hid!=='r2fre'){if(!VAN.fre){VAN.fre=model();const X=FRE()+FRE_VAN[0]-(LENR()-5)/2;/* a longer rig reaches further up the kerb (the lane past the van has the bus stop), its back stays where the van's is */VAN.fre.position.set(X,0,FRE_VAN[1]);VAN.fre.rotation.y=Math.PI;}VAN.fre.visible=true;}else if(VAN.fre)VAN.fre.visible=false;
+    if(z==='srp'&&o&&at==='srp'&&CAMPPARK.CK&&hid!=='srp'){wrapWalk();const P=campSpot();if(P){if(!VAN.srp){VAN.srp=model();}VAN.srp.position.set(P.x,groundY(P.x,P.z),P.z);VAN.srp.rotation.y=P.rot;VAN.srp.visible=true;}}else if(VAN.srp)VAN.srp.visible=false;}
   setInterval(()=>{try{if(running)tick();}catch(e){}},300);
   /* ---------- driving: a fade, like Marlo's ride ---------- */
   function hop(x,z,msg,mins,after){transit=true;fadeTarget=.95;toast(msg,1.8);
@@ -74,5 +75,5 @@ if(CAMPER.on)(()=>{try{
         TT.push({x:FRE()+FRE_TAP[0]+2.6,z:FRE_TAP[1]+1.4,r:1.5,label:'🛏️ Sleep in your '+R().name+' · full stamina',act:rest});}
       if(z==='srp'&&at==='srp'){const P=campSpot();if(P){TT.push({x:P.out[0],z:P.out[1],r:2,label:'🚐 Drive your '+R().name+' back to Fremantle Station',act:driveBack});
         TT.push({x:P.out[0]+(P.x-P.out[0])*.2+1.4,z:P.out[1]+(P.z-P.out[1])*.2,r:1.6,label:'🛏️ Sleep in your '+R().name+' · full stamina',act:rest});}}}catch(e){}return TT;};
-  CAMPER.tick=tick;CAMPER.owns=owns;
+  CAMPER.tick=tick;CAMPER.owns=owns;CAMPER.model=model;
 }catch(e){console.error('camper',e);}})();

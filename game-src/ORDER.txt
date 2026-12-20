@@ -300,9 +300,11 @@
 188-timbertown-look-lab.js
 188-ttlook3-look-lab.js
 188-fernfalls-look-lab.js
+188-serpwater-look-lab.js
 188-columbus-look-lab.js
 188-serpentine-quests.js
 188-camper.js
+188-vancamp.js
 188-campshop.js
 188-campbbq.js
 188-jobxp.js

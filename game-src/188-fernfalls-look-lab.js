@@ -32,7 +32,14 @@ FERN.authorize=async function(user,gm){
   const LM={};const L=c=>LM[c]||(LM[c]=new THREE.MeshLambertMaterial({color:c}));
   const reg=(m)=>{try{window.__WORLD&&__WORLD.add(Object.assign({kind:'stop',tier:'free',status:FERN_LIVE?'live':'lab',lab:'?fern',soon:m.name.en+' opens soon',unlock:'walk',region:'hills',gates:[],
     engines:['islandmap','terrain','foliage','trees','life','sea','building','decokit','timberkit']},m));}catch(e){}};
-  const PAL={g0:'#4a6e38',g1:'#567c40',g2:'#628848',g3:'#709450',g4:'#7e9e58',dry:'#8e9460',dirt:'#6a5038',rock:'#8a8680',path:'#c2a77a',pathE:'#a08660',gravel:'#aaa08c',sandW:'#9a8a6a',sand:'#c8b48a',sandB:'#b49e74'};
+  /* Fern Falls 2 (Paul, 20 Dec 2026: 'หญ้า fern falls ประยุกต์แนวทางจาก serpentine map ให้สวยเท่ากัน มีลำธารไหลผ่านตึก pub ทางขวา มีสะพานไม้ข้าม เตมรายละเอียดให้สวยเลย'):
+     Look Lab ?fern2 (remembered qc-fern2, ?nofern2 clears), FERN2_LIVE=false: greener meadow palette and denser grass, flowers and bushes like the lush
+     Serpentine camp, mossy boulders round the pool, the cliff foot and the new brook, a brook from the pool down past the pub's right side to the
+     camera edge (Serpentine water shader from part 188-serpwater, laid on the ground, never dug in), a timber footbridge where the main path crosses it. */
+  var FERN2_LIVE=false;const FERN2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofern2\b/.test(q))localStorage.removeItem('qc-fern2');else if(/[?&#]fern2\b/.test(q))localStorage.setItem('qc-fern2','1');}catch(e){}
+    let on=FERN2_LIVE;try{on=on||localStorage.getItem('qc-fern2')==='1';}catch(e){}return on&&!/[?&#]nofern2\b/.test(q);})();FERN.f2=FERN2;
+  const BROOK=[[12.8,-19],[13.4,-12],[14.4,-4],[14.1,4],[13.3,10],[12,18],[10.2,27],[8,37],[6,52]],BRIDGE={z:9.9,w:2.2};
+  const PAL=FERN2?{g0:'#4f8a3a',g1:'#5c9a40',g2:'#69a646',g3:'#78b14e',g4:'#88ba58',dry:'#9aa860',dirt:'#6a5038',rock:'#8a8680',path:'#c9ae7e',pathE:'#a88c62',gravel:'#aaa08c',sandW:'#9a8a6a',sand:'#c8b48a',sandB:'#b49e74'}:{g0:'#4a6e38',g1:'#567c40',g2:'#628848',g3:'#709450',g4:'#7e9e58',dry:'#8e9460',dirt:'#6a5038',rock:'#8a8680',path:'#c2a77a',pathE:'#a08660',gravel:'#aaa08c',sandW:'#9a8a6a',sand:'#c8b48a',sandB:'#b49e74'};
   let DK=null;const deco=(par,k,x,z,ry,c,y)=>{try{DK=DK||DECOKIT.create({gammaOut:true});const g=DK.build(k,c);if(!g)return null;g.position.set(x,y||0,z);g.rotation.y=ry||0;g.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});par.add(g);return g;}catch(e){console.warn('fern deco',k,e);return null;}};
   /* canvas sign on a plane (double-sided: the scene is mirrored) */
   const sign=(par,w,h,draw,x,y,z,ry,basic)=>{const c=document.createElement('canvas');c.width=Math.round(w*128);c.height=Math.round(h*128);draw(c.getContext('2d'),c.width,c.height);const t=new THREE.CanvasTexture(c);
@@ -58,6 +65,45 @@ FERN.authorize=async function(user,gm){
       for(let i=0;i<=SEG;i++){const t=i/SEG,w=.28*(1-t*.55),pitch=.85-droop*t*t,s=L/SEG;if(i){x+=ca*Math.cos(pitch)*s;z+=sa*Math.cos(pitch)*s;y+=Math.sin(pitch)*s;}
         P.push(x-sa*w,y,z+ca*w,x+sa*w,y,z-ca*w);U.push(0,t,1,t);if(i<SEG){const k=base+i*2;I.push(k,k+2,k+1,k+1,k+2,k+3);}}base+=(SEG+1)*2;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;}
+  /* Fern Falls 2: brook, bed, bank boulders, footbridge (see FERN2 above) */
+  function fern2(R,C,r,q){const SWm=window.__SERPWATER&&__SERPWATER.mat;const P=[];
+    for(let i=0;i<BROOK.length-1;i++){const [ax,az]=BROOK[i],[bx,bz]=BROOK[i+1],L=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.ceil(L/.7));for(let k=0;k<n;k++)P.push([ax+(bx-ax)*k/n,az+(bz-az)*k/n]);}P.push(BROOK[BROOK.length-1].slice());
+    for(let it=0;it<3;it++)for(let i=1;i<P.length-1;i++)P[i]=[(P[i-1][0]+P[i][0]*2+P[i+1][0])/4,(P[i-1][1]+P[i][1]*2+P[i+1][1])/4];
+    const COLS=[-1,-.5,0,.5,1],pos=[],dep=[],foa=[],flo=[],ix=[],bp=[],bu=[],bi=[];
+    P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],tx=b[0]-a[0],tz=b[1]-a[1],l=Math.hypot(tx,tz)||1,nx=-tz/l,nz=tx/l,hw=1.0+.25*Math.sin(i*.41)+(i<6?.3:0);
+      const sl=Math.max(0,(C.gH(a[0],a[1])-C.gH(b[0],b[1]))/(Math.hypot(b[0]-a[0],b[1]-a[1])||1));const fo=Math.min(.7,.12+sl*2.5);
+      COLS.forEach(k=>{const x=p[0]+nx*hw*k,z=p[1]+nz*hw*k;pos.push(x,C.gH(x,z)+.07,z);dep.push((1-Math.abs(k))*1.1+.02);foa.push(fo);flo.push(tx/l,tz/l);});
+      [-1,1].forEach(k=>{const x=p[0]+nx*hw*1.45*k,z=p[1]+nz*hw*1.45*k;bp.push(x,C.gH(x,z)+.035,z);bu.push((k+1)/2,i*.15);});
+      if(i<P.length-1){const j=i*5;for(let c=0;c<4;c++)ix.push(j+c,j+c+5,j+c+1,j+c+1,j+c+5,j+c+6);const m=i*2;bi.push(m,m+2,m+1,m+1,m+2,m+3);}});
+    {const bc=document.createElement('canvas');bc.width=64;bc.height=4;const bx=bc.getContext('2d'),gr=bx.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(58,74,46,0)');gr.addColorStop(.25,'rgba(50,66,44,.85)');gr.addColorStop(.75,'rgba(50,66,44,.85)');gr.addColorStop(1,'rgba(58,74,46,0)');bx.fillStyle=gr;bx.fillRect(0,0,64,4);
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));g.setIndex(bi);g.computeVertexNormals();
+      const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc),transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=1;m.__pxSkip=1;R.add(m);}
+    if(SWm){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('depth',new THREE.Float32BufferAttribute(dep,1));g.setAttribute('foam',new THREE.Float32BufferAttribute(foa,1));g.setAttribute('flow',new THREE.Float32BufferAttribute(flo,2));g.setIndex(ix);g.computeBoundingSphere();
+      const m=new THREE.Mesh(g,SWm.clone?SWm:SWm);m.material=SWm;m.material.side=THREE.DoubleSide;m.renderOrder=2;m.__pxSkip=1;R.add(m);C.BROOKM=m;}
+    /* mossy boulders: brook banks, round the pool, the cliff foot */
+    {const spots=[];const n=[40,70,100][q];for(let i=0;i<P.length;i+=3){const p=P[i],a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;
+        for(const k of[-1,1])if(r()<.7){const d=1.25+r()*.9;spots.push([p[0]+nx*d*k,p[1]+nz*d*k,.35+r()*.45]);}}
+      for(let i=0;i<n*.4;i++){const a=r()*6.3;spots.push([POOL.x+Math.cos(a)*POOL.rx*(1.08+r()*.25),POOL.z+Math.sin(a)*POOL.rz*(1.08+r()*.25),.5+r()*.8]);}
+      for(let i=0;i<n*.4;i++){const x=-46+r()*92;spots.push([x,zc(x)+1.2+r()*2.4,.5+r()*1]);}
+      const ok=spots.filter(([x,z])=>!PATHS.some(Pp=>segD(x,z,Pp)<1.3)&&!(Math.abs(x-PUB.x)<9&&z>-8&&z<11)&&Math.hypot(x-ARR[0],z-ARR[1])>3&&Math.abs(z-BRIDGE.z)>2.2&&Math.hypot(x-HOME[0],z-HOME[1])>4.5);
+      const rg=new THREE.DodecahedronGeometry(1,0),mg=new THREE.SphereGeometry(1,7,5,0,Math.PI*2,0,Math.PI*.42);
+      const RM=new THREE.InstancedMesh(rg,new THREE.MeshLambertMaterial({color:'#8d8b80',flatShading:true}),ok.length),MM=new THREE.InstancedMesh(mg,new THREE.MeshLambertMaterial({color:'#4c7330',flatShading:true}),ok.length);
+      const M4=new THREE.Matrix4(),Qt=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),Sc=new THREE.Vector3();
+      ok.forEach(([x,z,s],i)=>{const y=C.gH(x,z);E.set(r()*.4,r()*6.3,r()*.4);Qt.setFromEuler(E);Sc.set(s*(1+r()*.5),s*(.55+r()*.3),s*(.9+r()*.4));M4.compose(V.set(x,y+Sc.y*.35,z),Qt,Sc);RM.setMatrixAt(i,M4);
+        Sc.multiplyScalar(.82);Sc.y*=.7;M4.compose(V.set(x,y+Sc.y*1.05,z),Qt,Sc);MM.setMatrixAt(i,M4);RM.setColorAt(i,new THREE.Color().setHSL(.12,.05,.48+r()*.12));});
+      [RM,MM].forEach(m=>{m.castShadow=true;m.receiveShadow=true;m.__pxSkip=1;R.add(m);});
+      ok.forEach(([x,z,s])=>{if(s>.6)C.solids&&C.solids.push([x-s*.7,z-s*.7,x+s*.7,z+s*.7]);});}
+    /* the timber footbridge where the main path crosses the brook */
+    {let xc=13.3,bd=1e9;P.forEach(p=>{const d=Math.abs(p[1]-BRIDGE.z);if(d<bd){bd=d;xc=p[0];}});BRIDGE.x=xc;const half=2.7,W=BRIDGE.w,y0=Math.max(C.gH(xc-half,BRIDGE.z),C.gH(xc+half,BRIDGE.z))+.04;BRIDGE.y0=y0;BRIDGE.half=half;
+      const arch=x=>y0+.42*Math.cos(Math.min(1,Math.abs(x-xc)/half)*Math.PI/2);BRIDGE.arch=arch;
+      const G=new THREE.Group();G.__pxSkip=1;const wd=L('#9a6a3e'),dk=L('#6e4a2a'),bx=(w,h,d,x,y,z,m,rz)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(rz)b.rotation.z=rz;b.castShadow=true;b.receiveShadow=true;G.add(b);};
+      const n=14;for(let i=0;i<n;i++){const x=xc-half+(i+.5)*(half*2/n),x0=x-half/n,x1=x+half/n,rz=Math.atan2(arch(x1)-arch(x0),x1-x0);bx(half*2/n*.94,.09,W,x,arch(x)-.04,BRIDGE.z,i%2?wd:L('#a57447'),rz);}
+      for(const s of[-1,1]){const zz=BRIDGE.z+s*(W/2-.06);for(let i=0;i<5;i++){const x=xc-half+.15+i*(half*2-.3)/4;bx(.12,.75,.12,x,arch(x)+.33,zz,dk);}
+        for(let i=0;i<4;i++){const xa=xc-half+.15+i*(half*2-.3)/4,xb=xa+(half*2-.3)/4,xm=(xa+xb)/2,rz=Math.atan2(arch(xb)-arch(xa),xb-xa);bx(xb-xa+.1,.08,.1,xm,(arch(xa)+arch(xb))/2+.68,zz,wd,rz);}
+        bx(half*2,.14,.14,xc,y0-.12,BRIDGE.z+s*(W/2-.2),dk);}
+      R.add(G);
+      const K=C.K,h0=K.h;K.h=(x,z)=>{const lx=x-C.CX,lz=z;if(Math.abs(lz-BRIDGE.z)<W/2&&Math.abs(lx-xc)<half)return Math.max(h0(x,z),arch(lx)+.02);return h0(x,z);};}
+  }
   function ferns(R,C,list,tree){if(!list.length)return;const n=list.length,M4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
     const cm=new THREE.MeshLambertMaterial({map:frondTex,alphaTest:.45,side:THREE.DoubleSide});const cr=new THREE.InstancedMesh(crownGeo(10,tree?1.5:1.0,tree?2.2:1.5),cm,n);
     const tr=tree?new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.19,1,7),L('#4a3426'),n):null;
@@ -328,7 +374,7 @@ FERN.authorize=async function(user,gm){
   const POOL={x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
   const HOME=[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
   const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=[8,-14];
-  const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,20]];
+  const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=FERN2?[[8,10.4],[9.2,0],[9.4,-10],[9.8,-17]]:[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,20]];
   const PATHS=[PM,PD,PP,PR,PA];
   const poolQ=(lx,lz)=>{const a=Math.atan2(lz-POOL.z,lx-POOL.x),w=1+.1*Math.sin(a*3);return Math.hypot((lx-POOL.x)/POOL.rx,(lz-POOL.z)/POOL.rz)/w;};
   const hAt=(lx,lz)=>{let h=2.15+.28*Math.sin(lx*.11)*Math.cos(lz*.09)+Math.max(0,(-lz-10))*.012;const c=zc(lx);
@@ -337,13 +383,13 @@ FERN.authorize=async function(user,gm){
     else if(lz<c){const t=sm((c-lz)/2.6);h=h+(10-h)*t;}
     const q=poolQ(lx,lz);if(q<1)h=-.5-2.6*(1-q);else if(q<1.6)h=Math.min(h,.05+(h-.05)*sm((q-1)/.6));
     const ds=segD(lx,lz,OUT);if(ds<1.5)h=Math.min(h,-.8);else if(ds<3.2)h=Math.min(h,.2+(ds-1.5)/1.7*(h-.2));return h;};
-  const offPlace=(x,z)=>PATHS.some(P=>segD(x,z,P)<3)||(Math.abs(x-PUB.x)<14&&z>-12&&z<14)||poolQ(x,z)<1.7||segD(x,z,OUT)<3.4||Math.abs(z-zc(x))<4.5||(x>-38&&x<-22&&z<-20&&z>-44)||Math.hypot(x-ARR[0],z-ARR[1])<6||Math.abs(z-8)<5&&Math.abs(x)>40||Math.hypot(x-HOME[0],z-HOME[1])<6.5;
+  const offPlace=(x,z)=>PATHS.some(P=>segD(x,z,P)<3)||(Math.abs(x-PUB.x)<14&&z>-12&&z<14)||poolQ(x,z)<1.7||segD(x,z,OUT)<3.4||Math.abs(z-zc(x))<4.5||(x>-38&&x<-22&&z<-20&&z>-44)||Math.hypot(x-ARR[0],z-ARR[1])<6||Math.abs(z-8)<5&&Math.abs(x)>40||Math.hypot(x-HOME[0],z-HOME[1])<6.5||(FERN2&&segD(x,z,BROOK)<2.6);
   const r0=rnd(7131),TREES=[];{const kinds=['fir','fir','fir','gum','teatree','fir','pep'];const n=[55,85,115][gq()];for(let i=0;i<n*3&&TREES.length<n;i++){const x=-47+r0()*94,z=-47+r0()*94;if(offPlace(x,z))continue;if(Math.abs(x)<22&&z>12)continue;/* keep the camera side open */TREES.push({k:kinds[i%kinds.length],x,z,s:.85+r0()*.5});}}
   const C=EDGEMAP.make({id:'fern',cx:CX,half:50,title:'Fern Falls',eb:'The adventurers’ stop · safe ground',bg:'#4a7a4a',palette:PAL,sea:true,WL,arrive:ARR,run:.2,
     note:'A safe place for adventurers: rest at the pub, read the adventure board.',
     hm:h=>h<=0?WL+h*.8:h<2?WL+.14+h/2*(-WL-.14):(h-2)*.85,hAt,
     paths:PATHS.map((pts,i)=>({pts,w:i===0?2:1.5})),trees:TREES,
-    fol:{tuft:.4,flower:.45,bush:.18,tree:0},life:{flock:3,butterfly:5,walker:3},
+    fol:FERN2?{tuft:.85,flower:.95,bush:.32,tree:0}:{tuft:.4,flower:.45,bush:.18,tree:0},life:{flock:3,butterfly:5,walker:3},
     walk:(lx,lz)=>{const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
@@ -440,10 +486,11 @@ FERN.authorize=async function(user,gm){
         for(let i=0;i<n2*4&&gf.length<n2;i++){let x,z;if(i%3===0){const a=r()*6.3;x=POOL.x+Math.cos(a)*POOL.rx*(1.25+r()*.6);z=POOL.z+Math.sin(a)*POOL.rz*(1.3+r()*.7);}else{x=-47+r()*94;z=-47+r()*94;}
           if(PATHS.some(P=>segD(x,z,P)<1.6)||(Math.abs(x-PUB.x)<9&&z>-8&&z<11)||poolQ(x,z)<1.15||segD(x,z,OUT)<2||Math.hypot(x-ARR[0],z-ARR[1])<3)continue;if(Math.abs(z-zc(x))<2.6&&!(x>RAMP[0]&&x<RAMP[1]))continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);}
+      if(FERN2)try{fern2(R,C,r,q);}catch(e){console.warn('fern2',e);}
       /* Timber Kit: lanterns along the path, signposts, barrels and a fence round the beer garden; the lookout bench */
       const K=kitIn(C);[[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));
       K.signpost('SALT LAKE  ←',-40,11.2,.1);K.signpost('MILL LAKE  →',40,10.6,-.1);K.signpost('FERN FALLS',-3,16,.15);K.signpost('PLATEAU  ↑',-27,-12,.2);
-      K.barrel(7.6,4.6);K.barrel(8.4,5.2);K.crate(-8.4,4.4);K.bench(LOOK[0],LOOK[1],-.6);K.bench(13,-15.6,-.4);
+      K.barrel(7.6,4.6);K.barrel(8.4,5.2);K.crate(-8.4,4.4);K.bench(LOOK[0],LOOK[1],-.6);K.bench(FERN2?7.2:13,FERN2?-15.4:-15.6,-.4);
       K.fence([[-19,5],[-19,14],[-9.5,14]]);K.logs(-38,-6,{n:3,rows:2,len:2.4,rot:.3});kitDone(R,C);
       /* the beer garden (Deco Kit): picnic tables under umbrellas, festoon lights, potted plants by the door */
       [[-15,7.4,'umbn','#2f6a4a'],[-12,11,'umbw','#c8553d'],[-15.6,11.6,'umbn','#d8a03a']].forEach(([x,z,u,c])=>{deco(R,'picnic',x,z,.15);deco(R,u,x,z,0,c);C.solid(x-1,z-.5,x+1,z+.5);});
