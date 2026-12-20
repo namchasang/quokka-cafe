@@ -2744,6 +2744,10 @@ function frame(t){sampleFps(t);
 }
 requestAnimationFrame(frame)
 // QA only (tools/qa-battle-boss.mjs): set window.__BQA_ON before mount to drive the battle with a virtual clock.
+/* Pub apothecary (part 188-fernfalls, Paul 20 Dec 2026): tonics bought in the pub go into THIS session's data, because store() in part 039
+   replaces S.fernRun with this copy on every save; an edit to S.fernRun alone would be lost while a session is open. */
+{const addTonic=(kind,n)=>{if(!['health','stamina'].includes(kind)||!(n>0))return false;data.tonics??={health:2,stamina:2};data.tonics[kind]=(data.tonics[kind]||0)+n;save();try{hbPaint()}catch(e){}return true};
+ globalThis.__BREWTONIC=addTonic;signal.addEventListener('abort',()=>{if(globalThis.__BREWTONIC===addTonic)delete globalThis.__BREWTONIC})}
 if(globalThis.__BQA_ON)globalThis.__BQA={step,foes,data,p,hero,toggleHunt,select,max,
  get hp(){return hp},set hp(v){hp=v},get ended(){return ended},get time(){return time},get energy(){return energy},set energy(v){energy=v},
  get autoHunt(){return autoHunt},set paused(v){paused=v},get paused(){return paused},float:()=>document.getElementById('float'),setHp:(e,v)=>{e.hp=e.max=v}};

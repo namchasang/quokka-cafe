@@ -779,6 +779,12 @@ FERN.authorize=async function(user,gm){
         sign(R,1.2,.9,(x,w,h)=>{x.fillStyle='#c8a040';x.beginPath();x.moveTo(w/2,4);x.lineTo(w-8,h*.3);x.lineTo(w-8,h*.7);x.lineTo(w/2,h-4);x.lineTo(8,h*.7);x.lineTo(8,h*.3);x.fill();x.strokeStyle='#5a3418';x.lineWidth=8;x.beginPath();x.moveTo(30,20);x.lineTo(w-30,h-20);x.moveTo(w-30,20);x.lineTo(30,h-20);x.stroke();},bx,3.9,Z1+.44);
         P.solid(X1,Z1,MEZ.x1,Z1+.9);}
       /* plants, a ship model, a ship's wheel on the west wall */
+      /* apothecary corner (Paul, 20 Dec 2026: 'เพิ่ม npc ขายยาต่อสู้ในผับ'): Juniper's counter and a shelf of tonic bottles, south of the bar */
+      {const cx=-10.2,cz=7.1;P.bx(R,.9,1.05,2.2,'#6a4a2e',cx,.52,cz);P.bx(R,1.15,.08,2.45,'#4a2e18',cx,1.08,cz);
+        const tc=['#d8453a','#3a8ad8','#d8453a','#3a8ad8','#6ab04a'];for(let i=0;i<5;i++){P.cy(R,.07,.26,tc[i],cx+.1,1.25,cz-.8+i*.4);P.cy(R,.03,.08,'#e8dcc0',cx+.1,1.42,cz-.8+i*.4);}
+        P.bx(R,.4,2.6,2.6,'#5a3a22',X1+.25,1.3,cz);for(let sh=0;sh<3;sh++){P.bx(R,.5,.06,2.5,'#4a2e18',X1+.45,.7+sh*.75,cz);for(let i=0;i<6;i++)P.cy(R,.08,.24+(i%2)*.06,tc[(i+sh)%5],X1+.45,.88+sh*.75,cz-1+i*.4);}
+        sign(R,1.6,.55,(x,w,h)=>{x.fillStyle='#2a3a32';x.fillRect(0,0,w,h);x.strokeStyle='#d8b040';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#f4ecd8';x.textAlign='center';x.font='bold 54px Georgia';x.fillText('TONICS',w/2,h*.68,w-30);},X1+.42,2.95,cz);
+        P.solid(cx-.55,cz-1.25,cx+.55,cz+1.25);P.solid(X1,cz-1.4,X1+.75,cz+1.4);}
       deco(R,'palm',-13.6,9.6,0);deco(R,'palm',6.6,9.6,0);deco(R,'planter',-13.6,-9.8,0);deco(R,'bookcase',6.2,-10.2,0,'#6a3e22');P.solid(5.2,-10.8,7.2,-9.6);
       {const wh=new THREE.Mesh(new THREE.TorusGeometry(.6,.06,6,16),L('#7a4a28'));wh.position.set(X1+.35,3.9,8);wh.rotation.y=Math.PI/2;R.add(wh);for(let i=0;i<8;i++){const sp=P.bx(R,.05,1.5,.05,'#7a4a28',X1+.35,3.9,8);sp.rotation.x=i*Math.PI/8;}}
       batch();
@@ -790,11 +796,13 @@ FERN.authorize=async function(user,gm){
       /* people: Barkeep Moss (quokka) behind the bar, adventurers round the tables */
       try{P.npc(R,'dad',{name:'Moss',fur:'#9a7a58',hat:null,prop:'cup',cloth:{shirt:'#f2ead6',pat:'plain',trim:'#2f6a5a',apron:'#2f6a5a',pants:'#4a3a2a'},acc:{scarf:'#2f6a5a'}},-12.4,-1,Math.PI/2);}catch(e){}
       /* Mara is gone (Paul, 19 Dec 2026): Barkeep Moss gives the Adventurer quest */
+      try{P.npc(R,'hoot',{name:'Juniper',prop:null,hat:{k:'bandana',c:'#3f6b4a',b:'#e8d8a8'},cloth:{shirt:'#3f6b4a',trim:'#e8d8a8',apron:'#e8d8a8',pants:'#4a3a2a'},acc:{scarf:'#c8553d'}},-11.05,7.1,Math.PI/2);}catch(e){}
       pubGuests(R,P,q);},
     tick:(dt,t,P)=>{try{gulls.forEach(g=>{g.m.visible=false;});}catch(e){}(P.FIRE||[]).forEach((c,i)=>{c.scale.y=.85+Math.sin(t*9+i*2)*.15+Math.sin(t*23+i)*.06;c.material.color.setHSL(.07+Math.sin(t*5+i)*.015,1,.55);});if(P.FIREL)P.FIREL.intensity=.32+Math.sin(t*11)*.05;
       if(P.WIN){const n=nt();updateGlow(P,n,true);if(P.sunPatch)P.sunPatch.opacity=.59*(1-n);P.WIN.color.setRGB(.81+n*.18-.6*n,.91-.2*n,.94-.55*n);}},
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
+      TT.push({x:PX-8.9,z:7.1,r:1.5,label:'🧪 Juniper · battle tonics',act:tonics});
       TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:board});
       (P.JOBP||[]).forEach((j,i)=>TT.push({x:PX+j.x,z:Z1+1.6,r:1.3,label:'🖼 '+j.n+' · Kip’s job',act:()=>job(i)}));
       TT.push({x:PX+12,z:-3.4,r:2,label:'🛏️ Rest upstairs · 20 coins',act:rest});
@@ -813,6 +821,25 @@ FERN.authorize=async function(user,gm){
   const MENU=[['🥧 Meat pie',6,18],['🍞 Damper and golden syrup',5,14],['🫚 Ginger beer',4,10],['🍰 Lamington',5,12],['🐟 Fish and chips',14,34],['🍖 Adventurer’s roast',20,46]];
   function bar(){if(!running||overlay)return;const opts=MENU.map((m,i)=>({id:'fp'+i,name:m[0],note:'+'+m[2]+' stamina',lock:null,fare:m[1],btn:'Buy',ride:()=>{try{eat(m[2],m[0].replace(/^\S+ /,''));}catch(e){S.stamina=Math.min(100,(S.stamina||0)+m[2]);}try{save();}catch(e){}}}));
     openTravel('🍺 Adventurer Pub · bar','Moss cooks it hot · coins only',opts,'Eat before the trail, eat after it');opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
+  /* Juniper the apothecary sells battle tonics for coins. They go into the battle save (S.fernRun.tonics), through the live battle session when
+     one is open (__BREWTONIC in scene.js, else its next save would overwrite them). Prices are a proposal (Paul to confirm). */
+  const TONICS=[['health','❤️ Health Tonic','Restores up to 40 HP in a fight',15],['stamina','⚡ Stamina Tonic','Restores up to 35 stamina in a fight',12]];
+  FERN.TONICS=TONICS;
+  const tonicHave=k=>{try{const t=S.fernRun&&S.fernRun.tonics;return t&&Number.isFinite(t[k])?t[k]:2;}catch(e){return 0;}};
+  function buyTonic(k){const t=TONICS.find(x=>x[0]===k);if(!t)return false;if((S.coins||0)<t[3]){toast('Not enough coins',1.6);return false;}
+    S.coins-=t[3];let ok=false;try{ok=!!(window.__BREWTONIC&&window.__BREWTONIC(k,1));}catch(e){ok=false;}
+    if(!ok){S.fernRun=S.fernRun||{lv:1,xp:0,bag:[0,0,0,0],campaign:{}};S.fernRun.tonics=S.fernRun.tonics||{health:2,stamina:2};S.fernRun.tonics[k]=(S.fernRun.tonics[k]||0)+1;}
+    try{save();}catch(e){}toast(t[1]+' +1 · you have '+tonicHave(k),1.8);return true;}
+  FERN.buyTonic=buyTonic;
+  function tonics(){if(!running||overlay)return;
+    let allowed=false;try{allowed=brewAllowed();}catch(e){}
+    S.fern=S.fern||{};
+    if(!allowed){say1('Juniper','Tonics are for guild adventurers, love. Come back once Moss has signed you up.');return;}
+    if(!S.fern.juniper){S.fern.juniper=1;try{save();}catch(e){}say([{who:'Juniper',text:'Ah, a new face! I’m Juniper. Red bottles mend scrapes, blue ones put the spring back in your step.'},
+      {who:'Juniper',text:'Put them on your hotbar before a hunt. You’ll thank me when a boss starts throwing circles about.'}]);return;}
+    const opts=TONICS.map(([k,n,note,c])=>({id:'tn'+k,name:n,note:note+' · you have '+tonicHave(k),lock:null,fare:c,btn:'Buy',ride:()=>{if(buyTonic(k))setTimeout(()=>{if(!overlay)tonics();},60);}}));
+    openTravel('🧪 Juniper’s tonics','Coins only · tonics go to your battle bag and hotbar',opts,'Buy one at a time');
+    opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
   function moss(){if(brewAllowed()&&BW01.stage()>=3&&BW01.stage()<9)return BW01.log();S.fern=S.fern||{};if(!S.fern.moss){S.fern.moss=1;save();say([{who:'Moss',text:'G’day, Kip! Welcome to the Adventurer Pub. Brick Town miners on one side, Timber Town carpenters on the other, and every adventurer in between.'},
       {who:'Moss',text:'Rooms are upstairs, twenty coins for a full night’s rest. The board by the stairs has the jobs, and those four portraits? Those are the four paths an adventurer can take.'},
       {who:'Kip',text:'They all look a lot like me.'},{who:'Moss',text:'Funny, that. Must be a quokka thing.'}]);return;}
