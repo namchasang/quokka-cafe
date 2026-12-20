@@ -5,13 +5,14 @@
    glass, Kip job cards gold), its level stars, a corner tag, a big gold title (New card! / Card level up! / Card Dust) and the
    card's effect line. Tap anywhere or wait 6 s. Without the lab scene.js keeps the old 'Congratulations' box.
    QA: __CARDREVEAL.show('platycrab','',{card_lv:3,card_up:1}). */
-var CARDFX_LIVE=false;
+var CARDFX_LIVE=true;
 const CARDREVEAL=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nocardfx\b/.test(q))localStorage.removeItem('qc-cardfx');else if(/[?&#]cardfx\b/.test(q))localStorage.setItem('qc-cardfx','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-cardfx')==='1';}catch(e){}
   const R={on:CARDFX_LIVE||lab};if(!R.on)return R;
   const LBL={atk:'Attack',hp:'Max HP',regen:'Stamina regen',heal:'Heal power',speed:'Move speed',cdr:'Skill cooldown −',taken:'Damage taken −',cost:'Skill stamina cost −'};
   const TAG={common:'COMMON',medium:'ELITE',boss:'BOSS',hero:'HERO'};
+  const T=s=>{try{return typeof tr==='function'?tr(s):s;}catch(e){return s;}};
   const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   const st=document.createElement('style');st.textContent=
    '#crfx{position:fixed;inset:0;z-index:2147400;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,rgba(40,28,14,.78),rgba(6,8,18,.95));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s;font-family:Kanit,system-ui,sans-serif;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
@@ -54,8 +55,8 @@ const CARDREVEAL=(function(){const q=location.search+location.hash;
     let sp='';for(let i=0;i<14;i++){const a=Math.random()*6.283,rr=90+Math.random()*160;sp+='<span class="sp" style="left:calc(50% - 3px);top:44%;--dx:'+Math.round(Math.cos(a)*rr)+'px;--dy:'+Math.round(Math.sin(a)*rr)+'px;animation-delay:'+(Math.random()*2).toFixed(2)+'s"></span>';}
     d.innerHTML='<div class="glow"></div><div class="rays"></div><div class="ring"></div>'+sp+
       '<div class="card '+kind+'"><div class="inner"><div class="art" style="background-image:url(art/cards/'+esc(c?c.art:id)+'.webp)"></div><div class="shine"></div>'+
-      '<div class="tag">'+TAG[kind]+'</div><div class="stars">'+'★'.repeat(lv)+'<i>'+'★'.repeat(5-lv)+'</i></div><div class="name">'+esc(nm)+'</div></div></div>'+
-      '<div class="title">'+title+'</div><div class="fx">'+fx+'</div><div class="hint">Tap to continue</div>';
+      '<div class="tag">'+T(TAG[kind])+'</div><div class="stars">'+'★'.repeat(lv)+'<i>'+'★'.repeat(5-lv)+'</i></div><div class="name">'+esc(nm)+'</div></div></div>'+
+      '<div class="title">'+T(title)+'</div><div class="fx">'+fx+'</div><div class="hint">'+T('Tap to continue')+'</div>';
     document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
     try{const AC=new (window.AudioContext||window.webkitAudioContext)(),t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.07,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.6);o.connect(g);g.connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.7);});setTimeout(()=>AC.close(),1500);}catch(e){}
     let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.remove('in');setTimeout(()=>d.remove(),400);};
