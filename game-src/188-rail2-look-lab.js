@@ -299,10 +299,10 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   /* Start at Fremantle Station (Paul, 19 Dec 2026: 'อยากให้เกมเริ่มต้นที่ Fremantle station เพราะเป็น map ที่โหลดไว และเป็นศูนย์กลาง'): a continued save whose Island life is done opens at the station forecourt, not on Rottnest. New games, the Island Builder return, Look Lab links and ?startisland stay on the island. */
   /* No glimpse of Rottnest, and the start map follows the save (Paul, 20 Dec 2026: 'ระบบยังพามาเริ่มที่ rottnest island ประมาณ 1-2 วินาทีก่อนโหลด frementle station ... เริ่ม map ที่ Fremantle station หรือ fern falls ตาม save ล่าสุด'):
      a start cover (the place's painting) goes up with startGame and stays over the island veil and the hop until Kip stands in the start map.
-     save() records the map Kip is in as S.lz; a save last made in Fern Falls or its pub starts at Fern Falls (when the account may go there), every other save at Fremantle Station.
+     save() records the map Kip is in as S.lz; since 20 Dec 2026 a save starts in that map (canGo/goTo below), Fern Falls as before; locked or unknown maps start at Fremantle Station.
      Talk lines that open on the island while the cover is up are held and played in the start map. With nobody signed in a Fern Falls save goes straight to the station.
      ?nostartcover = no cover. window.__START. */
-  (function(){try{if(RAIL2.lab||/[?&#]startisland\b/.test(location.search+location.hash))return;let want=false,dest='fre',settled=false,arriving=false,t0=0,tReady=0,tBlock=0,cover=null;
+  (function(){try{if(RAIL2.lab||/[?&#]startisland\b/.test(location.search+location.hash))return;let want=false,viaHome=false,dest='fre',settled=false,arriving=false,t0=0,tReady=0,tBlock=0,cover=null;
     const ST0=window.__START={get dest(){return dest;},get cover(){return !!cover;},get settled(){return settled;}};
     const COVER=!/[?&#]nostartcover\b/.test(location.search+location.hash);
     const clean=!/[?&](?!lang=|resume=|signin|gems=)[^=&#]+/.test(location.search)&&!/\/editor\//.test(document.referrer||'');
@@ -311,7 +311,23 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
       outpost:['art/scenes/brick-town.webp','Brick Outpost'],freo:['art/scenes/freo-street.webp','Fremantle'],timber:['art/scenes/serpentine.webp','Timber Town'],cer2:['art/scenes/esperance.webp','Cervantes']};
     /* Postie Ken start point (S.home, part 188-postie): any town Ken stands in; r2fre = Fremantle Station (the default) */
     const homeOk=h=>{try{return !!(window.__POSTIE&&__POSTIE.canGo&&__POSTIE.canGo(h));}catch(e){return false;}};
-    function coverOn(d){if(!COVER)return;coverOff(true);const p=PIC[d]||PIC.fre;cover=document.createElement('div');cover.id='startCover';
+    /* Last map (Paul, 20 Dec 2026: 'ถ้าเล่นแล้วปิดเปิดเกมใหม่ ให้เริ่มจาก map ล่าสุด'): every map with a way in starts where the save was made (its arrival spot);
+       a map that is locked, not live or has no way in falls back to Fremantle Station. ?nolastmap = the old rule (Fern Falls or the station). */
+    const LASTMAP=!/[?&#]nolastmap\b/.test(location.search+location.hash);
+    const picFor=z=>{if(PIC[z])return PIC[z];let n=null;try{n=WREG.name(z);}catch(e){}if(!n){try{n=TOWN_NAME[z];}catch(e){}}
+      const art=z==='island'||z==='farm'||z==='qshed'?'rottnest-jetty-fishing':/^(srp|s|t|fern)/.test(z)?'serpentine':/^(brk|b|outpost)/.test(z)?'brick-town':/^(f|cer|rcoast|lan|pin)/.test(z)?'freo-street':'freo-station';
+      return ['art/scenes/'+art+'.webp',n||'Fremantle Station'];};
+    function canGo(z){try{if(!z||z==='island'||z==='fre')return true;if(/^fern/.test(z))return true;
+      if(/^r2/.test(z))return z!=='r2car'&&!!RAIL2.STATIONS[z.slice(2)];
+      if(z==='brk')return !!(window.__BRICK&&__BRICK.enter);if(z==='farm')return !!(window.__FARM&&__FARM.enter);if(z==='qshed')return !!(window.__QSHED&&__QSHED.enter);
+      if(!TRIPS[z]||!TRIPS[z].K||!TRIPS[z].K.arrive)return false;
+      const E=window.__EDGES;if(E&&E.maps&&E.maps[z]){if(!E.ok(z))return false;if(E.gated&&E.gated[z]&&!E.opened(z))return false;}
+      if(z==='outpost'){try{if(__OUTPOST.locked())return false;}catch(e){}}
+      return true;}catch(e){return false;}}
+    function goTo(z){if(/^r2/.test(z)){RAIL2.enter(z.slice(2));return;}
+      if(z==='brk'){__BRICK.enter();return;}if(z==='farm'){__FARM.enter();return;}if(z==='qshed'){__QSHED.enter();return;}
+      tripEnsure(z);const a=TRIPS[z].K.arrive;EDGES.hop(a[0],a[1],null,z);}
+    function coverOn(d){if(!COVER)return;coverOff(true);const p=picFor(d);cover=document.createElement('div');cover.id='startCover';
       cover.style.cssText='position:fixed;inset:0;z-index:57;background:#20303a url('+p[0]+') center/cover no-repeat;display:grid;place-items:end center;transition:opacity .55s;pointer-events:auto';
       cover.innerHTML='<div style="margin:0 0 9vh;padding:9px 20px;border-radius:999px;background:rgba(30,22,14,.72);color:#fff3d6;font:700 17px Kanit,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 3px 0 rgba(0,0,0,.25)">'+p[1]+'…</div>';document.body.appendChild(cover);}
     function coverOff(now){const c=cover;cover=null;if(!c)return;if(now){c.remove();return;}c.style.opacity='0';c.style.pointerEvents='none';setTimeout(()=>c.remove(),650);}
@@ -320,7 +336,8 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
     /* talk lines that would open on the island under the cover (story intros on a timer) wait and play in the start map */
     const heldSay=[];const _say0=say;say=function(lines,done){try{if(cover&&(want||arriving)&&running&&zoneOf(player.x)==='island'){heldSay.push([lines,done]);return;}}catch(e){}return _say0.apply(this,arguments);};
     ST0.held=heldSay;
-    const _sg=startGame;startGame=function(data){const lz=data&&data.lz;const r=_sg.apply(this,arguments);try{if(clean&&!VISIT&&!LIVE){want=true;settled=false;arriving=false;const hm=data&&data.home;dest=hm&&hm!=='r2fre'?(hm==='fern'?'fern':hm):(/^fern/.test(lz||'')?'fern':'fre');t0=performance.now();tReady=0;tBlock=0;coverOn(dest);}}catch(e){}return r;};
+    /* start order (Paul, 20 Dec 2026): the last map (LASTMAP) first; Ken's start point (S.home) only when the last map cannot be reached; else Fremantle Station */
+    const _sg=startGame;startGame=function(data){const lz=data&&data.lz;const r=_sg.apply(this,arguments);try{if(clean&&!VISIT&&!LIVE){want=true;settled=false;arriving=false;viaHome=false;const hm=data&&data.home;if(/^fern/.test(lz||''))dest='fern';else if(LASTMAP&&lz&&canGo(lz))dest=lz;else if(hm&&hm!=='r2fre'){dest=hm==='fern'?'fern':hm;viaHome=dest!=='fern';}else dest='fre';t0=performance.now();tReady=0;tBlock=0;if(dest==='island'&&!viaHome){want=false;arriving=false;settled=true;}else coverOn(dest);}}catch(e){}return r;};
     /* the save remembers where Kip is (only once the start move is over, so the first seconds on the island never overwrite it) */
     const _sv=save;save=function(){try{if(settled&&running&&!transit&&!VISIT&&!LIVE)S.lz=zoneOf(player.x);}catch(e){}return _sv.apply(this,arguments);};
     (function go(){let d=800;try{const now=performance.now();
@@ -329,11 +346,12 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
         if(zoneOf(player.x)!=='island'){want=false;arriving=true;}/* another part (new game, a link) already moved Kip */
         else if(!overlay&&!dlgOpen()){tReady=tReady||now;tBlock=0;
           if(dest==='fern'&&!fernOk()){if(!signedIn()||now-tReady>6000){dest='fre';if(cover){const l=cover.firstChild;cover.style.backgroundImage='url('+PIC.fre[0]+')';if(l)l.textContent=PIC.fre[1]+'…';}}}/* sign-in not back yet: wait a little, then the station */
-          else if(dest!=='fre'&&dest!=='fern'&&!homeOk(dest)&&!(dest==='island')){dest='fre';if(cover){const l=cover.firstChild;cover.style.backgroundImage='url('+PIC.fre[0]+')';if(l)l.textContent=PIC.fre[1]+'…';}}/* start point locked now */
-          else if(dest==='island'){want=false;settled=true;RAIL2.went=1;setTimeout(()=>coverOff(),320);}/* start point = Rottnest: Kip is already there */
-          else if(dest!=='fre'&&dest!=='fern'){want=false;arriving=true;RAIL2.went=1;try{__POSTIE.go(dest,true);}catch(e){dest='fre';RAIL2.enter('fre');}}
+          else if(viaHome&&dest!=='fre'&&dest!=='fern'&&!homeOk(dest)&&!(dest==='island')){dest='fre';if(cover){const l=cover.firstChild;cover.style.backgroundImage='url('+PIC.fre[0]+')';if(l)l.textContent=PIC.fre[1]+'…';}}/* start point locked now */
+          else if(viaHome&&dest==='island'){want=false;settled=true;RAIL2.went=1;setTimeout(()=>coverOff(),320);}/* start point = Rottnest: Kip is already there */
+          else if(viaHome&&dest!=='fre'&&dest!=='fern'){want=false;arriving=true;RAIL2.went=1;try{__POSTIE.go(dest,true);}catch(e){dest='fre';RAIL2.enter('fre');}}
           else{want=false;arriving=true;RAIL2.went=1;
             if(dest==='fern'){try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;EDGES.hop(a[0],a[1],null,'fern');}catch(e){dest='fre';RAIL2.enter('fre');}}
+            else if(dest!=='fre'){try{goTo(dest);}catch(e){dest='fre';RAIL2.enter('fre');}}
             else RAIL2.enter('fre');}}
         else{tBlock=tBlock||now;if(now-tBlock>2500)coverOff();}/* a card or talk box needs the player first: show the game */
       }
