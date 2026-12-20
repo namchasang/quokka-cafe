@@ -333,6 +333,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-jobquests.js | 34739-34883 | 17 | JOBQ_PLAYERS, JOBQ |
 | 188-questxp.js | 34884-34906 | 1 |  |
 | 188-feedback.js | 34907-34940 | 5 | FEEDBACK_LIVE |
-| 188-cards.js | 34941-35017 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35018-35071 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35072-35084 | 2 | SHOT |
+| 188-advstory.js | 34941-35133 | 23 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35134-35210 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35211-35264 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35265-35277 | 2 | SHOT |

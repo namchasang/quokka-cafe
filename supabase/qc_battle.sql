@@ -24,7 +24,7 @@ insert into public.qc_battle_maps (map, lv_min, lv_max, elite_max) values
   ('tgorge', 18, 26, 30), ('tlow', 1, 5, 7), ('sjar', 12, 18, 22), ('bsalt', 3, 8, 10),
   ('outpost', 8, 13, 16), ('bflow', 25, 34, 38), ('bdig', 33, 48, 48)
 on conflict (map) do update set lv_min = excluded.lv_min, lv_max = excluded.lv_max, elite_max = excluded.elite_max;
-update public.qc_battle_maps set released = true where map in ('tgorge','tlow','sjar','outpost');
+update public.qc_battle_maps set released = true where map in ('tgorge','tlow','sjar','outpost','bsalt','bflow','bdig');   -- Paul 20 Dec 2026: Brick Town battle maps open
 
 -- one row per monster species the server accepts. kind: normal | elite | boss.
 -- card_rarity: common | medium | rare (normal species with a card) or 'boss' (flat 0.5%, no pity).
@@ -276,7 +276,8 @@ create table if not exists public.qc_battle_quest_xp (
 );
 alter table public.qc_battle_quest_xp enable row level security;
 insert into public.qc_battle_quest_xp (quest, level, pct) values
-  ('bw01', 1, 0.5), ('adv_guardian', 8, 0.4), ('adv_ranger', 15, 0.4), ('adv_tide', 22, 0.4)
+  ('bw01', 1, 0.5), ('adv_guardian', 8, 0.4), ('adv_ranger', 15, 0.4), ('adv_tide', 22, 0.4),
+  ('st_plains', 30, 0.4), ('st_digs', 40, 0.4), ('st_gale', 41, 0.4), ('st_coral', 47, 0.4), ('st_hero', 48, 0.5)   -- story Ch 6-10 (Paul 20 Dec 2026)
 on conflict (quest) do update set level = excluded.level, pct = excluded.pct;
 create table if not exists public.qc_battle_quest_log (
   user_id uuid not null references auth.users on delete cascade,

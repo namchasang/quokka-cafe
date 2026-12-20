@@ -1093,7 +1093,7 @@ function outgoing(base,enemy,marked){
    phase 2 normal, phase 3 hits hard with a short warning. Tuned with tools/qa-battle/adv-time.mjs (auto loses, a dodger 0.5 s late wins). */
 const BOSSPH={dmg:[.5,.8,1.25],warn:[.3,.12,-.08]};
 function incoming(enemy){
- const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1)*(enemy.k===3?BOSSPH.dmg[(enemy.phase||1)-1]:1);
+ const strength=(6+1.6*(enemy.level||1))*[1,1.15,.9,1.4][enemy.k]*(enemy.elite?1.35:1)*(enemy.k===3?BOSSPH.dmg[(enemy.phase||1)-1]:1)*(enemy.ob?.id==='thorny_strider'?.85:1)/* Paul 20 Dec 2026: Thorny-Strider -15% (late dodgers lost in phase 3) */;
  const gap=practice||trial?1:GAP(enemy.level||data.lv,data.lv);
  return Math.max(1,Math.round(strength*gap*100/(100+combatStats().def)*(1-(CB().taken||0))));
 }
@@ -2673,14 +2673,17 @@ const HB_ITEMS={health:{ic:'🧪',n:'Health Tonic',c:'#ff6b5a'},stamina:{ic:'⚡
 const HB_KEYS=['5','6','7','8','9','0'];
 const hotbar=document.createElement('div');hotbar.id='hotbar';$('ui').append(hotbar);
 {const st=document.createElement('style');st.textContent='#hotbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;padding:7px 9px;background:linear-gradient(#6b4527,#4a2d18);border:2px solid #d9a64a;border-radius:12px;box-shadow:0 4px #2c1809,inset 0 2px #9a6a3c;pointer-events:auto;z-index:3}#hotbar[hidden]{display:none}#hotbar button{position:relative;width:54px;height:54px;border-radius:9px;border:2px solid #2c1809;background:linear-gradient(#5a3a20,#3b2312);box-shadow:inset 0 2px #7d5430;color:#fff;font:700 24px/1 Kanit,system-ui,sans-serif;padding:0;cursor:pointer}#hotbar button i{position:absolute;left:4px;top:2px;font:700 12px/1 Kanit,system-ui,sans-serif;color:#ffe3a3;font-style:normal}#hotbar button b{position:absolute;right:4px;bottom:2px;font:700 14px/1 Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}#hotbar button.empty{opacity:.55}#hotbar button.empty:after{content:"+";font-size:22px;color:#c9a06a}#hotbar button.zero{filter:grayscale(.8) brightness(.7)}#hotbar button:active{transform:translateY(2px)}@media(max-width:700px),(max-height:520px){#hotbar{bottom:8px;gap:5px;padding:5px 7px}#hotbar button{width:44px;height:44px;font-size:20px}}';$('ui').getRootNode().appendChild(st);}
-function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.tonics??={health:2,stamina:2};return data.hotbar}
+function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.tonics??={health:2,stamina:2};
+ /* Paul 20 Dec 2026: tonics go on the hotbar by themselves: a tonic Kip has that is not on the bar takes the first empty slot */
+ for(const k of ['health','stamina'])if((data.tonics[k]||0)>0&&!data.hotbar.includes(k)){const i=data.hotbar.indexOf(null);if(i>=0)data.hotbar[i]=k}
+ return data.hotbar}
 function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
 function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}hbTonic(k);hbPaint()}
 function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is scoped inside the journal code (ReferenceError on every key 5-0 / tap) */
  if(kind==='health'&&data.tonics.health>0&&hp<max())hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));/* 40 HP or 30% of max HP (Paul 20 Dec 2026: tonics stay useful at high level) */
  else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100)energy=Math.min(100,energy+35);
  else return;
- data.tonics[kind]--;save();
+ data.tonics[kind]--;save();try{globalThis.__ADVS_TONIC?.(kind)}catch(e){}
 }
 /* Auto tonic (Paul, 20 Dec 2026: the fight drinks a tonic by itself when HP is low): Health Tonic at HP <= data.autoTonic % (default 35, 0 = off),
    Stamina Tonic below 15 stamina; one drink every 4 s; not in the Lv 1 trial or practice. Uses the same tonics as the hotbar. */

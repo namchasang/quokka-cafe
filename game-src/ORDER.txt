@@ -326,6 +326,7 @@
 188-jobquests.js
 188-questxp.js
 188-feedback.js
+188-advstory.js
 188-cards.js
 188-zz-collide-perf.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
