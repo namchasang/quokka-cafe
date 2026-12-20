@@ -163,7 +163,7 @@ declare
   base_xp numeric; mult numeric := 1; cmult numeric := 1; gx int; gc int;
   p int; n int; ch numeric; soft_from int; step numeric; hard int; got boolean := false;
   need int; lvl_up boolean := false; today text := to_char(now() at time zone 'utc', 'YYYY-MM-DD');
-  bd jsonb; bkills int;
+  bd jsonb; bkills int; v_gear jsonb;
   min_gap interval := interval '1500 milliseconds';
 begin
   if me is null then return jsonb_build_object('ok', false, 'reason', 'signin'); end if;
@@ -253,8 +253,14 @@ begin
   insert into qc_battle_log (user_id, map, species, kind, lv, xp, coins, card, party, kill_id)
     values (me, p_map, p_species, sp.kind, p_level, gx, gc, got, p_party, p_kill_id);
 
+  -- battle gear (supabase/qc_gear.sql, Paul 20 Dec 2026): GM-only Look Lab until qc_gear_open() says true; solo kills only; none when Kip is 6+ levels above
+  if not p_party and v_lv - p_level <= 5 and to_regprocedure('public.qc_gear_roll(uuid,integer,text,text)') is not null then
+    begin execute 'select public.qc_gear_roll($1,$2,$3,$4)' into v_gear using me, p_level, sp.kind, p_species;
+    exception when others then v_gear := null; end;   -- a gear error never costs the kill
+  end if;
+
   return jsonb_build_object('ok', true, 'xp', gx, 'coins', gc, 'lv', v_lv, 'levelup', lvl_up, 'card', got,
-    'card_lv', c_new, 'card_up', got and c_new > c_old, 'dust', v_dust, 'drop', sp.drop_item);
+    'card_lv', c_new, 'card_up', got and c_new > c_old, 'dust', v_dust, 'drop', sp.drop_item, 'gear', v_gear);
 end $$;
 
 -- the player's own battle state (level, xp, cards, drops, boss kills)

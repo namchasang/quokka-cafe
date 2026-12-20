@@ -817,6 +817,7 @@ async function reportKill(e,again){
    /* Paul 20 Dec 2026: no 'Saved to account' text; the +XP shows on Kip */
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
    if(r.card)cardBox(e.ob?.name||e.name||'monster',r);
+   if(r.gear)try{globalThis.__GEAR?.drop?.(r.gear)}catch(x){}/* gear drop (part 188-gear, Look Lab) */
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
   }else if(r?.reason==='pace'&&(paceTry[args.p_kill_id]=(paceTry[args.p_kill_id]||0)+1)<=3){setTimeout(()=>reportKill(e,args),1700+Math.random()*1700)/* two kills inside the server's 1.5 s gap (area skill, one-shot chain): send it again a little later, same id */
@@ -1073,7 +1074,7 @@ const input=new Set(),joy=new V(),dir=new V(),aim=new V(),mark=ring(0xfffc95),ef
 const gear=data.fallsGear??=[0,0,0,0,0,0];
 data.brewXP??=0;
 const mastery=()=>Math.min(10,1+Math.floor(data.brewXP/100)),boost=(i)=>gear[i]===1,armor=()=>boost(2)?3:0,pace=()=>(boost(3)?6.3:5.3)*(1+(CB().speed||0)),interval=()=>boost(0)?.56:.68,regen=()=>(boost(4)?15:11)*(1+(CB().regen||0));
-const CB=()=>(globalThis.__CARDS&&globalThis.__CARDS.bonus&&globalThis.__CARDS.bonus())||{};
+const CB=()=>(globalThis.__GEARCB&&globalThis.__GEARCB())||(globalThis.__CARDS&&globalThis.__CARDS.bonus&&globalThis.__CARDS.bonus())||{};/* cards + worn gear (part 188-gear) */
 const max=()=>Math.round((100+5*(data.lv-1)+(boost(1)?20:0)+(boost(5)?12:0))*(1+(CB().hp||0))),need=()=>Math.round((60+10*data.lv+.4*data.lv*data.lv)*(1+data.lv/5)*(1+Math.max(0,data.lv-26)/24))/* Paul 20 Dec 2026: x(1+lv/5), and from Lv 27 up to x2 more by Lv 50 *//* x(1+lv/5): Paul 20 Dec 2026, about 8-10 h of play to Lv 50 */;/* steeper top end (Paul, 19 Dec 2026) */
 
 const campaign=data.campaign??={};
@@ -2450,6 +2451,7 @@ function monThumb(id){
  function equipment(){
   let q=kit[selected];
   $('gear').innerHTML=`<h3>Equipment</h3><button class="wear ${data.jobFit===false?'':'picked'}" data-jobfit="1"><div>Job outfit: ${data.jobFit===false?'OFF':'ON'}<small>${data.jobFit===false?'Wearing your Kip Studio outfit':'Wearing the battle outfit for your job'}</small></div></button><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
+  try{globalThis.__GEAR?.mount?.($('gear'),selected,()=>equipment())}catch(x){}/* found gear list (part 188-gear) */
   let stats=[['Cup damage',power(4)],['Range',attackRange+' m'],['Interval',interval()+' s'],['Defence',armor()],['Movement',pace()+' m/s'],['Stamina/s',regen()],['Latte HP',value(3)],['Skill points',points()]];
   $('sheet').innerHTML=`<nav>${['Base Stats','Details'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
   ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10],['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`

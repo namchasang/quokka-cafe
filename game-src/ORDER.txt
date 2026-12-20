@@ -334,6 +334,7 @@
 188-feedback.js
 188-advstory.js
 188-cards.js
+188-gear.js
 188-raidboard-look-lab.js
 188-zz-collide-perf.js
 188-hudfit.js
