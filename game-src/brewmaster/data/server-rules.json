@@ -100,24 +100,24 @@
   {
    "species": "galecrest",
    "map": "fleigh",
-   "level": 35,
-   "hp": 11400,
+   "level": 44,
+   "hp": 13400,
    "drop_item": "gale_pearl",
    "drop_every_kill": true,
-   "xp": 312,
-   "coins": 120,
+   "xp": 384,
+   "coins": 150,
    "card_chance": 0.005,
    "card_pity": null
   },
   {
    "species": "regent",
    "map": "fsouth",
-   "level": 40,
-   "hp": 12500,
+   "level": 50,
+   "hp": 15000,
    "drop_item": "coral_crown",
    "drop_every_kill": true,
-   "xp": 352,
-   "coins": 140,
+   "xp": 432,
+   "coins": 170,
    "card_chance": 0.005,
    "card_pity": null
   }

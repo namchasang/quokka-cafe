@@ -6,7 +6,7 @@
 import { start, mount, sleep } from './fight-lib.mjs';
 const [mode = 'grind', zone = 'tlow', lvS = '1', a4 = '', a5 = ''] = process.argv.slice(2);
 const DELAY = +(process.env.DELAY || 0), lv = +lvS, H = await start(), { pg, errs } = await H.page();
-const SHORE = { fleigh: { x: 0, z: -10, r: 8, name: 'Galecrest Ray', lv: 35 }, fsouth: { x: 0, z: -10, r: 10, name: 'Coral Regent', lv: 40 } };
+const SHORE = { fleigh: { x: 0, z: -10, r: 8, name: 'Galecrest Ray', lv: 44 }, fsouth: { x: 0, z: -10, r: 10, name: 'Coral Regent', lv: 50 } };
 const m = await mount(pg, zone, { lv, half: 50, shore: mode === 'boss' ? SHORE[zone] : undefined });
 if (m.ok !== true) { console.log(JSON.stringify({ mode, zone, lv, error: m.ok, errs })); await H.close(); process.exit(1); }
 for (let i = 0; i < 30; i++) { const pend = await pg.evaluate(() => window.__BQA.foes.filter(f => f.ob && f.ob.glb && !f.skel).length); if (!pend) break; await sleep(500); }

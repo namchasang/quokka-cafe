@@ -174,16 +174,16 @@
    "id": "galecrest",
    "name": "Galecrest Ray",
    "map": "fleigh",
-   "recommended_level": 35,
-   "hp": 11400,
+   "recommended_level": 44,
+   "hp": 13400,
    "drop": "gale_pearl"
   },
   {
    "id": "regent",
    "name": "Coral Regent",
    "map": "fsouth",
-   "recommended_level": 40,
-   "hp": 12500,
+   "recommended_level": 50,
+   "hp": 15000,
    "drop": "coral_crown"
   }
  ],

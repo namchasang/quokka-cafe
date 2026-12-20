@@ -826,7 +826,7 @@ FERN.authorize=async function(user,gm){
     openTravel('🍺 Adventurer Pub · bar','Moss cooks it hot · coins only',opts,'Eat before the trail, eat after it');opts.forEach(o=>{const el=document.getElementById('go-'+o.id);if(el)el.textContent='Buy · '+o.fare+'c';});}
   /* Juniper the apothecary sells battle tonics for coins. They go into the battle save (S.fernRun.tonics), through the live battle session when
      one is open (__BREWTONIC in scene.js, else its next save would overwrite them). Prices are a proposal (Paul to confirm). */
-  const TONICS=[['health','❤️ Health Tonic','Restores up to 40 HP in a fight',15],['stamina','⚡ Stamina Tonic','Restores up to 35 stamina in a fight',12]];
+  const TONICS=[['health','❤️ Health Tonic','Restores 40 HP or 30% of max HP in a fight',15],['stamina','⚡ Stamina Tonic','Restores up to 35 stamina in a fight',12]];
   FERN.TONICS=TONICS;
   const tonicHave=k=>{try{const t=S.fernRun&&S.fernRun.tonics;return t&&Number.isFinite(t[k])?t[k]:2;}catch(e){return 0;}};
   function buyTonic(k){const t=TONICS.find(x=>x[0]===k);if(!t)return false;if((S.coins||0)<t[3]){toast('Not enough coins',1.6);return false;}

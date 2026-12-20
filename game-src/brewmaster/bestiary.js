@@ -1,7 +1,7 @@
 // Battle Journal "Monsters" tab (Paul, 20 Dec 2026: 'เพิ่มหน้าต่าง monster และ boss ใน battle journal เป็นอีก tab ใหม่
 // มีลิสต์ monster, boss ข้อมูลพื้นฐานแบบสรุป และปุ่มกด take me there พาเดินไปหาอัตโนมัติ').
 // One list built from the real battle tables (levels, HP, drops, maps) so the page never disagrees with the fights.
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?faunaBeach1";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES} from "./outback.js?faunaBeach2";
 
 export const MAP_NAME={fleigh:'Leighton Beach',fsouth:'South Beach',tlow:'Mill Lake',sjar:'Jarrah Forest',tgorge:'Valley Bridge',bsalt:'Salt Lake',bflow:'Wildflower Plains',bdig:'Old Diggings',outpost:'Brick Outpost'};
 // Fern trail monsters: scene.js creature(k) = Capy Mushroom, Leaf Boar, Honeybee; the boss is Queen Weaver.

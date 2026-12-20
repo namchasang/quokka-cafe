@@ -1,0 +1,175 @@
+# points left	เหลือ # แต้ม	剩余 # 点	残り # ポイント	# 포인트 남음
+# s hit protection	กันโดนตี # วิ	受击保护 # 秒	被弾無敵 # 秒	피격 보호 #초
+# s per throw	# วิต่อการปา	每次投掷 # 秒	投げ間隔 # 秒	투척당 #초
+# s skill delay	สกิลหน่วง # วิ	技能延迟 # 秒	スキル遅延 # 秒	스킬 지연 #초
+#s cooldown	คูลดาวน์ # วิ	冷却 # 秒	クールダウン # 秒	쿨다운 #초
++# HP per latte	+# HP ต่อลาเต้	每杯拿铁 +# HP	ラテ1杯で +# HP	라테당 +# HP
++# attack damage	ดาเมจโจมตี +#	攻击伤害 +#	攻撃ダメージ +#	공격 피해 +#
++# basic damage	ดาเมจพื้นฐาน +#	基础伤害 +#	基本ダメージ +#	기본 피해 +#
++# latte stamina	สตามินาลาเต้ +#	拿铁体力 +#	ラテのスタミナ +#	라테 스태미나 +#
++# point per level	+# แต้มต่อเลเวล	每级 +# 点	レベルごとに +# ポイント	레벨당 +# 포인트
+# total	รวม #	共 #	合計 #	총 #
+A squat mushroom that stays at range and puffs spore clouds. A gentle first catch on every Fern trail.	เห็ดตัวเตี้ยที่ยืนห่างๆ แล้วพ่นเมฆสปอร์ เป็นเหยื่อตัวแรกที่ง่ายๆ ทุกเส้นทาง Fern	一只矮胖的蘑菇，喜欢远远地喷出孢子云。每条蕨林小径上温和的第一只猎物。	遠くから胞子の雲を吐く、ずんぐりしたキノコ。どのシダの道でも最初に出会うやさしい相手。	멀리서 포자 구름을 뿜는 땅딸막한 버섯. 모든 고사리 길에서 처음 만나는 순한 상대예요.
+Charges straight at Kip. Sidestep the rush, then throw your cups while it turns around.	พุ่งตรงเข้าหา Kip หลบด้านข้างแล้วปาถ้วยตอนมันหันกลับ	直冲 Kip 而来。侧身躲开冲撞，趁它转身时扔杯子。	Kip にまっすぐ突進してくる。横に避けて、向き直る間にカップを投げよう。	Kip에게 곧장 돌진해요. 옆으로 피한 뒤 몸을 돌릴 때 컵을 던지세요.
+Darts about and dives with quick stings. Keep moving and hit it as it lands.	บินวนแล้วพุ่งต่อยเร็วๆ เคลื่อนที่ไว้แล้วตีตอนมันลง	四处乱飞，俯冲快速蛰人。保持移动，趁它落下时攻击。	飛び回って素早く刺しに急降下。動き続けて、着地した瞬間に当てよう。	이리저리 날다 빠르게 쏘며 내려와요. 계속 움직이다 착지할 때 맞히세요.
+A quick sand crab that pounces out of the dirt and bursts into dust. It sometimes dodges your cups.	ปูทรายตัวไวที่กระโจนออกจากดินแล้วระเบิดเป็นฝุ่น บางทีก็หลบถ้วยได้	敏捷的沙蟹，从土里扑出再化作一阵尘土。有时会躲开你的杯子。	土から飛びかかり砂ぼこりを巻き上げる素早い砂ガニ。ときどきカップをかわす。	흙에서 튀어나와 먼지를 터뜨리는 날쌘 모래게. 가끔 컵을 피해요.
+A tall scrub bird with a mean kick and a shriek. Hard to hit, it dodges now and then.	นกพุ่มไม้ตัวสูง เตะแรงและร้องเสียงแหลม ตีโดนยาก หลบได้เป็นระยะ	高大的灌木鸟，踢得狠，还会尖叫。很难打中，时不时会闪躲。	鋭い蹴りと金切り声の背の高い藪の鳥。当てにくく、ときどきかわす。	매서운 발차기와 비명을 지르는 키 큰 덤불 새. 맞히기 어렵고 가끔 피해요.
+Slow and sturdy. Rolls into you and digs the ground up; plan on a longer fight.	ช้าแต่ทนทาน กลิ้งชนแล้วขุดพื้น เตรียมสู้นานหน่อย	又慢又结实。会滚过来撞你、刨开地面；准备打一场持久战。	遅いけれど頑丈。転がって体当たりし、地面を掘り返す。長期戦を覚悟しよう。	느리지만 튼튼해요. 굴러서 들이받고 땅을 파헤쳐요. 긴 싸움을 각오하세요.
+An armoured elite lizard that lives at the Old Diggings. Tail sweeps and fang snaps hit hard.	กิ้งก่าระดับ elite หุ้มเกราะ อาศัยที่ Old Diggings ฟาดหางและงับเขี้ยวแรงมาก	栖息在旧矿场的披甲精英蜥蜴。尾扫和獠牙咬击伤害很高。	旧採掘場に棲む鎧のエリートトカゲ。尻尾払いと牙の噛みつきが強烈。	옛 채굴장에 사는 갑옷 정예 도마뱀. 꼬리 휩쓸기와 송곳니 물기가 아파요.
+Waits at the far end of Valley Bridge with her spiderlings on the way. The first boss of the Adventurer trail.	รออยู่สุดสะพาน Valley Bridge มีลูกแมงมุมดักระหว่างทาง บอสตัวแรกของเส้นทาง Adventurer	在山谷桥的尽头等候，路上还有她的小蜘蛛。冒险者之路的第一个首领。	谷の橋の奥で待ち構え、道中には子グモたち。冒険者の道の最初のボス。	골짜기 다리 끝에서 기다리고, 가는 길엔 새끼 거미들이 있어요. 모험가 길의 첫 보스.
+North dunes at Leighton Beach. Step into the gold circle and dodge sideways when the ray dives.	เนินทรายทางเหนือของ Leighton Beach เดินเข้าวงทองแล้วหลบด้านข้างตอนกระเบนพุ่ง	在利顿海滩北边的沙丘。走进金色圆圈，鳐鱼俯冲时向侧面闪躲。	レイトンビーチ北の砂丘。金色の円に入り、エイが急降下したら横へかわそう。	레이턴 해변 북쪽 모래언덕. 금색 원에 들어가 가오리가 내리꽂힐 때 옆으로 피하세요.
+East of the South Beach entrance. Step out of Shell Guard, then strike between pulses.	ทางตะวันออกของทางเข้า South Beach ออกจาก Shell Guard แล้วโจมตีระหว่างคลื่นพลัง	在南海滩入口东边。先避开贝壳护盾，再在脉冲之间出手。	サウスビーチ入口の東。シェルガードから出て、波動の合間に攻撃しよう。	사우스 해변 입구 동쪽. 껍데기 방패에서 벗어난 뒤 파동 사이에 공격하세요.
+A coral-shelled crab at Salt Lake. Claw sweeps, shell slams and a salt burst; it gets wilder in phase III.	ปูกระดองปะการังที่ Salt Lake ฟาดก้าม กระแทกกระดอง และระเบิดเกลือ ดุขึ้นในเฟส III	盐湖的珊瑚壳蟹。钳扫、壳击和盐爆；第三阶段会更狂暴。	ソルトレイクの珊瑚甲羅のカニ。ハサミ払い、甲羅叩きつけ、塩の爆発。フェーズIIIでさらに荒れる。	소금 호수의 산호 껍데기 게. 집게 휩쓸기, 껍데기 내려찍기, 소금 폭발. 3단계에서 더 사나워져요.
+A long-legged spinifex bird at the Wildflower Plains. Watch for the thorn volley and the long-leg dash.	นกขายาวแห่งทุ่งสปินิเฟ็กซ์ที่ Wildflower Plains ระวังห่าหนามและการพุ่งขายาว	野花平原上的长腿刺草鸟。小心尖刺齐射和长腿冲刺。	ワイルドフラワー平原の脚の長いスピニフェックス鳥。トゲの一斉射撃と長い脚のダッシュに注意。	야생화 평원의 다리 긴 스피니펙스 새. 가시 연사와 긴 다리 돌진을 조심하세요.
+The Old Diggings boss. Ember spit and ground slams; the haze thickens in phase II.	บอสแห่ง Old Diggings พ่นถ่านไฟและกระแทกพื้น หมอกควันหนาขึ้นในเฟส II	旧矿场的首领。喷吐余烬、重击地面；第二阶段烟雾变浓。	旧採掘場のボス。火の粉を吐き、地面を叩く。フェーズIIで煙が濃くなる。	옛 채굴장의 보스. 불씨를 뱉고 땅을 내리쳐요. 2단계에서 연기가 짙어져요.
+Puffs spore clouds	พ่นเมฆสปอร์	喷出孢子云	胞子の雲を吐く	포자 구름을 뿜어요
+Charges in a line	พุ่งชนเป็นเส้นตรง	直线冲撞	一直線に突進	일직선으로 돌진
+Dives from above	พุ่งลงจากด้านบน	从上方俯冲	上から急降下	위에서 내리꽂음
+Adventurer	นักผจญภัย	冒险者	冒険者	모험가
+Adventurer Guild	กิลด์นักผจญภัย	冒险者公会	冒険者ギルド	모험가 길드
+Attack	โจมตี	攻击	攻撃	공격
+Auto	อัตโนมัติ	自动	オート	자동
+Auto Combat	ต่อสู้อัตโนมัติ	自动战斗	オート戦闘	자동 전투
+Auto Skill	สกิลอัตโนมัติ	自动技能	オートスキル	자동 스킬
+Auto Skill is off	ปิดสกิลอัตโนมัติอยู่	自动技能已关闭	オートスキルはオフ	자동 스킬 꺼짐
+Auto recovery off	ปิดฟื้นฟูอัตโนมัติ	自动恢复关闭	自動回復オフ	자동 회복 꺼짐
+Auto recovery on	เปิดฟื้นฟูอัตโนมัติ	自动恢复开启	自動回復オン	자동 회복 켜짐
+Auto tonic	ยาอัตโนมัติ	自动药剂	オート薬	자동 물약
+Auto tonic ❤️	ดื่มยาอัตโนมัติ ❤️	自动喝药 ❤️	オート薬 ❤️	자동 물약 ❤️
+Auto tonic ⚡	ดื่มยาอัตโนมัติ ⚡	自动喝药 ⚡	オート薬 ⚡	자동 물약 ⚡
+Available skills	สกิลที่ใช้ได้	可用技能	使えるスキル	사용 가능한 스킬
+Back to game	กลับเข้าเกม	返回游戏	ゲームに戻る	게임으로 돌아가기
+Barista Apron	ผ้ากันเปื้อนบาริสต้า	咖啡师围裙	バリスタのエプロン	바리스타 앞치마
+Base Lv. #	เลเวลหลัก #	基础等级 #	基本Lv. #	기본 Lv. #
+Base Stats	ค่าสถานะหลัก	基础属性	基本ステータス	기본 능력치
+Boots	รองเท้า	靴子	ブーツ	부츠
+Boss	บอส	首领	ボス	보스
+good for you	เหมาะกับคุณ	适合你	ちょうどいい	당신에게 딱
+no XP at your level	เลเวลคุณไม่ได้ XP แล้ว	你的等级已无经验	今のLvではXPなし	현재 레벨에선 XP 없음
+not open yet	ยังไม่เปิด	尚未开放	まだ開いていない	아직 열리지 않음
+Café Boots	รองเท้าคาเฟ่	咖啡馆靴子	カフェのブーツ	카페 부츠
+Café Owner	เจ้าของคาเฟ่	咖啡馆老板	カフェのオーナー	카페 주인
+Camper	นักแคมป์	露营者	キャンパー	캠퍼
+Caps	หมวกเห็ด	菌盖	かさ	버섯 갓
+Cards are not available yet.	ยังใช้การ์ดไม่ได้	卡牌暂不可用。	カードはまだ使えません。	카드는 아직 사용할 수 없어요.
+Carpenter	ช่างไม้	木匠	大工	목수
+Ceramic Cup	ถ้วยเซรามิก	陶瓷杯	陶器のカップ	도자기 컵
+Basic	พื้นฐาน	基础	ベーシック	기본
+Charm	เครื่องราง	护身符	お守り	부적
+Chef’s Hat	หมวกเชฟ	厨师帽	コック帽	요리사 모자
+Choose a cup	เลือกถ้วย	选择杯子	カップを選ぶ	컵 고르기
+Consumables	ของใช้สิ้นเปลือง	消耗品	消耗品	소모품
+Cup	ถ้วย	杯子	カップ	컵
+Cup damage	ดาเมจถ้วย	杯子伤害	カップのダメージ	컵 피해
+Defence	ป้องกัน	防御	防御	방어
+Details	รายละเอียด	详情	詳細	상세
+Double Shot	ดับเบิลช็อต	双份浓缩	ダブルショット	더블 샷
+Drag to rotate	ลากเพื่อหมุน	拖动旋转	ドラッグで回転	드래그해서 돌리기
+Drops	ของดรอป	掉落物	ドロップ	드롭
+Each job level adds # damage to every cup hit. Earn # job XP per level, up to level #.	แต่ละเลเวลอาชีพเพิ่มดาเมจ # ทุกครั้งที่ปาถ้วยโดน ได้ XP อาชีพ # ต่อเลเวล สูงสุดเลเวล #	每级职业等级让每次杯击 +# 伤害。每级获得 # 职业经验，最高 # 级。	ジョブLvごとにカップの命中ダメージ +#。1Lvごとにジョブ経験値 #、最大Lv #。	직업 레벨마다 컵 적중 피해 +#. 레벨당 직업 XP #, 최대 레벨 #.
+Elite	อีลีท	精英	エリート	정예
+Equipment	อุปกรณ์	装备	装備	장비
+Fisher	ชาวประมง	渔夫	漁師	어부
+Found in	พบที่	出没地	出現場所	출현 지역
+Health	พลังชีวิต	生命	体力	체력
+Health Tonic	ยาเพิ่มเลือด	生命药剂	体力の薬	체력 물약
+Stamina Tonic	ยาเพิ่มสตามินา	体力药剂	スタミナの薬	스태미나 물약
+❤️ Health Tonic	❤️ ยาเพิ่มเลือด	❤️ 生命药剂	❤️ 体力の薬	❤️ 체력 물약
+⚡ Stamina Tonic	⚡ ยาเพิ่มสตามินา	⚡ 体力药剂	⚡ スタミナの薬	⚡ 스태미나 물약
+❤️ Health Tonic +#	❤️ ยาเพิ่มเลือด +#	❤️ 生命药剂 +#	❤️ 体力の薬 +#	❤️ 체력 물약 +#
+⚡ Stamina Tonic +#	⚡ ยาเพิ่มสตามินา +#	⚡ 体力药剂 +#	⚡ スタミナの薬 +#	⚡ 스태미나 물약 +#
+Honey	น้ำผึ้ง	蜂蜜	はちみつ	꿀
+Honey Drop	หยดน้ำผึ้ง	蜜滴	はちみつのしずく	꿀 방울
+Honey Latte	ฮันนี่ลาเต้	蜂蜜拿铁	ハニーラテ	허니 라테
+In bag	ในกระเป๋า	包里	バッグ内	가방 안
+Interval	ช่วงเวลา	间隔	間隔	간격
+Item Details	รายละเอียดไอเทม	物品详情	アイテム詳細	아이템 상세
+Job	อาชีพ	职业	ジョブ	직업
+Job Gear	อุปกรณ์อาชีพ	职业装备	ジョブ装備	직업 장비
+Job Lv. #	เลเวลอาชีพ #	职业等级 #	ジョブLv. #	직업 Lv. #
+Job outfit: ON	ชุดตามอาชีพ: เปิด	职业服装：开	ジョブ衣装：オン	직업 의상: 켜짐
+Job outfit: OFF	ชุดตามอาชีพ: ปิด	职业服装：关	ジョブ衣装：オフ	직업 의상: 꺼짐
+Latte HP	HP จากลาเต้	拿铁回血	ラテのHP	라테 HP
+Leaves	ใบไม้	叶子	葉っぱ	잎
+Leisure	งานอดิเรก	休闲	レジャー	여가
+Manual slots	ช่องกดเอง	手动栏位	手動スロット	수동 슬롯
+Mocha Burst	ระเบิดมอคค่า	摩卡爆发	モカバースト	모카 버스트
+Monster	มอนสเตอร์	怪物	モンスター	몬스터
+Monster drops	ของดรอปจากมอนสเตอร์	怪物掉落	モンスターのドロップ	몬스터 드롭
+Monsters	มอนสเตอร์	怪物	モンスター	몬스터
+Monsters & Bosses	มอนสเตอร์และบอส	怪物与首领	モンスターとボス	몬스터와 보스
+Movement	การเคลื่อนที่	移动	移動	이동
+Moves	ท่าโจมตี	招式	技	기술
+My level (Lv #)	เลเวลของฉัน (Lv #)	我的等级（Lv #）	自分のLv（Lv #）	내 레벨 (Lv #)
+Not unlocked yet	ยังไม่ปลดล็อก	尚未解锁	まだ解放されていない	아직 잠금 해제 안 됨
+OFF	ปิด	关	オフ	꺼짐
+Off	ปิด	关	オフ	끄기
+Play again	เล่นอีกครั้ง	再玩一次	もう一度	다시 하기
+Priority	ลำดับ	优先顺序	優先順位	우선순위
+Queen’s Thread	ด้ายราชินี	女王之丝	女王の糸	여왕의 실
+Quick Sip	จิบเร็ว	快饮	クイックシップ	한 모금
+Range	ระยะ	射程	射程	사거리
+Ranged	ระยะไกล	远程	遠距離	원거리
+Reset ranks	รีเซ็ตแต้ม	重置等级	ランクをリセット	랭크 초기화
+Restores # HP or #% of max HP, whichever is more.	ฟื้น # HP หรือ #% ของ HP สูงสุด แล้วแต่อะไรมากกว่า	恢复 # HP 或最大 HP 的 #%，取较多者。	# HP か最大HPの #% のうち多い方を回復。	# HP 또는 최대 HP의 #% 중 많은 쪽을 회복해요.
+Restores # HP or #% of max HP in a fight	ฟื้น # HP หรือ #% ของ HP สูงสุด ระหว่างต่อสู้	战斗中恢复 # HP 或最大 HP 的 #%	戦闘中に # HP か最大HPの #% を回復	전투 중 # HP 또는 최대 HP의 #% 회복
+Restores up to # stamina in a fight	ฟื้นสตามินาสูงสุด # ระหว่างต่อสู้	战斗中最多恢复 # 体力	戦闘中にスタミナを最大 # 回復	전투 중 스태미나 최대 # 회복
+you have #	คุณมี #	你有 #	所持 #	보유 #
+Rewards	รางวัล	奖励	報酬	보상
+Ring	แหวน	戒指	指輪	반지
+Roast Ring	วงคั่วกาแฟ	烘焙环	ローストリング	로스트 링
+Saucer Skip	จานรองกระดอน	飞碟杯碟	ソーサースキップ	받침 튕기기
+Saved on this device	บันทึกในเครื่องนี้	已保存在此设备	この端末に保存	이 기기에 저장됨
+Set A	ชุด A	套装 A	セット A	세트 A
+Set B	ชุด B	套装 B	セット B	세트 B
+Set C	ชุด C	套装 C	セット C	세트 C
+Silk	ไหม	丝	絹	비단
+Skill Tree	ต้นไม้สกิล	技能树	スキルツリー	스킬 트리
+Skill points	แต้มสกิล	技能点	スキルポイント	스킬 포인트
+Stamina/s	สตามินา/วิ	体力/秒	スタミナ/秒	스태미나/초
+Tap to add or remove a skill from automatic use.	แตะเพื่อเพิ่มหรือเอาสกิลออกจากการใช้อัตโนมัติ	点击把技能加入或移出自动使用。	タップでスキルをオート使用に追加／解除。	탭해서 스킬을 자동 사용에 넣거나 빼요.
+Tap two slots to swap priority. Dimmed skills are skipped.	แตะสองช่องเพื่อสลับลำดับ สกิลที่จางจะถูกข้าม	点两个栏位交换优先顺序。变暗的技能会被跳过。	2つのスロットをタップして優先順位を入れ替え。暗いスキルは飛ばされます。	두 슬롯을 탭해 우선순위를 바꿔요. 흐린 스킬은 건너뛰어요.
+Tap two slots to swap their keys.	แตะสองช่องเพื่อสลับปุ่ม	点两个栏位交换按键。	2つのスロットをタップしてキーを入れ替え。	두 슬롯을 탭해 키를 바꿔요.
+Throw two cups for # damage each.	ปาถ้วยสองใบ ใบละ # ดาเมจ	投出两只杯子，每只造成 # 伤害。	カップを2つ投げ、それぞれ # ダメージ。	컵 두 개를 던져 각각 # 피해.
+Use	ใช้	使用	使う	사용
+Wearing the battle outfit for your job	สวมชุดต่อสู้ตามอาชีพอยู่	正穿着职业战斗服	ジョブの戦闘服を着ています	직업 전투복을 입고 있어요
+World items	ไอเทมในโลก	世界物品	ワールドアイテム	월드 아이템
+No XP (level too low)	ไม่ได้ XP (เลเวลต่ำเกินไป)	无经验（等级太低）	XPなし（Lvが低すぎる）	XP 없음 (레벨이 너무 낮음)
+Level up!	เลเวลอัป!	升级了！	レベルアップ！	레벨 업!
+Account level up!	บัญชีเลเวลอัป!	账号升级了！	アカウントがレベルアップ！	계정 레벨 업!
+Jarrah Forest	ป่าจาร์ราห์	红柳桉森林	ジャラの森	자라 숲
+Mill Lake	ทะเลสาบโรงเลื่อย	磨坊湖	ミル湖	방앗간 호수
+Valley Bridge	สะพานหุบเขา	山谷桥	谷の橋	골짜기 다리
+Leighton Beach	หาดเลย์ตัน	利顿海滩	レイトンビーチ	레이턴 해변
+South Beach	หาดใต้	南海滩	サウスビーチ	사우스 해변
+Old Diggings	เหมืองเก่า	旧矿场	旧採掘場	옛 채굴장
+Salt Lake	ทะเลสาบเกลือ	盐湖	ソルトレイク	소금 호수
+Wildflower Plains	ทุ่งดอกไม้ป่า	野花平原	ワイルドフラワー平原	야생화 평원
+Brick Outpost	ท่าเรือ Brick Outpost	砖砌前哨港	ブリック前哨港	벽돌 전초 항구
+Fern Falls	น้ำตกเฟิร์น	蕨林瀑布	シダの滝	고사리 폭포
+battle tonics	ยาสำหรับต่อสู้	战斗药剂	戦闘用の薬	전투 물약
+Tonics are for guild adventurers, love. Come back once Moss has signed you up.	ยานี่สำหรับนักผจญภัยของกิลด์จ้ะ ให้ Moss ลงชื่อให้ก่อนแล้วค่อยกลับมานะ	药剂是给公会冒险者的，亲爱的。等 Moss 帮你登记后再来吧。	薬はギルドの冒険者用なのよ。Moss に登録してもらったらまた来てね。	물약은 길드 모험가용이란다. Moss에게 등록하고 다시 오렴.
+Ah, a new face! I’m Juniper. Red bottles mend scrapes, blue ones put the spring back in your step.	อ้าว หน้าใหม่! ฉันชื่อ Juniper ขวดแดงรักษาแผลถลอก ขวดฟ้าทำให้กลับมากระฉับกระเฉง	啊，新面孔！我是 Juniper。红瓶治擦伤，蓝瓶让你重新充满活力。	あら、新顔ね！私は Juniper。赤い瓶はすり傷を治して、青い瓶は足取りを軽くしてくれるわ。	어머, 새 얼굴이네! 난 Juniper야. 빨간 병은 상처를, 파란 병은 기운을 되찾아 줘.
+Put them on your hotbar before a hunt. You’ll thank me when a boss starts throwing circles about.	ใส่ไว้ในฮอตบาร์ก่อนออกล่านะ เดี๋ยวตอนบอสเริ่มปาวงกลมจะได้ขอบคุณฉัน	出猎前把它们放进快捷栏。等首领开始到处甩圆圈时你会感谢我的。	狩りの前にホットバーに入れておきなさい。ボスが円を撒き始めたら感謝するわよ。	사냥 전에 핫바에 넣어 둬. 보스가 원을 마구 던지기 시작하면 고마워할 거야.
+🧪 Juniper’s tonics	🧪 ยาของ Juniper	🧪 Juniper 的药剂	🧪 Juniper の薬	🧪 Juniper의 물약
+Coins only	จ่ายด้วยเหรียญเท่านั้น	仅限金币	コインのみ	코인만
+tonics go to your battle bag and hotbar	ยาเข้ากระเป๋าต่อสู้และฮอตบาร์	药剂会放进战斗背包和快捷栏	薬は戦闘バッグとホットバーへ	물약은 전투 가방과 핫바로 가요
+Buy one at a time	ซื้อทีละขวด	一次买一瓶	1本ずつ購入	하나씩 구매
+✨ Battle XP	✨ XP การต่อสู้	✨ 战斗经验	✨ 戦闘XP	✨ 전투 XP
++# XP for *.	+# XP จาก *	完成 * 获得 +# 经验。	* で +# XP。	* 완료로 +# XP.
+✨ +# battle XP	✨ +# XP การต่อสู้	✨ +# 战斗经验	✨ 戦闘XP +#	✨ 전투 XP +#
+Brewmaster trial	บททดสอบ Brewmaster	酿造师试炼	ブリューマスターの試練	브루마스터 시험
+💬 Feedback	💬 แจ้งปัญหา/ข้อเสนอ	💬 反馈	💬 フィードバック	💬 피드백
+💬 Send feedback	💬 ส่งความคิดเห็น	💬 发送反馈	💬 フィードバックを送る	💬 피드백 보내기
+Found a bug or have an idea? Tell us here. We read every message.	เจอบั๊กหรือมีไอเดีย? บอกเราตรงนี้ได้เลย เราอ่านทุกข้อความ	发现了漏洞或有想法？在这里告诉我们。每条留言我们都会看。	バグを見つけた？アイデアがある？ここで教えてね。すべてのメッセージを読んでいます。	버그를 찾았거나 아이디어가 있나요? 여기에 알려 주세요. 모든 메시지를 읽어요.
+🐞 Bug	🐞 บั๊ก	🐞 漏洞	🐞 バグ	🐞 버그
+💡 Idea	💡 ไอเดีย	💡 想法	💡 アイデア	💡 아이디어
+⚔️ Battle	⚔️ การต่อสู้	⚔️ 战斗	⚔️ バトル	⚔️ 전투
+💬 Other	💬 อื่นๆ	💬 其他	💬 その他	💬 기타
+What happened? What did you expect?	เกิดอะไรขึ้น? คุณคาดว่าจะเป็นแบบไหน?	发生了什么？你原本期望怎样？	何が起きた？どうなると思っていた？	무슨 일이 있었나요? 어떻게 되길 기대했나요?
+Attach where I am in the game (map, level, device)	แนบตำแหน่งในเกม (แผนที่ เลเวล อุปกรณ์)	附上我在游戏中的位置（地图、等级、设备）	ゲーム内の場所を添付（マップ、Lv、端末）	게임 속 위치 첨부 (지도, 레벨, 기기)
+Send	ส่ง	发送	送信	보내기
+💌 Thank you! Your feedback was sent.	💌 ขอบคุณ! ส่งความคิดเห็นแล้ว	💌 谢谢！你的反馈已发送。	💌 ありがとう！フィードバックを送りました。	💌 고마워요! 피드백을 보냈어요.
+You have sent a lot today. Please try again tomorrow.	วันนี้ส่งเยอะแล้ว ลองใหม่พรุ่งนี้นะ	你今天发送得太多了，请明天再试。	今日はたくさん送りました。また明日お試しください。	오늘은 많이 보냈어요. 내일 다시 시도해 주세요.
+Could not send. Please try again.	ส่งไม่สำเร็จ ลองอีกครั้งนะ	发送失败，请重试。	送信できませんでした。もう一度お試しください。	보내지 못했어요. 다시 시도해 주세요.
+Could not send. Check your connection and try again.	ส่งไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่	发送失败。请检查网络后重试。	送信できませんでした。接続を確認してもう一度お試しください。	보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.

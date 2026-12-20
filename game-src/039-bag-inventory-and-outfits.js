@@ -141,8 +141,8 @@ setInterval(()=>{try{const c=brewChain;if(!c)return;if(c.owner!==S||performance.
   c.from=z;c.t=performance.now();brewTravel(g)}catch(e){}},900);
 /* Monsters tab (Paul, 20 Dec 2026): Take me there for any battle map; the final walk goes to the middle of the map where the monsters stand. */
 const shoreHunts={
- fleigh:{x:4595,z:-25,r:8,name:'Galecrest Ray',lv:35},
- fsouth:{x:6046,z:-32,r:10,name:'Coral Regent',lv:40}
+ fleigh:{x:4595,z:-25,r:8,name:'Galecrest Ray',lv:44},
+ fsouth:{x:6046,z:-32,r:10,name:'Coral Regent',lv:50}
 };
 /* Paul 20 Dec 2026: the beaches have ordinary monsters across the whole map now, so the battle runs everywhere there (the boss still keeps to its ring) */
 function shoreInside(z){
@@ -245,7 +245,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon15-spin2x-fine1-beach2',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon16-spin2x-fine1-beach3',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -272,6 +272,10 @@ async function mountField(z,trial,only=false,view=false){
       const state=structuredClone((view?S.bookView:S.fernRun)||{lv:1,xp:0,campaign:{}});
       if(view)state.job=3;state.bag=balance.slice(1,5);state.coins=balance[0];state.campaign.stock={tea:balance[5],beans:balance[6]};
       state.campaign.quality??=({low:'Low',high:'High'})[localStorage.getItem('qc-gfx')]||'Medium';
+      /* Paul 20 Dec 2026 ('แปลภาษาไทยกับทุกภาษา'): the battle UI lives in a shadow root the page translator cannot see; watch it the same way (trWalk/trNode, part 005) */
+      {const trSh=setInterval(()=>{const sr=host.shadowRoot;if(!sr)return;clearInterval(trSh);try{if(typeof LANG==='undefined'||LANG==='en')return;trWalk(sr);
+        const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){trNode(m.target);continue;}m.addedNodes.forEach(n=>{if(n.nodeType===3)trNode(n);else if(n.nodeType===1)trWalk(n);});}});
+        mo.observe(sr,{subtree:true,childList:true,characterData:true});signal.addEventListener('abort',()=>mo.disconnect());}catch(e){}},250);signal.addEventListener('abort',()=>clearInterval(trSh));}
       game=mount(host,THREE,signal,{world,trial,beans:startStage-4,rpc:(fn,args)=>AUTH.user?acRpc(fn,args):Promise.reject(Error('signed out')),
         earnBean:next=>{
           if(!trial||!current()||next<1||next>3||!BW01.step(next+3,next+4))throw Error('BW01 progress unavailable');

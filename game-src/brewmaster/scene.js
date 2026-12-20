@@ -1,8 +1,8 @@
 import {journalCss} from "./journal-design.js";
-import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach1";
+import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaBeach2";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?mon4";
-import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach2";
+import {buildBestiary,MAP_NAME} from "./bestiary.js?monBeach3";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -1190,7 +1190,7 @@ function bound(v){let f=Math.hypot(v.x/11.7,v.z/7.3);if(f>1)v.multiplyScalar(1/f
 
 function step(dt){
 
-time+=dt;const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt;dash-=dt;hit-=dt;chain-=dt;energy=Math.min(100,energy+dt*regen());
+time+=dt;autoTonic();const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-dt));inv-=dt;dash-=dt;hit-=dt;chain-=dt;energy=Math.min(100,energy+dt*regen());
 
  if(autoHunt&&!nearest()&&(!world.route()||world.walking())&&time-lastWalk>.65){
    const enemy=nextHuntTarget();
@@ -2249,7 +2249,7 @@ function paintAttack(){
   return `<span class="item-art item-icon ${extra}" style="--ix:${(i%10)*100/9}%;--iy:${Math.floor(i/10)*100/13}%" aria-hidden="true"></span>`;
  }
  function useTonic(kind){
-  if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+40);
+  if(kind==='health'&&data.tonics.health>0&&hp<max()) hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));
   else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100) energy=Math.min(100,energy+35);
   else return;
   data.tonics[kind]--;
@@ -2260,7 +2260,7 @@ function paintAttack(){
  function inventoryItems(){
   data.tonics??={health:2,stamina:2};
   const items=world.viewOnly?[]:[
-   {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores up to 40 HP.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
+   {id:'health',tile:6,name:'Health Tonic',type:'Consumables',count:data.tonics.health,note:'Restores 40 HP or 30% of max HP, whichever is more.',meter:`${hp} / ${max()} HP`,ready:hp<max()},
    {id:'stamina',tile:7,name:'Stamina Tonic',type:'Consumables',count:data.tonics.stamina,note:'Restores up to 35 stamina.',meter:`${Math.floor(energy)} / 100 STA`,ready:energy<100}
   ];
   if(!world.viewOnly)OUTBACK.concat(BOSS_DEFS).forEach((sp,i)=>{if(data.ob?.[sp.id])items.push({id:'ob-'+sp.id,tile:8+i%4,name:sp.drop,type:'Monster drops',count:data.ob[sp.id],note:'Dropped by '+sp.name+'.'})});
@@ -2436,7 +2436,8 @@ function monThumb(id){
    <div class="line card"><label><input type="checkbox" id="skills" ${s.skills?'checked':''}> Auto Skill</label></div>
    <div class="card">Available skills<p>Tap to add or remove a skill from automatic use.</p><div class="row">${ids.map(n=>`<button class="node ${s.enabled[n]?'picked':''}" data-use="${n}">${icon(n)}${specs[n][6]}<small>${s.enabled[n]?'✓ Auto':'Manual'}</small></button>`).join('')}</div></div>
    <div class="card"><div class="line">Priority <small>${s.skills?s.enabled.some(Boolean)?'First ready skill wins':'Select a skill above':'Auto Skill is off'}</small></div><p>${swap<0?'Tap two slots to swap priority. Dimmed skills are skipped.':'Choose another priority to swap with '+(swap+1)+'.'}</p>${slots(s.order,'priority')}</div>
-   <div class="card line"><label>Honey Latte · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>`
+   <div class="card line"><label>Honey Latte · HP ≤ <select id="limit">${[25,40,60,80].map(v=>`<option value="${v}" ${s.threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label><small>${s.enabled[3]&&s.skills?'Auto recovery on':'Auto recovery off'}</small></div>
+   <div class="card line"><label>Auto tonic · HP ≤ <select id="tonicLimit">${[0,25,35,50].map(v=>`<option value="${v}" ${(data.autoTonic??35)===v?'selected':''}>${v?v+'%':'Off'}</option>`).join('')}</select></label><small>❤️ ${data.tonics?.health||0} · ⚡ ${data.tonics?.stamina||0} left</small></div>`
   }
  }
 
@@ -2477,7 +2478,7 @@ function monThumb(id){
    [a[i],a[swap]]=[a[swap],a[i]];swap=-1
   }else return;change()
  };
- panel.onchange=()=>{Object.assign(preset(),{skills:$('skills').checked,threshold:+$('limit').value});change()};
+ panel.onchange=()=>{Object.assign(preset(),{skills:$('skills').checked,threshold:+$('limit').value});if($('tonicLimit'))data.autoTonic=+$('tonicLimit').value;change()};
  $('routine').onclick=()=>{preset().skills=!preset().skills;change()};
 
 
@@ -2675,10 +2676,19 @@ function hbData(){data.hotbar??=['health','stamina',null,null,null,null];data.to
 function hbPaint(){const H=hbData();hotbar.hidden=!(data.job===3)||!!world.viewOnly;H.forEach((k,i)=>{const b=hotbar.children[i];if(!b)return;const it=k&&HB_ITEMS[k],n=it?data.tonics[k]||0:0;b.className=it?(n>0?'':'zero'):'empty';b.title=it?it.n+' · '+HB_KEYS[i]:'Empty slot · tap to fill';b.innerHTML='<i>'+HB_KEYS[i]+'</i>'+(it?it.ic+'<b>'+n+'</b>':'')})}
 function hbUse(i){const H=hbData(),k=H[i];if(!k){const f=Object.keys(HB_ITEMS).find(x=>!H.includes(x));if(f){H[i]=f;save()}hbPaint();return}hbTonic(k);hbPaint()}
 function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is scoped inside the journal code (ReferenceError on every key 5-0 / tap) */
- if(kind==='health'&&data.tonics.health>0&&hp<max())hp=Math.min(max(),hp+40);
+ if(kind==='health'&&data.tonics.health>0&&hp<max())hp=Math.min(max(),hp+Math.max(40,Math.round(max()*.3)));/* 40 HP or 30% of max HP (Paul 20 Dec 2026: tonics stay useful at high level) */
  else if(kind==='stamina'&&data.tonics.stamina>0&&energy<100)energy=Math.min(100,energy+35);
  else return;
  data.tonics[kind]--;save();
+}
+/* Auto tonic (Paul, 20 Dec 2026: the fight drinks a tonic by itself when HP is low): Health Tonic at HP <= data.autoTonic % (default 35, 0 = off),
+   Stamina Tonic below 15 stamina; one drink every 4 s; not in the Lv 1 trial or practice. Uses the same tonics as the hotbar. */
+let tonicAt=-9;
+function autoTonic(){
+ const lim=data.autoTonic??35;if(!lim||trial||practice||world.viewOnly||world.journalOnly||ended||!(hp>0)||time-tonicAt<4)return;
+ data.tonics??={health:2,stamina:2};
+ if(hp<=max()*lim/100&&data.tonics.health>0){tonicAt=time;hbTonic('health');popup(p,'Auto tonic ❤️','#ffb3c1');try{hbPaint()}catch(e){}}
+ else if(energy<15&&data.tonics.stamina>0&&foes.some(f=>f.hp>0&&f.engaged)){tonicAt=time;hbTonic('stamina');popup(p,'Auto tonic ⚡','#bdf5ff');try{hbPaint()}catch(e){}}
 }
 function hbClear(i){const H=hbData();if(H[i]){H[i]=null;save();hbPaint()}}
 for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';let t=null,long=false;
