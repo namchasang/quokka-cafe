@@ -1,6 +1,6 @@
 -- Battle gear drops, round 1 (Paul, 20 Dec 2026: 'เริ่มรอบแรก (มอนสเตอร์ดรอปอุปกรณ์ Common และบอสดรอป Rare) เป็น Look Lab สำหรับ GM').
--- Contract section 10 + combat-data.json equipment slots. Rolled ONLY on the server, inside qc_battle_kill; GM accounts only until Paul says 'ขึ้นเกมได้'
--- (flip qc_gear_open() to true then). Party kills roll nothing yet. Items are never sold for gems (contract).
+-- Contract section 10 + combat-data.json equipment slots. Rolled ONLY on the server, inside qc_battle_kill; live for everyone since 20 Dec 2026
+-- (qc_gear_open() = true). Party kills roll nothing yet. Items are never sold for gems (contract).
 -- Slots = the six in the Battle Journal: cup (Brewmaster weapon, attack), hat (max HP), apron (damage taken), boots (speed), charm (stamina regen + heal), ring (attack).
 -- Item level = the monster's level; stat = per-level rate x level x rarity (Common 1.0, Rare 1.55) x 0.9-1.1; Rare gets 2 bonus stats at a third strength.
 -- Chances: ordinary 3%, elite 10% (Common); boss 35% (Rare). No drop when Kip is more than 5 levels above the monster. Up to 300 items per account.
@@ -17,7 +17,7 @@ drop policy if exists "qc own gear" on public.qc_battle_gear;
 create policy "qc own gear" on public.qc_battle_gear for select using (auth.uid() = user_id);
 
 create or replace function public.qc_gear_open() returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(qc_is_gm(), false)   -- Look Lab: GM only. Go-live = 'select true'.
+  select true   -- live for every signed-in player (Paul, 20 Dec 2026: 'ขึ้นเกมได้: gear'); was coalesce(qc_is_gm(), false) in the Look Lab
 $$;
 
 create or replace function public.qc_gear_rate(k text) returns numeric language sql immutable as $$
