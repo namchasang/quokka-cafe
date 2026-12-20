@@ -52,7 +52,7 @@ const SETS=[
   ['platycrab','Coral-Shell Platycrab','แพลทีแครบเปลือกปะการัง','Max HP','พลังชีวิตสูงสุด',L(3,8),'บอส Salt Lake · Lv 8'],
   ['thorny_strider','Spinifex Thorny-Strider','ธอร์นีสไตรเดอร์ทุ่งหญ้า','Stamina regen','ฟื้น stamina',L(3,8),'บอส Wildflower Plains · Lv 34'],
   ['goanna_fiend','Ironbark Goanna-Fiend','โกอันนาฟีนด์เปลือกเหล็ก','Attack','พลังโจมตี',L(3,8),'บอส Old Diggings · Lv 44'],
-  [null,'Queen Weaver','ราชินีแมงมุม','Skill cooldown −','ลดคูลดาวน์สกิล',L(3,8),'บอส Valley Bridge · Lv 26 · รอภาพ'],
+  ['queen_weaver','Queen Weaver','ราชินีแมงมุม','Skill cooldown −','ลดคูลดาวน์สกิล',L(3,8),'บอส Valley Bridge · Lv 26'],
   ['frost_beast','Snow-Gum Frost-Beast','ฟรอสต์บีสต์ต้นสโนว์กัม','Max HP + Attack','พลังชีวิตและโจมตี',L(2,5),'Act 2 · Columbus · ยังไม่เปิด']]],
  ['การ์ด Elite · Medium','medium',[
   ['goanna','Ironbark Goanna-Brute','โกอันนาบรูตเปลือกเหล็ก','Damage taken −','ลดดาเมจที่ได้รับ',L(2,6),'Elite Old Diggings · Lv 48']]],
@@ -60,10 +60,10 @@ const SETS=[
   ['scuttler','Outback Sand-Scuttler','แซนด์สกัตเลอร์','Move speed','ความเร็วเดิน',L(1,3),'Salt Lake, Outpost, Plains, Diggings'],
   ['emu','Red-Dirt Scrub-Emu','สครับอีมูดินแดง','Attack','พลังโจมตี',L(2,6),'Salt Lake, Plains, Diggings'],
   ['wombat','Spiny Bush-Wombat','บุชวอมแบตหนาม','Max HP','พลังชีวิตสูงสุด',L(2,6),'Salt Lake, Outpost, Plains, Diggings'],
-  [null,'Capy Mushroom','คาปีเห็ด','Stamina regen','ฟื้น stamina',L(2,6),'Mill Lake, Jarrah, Valley Bridge · รอภาพ'],
-  [null,'Leaf Boar','หมูป่าใบไม้','Attack','พลังโจมตี',L(2,6),'Mill Lake, Jarrah, Valley Bridge · รอภาพ'],
-  [null,'Honeybee','ผึ้งน้ำหวาน','Heal power','พลังฟื้นฟู',L(2,6),'Mill Lake, Jarrah, Valley Bridge · รอภาพ'],
-  [null,'Red Kangaroo','จิงโจ้แดง','Move speed','ความเร็วเดิน',L(1,3),'Wildflower Plains · รอภาพ']]]];
+  ['capy_mushroom','Capy Mushroom','คาปีเห็ด','Stamina regen','ฟื้น stamina',L(2,6),'Mill Lake, Jarrah, Valley Bridge'],
+  ['leaf_boar','Leaf Boar','หมูป่าใบไม้','Attack','พลังโจมตี',L(2,6),'Mill Lake, Jarrah, Valley Bridge'],
+  ['honeybee','Honeybee','ผึ้งน้ำหวาน','Heal power','พลังฟื้นฟู',L(2,6),'Mill Lake, Jarrah, Valley Bridge'],
+  [null,'Red Kangaroo','จิงโจ้แดง','Move speed','ความเร็วเดิน',L(1,3),'Wildflower Plains']]]];
 const STAR={common:1,medium:2,boss:3,hero:3},CHIP={common:'COMMON',medium:'ELITE',boss:'BOSS',hero:'CHARACTER'};
 function draw(){const n=+lv.value;lvT.textContent=n;cp.textContent='ใบซ้ำที่ต้องมี: '+[1,2,4,8,16][n-1]+' ใบ (มอนสเตอร์/บอส)';
  root.innerHTML=SETS.map(([t,cls,cs])=>`<h2>${t}</h2><div class="grid">`+cs.map(([id,en,th,s,sth,f,from])=>`<div class="card ${cls}"><div class="in">

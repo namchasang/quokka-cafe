@@ -297,9 +297,42 @@ if(RAIL2.on&&typeof TRIPS!=='undefined'&&TRIP_ON&&typeof HUBS!=='undefined')(()=
   window.__RAIL2=RAIL2;Object.assign(RAIL2,{lineAt,ride,gateOut,boardMenu,lineFor,trip});
   /* the lab: once a game is running, drop Kip in Fremantle Station's hall (once per page load) */
   /* Start at Fremantle Station (Paul, 19 Dec 2026: 'อยากให้เกมเริ่มต้นที่ Fremantle station เพราะเป็น map ที่โหลดไว และเป็นศูนย์กลาง'): a continued save whose Island life is done opens at the station forecourt, not on Rottnest. New games, the Island Builder return, Look Lab links and ?startisland stay on the island. */
-  (function(){try{if(RAIL2.lab||/[?&#]startisland\b/.test(location.search+location.hash))return;let want=false;
+  /* No glimpse of Rottnest, and the start map follows the save (Paul, 20 Dec 2026: 'ระบบยังพามาเริ่มที่ rottnest island ประมาณ 1-2 วินาทีก่อนโหลด frementle station ... เริ่ม map ที่ Fremantle station หรือ fern falls ตาม save ล่าสุด'):
+     a start cover (the place's painting) goes up with startGame and stays over the island veil and the hop until Kip stands in the start map.
+     save() records the map Kip is in as S.lz; a save last made in Fern Falls or its pub starts at Fern Falls (when the account may go there), every other save at Fremantle Station.
+     Talk lines that open on the island while the cover is up are held and played in the start map. With nobody signed in a Fern Falls save goes straight to the station.
+     ?nostartcover = no cover. window.__START. */
+  (function(){try{if(RAIL2.lab||/[?&#]startisland\b/.test(location.search+location.hash))return;let want=false,dest='fre',settled=false,arriving=false,t0=0,tReady=0,tBlock=0,cover=null;
+    const ST0=window.__START={get dest(){return dest;},get cover(){return !!cover;},get settled(){return settled;}};
+    const COVER=!/[?&#]nostartcover\b/.test(location.search+location.hash);
     const clean=!/[?&](?!lang=|resume=|signin|gems=)[^=&#]+/.test(location.search)&&!/\/editor\//.test(document.referrer||'');
-    const _sg=startGame;startGame=function(data){const r=_sg.apply(this,arguments);try{if(clean&&!VISIT&&!LIVE)want=true;}catch(e){}return r;};
-    (function go(){try{if(want&&running&&!overlay&&!dlgOpen()&&!transit&&zoneOf(player.x)==='island'&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){want=false;RAIL2.went=1;RAIL2.enter('fre');}}catch(e){}setTimeout(go,800);})();}catch(e){console.warn('rail2 start',e);}})();
+    const PIC={fre:['art/scenes/freo-station.webp','Fremantle Station'],fern:['art/scenes/serpentine.webp','Fern Falls']};
+    function coverOn(d){if(!COVER)return;coverOff(true);const p=PIC[d]||PIC.fre;cover=document.createElement('div');cover.id='startCover';
+      cover.style.cssText='position:fixed;inset:0;z-index:57;background:#20303a url('+p[0]+') center/cover no-repeat;display:grid;place-items:end center;transition:opacity .55s;pointer-events:auto';
+      cover.innerHTML='<div style="margin:0 0 9vh;padding:9px 20px;border-radius:999px;background:rgba(30,22,14,.72);color:#fff3d6;font:700 17px Kanit,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 3px 0 rgba(0,0,0,.25)">'+p[1]+'…</div>';document.body.appendChild(cover);}
+    function coverOff(now){const c=cover;cover=null;if(!c)return;if(now){c.remove();return;}c.style.opacity='0';c.style.pointerEvents='none';setTimeout(()=>c.remove(),650);}
+    const fernOk=()=>{try{return FERN.on&&!!TRIPS.fern;}catch(e){return false;}};
+    const signedIn=()=>{try{return !!(AUTH&&AUTH.s);}catch(e){return false;}};
+    /* talk lines that would open on the island under the cover (story intros on a timer) wait and play in the start map */
+    const heldSay=[];const _say0=say;say=function(lines,done){try{if(cover&&(want||arriving)&&running&&zoneOf(player.x)==='island'){heldSay.push([lines,done]);return;}}catch(e){}return _say0.apply(this,arguments);};
+    ST0.held=heldSay;
+    const _sg=startGame;startGame=function(data){const lz=data&&data.lz;const r=_sg.apply(this,arguments);try{if(clean&&!VISIT&&!LIVE){want=true;settled=false;arriving=false;dest=/^fern/.test(lz||'')?'fern':'fre';t0=performance.now();tReady=0;tBlock=0;coverOn(dest);}}catch(e){}return r;};
+    /* the save remembers where Kip is (only once the start move is over, so the first seconds on the island never overwrite it) */
+    const _sv=save;save=function(){try{if(settled&&running&&!transit&&!VISIT&&!LIVE)S.lz=zoneOf(player.x);}catch(e){}return _sv.apply(this,arguments);};
+    (function go(){let d=800;try{const now=performance.now();
+      if(want||arriving||cover||heldSay.length)d=140;
+      if(want&&running&&!transit&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){
+        if(zoneOf(player.x)!=='island'){want=false;arriving=true;}/* another part (new game, a link) already moved Kip */
+        else if(!overlay&&!dlgOpen()){tReady=tReady||now;tBlock=0;
+          if(dest==='fern'&&!fernOk()){if(!signedIn()||now-tReady>6000){dest='fre';if(cover){const l=cover.firstChild;cover.style.backgroundImage='url('+PIC.fre[0]+')';if(l)l.textContent=PIC.fre[1]+'…';}}}/* sign-in not back yet: wait a little, then the station */
+          else{want=false;arriving=true;RAIL2.went=1;
+            if(dest==='fern'){try{tripEnsure('fern');const a=TRIPS.fern.K.arrive;EDGES.hop(a[0],a[1],null,'fern');}catch(e){dest='fre';RAIL2.enter('fre');}}
+            else RAIL2.enter('fre');}}
+        else{tBlock=tBlock||now;if(now-tBlock>2500)coverOff();}/* a card or talk box needs the player first: show the game */
+      }
+      if(arriving&&!transit&&zoneOf(player.x)!=='island'){arriving=false;settled=true;setTimeout(()=>coverOff(),320);}
+      if(heldSay.length&&!want&&!arriving&&!transit&&!overlay&&!dlgOpen()){d=140;const h=heldSay.shift();say(h[0],h[1]);}
+      if(t0&&now-t0>60000){if(cover)coverOff();if(!want){settled=true;arriving=false;}}
+    }catch(e){}setTimeout(go,d);})();}catch(e){console.warn('rail2 start',e);}})();
   (function go(){if(!RAIL2.lab)return;try{if(running&&!overlay&&!dlgOpen()&&!transit&&typeof player!=='undefined'&&!RAIL2.went&&(typeof IBMAP==='undefined'||!IBMAP.on||IBMAP.done)){RAIL2.went=1;RAIL2.enter('fre');return;}}catch(e){}setTimeout(go,800);})();
 }catch(e){console.error('rail2',e);}})();
