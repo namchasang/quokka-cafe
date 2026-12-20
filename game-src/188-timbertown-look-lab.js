@@ -201,7 +201,7 @@ if(TIMBER.on)(()=>{try{
           K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[30,30.4]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
           K.logs(-8,38,{n:4,rows:3,len:3});K.logs(9.5,39,{n:3,rows:2,len:2.6,rot:.4});K.cart(-6.5,34,.9);K.logs(26,10,{n:3,rows:2,len:2.4,rot:1.2});
           [[-4.5,41],[4.5,41],[-14,30],[16,30]].forEach(([x,z])=>K.lantern(x,z));}
-        K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
+        K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false,walk:true});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},
       tick:(dt,t,C)=>{tickKit(C,dt);if(C.BROOKU){C.BROOKU.t.value+=dt;try{C.BROOKU.dark.value=nt();}catch(e){}}},

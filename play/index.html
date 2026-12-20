@@ -18772,7 +18772,7 @@ if(ANIME.on)(()=>{
     for(const a of ANIME.list.concat([...FOLK.values()])){const e=a.src.__toon;const R=a.C.root;if(!e){R.visible=false;continue;}
       /* hide the toon model under it (it is rebuilt when the sprite's frames change, so every frame) */
       e.g.children.forEach(c=>{if(c.visible)c.visible=false;});
-      const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show&&!(a.id==='kip'&&brewSession?.ready&&!brewSession.only&&!brewSession.view)&&!(a.id==='kip'&&player.bike&&typeof CRIT3!=='undefined'&&CRIT3.list.some(x=>x.src===player.bikeMesh&&x.__kip));if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
+      const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show&&!(a.id==='kip'&&brewSession?.ready&&!brewSession.only&&!brewSession.view)&&!(a.id==='kip'&&player.bike&&!(window.__ATV&&window.__ATV.on)&&typeof CRIT3!=='undefined'&&CRIT3.list.some(x=>x.src===player.bikeMesh&&x.__kip));if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
       R.position.set(a.src.position.x,a.src.position.y,a.src.position.z);R.rotation.y=e.yaw;
       if(a.id==='kip')kip2Sync(a.C);
       try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);}catch(x){}
@@ -20865,6 +20865,13 @@ function lane(pts,op){op=op||{};frame(0,0,0,0);const w=op.w||2,hw=w/2,stp=op.ste
       const q0=p0.clone().add(o),q1=p1.clone().add(o),dn=V(0,-.9,0);quad(Wl,q0.clone().add(dn),q1.clone().add(dn),q1.clone().add(h),q0.clone().add(h),wt,1.4);
       const q2=q0.clone().add(o),q3=q1.clone().add(o);quad(Wl,q2.clone().add(h),q3.clone().add(h),q3.clone().add(dn),q2.clone().add(dn),wt,1.4);quad(Wl,q0.clone().add(h),q1.clone().add(h),q3.clone().add(h),q2.clone().add(h),wt.clone().multiplyScalar(.92),1.4);
       if(op.block!==false){const m=q0.clone().add(q1).multiplyScalar(.5);solids.push([m.x-.3,m.z-.3,m.x+.3,m.z+.3]);}});}
+  /* op.walk: walkers follow the paving itself (a wide lane on a slope tilts above the ground; Paul, 20 Dec 2026: Kip sank in Timber Town's square) */
+  if(op.walk){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;rows.forEach(r=>{[r.L,r.R].forEach(q=>{x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);});});
+    walks.push((X,Z)=>{if(X<x0||X>x1||Z<z0||Z>z1)return null;let best=null,bd=1e9;
+      for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1],ax=a.p[0],az=a.p[1],dx=b.p[0]-ax,dz=b.p[1]-az,L2=dx*dx+dz*dz||1;let t=((X-ax)*dx+(Z-az)*dz)/L2;if(t<-.05||t>1.05)continue;t=Math.max(0,Math.min(1,t));
+        const cx=ax+dx*t,cz=az+dz*t,o=(X-cx)*a.nx+(Z-cz)*a.nz;if(Math.abs(o)>hw)continue;const d=Math.abs(o);if(d>=bd)continue;bd=d;
+        const u=(o+hw)/w,ya=a.R.y+(a.L.y-a.R.y)*u,yb=b.R.y+(b.L.y-b.R.y)*u;best=ya+(yb-ya)*t-.03;}
+      return best;});}
 }
 /* an arched opening (belfry pair, arcades): dark recess with a round head and stone voussoirs; face 'f'|'k'|'r'|'l' */
 function arched(L,x,y,z,w,h,face,stoneC){const nrm={f:V(0,0,1),k:V(0,0,-1),r:V(1,0,0),l:V(-1,0,0)}[face],al={f:V(1,0,0),k:V(-1,0,0),r:V(0,0,-1),l:V(0,0,1)}[face];const c=V(x,y,z).addScaledVector(nrm,.03),hw=al.clone().multiplyScalar(w/2);
@@ -31542,7 +31549,7 @@ if(TIMBER.on)(()=>{try{
           K.fence([[-3,46],[-3.4,38],[-6,31]]);K.fence([[3,46],[3.4,38],[6.4,32]]);K.fence([[-40,30],[-22,31],[-12,34]]);K.fence([[14,34],[24,31],[30,30.4]]);K.fence([[-38,-20],[-38,6]]);K.fence([[38,-20],[38,6]]);
           K.logs(-8,38,{n:4,rows:3,len:3});K.logs(9.5,39,{n:3,rows:2,len:2.6,rot:.4});K.cart(-6.5,34,.9);K.logs(26,10,{n:3,rows:2,len:2.4,rot:1.2});
           [[-4.5,41],[4.5,41],[-14,30],[16,30]].forEach(([x,z])=>K.lantern(x,z));}
-        K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
+        K.lane([[-9.6,-.5],[9.6,-.5]],{w:12.4,wall:false,walk:true});K.lane(LANE,{w:2.4});[LW,LE].forEach(P=>K.lane(P,{w:2}));[LS,LS2].forEach(P=>K.lane(P,{w:1.8}));
         kitDone(R,C);C.HALLDOOR=hall.door;
         scenery(C,{base:{n:10,e:6,w:6},lift:6});},
       tick:(dt,t,C)=>{tickKit(C,dt);if(C.BROOKU){C.BROOKU.t.value+=dt;try{C.BROOKU.dark.value=nt();}catch(e){}}},
