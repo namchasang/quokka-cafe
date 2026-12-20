@@ -209,6 +209,7 @@
 188-bricktown2-look-lab.js
 188-campfish-quest.js
 188-fish2-look-lab.js
+188-fish3-look-lab.js
 188-menu-unlocks.js
 188-offroad.js
 188-oldbits-off.js
@@ -315,6 +316,7 @@
 188-cozy-look-lab.js
 188-vivid-look-lab.js
 188-filter-look-lab.js
+188-maplook-look-lab.js
 188-hudwood-look-lab.js
 188-guide2-look-lab.js
 188-ringwood-look-lab.js
@@ -334,6 +336,7 @@
 188-feedback.js
 188-advstory.js
 188-cards.js
+188-cardreveal-look-lab.js
 188-gear.js
 188-raidboard-look-lab.js
 188-zz-collide-perf.js

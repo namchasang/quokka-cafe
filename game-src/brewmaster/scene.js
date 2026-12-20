@@ -816,7 +816,7 @@ async function reportKill(e,again){
   if(r&&r.ok){
    /* Paul 20 Dec 2026: no 'Saved to account' text; the +XP shows on Kip */
    if(r.drop)popup(q,'Drop: '+r.drop,'#ffda85');
-   if(r.card)cardBox(e.ob?.name||e.name||'monster',r);
+   if(r.card){const cr=globalThis.__CARDREVEAL;if(!(cr&&cr.on&&cr.show(speciesOf(e),e.ob?.name||e.name,r)))cardBox(e.ob?.name||e.name||'monster',r);}
    if(r.gear)try{globalThis.__GEAR?.drop?.(r.gear)}catch(x){}/* gear drop (part 188-gear, Look Lab) */
    if(r.levelup)popup(q,'Account level up!','#9dffcb');
    globalThis.__lastKill={ok:true,r}
