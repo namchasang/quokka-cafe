@@ -523,7 +523,7 @@ FERN.authorize=async function(user,gm){
       }
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
       if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');}},
-    targets:(TT,C)=>{try{if(C.HOMEG){const dz=HOME[1]+QSHED.HD/2+.95;TT.push({x:C.CX+HOME[0],z:dz,r:1.6,label:'🏠 Kip’s Home · bed, kitchen, decorate',act:()=>{QSHED.exitTo={go:()=>{player.x=C.CX+HOME[0];player.z=dz+.3;player.bike=false;}};try{QSHED.enter();}catch(e){console.warn('fern home',e);}}});}}catch(e){}TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:board});
+    targets:(TT,C)=>{try{if(C.HOMEG){const dz=HOME[1]+QSHED.HD/2+.95;TT.push({x:C.CX+HOME[0],z:dz,r:1.6,label:'🏠 Kip’s Home · bed, kitchen, decorate',act:()=>{QSHED.exitTo={go:()=>{player.x=C.CX+HOME[0];player.z=dz+.3;player.bike=false;}};try{QSHED.enter();}catch(e){console.warn('fern home',e);}}});}}catch(e){}TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:()=>FERN.board()});
       TT.push({x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+1.2,r:1.8,label:'🎣 Fish in the falls pool',act:()=>{try{startFishing({name:'the Fern Falls pool',river:true,x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+.2});}catch(e){toast('Fishing opens soon here',1.6);}}});
       TT.push({x:C.CX+LOOK[0],z:LOOK[1]+1,r:1.6,label:'📷 Fern Falls view',act:()=>{S.fern=S.fern||{};if(!S.fern.view){S.fern.view=1;S.coins=(S.coins||0)+rw(10);save();toast('+'+rw(10)+' coins · Fern Falls view',2.4);}
         say1('Kip',nt()>.5?'The falls glow silver in the moonlight, and the pub windows are all gold. Adventurers must love coming home to this.':'Ferns taller than me, and a waterfall right behind the pub! Mum would want a picnic here.');}});}});
@@ -806,7 +806,7 @@ FERN.authorize=async function(user,gm){
     targets:(TT,P)=>{TT.push({x:PX-9.6,z:-1,r:1.8,label:'🍺 Bar · food & drink',act:bar});
       TT.push({x:PX-9.6,z:2.6,r:1.4,label:'💬 Talk to Moss',act:moss});
       TT.push({x:PX-8.9,z:7.1,r:1.5,label:'🧪 Juniper · battle tonics',act:tonics});
-      TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:board});
+      TT.push({x:PX+3.4,z:Z1+1.6,r:1.6,label:'📜 Adventure board',act:()=>FERN.board()});
       (P.JOBP||[]).forEach((j,i)=>TT.push({x:PX+j.x,z:Z1+1.6,r:1.3,label:'🖼 '+j.n+' · Kip’s job',act:()=>job(i)}));
       TT.push({x:PX+12,z:-3.4,r:2,label:'🛏️ Rest upstairs · 20 coins',act:rest});
       TT.push({x:PX+MEZ.x1-2.2,z:-5.5,r:1.6,label:'🔥 Warm up by the fire',act:()=>say1('Kip',nt()>.5?'The fire crackles, the rain taps the big windows, someone at the bar is telling a tall tale about a giant echidna.':'Even in summer they keep a little fire going. It smells like gum leaves and toast.')});}});

@@ -340,11 +340,12 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-feedback.js | 35314-35347 | 5 | FEEDBACK_LIVE |
 | 188-advstory.js | 35348-35546 | 25 | ADVS_PLAYERS, ADVS |
 | 188-cards.js | 35547-35623 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35624-35677 | 4 | COLP_LIVE |
-| 188-hudfit.js | 35678-35719 | 4 |  |
-| 188-slimstat-look-lab.js | 35720-35740 | 2 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 35741-35757 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 35758-35769 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 35770-35896 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 35897-35911 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35912-35924 | 2 | SHOT |
+| 188-raidboard-look-lab.js | 35624-35683 | 7 | RAIDB_LIVE, RAIDB |
+| 188-zz-collide-perf.js | 35684-35737 | 4 | COLP_LIVE |
+| 188-hudfit.js | 35738-35779 | 4 |  |
+| 188-slimstat-look-lab.js | 35780-35800 | 2 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 35801-35817 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 35818-35829 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 35830-35956 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 35957-35971 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35972-35984 | 2 | SHOT |

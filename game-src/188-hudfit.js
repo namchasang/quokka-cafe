@@ -10,7 +10,7 @@
   if(/[?&#]nohudfit\b/.test(location.search+location.hash))return;
   const HF=window.__HUDFIT={};
   const st=document.createElement('style');st.textContent=
-    '#chatBtn{left:auto!important;top:auto!important;right:calc(env(safe-area-inset-right,0px) + var(--h2u,1px)*174)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u,1px)*144)!important}'
+    /* above the Ride/Walk button (Paul, 20 Dec 2026: 'ย้ายปุ่ม chat อยู่ข้างบน ปุ่ม walk'); #rideBtn = left 194u, bottom 14u, 72u wide */'body.hud2 #chatBtn#chatBtn{right:auto!important;top:auto!important;left:calc(env(safe-area-inset-left,0px) + var(--h2u,1px)*194 + var(--h2u,1px)*36 - 25px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + var(--h2u,1px)*96)!important}'
    +'body:not(.hud2) #chatBtn{right:calc(env(safe-area-inset-right,0px) + 14px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}'
    +'body:not(.hudOff) #hudEye{display:none!important}'
    +'#npcNames{z-index:1!important}#h2quest{z-index:3}'
