@@ -327,4 +327,9 @@ html #book.brew-journal::backdrop{background:repeating-linear-gradient(95deg,#5b
 .brewRoot #book.brew-journal aside #model{position:relative;overflow:hidden}
 .brewRoot #book.brew-journal aside #model canvas{position:absolute;inset:0;margin:auto;width:100%!important;height:100%!important;max-width:none;max-height:none;object-fit:contain}
 @media (max-width:900px),(max-height:560px){.brewRoot #book.brew-journal header nav{padding-right:0}.brewRoot #book.brew-journal header nav button{padding:7px 10px 6px;font-size:12px;letter-spacing:0}}
+/* Job Tree, Cards, Auto Combat: no Character Profile page, it is on Job Gear (Paul, 20 Dec 2026) */
+.brewRoot #book.brew-journal.noprof aside,.brewRoot #book.brew-journal.noprof #ribbon{display:none!important}
+.brewRoot #book.brew-journal.noprof main{display:block;padding:26px 44px;overflow-y:auto;scrollbar-width:none}
+.brewRoot #book.brew-journal.noprof main>#sheet{width:100%;padding:0;max-height:none;overflow:visible}
+@media (max-width:900px),(max-height:560px){.brewRoot #book.brew-journal.noprof main{padding:12px 16px}}
 `;

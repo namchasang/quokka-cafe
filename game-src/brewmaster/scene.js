@@ -2,7 +2,7 @@ import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
-import {bookCss} from "./journal-book.js?jt7";
+import {bookCss} from "./journal-book.js?jt9";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
@@ -2462,7 +2462,7 @@ function monThumb(id){
   panel.classList.toggle("equipment",page===0);
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
-  panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);
+  panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);panel.classList.toggle('noprof',page===1||page===2||page===6);
   $('pages').innerHTML=[[0,'Job Gear'],[1,'Job Tree'],[3,'Inventory'],[6,'Cards'],[5,'Monsters'],[2,'Auto Combat']].map(([i,t])=>`<button data-page="${i}" class="${page===i?'sel':''}">${t}</button>`).join('');
   $('saveState').textContent=saved?'Saved on this device · Set '+'ABC'[settings.index]:'Session only · Storage unavailable';
   const tabs=`<nav>${settings.sets.map((_,i)=>`<button class="mini ${i===settings.index?'sel':''}" data-set="${i}">Set ${'ABC'[i]}</button>`).join('')}</nav>`;
