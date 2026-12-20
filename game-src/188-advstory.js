@@ -1,12 +1,13 @@
 // ---------- Adventurer story, Lv 26-50 (Paul, 20 Dec 2026: 'ทำ Lv 26–50 story quests') ----------
 // Design: claude/quokka-cafe-adventurer-main-story-lv50.md section 2 ("The Bitter Season"), with the two beach bosses added since.
 // After Queen Weaver (Lv 26) the story follows the Frost Shards: every boss leaves something cold that points north.
-//   st_plains   Ch 6  Plains Hunt          Lv 27  Wildflower Plains  Banksia (honey stall)  10 plains monsters, 3 honey bait pots, Thorny-Strider
-//   st_digs     Ch 7  Diggings Danger      Lv 35  Old Diggings       Rusty (Miner's Hut)    12 monsters, 4 cold shafts, Goanna-Brute, Goanna-Fiend
-//   st_gale     Ch 8  Wind on the Water    Lv 38  Leighton Beach     Breaker (surf club)    10 beach monsters, 3 gale feathers, Galecrest Ray
-//   st_coral    Ch 9  The Coral Crown      Lv 44  South Beach        Marina (diver)         12 beach monsters, 4 coral pieces, Coral Regent
-//   st_hero     Ch 10 Guild Hero           Lv 46  Adventurer Pub     Moss                   lay the four keepsakes on the bar; Act 2 (Columbus) teased
-// Chain: Plains -> Diggings; Wind on the Water is open from Lv 38 on its own; Coral Crown needs Wind on the Water; Guild Hero needs all four.
+//   st_plains   Ch 6  Plains Hunt          Lv 32  Wildflower Plains  Banksia (honey stall)  10 plains monsters, 3 honey bait pots, Thorny-Strider
+//   st_digs     Ch 7  Diggings Danger      Lv 42  Old Diggings       Rusty (Miner's Hut)    12 monsters, 4 cold shafts, Goanna-Brute, Goanna-Fiend
+//   st_hero     Ch 8  Guild Hero           Lv 45  Adventurer Pub     Moss                   the boss keepsakes on the bar; Act 2 (Columbus) teased
+//   st_gale     Coast Wind on the Water    Lv 38  Leighton Beach     Breaker (surf club)    10 beach monsters, 3 gale feathers, Galecrest Ray (Lv 44)
+//   st_coral    Coast The Coral Crown      Lv 44  South Beach        Marina (diver)         12 beach monsters, 4 coral pieces, Coral Regent (Lv 50)
+// Chapter numbers and levels follow part 188-bwquest ADVLV (Paul, 20 Dec 2026: the last quest at Lv 45): Plains -> Diggings -> Guild Hero.
+// The two coast chapters are extra story for Lv 38-50: Wind on the Water opens at Lv 38, The Coral Crown after it.
 // Same machinery as part 188-jobquests (SIDEQ quests moved on only by this part; kills from the battle scene through __JOBQ.kill, which this
 // part wraps). Finishing a chapter pays coins and quest XP (part 188-questxp, server table qc_battle_quest_xp). Players see the chapters only
 // with GM accounts or ?advstory until Paul says 'ขึ้นเกมได้' (ADVS_PLAYERS). ?noadvstory = off. QA: __ADVS.
@@ -62,16 +63,16 @@ if(ADVS.on)(()=>{try{
   const T=(l,tp)=>({l,tp,talk:true});
   function def(q){QS[q.id]=q;q.steps=q.mk(q);delete q.mk;q.mood='heart';q.steps.forEach(s=>{s.zone=q.zone;s.chk=()=>false;});SIDEQ.push(q);return q;}
   const OUT=['scuttler','emu','wombat'];
-  def({id:'st_plains',ch:6,lv:27,zone:'bflow',title:'Ch 6 · Plains Hunt',giver:'Banksia',coins:900,keep:'Frost Shard (thorn)',
-    desc:'After the Valley Bridge, the cold splinters keep turning up further north-east. Banksia, who keeps the Bush Honey stall on the Wildflower Plains, says the animals will not settle and a long-legged bird is stamping out her daisies. Calm the plains, set honey bait and face the Thorny-Strider. (Recommended Lv 27-35.)',
+  def({id:'st_plains',ch:6,lv:32,zone:'bflow',title:'Ch 6 · Plains Hunt',giver:'Banksia',coins:900,keep:'Frost Shard (thorn)',
+    desc:'After the Valley Bridge, the cold splinters keep turning up further north-east. Banksia, who keeps the Bush Honey stall on the Wildflower Plains, says the animals will not settle and a long-legged bird is stamping out her daisies. Calm the plains, set honey bait and face the Thorny-Strider. (Recommended Lv 32-41.)',
     outro:'Among the thorns the Thorny-Strider left behind lies a sliver of blue ice that does not melt in the sun. It points north.',
     mk:q=>[T('Talk to Banksia at the Bush Honey stall',()=>at('banksia')),
       K(q.id,1,'Calm restless animals on the plains',10,OUT),
       G(q.id,2,'Set honey bait pots in the daisy fields',3,()=>{const c=cx('bflow');return[[c+10,-20],[c-30,10],[c+20,18]];},'\u{1F36F} Set a honey bait pot','The pot hums with bees. Something big is watching from the far side.'),
       K(q.id,3,'Defeat the Spinifex Thorny-Strider',1,'thorny_strider'),
       T('Show Banksia what the Strider dropped',()=>at('banksia'))]});
-  def({id:'st_digs',ch:7,lv:35,zone:'bdig',title:'Ch 7 · Diggings Danger',giver:'Rusty',coins:1200,keep:'Frost Shard (ember)',after:'st_plains',
-    desc:'Rusty, the last miner at the Old Diggings, hears cold wind coming up the shafts in the middle of summer. Calm the animals round the hut, check the four shafts, and find what is breathing frost down there. (Recommended Lv 35-43.)',
+  def({id:'st_digs',ch:7,lv:42,zone:'bdig',title:'Ch 7 · Diggings Danger',giver:'Rusty',coins:1200,keep:'Frost Shard (ember)',after:'st_plains',
+    desc:'Rusty, the last miner at the Old Diggings, hears cold wind coming up the shafts in the middle of summer. Calm the animals round the hut, check the four shafts, and find what is breathing frost down there. (Recommended Lv 42-44.)',
     outro:'The Goanna-Fiend\u2019s ember spit dies away to a cold blue glow. Where it fell: a second shard, frost on the outside, warm in the middle.',
     mk:q=>[T('Talk to Rusty at the Miner\u2019s Hut',()=>at('rusty')),
       K(q.id,1,'Calm the animals round the diggings',12,OUT),
@@ -79,7 +80,7 @@ if(ADVS.on)(()=>{try{
       K(q.id,3,'Defeat the Ironbark Goanna-Brute',1,'goanna'),
       K(q.id,4,'Defeat the Ironbark Goanna-Fiend',1,'goanna_fiend'),
       T('Tell Rusty the shafts are quiet',()=>at('rusty'))]});
-  def({id:'st_gale',ch:8,lv:38,zone:'fleigh',title:'Ch 8 · Wind on the Water',giver:'Breaker',coins:1300,keep:'Gale Pearl (cold)',
+  def({id:'st_gale',ch:0,lv:38,zone:'fleigh',title:'Coast · Wind on the Water',giver:'Breaker',coins:1300,keep:'Gale Pearl (cold)',
     desc:'Breaker, captain of the Leighton surf club, says the sea wind has turned icy and the beach is full of animals that should be inland. Calm the beach, gather the gale feathers and meet what rides the wind in the north dunes. (Recommended Lv 38-44.)',
     outro:'The Galecrest Ray sinks back into the swell. On the sand: a pearl, cold as a morning swim, and it rolls north every time Kip sets it down.',
     mk:q=>[T('Talk to Breaker by the surf club',()=>at('breaker')),
@@ -87,7 +88,7 @@ if(ADVS.on)(()=>{try{
       G(q.id,2,'Gather gale feathers along the dunes',3,()=>{const c=cx('fleigh');return[[c+14,8],[c-4,-2],[c+20,-8]];},'\u{1FAB6} Pick up a gale feather','A long grey feather, rimed with frost.'),
       K(q.id,3,'Defeat the Galecrest Ray in the north dunes',1,'galecrest'),
       T('Bring the pearl to Breaker',()=>at('breaker'))]});
-  def({id:'st_coral',ch:9,lv:44,zone:'fsouth',title:'Ch 9 · The Coral Crown',giver:'Marina',coins:1600,keep:'Coral Crown shard',after:'st_gale',
+  def({id:'st_coral',ch:0,lv:44,zone:'fsouth',title:'Coast · The Coral Crown',giver:'Marina',coins:1600,keep:'Coral Crown shard',after:'st_gale',
     desc:'Marina dives the reef off South Beach and the coral has gone pale with cold. Calm the beach, bring her pieces of the frozen reef and stand up to the Coral Regent east of the entrance. (Recommended Lv 44-50.)',
     outro:'The Coral Regent lowers its crown and slips away. One point of the crown stays behind, frozen solid, glowing faintly blue. North, again.',
     mk:q=>[T('Talk to Marina by the lifeguard tower',()=>at('marina')),
@@ -95,8 +96,8 @@ if(ADVS.on)(()=>{try{
       G(q.id,2,'Bring up pieces of frozen coral',4,()=>{const c=cx('fsouth');return[[c-14,-6],[c-18,-18],[c-10,-26],[c-22,4]];},'\u{1FAB8} Pick up frozen coral','Pale coral, cold enough to sting.'),
       K(q.id,3,'Defeat the Coral Regent',1,'regent'),
       T('Give Marina the crown point',()=>at('marina'))]});
-  def({id:'st_hero',ch:10,lv:46,zone:'fernpub',title:'Ch 10 · Guild Hero',giver:'Moss',coins:2000,keep:null,after:['st_digs','st_coral'],final:true,
-    desc:'Four cold keepsakes from four hunts, and every one of them points the same way. Take them to Moss at the Adventurer Pub. (Recommended Lv 46.)',
+  def({id:'st_hero',ch:8,lv:45,zone:'fernpub',title:'Ch 8 · Guild Hero',giver:'Moss',coins:2000,keep:null,after:['st_digs'],final:true,
+    desc:'The keepsakes from the four great hunts, and every one of them points the same way. Take them to Moss at the Adventurer Pub. (Recommended Lv 45.)',
     outro:'Moss lays the four keepsakes on the bar. Turned any way you like, they swing back to point north, at the mountains. Moss pours Kip a coffee, and for the first time this season it is not bitter. \u201CWhatever is waking up there, Guild Hero, it\u2019s the reason. The road north opens soon.\u201D',
     mk:q=>[T('Take the four keepsakes to Moss at the Adventurer Pub',()=>mossAt())]});
   function mossAt(){try{const T0=buildTargets0().find(t=>/Moss/.test(t.label||'')&&zone()==='fernpub');if(T0)return[T0.x,T0.z];}catch(e){}return null;}
@@ -150,10 +151,10 @@ if(ADVS.on)(()=>{try{
       {who:'Juniper',text:'Go on, try one in your next fight, then come and tell me.'}],
       wait:'Drink one in a fight: 5 or 6, or tap the bottle on the hotbar.',
       back:[{who:'Juniper',text:'There, easy. And remember Auto tonic when a boss starts throwing circles about.'}]},
-    st_hero:{who:'Moss',ask:[],wait:'',back:[{who:'Moss',text:'Let\u2019s see them, then. Thorn, ember, pearl, crown. Lay them on the bar.'}]}};
+    st_hero:{who:'Moss',ask:[],wait:'',back:[{who:'Moss',text:'Let\u2019s see them, then. Salt, silk, thorn, ember. Lay them on the bar.'}]}};
   function talk(id){const q=QS[id],s=step(id),L=LINES[id],who=L.who;
     if(s>=q.steps.length){say1(who,{st_plains:'The daisies are standing up again. Come back for honey any time.',st_digs:'The shafts are quiet. I can hear myself think.',st_gale:'Best swell all season. Thanks, Kip.',st_coral:'The reef is coming back. Slowly.',st_hero:'Guild Hero. The road north opens soon. Stay ready.',st_tonic:'Red for health, blue for stamina. Fifteen and twelve coins, love.'}[id]);return;}
-    if(!opened(q)){say1(who,{st_digs:'Help Banksia on the Wildflower Plains first, Kip. Then come back to the diggings.',st_coral:'Breaker at Leighton Beach needs a hand first. Then come back.',st_hero:'Bring me all four keepsakes first: the Plains, the Diggings, Leighton and South Beach.'}[id]||'Not yet, Kip.');return;}
+    if(!opened(q)){say1(who,{st_digs:'Help Banksia on the Wildflower Plains first, Kip. Then come back to the diggings.',st_coral:'Breaker at Leighton Beach needs a hand first. Then come back.',st_hero:'Finish the Plains and the Diggings first, Kip. Then bring me what the bosses left behind.'}[id]||'Not yet, Kip.');return;}
     if(s===0&&kLv()<q.lv){say1(who,'Come back at about level '+q.lv+', Kip. This one needs steadier paws. (Your level: '+kLv()+'.)');return;}
     if(q.final){if(s===0){S.sq=S.sq||{};adv(id,L.back);}return;}
     if(s===0){adv(id,L.ask);return;}

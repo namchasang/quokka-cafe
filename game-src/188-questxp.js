@@ -3,7 +3,7 @@
    and, when signed in, to the account through RPC qc_battle_quest (server table qc_battle_quest_xp holds the same levels; it pays once
    per account). window.__QXP: grant(id) -> xp given (0 if already), xpFor(id), Q. */
 (function(){
-  const Q={bw01:[1,.5],adv_guardian:[8,.4],adv_ranger:[15,.4],adv_tide:[22,.4],st_plains:[30,.4],st_digs:[40,.4],st_gale:[41,.4],st_coral:[47,.4],st_hero:[48,.5]};
+  const Q={bw01:[1,.5],adv_guardian:[8,.4],adv_ranger:[15,.4],adv_tide:[22,.4],st_plains:[34,.4],st_digs:[43,.4],st_gale:[41,.4],st_coral:[47,.4],st_hero:[45,.5]};
   const need=l=>Math.round((60+10*l+.4*l*l)*(1+l/5)*(1+Math.max(0,l-26)/24));
   const xpFor=id=>Q[id]?Math.round(need(Q[id][0])*Q[id][1]):0;
   function local(n){

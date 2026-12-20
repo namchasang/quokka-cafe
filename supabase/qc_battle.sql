@@ -277,7 +277,7 @@ create table if not exists public.qc_battle_quest_xp (
 alter table public.qc_battle_quest_xp enable row level security;
 insert into public.qc_battle_quest_xp (quest, level, pct) values
   ('bw01', 1, 0.5), ('adv_guardian', 8, 0.4), ('adv_ranger', 15, 0.4), ('adv_tide', 22, 0.4),
-  ('st_plains', 30, 0.4), ('st_digs', 40, 0.4), ('st_gale', 41, 0.4), ('st_coral', 47, 0.4), ('st_hero', 48, 0.5)   -- story Ch 6-10 (Paul 20 Dec 2026)
+  ('st_plains', 34, 0.4), ('st_digs', 43, 0.4), ('st_gale', 41, 0.4), ('st_coral', 47, 0.4), ('st_hero', 45, 0.5)   -- story Ch 6-10 (Paul 20 Dec 2026)
 on conflict (quest) do update set level = excluded.level, pct = excluded.pct;
 create table if not exists public.qc_battle_quest_log (
   user_id uuid not null references auth.users on delete cascade,
