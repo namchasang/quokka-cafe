@@ -64,3 +64,10 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  (function loop(){try{step()}catch(e){console.warn('perf2',e)}setTimeout(loop,600);})();
  PERF2.step=step;PERF2.off=function(){PERF2.p4=false;PERF2.off4.forEach(o=>{o.castShadow=true});PERF2.off4.clear();PERF2.p2=PERF2.p3=false;PERF2.hid.forEach(o=>{o.visible=true});PERF2.hid.clear();PERF2.hidL.forEach(l=>{l.visible=true});PERF2.hidL.clear();PERF2.pad.forEach(l=>{l.visible=false});};
 })();
+/* WO-8 step 4b (Paul, 20 Dec 2026 'ทำเลย', Look Lab, OFF): ?treelod = far trees draw fewer leaf cards (and cast a thinner shadow); ?notreelod clears. Tree Engine card LOD, see lib/engines/trees/trees.js. window.__TREELOD */
+(function(){let q=location.search+location.hash,on=false;try{if(/[?&#]notreelod\b/.test(q))localStorage.removeItem('qc-treelod');on=/[?&#]treelod\b/.test(q)||localStorage.getItem('qc-treelod')==='1';if(/[?&#]treelod\b/.test(q))localStorage.setItem('qc-treelod','1');}catch(e){on=/[?&#]treelod\b/.test(q);}
+ window.__TREELOD={on,set(v,a){this.on=!!v;if(window.TreeEngine&&TreeEngine.setLod)TreeEngine.setLod(!!v,a);}};
+ /* distances follow the camera: the zoomed-out game camera stands 35-60 units from Kip, so trees within ~22 units of Kip keep every card */
+ window.__TREELOD.tick=function(){if(!this.on)return;try{const pp=new THREE.Vector3(player.x,0,player.z),cw=new THREE.Vector3();camera.getWorldPosition(cw);const d=cw.distanceTo(pp);this.set(true,{cam:cw,s0:d+22,s1:d+75,h0:d+16,h1:d+55});}catch(e){}};
+ (function lp(){try{window.__TREELOD.tick()}catch(e){}setTimeout(lp,500)})();
+ if(on)window.__TREELOD.set(true);})();
