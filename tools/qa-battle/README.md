@@ -12,6 +12,7 @@ They mount `scene.js` on a fake world with a virtual clock (no login, no real se
 | `node tools/qa-battle/fight-t34-wander-soak.mjs wander` | every non-boss monster wanders |
 | `node tools/qa-battle/fight-t34-wander-soak.mjs soak <zones> auto 90 ok\|none\|flaky` | Auto Attack hunts without getting stuck; with `none` it must stop by itself (unreachable targets) |
 | `node tools/qa-battle/fight-t5-10.mjs boss\|death\|skills\|life\|pause\|journal\|bike` | bosses, defeat, skills and hotbar, remount, pause, journal mounts, and the battle Kip hidden while riding |
+| `node tools/qa-battle/adv-time.mjs grind <zone> <kipLv> [secs]` / `boss <zone> <kipLv> auto\|dodge [maxSecs]` (env `DELAY=0.5`) | pacing: XP per minute on a map with Auto Attack, and a boss fight with Auto Attack or a bot that walks out of the red circles (optionally late) |
 
 Expected today: 0 store failures, 0 page errors, only bosses 'too fast' in the matrix (the test forces their HP after 12 s).
 The real-game checks (Kip count per map and state, real save path with a faked account) are described on the team board, 19-20 Dec 2026.
