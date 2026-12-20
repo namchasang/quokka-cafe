@@ -264,7 +264,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon22-notap',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon23-notap-montrack',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -305,7 +305,7 @@ async function mountField(z,trial,only=false,view=false){
           ...Object.entries(S.fos||{}).filter(([key,count])=>count>0&&FOSSILS.some(item=>item.id===key)).map(([key,count])=>({id:'fossil-'+key,name:FOSSILS.find(item=>item.id===key).name,count,note:'Fossil collection',type:'World items',tile:15})),
           ...Object.entries(S.bugs||{}).filter(([key,count])=>count>0&&BUGS.some(item=>item.id===key)).map(([key,count])=>({id:'bug-'+key,name:BUGS.find(item=>item.id===key).name,count,note:'Bug collection',type:'World items',tile:9}))
         ],
-        huntOpen:z=>battleZones.has(z),huntGo:(z,pack)=>window.__MONHUNT.go(z,pack),
+        huntOpen:z=>battleZones.has(z),huntGo:(z,pack,name,lv)=>window.__MONHUNT.go(z,pack,name,lv),
         jobs:()=>{
           const n=o=>Object.keys(o||{}).length;
           return [

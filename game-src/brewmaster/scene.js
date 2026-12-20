@@ -2422,7 +2422,7 @@ function monThumb(id){
   const lvMaps=x=>[...new Set(x.byMap.slice().sort((p,q)=>p.lv[0]-q.lv[0]).map(b=>rT(b.lv)))].join(', ');
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const row=x=>`<button class="mon-row ${x.id===monSel?'sel':''} ${x.kind.toLowerCase()}" data-mon="${x.id}"><img class="mon-th" alt="" data-pic="${x.id}"${monImg.has(x.id)?'':' hidden'}><span><strong>${esc(x.name)}</strong><small>${x.kind} · Lv ${lvMaps(x)}${x.byMap.every(b=>data.lv-b.lv[1]>5)?' · no XP at your level':near(x)?' · good for you':''}</small></span>${x.got?'<em>✓</em>':''}</button>`;
-  const mapBtns=m.byMap.map(b=>`<button class="mon-go ${open(b.z)?'':'locked'}" data-pack="${m.shorePack?1:0}" data-monzone="${b.z}" ${open(b.z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[b.z]||b.z)} · ${lvT(b.lv)}${open(b.z)?'':' · not open yet'}</button>`).join('');
+  const mapBtns=m.byMap.map(b=>`<button class="mon-go ${open(b.z)?'':'locked'}" data-pack="${m.shorePack?1:0}" data-monzone="${b.z}" data-monname="${esc(m.name)}" data-monlv="${lvT(b.lv)}" ${open(b.z)?'':'disabled'}>🧭 Take me there · ${esc(MAP_NAME[b.z]||b.z)} · ${lvT(b.lv)}${open(b.z)?'':' · not open yet'}</button>`).join('');
   const found=m.byMap.map(b=>`<div class="mon-map${nearR(b.lv)?' near':''}"><span>${esc(MAP_NAME[b.z]||b.z)}</span> · ${lvT(b.lv)} · HP ${hpT(b.hp)}</div>`).join('');
   $('sheet').innerHTML=`<div class="monster-layout"><section class="monster-list"><h3>Monsters &amp; Bosses</h3>
    <nav class="mon-tabs">${['My level','All','Monster','Elite','Boss'].map(f=>`<button data-monfilter="${f}" class="${monFilter===f?'sel':''}">${f==='My level'?'My level (Lv '+data.lv+')':f}</button>`).join('')}</nav>
@@ -2514,7 +2514,7 @@ function monThumb(id){
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.mon!=null){monSel=d.mon;render();return}
   if(d.monfilter!=null){monFilter=d.monfilter;render();return}
-  if(d.monzone!=null){const ok=cafeLink.huntGo?.(d.monzone,d.pack==='1');if(ok!==false){panel.close()}return}
+  if(d.monzone!=null){const ok=cafeLink.huntGo?.(d.monzone,d.pack==='1',d.monname,d.monlv);if(ok!==false){panel.close()}return}
   if(d.view!=null){view=+d.view;render();return}
   if(d.page!=null){page=+d.page;swap=-1;panel.scrollTop=0;panel.querySelector("main").scrollTop=0;render();preview();return}
   if(d.set!=null){settings.index=+d.set;swap=-1}

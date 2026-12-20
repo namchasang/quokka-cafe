@@ -329,6 +329,7 @@
 188-gmconfig.js
 188-jobquests.js
 188-dailyhunt.js
+188-monhunt-track.js
 188-questxp.js
 188-feedback.js
 188-advstory.js

@@ -336,16 +336,17 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-gmconfig.js | 35087-35106 | 1 |  |
 | 188-jobquests.js | 35107-35270 | 19 | JOBQ_PLAYERS, JOBQ |
 | 188-dailyhunt.js | 35271-35328 | 6 |  |
-| 188-questxp.js | 35329-35351 | 1 |  |
-| 188-feedback.js | 35352-35385 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 35386-35584 | 25 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35585-35661 | 9 | CARDS_PLAYERS, CARDS |
-| 188-raidboard-look-lab.js | 35662-35721 | 7 | RAIDB_LIVE, RAIDB |
-| 188-zz-collide-perf.js | 35722-35775 | 4 | COLP_LIVE |
-| 188-hudfit.js | 35776-35817 | 4 |  |
-| 188-slimstat-look-lab.js | 35818-35838 | 2 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 35839-35855 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 35856-35867 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 35868-35994 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 35995-36009 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36010-36022 | 2 | SHOT |
+| 188-monhunt-track.js | 35329-35369 | 4 |  |
+| 188-questxp.js | 35370-35392 | 1 |  |
+| 188-feedback.js | 35393-35426 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 35427-35625 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35626-35702 | 9 | CARDS_PLAYERS, CARDS |
+| 188-raidboard-look-lab.js | 35703-35762 | 7 | RAIDB_LIVE, RAIDB |
+| 188-zz-collide-perf.js | 35763-35816 | 4 | COLP_LIVE |
+| 188-hudfit.js | 35817-35858 | 4 |  |
+| 188-slimstat-look-lab.js | 35859-35879 | 2 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 35880-35896 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 35897-35908 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 35909-36035 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36036-36050 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36051-36063 | 2 | SHOT |
