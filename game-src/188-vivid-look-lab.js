@@ -1,5 +1,5 @@
 /* ===== Vivid colour look (Paul, 20 Dec 2026: 'ให้เกมปัจจุบันทำภาพให้สีสดแบบนี้' + 'ทำเลย', from the Fern Falls HD Look Lab) =====
-   Look Lab: ?vivid (remembered as qc-vivid until ?novivid). VIVID_LIVE=false. window.__VIVID
+   Look Lab: ?vivid (remembered as qc-vivid until ?novivid). VIVID_LIVE=true (live 20 Dec 2026, Paul: ขึ้นเกมได้). window.__VIVID
    What made the lab picture vivid was not a filter: unlit yellow-green foliage with bright tips, a patchy meadow, a warm peach ground
    bounce under a pale blue sky, minty haze. Here, only in Fern Falls and the Serpentine maps (VIVID.ZONES):
    (1) every lit (Lambert) material gets a patched shader: green parts get saturated, brighter and yellower, plus a self-lit share
@@ -7,7 +7,7 @@
    (2) light: sky 0xc1e0fa, ground 0xefab86, sun 0xffe9bd pulled toward the lab values (VIVID.lit).
    (3) haze colour pulled toward the lab's #b3d8cb (VIVID.haze).
    Characters (toon materials), water and sky shaders are untouched. */
-var VIVID_LIVE=false;
+var VIVID_LIVE=true;
 const VIVID=(function(){const q=location.search+location.hash;
   try{if(/[?&#]novivid\b/.test(q))localStorage.removeItem('qc-vivid');else if(/[?&#]vivid\b/.test(q))localStorage.setItem('qc-vivid','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-vivid')==='1';}catch(e){}
@@ -39,7 +39,7 @@ const VIVID=(function(){const q=location.search+location.hash;
   (function add(n){const a=document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('vivRow'))return;
     const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px';
     r.innerHTML='<span style="flex:none">Vivid colours</span><input id="vivSl" type="range" min="0" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="vivVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-    a.parentNode.insertBefore(r,a.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
+    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
     const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
     sl.addEventListener('input',()=>{V.k=sl.value/100;try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}shw();try{applyTime();}catch(e){}});})(0);
   return V;})();

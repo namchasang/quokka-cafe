@@ -1,9 +1,9 @@
 /* ===== Whole-picture filter sliders (Paul, 20 Dec 2026: 'ทำตัวปรับอื่น เช่น ความอิ่มสี/คอนทราสต์ของทั้งภาพ'; 'ขอ look lab ดู') =====
-   Look Lab: ?filter (remembered qc-filter until ?nofilter). FILTER_LIVE=false. window.__FILTER
+   Look Lab: ?filter (remembered qc-filter until ?nofilter). FILTER_LIVE=true (live 20 Dec 2026). window.__FILTER
    Two Settings sliders under Vivid colours / Background blur / Outline: Saturation and Contrast, 50-150% (100 = the game as before).
    They drive the post shader's satK / conK (part 010) for every map; saved qc-sat / qc-con. Without ?filter nothing shows and nothing changes.
    Note: while Cinematic mode's own final pass is drawing (COZY, off today) these two do not reach it. */
-var FILTER_LIVE=false;
+var FILTER_LIVE=true;
 const FILTER=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nofilter\b/.test(q))localStorage.removeItem('qc-filter');else if(/[?&#]filter\b/.test(q))localStorage.setItem('qc-filter','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-filter')==='1';}catch(e){}

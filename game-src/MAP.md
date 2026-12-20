@@ -317,12 +317,14 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-fishsign.js | 33308-33329 | 2 | FISHSIGN_LIVE, FISHSIGN |
 | 188-quadcreek.js | 33330-33390 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 33391-33567 | 24 | COZY_LIVE, COZY |
-| 188-hudwood-look-lab.js | 33568-33617 | 6 | HUDWOOD_PLAYERS |
-| 188-ringwood-look-lab.js | 33618-33684 | 7 | RINGWOOD_LIVE |
-| 188-langbtn.js | 33685-33704 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 33705-33734 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 33735-33746 | 0 |  |
-| 188-vip.js | 33747-33786 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-perfhud.js | 33787-33807 | 2 | PERF |
-| 188-zz-collide-perf.js | 33808-33861 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33862-33874 | 2 | SHOT |
+| 188-vivid-look-lab.js | 33568-33613 | 5 | VIVID_LIVE, VIVID |
+| 188-filter-look-lab.js | 33614-33636 | 2 | FILTER_LIVE, FILTER |
+| 188-hudwood-look-lab.js | 33637-33686 | 6 | HUDWOOD_PLAYERS |
+| 188-ringwood-look-lab.js | 33687-33753 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 33754-33773 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 33774-33803 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 33804-33815 | 0 |  |
+| 188-vip.js | 33816-33855 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-perfhud.js | 33856-33876 | 2 | PERF |
+| 188-zz-collide-perf.js | 33877-33930 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 33931-33943 | 2 | SHOT |
