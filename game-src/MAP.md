@@ -319,22 +319,22 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-fishsign.js | 33910-33931 | 2 | FISHSIGN_LIVE, FISHSIGN |
 | 188-quadcreek.js | 33932-33992 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 33993-34169 | 24 | COZY_LIVE, COZY |
-| 188-vivid-look-lab.js | 34170-34220 | 6 | VIVID_LIVE, VIVID |
-| 188-filter-look-lab.js | 34221-34244 | 2 | FILTER_LIVE, FILTER |
-| 188-hudwood-look-lab.js | 34245-34296 | 7 | HUDWOOD_PLAYERS |
-| 188-guide2-look-lab.js | 34297-34439 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
-| 188-ringwood-look-lab.js | 34440-34506 | 7 | RINGWOOD_LIVE |
-| 188-langbtn.js | 34507-34526 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 34527-34556 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 34557-34568 | 0 |  |
-| 188-vip.js | 34569-34632 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
-| 188-perfhud.js | 34633-34653 | 2 | PERF |
-| 188-perf2.js | 34654-34748 | 8 | PERF2, TREELOD_LIVE |
-| 188-beta.js | 34749-34778 | 1 |  |
-| 188-jobquests.js | 34779-34942 | 19 | JOBQ_PLAYERS, JOBQ |
-| 188-questxp.js | 34943-34965 | 1 |  |
-| 188-feedback.js | 34966-34999 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 35000-35198 | 25 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35199-35275 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35276-35329 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35330-35342 | 2 | SHOT |
+| 188-vivid-look-lab.js | 34170-34223 | 6 | VIVID_LIVE, VIVID |
+| 188-filter-look-lab.js | 34224-34247 | 2 | FILTER_LIVE, FILTER |
+| 188-hudwood-look-lab.js | 34248-34299 | 7 | HUDWOOD_PLAYERS |
+| 188-guide2-look-lab.js | 34300-34442 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
+| 188-ringwood-look-lab.js | 34443-34509 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 34510-34529 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 34530-34559 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 34560-34571 | 0 |  |
+| 188-vip.js | 34572-34635 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
+| 188-perfhud.js | 34636-34656 | 2 | PERF |
+| 188-perf2.js | 34657-34751 | 8 | PERF2, TREELOD_LIVE |
+| 188-beta.js | 34752-34781 | 1 |  |
+| 188-jobquests.js | 34782-34945 | 19 | JOBQ_PLAYERS, JOBQ |
+| 188-questxp.js | 34946-34968 | 1 |  |
+| 188-feedback.js | 34969-35002 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 35003-35201 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35202-35278 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35279-35332 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35333-35345 | 2 | SHOT |
