@@ -950,6 +950,21 @@ function localSpawn(k,x,z,sp){
  foes.push(e);spawn(e,x,z);e.home=e.p.clone();
  return e
 }
+/* Spread spawn cells off the regular grid (Paul, 21 Dec 2026: monsters sat in rows along the walkable strip): each cell moves up to r units
+   to a random spot that is still walkable with open ground round it, so monsters stand in the grass, not only on the paths. */
+function scatter(cells,r){
+ const K=world.K,out=[];
+ for(const [x,z] of cells){
+  let best=[x,z];
+  for(let t=0;t<8;t++){
+   const a=Math.random()*6.283,d=1.5+Math.random()*r,nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d;
+   if(nx<K.x1+3||nx>K.x2-3||nz<K.z1+3||nz>K.z2-3)continue;
+   if(K.walk(nx,nz)&&K.walk(nx+1.2,nz)&&K.walk(nx-1.2,nz)&&K.walk(nx,nz+1.2)&&K.walk(nx,nz-1.2)){best=[nx,nz];break}
+  }
+  out.push(best)
+ }
+ return out
+}
 function populate(){
  if(world.journalOnly)return;
  if(trial){
@@ -975,6 +990,7 @@ function populate(){
  }else if(OUTBACK_ZONES[world.z]){
    const K=world.K,cx=(K.x1+K.x2)/2,list=OUTBACK_ZONES[world.z],cells=[];
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=cx-39;x<K.x2;x+=13)if(x>K.x1&&K.walk(x,z))cells.push([x,z]);
+   cells.splice(0,cells.length,...scatter(cells,5.5));
    if(BOSS_ZONES[world.z]){
      // the boss (and on bdig the elite) sit far from where Kip arrives; the rest are ordinary monsters
      cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
@@ -989,6 +1005,7 @@ function populate(){
    // Valley Bridge: Queen Weaver (Lv 26, HP 9100) waits at the far end, with ordinary monsters on the way
    const K=world.K,cells=[];
    for(let z=K.z1+4;z<K.z2;z+=6)for(let x=K.x1+4;x<K.x2;x+=6)if(K.walk(x,z))cells.push([x,z]);
+   cells.splice(0,cells.length,...scatter(cells,2.5));
    cells.sort((a,b)=>Math.hypot(b[0]-p.x,b[1]-p.z)-Math.hypot(a[0]-p.x,a[1]-p.z));
    const boss=cells.shift();if(boss)localSpawn(3,boss[0],boss[1]);
    // ordinary Fern monsters (levels from MAPLV.tgorge 18-26) on the cells nearest the arrival, one per 2 cells, max 8
@@ -997,6 +1014,7 @@ function populate(){
    // Mill Lake (Lv 1-5) and Jarrah Forest (Lv 12-18): a few ordinary Fern monsters on the way, no boss
    const K=world.K,cells=[];
    for(let z=K.z1+6;z<K.z2;z+=13)for(let x=K.x1+6;x<K.x2;x+=13)if(K.walk(x,z)&&Math.hypot(x-p.x,z-p.z)>10)cells.push([x,z]);
+   cells.splice(0,cells.length,...scatter(cells,5.5));
    cells.filter((_,i)=>i%2===0).slice(0,8).forEach(([x,z],i)=>localSpawn(i%3,x,z))
  }else{
    const K=world.K,cx=(K.x1+K.x2)/2;
