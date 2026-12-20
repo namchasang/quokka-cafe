@@ -14,11 +14,13 @@ const PERF2={p2:false,p3:false,p4:false,SR:.6,off4:new Set(),hid:new Set(),hidL:
 })();
 if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
  const B=new THREE.Box3(),V3=new THREE.Vector3();
- function kip(){V3.set(player.x,0,player.z);return V3;}  /* world x = player.x (checked against the group boxes in QA); the mesh can lag a frame or two behind a map change */
+ function kip(){V3.set(player.x,0,player.z);try{scene.updateMatrixWorld();scene.localToWorld(V3);}catch(e){}return V3;}  /* Kip in world space: on Rottnest the scene is mirrored (scale.x -1), so player.x is not world x (Paul, 20 Dec 2026: 'สะพานกระพริบอยู่ตลอด': the wharf was 'far' and hidden every frame) */  /* world x = player.x (checked against the group boxes in QA); the mesh can lag a frame or two behind a map change */
  function count(o){let n=0;o.traverse(()=>{n++});return n}
  /* world-space box of a top-level group, cached while its child count does not change */
  /* (Paul, 20 Dec 2026: 'ตัว kip มันกระพริบ'): a group that moves (characters, vehicles) is measured again, not taken from the cache */
  function box(o){let c=PERF2.seen.get(o);const px=o.position.x,pz=o.position.z;
+  /* a group parked out of the scene (part 188-speed) has no mirrored parent: its box would be wrong, keep the one measured in the scene */
+  if(c&&o.parent!==scene)return c;
   if(c&&c.k===o.children.length&&Math.abs(c.px-px)<.5&&Math.abs(c.pz-pz)<.5)return c;
   o.updateWorldMatrix(true,true);B.setFromObject(o);c={k:o.children.length,b:B.clone(),n:c&&c.k===o.children.length?c.n:count(o),px,pz};PERF2.seen.set(o,c);return c;}
  /* a group that holds Kip (his anime model, his bike or car) is never hidden */
@@ -40,7 +42,9 @@ if(PERF2.p2||PERF2.p3||PERF2.p4)(()=>{
   const p=kip();
   if(PERF2.p2){
    const keep=new Set();
-   scene.children.slice().forEach(o=>{
+   /* (Paul, 20 Dec 2026: 'สะพานกระพริบอยู่ตลอด') groups I hid may be parked out of the scene by part 188-speed: check them too, or they never come back */
+   const L=scene.children.slice();PERF2.hid.forEach(o=>{if(o.parent!==scene)L.push(o)});
+   L.forEach(o=>{
     if(o.isLight||o.isCamera||o===player.mesh||!o.children.length||o.__perf2Skip)return;
     if(!o.visible&&!PERF2.hid.has(o))return;               /* hidden by somebody else: not mine */
     const c=box(o);if(c.n<40||c.b.isEmpty())return;
@@ -88,7 +92,7 @@ const TREELOD_LIVE=true; /* live 20 Dec 2026 (Paul: 'ขึ้นเกมได
 (function(){let q=location.search+location.hash,on=false;try{on=TREELOD_LIVE&&!/[?&#]notreelod\b/.test(q);}catch(e){on=TREELOD_LIVE;}
  window.__TREELOD={on,set(v,a){this.on=!!v;if(window.TreeEngine&&TreeEngine.setLod)TreeEngine.setLod(!!v,a);}};
  /* distances follow the camera: the zoomed-out game camera stands 35-60 units from Kip, so trees within ~22 units of Kip keep every card */
- window.__TREELOD.tick=function(){if(!this.on)return;try{const pp=new THREE.Vector3(player.x,0,player.z),cw=new THREE.Vector3();camera.getWorldPosition(cw);const d=cw.distanceTo(pp);const gl=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),f=gl.startsWith('l')?.55:gl.startsWith('m')?.8:1;
+ window.__TREELOD.tick=function(){if(!this.on)return;try{const pp=new THREE.Vector3(player.x,0,player.z),cw=new THREE.Vector3();try{scene.localToWorld(pp);}catch(e){}camera.getWorldPosition(cw);const d=cw.distanceTo(pp);const gl=String((typeof GFX!=='undefined'&&GFX.level)||'').toLowerCase(),f=gl.startsWith('l')?.55:gl.startsWith('m')?.8:1;
  /* WO-8 item 4 (Paul, 20 Dec 2026): Low / Medium thin the crowns and the tree shadows sooner and harder (High as before) */
  this.set(true,{cam:cw,s0:d+22*f,s1:d+75*f,h0:d+16*f,h1:d+55*f,share:f<1?(f<.6?.72:.64):undefined,hshare:f<1?(f<.6?.85:.78):undefined});}catch(e){}};
  (function lp(){try{window.__TREELOD.tick()}catch(e){}setTimeout(lp,500)})();
