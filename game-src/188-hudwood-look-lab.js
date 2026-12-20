@@ -40,7 +40,7 @@ var HUDWOOD_PLAYERS=true;/* live 20 Dec 2026 (Paul) */
   function set(v){cur=v==='wood'?'wood':'cream';try{localStorage.setItem('qc-hudstyle',cur);}catch(e){}apply();}
   function canShow(){try{return HUDWOOD_PLAYERS||(typeof isGM==='function'&&isGM())||/[?&]hudwood\b/.test(location.search)||cur==='wood';}catch(e){return false;}}
   (function addBtn(n){const u=document.getElementById('tiltBtn')||(n>8?document.getElementById('unstuckBtn'):null);if(!u)return setTimeout(()=>addBtn((n||0)+1),500);
-    const b=document.createElement('button');b.className='panel hudBtn more';b.id='hudStyleBtn';b.type='button';b.innerHTML='<span>HUD style</span><b></b>';
+    const b=document.createElement('button');b.className='panel hudBtn more';b.id='hudStyleBtn';b.type='button';b.innerHTML='<span>HUD style</span> <b></b>';
     b.onclick=e=>{e.stopPropagation();set(cur==='wood'?'cream':'wood');try{toast(cur==='wood'?'🌿 HUD: Forest wood':'HUD: Cream',1.6);}catch(x){}};
     u.parentNode.insertBefore(b,u.nextSibling);apply();
     setInterval(()=>{b.hidden=!canShow();},1500);b.hidden=!canShow();})();

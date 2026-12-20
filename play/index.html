@@ -15787,14 +15787,14 @@ const ISLAND_STORE=[];
   const GROUPS=[['play','🗺️ Play',['questBtn2','guideBtn','calBtn','wishBtn','jobsBtn','diveBtn','levelBtn','builderBtn']],['bag','🎒 Bag & album',['albumBtn']],['cafe','☕ Café & shop',['cafeBtn','passBtn','acctBtn']],
     ['friends','🏝️ Friends',['visitBtn']],['music','🎵 Music',['radioBtn']],['set','⚙️ Settings',['saveBtn','unstuckBtn','gmBtn']]];
   const css=document.createElement('style');css.textContent=`#menuSheet{position:fixed;right:10px;top:64px;z-index:58;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;padding:10px 10px 6px;border-radius:14px;background:rgba(22,30,48,.96);border:2px solid #e8c37a;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none}
-#menuSheet.on{display:block}#menuSheet h4{margin:6px 2px 5px;font:800 12px "M PLUS Rounded 1c",system-ui,sans-serif;color:#ffd78a;letter-spacing:.04em}
+#menuSheet.on{display:block}/* Paul, 20 Dec 2026: no Calendar, Friends or Music in the sheet (buttons kept hidden so other code can still press them) */#menuSheet section[data-k=friends],#menuSheet section[data-k=music],#menuSheet #calBtn{display:none!important}#menuSheet h4{margin:6px 2px 5px;font:800 12px "M PLUS Rounded 1c",system-ui,sans-serif;color:#ffd78a;letter-spacing:.04em}
 #menuSheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}#menuSheet .grid:empty,#menuSheet section:has(.grid:empty){display:none}
 #menuSheet .hudBtn{display:block!important;width:100%;margin:0;font-size:12px;padding:9px 6px;min-height:0;line-height:1.15;white-space:normal}#menuSheet .hudBtn[hidden]{display:none!important}
 /* save slots: solid boxes so the text reads over the live island (Paul, 15 Nov 2026) */
 #slotsOv .wi{background:rgba(20,28,46,.95);border:2px solid rgba(232,195,122,.75);border-radius:10px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#slotsOv .wi .n{color:#ffe6a8;font-size:16px}#slotsOv .wi .d{color:#d8deea;font-size:13px}#slotsOv .wi.empty .n{color:#f5ecd8}#slotsOv #slAdd{background:rgba(20,28,46,.95);color:#ffe6a8;border:2px dashed rgba(232,195,122,.85);border-radius:10px;padding:11px;font-weight:800}
 #slotsOv h1,#slotsOv h2,#slotsOv .eyebrow,#slotsOv #slEyebrow,#slotsOv #slTitle{text-shadow:0 2px 0 rgba(10,16,32,.85),0 0 10px rgba(10,16,32,.7)}#slotsOv details,#slotsOv summary{background:rgba(20,28,46,.92);border-radius:10px;padding:6px 10px}`;document.head.appendChild(css);
   const sh=document.createElement('div');sh.id='menuSheet';sh.setAttribute('role','menu');const G={};
-  GROUPS.forEach(([k,t])=>{const s=document.createElement('section');s.innerHTML='<h4>'+t+'</h4><div class="grid"></div>';sh.appendChild(s);G[k]=s.querySelector('.grid');});document.body.appendChild(sh);
+  GROUPS.forEach(([k,t])=>{const s=document.createElement('section');s.dataset.k=k;s.innerHTML='<h4>'+t+'</h4><div class="grid"></div>';sh.appendChild(s);G[k]=s.querySelector('.grid');});document.body.appendChild(sh);
   const where={};GROUPS.forEach(([k,,ids])=>ids.forEach(i=>where[i]=k));
   const place=b=>{if(!b||b.__mg||b.id==='menuBtn'||b.id==='pauseBtn'||b.id==='bagBtn'||b.id==='questBtn')return;if(!b.classList.contains('more'))return;b.__mg=1;let k=where[b.id];
     if(!k){const t=(b.textContent||'').toLowerCase();k=/graphic|builder|gm|lab|setting|save|stuck/.test(t)?'set':/radio|music|station/.test(t)?'music':/album|postcard|museum/.test(t)?'bag':/quest|guide|calendar|wish|map/.test(t)?'play':/café|cafe|shop|pass/.test(t)?'cafe':/code|friend|visit/.test(t)?'friends':'set';}
@@ -34089,13 +34089,18 @@ const VIVID=(function(){const q=location.search+location.hash;
   V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=!!V.ZONES[z];V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
     if(inZ&&z!==lastZ){lastZ=z;sweep();setTimeout(sweep,2500);}if(!inZ)lastZ=null;};
   try{setInterval(()=>V.tick(.5),500);}catch(e){}
-  /* Settings: 'Vivid colours' slider 0-150% (0 = off), next to Background blur / Outline, saved qc-vivid-k (Paul, 20 Dec 2026) */
+  /* Settings: 'Vivid colours' in 5 levels 1-5 (Paul, 20 Dec 2026: 'แบ่งเป็น 5 level แทน %'; was a 0-150% slider). Level 3 = 100% (the old default).
+     Saved as qc-vivid-k like before; an old % value picks the nearest level. */
+  V.LV=[.3,.6,1,1.25,1.5];V.level=()=>{let b=0;V.LV.forEach((x,i)=>{if(Math.abs(x-V.k)<Math.abs(V.LV[b]-V.k))b=i;});return b+1;};
+  V.setLevel=n=>{n=Math.max(1,Math.min(5,n|0));V.k=V.LV[n-1];try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}try{applyTime();}catch(e){}};
   (function add(n){const a=document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('vivRow'))return;
-    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px';
-    r.innerHTML='<span style="flex:none">Vivid colours</span><input id="vivSl" type="range" min="0" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="vivVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
-    const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
-    sl.addEventListener('input',()=>{V.k=sl.value/100;try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}shw();try{applyTime();}catch(e){}});})(0);
+    const st=document.createElement('style');st.textContent='#menuSheet #vivRow{display:flex!important}#vivRow .vl{flex:1;display:flex;gap:5px}#vivRow .vl button{flex:1;min-width:0;padding:6px 0;border-radius:9px;border:2px solid #e0b98a;background:#fffaf0;color:#6b4423;font:800 13px inherit;cursor:pointer}#vivRow .vl button.sel{background:#e8893a;border-color:#c96f24;color:#fff}';document.head.appendChild(st);
+    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px;grid-column:1/-1';
+    r.innerHTML='<span style="flex:none">Vivid colours</span><div class="vl"></div>';const box=r.querySelector('.vl');
+    const shw=()=>{const L=V.level();box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i+1===L));};
+    for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.onclick=ev=>{ev.stopPropagation();V.setLevel(i);shw();};box.appendChild(b);}
+    shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
+    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);})(0);
   return V;})();
 window.__VIVID=VIVID;
 /* ===== Whole-picture filter sliders (Paul, 20 Dec 2026: 'ทำตัวปรับอื่น เช่น ความอิ่มสี/คอนทราสต์ของทั้งภาพ'; 'ขอ look lab ดู') =====
@@ -34109,9 +34114,10 @@ const FILTER=(function(){const q=location.search+location.hash;
   let lab=false;try{lab=localStorage.getItem('qc-filter')==='1';}catch(e){}
   const F={lab,on:FILTER_LIVE||lab,sat:1,con:1};if(!F.on)return F;
   const rd=(k)=>{try{const v=parseFloat(localStorage.getItem(k));return v>=.5&&v<=1.5?v:1;}catch(e){return 1;}};
-  F.sat=rd('qc-sat');F.con=rd('qc-con');
+  /* Paul, 20 Dec 2026: Settings keeps only Vivid colours; Saturation/Contrast show and apply only in the ?filter lab */
+  if(lab){F.sat=rd('qc-sat');F.con=rd('qc-con');}
   F.apply=()=>{try{post.uniforms.satK.value=F.sat;post.uniforms.conK.value=F.con;}catch(e){}};F.apply();
-  (function add(n){const a=document.getElementById('vivRow')||document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('fltRow'))return;
+  if(lab)(function add(n){const a=document.getElementById('vivRow')||document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('fltRow'))return;
     const mk=(id,label,key,get,set)=>{const r=document.createElement('div');r.className='panel hudBtn more';r.id=id;r.style.cssText='display:flex;align-items:center;gap:10px';
       r.innerHTML='<span style="flex:none">'+label+'</span><input type="range" min="50" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
       const sl=r.querySelector('input'),vl=r.querySelector('b');sl.value=Math.round(get()*100);const shw=()=>{vl.textContent=sl.value+'%';};shw();
@@ -34163,7 +34169,7 @@ var HUDWOOD_PLAYERS=true;/* live 20 Dec 2026 (Paul) */
   function set(v){cur=v==='wood'?'wood':'cream';try{localStorage.setItem('qc-hudstyle',cur);}catch(e){}apply();}
   function canShow(){try{return HUDWOOD_PLAYERS||(typeof isGM==='function'&&isGM())||/[?&]hudwood\b/.test(location.search)||cur==='wood';}catch(e){return false;}}
   (function addBtn(n){const u=document.getElementById('tiltBtn')||(n>8?document.getElementById('unstuckBtn'):null);if(!u)return setTimeout(()=>addBtn((n||0)+1),500);
-    const b=document.createElement('button');b.className='panel hudBtn more';b.id='hudStyleBtn';b.type='button';b.innerHTML='<span>HUD style</span><b></b>';
+    const b=document.createElement('button');b.className='panel hudBtn more';b.id='hudStyleBtn';b.type='button';b.innerHTML='<span>HUD style</span> <b></b>';
     b.onclick=e=>{e.stopPropagation();set(cur==='wood'?'cream':'wood');try{toast(cur==='wood'?'🌿 HUD: Forest wood':'HUD: Cream',1.6);}catch(x){}};
     u.parentNode.insertBefore(b,u.nextSibling);apply();
     setInterval(()=>{b.hidden=!canShow();},1500);b.hidden=!canShow();})();
@@ -34213,6 +34219,15 @@ const TABS=[
  {t:'Daily gift',p:['A calendar of 28 gifts opens once a day: coins, wood, café stock, bricks and decor pieces. A month\u2019s last day brings a special gift. Missing a day never resets the calendar.'],where:'Café HQ \u2192 Daily gift'},
  {t:'Mail and friends',p:['Check the mailbox beside the café: letters from Mum, friends and new places. Press Friend (F) near a character to chat daily and give one gift a day. Hearts open friendship events.']}
 ]},
+{id:'adv',ic:'⚔️',n:'Adventure',tag:SOON,pic:'art/scenes/brick-town.webp',pages:[
+ {t:'Adventure and battle',tag:SOON,p:['Real-time action in the wild lands around the towns. Walk up to a monster, use your skills and keep an eye on health and stamina. Win fights to earn XP, coins, drops and monster cards.','Battle opens for every player soon.'],ul:['Skills 1 to 4 on the keys 1-4 or the skill buttons','Hotbar keys 5 6 7 8 9 0 hold Health and Stamina Tonics','Auto Attack walks to the next monster and fights for you']},
+ {t:'Jobs',tag:SOON,p:['Your job decides how you fight. Job quests unlock the others.'],rows:()=>[['Brewmaster','Café-style support fighter and healer. The first job'],['Guardian','Acorn Shield, quest from Mudge at Brick Outpost, Lv 8'],['Ranger','Boomerang Season, quest from Quill in Jarrah Forest, Lv 15'],['Tide Mage','Songs of the Shell, quest from Coral at Mill Lake, Lv 22']]},
+ {t:'Where to fight',tag:SOON,p:['Each map has its own monsters and level range. Levels go up to 50 and each map stays within a few levels of the one before.'],ul:['Fern Falls and Valley Bridge: Capy Mushroom, Leaf Boar, Honeybee and the boss Queen Weaver','Salt Lake, Wildflower Plains, Brick Outpost and Old Diggings: Sand-Scuttler, Scrub-Emu, Bush-Wombat and the elite Ironbark Goanna-Brute','Old Diggings also hides the boss Goliath Red-Ridge Megalania'],where:'Battle Journal \u2192 Monsters tab \u2192 Take me there'},
+ {t:'Monsters, elites and bosses',tag:SOON,p:['Normal monsters come in groups. Elites hit harder and drop more. Bosses stand alone and have a level gate.','Some monsters dodge now and then: Sand-Scuttler, Scrub-Emu and the Goanna-Brute. A dodged hit does no damage, so keep attacking.','Numbers pop up over each hit: big gold ones are crits, green is healing, small pink is damage you take.']},
+ {t:'Cards',tag:SOON,p:['Monsters can drop a card when they fall. A centred box tells you when you get one. Cards live in the Cards tab of the Battle Journal.','Extra copies level a card up by themselves. After level 5 a copy turns into Card Dust.','Put up to three cards in your deck. Slots 4, 5 and 6 open at battle levels 15, 30 and 45. Deck cards give small bonuses such as attack, max health, stamina regen, heal power, move speed, skill cooldown, less damage taken and cheaper skills. Every different card you own adds a little attack and health too.']},
+ {t:'The adventurers\u2019 pub',tag:SOON,p:['Fern Falls pub is the safe base: the adventure board, Mara at the bar and rooms upstairs where you rest to refill health and stamina. If Kip is knocked out he wakes in a guest bed with nothing lost.','Kip\u2019s Home also stands in Fern Falls, by the pool, with a bed, kitchen and your decor.']},
+ {t:'Battle Journal',tag:SOON,p:['The Battle Journal is a book with tabs for your gear, items, monsters and cards. Equipment has a Job outfit switch: on shows the job\u2019s battle outfit, off shows the outfit you chose in Outfit.','The Monsters tab lists every monster with a picture, level, health, drops, moves and the maps where it lives. It opens on monsters near your own level. Take me there walks you to the right map.'],where:'Book menu \u2192 Quests, or the Journal button in Fern Falls'}
+]},
 {id:'home',ic:'🏡',n:'Home & Farm',pic:'art/scenes/quokka-shed-path.webp',pages:[
  {t:'Island Builder',p:['Build your own Rottnest: roads, paths, houses, shops, trees and decorations. Open it from Settings \u2192 Play \u2192 Island Builder.','Houses and shops need wood. Once you have met Foreman Ruby in Brick Town they need bricks too. Tapping the café or the jetty in the builder shows an Upgrade button.'],where:'Settings \u2192 Play'},
  {t:'Wood and bricks',p:['Chop wood at any tree in the camp (2 wood, each tree once a day). Ask Marlo what wood builds.','In Brick Town, make bricks at the kilns with three taps in time. Big Mick\u2019s clay haul and the hardware pallets bring bricks too.']},
@@ -34234,15 +34249,6 @@ const TABS=[
  {t:'Outfit',p:['Outfit in the book menu dresses Kip: whole outfit sets, tops, bottoms, shoes, hats and accessories. Coin items can be bought; gem items you can try on. What you wear is saved with the game.']},
  {t:'Your own car',p:['Pick \u201CDrive this one\u201D on a car you own, and V (or the Ride button) gives you that car on every map except Rottnest Island, the farm, the shed and the stations. On Rottnest Kip keeps his bike.']},
  {t:'Support the developer',p:['If you enjoy the game, the Tip the developer button in the Deco Shop panel and the Supporter Pack help a lot. Thank you.']}
-]},
-{id:'adv',ic:'⚔️',n:'Adventure',tag:SOON,pic:'art/scenes/brick-town.webp',pages:[
- {t:'Adventure and battle',tag:SOON,p:['Real-time action in the wild lands around the towns. Walk up to a monster, use your skills and keep an eye on health and stamina. Win fights to earn XP, coins, drops and monster cards.','Battle opens for every player soon.'],ul:['Skills 1 to 4 on the keys 1-4 or the skill buttons','Hotbar keys 5 6 7 8 9 0 hold Health and Stamina Tonics','Auto Attack walks to the next monster and fights for you']},
- {t:'Jobs',tag:SOON,p:['Your job decides how you fight. Job quests unlock the others.'],rows:()=>[['Brewmaster','Café-style support fighter and healer. The first job'],['Guardian','Acorn Shield, quest from Mudge at Brick Outpost, Lv 8'],['Ranger','Boomerang Season, quest from Quill in Jarrah Forest, Lv 15'],['Tide Mage','Songs of the Shell, quest from Coral at Mill Lake, Lv 22']]},
- {t:'Where to fight',tag:SOON,p:['Each map has its own monsters and level range. Levels go up to 50 and each map stays within a few levels of the one before.'],ul:['Fern Falls and Valley Bridge: Capy Mushroom, Leaf Boar, Honeybee and the boss Queen Weaver','Salt Lake, Wildflower Plains, Brick Outpost and Old Diggings: Sand-Scuttler, Scrub-Emu, Bush-Wombat and the elite Ironbark Goanna-Brute','Old Diggings also hides the boss Goliath Red-Ridge Megalania'],where:'Battle Journal \u2192 Monsters tab \u2192 Take me there'},
- {t:'Monsters, elites and bosses',tag:SOON,p:['Normal monsters come in groups. Elites hit harder and drop more. Bosses stand alone and have a level gate.','Some monsters dodge now and then: Sand-Scuttler, Scrub-Emu and the Goanna-Brute. A dodged hit does no damage, so keep attacking.','Numbers pop up over each hit: big gold ones are crits, green is healing, small pink is damage you take.']},
- {t:'Cards',tag:SOON,p:['Monsters can drop a card when they fall. A centred box tells you when you get one. Cards live in the Cards tab of the Battle Journal.','Extra copies level a card up by themselves. After level 5 a copy turns into Card Dust.','Put up to three cards in your deck. Slots 4, 5 and 6 open at battle levels 15, 30 and 45. Deck cards give small bonuses such as attack, max health, stamina regen, heal power, move speed, skill cooldown, less damage taken and cheaper skills. Every different card you own adds a little attack and health too.']},
- {t:'The adventurers\u2019 pub',tag:SOON,p:['Fern Falls pub is the safe base: the adventure board, Mara at the bar and rooms upstairs where you rest to refill health and stamina. If Kip is knocked out he wakes in a guest bed with nothing lost.','Kip\u2019s Home also stands in Fern Falls, by the pool, with a bed, kitchen and your decor.']},
- {t:'Battle Journal',tag:SOON,p:['The Battle Journal is a book with tabs for your gear, items, monsters and cards. Equipment has a Job outfit switch: on shows the job\u2019s battle outfit, off shows the outfit you chose in Outfit.','The Monsters tab lists every monster with a picture, level, health, drops, moves and the maps where it lives. It opens on monsters near your own level. Take me there walks you to the right map.'],where:'Book menu \u2192 Quests, or the Journal button in Fern Falls'}
 ]},
 {id:'help',ic:'❓',n:'Help',pic:'home-art.webp',pages:[
  {t:'Settings',p:['Settings (book menu) holds Graphics Low, Medium or High, Camera tilt, Outline strength, Language, the Radio and your Account. Phones start on Medium. The game speaks English, Thai, Chinese, Japanese and Korean, with more on the way.']},

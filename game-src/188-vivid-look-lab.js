@@ -35,12 +35,17 @@ const VIVID=(function(){const q=location.search+location.hash;
   V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=!!V.ZONES[z];V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
     if(inZ&&z!==lastZ){lastZ=z;sweep();setTimeout(sweep,2500);}if(!inZ)lastZ=null;};
   try{setInterval(()=>V.tick(.5),500);}catch(e){}
-  /* Settings: 'Vivid colours' slider 0-150% (0 = off), next to Background blur / Outline, saved qc-vivid-k (Paul, 20 Dec 2026) */
+  /* Settings: 'Vivid colours' in 5 levels 1-5 (Paul, 20 Dec 2026: 'แบ่งเป็น 5 level แทน %'; was a 0-150% slider). Level 3 = 100% (the old default).
+     Saved as qc-vivid-k like before; an old % value picks the nearest level. */
+  V.LV=[.3,.6,1,1.25,1.5];V.level=()=>{let b=0;V.LV.forEach((x,i)=>{if(Math.abs(x-V.k)<Math.abs(V.LV[b]-V.k))b=i;});return b+1;};
+  V.setLevel=n=>{n=Math.max(1,Math.min(5,n|0));V.k=V.LV[n-1];try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}try{applyTime();}catch(e){}};
   (function add(n){const a=document.getElementById('olRow')||document.getElementById('dofRow')||document.getElementById('tiltBtn');if(!a)return n<40?setTimeout(()=>add(n+1),500):0;if(document.getElementById('vivRow'))return;
-    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px';
-    r.innerHTML='<span style="flex:none">Vivid colours</span><input id="vivSl" type="range" min="0" max="150" step="5" style="flex:1;min-width:0;accent-color:#e8893a"><b id="vivVal" style="flex:none;min-width:38px;text-align:right;font-weight:600"></b>';
-    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);const sl=r.querySelector('#vivSl'),vl=r.querySelector('#vivVal');sl.value=Math.round(V.k*100);
-    const shw=()=>{vl.textContent=sl.value==0?'Off':sl.value+'%';};shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
-    sl.addEventListener('input',()=>{V.k=sl.value/100;try{localStorage.setItem('qc-vivid-k',String(V.k));}catch(e){}shw();try{applyTime();}catch(e){}});})(0);
+    const st=document.createElement('style');st.textContent='#menuSheet #vivRow{display:flex!important}#vivRow .vl{flex:1;display:flex;gap:5px}#vivRow .vl button{flex:1;min-width:0;padding:6px 0;border-radius:9px;border:2px solid #e0b98a;background:#fffaf0;color:#6b4423;font:800 13px inherit;cursor:pointer}#vivRow .vl button.sel{background:#e8893a;border-color:#c96f24;color:#fff}';document.head.appendChild(st);
+    const r=document.createElement('div');r.className='panel hudBtn more';r.id='vivRow';r.style.cssText='display:flex;align-items:center;gap:10px;grid-column:1/-1';
+    r.innerHTML='<span style="flex:none">Vivid colours</span><div class="vl"></div>';const box=r.querySelector('.vl');
+    const shw=()=>{const L=V.level();box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i+1===L));};
+    for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.onclick=ev=>{ev.stopPropagation();V.setLevel(i);shw();};box.appendChild(b);}
+    shw();['click','pointerdown','touchstart'].forEach(e=>r.addEventListener(e,ev=>ev.stopPropagation()));
+    const h=document.getElementById('picHead')||document.createElement('div');if(!h.id){h.id='picHead';h.style.cssText='grid-column:1/-1;font-weight:700;opacity:.8;padding:6px 4px 0;letter-spacing:.04em';h.textContent='Picture';a.parentNode.insertBefore(h,a.nextSibling);}h.parentNode.insertBefore(r,h.nextSibling);})(0);
   return V;})();
 window.__VIVID=VIVID;

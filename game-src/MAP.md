@@ -319,18 +319,18 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-fishsign.js | 33769-33790 | 2 | FISHSIGN_LIVE, FISHSIGN |
 | 188-quadcreek.js | 33791-33851 | 7 | QUADCREEK_LIVE |
 | 188-cozy-look-lab.js | 33852-34028 | 24 | COZY_LIVE, COZY |
-| 188-vivid-look-lab.js | 34029-34074 | 5 | VIVID_LIVE, VIVID |
-| 188-filter-look-lab.js | 34075-34097 | 2 | FILTER_LIVE, FILTER |
-| 188-hudwood-look-lab.js | 34098-34147 | 6 | HUDWOOD_PLAYERS |
-| 188-guide2-look-lab.js | 34148-34290 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
-| 188-ringwood-look-lab.js | 34291-34357 | 7 | RINGWOOD_LIVE |
-| 188-langbtn.js | 34358-34377 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 34378-34407 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 34408-34419 | 0 |  |
-| 188-vip.js | 34420-34459 | 4 | VIP_LIVE, VIP_LINK, VIP |
-| 188-perfhud.js | 34460-34480 | 2 | PERF |
-| 188-perf2.js | 34481-34568 | 7 | PERF2, TREELOD_LIVE |
-| 188-jobquests.js | 34569-34712 | 17 | JOBQ_PLAYERS, JOBQ |
-| 188-cards.js | 34713-34789 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 34790-34843 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34844-34856 | 2 | SHOT |
+| 188-vivid-look-lab.js | 34029-34079 | 6 | VIVID_LIVE, VIVID |
+| 188-filter-look-lab.js | 34080-34103 | 2 | FILTER_LIVE, FILTER |
+| 188-hudwood-look-lab.js | 34104-34153 | 6 | HUDWOOD_PLAYERS |
+| 188-guide2-look-lab.js | 34154-34296 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
+| 188-ringwood-look-lab.js | 34297-34363 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 34364-34383 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 34384-34413 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 34414-34425 | 0 |  |
+| 188-vip.js | 34426-34465 | 4 | VIP_LIVE, VIP_LINK, VIP |
+| 188-perfhud.js | 34466-34486 | 2 | PERF |
+| 188-perf2.js | 34487-34574 | 7 | PERF2, TREELOD_LIVE |
+| 188-jobquests.js | 34575-34718 | 17 | JOBQ_PLAYERS, JOBQ |
+| 188-cards.js | 34719-34795 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 34796-34849 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 34850-34862 | 2 | SHOT |
