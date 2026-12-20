@@ -20258,7 +20258,7 @@ window.GARDEN_ENGINE={create,KINDS,PROPS,register:(k,d)=>{KINDS[k]=Object.assign
 // parts (contact shadow at the foot, under the porch roof, in corners). The look colours from QSHED.look() still tint everything. No toon bands, no ink.
 // This part wraps GARDEN_ENGINE.create so every engine made afterwards (Kip's Home by the cafe, the Quokka Shed at the farm, Fern Falls) builds
 // its shed with `real` while SHEDREAL_LIVE or ?shedreal is on. `?noshedreal` clears the remembered device flag. window.__SHEDREAL
-const SHEDREAL_LIVE=false;
+const SHEDREAL_LIVE=true;
 (function(){
   try{const q=location.search;if(/[?&]noshedreal\b/.test(q))localStorage.removeItem('qc-shedreal');else if(/[?&]shedreal\b/.test(q))localStorage.setItem('qc-shedreal','1');}catch(e){}
   const SR=window.__SHEDREAL={built:0,on:()=>{if(/[?&]noshedreal\b/.test(location.search))return false;let d=false;try{d=localStorage.getItem('qc-shedreal')==='1'}catch(e){}return SHEDREAL_LIVE||d;}};
