@@ -34180,7 +34180,9 @@ var VIVID_LIVE=true;
 const VIVID=(function(){const q=location.search+location.hash;
   try{if(/[?&#]novivid\b/.test(q))localStorage.removeItem('qc-vivid');else if(/[?&#]vivid\b/.test(q))localStorage.setItem('qc-vivid','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-vivid')==='1';}catch(e){}
-  const V={lab,on:VIVID_LIVE||lab,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
+  /* Look Lab ?vividall (Paul, 20 Dec 2026: 'vivid color ใช้ตามเดิม ทำ look lab ให้ผมดูก่อน'): the same look on every map, Rottnest included; remembered as qc-vividall until ?novividall */
+  let all=false;try{if(/[?&#]novividall\b/.test(q))localStorage.removeItem('qc-vividall');else if(/[?&#]vividall\b/.test(q))localStorage.setItem('qc-vividall','1');all=localStorage.getItem('qc-vividall')==='1';}catch(e){}
+  const V={lab,all,on:VIVID_LIVE||lab||all,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
   V.uni={value:0};V.k=1;try{const q=parseFloat(localStorage.getItem('qc-vivid-k'));if(q>=0&&q<=1.5)V.k=q;}catch(e){}if(!V.on)return V;
   const seen=new WeakSet();
   function patch(m){if(seen.has(m))return;seen.add(m);const prev=m.onBeforeCompile;
@@ -34191,6 +34193,7 @@ const VIVID=(function(){const q=location.search+location.hash;
          diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*1.05,sa,gr),uViv);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         {float g2=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);totalEmissiveRadiance+=diffuseColor.rgb*${V.self.toFixed(2)}*g2*uViv;}`);};
     const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|viv';};m.needsUpdate=true;V.patched++;}
+  V.inZ=z=>!!(z&&(V.ZONES[z]||V.all));
   const zn=()=>{let z=null;try{z=zoneOf(player.x);}catch(e){}return z;};V.zn=zn;
   let lastZ=null,acc=0;
   function sweep(){scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshLambertMaterial)patch(m);});});}
@@ -34198,10 +34201,10 @@ const VIVID=(function(){const q=location.search+location.hash;
   /* light + haze after the game's own time-of-day pass */
   const SKY=new THREE.Color(0xc1e0fa),GND=new THREE.Color(0xefab86),SUN=new THREE.Color(0xffe9bd),HAZE=new THREE.Color('#b3d8cb');
   {const _at=applyTime;applyTime=function(){_at.apply(this,arguments);try{
-    if(!V.ZONES[zn()])return;const h=S.time/60,d=Math.max(0,Math.min(1,(h-6.5)/1.5))*Math.max(0,Math.min(1,(19-h)/1.5));if(d<=0)return;
+    if(!V.inZ(zn()))return;const h=S.time/60,d=Math.max(0,Math.min(1,(h-6.5)/1.5))*Math.max(0,Math.min(1,(19-h)/1.5));if(d<=0)return;
     if(V.hold)return;const k=V.lit*d*V.k;hemi.color.lerp(SKY,k);hemi.groundColor.lerp(GND,k);hemi.intensity*=1+.2*k;sun.color.lerp(SUN,k);
     if(scene.fog)scene.fog.color.lerp(HAZE,V.haze*d);}catch(e){}};}
-  V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=!!V.ZONES[z];V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
+  V.tick=function(dt){acc+=dt;if(acc<.5)return;acc=0;const z=zn(),inZ=V.inZ(z);V.uni.value=(inZ&&!V.hold)?(V.uni.value+(V.k-V.uni.value)*.5):0;
     if(inZ&&z!==lastZ){lastZ=z;sweep();setTimeout(sweep,2500);}if(!inZ)lastZ=null;};
   try{setInterval(()=>V.tick(.5),500);}catch(e){}
   /* Settings: 'Vivid colours' in 5 levels 1-5 (Paul, 20 Dec 2026: 'แบ่งเป็น 5 level แทน %'; was a 0-150% slider). Level 3 = 100% (the old default).
