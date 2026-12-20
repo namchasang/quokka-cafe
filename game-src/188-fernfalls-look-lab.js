@@ -82,7 +82,7 @@ FERN.authorize=async function(user,gm){
       const m=new THREE.Mesh(g,SWm.clone?SWm:SWm);m.material=SWm;m.material.side=THREE.DoubleSide;m.renderOrder=2;m.__pxSkip=1;R.add(m);C.BROOKM=m;}
     /* mossy boulders: brook banks, round the pool, the cliff foot */
     {const spots=[];const n=[40,70,100][q];for(let i=0;i<P.length;i+=3){const p=P[i],a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;
-        for(const k of[-1,1])if(r()<.7){const d=1.25+r()*.9;spots.push([p[0]+nx*d*k,p[1]+nz*d*k,.35+r()*.45]);}}
+        for(const k of[-1,1])if(r()<.7){const d=1.25+r()*.9,ss=.35+r()*.45;void d,ss;/* brook-bank boulders removed (Paul, 20 Dec 2026); r() kept so the rest stay put */}}
       for(let i=0;i<n*.4;i++){const a=r()*6.3;spots.push([POOL.x+Math.cos(a)*POOL.rx*(1.08+r()*.25),POOL.z+Math.sin(a)*POOL.rz*(1.08+r()*.25),.5+r()*.8]);}
       for(let i=0;i<n*.4;i++){const x=-46+r()*92;spots.push([x,zc(x)+1.2+r()*2.4,.5+r()*1]);}
       const ok=spots.filter(([x,z])=>!PATHS.some(Pp=>segD(x,z,Pp)<1.3)&&!(Math.abs(x-PUB.x)<9&&z>-8&&z<11)&&Math.hypot(x-ARR[0],z-ARR[1])>3&&Math.abs(z-BRIDGE.z)>2.2&&Math.hypot(x-HOME[0],z-HOME[1])>4.5);
