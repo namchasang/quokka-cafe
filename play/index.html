@@ -34885,6 +34885,25 @@ if(JOBQ.on)(()=>{try{
     try{const P=bwNext(q.zone);if(P)return P;}catch(e){}
     try{const r=window.__TIMBER&&__TIMBER.routeTo&&__TIMBER.routeTo(q.zone);if(r)return r;}catch(e){}return null;};
   const _sq=sqQuests;sqQuests=function(){return _sq().filter(r=>{const id=String(r.id).replace(/^sq_/,'');return !QS[id]||ok();}).map(r=>{const id=String(r.id).replace(/^sq_/,'');if(QS[id])r.giver=QS[id].giver+' \u00B7 '+MAPN[QS[id].zone];return r;});};
+  /* one main-quest entry for the three job quests (Paul, 20 Dec 2026: 'เควสปลดอาชีพใส่เพิ่มใน main quest ด้วย ... แยกออกมาเป็น main quest อีกอัน'):
+     'story_jobs' lists Guardian Lv 8, Ranger Lv 15, Tide Mage Lv 22 with the current step of the one in hand; Take me there follows that quest.
+     The three side-quest rows are hidden from the Side list so each job quest shows once. */
+  const JORD=['adv_guardian','adv_ranger','adv_tide'];
+  const jDone=qid=>!!A().jobs[QS[qid].job];
+  const jNext=()=>JORD.find(q=>!jDone(q))||null;
+  JOBQ.next=jNext;
+  const _QS=QUESTS;QUESTS=function(){const L=_QS.apply(this,arguments);if(!ok())return L;
+    try{const steps=[];const nx=jNext(),lv=kLv();
+      JORD.forEach(qid=>{const q=QS[qid];steps.push(['Lv '+q.lv+' · '+q.jobName+': '+q.title+' · '+q.giver+', '+MAPN[q.zone],jDone(qid)]);
+        if(qid===nx){const i=step(qid),s=q.steps[i];if(i===0&&lv<q.lv)steps.push(['   ↳ Reach Lv '+q.lv+' first (now Lv '+lv+')',false]);else if(s)steps.push(['   ↳ '+s.l,false]);}});
+      const head=nx?QS[nx].jobName+' (Lv '+QS[nx].lv+')':'all three jobs unlocked';
+      L.push({id:'story_jobs',title:'⚔️ Adventurer jobs · '+head,giver:'Guild board · Adventurer Pub',
+        desc:'Three guild members teach Kip a new fighting job: Guardian at Lv 8 (Mudge, Brick Outpost), Ranger at Lv 15 (Quill, Jarrah Forest), Tide Mage at Lv 22 (Coral, Mill Lake). Your level now: Lv '+lv+'.',steps});
+    }catch(e){}return L;};
+  const _tt2=trackTarget;trackTarget=function(id){if(id!=='story_jobs')return _tt2.apply(this,arguments);if(!ok())return null;
+    const nx=jNext();if(!nx)return null;try{return sqTarget(nx);}catch(e){return null;}};
+  const _sq2=sqQuests;sqQuests=function(){return _sq2().filter(r=>!QS[String(r.id).replace(/^sq_/,'')]);};
+  setInterval(()=>{try{if(S&&/^sq_adv_(guardian|ranger|tide)$/.test(S.track||''))S.track='story_jobs';}catch(e){}},2000);
   /* the three maps open to anyone doing these quests (Paul, 20 Dec 2026) */
   setInterval(()=>{try{if(ok()&&EDGES.open&&!(S.edgeOpen&&S.edgeOpen.outpost))EDGES.open('outpost');}catch(e){}},3000);
   /* QA */

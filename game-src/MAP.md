@@ -330,10 +330,10 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-vip.js | 34568-34631 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
 | 188-perfhud.js | 34632-34652 | 2 | PERF |
 | 188-perf2.js | 34653-34747 | 8 | PERF2, TREELOD_LIVE |
-| 188-jobquests.js | 34748-34892 | 17 | JOBQ_PLAYERS, JOBQ |
-| 188-questxp.js | 34893-34915 | 1 |  |
-| 188-feedback.js | 34916-34949 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 34950-35148 | 25 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35149-35225 | 9 | CARDS_PLAYERS, CARDS |
-| 188-zz-collide-perf.js | 35226-35279 | 4 | COLP_LIVE |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35280-35292 | 2 | SHOT |
+| 188-jobquests.js | 34748-34911 | 19 | JOBQ_PLAYERS, JOBQ |
+| 188-questxp.js | 34912-34934 | 1 |  |
+| 188-feedback.js | 34935-34968 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 34969-35167 | 25 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35168-35244 | 9 | CARDS_PLAYERS, CARDS |
+| 188-zz-collide-perf.js | 35245-35298 | 4 | COLP_LIVE |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 35299-35311 | 2 | SHOT |
