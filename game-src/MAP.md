@@ -282,7 +282,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 28753-28827 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 28828-28870 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 28871-28896 | 4 |  |
-| 188-i18n-more.js | 28897-28898 | 131 | embedded data, do not open |
+| 188-i18n-more.js | 28897-28898 | 133 | embedded data, do not open |
 | 188-map2.js | 28899-29103 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 29104-29130 | 3 |  |
 | 188-theme-intro.js | 29131-29177 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -341,13 +341,13 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-feedback.js | 35470-35503 | 5 | FEEDBACK_LIVE |
 | 188-advstory.js | 35504-35743 | 31 | ADVS_PLAYERS, ADVS |
 | 188-cards.js | 35744-35820 | 9 | CARDS_PLAYERS, CARDS |
-| 188-gear.js | 35821-35947 | 16 | GEAR_LIVE, GEAR |
-| 188-raidboard-look-lab.js | 35948-36007 | 7 | RAIDB_LIVE, RAIDB |
-| 188-zz-collide-perf.js | 36008-36061 | 4 | COLP_LIVE |
-| 188-hudfit.js | 36062-36103 | 4 |  |
-| 188-slimstat-look-lab.js | 36104-36131 | 3 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 36132-36148 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 36149-36160 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 36161-36287 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 36288-36302 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36303-36315 | 2 | SHOT |
+| 188-gear.js | 35821-36052 | 30 | GEAR_LIVE, GEAR |
+| 188-raidboard-look-lab.js | 36053-36112 | 7 | RAIDB_LIVE, RAIDB |
+| 188-zz-collide-perf.js | 36113-36166 | 4 | COLP_LIVE |
+| 188-hudfit.js | 36167-36208 | 4 |  |
+| 188-slimstat-look-lab.js | 36209-36236 | 3 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 36237-36253 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 36254-36265 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 36266-36392 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36393-36407 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36408-36420 | 2 | SHOT |

@@ -70,6 +70,7 @@ if(GEAR.on)(()=>{try{
   /* Equipment page panel: items for the picked slot */
   GEAR.mount=function(host,slotIdx,rerender){try{
     if(!host||!GEAR.ready())return;
+    if(GEAR.invOn&&GEAR.invOn())return GEAR.mount2(host,slotIdx,rerender);/* Look Lab ?gearinv: pick-and-compare, managing moves to Inventory › Gear */
     if(Date.now()-GEAR.t>60000){GEAR.t=Date.now();Promise.all([GEAR.refresh(),GEAR.refreshMats()]).then(()=>{try{rerender&&rerender();}catch(e){}});}
     const sl=SLOTS[slotIdx]||'cup',E=eq(),items=GEAR.list.filter(g=>g.slot===sl).sort((a,b)=>(b.rarity==='rare')-(a.rarity==='rare')||b.lv-a.lv||(b.up|0)-(a.up|0));
     const box=document.createElement('div');box.className='gearFound';box.style.cssText='margin-top:10px;border-top:2px dashed #d9b98a;padding-top:8px';
@@ -114,6 +115,110 @@ if(GEAR.on)(()=>{try{
         if(!(armed&&armed.id===id&&armed.k==='fs')){armed={id,k:'fs'};draw();return;}armed=null;await GEAR.sell([id]);draw();});};
     o.addEventListener('click',e=>{if(e.target===o)close();});document.body.appendChild(o);draw();
   }catch(e){console.warn('flint',e);}};
+  /* ---------- Gear in the Inventory + compare on Job Gear (Paul, 20 Dec 2026: 'ok' to the AA-style plan; Look Lab ?gearinv, remembered qc-gearinv,
+     ?nogearinv clears; GEARINV_LIVE). Inventory › Gear = the bag: slot / rarity chips, sort, new dot, multi-select sell or salvage, details with compare + Wear,
+     Lock, Upgrade, Salvage, Sell. Job Gear = pick a slot, each item shows ▲▼ against what is worn, tap = wear, '★ Wear best' fills every slot.
+     scene.js asks GEAR.invOn() for the filter and calls GEAR.inv(grid, details, rerender, query) / GEAR.invClear(grid). */
+  var GEARINV_LIVE=false;
+  const INVQ=location.search+location.hash;try{if(/[?&#]nogearinv\b/.test(INVQ))localStorage.removeItem('qc-gearinv');else if(/[?&#]gearinv\b/.test(INVQ))localStorage.setItem('qc-gearinv','1');}catch(e){}
+  GEAR.invOn=()=>{try{return GEAR.ready()&&(GEARINV_LIVE||localStorage.getItem('qc-gearinv')==='1');}catch(e){return false;}};
+  const SVG=['M32 16H7Q9 39 20 39H29Q39 38 40 16H32ZM40 20Q54 20 47 29L38 31M10 44H42','M10 31Q-1 10 15 12Q25 -1 34 12Q53 10 41 31V43H10ZM10 32H41',
+    'M17 6H33L36 16L44 22L42 45H8L6 22L14 16ZM16 27H34V36H16Z','M8 7H25V27L42 33Q49 36 45 44H7ZM8 14H25M9 38H45',
+    'M25 10Q37 -1 37 12L31 17L44 28L25 46L6 28L20 15ZM15 28H35L25 39Z','M9 29A16 16 0 1 0 41 29A16 16 0 1 0 9 29M16 29A9 9 0 1 1 34 29A9 9 0 1 1 16 29M15 12L20 4H30L35 12L25 20Z'];
+  const SLOTN=['Cup','Hat','Apron','Boots','Charm','Ring'];
+  const ico=(g,sz)=>{const i=Math.max(0,SLOTS.indexOf(g.slot)),r=RC[g.rarity]||RC.common;
+    return '<span style="display:grid;place-items:center;width:'+sz+'px;height:'+sz+'px;border-radius:9px;background:'+(g.rarity==='rare'?'radial-gradient(#ffe7a6,#d98a1c)':'radial-gradient(#fbf3df,#cdbb98)')+';border:3px solid '+r[0]+';box-shadow:inset 0 0 0 2px #fff6;position:relative"><svg viewBox="0 0 50 50" width="'+(sz*.7|0)+'" height="'+(sz*.7|0)+'"><path d="'+SVG[i]+'" fill="#fff8e8" stroke="#4a2c18" stroke-width="3" stroke-linejoin="round"/></svg></span>';};
+  const W={atk:1,hp:.8,taken:1.2,speed:1,regen:.6,heal:.6,cdr:1,cost:.8};
+  const score=g=>g?Object.keys(g.stats||{}).reduce((a,k)=>a+(W[k]||.5)*(+g.stats[k]||0),0):0;
+  GEAR.score=score;
+  const wornIn=sl=>byId(eq()[sl]);
+  /* ▲▼ per stat against what is worn in that slot (one text node per stat, like statHtml) */
+  const cmpHtml=g=>{const w=wornIn(g.slot);if(!w||w.id===g.id)return w&&w.id===g.id?'<span style="color:#3f7a4a;font-weight:800">✓ </span><span>worn</span>':'<span style="color:#3f7a4a;font-weight:800">▲ </span><span>slot is empty</span>';
+    const ks=[...new Set(Object.keys(g.stats||{}).concat(Object.keys(w.stats||{})))];
+    return ks.map(k=>{const d=Math.round(((+g.stats[k]||0)-(+w.stats[k]||0))*1000)/10;if(!d)return '';
+      return '<span style="color:'+(d>0?'#2f7a3c':'#b8382c')+';font-weight:800">'+(d>0?'▲ ':'▼ ')+'</span><span>'+esc((LBL[k]||k)+' '+Math.abs(d)+'%')+'</span>';}).filter(Boolean).join('<span> · </span>')||'<span>same as worn</span>';};
+  GEAR.cmpHtml=cmpHtml;
+  /* new dot: ids above the first list's highest id that Kip has not opened yet */
+  const seen=()=>{try{S.gearSeen=S.gearSeen||{};if(S.gearSeen.base==null)S.gearSeen.base=GEAR.list.reduce((a,g)=>Math.max(a,g.id),0);return S.gearSeen;}catch(e){return {base:1e12};}};
+  const isNew=g=>{const z=seen();return g.id>z.base&&!z[g.id];};
+  GEAR.newCount=()=>GEAR.list.filter(isNew).length;
+  GEAR.wearBest=function(){const E=eq();let n=0;for(const sl of SLOTS){let b=null;for(const g of GEAR.list)if(g.slot===sl&&(!b||score(g)>score(b)))b=g;if(b&&E[sl]!==b.id){E[sl]=b.id;n++;}}
+    cache=null;try{save();}catch(e){}toast(n?'★ Wore the best gear for '+n+' slots':'You already wear your best gear',2);return n;};
+  const IV={slot:'all',rar:'all',sort:'new',sel:null,multi:false,pick:{}};GEAR.IV=IV;
+  GEAR.invClear=function(grid){try{const r=grid&&grid.getRootNode&&grid.getRootNode();const c=r&&r.getElementById&&r.getElementById('gear-ctrl');if(c)c.remove();if(grid)grid.classList.remove('gear-grid');}catch(e){}};
+  GEAR.inv=function(grid,det,rerender,query){try{
+    if(!grid||!det)return;const root=grid.getRootNode();const q=(query||'').toLowerCase();const Wn=worn();
+    if(Date.now()-GEAR.t>60000){GEAR.t=Date.now();Promise.all([GEAR.refresh(),GEAR.refreshMats()]).then(()=>{try{rerender();}catch(e){}});}
+    let L=GEAR.list.filter(g=>(IV.slot==='all'||g.slot===IV.slot)&&(IV.rar==='all'||g.rarity===IV.rar)&&(!q||g.name.toLowerCase().includes(q)));
+    L.sort(IV.sort==='lv'?(a,b)=>b.lv-a.lv||b.id-a.id:IV.sort==='power'?(a,b)=>score(b)-score(a):(a,b)=>b.id-a.id);
+    if(!L.some(g=>g.id===IV.sel))IV.sel=L[0]?L[0].id:null;
+    /* controls above the grid */
+    let c=root.getElementById('gear-ctrl');if(!c){c=document.createElement('div');c.id='gear-ctrl';grid.parentNode.insertBefore(c,grid);}
+    const chip=(k,v,t,on)=>'<button type="button" data-gc="'+k+'" data-gv="'+v+'" style="margin:2px;padding:4px 9px;border-radius:12px;border:2px solid '+(on?'#a35a1c':'#d3bb86')+';background:'+(on?'#f6d08a':'#fbf3df')+';color:#4a2c18;font:700 13px system-ui;cursor:pointer">'+t+'</button>';
+    const sel=Object.keys(IV.pick).filter(id=>IV.pick[id]&&byId(+id)),selG=sel.map(id=>byId(+id)),selCoins=selG.reduce((a,g)=>a+(g.price|0),0);
+    c.innerHTML='<div style="margin:0 0 6px">'+chip('slot','all','All',IV.slot==='all')+SLOTS.map((sl,i)=>chip('slot',sl,SLOTN[i],IV.slot===sl)).join('')+'</div>'+
+      '<div style="margin:0 0 6px">'+chip('rar','all','Any rarity',IV.rar==='all')+chip('rar','common','★ Common',IV.rar==='common')+chip('rar','rare','★★★ Rare',IV.rar==='rare')+'<span style="display:inline-block;width:10px"></span>'+
+      chip('sort','new','Newest',IV.sort==='new')+chip('sort','lv','Level',IV.sort==='lv')+chip('sort','power','Power',IV.sort==='power')+'</div>'+
+      '<div style="margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px"><span style="font:700 13px system-ui;color:#4a2c18"><span>🔩 Scrap '+(GEAR.mats.scrap|0)+' · ✨ Golden shard '+(GEAR.mats.shard|0)+'</span></span>'+
+      chip('multi',IV.multi?'0':'1',IV.multi?'✓ Done selecting':'☑ Select several',IV.multi)+chip('best','1','★ Wear best',false)+
+      (IV.multi?chip('pickc','1','Select all Common',false)+chip('pickw','1','Select weaker than worn',false)+
+        (sel.length?'<button type="button" data-gc="msell" style="margin:2px;padding:5px 10px;border:0;border-radius:10px;background:#c8741c;color:#fff;font:700 13px system-ui;cursor:pointer">'+(armed&&armed.k==='msell'?'Tap again 💰':'💰 Sell '+sel.length+' · '+selCoins+'c')+'</button><button type="button" data-gc="msalv" style="margin:2px;padding:5px 10px;border:0;border-radius:10px;background:#8a5a2a;color:#fff;font:700 13px system-ui;cursor:pointer">'+(armed&&armed.k==='msalv'?'Tap again ♻️':'♻️ Salvage '+sel.length)+'</button>':''):'')+'</div>';
+    grid.classList.add('gear-grid');
+    grid.innerHTML=L.length?L.map(g=>{const on=!!Wn[g.id],pk=IV.multi&&IV.pick[g.id];
+      return '<button type="button" class="inventory-tile'+(g.id===IV.sel&&!IV.multi?' picked':'')+'" data-gid="'+g.id+'" style="position:relative;display:grid;justify-items:center;gap:2px;padding-bottom:8px;'+(pk?'outline:3px solid #3f6fa8;border-radius:10px;':g.id===IV.sel&&!IV.multi?'outline:3px solid #e8a73a;border-radius:12px;':'')+'">'+ico(g,62)+
+        (isNew(g)?'<span style="position:absolute;top:-4px;left:-2px;background:#e0443a;color:#fff;font:800 10px system-ui;border-radius:8px;padding:1px 5px">NEW</span>':'')+
+        (on?'<span style="position:absolute;top:-4px;right:-2px;background:#3f7a4a;color:#fff;font:800 11px system-ui;border-radius:8px;padding:0 5px">✓</span>':'')+
+        (g.locked?'<span style="position:absolute;top:40px;right:0;font-size:13px">🔒</span>':'')+
+        (IV.multi?'<span style="position:absolute;top:40px;left:2px;font-size:15px">'+(pk?'☑':'☐')+'</span>':'')+
+        '<span class="item-count" style="position:absolute;top:auto;bottom:-6px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap">Lv '+g.lv+(g.up?' +'+g.up:'')+'</span></button>';}).join(''):'<p style="grid-column:1/-1;font:600 15px system-ui;color:#6a4a2a"><span>No gear here yet. Monsters drop it: ordinary ones sometimes, bosses more often.</span></p>';
+    /* details */
+    const g=byId(IV.sel);
+    if(!g){det.innerHTML='<h3>Item Details</h3><p>Select an item to see its details.</p>';}
+    else{if(isNew(g)&&!IV.multi){seen()[g.id]=1;}
+      const r=RC[g.rarity]||RC.common,on=!!Wn[g.id],n=(g.up|0)+1,cst={scrap:2*n,shard:Math.max(0,n-2)},M=GEAR.mats,canUp=g.up<5&&M.scrap>=cst.scrap&&M.shard>=cst.shard,blocked=g.locked||on;
+      const b=(id,lab,bg,dis)=>'<button type="button" data-ga="'+id+'" '+(dis?'disabled ':'')+'style="flex:1 1 45%;margin:3px;padding:9px 6px;border:0;border-radius:10px;background:'+(dis?'#d8cdb8':bg)+';color:'+(dis?'#8a7a66':'#fff')+';font:700 15px system-ui;cursor:'+(dis?'default':'pointer')+'">'+lab+'</button>';
+      const tg=k=>armed&&armed.id===g.id&&armed.k===k;
+      det.innerHTML='<h3>Item Details</h3><div class="item-feature">'+ico(g,92)+'<div><small><span style="color:'+r[0]+'">'+r[1]+'</span> <span>'+r[2]+'</span> · <span>'+SLOTN[SLOTS.indexOf(g.slot)]+'</span></small><h4>'+nm(g)+'</h4><span>Lv '+g.lv+'</span>'+(g.locked?' 🔒':'')+'</div></div>'+
+        '<div style="margin:10px 0;padding:10px 12px;background:#f7ebc8;border:2px solid #d3bb86;border-radius:8px;font:600 16px system-ui;color:#4a2c18"><div>'+statHtml(g.stats)+'</div><div style="margin-top:6px;font-size:14px">'+cmpHtml(g)+'</div>'+(g.src?'<div style="margin-top:6px;font-size:12px;opacity:.75"><span>Dropped by a monster</span></div>':'')+'</div>'+
+        '<div style="display:flex;flex-wrap:wrap">'+b('wear',on?'Take off':'Wear','#3f7a4a')+b('lock',g.locked?'🔓 Unlock':'🔒 Lock','#7a6a4a')+
+        b('up',g.up>=5?'⬆ Max +5':'⬆ +'+n+' · '+cst.scrap+'🔩'+(cst.shard?' '+cst.shard+'✨':''),'#3f6fa8',!canUp)+
+        b('salv',tg('salv')?'Tap again ♻️':'♻️ Salvage','#8a5a2a',blocked)+b('sell',tg('sell')?'Tap again 💰':'💰 Sell · '+(g.price|0)+'c','#c8741c',blocked)+'</div>'+
+        (blocked?'<small style="display:block;margin:4px;color:#7a5a3a">'+(on?'Take it off first to sell or salvage.':'Locked: unlock to sell or salvage.')+'</small>':'');}
+    const re=()=>{try{rerender();}catch(e){}};
+    c.querySelectorAll('[data-gc]').forEach(el=>el.onclick=async ev=>{ev.stopPropagation();const k=el.dataset.gc,v=el.dataset.gv;
+      if(k==='slot')IV.slot=v;else if(k==='rar')IV.rar=v;else if(k==='sort')IV.sort=v;
+      else if(k==='multi'){IV.multi=v==='1';IV.pick={};armed=null;}
+      else if(k==='best')GEAR.wearBest();
+      else if(k==='pickc'){L.forEach(x=>{if(x.rarity==='common'&&!x.locked&&!Wn[x.id])IV.pick[x.id]=1;});}
+      else if(k==='pickw'){L.forEach(x=>{const w=wornIn(x.slot);if(w&&x.id!==w.id&&!x.locked&&score(x)<score(w))IV.pick[x.id]=1;});}
+      else if(k==='msell'||k==='msalv'){if(!(armed&&armed.k===k)){armed={k};setTimeout(()=>{if(armed&&armed.k===k){armed=null;re();}},3500);}
+        else{armed=null;const ids=sel.map(Number);if(k==='msell')await GEAR.sell(ids);else await GEAR.salvage(ids);IV.pick={};}}
+      re();});
+    grid.querySelectorAll('[data-gid]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const id=+el.dataset.gid,x=byId(id);
+      if(IV.multi){if(x&&!x.locked&&!Wn[id])IV.pick[id]=!IV.pick[id];}else{IV.sel=id;armed=null;}re();});
+    det.querySelectorAll('[data-ga]').forEach(el=>el.onclick=async ev=>{ev.stopPropagation();const x=byId(IV.sel);if(x)await doAct(el.dataset.ga,x,re);});
+    try{if(typeof LANG!=='undefined'&&LANG!=='en'&&typeof trWalk==='function'){trWalk(c);trWalk(grid);trWalk(det);}}catch(e){}
+  }catch(e){console.warn('gear inv',e);}};
+  /* Job Gear with the Inventory plan on: the picked slot's items with ▲▼ against what is worn, tap = wear / take off, Wear best, a way to the Inventory */
+  GEAR.mount2=function(host,slotIdx,rerender){try{
+    if(Date.now()-GEAR.t>60000){GEAR.t=Date.now();Promise.all([GEAR.refresh(),GEAR.refreshMats()]).then(()=>{try{rerender&&rerender();}catch(e){}});}
+    const sl=SLOTS[slotIdx]||'cup',E=eq(),items=GEAR.list.filter(g=>g.slot===sl).sort((a,b)=>(E[sl]===b.id)-(E[sl]===a.id)||score(b)-score(a));
+    const box=document.createElement('div');box.className='gearFound';box.style.cssText='margin-top:10px;border-top:2px dashed #d9b98a;padding-top:8px';
+    let h='<h3 style="margin:2px 0 4px">Found gear <small style="font-weight:600;color:#a06a2a">· Look Lab</small></h3>';
+    h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button type="button" data-g2="best" style="flex:1;padding:7px;border:0;border-radius:10px;background:#3f7a4a;color:#fff;font:700 13px system-ui;cursor:pointer">★ Wear best</button><button type="button" data-g2="inv" style="flex:1;padding:7px;border:0;border-radius:10px;background:#7a5a2a;color:#fff;font:700 13px system-ui;cursor:pointer">🎒 Manage in Inventory › Gear</button></div>';
+    if(!(AUTH&&AUTH.user))h+='<small>Sign in with Google: monsters drop gear into your account.</small>';
+    else if(!items.length)h+='<small>Nothing found for this slot yet. Ordinary monsters drop Common gear sometimes, bosses drop Rare.</small>';
+    items.slice(0,30).forEach(g=>{const on=E[sl]===g.id,r=RC[g.rarity]||RC.common;
+      h+='<button class="wear'+(on?' picked':'')+'" data-g2id="'+g.id+'" style="display:flex;gap:8px;align-items:center;border:3px solid '+r[0]+';border-radius:12px;margin:4px 0;width:100%;text-align:left">'+ico(g,40)+'<div style="flex:1"><span style="color:'+r[0]+';font-weight:800">'+r[1]+'</span> '+nm(g)+'<span> · Lv '+g.lv+'</span>'+(on?' ✓':'')+(g.locked?' 🔒':'')+(isNew(g)?' <span style="background:#e0443a;color:#fff;font:800 10px system-ui;border-radius:8px;padding:1px 5px">NEW</span>':'')+
+        '<small style="display:block">'+statHtml(g.stats)+'</small><small style="display:block">'+cmpHtml(g)+'</small></div></button>';});
+    const bt=statTxt(GEAR.bonus());
+    h+='<small style="display:block;margin-top:6px"><span>Worn gear:</span> '+(bt?statHtml(GEAR.bonus()):'<span>none</span>')+'</small>';
+    box.innerHTML=h;host.appendChild(box);
+    box.querySelectorAll('[data-g2id]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const id=+el.dataset.g2id,E2=eq();E2[sl]=E2[sl]===id?null:id;seen()[id]=1;cache=null;try{save();}catch(e){}try{rerender&&rerender();}catch(e){}});
+    box.querySelectorAll('[data-g2]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();if(el.dataset.g2==='best'){GEAR.wearBest();try{rerender&&rerender();}catch(e){}}
+      else{try{globalThis.__JOURNAL_GO&&globalThis.__JOURNAL_GO(3,'Gear');}catch(e){}}});
+    try{if(typeof LANG!=='undefined'&&LANG!=='en'&&typeof trWalk==='function')trWalk(box);}catch(e){}
+  }catch(e){console.warn('gear panel 2',e);}};
   /* centre-screen box when a kill drops gear (kill answer .gear) */
   GEAR.drop=function(g){try{if(!g)return;if(g.full){toast('Gear bag full (300). Sell or salvage old gear in the Battle Journal or to Flint at the Fern Falls pub.',3.4);return;}
     GEAR.list.unshift(g);cache=null;const r=RC[g.rarity]||RC.common;

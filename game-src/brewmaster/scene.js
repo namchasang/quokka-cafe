@@ -2299,7 +2299,10 @@ function paintAttack(){
   data.tonics[kind]--;globalThis.__tonicNext=performance.now()+4000;
   save();
  }
- const inventoryFilters=['All','Consumables','Monster drops','Rewards','World items'];
+ const inventoryFilters0=['All','Consumables','Monster drops','Rewards','World items'];
+ /* 'Gear' joins the filters when part 188-gear says so (Look Lab ?gearinv): the Gear view is drawn by globalThis.__GEAR.inv */
+ const gearInv=()=>{try{return !!globalThis.__GEAR?.invOn?.()}catch(x){return false}};
+ let inventoryFilters=inventoryFilters0;
  let inventoryFilter='All',inventoryQuery='',inventorySelection='health';
  function inventoryItems(){
   data.tonics??={health:2,stamina:2};
@@ -2314,15 +2317,18 @@ function paintAttack(){
   return items.concat(worldItems);
  }
  function updateInventory(){
+  inventoryFilters=gearInv()?inventoryFilters0.concat(['Gear']):inventoryFilters0;if(!inventoryFilters.includes(inventoryFilter))inventoryFilter='All';
+  try{globalThis.__GEAR?.invClear?.($('inventory-grid'))}catch(x){}
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const items=inventoryItems();
   const matches=items.filter(item=>(inventoryFilter==='All'||item.type===inventoryFilter)&&item.name.toLowerCase().includes(inventoryQuery));
   const selected=matches.find(item=>item.id===inventorySelection)||matches.find(item=>item.count>0)||matches[0];
   inventorySelection=selected?.id||'';
   $('inventory-filters').innerHTML=inventoryFilters.map(filter=>{
-   const count=items.filter(item=>item.count>0&&(filter==='All'||item.type===filter)).length;
+   const count=filter==='Gear'?(globalThis.__GEAR?.list?.length||0):items.filter(item=>item.count>0&&(filter==='All'||item.type===filter)).length;
    return `<button data-inventory-filter="${filter}" class="${inventoryFilter===filter?'sel':''}" aria-pressed="${inventoryFilter===filter}">${filter} <small>${count}</small></button>`;
   }).join('');
+  if(inventoryFilter==='Gear'){try{globalThis.__GEAR.inv($('inventory-grid'),$('inventory-details'),()=>updateInventory(),inventoryQuery)}catch(x){}return}
   $('inventory-grid').innerHTML=matches.map(item=>`<button class="inventory-tile ${item.id===inventorySelection?'picked':''}" data-inventory-item="${item.id}" aria-pressed="${item.id===inventorySelection}" title="${escape(item.name)}">
    ${iconArt(iconIdx(item))}<span class="item-count">${item.count}</span><span class="item-name">${escape(item.name)}</span></button>`).join('')+'<span class="inventory-empty" aria-hidden="true">+</span>'.repeat(Math.max(0,Math.max(21,Math.ceil(matches.length/7)*7)-matches.length));
   $('inventory-details').innerHTML=selected?`<h3>Item Details</h3><div class="item-feature">${iconArt(iconIdx(selected))}<div><small>${selected.type}</small><h4>${escape(selected.name)}</h4><span>In bag · ${selected.count}</span></div></div>
@@ -2438,6 +2444,8 @@ function monThumb(id){
   const sh=$('sheet'),put=(id,u)=>{if(!u)return;sh.querySelectorAll('.mon-th[data-pic="'+id+'"]').forEach(im=>{im.src=u;im.hidden=false})};
   list.forEach(x=>monThumb(x.id).then(u=>put(x.id,u)));
  }
+ /* Job Gear's '🎒 Manage in Inventory › Gear' (part 188-gear) */
+ globalThis.__JOURNAL_GO=(p,f)=>{try{page=p;if(f)inventoryFilter=f;render()}catch(x){}};
  function renderInventory(){
   $('sheet').innerHTML=`<div class="inventory-layout"><section class="inventory-list"><h3>Inventory</h3><nav id="inventory-filters" aria-label="Inventory categories"></nav>
    <input id="inventory-search" type="search" placeholder="Search items…" aria-label="Search items">
