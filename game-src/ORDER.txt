@@ -325,6 +325,7 @@
 188-perfhud.js
 188-perf2.js
 188-beta.js
+188-gmconfig.js
 188-jobquests.js
 188-questxp.js
 188-feedback.js

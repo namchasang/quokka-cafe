@@ -4,72 +4,111 @@
 <style>
 :root{--bg:#f6efe0;--card:#fffaf0;--ink:#3b2a1a;--wood:#8a5a2b;--ok:#2e7d4f;--bad:#b3392f;--line:#e0cfae}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-header{background:var(--wood);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header h1{font-size:18px;margin:0;flex:1}main{max-width:980px;margin:0 auto;padding:14px}
+header{background:var(--wood);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px;background:#ecdcba;border-bottom:1px solid var(--line)}
+nav button{background:#d8c4a0;color:var(--ink)}nav button.on{background:var(--wood);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
-h2{margin:0 0 8px;font-size:16px}button{background:var(--wood);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
-button.alt{background:#d8c4a0;color:var(--ink)}button.bad{background:var(--bad)}input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+h2{margin:0 0 8px;font-size:16px}h3{margin:12px 0 4px;font-size:14px}
+button{background:var(--wood);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button.alt{background:#d8c4a0;color:var(--ink)}button.bad{background:var(--bad)}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#eadcc0;font-size:12px}
 .pill.on{background:#cfe9d6;color:var(--ok)}.pill.off{background:#f3d3cf;color:var(--bad)}.msg{min-height:20px;font-weight:600}.small{font-size:12px;opacity:.75}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stats div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.stats b{display:block;font-size:20px}
-#login{text-align:center;padding:40px 16px}
+#login{text-align:center;padding:40px 16px}.tab{display:none}.tab.on{display:block}
 </style></head><body>
 <header><h1>🛠️ Quokka GM Console</h1><span id="who" class="small"></span><button id="out" class="alt" style="display:none">Sign out</button></header>
 <main>
 <section id="login" style="display:none"><p>Sign in with your GM Google account.</p><button id="gin">Sign in with Google</button><p class="small">If this does not come back here, sign in to the game once with the same account, then reload this page.</p></section>
-<div id="app" style="display:none">
-<section><h2>Beta window</h2><div id="bstat" class="row"></div>
-<div class="row"><label>Mode <select id="bmode"><option value="off">off (no gifts)</option><option value="list">list (emailed testers only)</option><option value="all">all (everyone signed in, within dates)</option></select></label>
-<label>Start <input type="datetime-local" id="bs"></label><label>End <input type="datetime-local" id="be"></label><button id="bsave">Save</button></div>
-<div class="small">Times are in your browser's time zone. Mode all gives every account 300 gems once (plus 5,000 coins, a camper van and the Beta badge once per save, added by the game). Listed emails also get the cars and Kip's home styles. Past the end date new players get nothing; gifts already given stay.</div><div id="bmsg" class="msg"></div></section>
-<section><h2>Overview</h2><div id="stats" class="stats"></div></section>
-<section><h2>Tester email list</h2><div class="row"><input id="le" placeholder="email@gmail.com" size="28"><input id="ln" placeholder="note (name)" size="16"><button id="ladd">Add</button></div><div id="lmsg" class="msg"></div><div id="list"></div></section>
-<section><h2>Accounts</h2><div class="row"><input id="q" placeholder="search email, name or user id (empty = newest)" size="38"><button id="qgo">Search</button></div><div id="acc"></div></section>
-<section id="det" style="display:none"><h2>Account <span id="dname"></span></h2><div id="dinfo"></div>
-<div class="row"><label>Gems +/- <input id="gg" type="number" value="0" style="width:110px"></label><label>Add keys <input id="ga" placeholder="car_conv,set_hs_riviera" size="26"></label><label>Remove keys <input id="gr" placeholder="key,key" size="16"></label><button id="ggo">Apply</button><button id="grs" class="alt">Reset beta claim</button></div>
-<div class="small">Keys: car_conv car_fourwd car_hatch car_camperute car_utetrailer, set_hs_riviera set_hs_cottage set_hs_queenslander set_hs_townhouse, ride_&lt;id&gt;, boat_&lt;id&gt;, set_&lt;id&gt;. Gems never go below 0.</div><div id="gmsg" class="msg"></div><div id="tx"></div></section>
-<section><h2>GM log</h2><div id="glog"></div></section>
-</div></main>
+</main>
+<div id="app" style="display:none"><nav id="nav"></nav><main id="tabs"></main></div>
 <script>
 const URL_='https://xhrptgpzifqscydroiuv.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhocnB0Z3B6aWZxc2N5ZHJvaXV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMTEwMjksImV4cCI6MjEwNzc4NzAyOX0.PEbjsUuFPHGpOJvd6CClJ-mjeIs38alSA6hPJIM_Ag8';
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let A=null;
 function load(){try{A=JSON.parse(localStorage.getItem('qc-auth')||'null');}catch(e){A=null;}}
 function save(){try{localStorage.setItem('qc-auth',JSON.stringify(A));}catch(e){}}
-(function hash(){const h=location.hash;if(h.indexOf('access_token=')>=0){const p=new URLSearchParams(h.slice(1));A={at:p.get('access_token'),rt:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};save();history.replaceState(null,'',location.pathname);}})();
+(function(){const h=location.hash;if(h.indexOf('access_token=')>=0){const p=new URLSearchParams(h.slice(1));A={at:p.get('access_token'),rt:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};save();history.replaceState(null,'',location.pathname);}})();
 load();
 async function token(){if(!A||!A.at)return null;if(A.exp&&Date.now()>A.exp-60000&&A.rt){try{const r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.rt})});const j=await r.json();if(j.access_token){A={at:j.access_token,rt:j.refresh_token||A.rt,exp:Date.now()+(j.expires_in||3600)*1000};save();}else return null;}catch(e){return null;}}return A.at;}
 async function rpc(fn,args){const t=await token();if(!t)throw new Error('signin');const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)throw new Error(fn+' '+r.status);return r.json();}
 const fmt=d=>d?new Date(d).toLocaleString():'-';
 const loc=d=>{if(!d)return'';const x=new Date(d),p=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())+'T'+p(x.getHours())+':'+p(x.getMinutes());};
+const iso=v=>v?new Date(v).toISOString():null;
+const say=(id,ok,t)=>{const e=$(id);if(e){e.textContent=t;e.style.color=ok?'var(--ok)':'var(--bad)';}};
+const TABLE=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table>';
+/* ---- Module registry: each tab = {id, title, html, init(), refresh()}. To add a new tool later, push one more module here and add its RPCs in supabase. ---- */
+const MODS=[];
+function mod(m){MODS.push(m);}
+/* ===== Overview ===== */
+mod({id:'ov',title:'Overview',html:'<section><h2>Overview</h2><div id="ovnow" class="row"></div><div id="stats" class="stats"></div></section><section><h2>Quick links</h2><div class="small">Beta window and gifts: Beta tab. Messages to every player: Announcements. Game-wide switches: Switches. Look up or fix one player: Accounts.</div></section>',
+  async refresh(){const j=await rpc('qc_gm_beta_get');if(!j.ok)return;const c=j.counts;
+    $('ovnow').innerHTML='Beta gifts: <span class="pill '+(j.open?'on':'off')+'">'+(j.open?'OPEN to everyone':(j.mode==='off'?'OFF':(j.mode==='list'?'list only':'window closed')))+'</span> <span class="small">server time '+esc(fmt(j.now))+'</span>';
+    $('stats').innerHTML=[['Accounts',c.accounts],['New 24h',c.new_24h],['New 7d',c.new_7d],['Beta pack',c.beta_basic],['Beta full (list)',c.beta_full],['Kip\u2019s Club',c.vip],['Gems held',c.gems_total]].map(x=>'<div><b>'+x[1]+'</b>'+x[0]+'</div>').join('');}});
+/* ===== Beta ===== */
+mod({id:'beta',title:'Beta',html:'<section><h2>Beta window</h2><div class="row"><label>Mode <select id="bmode"><option value="off">off (no gifts)</option><option value="list">list (emailed testers only)</option><option value="all">all (everyone signed in, within dates)</option></select></label><label>Start <input type="datetime-local" id="bs"></label><label>End <input type="datetime-local" id="be"></label><button id="bsave">Save</button></div><div class="small">Times use your browser time zone. Mode all: every account gets 300 gems once (the game adds 5,000 coins, a camper van and the Beta badge once per save). Listed emails also get the cars and Kip\u2019s home styles. Past the end date new players get nothing; gifts already given stay.</div><div id="bmsg" class="msg"></div></section><section><h2>Tester email list</h2><div class="row"><input id="le" placeholder="email@gmail.com" size="28"><input id="ln" placeholder="note (name)" size="16"><button id="ladd">Add</button></div><div id="lmsg" class="msg"></div><div id="list"></div></section>',
+  init(){$('bsave').onclick=async()=>{const j=await rpc('qc_gm_beta_set',{p_mode:$('bmode').value,p_starts:iso($('bs').value),p_ends:iso($('be').value)});say('bmsg',j.ok,j.ok?'Saved.':'Not saved: '+j.reason);refreshAll();};
+    $('ladd').onclick=async()=>{const j=await rpc('qc_gm_beta_list_add',{p_email:$('le').value,p_note:$('ln').value});say('lmsg',j.ok,j.ok?'Added.':'Not added: '+j.reason);if(j.ok){$('le').value='';$('ln').value='';}refreshAll();};},
+  async refresh(){const j=await rpc('qc_gm_beta_get');if(!j.ok)return;$('bmode').value=j.mode;$('bs').value=loc(j.starts_at);$('be').value=loc(j.ends_at);
+    $('list').innerHTML=TABLE(['Email','Note','Claimed',''],j.list.map(r=>'<tr><td>'+esc(r.email)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.claimed_at?fmt(r.claimed_at):'not yet')+'</td><td><button class="alt" data-rm="'+esc(r.email)+'">Remove</button></td></tr>'));
+    $('list').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+' from the list?'))return;await rpc('qc_gm_beta_list_remove',{p_email:b.dataset.rm});refreshAll();});}});
+/* ===== Accounts ===== */
+let U=null;
+mod({id:'acc',title:'Accounts',html:'<section><h2>Accounts</h2><div class="row"><input id="q" placeholder="search email, name or user id (empty = newest)" size="38"><button id="qgo">Search</button></div><div id="acc"></div></section><section id="det" style="display:none"><h2>Account <span id="dname"></span></h2><div id="dinfo"></div><div class="row"><label>Gems +/- <input id="gg" type="number" value="0" style="width:110px"></label><label>Add keys <input id="ga" placeholder="car_conv,set_hs_riviera" size="26"></label><label>Remove keys <input id="gr" placeholder="key,key" size="16"></label><button id="ggo">Apply</button><button id="grs" class="alt">Reset beta claim</button></div><div class="small">Keys: car_conv car_fourwd car_hatch car_camperute car_utetrailer, set_hs_riviera set_hs_cottage set_hs_queenslander set_hs_townhouse, ride_&lt;id&gt;, boat_&lt;id&gt;, set_&lt;id&gt;. Gems never go below 0. Every change is logged.</div><div id="gmsg" class="msg"></div><div id="tx"></div></section>',
+  init(){$('qgo').onclick=()=>this.refresh();$('q').onkeydown=e=>{if(e.key==='Enter')this.refresh();};
+    $('ggo').onclick=async()=>{if(!U)return;const add={};($('ga').value||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(k=>add[k]=true);const rm=($('gr').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+      if(!confirm('Apply to this account?\n'+$('gg').value+' gems, add: '+Object.keys(add).join(',')+', remove: '+rm.join(',')))return;
+      const j=await rpc('qc_gm_give',{p_user:U,p_gems:parseInt($('gg').value||'0',10)||0,p_add:add,p_remove:rm.length?rm:null});say('gmsg',j.ok,j.ok?'Done. Gems now '+j.gems+'.':'Failed: '+j.reason);if(j.ok){$('gg').value=0;$('ga').value='';$('gr').value='';}this.refresh();};
+    $('grs').onclick=async()=>{if(!U||!confirm('Let this account claim the Beta pack again?'))return;const j=await rpc('qc_gm_beta_reset',{p_user:U});say('gmsg',j.ok,j.ok?'Reset. The next sign-in in the window gives the gems again.':'Failed: '+j.reason);};},
+  async refresh(){const j=await rpc('qc_gm_accounts',{p_q:$('q').value,p_limit:40});if(!j.ok)return;this.list=j.accounts;
+    $('acc').innerHTML=TABLE(['Email','Name','Gems','Items','Flags','Joined',''],j.accounts.map(a=>'<tr><td>'+esc(a.email)+'</td><td>'+esc(a.nick||'')+'</td><td>'+a.gems+'</td><td>'+Object.keys(a.owned||{}).length+'</td><td>'+(a.gm?'<span class="pill on">GM</span> ':'')+(a.listed?'<span class="pill">tester</span> ':'')+(a.beta_basic?'<span class="pill">beta pack</span> ':'')+(a.vip&&a.vip!=='none'?'<span class="pill">club '+esc(a.vip)+'</span>':'')+'</td><td>'+esc(fmt(a.created_at))+'</td><td><button class="alt" data-u="'+esc(a.user_id)+'">Open</button></td></tr>'));
+    $('acc').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>this.open(b.dataset.u));},
+  async open(id){const a=(this.list||[]).find(x=>x.user_id===id);if(!a)return;U=id;$('det').style.display='';$('dname').textContent=a.email||id;
+    $('dinfo').innerHTML=TABLE(['',''],[['User id',id],['Gems',a.gems],['Items',Object.keys(a.owned||{}).join(', ')||'none'],['Cloud saves',a.saves],['Club',a.vip],['Beta pack','basic '+fmt(a.beta_basic)+' / full '+fmt(a.beta_full)],['Last sign in',fmt(a.last_sign_in)]].map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>'));
+    const t=await rpc('qc_gm_account_tx',{p_user:id});$('tx').innerHTML='<h3>Gem history</h3>'+TABLE(['When','Kind','Gems'],(t.tx||[]).map(x=>'<tr><td>'+esc(fmt(x.at))+'</td><td>'+esc(x.kind)+'</td><td>'+x.gems+'</td></tr>'));$('det').scrollIntoView({behavior:'smooth'});}});
+/* ===== Announcements ===== */
+mod({id:'ann',title:'Announcements',html:'<section><h2>Message to every player</h2><div class="small">Shown once per device as a banner in the game (needs the game version with the GM config part). Thai text is used when the player\u2019s game is in Thai.</div><div class="row"><select id="al"><option value="info">📢 info</option><option value="warn">⚠️ warning</option></select><input id="aen" placeholder="English text (required)" size="44" maxlength="300"></div><div class="row"><input id="ath" placeholder="ข้อความภาษาไทย (ไม่บังคับ)" size="44" maxlength="300"></div><div class="row"><label>From <input type="datetime-local" id="as"></label><label>Until <input type="datetime-local" id="ae"></label><button id="aadd">Publish</button></div><div id="amsg" class="msg"></div></section><section><h2>Recent</h2><div id="alist"></div></section>',
+  init(){$('aadd').onclick=async()=>{const j=await rpc('qc_gm_announce_add',{p_en:$('aen').value,p_th:$('ath').value,p_level:$('al').value,p_starts:iso($('as').value),p_ends:iso($('ae').value)});say('amsg',j.ok,j.ok?'Published.':'Failed: '+j.reason);if(j.ok){$('aen').value='';$('ath').value='';}this.refresh();};},
+  async refresh(){const j=await rpc('qc_gm_announce_list');if(!j.ok)return;
+    $('alist').innerHTML=TABLE(['#','Text','From','Until','Status',''],j.list.map(a=>'<tr><td>'+a.id+'</td><td>'+(a.level==='warn'?'⚠️ ':'')+esc(a.text_en)+(a.text_th?'<div class="small">'+esc(a.text_th)+'</div>':'')+'</td><td>'+esc(fmt(a.starts_at))+'</td><td>'+esc(a.ends_at?fmt(a.ends_at):'-')+'</td><td><span class="pill '+(a.active?'on':'off')+'">'+(a.active?'active':'off')+'</span></td><td><button class="alt" data-a="'+a.id+'" data-on="'+(a.active?0:1)+'">'+(a.active?'Turn off':'Turn on')+'</button></td></tr>'));
+    $('alist').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{await rpc('qc_gm_announce_set',{p_id:+b.dataset.a,p_active:b.dataset.on==='1'});this.refresh();});}});
+/* ===== Switches (flags) ===== */
+mod({id:'flags',title:'Switches',html:'<section><h2>Game-wide switches</h2><div class="small">Key/value settings every game reads (public: never put secrets here). Parts of the game read them with <code>__CFG.flag(\'key\',default)</code>. Value is JSON: true, false, a number, or "text". Suggested keys: <code>maintenance</code> (true/false), <code>maintenance_msg</code> ("text"), <code>event_name</code>. A flag does nothing until a game part reads it; tell the dev team which key you add.</div><div class="row"><input id="fk" placeholder="key_name" size="20"><input id="fv" placeholder="value (JSON)" size="18"><input id="fn" placeholder="note" size="26"><button id="fset">Save switch</button></div><div id="fmsg" class="msg"></div><div id="flist"></div></section>',
+  init(){$('fset').onclick=async()=>{let v;try{v=JSON.parse($('fv').value);}catch(e){say('fmsg',false,'Value must be JSON, e.g. true, 5, or "text"');return;}
+    const j=await rpc('qc_gm_flag_set',{p_key:$('fk').value,p_value:v,p_note:$('fn').value||null});say('fmsg',j.ok,j.ok?'Saved.':'Failed: '+j.reason+' (key: a-z 0-9 _)');this.refresh();};},
+  async refresh(){const j=await rpc('qc_gm_flags_get');if(!j.ok)return;
+    $('flist').innerHTML=TABLE(['Key','Value','Note','Updated',''],j.flags.map(f=>'<tr><td>'+esc(f.key)+'</td><td><code>'+esc(JSON.stringify(f.value))+'</code></td><td>'+esc(f.note||'')+'</td><td>'+esc(fmt(f.updated_at))+'</td><td><button class="alt" data-e="'+esc(f.key)+'">Edit</button> <button class="bad" data-d="'+esc(f.key)+'">Delete</button></td></tr>'));
+    $('flist').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const f=j.flags.find(x=>x.key===b.dataset.e);$('fk').value=f.key;$('fv').value=JSON.stringify(f.value);$('fn').value=f.note||'';});
+    $('flist').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete switch '+b.dataset.d+'?'))return;await rpc('qc_gm_flag_del',{p_key:b.dataset.d});this.refresh();});}});
+/* ===== Chat moderation ===== */
+mod({id:'chat',title:'Chat',html:'<section><h2>Chat moderation</h2><div class="small">Messages the automatic checker refused or masked (newest first). Mute a player from here; hide a message by its number.</div><div class="row"><input id="cid" placeholder="message # to hide" size="16"><button id="chide" class="alt">Hide message</button><input id="cuser" placeholder="player user id" size="38"><input id="cmin" type="number" value="60" style="width:80px"> min <button id="cmute">Mute</button><button id="cunmute" class="alt">Unmute</button></div><div id="cmsg" class="msg"></div><div id="clog"></div></section>',
+  init(){$('chide').onclick=async()=>{const j=await rpc('qc_chat_gm',{p_act:'hide',p_id:parseInt($('cid').value,10)||null});say('cmsg',j.ok,j.ok?'Hidden.':'Failed');};
+    $('cmute').onclick=async()=>{const j=await rpc('qc_chat_gm',{p_act:'mute',p_user:$('cuser').value,p_min:parseInt($('cmin').value,10)||60});say('cmsg',j.ok,j.ok?'Muted.':'Failed');};
+    $('cunmute').onclick=async()=>{const j=await rpc('qc_chat_gm',{p_act:'mute',p_user:$('cuser').value,p_min:0});say('cmsg',j.ok,j.ok?'Unmuted.':'Failed');};},
+  async refresh(){let j;try{j=await rpc('qc_chat_gm',{p_act:'log'});}catch(e){$('clog').textContent='Chat system not available yet.';return;}if(!j||!j.ok){$('clog').textContent='No chat log.';return;}
+    $('clog').innerHTML=TABLE(['#','When','User','Why','Text'],(j.log||[]).map(l=>'<tr><td>'+esc(l.id)+'</td><td>'+esc(fmt(l.at||l.created_at))+'</td><td class="small">'+esc(l.user_id||'')+'</td><td>'+esc(l.reason||l.why||'')+'</td><td>'+esc(l.body||l.text||'')+'</td></tr>'));}});
+/* ===== GM team ===== */
+mod({id:'team',title:'GM team',html:'<section><h2>GM accounts</h2><div class="small">Everyone listed here can open this console and sees every tool. Add only people you trust. You cannot remove yourself or the last GM.</div><div class="row"><input id="te" placeholder="email@gmail.com" size="28"><input id="tn" placeholder="note" size="16"><button id="tadd">Add GM</button></div><div id="tmsg" class="msg"></div><div id="tlist"></div></section>',
+  init(){$('tadd').onclick=async()=>{if(!confirm('Give '+$('te').value+' full GM access?'))return;const j=await rpc('qc_gm_admins_add',{p_email:$('te').value,p_note:$('tn').value});say('tmsg',j.ok,j.ok?'Added.':'Failed: '+j.reason);this.refresh();};},
+  async refresh(){const j=await rpc('qc_gm_beta_get');if(!j.ok)return;
+    $('tlist').innerHTML=TABLE(['Email',''],(j.gms||[]).map(e=>'<tr><td>'+esc(e)+'</td><td><button class="bad" data-r="'+esc(e)+'">Remove</button></td></tr>'));
+    $('tlist').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove GM '+b.dataset.r+'?'))return;const r=await rpc('qc_gm_admins_remove',{p_email:b.dataset.r});say('tmsg',r.ok,r.ok?'Removed.':'Failed: '+r.reason);this.refresh();});}});
+/* ===== Audit log ===== */
+mod({id:'log',title:'Audit log',html:'<section><h2>What GMs changed</h2><div id="glog"></div></section>',
+  async refresh(){const j=await rpc('qc_gm_log_get',{p_limit:100});if(!j.ok)return;
+    $('glog').innerHTML=TABLE(['When','GM','Action','Target','Detail'],j.log.map(l=>'<tr><td>'+esc(fmt(l.at))+'</td><td>'+esc(l.gm)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.target||'')+'</td><td class="small">'+esc(l.detail?JSON.stringify(l.detail):'')+'</td></tr>'));}});
+/* ---- shell ---- */
+let cur=null;
+function show(id){cur=id;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+id));const m=MODS.find(x=>x.id===id);if(m&&m.refresh)m.refresh().catch(e=>console.warn(e));try{history.replaceState(null,'','#'+id);}catch(e){}}
+function refreshAll(){const m=MODS.find(x=>x.id===cur);if(m&&m.refresh)m.refresh().catch(()=>{});if(cur!=='ov'){const o=MODS[0];o.refresh().catch(()=>{});}}
+function build(){$('nav').innerHTML=MODS.map(m=>'<button data-t="'+m.id+'">'+m.title+'</button>').join('');$('tabs').innerHTML=MODS.map(m=>'<div class="tab" id="tab-'+m.id+'">'+m.html+'</div>').join('');
+  MODS.forEach(m=>{if(m.init)m.init.call(m);});$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.t));}
 $('gin').onclick=()=>{location.href=URL_+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);};
 $('out').onclick=()=>{localStorage.removeItem('qc-auth');location.reload();};
-async function start(){let gm=false;try{gm=(await rpc('qc_is_gm'))===true;}catch(e){}
-  if(!gm){$('login').style.display='';$('app').style.display='none';if(A&&A.at)$('login').querySelector('p').textContent='This account is not a GM account (or the session expired). Sign in again.';return;}
-  $('login').style.display='none';$('app').style.display='';$('out').style.display='';$('who').textContent='GM signed in';refresh();}
-async function refresh(){await Promise.all([beta(),accounts(),glog()]);}
-async function beta(){const j=await rpc('qc_gm_beta_get');if(!j.ok)return;
-  $('bmode').value=j.mode;$('bs').value=loc(j.starts_at);$('be').value=loc(j.ends_at);
-  $('bstat').innerHTML='Now: <span class="pill '+(j.open?'on':'off')+'">'+(j.open?'gifts OPEN to everyone':(j.mode==='off'?'gifts OFF':(j.mode==='list'?'list only':'window closed')))+'</span> <span class="small">server time '+esc(fmt(j.now))+'</span>';
-  const c=j.counts;$('stats').innerHTML=[['Accounts',c.accounts],['New 24h',c.new_24h],['New 7d',c.new_7d],['Beta pack (basic)',c.beta_basic],['Beta pack (full, list)',c.beta_full],['Kip\u2019s Club members',c.vip],['Gems held',c.gems_total]].map(x=>'<div><b>'+x[1]+'</b>'+x[0]+'</div>').join('');
-  $('list').innerHTML='<table><tr><th>Email</th><th>Note</th><th>Claimed</th><th></th></tr>'+j.list.map(r=>'<tr><td>'+esc(r.email)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.claimed_at?fmt(r.claimed_at):'not yet')+'</td><td><button class="alt" data-rm="'+esc(r.email)+'">Remove</button></td></tr>').join('')+'</table>';
-  $('list').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+' from the list?'))return;await rpc('qc_gm_beta_list_remove',{p_email:b.dataset.rm});refresh();});}
-$('bsave').onclick=async()=>{const m=$('bmode').value,s=$('bs').value?new Date($('bs').value).toISOString():null,e=$('be').value?new Date($('be').value).toISOString():null;
-  const j=await rpc('qc_gm_beta_set',{p_mode:m,p_starts:s,p_ends:e});$('bmsg').textContent=j.ok?'Saved.':'Not saved: '+j.reason;$('bmsg').style.color=j.ok?'var(--ok)':'var(--bad)';refresh();};
-$('ladd').onclick=async()=>{const j=await rpc('qc_gm_beta_list_add',{p_email:$('le').value,p_note:$('ln').value});$('lmsg').textContent=j.ok?'Added.':'Not added: '+j.reason;if(j.ok){$('le').value='';$('ln').value='';}refresh();};
-async function accounts(){const j=await rpc('qc_gm_accounts',{p_q:$('q').value,p_limit:40});if(!j.ok)return;
-  $('acc').innerHTML='<table><tr><th>Email</th><th>Name</th><th>Gems</th><th>Items</th><th>Flags</th><th>Joined</th><th></th></tr>'+j.accounts.map(a=>'<tr><td>'+esc(a.email)+'</td><td>'+esc(a.nick||'')+'</td><td>'+a.gems+'</td><td>'+Object.keys(a.owned||{}).length+'</td><td>'+(a.gm?'<span class="pill on">GM</span> ':'')+(a.listed?'<span class="pill">tester</span> ':'')+(a.beta_basic?'<span class="pill">beta pack</span> ':'')+(a.vip&&a.vip!=='none'?'<span class="pill">club '+esc(a.vip)+'</span>':'')+'</td><td>'+esc(fmt(a.created_at))+'</td><td><button class="alt" data-u="'+esc(a.user_id)+'">Open</button></td></tr>').join('')+'</table>';
-  $('acc').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>open_(b.dataset.u,j.accounts.find(x=>x.user_id===b.dataset.u)));}
-$('qgo').onclick=accounts;$('q').onkeydown=e=>{if(e.key==='Enter')accounts();};
-let U=null;
-async function open_(id,a){U=id;$('det').style.display='';$('dname').textContent=a.email||id;
-  $('dinfo').innerHTML='<table><tr><td>User id</td><td>'+esc(id)+'</td></tr><tr><td>Gems</td><td>'+a.gems+'</td></tr><tr><td>Items</td><td>'+esc(Object.keys(a.owned||{}).join(', ')||'none')+'</td></tr><tr><td>Cloud saves</td><td>'+a.saves+'</td></tr><tr><td>Club</td><td>'+esc(a.vip)+'</td></tr><tr><td>Beta pack</td><td>basic '+esc(fmt(a.beta_basic))+' / full '+esc(fmt(a.beta_full))+'</td></tr><tr><td>Last sign in</td><td>'+esc(fmt(a.last_sign_in))+'</td></tr></table>';
-  const t=await rpc('qc_gm_account_tx',{p_user:id});$('tx').innerHTML='<h2 style="margin-top:12px">Gem history</h2><table>'+(t.tx||[]).map(x=>'<tr><td>'+esc(fmt(x.at))+'</td><td>'+esc(x.kind)+'</td><td>'+x.gems+'</td></tr>').join('')+'</table>';$('det').scrollIntoView({behavior:'smooth'});}
-$('ggo').onclick=async()=>{if(!U)return;const add={};($('ga').value||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(k=>add[k]=true);const rm=($('gr').value||'').split(',').map(s=>s.trim()).filter(Boolean);
-  if(!confirm('Apply to this account?\n'+$('gg').value+' gems, add: '+Object.keys(add).join(',')+', remove: '+rm.join(',')))return;
-  const j=await rpc('qc_gm_give',{p_user:U,p_gems:parseInt($('gg').value||'0',10)||0,p_add:add,p_remove:rm.length?rm:null});$('gmsg').textContent=j.ok?'Done. Gems now '+j.gems+'.':'Failed: '+j.reason;$('gmsg').style.color=j.ok?'var(--ok)':'var(--bad)';if(j.ok){$('gg').value=0;$('ga').value='';$('gr').value='';}await accounts();glog();};
-$('grs').onclick=async()=>{if(!U||!confirm('Let this account claim the Beta pack again?'))return;const j=await rpc('qc_gm_beta_reset',{p_user:U});$('gmsg').textContent=j.ok?'Reset. The next sign-in in the window gives the gems again (their save may also give coins again only if S.betaGift is cleared).':'Failed: '+j.reason;refresh();};
-async function glog(){const j=await rpc('qc_gm_log_get',{p_limit:40});if(!j.ok)return;$('glog').innerHTML='<table>'+j.log.map(l=>'<tr><td>'+esc(fmt(l.at))+'</td><td>'+esc(l.gm)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.target||'')+'</td><td class="small">'+esc(l.detail?JSON.stringify(l.detail):'')+'</td></tr>').join('')+'</table>';}
-start();
+(async function(){let gm=false;try{gm=(await rpc('qc_is_gm'))===true;}catch(e){}
+  if(!gm){$('login').style.display='';if(A&&A.at)$('login').querySelector('p').textContent='This account is not a GM account (or the session expired). Sign in again.';return;}
+  $('app').style.display='';$('out').style.display='';$('who').textContent='GM signed in';build();show((location.hash||'#ov').slice(1).replace(/[^a-z]/g,'')||'ov');})();
 </script></body></html>
