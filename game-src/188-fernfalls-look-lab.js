@@ -618,7 +618,10 @@ FERN.authorize=async function(user,gm){
     ['brewmaster','Brewmaster','Coffee pot and café apron. Brews that lift the whole team and patch them up between fights.']];
   const portraits=new Map();
   function portrait(k){
-    if(!portraits.has(k))portraits.set(k,new THREE.TextureLoader().load('art/jobs/kip-job-'+k+'.webp',undefined,()=>portraits.delete(k)));
+    /* Paul 21 Dec 2026 ('รูปหาย', the Brewmaster frame was black): a failed load used to leave a texture with no picture on the wall;
+       now the same texture retries up to 4 times (1.5 s apart, cache-busted) and fills in when the picture arrives */
+    if(!portraits.has(k)){const t=new THREE.Texture();portraits.set(k,t);let n=0;
+      const go=()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.onerror=()=>{if(++n<5)setTimeout(go,1500)};im.src='art/jobs/kip-job-'+k+'.webp'+(n?'?r='+n:'')};go();}
     return portraits.get(k);
   }
   // Guests use the animal cast's seated pose and its existing 20 Hz clock.
