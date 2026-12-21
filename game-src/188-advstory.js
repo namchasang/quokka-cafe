@@ -244,7 +244,7 @@ if(ADVS.on)(()=>{try{
         if(id===nx){const k=step(id),st=q.steps[k];if(k===0&&lv<q.lv)steps.push(['   ↳ Reach Lv '+q.lv+' first (now Lv '+lv+')',false]);else if(k===0&&!opened(q))steps.push(['   ↳ Finish the chapter before first',false]);else if(st)steps.push(['   ↳ '+st.l,false]);}});
       const q0=nx&&QS[nx];
       L.push({id:'story_chapters',title:'\u2694\uFE0F Adventurer \u00B7 '+(q0?'Ch '+(CHORD.indexOf(nx)+3)+'/8: '+q0.title.replace(/^Ch \d+ \u00B7 /,'').replace(/^Friends at the Bar: /,''):'Chapters 3-8 complete'),giver:'Moss \u00B7 Adventurer Pub',
-        desc:'Chapters 3 to 8 of the guild story, each tied to Kip\u2019s level: Lunch Tin (Lv 5), Salt Lake Guardian (Lv 7), Bridge Weaver (Lv 26), Plains Hunt (Lv 32), Diggings Danger (Lv 42), Guild Hero (Lv 46). Your level now: Lv '+lv+'.',steps});
+        desc:'Chapters 3 to 8 of the guild story, each tied to Kip\u2019s level: Lunch Tin (Lv 5), Salt Lake Guardian (Lv 7), Bridge Weaver (Lv 26), Plains Hunt (Lv 32), Diggings Danger (Lv 42), Guild Hero (Lv 46). Your level now: Lv '+lv+'.',steps,open:true});
     }catch(e){}return L;};
   const _tt3=trackTarget;trackTarget=function(id){if(id!=='story_chapters')return _tt3.apply(this,arguments);if(!ok())return null;
     const nx=chNext();if(!nx)return null;try{return sqTarget(nx);}catch(e){return null;}};
