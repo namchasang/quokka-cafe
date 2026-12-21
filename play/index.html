@@ -35460,16 +35460,16 @@ if(JOBQ.on)(()=>{try{
     desc:'Mudge, the wombat dock-hand at Brick Outpost, can\u2019t load the barge: Bush-Wombats have curled up on the brick pallets, and they are not angry, just cold. Calm them, gather acorns for a new shield rim and keep the headland clear. (Recommended Lv 8.)',
     outro:'Mudge sets the acorn shield on Kip\u2019s arm. \u201CHold the line, not the grudge.\u201D',
     mk:q=>[T('Talk to Mudge at the Brick Outpost wharf',()=>at('mudge')),
-      killL(q.id,1,'Calm Bush-Wombats on the pallet road',6,'wombat'),
+      killL(q.id,1,'Defeat Bush-Wombats on the pallet road',6,'wombat'),
       G(q.id,2,'Gather acorns under the gums on the headland',5,()=>{const c=cx('outpost');return[[c-22,-22],[c-27,-27],[c-33,-21],[c-24,-33],[c-30,-30]];},'\u{1F330} Pick up an acorn','An acorn, still warm from the sun.'),
-      killL(q.id,3,'Calm Sand-Scuttlers guarding the headland',3,'scuttler'),
+      killL(q.id,3,'Defeat Sand-Scuttlers guarding the headland',3,'scuttler'),
       T('Take the acorns back to Mudge',()=>at('mudge'))]});
   def({id:'adv_ranger',job:'ranger',jobName:'Ranger',gear:'Boomerang (Common)',lv:15,zone:'sjar',title:'Boomerang Season',giver:'Quill',coins:500,
     desc:'Quill the tracker says a Leaf Boar family keeps trampling the forest track. Find their tracks, calm the boars from a distance, then help Quill mend a boomerang from boar tusk and bark. (Recommended Lv 15.)',
     outro:'Quill throws the mended boomerang once. It comes back and takes his hat. \u201CYour turn.\u201D',
     mk:q=>[T('Talk to Quill beside the Jarrah track',()=>at('quill')),
       G(q.id,1,'Find boar tracks along the track',3,()=>{const c=cx('sjar');return[[c-4,-12],[c+6,-18],[c-8,-34]];},'\u{1F43E} Look at the boar tracks','Fresh tracks, with a blue-grey splinter of ice in the mud.'),
-      killL(q.id,2,'Calm Leaf Boars on the track',8,'leaf_boar'),
+      killL(q.id,2,'Defeat Leaf Boars on the track',8,'leaf_boar'),
       G(q.id,3,'Collect a boar tusk and a strip of bark',2,()=>{const c=cx('sjar');return[[c+9,-30],[c-10,-24]];},'\u{1FAB5} Pick up','Just what the boomerang needs.'),
       T('Bring the tusk and bark to Quill',()=>at('quill'))]});
   def({id:'adv_tide',job:'tide',jobName:'Tide Mage',gear:'Shell staff (Common)',lv:22,zone:'tlow',title:'Songs of the Shell',giver:'Coral',coins:700,
@@ -35477,8 +35477,8 @@ if(JOBQ.on)(()=>{try{
     outro:'The lamps burn gold again. Coral hums, and the shell in Kip\u2019s hand hums back.',
     mk:q=>[T('Talk to Coral by Mill Lake',()=>at('coral')),
       G(q.id,1,'Gather singing shells along the shore',4,()=>{const a=arrive('tlow');return[[a[0]-12,a[1]-7],[a[0]+9,a[1]-9],[a[0]-15,a[1]-18],[a[0]+12,a[1]-19]];},'\u{1F41A} Pick up a shell','It hums softly, pointing north.'),
-      killL(q.id,2,'Calm Honeybees over the water',6,'honeybee'),
-      killL(q.id,3,'Calm Capy Mushrooms on the bank',4,'capy_mushroom'),
+      killL(q.id,2,'Defeat Honeybees over the water',6,'honeybee'),
+      killL(q.id,3,'Defeat Capy Mushrooms on the bank',4,'capy_mushroom'),
       G(q.id,4,'Tune the shell staff at the jetty lamp',1,()=>{const a=arrive('tlow');return[[a[0]+2,a[1]-11]];},'\u{1F3B5} Tune the staff here','Three notes, then silence, then the lamp wakes.'),
       T('Tell Coral the staff is tuned',()=>at('coral'))]});
   /* ---------------- talking ---------------- */
