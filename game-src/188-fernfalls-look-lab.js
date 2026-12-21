@@ -449,7 +449,7 @@ FERN.authorize=async function(user,gm){
      The pub, beer garden, board, lanterns and signs keep their old spots. Timber footbridges are built wherever a path meets a stream.
      Not in this mode: Water Sea, IslandMap ground / foliage / Life walkers, the old cliff, ramp and plateau stream, Fern Falls 2, meadow and local-plant labs. */
   /* Grass blades painted on the Fern Falls ground, Look Lab (Paul, 21 Dec 2026: 'วาดภาพ terrain เป็นใบหญ้า'): ?grass2 (remembered qc-grass2, ?nograss2 clears), FGRASS2 */
-var FGRASS2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nograss2\b/.test(q))localStorage.removeItem('qc-grass2');else if(/[?&#]grass2\b/.test(q))localStorage.setItem('qc-grass2','1');return localStorage.getItem('qc-grass2')==='1';}catch(e){return false;}})();
+var FGRASS2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nograss2\b/.test(q)){localStorage.removeItem('qc-grass2');return false;}return true;/* live 21 Dec 2026 ('ขึ้นเกมได้'); ?nograss2 = off for the visit */}catch(e){return false;}})();
 var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
     try{return (FERNSTREAM_LIVE||localStorage.getItem('qc-fernstream')==='1')&&typeof STREAMS_ENGINE!=='undefined';}catch(e){return FERNSTREAM_LIVE&&typeof STREAMS_ENGINE!=='undefined';}})();
   const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
