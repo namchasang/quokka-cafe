@@ -86,8 +86,8 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
   }
   if(j===0&&n===2){if(jfx)jfx.wave(p,3,color);else fx(p,3,color);nearby(p,3,f=>hit(f,n,base));return}
   if(j===2&&n===3){
-   const center=p.clone();fx(center,2.5,color);
-   repeat(3,1,()=>{fx(center,2.5,color);if(center.distanceTo(p)<=2.5)restore(base)});return;
+   const center=p.clone();if(jfx)jfx.spring(center,2.5,color);else fx(center,2.5,color);
+   repeat(3,1,()=>{if(jfx)jfx.spring(center,2.5,color);else fx(center,2.5,color);if(center.distanceTo(p)<=2.5)restore(base)});return;
   }
   if(!e||e.hp<=0||!e.root.visible)return;
   const center=e.p.clone(),dir=center.clone().sub(p);dir.y=0;
@@ -100,32 +100,35 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
   }
   if(j===1){
    if(n===1){
-    fx(center,3,color);
+    if(jfx){jfx.shot(p,center,color,{ring:1.2});jfx.net(center,3,color)}else fx(center,3,color);
     nearby(center,3,f=>{if(hit(f,n,base)){marks.set(f,t+4);if(f.k!==3)slows.set(f,t+1.2+.15*(rank-1))}});
    }else if(n===2){
-    let first=true;
+    let first=true,lanced=0;
     for(const f of [e,...foes.filter(v=>v!==e)]){
      if(f.hp<=0||!f.root.visible)continue;
+     if(!lanced&&jfx){lanced=1;jfx.lance(p,dir,10,color)}
      const delta=f.p.clone().sub(p),along=delta.dot(dir);
      if(along<0||along>10||delta.addScaledVector(dir,-along).length()>1.12)continue;
      const marked=marks.get(f)>t;
      if(hit(f,n,base*(marked?1.35:1)*(first?1:24/38))){first=false;marks.delete(f);fx(f.p,.8,color)}
     }
    }else{
-    if(n===3){move(dir.negate(),2);protect(.35)}
+    if(n===3){const h0=p.clone();move(dir.negate(),2);protect(.35);if(jfx)jfx.hop(h0,p.clone(),color)}
+    else if(jfx)jfx.shot(p,e.p,color,{size:n===4?.16:.22,ring:.7,n:6});
     if(hit(e,n,base*(n===4?1.8:1))&&second)marks.set(e,t+4);
     fx(e.p,.64,color)
    }
    return;
   }
   if(n===1){
-   repeat(5,.5,()=>{fx(center,2.8,color);nearby(center,2.8,f=>{
+   if(jfx){jfx.shot(p,center,color,{ring:.8});jfx.whirl(center,2.8,2.5,color)}
+   repeat(5,.5,()=>{if(!jfx)fx(center,2.8,color);nearby(center,2.8,f=>{
     if(hit(f,n,base/5))wet.set(f,now()+1.6);
    })});
   }else if(n===2){
-   fx(center,3,color);nearby(center,3,f=>{if(hit(f,n,base*(wet.get(f)>t?1.25:1)))wet.delete(f)});
+   if(jfx)jfx.shells(center,3,color);else fx(center,3,color);nearby(center,3,f=>{if(hit(f,n,base*(wet.get(f)>t?1.25:1)))wet.delete(f)});
   }else{
-   fx(center,.78,color);
+   if(jfx)jfx.shot(p,center,color,{size:n===4?.16:.24,ring:.8});else fx(center,.78,color);
    if(hit(e,n,base*(n===4?(wet.get(e)>t?2.7:2.15):1))&&n===0){wet.set(e,t+2);if(e.k!==3)slows.set(e,t+2)}
   }
  }

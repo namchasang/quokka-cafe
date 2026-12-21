@@ -1,5 +1,5 @@
-import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?gfx1';
-import {createGuardianFx} from './guardian-fx.js?gfx1';
+import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?gfx2';
+import {createGuardianFx} from './guardian-fx.js?gfx2';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";

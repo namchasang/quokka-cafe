@@ -67,6 +67,62 @@ export function createGuardianFx({T,scene,p,emit,V}){
    ringFx(c,2.6,color,.6);spark(c,color,26,6,1.3);
    dome(0xf1cf81,0xfff1bf,barrierSeconds,1.6,{fill:.1,wire:.3,ring:.5});
   },
+  // ---- Ranger ----
+  // a fast streak from Kip to the target (arrow / bolt / pearl): a glowing head, a tail, a hit burst
+  shot(from,to,color,o={}){
+   const a0=from.clone().add(new V(0,.9,0)),b0=to.clone().add(new V(0,.7,0)),d=b0.clone().sub(a0),len=d.length()||1,yaw=Math.atan2(d.x,d.z)-pi/2;
+   const head=new T.Mesh(G.disc,mat(0xffffff,.95));head.scale.setScalar(o.size||.22);
+   const tail=new T.Mesh(G.plane,mat(color,.6));tail.rotation.y=yaw;tail.rotation.z=Math.atan2(d.y,Math.hypot(d.x,d.z));
+   const life=Math.max(.14,Math.min(.4,len/28));
+   add(head,life,(a,k)=>{head.position.copy(a0).lerp(b0,k);head.lookAt(head.position.clone().add(new V(0,1,0)));fade(a,k,.8)},{at:a0});
+   add(tail,life+.12,(a,k)=>{const e=Math.min(1,k*(life+.12)/life),h=Math.max(0,e-.3);tail.position.copy(a0).lerp(b0,(e+h)/2);tail.scale.set(Math.max(.1,len*(e-h)),o.w||.12,1);fade(a,k,.5)},{at:a0});
+   const hitAt=to.clone();
+   add(new T.Group(),life,(a,k)=>{if(!a.done&&k>=.99){a.done=1;ringFx(hitAt,o.ring||1,color,.35);spark(hitAt,color,o.n||10,3,1.2)}},{mats:[],base:0});
+  },
+  // Ranger skill 2: bursting net / trap ring that slows
+  net(center,r=3,color=0x7fd17a){
+   ringFx(center,r,color,.8);ringFx(center,r*.65,0xeaffc8,.6,.1,.7);
+   for(let i=0;i<6;i++){const t=i/6*pi*2,m=new T.Mesh(G.plane,mat(color,.5));m.rotation.x=-pi/2;m.rotation.z=t;
+    add(m,.9,(a,k)=>{m.scale.set(r*2*Math.min(1,k*5),.05,1);fade(a,k,.5)},{at:center.clone().add(new V(0,.16,0))})}
+   spark(center,color,18,3,r*.7);
+  },
+  // Ranger skill 3: long piercing lance of light
+  lance(from,dir,len,color=0x8be0ff){
+   const m=new T.Mesh(G.plane,mat(color,.8)),core=new T.Mesh(G.plane,mat(0xffffff,.9));
+   const yaw=Math.atan2(dir.x,dir.z)-pi/2,mid=from.clone().addScaledVector(dir,len/2).add(new V(0,.8,0));
+   for(const [q,h] of [[m,.5],[core,.14]]){q.rotation.y=yaw;add(q,.4,(a,k)=>{const e=Math.min(1,k*4);q.scale.set(len*e,h*(1-k*.6),1);q.position.copy(from).addScaledVector(dir,len*e/2).add(new V(0,.8,0));fade(a,k,.35)},{at:mid})}
+   for(let i=1;i<=5;i++)ringFx(from.clone().addScaledVector(dir,len*i/5),.7,color,.3,i*.04,.6);
+   spark(from,color,12,2,1);
+  },
+  // Ranger skill 4 / any hop: dust ring + streak behind
+  hop(from,to,color=0xfff1bf){ringFx(from,1.3,color,.35);spark(from,color,8,1.5,1);ringFx(to,.9,color,.3,.1,.6)},
+  // ---- Tide Mage ----
+  // whirlpool: layered spinning rings for `secs`
+  whirl(center,r=2.8,secs=2.5,color=0x27b7e8){
+   const g=new T.Group();
+   for(let i=0;i<4;i++){const m=flat(new T.Mesh(G.ring,mat(i%2?0xb1f6ff:color,.7)));m.scale.setScalar(.4+i*.22);m.position.y=.14+i*.03;m.userData.s=(i%2?-1:1)*(2+i);g.add(m)}
+   const arm=[];for(let i=0;i<3;i++){const sp=new T.Mesh(G.disc,mat(0xd8fbff,.8));sp.scale.setScalar(.12);g.add(sp);arm.push(sp)}
+   const mats=g.children.map(c=>c.material),bases=mats.map(m=>m.opacity);
+   add(g,secs,(a,k)=>{const pop=Math.min(1,a.age/.3),f=k<.8?1:1-(k-.8)/.2;
+    g.children.forEach((c,i)=>{if(i<4){c.scale.setScalar((.4+i*.22)*r*pop);c.rotation.z=a.age*c.userData.s}});
+    arm.forEach((sp,i)=>{const t=a.age*4+i*2.1,rr=r*(.9-(a.age*.6%1)*.7);sp.position.set(Math.cos(t)*rr,.3+Math.sin(t*1.7)*.15,Math.sin(t)*rr)});
+    mats.forEach((m,i)=>m.opacity=bases[i]*f)},{at:center,mats});
+   ringFx(center,r+.3,color,.5);
+  },
+  // Tide skill 3: shells rain down then splash
+  shells(center,r=3,color=0xe4c0ff){
+   ringFx(center,r,color,.7,.3);
+   for(let i=0;i<10;i++){const t=Math.random()*pi*2,q=Math.sqrt(Math.random())*r*.9,x=center.x+Math.cos(t)*q,z=center.z+Math.sin(t)*q,dl=Math.random()*.35;
+    const m=new T.Mesh(new T.ConeGeometry(.16,.4,5),mat(i%2?color:0xffffff,.9));
+    add(m,.5,(a,k)=>{m.position.y=center.y+4*(1-Math.min(1,k*1.6))+.2;m.rotation.x=pi;if(k*1.6>=1&&!a.s){a.s=1;spark(new V(x,center.y,z),color,4,2,.5)}fade(a,k,.7)},{at:new V(x,center.y+4,z),delay:dl})}
+   spark(center,color,20,5,r*.7);
+  },
+  // Tide skill 4: green-teal healing spring pulses (call for each pulse)
+  spring(center,r=2.5,color=0x77f2ce){
+   ringFx(center,r,color,.8);ringFx(center,r*.6,0xeafff6,.6,.1,.7);
+   const m=new T.Mesh(G.pillar,mat(color,.3));add(m,.8,(a,k)=>{m.scale.set(r*.9,2.6*Math.min(1,k*5),r*.9);m.position.y=center.y+m.scale.y/2;fade(a,k,.4)},{at:center});
+   for(let i=0;i<10;i++){const t=Math.random()*pi*2,q=Math.random()*r*.8;emit(center.clone().add(new V(Math.cos(t)*q,.2,Math.sin(t)*q)),i%2?color:0xfff7d6,new V(0,2.2+Math.random(),0),.07,.8+Math.random()*.4)}
+  },
   update(dt){
    for(let i=live.length-1;i>=0;i--){
     const a=live[i];a.age+=dt;if(a.age<0)continue;a.mesh.visible=true;
