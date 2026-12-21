@@ -339,6 +339,7 @@
 188-cards.js
 188-cardreveal-look-lab.js
 188-kippic-look-lab.js
+188-gearaaa-look-lab.js
 188-gear.js
 188-raidboard-look-lab.js
 188-raid-look-lab.js

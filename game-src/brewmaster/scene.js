@@ -2540,17 +2540,99 @@ function monThumb(id){
    for(const child of [...gearBox.children].slice(2))child.remove();
   }
   try{globalThis.__GEAR?.mount?.($('gear'),selected,()=>equipment())}catch(x){}/* found gear list (part 188-gear) */
+  const AX=!!globalThis.__GEARAAA?.on;panel.classList.toggle('aaa',AX);const vKeep=view;if(AX)view=axTab===2?1:0;
   const f2=v=>typeof v==='number'?+v.toFixed(2):v;let stats=[['Attack damage',f2(power(4))],['Range',f2(attackRange)+' m'],['Attack every',f2(data.job===3?interval():cooldownFor(specs[4][4]))+' s'],['Defence',f2(armor())],['Movement',f2(pace())+' m/s'],['Stamina/s',f2(regen())],[specs[3][6],f2(data.job===3?value(3):healing(3)?jobHeal(3):power(3))],['Skill points',points()]];
   $('sheet').innerHTML=`<nav>${['Base Stats','Details'].map((t,i)=>`<button data-view="${i}" class="${view===i?'sel':''}">${t}</button>`).join('')}</nav>
   ${view===0?`<div class="card">${[['Base Lv. '+data.lv,data.xp,need(),'#ee9563',data.lv===50],...(jobLink?[]:[['Job Lv. '+mastery(),data.brewXP%100,100,'#5aa7d4',mastery()===10]]),['Health',hp,max(),'#e06c5a'],['Stamina',Math.floor(energy),100,'#69bb85']].map(([t,v,m,c,cap])=>`<div class="line">${t}<small>${cap?'MAX':v+' / '+m}</small></div><div class="meter"><div style="width:${cap?100:v/m*100}%;background:${c}"></div></div>`).join('')}</div><div class="numbers">${stats.map(([l,v])=>`<div>${l}<strong>${v}</strong></div>`).join('')}</div>`:view===1&&jobLink?`<div class="card"><h3>${jobs[data.job]}</h3><p>Kip shares one level and XP across all jobs.</p>${ids.map(i=>`<p><strong>${specs[i][6]}</strong> · ${info(i)}</p>`).join('')}</div>`:view===1?`<div class="card"><h3>Brewmaster</h3><p>Each job level adds 1 damage to every cup hit. Earn 100 job XP per level, up to level 10.</p>${kit.map((k,i)=>`<div class="line detail">${k[2+2*gear[i]]}<small>${k[3+2*gear[i]]}</small></div>`).join('')}</div>`:`<div class="card"><h3>Trail rewards</h3><p>${data.coins} coins · ${data.bag.reduce((a,b)=>a+b,0)} items</p>${drops.map((k,i)=>`<div class="line detail">${types[i]}<strong>${k} × ${data.bag[i]}</strong></div>`).join('')}</div>`}`
   if(jobLink)jobPicker($('sheet'),jobLink,jobs,data.job);
+  if(AX){view=vKeep;axLayout()}
  }
+ /* Job Gear, character-screen layout (Look Lab ?gearaaa, part 188-gearaaa; Paul, 21 Dec 2026: 'ออกแบบหน้านี้ใหม่แบบ game rpg AAA ให้ฟังชั่นอยู่ครบและแบ่งเป็นสัดส่วน กดง่าย').
+    Left page: Kip's painting with the six gear sockets round him and the job-outfit switch. Right page: tabs Stats / Gear / Job.
+    The original page is built first, then its buttons (same data-* handlers) are moved into the new frame. */
+ let axTab=0;
+ function axLayout(){
+  if(!panel.querySelector('#axCss')){const st=document.createElement('style');st.id='axCss';st.textContent=AXCSS;panel.append(st)}
+  const gb=$('gear'),sh=$('sheet');
+  const fit=gb.querySelector('[data-jobfit]'),slots=[...gb.querySelectorAll('.closet [data-gear]')],wears=[...gb.querySelectorAll('[data-wear]')],found=gb.querySelector('.gearFound');
+  const place=(panel.querySelector('aside small')?.textContent)||'';
+  const pic=globalThis.__KIPPIC?globalThis.__KIPPIC.src(data.job):'art/jobs/kip-job-brewmaster.webp';
+  const sock=i=>{const b=slots[i];if(!b)return '';return `<button class="ax-sock ${i===selected?'on':''}" data-gear="${i}">${glyph(i,gear[i])}<span>${kit[i][0]}</span></button>`};
+  const L=[0,1,2],R=[3,4,5];
+  gb.innerHTML=`<div class="ax-hero"><div class="ax-head"><small>${place}</small><span class="ax-name">Kip</span><span class="ax-lv">Lv. ${data.lv}</span><span class="ax-job">${jobs[data.job]} · ${(data.job===0?'Melee':'Ranged')} ${attackRange} m</span></div>
+   <div class="ax-stage">${slots.length?`<div class="ax-col">${L.map(sock).join('')}</div>`:'<div></div>'}<div class="ax-port"><div class="ax-glow"></div><img src="${pic}" alt="Kip"></div>${slots.length?`<div class="ax-col">${R.map(sock).join('')}</div>`:'<div></div>'}</div>
+   <div class="ax-foot"></div></div>`;
+  if(fit){fit.className='ax-fit '+(data.jobFit===false?'':'on');fit.innerHTML=`<i></i><div>Job outfit · <span class="ax-onoff">${data.jobFit===false?'OFF':'ON'}</span><small>${data.jobFit===false?'Wearing your Kip Studio outfit':'Wearing the battle outfit for your job'}</small></div>`;gb.querySelector('.ax-foot').append(fit)}
+  const keep=[...sh.childNodes].filter(x=>!(x.nodeType===1&&x.tagName==='NAV'));
+  sh.innerHTML=`<nav class="ax-tabs">${['📊 Stats','🎒 Gear','⚔️ Job'].map((t,i)=>`<button data-axtab="${i}" class="${axTab===i?'sel':''}">${t}</button>`).join('')}</nav><div class="ax-pane"></div>`;
+  const pane=sh.querySelector('.ax-pane');
+  if(axTab===1){
+   pane.insertAdjacentHTML('beforeend',`<div class="ax-slot">${slots.length?glyph(selected,gear[selected]):''}<div><span class="ax-sn">${slots.length?kit[selected][0]:'Gear'}</span><small>${slots.length?'Tap a socket beside Kip to change slot':'Gear for this job comes later'}</small></div></div>`);
+   if(wears.length){const w=document.createElement('div');w.className='ax-wears';wears.forEach(b=>{b.className='ax-wear '+(b.className.includes('picked')?'on':'');w.append(b)});pane.append(w)}
+   if(found)pane.append(found);
+  }else keep.forEach(x=>pane.append(x));
+ }
+ const AXCSS=`
+.brewRoot #book.brew-journal.equipment.aaa main{grid-template-columns:1fr 1fr!important;column-gap:84px!important}
+.brewRoot #book.brew-journal.equipment.aaa aside{display:none!important}
+.brewRoot #book.brew-journal.aaa #gear{display:flex;min-height:0;padding:0!important}
+.brewRoot #book.brew-journal.aaa .ax-hero{flex:1;display:flex;flex-direction:column;min-height:0;border-radius:16px;padding:12px 14px 12px;color:#fbecc8;
+ background:radial-gradient(ellipse at 50% 46%,#7a3a2a 0,#4a2016 52%,#2c130d 100%);border:3px solid #c99a46;box-shadow:inset 0 0 0 2px #3a1a0e,inset 0 0 40px #0008,0 4px 12px #5a3a1a55}
+.brewRoot #book.brew-journal.aaa .ax-head{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:2px 10px;padding-bottom:8px;border-bottom:2px solid #c99a4688}
+.brewRoot #book.brew-journal.aaa .ax-head small{grid-column:1/-1;color:#e8c983;font:800 12px var(--serif);letter-spacing:.18em;text-transform:uppercase}
+.brewRoot #book.brew-journal.aaa .ax-head .ax-name{font:900 34px/1 var(--serif);color:#fff3d0;text-shadow:0 2px #0007}
+.brewRoot #book.brew-journal.aaa .ax-lv{justify-self:start;padding:3px 10px;border-radius:999px;background:linear-gradient(#ffe39a,#d9a23c);color:#4a2a10;font:900 15px var(--serif);box-shadow:0 2px #0005}
+.brewRoot #book.brew-journal.aaa .ax-job{grid-column:3;grid-row:2;font:800 13px var(--serif);color:#f3d79a;text-align:right}
+.brewRoot #book.brew-journal.aaa .ax-stage{flex:1 1 0;min-height:0;overflow:hidden;display:grid;grid-template-columns:78px 1fr 78px;gap:8px;align-items:center;padding:10px 0}
+.brewRoot #book.brew-journal.aaa .ax-col{display:flex;flex-direction:column;justify-content:space-around;height:100%;gap:8px}
+.brewRoot #book.brew-journal.aaa .ax-sock{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font:800 12px var(--serif);color:#f3dca5;text-align:center}
+.brewRoot #book.brew-journal.aaa .ax-sock .item-art{display:block;width:60px;height:60px;border-radius:50%;background-color:#5f111b;border:3px solid #b98d3c;box-shadow:inset 0 0 0 2px #2e070c,0 3px 6px #0008;transition:transform .15s,box-shadow .15s}
+.brewRoot #book.brew-journal.aaa .ax-sock:hover .item-art{transform:scale(1.06)}
+.brewRoot #book.brew-journal.aaa .ax-sock.on .item-art{border-color:#ffe08a;box-shadow:inset 0 0 0 2px #2e070c,0 0 0 3px #ffd56a88,0 0 18px #ffc94a}
+.brewRoot #book.brew-journal.aaa .ax-sock.on span{color:#ffe08a}
+.brewRoot #book.brew-journal.aaa .ax-port{position:relative;height:100%;min-height:0;overflow:visible}
+.brewRoot #book.brew-journal.aaa .ax-glow{position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(circle,#ffd98a66,#ffb44a22 45%,transparent 70%)}
+.brewRoot #book.brew-journal.aaa .ax-port img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;border:3px solid #d8ad5a;box-shadow:0 0 0 2px #3a1a0e,0 8px 22px #000a}
+.brewRoot #book.brew-journal.aaa .ax-foot{padding-top:8px;border-top:2px solid #c99a4688}
+.brewRoot #book.brew-journal.aaa .ax-fit{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:6px 10px;border-radius:12px;background:#0003;font:800 15px var(--serif);color:#fff1cc}
+.brewRoot #book.brew-journal.aaa .ax-onoff{color:#ffe08a;font-weight:900}
+.brewRoot #book.brew-journal.aaa .ax-fit small{display:block;font:700 12px system-ui;color:#e7cf9c;letter-spacing:0;text-transform:none}
+.brewRoot #book.brew-journal.aaa .ax-fit i{flex:none;width:46px;height:26px;border-radius:999px;background:#6b5a4a;position:relative;box-shadow:inset 0 2px 4px #0006}
+.brewRoot #book.brew-journal.aaa .ax-fit i:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#f4e6c6;transition:left .15s}
+.brewRoot #book.brew-journal.aaa .ax-fit.on i{background:#3f9a5a}.brewRoot #book.brew-journal.aaa .ax-fit.on i:after{left:23px}
+.brewRoot #book.brew-journal.aaa #sheet{display:flex;flex-direction:column;min-height:0}
+.brewRoot #book.brew-journal.aaa .ax-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.brewRoot #book.brew-journal.aaa .ax-tabs button{min-height:46px;font:900 17px var(--serif);border-radius:12px 12px 6px 6px}
+.brewRoot #book.brew-journal.aaa .ax-tabs button.sel{background:linear-gradient(#6e3d22,#4a2614);color:#ffe8a8;border-color:#c99a46}
+.brewRoot #book.brew-journal.aaa .ax-pane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-right:2px}
+.brewRoot #book.brew-journal.aaa .ax-pane::-webkit-scrollbar{display:none}
+.brewRoot #book.brew-journal.aaa .ax-slot{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brewRoot #book.brew-journal.aaa .ax-slot .item-art{display:block;flex:none;width:56px;height:56px;border-radius:12px;border:2px solid #c99a46}
+.brewRoot #book.brew-journal.aaa .ax-slot .ax-sn{font:900 24px var(--serif);color:#4a2c18}.brewRoot #book.brew-journal.aaa .ax-slot small{display:block;font:700 13px system-ui}
+.brewRoot #book.brew-journal.aaa .ax-wears{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brewRoot #book.brew-journal.aaa .ax-wear{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:10px 6px!important;text-align:center;font:800 14px var(--serif)}
+.brewRoot #book.brew-journal.aaa .ax-wear .item-art{display:block;width:52px;height:52px;border-radius:10px}
+.brewRoot #book.brew-journal.aaa .ax-wear small{display:block;font:700 12px system-ui;color:#6b4a2d}
+.brewRoot #book.brew-journal.aaa .ax-wear.on{background:linear-gradient(#fdf0c4,#f1d887)!important;border-color:#c79a3a!important;box-shadow:0 0 0 2px #e8b85299}
+@media (max-width:900px),(max-height:560px){
+ .brewRoot #book.brew-journal.equipment.aaa main{column-gap:44px!important}
+ .brewRoot #book.brew-journal.aaa .ax-head .ax-name{font-size:24px}.brewRoot #book.brew-journal.aaa .ax-stage{grid-template-columns:58px 1fr 58px;padding:4px 0}
+ .brewRoot #book.brew-journal.aaa .ax-sock .item-art{display:block;width:40px;height:40px;padding:5px}.brewRoot #book.brew-journal.aaa .ax-sock{font-size:10px}
+ .brewRoot #book.brew-journal.aaa .ax-hero{padding:6px 8px}
+ .brewRoot #book.brew-journal.aaa .ax-head{padding-bottom:4px;grid-template-columns:auto auto 1fr}.brewRoot #book.brew-journal.aaa .ax-head small{display:none}
+ .brewRoot #book.brew-journal.aaa .ax-head .ax-name{font-size:20px}.brewRoot #book.brew-journal.aaa .ax-lv{font-size:12px;padding:2px 8px}.brewRoot #book.brew-journal.aaa .ax-job{grid-row:1;font-size:11px}
+ .brewRoot #book.brew-journal.aaa .ax-stage{grid-template-columns:44px 1fr 44px;gap:4px;padding:4px 0}.brewRoot #book.brew-journal.aaa .ax-col{gap:2px;justify-content:space-between}
+ .brewRoot #book.brew-journal.aaa .ax-sock span{display:none}.brewRoot #book.brew-journal.aaa .ax-sock .item-art{width:38px!important;height:38px!important;border-width:2px}
+ .brewRoot #book.brew-journal.aaa .ax-foot{padding-top:4px}.brewRoot #book.brew-journal.aaa .ax-fit small{display:none}.brewRoot #book.brew-journal.aaa .ax-fit i{width:38px;height:22px}.brewRoot #book.brew-journal.aaa .ax-fit i:after{width:16px;height:16px}.brewRoot #book.brew-journal.aaa .ax-fit.on i:after{left:19px}
+ .brewRoot #book.brew-journal.aaa .ax-tabs button{min-height:34px;font-size:13px}.brewRoot #book.brew-journal.aaa .ax-fit{font-size:13px;padding:4px 8px}
+}
+@media(max-width:640px){.brewRoot #book.brew-journal.equipment.aaa main{display:grid!important;grid-template-columns:1fr!important}}`;
 
 
 // ui/pages.js
  function render(){
   if(page===4)page=1;/* the Job tab is gone (Paul, 20 Dec 2026): its rows live on the Job Tree page */
-  panel.classList.toggle("equipment",page===0);
+  panel.classList.toggle("equipment",page===0);if(page!==0)panel.classList.remove('aaa');
   let s=preset();
   $('rank').textContent='Lv. '+data.lv;
   panel.classList.toggle('inventory-page',page===3);panel.classList.toggle('job-page',page===4);panel.classList.toggle('monster-page',page===5);panel.classList.toggle('noprof',page===1||page===2||page===6);
@@ -2609,7 +2691,8 @@ function monThumb(id){
   if(d.tonic!=null){useTonic(d.tonic);updateInventory();return}
   if(d.inventoryFilter!=null){inventoryFilter=d.inventoryFilter;updateInventory();return}
   if(d.inventoryItem!=null){inventorySelection=d.inventoryItem;updateInventory();return}
-  if(d.gear!=null){selected=+d.gear;render();return}
+  if(d.axtab!=null){axTab=+d.axtab;render();return}
+  if(d.gear!=null){selected=+d.gear;if(globalThis.__GEARAAA?.on)axTab=1;render();return}
   if(d.jobfit!=null){data.jobFit=data.jobFit===false;dress();change();return}
   if(d.wear!=null){gear[selected]=+d.wear;hp=Math.min(max(),hp);change();return}
   if(d.mon!=null){monSel=d.mon;render();return}
