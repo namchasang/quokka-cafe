@@ -22,7 +22,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   let C=null;
   try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Queen Weaver',bg:'#6f8a58',
     note:'Raid Boss arena · Back to the pub by the south gate',arrive:[0,20],hAt,
-    palette:{g0:'#6c9a48',g1:'#78a54e',g2:'#84ad53',g3:'#90b457',g4:'#9bbb5c',dry:'#b2a45e',/* Serpentine meadow green (Paul, 21 Dec 2026) */dirt:'#7e6345',rock:'#8f918c',path:'#b8a888',pathE:'#a39478',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
+    palette:{g0:'#8eaf4e',g1:'#9ebb55',g2:'#aec459',g3:'#becc5f',g4:'#ccd464',dry:'#cfb663',/* Serpentine meadow green as it shows on screen (Paul, 21 Dec 2026): the Terrain Engine shades darker and bluer than the Stream & Falls meadow, so these are matched to Serpentine's screen pixels, not its hex values */dirt:'#7e6345',rock:'#8f918c',path:'#b8a888',pathE:'#a39478',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
     paths:[{pts:[[0,34],[0,24],[0,18],[-2,9],[1.5,0],[-1,-8]],w:2.2}],
     trees:(()=>{const t=[],r=rnd(77);for(let i=0;i<46;i++){const a=r()*6.283,d=33+r()*14;if(Math.abs(a-Math.PI/2)<.25)continue;t.push({k:r()<.55?'gum':'teatree',x:+(Math.cos(a)*d).toFixed(1),z:+(Math.sin(a)*d).toFixed(1),s:.8+r()*.5});}return t;})(),
     fol:{tuft:.45,flower:.12,bush:.25,tree:0},life:{butterfly:2},
