@@ -241,117 +241,117 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-auth.js | 24950-25051 | 14 | authLoad, authKeep, AUTH_RF, signIn, signOut, CLOUD, acTab, acEl, acBtn, acMsg |
 | 188-gusdesk.js | 25052-25101 | 5 | GUSDESK |
 | 188-bizfood.js | 25102-25135 | 4 | BIZFOOD |
-| 188-takeme.js | 25136-25203 | 7 | TAKEME |
-| 188-movepad.js | 25204-25238 | 3 | MOVEPAD |
-| 188-gemlook.js | 25239-25481 | 27 | GEMLOOK, V3, gm, INKC, LIT, push, MAT, C, M, part |
-| 188-garage-look-lab.js | 25482-25911 | 75 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
-| 188-cafebuilder-look-lab.js | 25912-26148 | 35 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
-| 188-cafemenu.js | 26149-26162 | 1 |  |
-| 188-cafe-hammock.js | 26163-26179 | 2 |  |
-| 188-howto-look-lab.js | 26180-26281 | 15 | HOWTO_LIVE, HOWTO |
-| 188-brickquests.js | 26282-26517 | 33 | BRICKQ_LIVE, BRICKQ |
-| 188-freo-ticketoffice.js | 26518-26564 | 5 | TIX_LIVE, TIX |
-| 188-stationmaster.js | 26565-26582 | 2 | STMASTER_LIVE |
-| 188-bwquest.js | 26583-26621 | 4 | BWQ_LIVE |
-| 188-dlgchoice-look-lab.js | 26622-26655 | 3 | DLGCHOICE_LIVE |
-| 188-newgame-freo.js | 26656-26741 | 11 | NGFREO_LIVE |
-| 188-farm-look-lab.js | 26742-26959 | 27 | FARM_LIVE, FARM2_LIVE, FARM |
-| 188-shedroom-look-lab.js | 26960-27304 | 49 | SHEDFUN_LIVE, SHEDROOM_LIVE, QSHED |
-| 188-farmpaint-look-lab.js | 27305-27371 | 7 | FARMPAINT_LIVE, FPAINT |
-| 188-watercan-look-lab.js | 27372-27410 | 3 | WATERCAN_LIVE |
-| 188-kiphome-look-lab.js | 27411-27467 | 7 | KIPHOME_LIVE |
-| 188-housesets-look-lab.js | 27468-27500 | 3 |  |
-| 188-haul-look-lab.js | 27501-27600 | 12 | HAUL_LIVE, HAUL |
-| 188-brickquests2.js | 27601-27826 | 33 | BRICKQ2_LIVE, BRICKQ2 |
-| 188-qlock.js | 27827-27847 | 2 |  |
-| 188-rod-from-gus.js | 27848-27862 | 2 |  |
-| 188-gofish-quest.js | 27863-27882 | 2 |  |
-| 188-woodquest.js | 27883-27920 | 6 |  |
-| 188-garden-quest.js | 27921-27955 | 4 |  |
-| 188-hud2-look-lab.js | 27956-28439 | 71 | HUD2_LIVE, HUD2 |
-| 188-dlgfit-look-lab.js | 28440-28453 | 1 | DLGFIT_LIVE, on, st |
-| 188-fixcam.js | 28454-28470 | 1 | FIXCAM_LIVE |
-| 188-passlock.js | 28471-28488 | 1 | PASSLOCK_LIVE |
-| 188-mapwarm.js | 28489-28525 | 3 | MAPWARM_LIVE, MAPWARM |
-| 188-scenes.js | 28526-28598 | 7 | SCENES_LIVE, SCENES |
-| 188-story-phase1.js | 28599-28632 | 4 | STORY_CLOSED, FERRY_CLOSED |
-| 188-freshmarket-look-lab.js | 28633-28676 | 6 | FRESH_LIVE, FRESH |
-| 188-decoshop-look-lab.js | 28677-28758 | 10 | DECOSHOP_LIVE, DSHOP |
-| 188-wharf2-look-lab.js | 28759-28850 | 12 | WHARF2_LIVE, WHARF2 |
-| 188-wharf-gus.js | 28851-28883 | 3 | WHARFGUS_LIVE |
-| 188-harbour-boats.js | 28884-28907 | 4 |  |
-| 188-wharfplaza-look-lab.js | 28908-28982 | 9 | WHARFPLAZA_LIVE, WPZ |
-| 188-hq-rottnest.js | 28983-29025 | 5 | HQROT_LIVE |
-| 188-menu-words.js | 29026-29051 | 4 |  |
-| 188-i18n-more.js | 29052-29053 | 147 | embedded data, do not open |
-| 188-map2.js | 29054-29258 | 27 | MAP2_LIVE, MAP2 |
-| 188-welcome-howto.js | 29259-29285 | 3 |  |
-| 188-theme-intro.js | 29286-29332 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
-| 188-outpost-look-lab.js | 29333-29494 | 20 | OUTPOST_LIVE, OUTPOST |
-| 188-world-registry.js | 29495-29592 | 10 | WREG |
-| 188-timber-flag.js | 29593-29600 | 1 |  |
-| 188-fern-flag.js | 29601-29603 | 0 |  |
-| 188-edges-look-lab.js | 29604-29833 | 27 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
-| 188-outpost-quest.js | 29834-29885 | 6 | init |
-| 188-outpost-quests2.js | 29886-30058 | 18 | OPQ2_LIVE, lab, init |
-| 188-edgemaps-look-lab.js | 30059-30295 | 32 |  |
-| 188-cbd2-look-lab.js | 30296-30379 | 10 | CBD2_LIVE, CBD2 |
-| 188-edgemaps2-look-lab.js | 30380-30604 | 36 |  |
-| 188-freoedges-look-lab.js | 30605-30770 | 21 |  |
-| 188-airport-look-lab.js | 30771-30975 | 28 | AIRPORT_LIVE, AIRPORT |
-| 188-cer2-look-lab.js | 30976-31126 | 21 | CER2_LIVE |
-| 188-roadtrip-look-lab.js | 31127-31484 | 52 | ROADTRIP_LIVE |
-| 188-perthdense-look-lab.js | 31485-31559 | 9 | PERTHDENSE_LIVE, PDENSE |
-| 188-worldmap2-look-lab.js | 31560-31759 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
-| 188-postie.js | 31760-31867 | 15 | POSTIE |
-| 188-hidehud.js | 31868-31899 | 3 | HIDEHUD |
-| 188-daily-gift.js | 31900-31992 | 10 | DAILY_LIVE |
-| 188-timbertown-look-lab.js | 31993-32484 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
-| 188-ttlook3-look-lab.js | 32485-32503 | 1 | TTLOOK3_LIVE, TTLOOK3 |
-| 188-fernfalls-look-lab.js | 32504-33467 | 92 | FERN_LIVE, FERN |
-| 188-serpwater-look-lab.js | 33468-33526 | 6 | SERPWATER_LIVE |
-| 188-columbus-look-lab.js | 33527-33697 | 27 | COLUMBUS_LIVE |
-| 188-serpentine-quests.js | 33698-33846 | 19 | SERPQ_LIVE, SERPQ |
-| 188-camper.js | 33847-33925 | 10 | CAMPER_LIVE, CAMPER |
-| 188-vancamp.js | 33926-34026 | 11 |  |
-| 188-campshop.js | 34027-34072 | 6 |  |
-| 188-campbbq.js | 34073-34121 | 6 |  |
-| 188-jobxp.js | 34122-34158 | 3 | JOBXP |
-| 188-kookaburra.js | 34159-34283 | 15 | KOOKA_LIVE, KOOKA |
-| 188-fishsign.js | 34284-34305 | 2 | FISHSIGN_LIVE, FISHSIGN |
-| 188-quadcreek.js | 34306-34366 | 7 | QUADCREEK_LIVE |
-| 188-cozy-look-lab.js | 34367-34543 | 24 | COZY_LIVE, COZY |
-| 188-vivid-look-lab.js | 34544-34597 | 6 | VIVID_LIVE, VIVID |
-| 188-filter-look-lab.js | 34598-34621 | 2 | FILTER_LIVE, FILTER |
-| 188-maplook-look-lab.js | 34622-34660 | 4 | MAPLOOK_LIVE, MAPLOOK |
-| 188-hudwood-look-lab.js | 34661-34712 | 7 | HUDWOOD_PLAYERS |
-| 188-guide2-look-lab.js | 34713-34855 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
-| 188-ringwood-look-lab.js | 34856-34922 | 7 | RINGWOOD_LIVE |
-| 188-langbtn.js | 34923-34942 | 2 | LANGBTN_LIVE |
-| 188-login-tip.js | 34943-34972 | 3 | KEY, ov, close, eligible, calm |
-| 188-treesee.js | 34973-34984 | 0 |  |
-| 188-vip.js | 34985-35048 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
-| 188-chat.js | 35049-35204 | 21 | CHAT_LIVE, CHAT |
-| 188-perfhud.js | 35205-35225 | 2 | PERF |
-| 188-perf2.js | 35226-35324 | 9 | PERF2, TREELOD_LIVE |
-| 188-beta.js | 35325-35360 | 2 |  |
-| 188-gmconfig.js | 35361-35380 | 1 |  |
-| 188-jobquests.js | 35381-35544 | 19 | JOBQ_PLAYERS, JOBQ |
-| 188-dailyhunt.js | 35545-35602 | 6 |  |
-| 188-monhunt-track.js | 35603-35643 | 4 |  |
-| 188-questxp.js | 35644-35666 | 1 |  |
-| 188-feedback.js | 35667-35700 | 5 | FEEDBACK_LIVE |
-| 188-advstory.js | 35701-35956 | 33 | ADVS_PLAYERS, ADVS |
-| 188-cards.js | 35957-36033 | 9 | CARDS_PLAYERS, CARDS |
-| 188-cardreveal-look-lab.js | 36034-36102 | 10 | CARDFX_LIVE, CARDREVEAL |
-| 188-gear.js | 36103-36334 | 30 | GEAR_LIVE, GEAR |
-| 188-raidboard-look-lab.js | 36335-36411 | 10 | RAIDB_LIVE, RAIDB |
-| 188-raid-look-lab.js | 36412-36508 | 11 | RAID_LIVE, RAIDL |
-| 188-zz-collide-perf.js | 36509-36562 | 4 | COLP_LIVE |
-| 188-hudfit.js | 36563-36604 | 4 |  |
-| 188-slimstat-look-lab.js | 36605-36645 | 5 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 36646-36662 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 36663-36674 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 36675-36801 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 36802-36816 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36817-36829 | 2 | SHOT |
+| 188-takeme.js | 25136-25204 | 7 | TAKEME |
+| 188-movepad.js | 25205-25239 | 3 | MOVEPAD |
+| 188-gemlook.js | 25240-25482 | 27 | GEMLOOK, V3, gm, INKC, LIT, push, MAT, C, M, part |
+| 188-garage-look-lab.js | 25483-25912 | 75 | GARAGE_LIVE, GAR, BASE, PAL, GLOW, grad, MC, GLOWM, TINT, INK |
+| 188-cafebuilder-look-lab.js | 25913-26149 | 35 | CAFEB_LIVE, CAFEB, CAFEB2_LIVE, CB2 |
+| 188-cafemenu.js | 26150-26163 | 1 |  |
+| 188-cafe-hammock.js | 26164-26180 | 2 |  |
+| 188-howto-look-lab.js | 26181-26282 | 15 | HOWTO_LIVE, HOWTO |
+| 188-brickquests.js | 26283-26518 | 33 | BRICKQ_LIVE, BRICKQ |
+| 188-freo-ticketoffice.js | 26519-26565 | 5 | TIX_LIVE, TIX |
+| 188-stationmaster.js | 26566-26583 | 2 | STMASTER_LIVE |
+| 188-bwquest.js | 26584-26622 | 4 | BWQ_LIVE |
+| 188-dlgchoice-look-lab.js | 26623-26656 | 3 | DLGCHOICE_LIVE |
+| 188-newgame-freo.js | 26657-26742 | 11 | NGFREO_LIVE |
+| 188-farm-look-lab.js | 26743-26960 | 27 | FARM_LIVE, FARM2_LIVE, FARM |
+| 188-shedroom-look-lab.js | 26961-27305 | 49 | SHEDFUN_LIVE, SHEDROOM_LIVE, QSHED |
+| 188-farmpaint-look-lab.js | 27306-27372 | 7 | FARMPAINT_LIVE, FPAINT |
+| 188-watercan-look-lab.js | 27373-27411 | 3 | WATERCAN_LIVE |
+| 188-kiphome-look-lab.js | 27412-27468 | 7 | KIPHOME_LIVE |
+| 188-housesets-look-lab.js | 27469-27501 | 3 |  |
+| 188-haul-look-lab.js | 27502-27601 | 12 | HAUL_LIVE, HAUL |
+| 188-brickquests2.js | 27602-27827 | 33 | BRICKQ2_LIVE, BRICKQ2 |
+| 188-qlock.js | 27828-27848 | 2 |  |
+| 188-rod-from-gus.js | 27849-27863 | 2 |  |
+| 188-gofish-quest.js | 27864-27883 | 2 |  |
+| 188-woodquest.js | 27884-27921 | 6 |  |
+| 188-garden-quest.js | 27922-27956 | 4 |  |
+| 188-hud2-look-lab.js | 27957-28440 | 71 | HUD2_LIVE, HUD2 |
+| 188-dlgfit-look-lab.js | 28441-28454 | 1 | DLGFIT_LIVE, on, st |
+| 188-fixcam.js | 28455-28471 | 1 | FIXCAM_LIVE |
+| 188-passlock.js | 28472-28489 | 1 | PASSLOCK_LIVE |
+| 188-mapwarm.js | 28490-28526 | 3 | MAPWARM_LIVE, MAPWARM |
+| 188-scenes.js | 28527-28599 | 7 | SCENES_LIVE, SCENES |
+| 188-story-phase1.js | 28600-28633 | 4 | STORY_CLOSED, FERRY_CLOSED |
+| 188-freshmarket-look-lab.js | 28634-28677 | 6 | FRESH_LIVE, FRESH |
+| 188-decoshop-look-lab.js | 28678-28759 | 10 | DECOSHOP_LIVE, DSHOP |
+| 188-wharf2-look-lab.js | 28760-28851 | 12 | WHARF2_LIVE, WHARF2 |
+| 188-wharf-gus.js | 28852-28884 | 3 | WHARFGUS_LIVE |
+| 188-harbour-boats.js | 28885-28908 | 4 |  |
+| 188-wharfplaza-look-lab.js | 28909-28983 | 9 | WHARFPLAZA_LIVE, WPZ |
+| 188-hq-rottnest.js | 28984-29026 | 5 | HQROT_LIVE |
+| 188-menu-words.js | 29027-29052 | 4 |  |
+| 188-i18n-more.js | 29053-29054 | 147 | embedded data, do not open |
+| 188-map2.js | 29055-29259 | 27 | MAP2_LIVE, MAP2 |
+| 188-welcome-howto.js | 29260-29286 | 3 |  |
+| 188-theme-intro.js | 29287-29333 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
+| 188-outpost-look-lab.js | 29334-29495 | 20 | OUTPOST_LIVE, OUTPOST |
+| 188-world-registry.js | 29496-29593 | 10 | WREG |
+| 188-timber-flag.js | 29594-29601 | 1 |  |
+| 188-fern-flag.js | 29602-29604 | 0 |  |
+| 188-edges-look-lab.js | 29605-29834 | 27 | EDGES_LIVE, EDGES_LIVE_IDS, EDGES_LAB, EDGES, EDGEMAP |
+| 188-outpost-quest.js | 29835-29886 | 6 | init |
+| 188-outpost-quests2.js | 29887-30059 | 18 | OPQ2_LIVE, lab, init |
+| 188-edgemaps-look-lab.js | 30060-30296 | 32 |  |
+| 188-cbd2-look-lab.js | 30297-30380 | 10 | CBD2_LIVE, CBD2 |
+| 188-edgemaps2-look-lab.js | 30381-30605 | 36 |  |
+| 188-freoedges-look-lab.js | 30606-30771 | 21 |  |
+| 188-airport-look-lab.js | 30772-30976 | 28 | AIRPORT_LIVE, AIRPORT |
+| 188-cer2-look-lab.js | 30977-31127 | 21 | CER2_LIVE |
+| 188-roadtrip-look-lab.js | 31128-31485 | 52 | ROADTRIP_LIVE |
+| 188-perthdense-look-lab.js | 31486-31560 | 9 | PERTHDENSE_LIVE, PDENSE |
+| 188-worldmap2-look-lab.js | 31561-31760 | 28 | WORLDMAP2_LIVE, WM2_GM, WM2 |
+| 188-postie.js | 31761-31868 | 15 | POSTIE |
+| 188-hidehud.js | 31869-31900 | 3 | HIDEHUD |
+| 188-daily-gift.js | 31901-31993 | 10 | DAILY_LIVE |
+| 188-timbertown-look-lab.js | 31994-32485 | 70 | TIMBER_LIVE, TIMBER, TTLOOK2_LIVE, TTLOOK2 |
+| 188-ttlook3-look-lab.js | 32486-32504 | 1 | TTLOOK3_LIVE, TTLOOK3 |
+| 188-fernfalls-look-lab.js | 32505-33468 | 92 | FERN_LIVE, FERN |
+| 188-serpwater-look-lab.js | 33469-33527 | 6 | SERPWATER_LIVE |
+| 188-columbus-look-lab.js | 33528-33698 | 27 | COLUMBUS_LIVE |
+| 188-serpentine-quests.js | 33699-33847 | 19 | SERPQ_LIVE, SERPQ |
+| 188-camper.js | 33848-33926 | 10 | CAMPER_LIVE, CAMPER |
+| 188-vancamp.js | 33927-34027 | 11 |  |
+| 188-campshop.js | 34028-34073 | 6 |  |
+| 188-campbbq.js | 34074-34122 | 6 |  |
+| 188-jobxp.js | 34123-34159 | 3 | JOBXP |
+| 188-kookaburra.js | 34160-34284 | 15 | KOOKA_LIVE, KOOKA |
+| 188-fishsign.js | 34285-34306 | 2 | FISHSIGN_LIVE, FISHSIGN |
+| 188-quadcreek.js | 34307-34367 | 7 | QUADCREEK_LIVE |
+| 188-cozy-look-lab.js | 34368-34544 | 24 | COZY_LIVE, COZY |
+| 188-vivid-look-lab.js | 34545-34598 | 6 | VIVID_LIVE, VIVID |
+| 188-filter-look-lab.js | 34599-34622 | 2 | FILTER_LIVE, FILTER |
+| 188-maplook-look-lab.js | 34623-34661 | 4 | MAPLOOK_LIVE, MAPLOOK |
+| 188-hudwood-look-lab.js | 34662-34713 | 7 | HUDWOOD_PLAYERS |
+| 188-guide2-look-lab.js | 34714-34856 | 25 | GUIDE2_LIVE, on, T, SOON, TABS, CSS, tab, ensure, build, step |
+| 188-ringwood-look-lab.js | 34857-34923 | 7 | RINGWOOD_LIVE |
+| 188-langbtn.js | 34924-34943 | 2 | LANGBTN_LIVE |
+| 188-login-tip.js | 34944-34973 | 3 | KEY, ov, close, eligible, calm |
+| 188-treesee.js | 34974-34985 | 0 |  |
+| 188-vip.js | 34986-35049 | 7 | VIP_LIVE, VIP_LINK, VIP_LINK_Y, VIP_PORTAL, VIP, VT, btnS |
+| 188-chat.js | 35050-35205 | 21 | CHAT_LIVE, CHAT |
+| 188-perfhud.js | 35206-35226 | 2 | PERF |
+| 188-perf2.js | 35227-35325 | 9 | PERF2, TREELOD_LIVE |
+| 188-beta.js | 35326-35361 | 2 |  |
+| 188-gmconfig.js | 35362-35381 | 1 |  |
+| 188-jobquests.js | 35382-35545 | 19 | JOBQ_PLAYERS, JOBQ |
+| 188-dailyhunt.js | 35546-35603 | 6 |  |
+| 188-monhunt-track.js | 35604-35644 | 4 |  |
+| 188-questxp.js | 35645-35667 | 1 |  |
+| 188-feedback.js | 35668-35701 | 5 | FEEDBACK_LIVE |
+| 188-advstory.js | 35702-35957 | 33 | ADVS_PLAYERS, ADVS |
+| 188-cards.js | 35958-36034 | 9 | CARDS_PLAYERS, CARDS |
+| 188-cardreveal-look-lab.js | 36035-36103 | 10 | CARDFX_LIVE, CARDREVEAL |
+| 188-gear.js | 36104-36335 | 30 | GEAR_LIVE, GEAR |
+| 188-raidboard-look-lab.js | 36336-36412 | 10 | RAIDB_LIVE, RAIDB |
+| 188-raid-look-lab.js | 36413-36509 | 11 | RAID_LIVE, RAIDL |
+| 188-zz-collide-perf.js | 36510-36563 | 4 | COLP_LIVE |
+| 188-hudfit.js | 36564-36605 | 4 |  |
+| 188-slimstat-look-lab.js | 36606-36646 | 5 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 36647-36663 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 36664-36675 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 36676-36802 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36803-36817 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36818-36830 | 2 | SHOT |

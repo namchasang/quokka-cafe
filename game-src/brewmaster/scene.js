@@ -922,6 +922,7 @@ function toggleHunt(){
  paintAttackRef?.();
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
+globalThis.__autoAtkOff=()=>{try{if(autoHunt)toggleHunt()}catch(e){}};/* Take me there turns Auto Attack off (Paul, 21 Dec 2026) */
 let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack / Esc used to call it from here and threw ReferenceError
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
