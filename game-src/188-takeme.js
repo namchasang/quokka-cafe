@@ -34,7 +34,7 @@ if(TAKEME.on){
     if(q?.bw&&q.zone!==zoneOf(player.x)){
       /* the Adventurer quest (Paul, 19 Dec 2026): from the HUD button the goal in another map is reached by the quest's own travel (station, gate, pub), then Take me there walks the last bit */
       try{if(typeof brewTravel==='function'&&brewAllowed()){brewTravel(q);return;}}catch(e){}
-      toast('Travel to '+q.label+' using the map exits or station, then use Take me there.',3);
+      toast('No walking route to '+q.label+'. Travel there with Postie Ken (100 coins) in any town.',3.4);
       return;
     }
     if(!q||!isFinite(q.x)){toast('Nothing to walk to here. Track a quest first.',2.4);return;}
@@ -43,7 +43,7 @@ if(TAKEME.on){
     const p=plan(q.x,q.z);TAKEME.cap=400000;
     if(q.combat&&(!p||!p.length))TAKEME.nextCombat=performance.now()+4000;
     if(!p||!p.length){
-      if(!q.combat)toast('Kip can’t find a way there on foot.',2.4);return;}TAKEME.path=p;TAKEME.zone=zoneOf(player.x);TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
+      if(!q.combat)toast('No walking route here. Travel with Postie Ken (100 coins) in any town.',3);return;}TAKEME.path=p;TAKEME.zone=zoneOf(player.x);TAKEME.i=0;TAKEME.goal=q;TAKEME.stuck=0;TAKEME.replan=0;TAKEME.last=[player.x,player.z];sync();};
   const btn=document.createElement('button');btn.type='button';btn.id='takeMeBtn';btn.className='btn';btn.hidden=true;
   btn.style.cssText='display:block;margin:4px auto 0;padding:5px 12px;font-size:13px;pointer-events:auto';
   btn.onclick=e=>{e.stopPropagation();if(TAKEME.path)stop();else TAKEME.start();};

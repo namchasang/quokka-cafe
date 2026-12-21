@@ -166,7 +166,7 @@ function brewTravel(q){
      Marlo's van, Gus's ferry, the red train, the Outpost shuttle and the Fremantle Station gate; the chain above re-asks at each new map */
   const skip=new Set();let r=null;for(let k=0;k<5;k++){r=huntRoute(here,q.zone,skip);if(!r)break;let P=null;try{P=r.pt()}catch(e){}if(P)return go(P,P.label);skip.add(r)}
   if(!r&&(q.zone==='r2fre'||q.zone==='r2brk'))return RAIL2.enter(q.zone.slice(2));
-  toast(r?'Kip can’t find the way from here yet.':(here==='island'||here==='r2fre'||here==='brk'?'No open way to '+(q.label||'that map')+' from here yet.':'Head back to Fremantle Station or Rottnest first.'),3.2)
+  toast('No walking route to '+(q.label||'that map')+' from here. Travel with Postie Ken (100 coins) in any town.',3.6)
 }
 /* hunt router: zone graph with weights; a locked gate costs a lot so open ways win, but it is still shown (its 🔒 message tells what opens it) */
 function huntTgt(re){try{const t=buildTargets().find(t=>t&&re.test(t.label||''));return t?{x:t.x,z:t.z,label:String(t.label).replace(/^[^A-Za-z0-9]+/,'')}:null}catch(e){return null}}
@@ -183,6 +183,7 @@ function huntEdges(){const E=[];const lk=g=>{try{return !!(EDGES.lockFn&&EDGES.l
   add('brk','r2fre',3,()=>huntTgt(/Platform 1 · train to Fremantle/)&&!huntTgt(/Gate · tap on to the platform/)?huntTgt(/Platform 1 · train to Fremantle/):(huntTgt(/Gate · tap on to the platform/)||huntTgt(/Platform 1 · train to Fremantle/)));
   add('brk','outpost',2,()=>huntTgt(/Shuttle · Brick Outpost/));
   add('outpost','brk',2,()=>huntTgt(/Shuttle · Brick Town/));
+  add('island','farm',2,()=>huntTgt(/Enter Quokka Farm/));add('farm','island',2,()=>huntTgt(/Back to Rottnest/));/* Quokka Farm door both ways (Paul, 21 Dec 2026) */
   let pass=true;try{pass=freoUnlocked();}catch(e){}
   add('r2fre','freo',2+(pass?0:30),()=>player.z>1.95?huntTgt(/Gate · tap on to the platforms/):huntTgt(/^\W*Gate · (?!tap on)/));
   add('freo','r2fre',2,()=>huntTgt(/^Enter Fremantle Station/));
