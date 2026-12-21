@@ -68,7 +68,7 @@ export function jobIcon(job,n){
 }
 
 // The field owns HP, cooldowns, enemy state and rewards. Only transient effects live here.
-export function createActions({p,foes,now,hit,restore,fx,move,protect}){
+export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
  let effects=[],guardEnd=0,reduction=0,barrier=0,barrierEnd=0,chain=0,chainEnd=0;
  const marks=new WeakMap(),wet=new WeakMap(),slows=new WeakMap();
  function nearby(center,r,fn){
@@ -79,12 +79,12 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect}){
   const t=now(),color=parseInt(jobMoves[j][n][3].slice(1),16);
   if(second&&!(j===1&&n===0))return;
   if(j===0&&n===1){
-   guardEnd=t+2+.08*(rank-1);reduction=.6+.05*(rank-1);fx(p,1.65,color);return;
+   guardEnd=t+2+.08*(rank-1);reduction=.6+.05*(rank-1);if(jfx)jfx.guard(2+.08*(rank-1),color);else fx(p,1.65,color);return;
   }
   if(j===0&&n===3){
-   barrier=18+2*(rank-1);barrierEnd=t+6;restore(base);fx(p,2,color);return;
+   barrier=18+2*(rank-1);barrierEnd=t+6;restore(base);if(jfx)jfx.stand(color,6);else fx(p,2,color);return;
   }
-  if(j===0&&n===2){fx(p,3,color);nearby(p,3,f=>hit(f,n,base));return}
+  if(j===0&&n===2){if(jfx)jfx.wave(p,3,color);else fx(p,3,color);nearby(p,3,f=>hit(f,n,base));return}
   if(j===2&&n===3){
    const center=p.clone();fx(center,2.5,color);
    repeat(3,1,()=>{fx(center,2.5,color);if(center.distanceTo(p)<=2.5)restore(base)});return;
@@ -93,7 +93,7 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect}){
   const center=e.p.clone(),dir=center.clone().sub(p);dir.y=0;
   const distance=dir.length();dir.normalize();
   if(j===0){
-   if(n===0){move(dir,Math.min(4,Math.max(0,distance-1.2)));fx(e.p,.9,color)}
+   if(n===0){const from0=p.clone();move(dir,Math.min(4,Math.max(0,distance-1.2)));if(jfx)jfx.rush(from0,p.clone(),e.p,color);else fx(e.p,.9,color)}
    if(p.distanceTo(e.p)>2.7)return;
    if(n===4){chain=t<chainEnd?(chain+1)%3:0;chainEnd=t+.95;base*=[16,20,31][chain]/16}
    hit(e,n,base);return
@@ -133,10 +133,10 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect}){
   release,
   slow:f=>slows.get(f)>now(),
   clearEnemy(f){marks.delete(f);wet.delete(f);slows.delete(f)},
-  reset(){effects=[];guardEnd=barrierEnd=chainEnd=barrier=0;for(const e of foes)this.clearEnemy(e)},
+  reset(){jfx&&jfx.reset();effects=[];guardEnd=barrierEnd=chainEnd=barrier=0;for(const e of foes)this.clearEnemy(e)},
   tick(){for(const a of effects)if(now()>=a.at){a.fn();a.at+=a.delay;a.count--}effects=effects.filter(a=>a.count)},
   block(loss){
-   if(now()<guardEnd)loss=Math.ceil(loss*(1-reduction));
+   if(now()<guardEnd){loss=Math.ceil(loss*(1-reduction));jfx&&jfx.blocked()}
    if(now()<barrierEnd){const absorbed=Math.min(loss,barrier);loss-=absorbed;barrier-=absorbed}
    return loss
   }

@@ -1,4 +1,5 @@
-import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js';
+import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?gfx1';
+import {createGuardianFx} from './guardian-fx.js?gfx1';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
 import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback.js?faunaTide4";
@@ -1363,7 +1364,8 @@ const jobs=['Guardian','Ranger','Tide Mage','Brewmaster'];
 const jobLink=!trial&&!world.viewOnly?cafeLink.jobSwitch:null;
 if(!available(jobLink,data.job))data.job=3;
 const skillCost=m=>Math.round(m[5]*(1-(CB().cost||0)));
-const actions=createActions({p,foes,now:()=>time,fx,
+const jfx=createGuardianFx({T:THREE,scene,p,emit,V:THREE.Vector3});
+const actions=createActions({p,foes,now:()=>time,fx,jfx,
  protect:s=>{inv=Math.max(inv,s)},
  move:(dir,len)=>{fallsMap.move(p,dir,len);world.player.x=p.x;world.player.z=p.z},
  restore:v=>{const before=hp;hp=Math.min(max(),hp+v);if(hp>before)popup(p,'+'+(hp-before)+' HP')},
@@ -3070,7 +3072,7 @@ function trailSpark(q,n){
 }
 function labFrame(dt){
  if(!dt)return;
- brewMagic.update(dt);
+ brewMagic.update(dt);jfx.update(dt);
  ceramics.update(dt);
  if(practice){energy=100;cd.fill(0)}
  rollCD=Math.max(0,rollCD-dt);shake=Math.max(0,shake-dt);
