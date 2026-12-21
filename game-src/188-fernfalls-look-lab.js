@@ -441,14 +441,14 @@ FERN.authorize=async function(user,gm){
   /* ======================= 1. Fern Falls (outside) ======================= */
   const CX=7020,WL=-1.4,zc=lx=>-30+2*Math.sin(lx*.07)/* cliff foot */,RAMP=[-34,-26];
   /* Fern Falls on the Stream & Falls Engine (Paul, 21 Dec 2026: 'แก้ให้ fern falls ใช้ stream and falls engine ปรับปรุง map ใหม่หมด ... stream and falls engine ทำฉากและพื้น
-     น้ำตก ลำธาร สวยกว่ามาก'; Look Lab ?fernstream, remembered qc-fernstream, ?nofernstream clears, FERNSTREAM_LIVE=false, FERN.stream, FERN.FS):
+     น้ำตก ลำธาร สวยกว่ามาก'; Look Lab ?fernstream, remembered qc-fernstream, ?nofernstream clears, FERNSTREAM_LIVE=true (live 21 Dec 2026), FERN.stream, FERN.FS):
      the whole land is the engine's, as at Serpentine (lush look, Tree Engine firs): the scarp across the north with two falls into plunge pools, a river
      down either side of the pub knoll, meadow, wildflowers, forest. Engine at scale FS.S (160 engine units = the 100-unit map); scarp moved north and fewer,
      bigger streams (engine options scarp, cleft, th); the pub knoll, the yard, the three gates and Kip's Home stand on levelled pads; earth paths
      are painted into the ground on a low causeway so streams cross them (options pads, paths, pathLift); nothing grows where FS.keep says.
      The pub, beer garden, board, lanterns and signs keep their old spots. Timber footbridges are built wherever a path meets a stream.
      Not in this mode: Water Sea, IslandMap ground / foliage / Life walkers, the old cliff, ramp and plateau stream, Fern Falls 2, meadow and local-plant labs. */
-  var FERNSTREAM_LIVE=false;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
+  var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
     try{return (FERNSTREAM_LIVE||localStorage.getItem('qc-fernstream')==='1')&&typeof STREAMS_ENGINE!=='undefined';}catch(e){return FERNSTREAM_LIVE&&typeof STREAMS_ENGINE!=='undefined';}})();
   const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
     pads:[[-5,9.5,14.5,5],[0,-1,9.6,5,0,6],[-45,8.2,4],[45,8.2,4],[0,45,4],[1,-21.5,4,0]],/* world units: x, z, r, rise, same level as pad n; then the blend width in engine units */
