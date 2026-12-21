@@ -13,7 +13,7 @@ const VIVID=(function(){const q=location.search+location.hash;
   let lab=false;try{lab=localStorage.getItem('qc-vivid')==='1';}catch(e){}
   /* Look Lab ?vividall (Paul, 20 Dec 2026: 'vivid color ใช้ตามเดิม ทำ look lab ให้ผมดูก่อน'): the same look on every map, Rottnest included; remembered as qc-vividall until ?novividall */
   let all=false;try{if(/[?&#]novividall\b/.test(q))localStorage.removeItem('qc-vividall');else if(/[?&#]vividall\b/.test(q))localStorage.setItem('qc-vividall','1');all=localStorage.getItem('qc-vividall')==='1';}catch(e){}
-  const V={lab,all,on:VIVID_LIVE||lab||all,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
+  const V={lab,all,on:VIVID_LIVE||lab||all,ZONES:{fern:1,fernpub:1,srp:1,sjar:1,srps:1,sdam:1,sscarp:1,silkarena:1},sat:1.25,lift:1.06,self:.2,lit:.7,haze:.35,patched:0};
   V.uni={value:0};V.k=1;try{const q=parseFloat(localStorage.getItem('qc-vivid-k'));if(q>=0&&q<=1.5)V.k=q;}catch(e){}if(!V.on)return V;
   const seen=new WeakSet();
   function patch(m){if(seen.has(m))return;seen.add(m);const prev=m.onBeforeCompile;
