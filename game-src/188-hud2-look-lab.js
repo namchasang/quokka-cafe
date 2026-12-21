@@ -431,6 +431,15 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
   function step(){
     try{
       if(!document.body.classList.contains('combatOnFoot')){if(last){act.style.removeProperty('left');act.style.removeProperty('top');act.style.removeProperty('right');act.style.removeProperty('bottom');act.style.removeProperty('width');act.style.removeProperty('height');last='';}return;}
+      /* talk button by the NPC (Paul, 21 Dec 2026: 'ปุ่มคุยเป็นปุ่มวงกลมเล็กๆ ขนาดเท่าปุ่มสกิล ขึ้นทางขวาของ npc'): when the target is a 'Talk to …' tap point,
+         the round action button floats 46 px right of that NPC's screen position instead of sitting by Auto Skill. */
+      try{const c=typeof current!=='undefined'?current:null;
+        if(c&&/^(Talk|คุย)/i.test(c.label||'')&&!dlgOpen()&&!overlay){
+          const V=new THREE.Vector3(c.x,(typeof groundY==='function'?groundY(c.x,c.z):0)+1.0,c.z);scene.localToWorld(V);V.project(camera);
+          if(V.z<1&&V.z>-1){const w=innerWidth,hh=innerHeight,px=(V.x*.5+.5)*w,py=(-V.y*.5+.5)*hh,s0=56,x0=Math.round(Math.min(w-s0-6,px+46)),y0=Math.round(Math.max(6,Math.min(hh-s0-6,py-s0/2)));
+            act.style.setProperty('left',x0+'px','important');act.style.setProperty('top',y0+'px','important');act.style.setProperty('right','auto','important');act.style.setProperty('bottom','auto','important');
+            act.style.setProperty('width',s0+'px','important');act.style.setProperty('height',s0+'px','important');last='npc';return;}}
+        if(last==='npc')last='';}catch(e){}
       const h=document.getElementById('fieldBattle'),r=h&&h.shadowRoot&&h.shadowRoot.getElementById('routine');
       if(!r||!r.offsetParent){return;}
       const b=r.getBoundingClientRect();if(!b.width)return;
@@ -440,7 +449,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
       act.style.setProperty('width',s+'px','important');act.style.setProperty('height',s+'px','important');
     }catch(e){}
   }
-  if(act)setInterval(step,300);
+  if(act)setInterval(step,90);
 })();
 /* Battle buttons skin (Paul, 20 Dec 2026: 'ปรับปุ่ม attack ให้ design สวยประมาณในภาพ', his mock-up: carved wood rings, crossed swords, cream
    uppercase labels, square wood hotbar slots with a number tab). A <style> put into the battle's shadow root (#fieldBattle), so the battle

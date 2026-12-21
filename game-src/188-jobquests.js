@@ -151,7 +151,7 @@ if(JOBQ.on)(()=>{try{
         if(qid===nx){const i=step(qid),s=q.steps[i];if(i===0&&lv<q.lv)steps.push(['   ↳ Reach Lv '+q.lv+' first (now Lv '+lv+')',false]);else if(s)steps.push(['   ↳ '+s.l,false]);}});
       const head=nx?QS[nx].jobName+' (Lv '+QS[nx].lv+')':'all three jobs unlocked';
       L.push({id:'story_jobs',title:'⚔️ Adventurer jobs · '+head,giver:'Guild board · Adventurer Pub',
-        desc:'Three guild members teach Kip a new fighting job: Guardian at Lv 8 (Mudge, Brick Outpost), Ranger at Lv 15 (Quill, Jarrah Forest), Tide Mage at Lv 22 (Coral, Mill Lake). Your level now: Lv '+lv+'.',steps,open:true});
+        desc:'Three guild members teach Kip a new fighting job: Guardian at Lv 8 (Mudge, Brick Outpost), Ranger at Lv 15 (Quill, Jarrah Forest), Tide Mage at Lv 22 (Coral, Mill Lake). Your level now: Lv '+lv+'. Travel tip: talk to Postie Ken in any town (100 coins), or tap the minimap (top left) and open the World map.',steps,open:true});
     }catch(e){}return L;};
   const _tt2=trackTarget;trackTarget=function(id){if(id!=='story_jobs')return _tt2.apply(this,arguments);if(!ok())return null;
     const nx=jNext();if(!nx)return null;try{return sqTarget(nx);}catch(e){return null;}};
