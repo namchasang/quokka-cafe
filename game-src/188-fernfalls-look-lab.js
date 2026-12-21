@@ -448,7 +448,9 @@ FERN.authorize=async function(user,gm){
      are painted into the ground on a low causeway so streams cross them (options pads, paths, pathLift); nothing grows where FS.keep says.
      The pub, beer garden, board, lanterns and signs keep their old spots. Timber footbridges are built wherever a path meets a stream.
      Not in this mode: Water Sea, IslandMap ground / foliage / Life walkers, the old cliff, ramp and plateau stream, Fern Falls 2, meadow and local-plant labs. */
-  var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
+  /* Grass blades painted on the Fern Falls ground, Look Lab (Paul, 21 Dec 2026: 'วาดภาพ terrain เป็นใบหญ้า'): ?grass2 (remembered qc-grass2, ?nograss2 clears), FGRASS2 */
+var FGRASS2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nograss2\b/.test(q))localStorage.removeItem('qc-grass2');else if(/[?&#]grass2\b/.test(q))localStorage.setItem('qc-grass2','1');return localStorage.getItem('qc-grass2')==='1';}catch(e){return false;}})();
+var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
     try{return (FERNSTREAM_LIVE||localStorage.getItem('qc-fernstream')==='1')&&typeof STREAMS_ENGINE!=='undefined';}catch(e){return FERNSTREAM_LIVE&&typeof STREAMS_ENGINE!=='undefined';}})();
   const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
     pads:[[-5,9.5,14.5,5],[0,-1,9.6,5,0,6],[-45,8.2,4],[45,8.2,4],[0,45,4],[1,-21.5,4,0]],/* world units: x, z, r, rise, same level as pad n; then the blend width in engine units */
@@ -493,7 +495,7 @@ FERN.authorize=async function(user,gm){
     walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
-      if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
+      if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,blades:FGRASS2,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
           pads:FS.pads.map(([x,z,rr,l,sm,bl])=>[W(x),W(z),W(rr),l,sm,bl]),paths:PATHS.map((pts,i)=>({pts:pts.map(([x,z])=>[W(x),W(z)]),w:W(i===0?2:1.5)})),
           noGrow:(x,z,m)=>FS.keep(x*S,z*S,m*S),treeEngine:window.TreeEngine?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});
         E.root.scale.setScalar(S);E.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});R.add(E.root);

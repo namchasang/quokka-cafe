@@ -17740,7 +17740,7 @@ g.SkyEngine={create,WEATHERS:Object.keys(WX)};})(typeof window!=='undefined'?win
    Units are metres in the engine's own space (x,z in -80..80); a host places and scales root.
    gammaOut: the host renders with no sRGB output step (the game); colours, textures and shaders then match the lab. */
 (function(){'use strict';
-function create(o){o=o||{};const SEED=o.seed||7,LITE=!!o.lite,GAMMA=!!o.gammaOut,LUSH=!!o.lush;/* lush: Paul 15 Dec 2026 'ป่าสวยขนาดนี้ทำได้ไม๊': green meadow, wildflowers, teal water, brighter leaves */
+function create(o){o=o||{};const SEED=o.seed||7,LITE=!!o.lite,GAMMA=!!o.gammaOut,LUSH=!!o.lush,BLADES=!!o.blades;/* lush: Paul 15 Dec 2026 'ป่าสวยขนาดนี้ทำได้ไม๊': green meadow, wildflowers, teal water, brighter leaves */
 const ENC=GAMMA?THREE.LinearEncoding:THREE.sRGBEncoding,L2=c=>GAMMA?c:c.convertSRGBToLinear(),ENCF=GAMMA?'gl_FragColor=LinearTosRGB(gl_FragColor);':'#include <encodings_fragment>';
 const root=new THREE.Group();root.name='streams';
 const rnd=(()=>{let s=SEED*9301+49297;return()=>((s=(s*16807)%2147483647)/2147483647);})();
@@ -18038,6 +18038,31 @@ const groundMat=LAY.ground.children[0].material;
     c.lerp(dark,Math.max(0,n2-.62)*.6);/* little dark hollows */
     const f=nearFalls(x,z);if(f<7)c.lerp(moss,.55*(1-f/7)*(.6+n2*.6));/* moss in the spray */
     C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();groundMat.map=detailTex;groundMat.color.setScalar(1.12);groundMat.needsUpdate=true;
+/* 7a2. grass blades painted on the ground (o.blades; Paul, 21 Dec 2026: 'วาดภาพ terrain เป็นใบหญ้า'): a seamless 512 px texture of tapered, curved blades in clumps,
+   dark at the root and warm-bright at the tip, multiplied with the vertex colours; only where the vertex colour is green (paths, soil and wet banks keep the plain detail texture) */
+if(BLADES){(()=>{const N=512,rnd=(()=>{let a=SEED*7919+13;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296;};})();
+  const bt=cnv(N,N,(g,w,h)=>{g.fillStyle='#4a5a34';g.fillRect(0,0,w,h);
+    const clumps=[];for(let i=0;i<150;i++)clumps.push([rnd()*w,rnd()*h,.72+rnd()*.28,rnd()]);
+    const blades=[];clumps.forEach(c=>{const n=14+rnd()*12|0;for(let k=0;k<n;k++){const a=rnd()*6.283,d=Math.pow(rnd(),.7)*16;blades.push([c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d,a+(rnd()-.5)*.9,c[2],c[3]]);}});
+    for(let i=blades.length-1;i>0;i--){const j=rnd()*(i+1)|0;const t=blades[i];blades[i]=blades[j];blades[j]=t;}
+    blades.forEach(b=>{const L=34+rnd()*34,Wd=2.2+rnd()*2.2,bend=(rnd()-.5)*L*.55,ca=Math.cos(b[2]),sa=Math.sin(b[2]);
+      for(const ox of[-w,0,w])for(const oy of[-h,0,h]){const x0=b[0]+ox,y0=b[1]+oy;if(x0<-L-4||x0>w+L+4||y0<-L-4||y0>h+L+4)continue;
+        const tx=x0+ca*L-sa*bend,ty=y0+sa*L+ca*bend,cx=x0+ca*L*.5-sa*bend*1.1,cy=y0+sa*L*.5+ca*bend*1.1,nx=-sa*Wd*.5,ny=ca*Wd*.5;
+        const gr=g.createLinearGradient(x0,y0,tx,ty),v=b[3],tip=b[4];
+        gr.addColorStop(0,`rgb(${70*v|0},${92*v|0},${52*v|0})`);gr.addColorStop(.45,`rgb(${150*v|0},${185*v|0},${96*v|0})`);gr.addColorStop(1,`rgb(${255*(.88+tip*.12)|0},${255},${(150+tip*70)|0})`);
+        g.fillStyle=gr;g.beginPath();g.moveTo(x0-nx,y0-ny);g.quadraticCurveTo(cx-nx*.7,cy-ny*.7,tx,ty);g.quadraticCurveTo(cx+nx*.7,cy+ny*.7,x0+nx,y0+ny);g.closePath();g.fill();}});});
+  bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(32,32);bt.anisotropy=4;
+    groundMat.map=bt;
+  groundMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+    vec4 sd=texture2D(map,vUv);sd=mapTexelToLinear(sd);
+    #ifdef USE_COLOR
+    float gm=clamp((vColor.g-max(vColor.r*.9,vColor.b))*7.0+.3,0.,1.);
+    #else
+    float gm=1.;
+    #endif
+    diffuseColor*=mix(vec4(1.),sd*vec4(1.45,1.45,1.45,1.),gm);
+    #endif`);};
+  groundMat.customProgramCacheKey=()=>'blades1';groundMat.needsUpdate=true;})();}
 // 7b. grass tufts: green and thick by the water, olive under the forest, straw-coloured on the dry plain
 const tuftL=layer('tufts','กอหญ้า');
 (()=>{const T=cnv(128,128,(g,w,h)=>{for(let i=0;i<42;i++){const bx=w/2+(Math.random()-.5)*30,tx=bx+(Math.random()-.5)*90,ty=6+Math.random()*60;const v=150+Math.random()*105|0;
@@ -33096,7 +33121,9 @@ FERN.authorize=async function(user,gm){
      are painted into the ground on a low causeway so streams cross them (options pads, paths, pathLift); nothing grows where FS.keep says.
      The pub, beer garden, board, lanterns and signs keep their old spots. Timber footbridges are built wherever a path meets a stream.
      Not in this mode: Water Sea, IslandMap ground / foliage / Life walkers, the old cliff, ramp and plateau stream, Fern Falls 2, meadow and local-plant labs. */
-  var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
+  /* Grass blades painted on the Fern Falls ground, Look Lab (Paul, 21 Dec 2026: 'วาดภาพ terrain เป็นใบหญ้า'): ?grass2 (remembered qc-grass2, ?nograss2 clears), FGRASS2 */
+var FGRASS2=(()=>{const q=location.search+location.hash;try{if(/[?&#]nograss2\b/.test(q))localStorage.removeItem('qc-grass2');else if(/[?&#]grass2\b/.test(q))localStorage.setItem('qc-grass2','1');return localStorage.getItem('qc-grass2')==='1';}catch(e){return false;}})();
+var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
     try{return (FERNSTREAM_LIVE||localStorage.getItem('qc-fernstream')==='1')&&typeof STREAMS_ENGINE!=='undefined';}catch(e){return FERNSTREAM_LIVE&&typeof STREAMS_ENGINE!=='undefined';}})();
   const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
     pads:[[-5,9.5,14.5,5],[0,-1,9.6,5,0,6],[-45,8.2,4],[45,8.2,4],[0,45,4],[1,-21.5,4,0]],/* world units: x, z, r, rise, same level as pad n; then the blend width in engine units */
@@ -33141,7 +33168,7 @@ FERN.authorize=async function(user,gm){
     walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
-      if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
+      if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,blades:FGRASS2,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
           pads:FS.pads.map(([x,z,rr,l,sm,bl])=>[W(x),W(z),W(rr),l,sm,bl]),paths:PATHS.map((pts,i)=>({pts:pts.map(([x,z])=>[W(x),W(z)]),w:W(i===0?2:1.5)})),
           noGrow:(x,z,m)=>FS.keep(x*S,z*S,m*S),treeEngine:window.TreeEngine?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});
         E.root.scale.setScalar(S);E.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});R.add(E.root);
