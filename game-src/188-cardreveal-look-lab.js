@@ -29,6 +29,11 @@ const CARDREVEAL=(function(){const q=location.search+location.hash;
    '#crfx .card.hero{background:linear-gradient(145deg,#fff1b8,#d69a2a 30%,#fff6cf 55%,#b97413)}'+
    '#crfx .inner{position:absolute;inset:9px;border-radius:10px;overflow:hidden;background:#f4ead6;box-shadow:inset 0 0 0 3px rgba(255,240,200,.9),inset 0 0 0 5px rgba(80,40,10,.55)}'+
    '#crfx .art{position:absolute;inset:0;background-size:cover;background-position:50% 40%}'+
+   /* monster and boss art is 4:3: shown whole across the card (Paul, 21 Dec 2026: 'อยากเห็นผึ้งเตมตัว ... เน้นให้เหนหน้ามอนสเตอครบ'), a blurred copy fills the rest */
+   '#crfx .artbg{position:absolute;inset:-14px;background-size:cover;background-position:50% 50%;filter:blur(9px) brightness(.78) saturate(1.1)}'+
+   '#crfx .artbg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 30%,transparent 58%,rgba(30,16,6,.78))}'+
+   '#crfx .art.wide{inset:auto;left:0;right:0;top:11%;aspect-ratio:4/3;background-size:100% 100%;-webkit-mask:linear-gradient(transparent,#000 7%,#000 90%,transparent);mask:linear-gradient(transparent,#000 7%,#000 90%,transparent)}'+
+   '#crfx .art.wide:after{display:none}'+
    '#crfx .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%,transparent 62%,rgba(30,16,6,.72))}'+
    '#crfx .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-120%);animation:crShine 2.6s .8s ease-in-out infinite}'+
    '#crfx .tag{position:absolute;left:12px;top:10px;padding:2px 10px 3px;border-radius:7px;font:800 italic 15px Georgia,serif;letter-spacing:1px;color:#fff;background:linear-gradient(#b673ff,#6a2fb8);box-shadow:0 2px 0 #3c1670;text-shadow:0 1px 0 #3c1670}'+
@@ -54,7 +59,7 @@ const CARDREVEAL=(function(){const q=location.search+location.hash;
     const d=document.createElement('div');d.id='crfx';
     let sp='';for(let i=0;i<14;i++){const a=Math.random()*6.283,rr=90+Math.random()*160;sp+='<span class="sp" style="left:calc(50% - 3px);top:44%;--dx:'+Math.round(Math.cos(a)*rr)+'px;--dy:'+Math.round(Math.sin(a)*rr)+'px;animation-delay:'+(Math.random()*2).toFixed(2)+'s"></span>';}
     d.innerHTML='<div class="glow"></div><div class="rays"></div><div class="ring"></div>'+sp+
-      '<div class="card '+kind+'"><div class="inner"><div class="art" style="background-image:url(art/cards/'+esc(c?c.art:id)+'.webp)"></div><div class="shine"></div>'+
+      '<div class="card '+kind+'"><div class="inner">'+(kind==='hero'?'':'<div class="artbg" style="background-image:url(art/cards/'+esc(c?c.art:id)+'.webp)"></div>')+'<div class="art'+(kind==='hero'?'':' wide')+'" style="background-image:url(art/cards/'+esc(c?c.art:id)+'.webp)"></div><div class="shine"></div>'+
       '<div class="tag">'+T(TAG[kind])+'</div><div class="stars">'+'★'.repeat(lv)+'<i>'+'★'.repeat(5-lv)+'</i></div><div class="name">'+esc(nm)+'</div></div></div>'+
       '<div class="title">'+T(title)+'</div><div class="fx">'+fx+'</div><div class="hint">'+T('Tap to continue')+'</div>';
     document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('in')));
