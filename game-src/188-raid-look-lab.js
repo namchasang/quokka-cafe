@@ -5,7 +5,7 @@
 // the tap points of the fight (help a friend up, cut a friend out of a cocoon, cut a web anchor) and Kip's movement while down / cocooned /
 // on sticky web. The fight itself is game-src/brewmaster/raid.js + raid-core.js inside the battle scene (silkarena is a battle zone, part 039).
 // Nothing is rewarded or saved yet (step 2 = server record). QA: node tools/qa-raid.mjs (balance sim), tools/__qa-raid-game.mjs (in-game).
-var RAID_LIVE=false;
+var RAID_LIVE=true;
 const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?&#]nosilkarena\b/.test(q))localStorage.removeItem('qc-silkarena');else if(/[?&#]silkarena\b/.test(q))localStorage.setItem('qc-silkarena','1');dev=localStorage.getItem('qc-silkarena')==='1';}catch(e){}
   const R={dev,CX:7540,PUB:[7143.4,-7.6]};
   R.on=()=>{try{return RAID_LIVE||R.dev||isGM();}catch(e){return RAID_LIVE||R.dev;}};
@@ -20,7 +20,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   const hAt=(x,z)=>{const r=Math.hypot(x,z),n=Math.sin(x*.21)*Math.cos(z*.17)*.25+Math.sin(x*.07+z*.11)*.35;
     if(r<FIELD)return 2.25+n*.12;if(inGap(x,z)&&r<36)return 2.25+n*.1;if(r<RING+2)return 2.4+(r-FIELD)*.25+n*.2;return Math.min(7,3.6+(r-RING-2)*.18+n);};
   let C=null;
-  try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Queen Weaver',bg:'#6f8a58',
+  try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Sylvara',bg:'#6f8a58',
     note:'Raid Boss arena · Back to the pub by the south gate',arrive:[0,20],hAt,
     palette:{g0:'#8eaf4e',g1:'#9ebb55',g2:'#aec459',g3:'#becc5f',g4:'#ccd464',dry:'#cfb663',/* Serpentine meadow green as it shows on screen (Paul, 21 Dec 2026): the Terrain Engine shades darker and bluer than the Stream & Falls meadow, so these are matched to Serpentine's screen pixels, not its hex values */dirt:'#7e6345',rock:'#8f918c',path:'#b8a888',pathE:'#a39478',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
     paths:[{pts:[[0,34],[0,24],[0,18],[-2,9],[1.5,0],[-1,-8]],w:2.2}],
@@ -73,15 +73,16 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Holds the boss on himself (aggro): Shield Roar every 10 s, dodges 80%.',quest:'The Acorn Shield'},
     {id:'quill',name:'Quill',role:'Ranger · damage',icon:'🏹',desc:'Shoots from range, picks off spiderlings, cuts web anchors, dodges 70%.',quest:'Boomerang Season'},
     {id:'coral',name:'Coral',role:'Tide Mage · healer',icon:'💧',desc:'Heals the lowest friend every 7 s and brings one fallen friend back once a fight.',quest:'Songs of the Shell'}];
-  const open=()=>{try{return isGM()||R.dev;}catch(e){return R.dev;}};
+  const open=()=>{try{return isGM()||(!RAID_LIVE&&R.dev);}catch(e){return !RAID_LIVE&&R.dev;}};
   API.allies=()=>ALLY.map(a=>{let lock=null;try{if(!open()&&!(S.advq&&S.advq.jobs&&S.advq.jobs[JOBKEY[a.id]]))lock='Finish '+a.quest+' first';}catch(e){}return Object.assign({},a,{lock});});
   API.lastTeam=()=>{try{const t=JSON.parse(localStorage.getItem('qc-raidteam')||'null');if(Array.isArray(t))return t;}catch(e){}return null;};
   const oldCan=API.canEnter;
-  API.canEnter=id=>{if(id!=='silkarena')return{ok:false,why:'Coming soon'};if(R.dev)return{ok:true};return oldCan?oldCan(id):{ok:true};};
+  API.canEnter=id=>{if(id!=='silkarena')return{ok:false,why:'Coming soon'};if(!RAID_LIVE&&R.dev)return{ok:true};return oldCan?oldCan(id):{ok:true};};
   API.live=()=>R.on();
   API.enter=(id,o)=>{if(!R.on())return toast('Raid Boss opens soon',2);if(id!=='silkarena')return toast('Coming soon',1.6);
-    o=o||{};const allies=(o.allies||[]).filter(a=>ALLY.some(x=>x.id===a)).slice(0,2);try{localStorage.setItem('qc-raidteam',JSON.stringify(allies));}catch(e){}
-    window.__RAIDCFG={id,allies,practice:!!o.practice,t:Date.now()};
+    const gate=API.canEnter(id);if(!gate.ok)return toast(gate.why,2);
+    o=o||{};const allies=[...new Set(o.allies||[])].filter(a=>API.allies().some(x=>x.id===a&&!x.lock)).slice(0,2);try{localStorage.setItem('qc-raidteam',JSON.stringify(allies));}catch(e){}
+    window.__RAIDCFG={id,allies,mode:o.mode,practice:!!o.practice,t:Date.now()};
     try{if(window.__RAIDRUN)window.__RAIDRUN.dispose();}catch(e){}
     try{SCENES&&SCENES.show&&SCENES.show('tgorge',4000,true);}catch(e){}
     EDGES.hop(R.CX,20,null,'silkarena');setTimeout(()=>{try{SCENES&&SCENES.hide&&SCENES.hide(900);}catch(e){}},1500);};

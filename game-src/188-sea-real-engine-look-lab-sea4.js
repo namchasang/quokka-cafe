@@ -154,6 +154,7 @@ g.WaterSea={create};})(typeof window!=='undefined'?window:this);
     // the flat island ground opens over the lowered beach so the sloping sand shows through
     const PATCHED=[];const patchGround=tm=>{if(!tm||(tm.__s4&&tm.onBeforeCompile===tm.__s4f))return;if(!tm.__s4)PATCHED.push(tm);tm.__s4=1;const prev=tm.onBeforeCompile,pk=tm.customProgramCacheKey;
       tm.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.uniforms.tHM4=sea.uniforms.tHM;sh.uniforms.uHB4=sea.uniforms.uHB;
+        if(sh.vertexShader.includes("varying vec2 vS4;")&&sh.fragmentShader.includes("varying vec2 vS4;"))return;
         /* written to survive other layers that rewrite the ground's shader text: declarations go first, the hooks go into main() by pattern */
         const MAIN=/void\s+main\s*\(\s*(void)?\s*\)\s*\{/;
         sh.vertexShader='varying vec2 vS4;\n'+sh.vertexShader.replace(MAIN,m=>m+'\nvS4=(modelMatrix*vec4(position,1.)).xz;');

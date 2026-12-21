@@ -1,7 +1,7 @@
 {
  "id": "silkarena",
  "name": "Silk Arena",
- "boss": "Queen Weaver",
+ "boss": "Sylvara",
  "lv": 30,
  "baseHp": 5400,
  "hpMul": 1.25,

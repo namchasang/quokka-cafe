@@ -89,6 +89,7 @@ export function createRaidCore(D, opt = {}) {
   }
   function resolve(mk) {
     mk.harm = false;
+    ev('impact',{key:mk.key});
     const hitList = [];
     for (const m of M) { if (!alive(m)) continue; if (inside(mk, m.x, m.z)) hitList.push(m); }
     for (const m of hitList) {
@@ -105,6 +106,7 @@ export function createRaidCore(D, opt = {}) {
   function hurt(m, pct, key) {
     let n = pct * (m.def ? m.def.taken || 1 : 1);
     if (m.id === 'kip' && opt.kipMit) n *= opt.kipMit();
+    if(m.id==='kip'&&opt.block)n=opt.block(n);
     m.hp = Math.max(0, m.hp - n); ev('hit', { who: m.id, pct: n, key });
     if (m.hp <= 0) goDown(m);
   }
@@ -133,7 +135,7 @@ export function createRaidCore(D, opt = {}) {
   }
   function finish(win, practice) {
     if (st.result) return;
-    st.result = { win, practice: !!practice, time: +st.t.toFixed(1), downs: st.downs, party, maxHp, phase: boss.phase, phaseTimes: phaseTimes(), dmgBy: { ...st.dmgBy }, why: practice ? 'practice' : win ? 'win' : 'lost' };
+    st.result = { win, practice: !!opt.practice, time: +st.t.toFixed(1), downs: st.downs, party, maxHp, phase: boss.phase, phaseTimes: phaseTimes(), dmgBy: { ...st.dmgBy }, why: practice ? 'practice' : win ? 'win' : 'lost' };
     st.markers.forEach(mk => mk.harm = false); st.markers.length = 0;
     ev(practice ? 'practice' : win ? 'win' : 'lose', {});
   }
@@ -153,6 +155,7 @@ export function createRaidCore(D, opt = {}) {
     let left = n;
     if (boss.shield > 0) { const s = Math.min(boss.shield, left); boss.shield -= s; left -= s; if (boss.shield <= 0) { boss.shieldT = 0; ev('shieldBreak', {}); } }
     boss.hp = Math.max(0, boss.hp - left); st.dmgBy[src] = (st.dmgBy[src] || 0) + n; addThreat(src, n);
+    if(opt.practice&&boss.hp<=0){finish(false,true);return n}
     if (boss.hp <= 0) { finish(true); return n; }
     checkPhase(); return n;
   }

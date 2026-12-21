@@ -6,7 +6,7 @@ import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?jt11";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
-import {createRaid} from "./raid.js?r2";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
+import {createRaid} from "./raid.js?syl3";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -972,7 +972,7 @@ function scatter(cells,r){
 }
 /* WO-9 Raid Boss: the Silk Arena has no ordinary monsters; raid.js runs the fight when the pub board started one (globalThis.__RAIDCFG) */
 let raidRun=null;
-function raidCtx(){return {T,scene,world,p,hero,kip,CX:(world.K.x1+world.K.x2)/2,
+function raidCtx(){return {job:()=>data.job,block:n=>data.job===0?actions.block(Math.round(n*max()))/max():n,T,scene,world,p,hero,kip,CX:(world.K.x1+world.K.x2)/2,
   spawnBoss:(at,D)=>{const e=localSpawn(3,at.x,at.z);e.raid=1;e.fixLv=e.level=D.lv;e.name=D.boss;e.engaged=false;return e},
   spawnAdd:at=>{const e=threadling();foes.push(e);spawn(e,at.x,at.z);e.raid=1;e.fixLv=e.level=30;e.name='Spiderling';return e},
   dropBoss:e=>{clearPattern(e);e.root.visible=false;e.el.hidden=true;if(focus===e)select(null)},
