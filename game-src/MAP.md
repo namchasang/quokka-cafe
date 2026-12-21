@@ -348,7 +348,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-kippic-look-lab.js | 36368-36376 | 0 | KIPPIC_LIVE |
 | 188-gearaaa-look-lab.js | 36377-36383 | 0 | GEARAAA_LIVE |
 | 188-gear.js | 36384-36615 | 30 | GEAR_LIVE, GEAR |
-| 188-raidboard-look-lab.js | 36616-36806 | 20 | RAIDB_LIVE, RAIDB |
+| 188-raidboard-look-lab.js | 36616-36806 | 21 | RAIDB_LIVE, RAIDB |
 | 188-raid-look-lab.js | 36807-36904 | 11 | RAID_LIVE, RAIDL |
 | 188-zz-collide-perf.js | 36905-36958 | 4 | COLP_LIVE |
 | 188-hudfit.js | 36959-37000 | 4 |  |

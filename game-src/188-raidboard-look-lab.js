@@ -174,7 +174,7 @@ css.textContent+=`#raidOv.on{background:radial-gradient(ellipse at center,#08081
   addEventListener('keydown',e=>{if(e.key==='Escape'&&ov&&ov.classList.contains('on'))close();},true);
   R.open=open;R.close=close;API.open=open;
   /* the board tap: Raid Boss window while on, the old board otherwise */
-  const hook=()=>{let F=null;try{F=FERN;}catch(e){}if(!F||!F.board)return false;if(F.board.__raid)return true;R.oldBoard=FERN.board;const f=function(){if(R.on())return open();return R.oldBoard();};f.__raid=1;FERN.board=f;return true;};
+  const hook=()=>{let F=null;try{F=FERN;}catch(e){}if(!F||!F.board)return false;if(F.board.__raid)return true;R.oldBoard=FERN.board;const f=function(){try{if(brewAllowed()&&BW01.stage()>=3&&BW01.stage()<9)return BW01.log();}catch(e){}if(R.on())return open();return R.oldBoard();};f.__raid=1;FERN.board=f;return true;};
   if(!hook()){const t=setInterval(()=>{if(hook())clearInterval(t);},800);}
   /* red '!!' over each adventure board while Kip is close */
   let tex=null;const marks=[];
