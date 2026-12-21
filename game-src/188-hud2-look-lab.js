@@ -434,7 +434,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
       /* talk button by the NPC (Paul, 21 Dec 2026: 'ปุ่มคุยเป็นปุ่มวงกลมเล็กๆ ขนาดเท่าปุ่มสกิล ขึ้นทางขวาของ npc'): when the target is a 'Talk to …' tap point,
          the round action button floats 46 px right of that NPC's screen position instead of sitting by Auto Skill. */
       try{const c=typeof current!=='undefined'?current:null;
-        if(c&&/^(Talk|คุย)/i.test(c.label||'')&&!dlgOpen()&&!overlay){
+        if(c&&/^(Talk|คุย)/i.test(String(c.label||'').replace(/^[^\p{L}]+/u,''))&&!dlgOpen()&&!overlay){/* labels often start with an emoji (💬 / ✅ / ❗) */
           const V=new THREE.Vector3(c.x,(typeof groundY==='function'?groundY(c.x,c.z):0)+1.0,c.z);scene.localToWorld(V);V.project(camera);
           if(V.z<1&&V.z>-1){const w=innerWidth,hh=innerHeight,px=(V.x*.5+.5)*w,py=(-V.y*.5+.5)*hh,s0=56,x0=Math.round(Math.min(w-s0-6,px+46)),y0=Math.round(Math.max(6,Math.min(hh-s0-6,py-s0/2)));
             act.style.setProperty('left',x0+'px','important');act.style.setProperty('top',y0+'px','important');act.style.setProperty('right','auto','important');act.style.setProperty('bottom','auto','important');
