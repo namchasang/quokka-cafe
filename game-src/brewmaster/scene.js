@@ -2285,6 +2285,10 @@ function createBrewmaster(){
 
  function preview(){
   if(page===3)return;
+  /* Look Lab ?kippic (part 188-kippic): a still painting of Kip in his job instead of the 3D model (Paul, 21 Dec 2026) */
+  if(globalThis.__KIPPIC?.on){const box=$('model');if(!box)return;let im=box.querySelector('img.kippic');if(!im){im=document.createElement('img');im.className='kippic';im.alt='Kip';im.style.cssText='position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;border-radius:14px;filter:drop-shadow(0 6px 10px rgba(60,30,10,.35))';box.append(im)}
+   const f=globalThis.__KIPPIC.src(data.job);if(im.getAttribute('src')!==f)im.src=f;if(brewStage)brewStage.canvas.style.display='none';box.querySelector('.kippic').style.display='';box.parentNode.querySelectorAll('small').forEach(x=>{if(x.textContent==='Drag to rotate')x.style.display='none'});return}
+  {const im=$('model')?.querySelector('img.kippic');if(im)im.style.display='none';if(brewStage)brewStage.canvas.style.display=''}
   if(!brewStage){brewStage=createBrewStage();$('model').append(brewStage.canvas)}
   brewStage.start();
  }
@@ -2526,6 +2530,7 @@ function monThumb(id){
  function equipment(){
   let q=kit[selected];
   $('roleName').textContent=jobs[data.job];
+  if(globalThis.__KIPPIC?.on)preview();
   $('roleRange').textContent=(data.job===0?'Melee':'Ranged')+' · '+attackRange+' m';
   $('gear').innerHTML=`<h3>Equipment</h3><button class="wear ${data.jobFit===false?'':'picked'}" data-jobfit="1"><div>Job outfit: ${data.jobFit===false?'OFF':'ON'}<small>${data.jobFit===false?'Wearing your Kip Studio outfit':'Wearing the battle outfit for your job'}</small></div></button><div class="closet">${kit.map(([title],i)=>`<button data-gear="${i}" class="${i===selected?'picked':''}">${glyph(i,gear[i])}${title}</button>`).join('')}</div><small>Choose a ${q[0].toLowerCase()}</small>${[0,1].map(j=>`<button class="wear ${gear[selected]===j?'picked':''}" data-wear="${j}">${glyph(selected,j)}<div>${q[2+j*2]}${gear[selected]===j?' ✓':''}<small>${q[3+j*2]}</small></div></button>`).join('')}`;
   if(data.job!==3){

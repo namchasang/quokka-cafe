@@ -345,14 +345,15 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-advstory.js | 35835-36090 | 33 | ADVS_PLAYERS, ADVS |
 | 188-cards.js | 36091-36167 | 9 | CARDS_PLAYERS, CARDS |
 | 188-cardreveal-look-lab.js | 36168-36241 | 11 | CARDFX_LIVE, CARDREVEAL |
-| 188-gear.js | 36242-36473 | 30 | GEAR_LIVE, GEAR |
-| 188-raidboard-look-lab.js | 36474-36550 | 10 | RAIDB_LIVE, RAIDB |
-| 188-raid-look-lab.js | 36551-36647 | 11 | RAID_LIVE, RAIDL |
-| 188-zz-collide-perf.js | 36648-36701 | 4 | COLP_LIVE |
-| 188-hudfit.js | 36702-36743 | 4 |  |
-| 188-slimstat-look-lab.js | 36744-36784 | 5 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 36785-36801 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 36802-36813 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 36814-36940 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 36941-36955 | 1 |  |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36956-36968 | 2 | SHOT |
+| 188-kippic-look-lab.js | 36242-36250 | 0 | KIPPIC_LIVE |
+| 188-gear.js | 36251-36482 | 30 | GEAR_LIVE, GEAR |
+| 188-raidboard-look-lab.js | 36483-36559 | 10 | RAIDB_LIVE, RAIDB |
+| 188-raid-look-lab.js | 36560-36656 | 11 | RAID_LIVE, RAIDL |
+| 188-zz-collide-perf.js | 36657-36710 | 4 | COLP_LIVE |
+| 188-hudfit.js | 36711-36752 | 4 |  |
+| 188-slimstat-look-lab.js | 36753-36793 | 5 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 36794-36810 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 36811-36822 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 36823-36949 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 36950-36964 | 1 |  |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 36965-36977 | 2 | SHOT |
