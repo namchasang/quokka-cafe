@@ -6,7 +6,7 @@
    in a fight a needle sweeps the arc and the gold zone is the target. Every tap is rated with a big brushed word:
    Perfect / Great / Good / Miss / Too soon / Too slow; a catch shows 'Caught!' with the fish and its stars.
    Tap anywhere (or Space) = the old Reel button; 'Cast again' and 'Done' stay as small buttons. */
-var FISH3_LIVE=false;
+var FISH3_LIVE=true;
 const FISH3=(function(){const q=location.search+location.hash;
   try{if(/[?&#]nofish3\b/.test(q))localStorage.removeItem('qc-fish3');else if(/[?&#]fish3\b/.test(q))localStorage.setItem('qc-fish3','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-fish3')==='1';}catch(e){}
@@ -32,10 +32,11 @@ const FISH3=(function(){const q=location.search+location.hash;
    '@keyframes f3w{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-4deg)}35%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-4deg)}}'+
    '@keyframes f3b{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}';
   document.head.appendChild(st);
+  const T=x=>{try{return typeof tr==='function'?tr(x):x;}catch(e){return x;}},TN=(k,...v)=>{let o=T(k);v.forEach(x=>{o=o.replace('#',x);});return o;};
   const ui=document.createElement('div');ui.id='f3';ui.innerHTML='<div class="burst"></div><div class="word"></div><div class="catch"><b>Caught!</b><span></span></div>'+
     '<div class="bar"><div class="nm"></div><canvas width="880" height="330"></canvas><div class="hint"></div><div><span class="key">Space</span><span class="key">Tap</span></div></div>'+
     '<div class="btns"><button type="button" class="again">Cast again</button><button type="button" class="ghost done">Done</button></div>';
-  document.body.appendChild(ui);const lbl=document.createElement('div');lbl.id='f3lbl';document.body.appendChild(lbl);
+  try{ui.querySelector('.again').textContent=T('Cast again');ui.querySelector('.done').textContent=T('Done');ui.querySelectorAll('.key')[1].textContent=T('Tap');}catch(e){}document.body.appendChild(ui);const lbl=document.createElement('div');lbl.id='f3lbl';document.body.appendChild(lbl);
   const cv=ui.querySelector('canvas'),cx=cv.getContext('2d'),word=ui.querySelector('.word'),burst=ui.querySelector('.burst'),cat=ui.querySelector('.catch'),nm=ui.querySelector('.nm'),hint=ui.querySelector('.hint'),bAgain=ui.querySelector('.again'),bDone=ui.querySelector('.done');
   const reel=()=>document.getElementById('fsReel');
   /* tap anywhere on the screen = the Reel button */
@@ -43,7 +44,7 @@ const FISH3=(function(){const q=location.search+location.hash;
   ['pointerup','pointercancel','pointerleave'].forEach(n=>ui.addEventListener(n,()=>{if(fishG)fishG.hold=false;}));
   function again(){const r=reel();if(r)r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}
   bAgain.addEventListener('click',again);bDone.addEventListener('click',()=>{const c=document.getElementById('fsClose');if(c)c.click();});
-  let wTimer=0;function say(t,bad){word.textContent=t;word.classList.toggle('bad',!!bad);word.classList.remove('go');burst.classList.remove('go');void word.offsetWidth;word.classList.add('go');if(!bad)burst.classList.add('go');clearTimeout(wTimer);wTimer=setTimeout(()=>word.classList.remove('go'),1150);
+  let wTimer=0;function say(t,bad){word.textContent=T(t);word.classList.toggle('bad',!!bad);word.classList.remove('go');burst.classList.remove('go');void word.offsetWidth;word.classList.add('go');if(!bad)burst.classList.add('go');clearTimeout(wTimer);wTimer=setTimeout(()=>word.classList.remove('go'),1150);
     try{if(!bad){const AC=window.__f3ac||(window.__f3ac=new (window.AudioContext||window.webkitAudioContext)()),t=AC.currentTime;[880,1320].forEach((f,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(.06,t+i*.07);gn.gain.exponentialRampToValueAtTime(.001,t+i*.07+.25);o.connect(gn);gn.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.3);});}}catch(e){}}
   const rate=v=>v<.35?'Perfect':v<.72?'Great':'Good';
   /* rate each tap: look at the state before and after fishing 2's own tick */
@@ -59,6 +60,10 @@ const FISH3=(function(){const q=location.search+location.hash;
     for(let i=0;i<12;i++){const a=i/12*6.283,x=player.x+Math.cos(a)*3.6,z=player.z+Math.sin(a)*3.6,d=L(x,z);if(d<bd){bd=d;best=[Math.cos(a),Math.sin(a)];}}return best||[0,1];}
   /* the way Kip faces (his Anime model's yaw; forward = +z in the scene's own space), so he casts straight ahead (Paul, 21 Dec 2026) */
   function kipDir(){try{const a=window.__ANIME&&__ANIME.list.find(a=>a.id==='kip');if(a&&a.C&&a.C.root){const e=a.src&&a.src.__toon,y=e&&typeof e.yawT==='number'?e.yawT:a.C.root.rotation.y;return [Math.sin(y),Math.cos(y)];}}catch(e){}return waterDir();}
+  /* turn Kip to face the sea when he starts fishing (Paul, 21 Dec 2026: 'ให้ Kip หันหน้าออกทะเลเองตอนเริ่มตกปลา') */
+  function seaDir(){const L=(x,z)=>{try{return IBMAP&&IBMAP.landD?IBMAP.landD(x,z):landD(x,z);}catch(e){try{return landD(x,z);}catch(e2){return 0;}}};
+    let best=null,bs=1e9;for(let i=0;i<24;i++){const a=i/24*6.283,c=Math.sin(a),s=Math.cos(a);let sc=0;for(const r of [3,6,9])sc+=L(player.x+c*r,player.z+s*r);if(sc<bs){bs=sc;best=[c,s];}}return best;}
+  function faceKip(d){try{const a=window.__ANIME&&__ANIME.list.find(a=>a.id==='kip');if(!a)return;const e=a.src.__toon,u=a.src.userData;if(e)e.yawT=Math.atan2(d[0],d[1]);if(u){u.wx=d[0]*.05;u.wz=d[1]*.05;}}catch(e){}}
   const CAST=9;/* metres in front of Kip (Paul: 8-10 m) */
   const M=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c,depthTest:false,depthWrite:false,transparent:true},o||{}));
   function makeRig(){const g=new THREE.Group();
@@ -76,7 +81,7 @@ const FISH3=(function(){const q=location.search+location.hash;
     if(!rig){rig=makeRig();scene.add(rig.g);}
     const now=performance.now()/1000;
     if(ringP&&ringP.g===g&&ringP.lastM==='done'&&g.m2==='wait')ringP=null;/* Cast again on the same spot */
-    if(!ringP||ringP.g!==g){const d=kipDir(),R=CAST;ringP={g,d,x:player.x+d[0]*R,z:player.z+d[1]*R,t0:now,landed:false,popT:0};}
+    if(!ringP||ringP.g!==g){let d;if(zoneOf(player.x)==='island'){d=seaDir()||kipDir();faceKip(d);}else d=kipDir();const R=CAST;ringP={g,d,x:player.x+d[0]*R,z:player.z+d[1]*R,t0:now,landed:false,popT:0};}
     let wy=.06;try{const py=player.mesh.position.y;wy=Math.min(py-.25,.08);if(zoneOf(player.x)!=='island')wy=py-.45;}catch(e){}
     const P=ringP,d=P.d,t=now-P.t0,px=player.x,pz=player.z;let py=0;try{py=player.mesh.position.y;}catch(e){}
     /* rod: held at Kip's side, swung back then forward to cast, raised on a bite, bending in a fight */
@@ -125,10 +130,10 @@ const FISH3=(function(){const q=location.search+location.hash;
     /* centre medal with the round count */
     cx.fillStyle='rgba(10,18,34,.85)';cx.beginPath();cx.arc(CXp,CYp,26,0,6.283);cx.fill();cx.strokeStyle='#e8b85a';cx.lineWidth=3;cx.stroke();cx.fillStyle='#ffd56a';cx.font='bold 26px Kanit,system-ui';cx.textAlign='center';cx.fillText(g.m2==='fight'?String(g.hits+1):'1',CXp,CYp+9);}
   function texts(){const g=fishG;if(!g)return;const n=document.getElementById('fsName'),h=document.getElementById('fsHint');
-    nm.textContent=n?n.textContent:'';let t='';if(g.m2==='wait')t='Watch the float, tap when it dips right under';else if(g.m2==='bite')t='Countdown: '+Math.max(0,g.win-g.t2).toFixed(1)+' seconds · tap now!';else if(g.m2==='fight')t='Tap when the needle is in the gold · '+g.hits+'/'+g.need+' · misses '+g.miss+'/2';else t=h?h.textContent:'';
+    nm.textContent=n?n.textContent:'';let t='';if(g.m2==='wait')t=T('Watch the float, tap when it dips right under');else if(g.m2==='bite')t=TN('Countdown: # seconds · tap now!',Math.max(0,g.win-g.t2).toFixed(1));else if(g.m2==='fight')t=TN('Tap when the needle is in the gold · #/# · misses #/2',g.hits,g.need,g.miss);else t=h?h.textContent:'';
     hint.textContent=t;bAgain.style.display=g.again?'':'none';
     const caught=g.m2==='done'&&/^(Caught|Oops)/.test(n?n.textContent:'');cat.classList.toggle('on',caught);
-    if(caught){const f=g.f||{};cat.querySelector('span').innerHTML=(f.name||'')+(f.r?' <i>'+'★'.repeat(Math.min(5,f.r))+'</i>':'');cat.querySelector('b').textContent=f.junk?'Oops!':'Caught!';}}
+    if(caught){const f=g.f||{};cat.querySelector('span').innerHTML=(f.name||'')+(f.r?' <i>'+'★'.repeat(Math.min(5,f.r))+'</i>':'');cat.querySelector('b').textContent=T(f.junk?'Oops!':'Caught!');}}
   (function loop(){requestAnimationFrame(loop);const on=typeof overlay!=='undefined'&&overlay==='fish'&&!!fishG;document.body.classList.toggle('fish3',on);
     if(!on){hideRig();cat.classList.remove('on');ringP=null;return;}
     try{draw();texts();placeRig();}catch(e){}})();
