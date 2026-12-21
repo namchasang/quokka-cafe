@@ -70,7 +70,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   }
   /* ---------- entry and exit ---------- */
   const JOBKEY={mudge:'guardian',quill:'ranger',coral:'tide'};
-  const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Stands in front, taunts the boss every 15 s, dodges 80%.',quest:'The Acorn Shield'},
+  const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Holds the boss on himself (aggro): Shield Roar every 10 s, dodges 80%.',quest:'The Acorn Shield'},
     {id:'quill',name:'Quill',role:'Ranger · damage',icon:'🏹',desc:'Shoots from range, picks off spiderlings, cuts web anchors, dodges 70%.',quest:'Boomerang Season'},
     {id:'coral',name:'Coral',role:'Tide Mage · healer',icon:'💧',desc:'Heals the lowest friend every 7 s and brings one fallen friend back once a fight.',quest:'Songs of the Shell'}];
   const open=()=>{try{return isGM()||R.dev;}catch(e){return R.dev;}};

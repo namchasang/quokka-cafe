@@ -4,7 +4,7 @@
 // allies (job-quest Anime models), web patches, cocoons, a raid HUD (boss bar, party frames, phase banner) and the result card.
 // Kip fights with his own Brewmaster skills: his hits land on the boss entity like any monster, and the view hands the HP
 // difference to the engine every frame. Nothing is saved or rewarded here (step 2 adds the server record).
-import { createRaidCore } from './raid-core.js?r1';
+import { createRaidCore } from './raid-core.js?r2';
 
 const FILES = { silkarena: 'raid-weaver.json' };
 const dataCache = {};
@@ -91,7 +91,7 @@ export function createRaid(ctx) {
     core = createRaidCore(D, { allies: cfg.allies || [], practice: !!cfg.practice, kipInv: () => ctx.inv(), kipMit: () => ctx.mit() });
     // the boss waits in the middle; Kip and the team in the lobby
     boss = ctx.spawnBoss(W(core.boss.x, core.boss.z), D);
-    boss.hp = boss.max = core.boss.max; lastBossHp = boss.hp;
+    boss.hp = boss.max = core.boss.max; lastBossHp = boss.hp; boss.raidMul = D.kip.hitMul || 1;
     core.M.forEach(m => { if (!m.ally) return; const A = allyModel(m.id); allies.set(m.id, { A, m, tag: null }); });
     try { const pl = world.player; pl.x = CX + lob[0]; pl.z = CZ + lob[1]; } catch (e) { }
     // anchors and the arena edge ring of the fight
@@ -104,8 +104,13 @@ export function createRaid(ctx) {
   start();
 
   // ---------- per frame ----------
+  // Shield Roar ring: a gold ring bursting out from Mudge
+  const fx = [];
+  function roarFx(at) { const m = new T.Mesh(circleGeo(1, .82), new T.MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); m.position.set(at.x, gy(at.x, at.z) + .15, at.z); m.renderOrder = 7; m.__pxSkip = 1; G.add(m); fx.push({ m, t: 0 }); }
+  function fxTick(dt) { for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = f.t / .8; f.m.scale.set(1 + k * 5, 1, 1 + k * 5); f.m.material.opacity = .9 * (1 - k); if (k >= 1) { G.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); fx.splice(i, 1); } } }
   function tick(dt) {
     if (dead) return;
+    fxTick(dt);
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $h('.bn').style.opacity = 0; }
     if (!core) return;
     if (!core.st.started) {
@@ -185,7 +190,8 @@ export function createRaid(ctx) {
       else if (e.type === 'out') banner(who + ' is out', e.who === 'kip' ? '' : 'Back at the next phase', 1.8);
       else if (e.type === 'revive' && at) ctx.popup(at, who + ' is back up!', '#9dffcb');
       else if (e.type === 'coralRevive') banner('Tide Call!', 'Coral brings ' + (NAME[e.who] || '') + ' back', 1.6);
-      else if (e.type === 'taunt' && at) ctx.popup(at, 'Taunt!', '#ffe08a');
+      else if (e.type === 'taunt') { banner('🛡️ ' + who + ': ' + (e.skill || 'Taunt') + '!', 'The Queen must fight ' + who + ' for ' + (D.threat ? D.threat.roarFor : 6) + ' s', 1.4); if (at) { ctx.popup(at, 'Shield Roar!', '#ffe08a'); roarFx(at); } }
+      else if (e.type === 'aggro' && e.who === 'kip') banner('The Queen turns on Kip!', 'Too much damage drew her eye · Mudge will roar her back', 1.6);
       else if (e.type === 'cocoon' && at) ctx.popup(at, 'Cocooned!', '#f4f1ea');
       else if (e.type === 'free' && at) ctx.popup(at, 'Free!', '#bfe9ff');
       else if (e.type === 'cut') banner('Web anchor cut', 'The sticky floor pulls back', 1.4);
@@ -194,7 +200,7 @@ export function createRaid(ctx) {
       else if (e.type === 'cast' && boss) ctx.popup(boss.p, e.label, '#ffe7b0');
     }
   }
-  function frameHtml(m) { const st = m.out ? 'out' : m.down ? 'down' : m.cocoon > 0 ? 'cocoon' : ''; const role = m.id === 'kip' ? '☕' : D.allies[m.id].icon; return '<div class="pm' + (st === 'down' || st === 'out' ? ' dn' : '') + '"><b>' + role + ' ' + NAME[m.id] + '</b><small>' + (st || Math.round(m.hp * 100) + '%') + '</small><div class="bar"><i style="width:' + Math.round(m.hp * 100) + '%"></i></div></div>'; }
+  function frameHtml(m) { const st = m.out ? 'out' : m.down ? 'down' : m.cocoon > 0 ? 'cocoon' : ''; const role = m.id === 'kip' ? '☕' : D.allies[m.id].icon; return '<div class="pm' + (st === 'down' || st === 'out' ? ' dn' : '') + '"><b>' + role + ' ' + NAME[m.id] + (core.boss.aggro === m.id && !st ? ' 🎯' : '') + '</b><small>' + (st || Math.round(m.hp * 100) + '%') + '</small><div class="bar"><i style="width:' + Math.round(m.hp * 100) + '%"></i></div></div>'; }
   function drawHud() {
     if (!core) return;
     const b = core.boss; $h('.rb span').textContent = core.st.started ? 'Phase ' + b.phase + ' · ' + D.phases[b.phase - 1].name + ' · ' + fmt(core.st.t) + (core.st.t > D.enrage.at ? ' · ENRAGED' : '') : 'Get ready';

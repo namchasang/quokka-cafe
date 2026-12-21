@@ -16,7 +16,7 @@ export function createRaidCore(D, opt = {}) {
   const kip = { id: 'kip', name: 'Kip', role: 'kip', ally: false, x: lob[0], z: lob[1] - 1, hp: 1, down: false, downs: 0, out: false, cocoon: 0, slow: 1, ch: null, evade: null, dodge: opt.kipBot ? opt.kipBot.dodge : 0, speed: D.kip.dodgeSpeed };
   M.push(kip);
   allyIds.forEach((id, i) => { const a = D.allies[id]; M.push({ id, name: a.name, role: a.role, ally: true, def: a, x: lob[0] + (i ? 1.6 : -1.6), z: lob[1], hp: 1, down: false, downs: 0, out: false, cocoon: 0, slow: 1, ch: null, evade: null, dodge: a.dodge, speed: a.speed, healT: 2, revived: false, atkT: 0 }); });
-  const boss = { x: 0, z: -6, hp: maxHp, max: maxHp, phase: 1, air: false, shield: 0, shieldMax: 0, shieldT: 0, busy: 1.5, rot: 0, aggro: 'kip', tauntT: AI.tauntEvery * .5, cds: {}, cur: null, moving: false, slam: null };
+  const boss = { x: 0, z: -6, hp: maxHp, max: maxHp, phase: 1, air: false, shield: 0, shieldMax: 0, shieldT: 0, busy: 1.5, rot: 0, aggro: 'kip', tauntT: 2, cds: {}, cur: null, moving: false, slam: null };
   const st = { t: 0, started: false, result: null, markers: [], adds: [], patches: [], anchors: D.patches.anchors.map(([x, z]) => ({ x, z, cut: false })), patchT: 0, broodT: 0, events: [], nid: 1,
     phaseAt: [0], downs: 0, dmgBy: { kip: 0 }, coralRevive: !!allyIds.includes('coral'), queue: [] };
   allyIds.forEach(id => st.dmgBy[id] = 0);
@@ -140,13 +140,19 @@ export function createRaidCore(D, opt = {}) {
   function lose(why) { if (st.result) return; finish(false); st.result.why = why; }
   function phaseTimes() { const out = []; for (let i = 0; i < st.phaseAt.length; i++) { if (st.phaseAt[i] == null) continue; const end = st.phaseAt[i + 1] != null ? st.phaseAt[i + 1] : st.t; out.push(+(end - st.phaseAt[i]).toFixed(1)); } return out; }
 
+  // ---------- threat (aggro): damage x threat multiplier; the tank's Shield Roar jumps to the top and forces the boss for a while ----------
+  const TH = D.threat || { tank: 5, heal: .5, roarEvery: 12, roarFor: 6, roarOver: 1.3, roarAdd: 300 };
+  st.threat = {}; M.forEach(m => st.threat[m.id] = 0);
+  function addThreat(id, n) { const m = M.find(q => q.id === id); if (!m) return; st.threat[id] = (st.threat[id] || 0) + n * (m.role === 'tank' ? TH.tank : 1); }
+  function topThreat() { let best = null, bv = -1; for (const m of M) { if (!alive(m)) continue; const v = st.threat[m.id] || 0; if (v > bv) { bv = v; best = m; } } return best; }
+  function roar(m) { const hi = Math.max(0, ...M.filter(q => q !== m).map(q => st.threat[q.id] || 0)); st.threat[m.id] = Math.max(st.threat[m.id] || 0, hi * TH.roarOver + TH.roarAdd); boss.aggro = m.id; boss.tauntEnd = st.t + TH.roarFor; ev('taunt', { who: m.id, skill: 'Shield Roar' }); }
   // ---------- damage in ----------
   function dmgBoss(n, src = 'kip') {
     if (st.result || !st.started || n <= 0) return 0;
     if (boss.air) { ev('immune', { src }); return 0; }
     let left = n;
     if (boss.shield > 0) { const s = Math.min(boss.shield, left); boss.shield -= s; left -= s; if (boss.shield <= 0) { boss.shieldT = 0; ev('shieldBreak', {}); } }
-    boss.hp = Math.max(0, boss.hp - left); st.dmgBy[src] = (st.dmgBy[src] || 0) + n;
+    boss.hp = Math.max(0, boss.hp - left); st.dmgBy[src] = (st.dmgBy[src] || 0) + n; addThreat(src, n);
     if (boss.hp <= 0) { finish(true); return n; }
     checkPhase(); return n;
   }
@@ -172,9 +178,9 @@ export function createRaidCore(D, opt = {}) {
     if (caught) { caught.claimedC = m.id; m.ch = { kind: 'free', who: caught.id, t: D.cocoon.free }; return; }
     if (m.id === 'quill' && st.patches.length >= 2) { const i = st.anchors.findIndex(a => !a.cut); if (i >= 0) { m.ch = { kind: 'cut', i, t: D.patches.cut }; return; } }
     // healer
-    if (m.def.heal) { m.healT -= dt; if (m.healT <= 0) { const low = M.filter(alive).reduce((p, c) => c.hp < p.hp ? c : p); if (low && low.hp < .9) { low.hp = Math.min(1, low.hp + m.def.heal); ev('heal', { who: low.id, by: m.id, pct: m.def.heal }); } m.healT = m.def.healEvery; } }
+    if (m.def.heal) { m.healT -= dt; if (m.healT <= 0) { const low = M.filter(alive).reduce((p, c) => c.hp < p.hp ? c : p); if (low && low.hp < .9) { low.hp = Math.min(1, low.hp + m.def.heal); ev('heal', { who: low.id, by: m.id, pct: m.def.heal }); st.threat[m.id] = (st.threat[m.id] || 0) + TH.heal * m.def.heal * 1000; } m.healT = m.def.healEvery; } }
     // tank taunt
-    if (m.role === 'tank') { boss.tauntT -= dt; if (boss.tauntT <= 0) { boss.aggro = m.id; boss.tauntEnd = st.t + AI.tauntFor; boss.tauntT = AI.tauntEvery; ev('taunt', { who: m.id }); } }
+    if (m.role === 'tank') { boss.tauntT -= dt; if (boss.tauntT <= 0 && !boss.air) { roar(m); boss.tauntT = TH.roarEvery; } }
     // position by role, then attack
     const tgtAdd = m.role === 'ranger' ? st.adds.find(a => a.alive) : null;
     const T = tgtAdd || boss;
@@ -258,7 +264,7 @@ export function createRaidCore(D, opt = {}) {
     if (P.patches) { st.patchT -= dt; if (st.patchT <= 0) { st.patchT = D.patches.every / enr(); const r = (st.patches.length ? st.patches[st.patches.length - 1].r - D.patches.step : D.patches.r0); if (r > 5) { st.patches.push({ r }); ev('patch', { r }); } } }
     if (P.brood) { st.broodT -= dt; if (st.broodT <= 0) { st.broodT = P.brood; summon(2); } }
     if (boss.shieldT > 0) { boss.shieldT -= dt; if (boss.shieldT <= 0 && boss.shield > 0) { ev('pulse', {}); for (const m of M) if (alive(m)) hurt(m, D.shield.pulse, 'pulse'); boss.shield = 0; if (st.result) return; } }
-    if (boss.aggro !== 'kip' && st.t > (boss.tauntEnd || 0)) boss.aggro = 'kip';
+    if (st.t > (boss.tauntEnd || 0)) { const tt = topThreat(); if (tt && tt.id !== boss.aggro) { boss.aggro = tt.id; ev('aggro', { who: tt.id }); } }
     bossThink(dt);
   }
   function bossThink(dt) {

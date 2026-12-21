@@ -5,7 +5,7 @@ import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?jt11";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
-import {createRaid} from "./raid.js?r1";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
+import {createRaid} from "./raid.js?r2";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -1144,7 +1144,7 @@ function outgoing(base,enemy,marked){
  const critical=marked||(!practice&&Math.random()<stats.crit);
  const defense=enemy.k===3?15:enemy.elite?10:0;
  const gap=practice||trial?1:GAP(data.lv,enemy.level||data.lv);
- const damage=Math.round(base*gap*(1+stacks*.1)*(critical?stats.multiplier:1)*100/(100+defense));
+ const damage=Math.round(base*gap*(1+stacks*.1)*(critical?stats.multiplier:1)*100/(100+defense)*(enemy.raidMul||1));/* raid boss: team bonus (raid-weaver.json kip.hitMul) */
  return {critical,damage:Math.max(1,damage)};
 }
 /* Boss phases (Paul, 20 Dec 2026: Auto Attack must not beat a boss; players dodge by hand): phase 1 hits soft with a long warning,

@@ -3594,7 +3594,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon37-autooff',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon38-raid2',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -36482,7 +36482,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   }
   /* ---------- entry and exit ---------- */
   const JOBKEY={mudge:'guardian',quill:'ranger',coral:'tide'};
-  const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Stands in front, taunts the boss every 15 s, dodges 80%.',quest:'The Acorn Shield'},
+  const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Holds the boss on himself (aggro): Shield Roar every 10 s, dodges 80%.',quest:'The Acorn Shield'},
     {id:'quill',name:'Quill',role:'Ranger · damage',icon:'🏹',desc:'Shoots from range, picks off spiderlings, cuts web anchors, dodges 70%.',quest:'Boomerang Season'},
     {id:'coral',name:'Coral',role:'Tide Mage · healer',icon:'💧',desc:'Heals the lowest friend every 7 s and brings one fallen friend back once a fight.',quest:'Songs of the Shell'}];
   const open=()=>{try{return isGM()||R.dev;}catch(e){return R.dev;}};

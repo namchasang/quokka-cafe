@@ -39,8 +39,11 @@ const seen = new Set(), phases = new Set(); let lastPhaseStep = Date.now(), last
 for (let i = 0; i < 20; i++) { await pg.waitForTimeout(1000); if (await ev("__RAIDRUN.core.st.started")) break; }
 console.log('auto attack', await ev("(()=>{try{if(!__BQA.autoHunt)__BQA.toggleHunt();return __BQA.autoHunt}catch(e){return 'no BQA '+e.message}})()"));
 const k0 = +(await ev("__RAIDRUN.core.st.dmgBy.kip||0")); await pg.waitForTimeout(12000);
+console.log('game time', await ev('__RAIDRUN.core.st.t.toFixed(1)'), 'aggro', await ev('__RAIDRUN.core.boss.aggro'), 'threat', await ev('JSON.stringify(__RAIDRUN.core.st.threat)'));
 console.log('Kip real damage in 12 s:', Math.round(+(await ev("__RAIDRUN.core.st.dmgBy.kip||0")) - k0), ' boss hp', await ev("Math.round(__RAIDRUN.core.boss.hp)+'/'+__RAIDRUN.core.boss.max"), ' kip hp', await ev("__BQA.hp+'/'+__BQA.max()"));
-await shot('04-autoattack'); lastPhaseStep = Date.now();
+await shot('04-autoattack');
+for (let i = 0; i < 120; i++) { const b = await ev("(document.querySelector('#raidHud .bn')||{}).innerText||''"); if (/Shield Roar/.test(b)) { await shot('05-roar'); console.log('roar banner:', b.replace(/\n/g,' | '), ' frames:', await ev("document.querySelector('#raidHud .pf')?document.querySelector('#raidHud .pf').innerText.replace(/\\n/g,' '):''")); break; } await new Promise(r => setTimeout(r, 400)); }
+console.log('aggro now', await ev('__RAIDRUN.core.boss.aggro')); lastPhaseStep = Date.now();
 const keepAlive = "(()=>{const c=__RAIDRUN.core;if(!c)return;c.M.forEach(m=>{if(m.hp<.5)m.hp=1});return 1})()";
 const t0 = Date.now(); let stepN = 0;
 const want = ['stab', 'spit', 'dash', 'weblines', 'cocoon', 'bombs', 'slam', 'weblines2'];
