@@ -3528,7 +3528,7 @@ let brewSession=null,brewRetry=0;
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};
 const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost','bsalt','bflow','bdig'];/* Paul 20 Dec 2026: Salt Lake, Wildflower Plains, Old Diggings open to every signed-in player */
 /* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
-const JOBSWITCH_LIVE=false;
+const JOBSWITCH_LIVE=true;
 const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
 function brewField(z){
   const battle=shoreInside(z)&&battleZones.has(z)&&!!TRIPS[z]?.built;
