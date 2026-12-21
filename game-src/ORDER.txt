@@ -339,6 +339,7 @@
 188-cardreveal-look-lab.js
 188-gear.js
 188-raidboard-look-lab.js
+188-raid-look-lab.js
 188-zz-collide-perf.js
 188-hudfit.js
 188-slimstat-look-lab.js

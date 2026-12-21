@@ -1,0 +1,41 @@
+{
+  "id": "silkarena",
+  "name": "Silk Arena",
+  "boss": "Queen Weaver",
+  "lv": 30,
+  "baseHp": 12000,
+  "hpMul": 1.25,
+  "partyHp": 0.6,
+  "arena": { "r": 22, "lobby": [0, 19] },
+  "enrage": { "at": 480, "every": 30, "add": 0.25 },
+  "boss_ai": { "speed": 3.0, "keep": 3.2, "recover": 0.7, "tauntEvery": 15, "tauntFor": 6 },
+  "down": { "revive": 5, "reviveHp": 0.4, "maxDowns": 2 },
+  "kip": { "dps": 130, "dodgeSpeed": 5.3, "selfHeal": 0.25, "selfHealEvery": 12 },
+  "allies": {
+    "mudge": { "name": "Mudge", "job": "guardian", "role": "tank", "icon": "🛡️", "dodge": 0.8, "dps": 26, "range": 2.6, "speed": 4.2, "taken": 0.35, "quest": "adv_guardian", "questName": "The Acorn Shield" },
+    "quill": { "name": "Quill", "job": "ranger", "role": "ranger", "icon": "🏹", "dodge": 0.7, "dps": 40, "range": 9, "speed": 4.8, "taken": 0.5, "quest": "adv_ranger", "questName": "Boomerang Season" },
+    "coral": { "name": "Coral", "job": "tide", "role": "healer", "icon": "💧", "dodge": 0.7, "dps": 14, "range": 5, "speed": 4.5, "taken": 0.45, "heal": 0.18, "healEvery": 7, "reviveOnce": true, "quest": "adv_tide", "questName": "Songs of the Shell" }
+  },
+  "phases": [
+    { "n": 1, "name": "Hatching", "at": 1.0, "speed": 1.0, "attacks": ["stab", "spit", "dash"] },
+    { "n": 2, "name": "Silk", "at": 0.7, "speed": 1.0, "attacks": ["stab", "weblines", "spit", "cocoon", "brood", "dash"] },
+    { "n": 3, "name": "Web floor", "at": 0.4, "speed": 1.0, "dmg": 0.8, "attacks": ["bombs", "stab", "weblines", "spit", "cocoon"], "patches": true },
+    { "n": 4, "name": "Brood cry", "at": 0.15, "speed": 1.25, "dmg": 0.65, "attacks": ["weblines2", "stab", "spit", "dash", "cocoon"], "shield": true, "brood": 15 }
+  ],
+  "attacks": {
+    "stab":     { "label": "Leg stab",    "shape": "cone",  "tele": 1.1, "range": 5.5, "deg": 80, "dmg": 0.353, "cd": 2.6, "target": "aggro", "near": 6 },
+    "spit":     { "label": "Silk spit",   "shape": "line",  "tele": 1.2, "len": 18, "w": 1.4, "dmg": 0.176, "cd": 3.6, "target": "random" },
+    "dash":     { "label": "Silk dash",   "shape": "line",  "tele": 1.4, "len": 15, "w": 2.6, "dmg": 0.302, "cd": 7, "target": "random", "move": true },
+    "weblines": { "label": "Web lines",   "shape": "lines", "n": 3, "tele": 1.5, "len": 26, "w": 1.2, "dmg": 0.176, "pull": true, "cd": 9 },
+    "weblines2":{ "label": "Web lines",   "shape": "lines", "n": 6, "tele": 1.5, "len": 26, "w": 1.2, "dmg": 0.126, "pull": true, "cd": 9 },
+    "cocoon":   { "label": "Cocoon",      "shape": "circle","tele": 1.5, "r": 2.2, "dmg": 0.151, "cd": 12, "target": "random", "cocoon": 8 },
+    "brood":    { "label": "Spiderlings", "summon": 4, "cd": 22 },
+    "bombs":    { "label": "Silk bombs",  "shape": "rain",  "n": 9, "r": 1.7, "tele": 1.2, "waves": 3, "gap": 1.7, "dmg": 0.151, "cd": 18, "air": true, "then": "slam" },
+    "slam":     { "label": "Drop slam",   "shape": "circle","tele": 1.6, "r": 4.5, "dmg": 0.328, "target": "far" }
+  },
+  "adds": { "hp": 150, "speed": 3.2, "bite": { "shape": "circle", "tele": 0.7, "r": 1.0, "dmg": 0.063, "cd": 1.8 } },
+  "patches": { "every": 10, "r0": 21, "step": 3.5, "w": 3, "slow": 0.5, "anchors": [[0, -12], [-10.4, 6], [10.4, 6]], "cut": 1.5 },
+  "shield": { "pct": 0.05, "time": 22, "pulse": 0.75 },
+  "cocoon": { "free": 2 },
+  "practicePhases": 2
+}

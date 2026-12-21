@@ -3526,7 +3526,7 @@ window.__advPath=()=>{try{const p=S.ng&&S.ng.path;return p==='battle'||(p!=='coz
 let brewSession=null,brewRetry=0;
 /* job outfit on the game's own Kip (part 188-anime-cast): every battle map once a job is unlocked; off in towns */
 window.__JOBMAP=()=>{try{return battleZones.has(zoneOf(player.x))&&BW01.unlocked()}catch(e){return false}};
-const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost','bsalt','bflow','bdig'];/* Paul 20 Dec 2026: Salt Lake, Wildflower Plains, Old Diggings open to every signed-in player */
+const BZ_ALL=['fleigh','fsouth','bsalt','bdig','bflow','outpost','tgorge','tlow','sjar','fernpub','silkarena'],BZ_FIRST=['fleigh','fsouth','tgorge','fernpub','tlow','sjar','outpost','bsalt','bflow','bdig','silkarena'];/* silkarena: the Raid Boss arena (WO-9), only reachable from the pub's Raid Boss board *//* Paul 20 Dec 2026: Salt Lake, Wildflower Plains, Old Diggings open to every signed-in player */
 /* limited opening (Paul, 19 Dec 2026): players fight only at Valley Bridge (first boss: Queen Weaver); GM accounts keep every battle map. ?allhunts opens all for QA. */
 const JOBSWITCH_LIVE=true;
 const battleZones={has:z=>(isGM()||/[?&#]allhunts\b/.test(location.search+location.hash)?BZ_ALL:BZ_FIRST).includes(z)};
@@ -3594,7 +3594,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon35-cardfx-jobs1',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon36-raid1',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -36359,21 +36359,38 @@ const RAIDB=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
     '#raidOv .rr{display:flex;align-items:center;gap:10px;background:#fffdf7;border:2px solid #d9b98a;border-radius:12px;padding:8px 10px;margin:7px 0}'+
     '#raidOv .ri{font-size:30px;width:40px;text-align:center}#raidOv .rm{flex:1;min-width:0}#raidOv .rm b{font:800 16px/1.15 Kanit,system-ui}#raidOv .rm i{display:block;font-style:normal;font-size:12px;color:#6b5238}'+
     '#raidOv .ok{color:#2f7a3a}#raidOv .no{color:#b0402c}#raidOv button{font:800 13px Kanit,system-ui;border-radius:10px;border:2px solid #5a3d2b;padding:7px 11px;cursor:pointer;background:#ffcf6b;color:#3b2a1c}'+
+    '#raidOv .tp{cursor:pointer}#raidOv .tp.on{border-color:#2f7a3a;background:#f1fbe9}#raidOv .tp.lk{opacity:.6;cursor:default}#raidOv .ck{width:30px;height:30px;border-radius:50%;border:2px solid #8a5a32;display:grid;place-items:center;font:800 16px Kanit;background:#fffaf0}#raidOv .tp.on .ck{background:#3e9a3a;color:#fff;border-color:#2f7a3a}'+
+    '#raidOv .pr{display:flex;gap:8px;align-items:center;margin:8px 2px 0;font-size:13px;cursor:pointer}#raidOv .pr input{width:18px;height:18px}'+
     '#raidOv button[disabled]{background:#e8ddc8;color:#8b7a64;border-color:#b9a688;cursor:default}#raidOv .foot{display:flex;gap:8px;justify-content:space-between;margin-top:10px}#raidOv .ghost{background:#fffaf0}';
   document.head.appendChild(css);
   let ov=null,prev=null;
   function close(){if(!ov)return;ov.classList.remove('on');if(overlay==='raid')overlay=prev||null;try{updateActButton&&updateActButton();}catch(e){}}
   function open(){if(!running)return;if(overlay&&overlay!=='raid')return;if(!ov){ov=document.createElement('div');ov.id='raidOv';ov.innerHTML='<div class="rc"></div>';ov.addEventListener('pointerdown',e=>{if(e.target===ov)close();});document.body.appendChild(ov);}
-    const L=lv(),left=runsLeft(),live=typeof API.enter==='function';
+    const L=lv(),left=runsLeft(),live=typeof API.enter==='function'&&(!API.live||API.live());
     let h='<h3>⚔️ Raid Boss</h3><div class="sub">Team up and take on a great boss in its hardest form. Kip Lv '+L+' · rewarded runs today: '+left+'/'+R.RUNS+'</div>';
     R.ROWS.forEach(r=>{const k=killed(r.sp),c=API.canEnter(r.id);
       h+='<div class="rr"><div class="ri">'+r.ic+'</div><div class="rm"><b>'+r.n+' · '+r.boss+'</b><i class="'+(L>=r.lv?'ok':'no')+'">'+(L>=r.lv?'✓':'✗')+' Lv '+r.lv+' needed</i><i class="'+(k?'ok':'no')+'">'+(k?'✓ ':'✗ ')+'Beat '+r.boss+' in '+r.map+'</i></div>'+
-        '<button data-r="'+r.id+'"'+(live&&c.ok?'':' disabled')+'>'+(live?(c.ok?'Enter':'Locked'):'Coming soon')+'</button></div>';});
+        '<button data-r="'+r.id+'"'+(live&&c.ok?'':' disabled')+'>'+(live&&c.why!=='Coming soon'?(c.ok?'Enter':'Locked'):'Coming soon')+'</button></div>';});
     h+='<div class="foot"><button class="ghost" data-x="old">📜 Quest board</button><button class="ghost" data-x="close">Close</button></div>';
     ov.firstChild.innerHTML=h;
-    ov.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,c=API.canEnter(id);if(!c.ok){toast&&toast('🔒 '+c.why);return;}close();try{API.enter(id);}catch(e){console.warn(e);}});
+    ov.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,c=API.canEnter(id);if(!c.ok){toast&&toast('🔒 '+c.why);return;}if(API.allies)team(id);else{close();try{API.enter(id);}catch(e){console.warn(e);}}});
     ov.querySelector('[data-x=close]').onclick=close;ov.querySelector('[data-x=old]').onclick=()=>{close();try{R.oldBoard&&R.oldBoard();}catch(e){}};
     prev=overlay;overlay='raid';ov.classList.add('on');}
+  /* Team picker (Paul, 21 Dec 2026: 'ในหน้าต่าง raid มีให้เลือกเพื่อน ก่อนเริ่มกด start the challenge'): up to 2 NPC friends from the job quests
+     (locked until their quest is done; GM / Look Lab see all), practice switch (phases 1-2, no reward), then Start the challenge. */
+  function team(id){const r=R.ROWS.find(x=>x.id===id);if(!r||!ov)return;const AL=API.allies();
+    let pick=(API.lastTeam&&API.lastTeam())||['mudge','coral'];/* default: the tank and the healer (a team without Coral has no healing) */pick=pick.filter(x=>AL.some(a=>a.id===x&&!a.lock)).slice(0,2);let prac=false;
+    const draw=()=>{const n=pick.length;let h='<h3>'+r.ic+' '+r.n+' · '+r.boss+'</h3><div class="sub">Pick up to 2 friends for Kip’s team. Boss HP grows with the team (x'+(1+.6*n).toFixed(1)+' now). Every attack shows a red mark on the ground first: step out of it.</div>';
+      AL.forEach(a=>{const on=pick.includes(a.id);h+='<div class="rr tp'+(on?' on':'')+(a.lock?' lk':'')+'" data-a="'+a.id+'"><div class="ri">'+a.icon+'</div><div class="rm"><b>'+a.name+' · '+a.role+'</b><i>'+(a.lock?'🔒 '+a.lock:a.desc)+'</i></div><div class="ck">'+(a.lock?'🔒':on?'✓':'+')+'</div></div>';});
+      h+='<label class="pr"><input type="checkbox" '+(prac?'checked':'')+'> Practice: phases 1-2 only, learn the marks, no reward</label>';
+      h+='<div class="foot"><button class="ghost" data-x="back">‹ Back</button><button data-x="go"'+(n?'':' disabled')+'>⚔️ Start the challenge</button></div>';
+      ov.firstChild.innerHTML=h;
+      ov.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{const a=AL.find(x=>x.id===el.dataset.a);if(!a||a.lock){if(a)toast&&toast('🔒 '+a.lock);return;}const i=pick.indexOf(a.id);if(i>=0)pick.splice(i,1);else{if(pick.length>=2)pick.shift();pick.push(a.id);}draw();});
+      ov.querySelector('.pr input').onchange=e=>{prac=e.target.checked;};
+      ov.querySelector('[data-x=back]').onclick=()=>{close();open();};
+      ov.querySelector('[data-x=go]').onclick=()=>{if(!pick.length)return;close();try{API.enter(id,{allies:pick.slice(),practice:prac});}catch(e){console.warn(e);}};};
+    draw();}
+  R.team=team;
   addEventListener('keydown',e=>{if(e.key==='Escape'&&ov&&ov.classList.contains('on'))close();},true);
   R.open=open;R.close=close;API.open=open;
   /* the board tap: Raid Boss window while on, the old board otherwise */
@@ -36392,6 +36409,103 @@ const RAIDB=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   setInterval(tick,120);
   return R;})();
 window.__RAIDB=RAIDB;
+// ---------- Raid Boss, raid 1: Queen Weaver in the Silk Arena (WO-9 step 1, Paul 21 Dec 2026: 'เริ่ม WO-9 ได้' + 'ในหน้าต่าง raid มีให้เลือกเพื่อน ก่อนเริ่มกด start the challenge') ----------
+// Look Lab: RAID_LIVE=false = GM accounts or ?silkarena (remembered qc-silkarena, ?nosilkarena clears). Design: claude/quokka-cafe-raid-dungeon.md,
+// work order claude/quokka-cafe-wo9-raid-boss.md. This part: the arena map (EDGEMAP 'silkarena', zone x 7490-7590, no gate: the pub's Raid Boss
+// board is the only way in), window.__RAID.enter(id,{allies,practice}) used by the board's team picker (part 188-raidboard), 'Back to the pub',
+// the tap points of the fight (help a friend up, cut a friend out of a cocoon, cut a web anchor) and Kip's movement while down / cocooned /
+// on sticky web. The fight itself is game-src/brewmaster/raid.js + raid-core.js inside the battle scene (silkarena is a battle zone, part 039).
+// Nothing is rewarded or saved yet (step 2 = server record). QA: node tools/qa-raid.mjs (balance sim), tools/__qa-raid-game.mjs (in-game).
+var RAID_LIVE=false;
+const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?&#]nosilkarena\b/.test(q))localStorage.removeItem('qc-silkarena');else if(/[?&#]silkarena\b/.test(q))localStorage.setItem('qc-silkarena','1');dev=localStorage.getItem('qc-silkarena')==='1';}catch(e){}
+  const R={dev,CX:7540,PUB:[7143.4,-7.6]};
+  R.on=()=>{try{return RAID_LIVE||R.dev||isGM();}catch(e){return RAID_LIVE||R.dev;}};
+  const API=window.__RAID=window.__RAID||{};
+  /* ---------- the arena map ---------- */
+  try{if(typeof EDGES!=='undefined'&&EDGES.liveIds&&!EDGES.liveIds.includes('silkarena'))EDGES.liveIds.push('silkarena');}catch(e){}
+  const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+  const FIELD=23.2,RING=26.5,GAP=2.6;/* playable field radius, rock ring radius, half width of the south gap */
+  const inGap=(x,z)=>z>0&&Math.abs(x)<GAP&&Math.abs(Math.atan2(x,z))<.32;
+  const BOULDERS=[[-9,-15.2],[9.6,-15.4],[-18.6,.5],[18.4,.2],[-10,15.6],[9.8,15.6]];
+  const ANCH=[[0,-12],[-10.4,6],[10.4,6]];
+  const hAt=(x,z)=>{const r=Math.hypot(x,z),n=Math.sin(x*.21)*Math.cos(z*.17)*.25+Math.sin(x*.07+z*.11)*.35;
+    if(r<FIELD)return 2.25+n*.12;if(inGap(x,z)&&r<36)return 2.25+n*.1;if(r<RING+2)return 2.4+(r-FIELD)*.25+n*.2;return Math.min(7,3.6+(r-RING-2)*.18+n);};
+  let C=null;
+  try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Queen Weaver',bg:'#6f8a58',
+    note:'Raid Boss arena · Back to the pub by the south gate',arrive:[0,20],hAt,
+    palette:{g0:'#5f7d47',g1:'#6c8a50',g2:'#7a955a',g3:'#88a062',g4:'#97a86c',dry:'#b0a274',dirt:'#7e6345',rock:'#8f918c',path:'#b8a888',pathE:'#a39478',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
+    paths:[{pts:[[0,34],[0,24],[0,18],[-2,9],[1.5,0],[-1,-8]],w:2.2}],
+    trees:(()=>{const t=[],r=rnd(77);for(let i=0;i<46;i++){const a=r()*6.283,d=33+r()*14;if(Math.abs(a-Math.PI/2)<.25)continue;t.push({k:r()<.55?'gum':'teatree',x:+(Math.cos(a)*d).toFixed(1),z:+(Math.sin(a)*d).toFixed(1),s:.8+r()*.5});}return t;})(),
+    fol:{tuft:.45,flower:.12,bush:.25,tree:0},life:{butterfly:2},
+    keepOut:(x,z)=>Math.hypot(x,z)<RING+3||inGap(x,z),
+    walk:(x,z)=>{const r=Math.hypot(x,z);if(r<FIELD)return!BOULDERS.some(([bx,bz])=>Math.hypot(x-bx,z-bz)<1.45);return inGap(x,z)&&z<31;},
+    build:(R0,C0)=>{try{buildArena(R0,C0);}catch(e){console.warn('silkarena build',e);}},
+    tick:(dt,t)=>{try{if(C&&C.silk)C.silk.forEach((s,i)=>{s.rotation.z=Math.sin(t*1.3+i)*.05;});}catch(e){}},
+    targets:(TT,C0)=>{try{arenaTargets(TT,C0);}catch(e){}}});}catch(e){console.warn('silkarena map',e);}
+  function buildArena(R0,C0){
+    const g=C0.gH;
+    /* mossy rock ring: rounded stacked boulders (3 shapes, instanced), with a gap to the south */
+    const shapes=[0,1,2].map(k=>{const geo=new THREE.SphereGeometry(1,16,12),pos=geo.attributes.position,col=[],r=rnd(31+k*17);const ph=[r()*6,r()*6,r()*6];
+      for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const n=1+.13*Math.sin(x*3.1+ph[0])*Math.cos(z*2.7+ph[1])+.08*Math.sin(y*4.2+ph[2]);x*=n;z*=n;y=y>0?Math.min(y*n,.62+.12*Math.sin(x*2+z)):y*n;pos.setXYZ(i,x,y,z);
+        const top=Math.max(0,y-.25)/.5,moss=top>.35&&Math.sin(x*5+z*4+ph[0])>-.2;const v=.5+.08*Math.sin(x*7+z*5);const c=moss?[.36,.48,.24]:[v*.92,v*.94,v*.9];col.push(...c);}
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();return geo;});
+    const mat=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x1e1e1a});
+    const slots=[];{const r=rnd(5);for(let i=0;i<46;i++){const a=i/46*6.283;const x=Math.sin(a)*RING,z=Math.cos(a)*RING;if(inGap(x,z)||Math.abs(Math.atan2(x,z))<.2)continue;slots.push([x,z,a,r()]);if(r()<.55)slots.push([Math.sin(a)*(RING+1.4),Math.cos(a)*(RING+1.4),a,r()]);}}
+    const per=[[],[],[]];slots.forEach(s=>per[Math.floor(s[3]*3)%3].push(s));
+    const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),P=new THREE.Vector3(),E=new THREE.Euler();
+    per.forEach((list,k)=>{const im=new THREE.InstancedMesh(shapes[k],mat,list.length);list.forEach(([x,z,a,v],i)=>{const sx=1.6+v*.9,sy=1.25+v*.7;E.set(0,a+v*2,0);Q.setFromEuler(E);S.set(sx,sy,sx*.85);P.set(x,g(x,z)+sy*.45,z);M4.compose(P,Q,S);im.setMatrixAt(i,M4);});im.castShadow=im.receiveShadow=true;R0.add(im);});
+    /* six low boulders inside */
+    const bm=new THREE.InstancedMesh(shapes[1],mat,BOULDERS.length);BOULDERS.forEach(([x,z],i)=>{E.set(0,i*1.7,0);Q.setFromEuler(E);S.set(1.25,.85,1.05);P.set(x,g(x,z)+.25,z);M4.compose(P,Q,S);bm.setMatrixAt(i,M4);});bm.castShadow=bm.receiveShadow=true;R0.add(bm);
+    /* three silk-wrapped anchor posts and loose silk strands */
+    const wood=new THREE.MeshLambertMaterial({color:'#7a5536',emissive:0x1a120a}),silkM=new THREE.MeshLambertMaterial({color:'#f2efe6',emissive:0x2a2a26,side:THREE.DoubleSide,transparent:true,opacity:.92});
+    C0.silk=[];
+    ANCH.forEach(([x,z],i)=>{const y=g(x,z);const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,2.1,10),wood);post.position.set(x,y+1.05,z);post.castShadow=true;R0.add(post);
+      for(let b=0;b<3;b++){const w=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.12,10),silkM);w.position.set(x,y+.55+b*.45,z);R0.add(w);}
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(.27,.22,.1,10),new THREE.MeshLambertMaterial({color:'#b98a5a'}));cap.position.set(x,y+2.12,z);R0.add(cap);
+      for(let s=0;s<3;s++){const a=i*2.1+s*1.9,len=3.2+s*1.1;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.12,len),silkM);const ex=x+Math.sin(a)*len*.5,ez=z+Math.cos(a)*len*.5;pl.position.set(ex,g(ex,ez)+.35+s*.15,ez);pl.rotation.set(-Math.PI/2+.25,0,a);R0.add(pl);C0.silk.push(pl);}});
+    /* wooden sign at the south gate */
+    try{const sg=DECOKIT.create({gammaOut:true}).build('signwood',null,{text:'SILK ARENA',sub:'Raid Boss · Queen Weaver'});sg.position.set(-3.4,g(-3.4,25.5),25.5);sg.rotation.y=.35;R0.add(sg);}catch(e){}
+    /* the field reads as trampled grass with bare patches */
+    const dirt=new THREE.MeshLambertMaterial({color:'#8a7052',transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    {const r=rnd(9);for(let i=0;i<9;i++){const a=r()*6.283,d=r()*15,x=Math.sin(a)*d,z=Math.cos(a)*d;const m=new THREE.Mesh(new THREE.CircleGeometry(1.4+r()*2.2,18),dirt);m.rotation.x=-Math.PI/2;m.scale.set(1,.6+r()*.5,1);m.position.set(x,g(x,z)+.03,z);R0.add(m);}}
+  }
+  /* ---------- tap points ---------- */
+  const NAMES={kip:'Kip',mudge:'Mudge',quill:'Quill',coral:'Coral'};
+  function arenaTargets(TT,C0){
+    TT.push({x:R.CX,z:27.5,r:1.8,label:'🍺 Back to the pub',act:()=>toPub()});
+    const RR=window.__RAIDRUN,core=RR&&RR.core;if(!core||!core.st.started||core.result)return;
+    core.M.forEach(m=>{if(!m.ally)return;const x=R.CX+m.x,z=m.z;
+      if(m.down)TT.push({x,z,r:2,label:'🤝 Help '+NAMES[m.id]+' up · 5 s',act:()=>{if(RR.act('revive',m.id))toast('Stay close…',1.2);}});
+      else if(m.cocoon>0)TT.push({x,z,r:2,label:'✂️ Cut '+NAMES[m.id]+' free · 2 s',act:()=>{if(RR.act('free',m.id))toast('Cutting the silk…',1.2);}});});
+    if(core.st.patches.length)core.st.anchors.forEach((a,i)=>{if(!a.cut)TT.push({x:R.CX+a.x,z:a.z,r:2,label:'✂️ Cut the web anchor · 1.5 s',act:()=>{if(RR.act('cut',i))toast('Cutting the anchor…',1.2);}});});
+  }
+  /* ---------- entry and exit ---------- */
+  const JOBKEY={mudge:'guardian',quill:'ranger',coral:'tide'};
+  const ALLY=[{id:'mudge',name:'Mudge',role:'Guardian · tank',icon:'🛡️',desc:'Stands in front, taunts the boss every 15 s, dodges 80%.',quest:'The Acorn Shield'},
+    {id:'quill',name:'Quill',role:'Ranger · damage',icon:'🏹',desc:'Shoots from range, picks off spiderlings, cuts web anchors, dodges 70%.',quest:'Boomerang Season'},
+    {id:'coral',name:'Coral',role:'Tide Mage · healer',icon:'💧',desc:'Heals the lowest friend every 7 s and brings one fallen friend back once a fight.',quest:'Songs of the Shell'}];
+  const open=()=>{try{return isGM()||R.dev;}catch(e){return R.dev;}};
+  API.allies=()=>ALLY.map(a=>{let lock=null;try{if(!open()&&!(S.advq&&S.advq.jobs&&S.advq.jobs[JOBKEY[a.id]]))lock='Finish '+a.quest+' first';}catch(e){}return Object.assign({},a,{lock});});
+  API.lastTeam=()=>{try{const t=JSON.parse(localStorage.getItem('qc-raidteam')||'null');if(Array.isArray(t))return t;}catch(e){}return null;};
+  const oldCan=API.canEnter;
+  API.canEnter=id=>{if(id!=='silkarena')return{ok:false,why:'Coming soon'};if(R.dev)return{ok:true};return oldCan?oldCan(id):{ok:true};};
+  API.live=()=>R.on();
+  API.enter=(id,o)=>{if(!R.on())return toast('Raid Boss opens soon',2);if(id!=='silkarena')return toast('Coming soon',1.6);
+    o=o||{};const allies=(o.allies||[]).filter(a=>ALLY.some(x=>x.id===a)).slice(0,2);try{localStorage.setItem('qc-raidteam',JSON.stringify(allies));}catch(e){}
+    window.__RAIDCFG={id,allies,practice:!!o.practice,t:Date.now()};
+    try{if(window.__RAIDRUN)window.__RAIDRUN.dispose();}catch(e){}
+    try{SCENES&&SCENES.show&&SCENES.show('tgorge',4000,true);}catch(e){}
+    EDGES.hop(R.CX,20,null,'silkarena');setTimeout(()=>{try{SCENES&&SCENES.hide&&SCENES.hide(900);}catch(e){}},1500);};
+  function toPub(){window.__RAIDCFG=null;try{if(window.__RAIDRUN)window.__RAIDRUN.dispose();}catch(e){}EDGES.hop(R.PUB[0],R.PUB[1],null,'fernpub');}
+  API.toPub=toPub;R.toPub=toPub;
+  /* a game opened in the arena (last-map start) lands at the pub board instead */
+  setInterval(()=>{try{if(running&&!transit&&zoneOf(player.x)==='silkarena'&&!window.__RAIDCFG)toPub();}catch(e){}},1500);
+  /* ---------- Kip's movement: none while down or cocooned, half on sticky web ---------- */
+  try{const up0=updatePlayer;updatePlayer=function(dt){const RR=window.__RAIDRUN;let f=1;try{if(RR&&zoneOf(player.x)==='silkarena')f=RR.kipMove();}catch(e){}
+      if(f>=1)return up0.apply(this,arguments);const x=player.x,z=player.z,r=up0.apply(this,arguments);player.x=x+(player.x-x)*f;player.z=z+(player.z-z)*f;return r;};}catch(e){console.warn('raid move',e);}
+  try{WREG&&WREG.add&&WREG.add({id:'silkarena',zone:'silkarena',kind:'submap',parent:'fernpub',name:{en:'Silk Arena · Raid Boss',th:'สนามใยไหม · Raid Boss'},status:'lab',safe:false});}catch(e){}
+  return R;})();
+window.__RAIDL=RAIDL;
 /* Collision for vehicles and big props, plus lighter frames while walking (Paul, 15 Dec 2026: a player said Kip walks through cars and
    buildings and the frame rate drops when walking around). `?nocolp` = no collision additions, `?noshadowt` = shadows every frame.
    Collision: the Island Builder's buildings already block (IslandMap `solidAt`); this adds the moving and parked vehicles of the Rottnest

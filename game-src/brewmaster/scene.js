@@ -5,6 +5,7 @@ import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?jt11";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
+import {createRaid} from "./raid.js?r1";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');
@@ -925,7 +926,7 @@ let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.
 // Data: game-src/brewmaster/data/combat-data.json (maps, bosses).
-const MAPLV={fleigh:[38,44],fsouth:[44,50],tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
+const MAPLV={silkarena:[30,30],fleigh:[38,44],fsouth:[44,50],tlow:[1,5],bsalt:[3,8],outpost:[8,13],sjar:[12,18],tgorge:[18,26],bflow:[25,34],bdig:[33,42]};
 /* Old Diggings: the half of the map across from the boss holds Lv 43-48 (Paul, 20 Dec 2026: Lv 35-50 for levelling) */
 const BAND_FAR={bdig:[43,48]};
 const BOSSHP={queen:9100};// boss HP x1.6 so a fight lasts ~100 s (tools/sim-combat.py)
@@ -967,8 +968,18 @@ function scatter(cells,r){
  }
  return out
 }
+/* WO-9 Raid Boss: the Silk Arena has no ordinary monsters; raid.js runs the fight when the pub board started one (globalThis.__RAIDCFG) */
+let raidRun=null;
+function raidCtx(){return {T,scene,world,p,hero,kip,CX:(world.K.x1+world.K.x2)/2,
+  spawnBoss:(at,D)=>{const e=localSpawn(3,at.x,at.z);e.raid=1;e.fixLv=e.level=D.lv;e.name=D.boss;e.engaged=false;return e},
+  spawnAdd:at=>{const e=threadling();foes.push(e);spawn(e,at.x,at.z);e.raid=1;e.fixLv=e.level=30;e.name='Spiderling';return e},
+  dropBoss:e=>{clearPattern(e);e.root.visible=false;e.el.hidden=true;if(focus===e)select(null)},
+  getHp:()=>hp,setHp:v=>{hp=v},max,inv:()=>inv>0,mit:()=>100/(100+combatStats().def)*(1-(CB().taken||0)),
+  popup,dmgPop,dmgTag,place,ground:v=>fallsMap.ground(v),hurtFx:()=>{try{combatMotion.hurt(1)}catch(e){}}}}
+signal.addEventListener('abort',()=>{try{raidRun&&raidRun.dispose()}catch(e){}raidRun=null});
 function populate(){
  if(world.journalOnly)return;
+ if(world.z==='silkarena'){if(globalThis.__RAIDCFG&&!raidRun)try{raidRun=createRaid(raidCtx())}catch(e){console.warn('[raid]',e)}return}
  if(trial){
    for(const [x,z] of [[5547.7,32.6],[5552.6,32.6],[5550,28.9]].slice(beans))localSpawn(0,x,z);
  }else if(world.shore){
@@ -1189,7 +1200,7 @@ function finish(win){ended=true;if(!win&&!practice){cafeLink.exit(true);return}k
 function menu(title='Paused',msg=zone!=='field'?'WASD / stick · E to interact. Bar changes jobs. Guardian reduces damage, Ranger extends Strike, Tide Mage widens Bloom, Brewmaster throws ceramic cups. Climb the stairs from the front right.':'Move with WASD or the left stick. Tap Attack or press Space for Auto Attack. Brewmaster uses 1–4 for skills and 5–0 for the hotbar. Dodge out of red circles.'){
 $('replay').hidden=!ended;paused=true;clear();$('title').textContent=title;$('msg').textContent=msg+'  Lv. '+data.lv+' · '+drops.map((s,i)=>data.bag[i]+' '+s).join(' · ')+(saved?'':' · Session only');$('resume').textContent=ended?'LookLab':'Resume';$('modal').hidden=false}
 function resume(){paused=false;$('modal').hidden=true}
-function gain(e){if(practice||!e.root.visible||ended)return;e.hp=0;
+function gain(e){if(e.raid){raidRun&&raidRun.lethal(e);return}if(practice||!e.root.visible||ended)return;e.hp=0;
  if(focus===e)select(null);
  clearPattern(e);e.engaged=false;
  e.actor?.userData.onDefeated();e.returnAt=time+8;
@@ -1246,7 +1257,7 @@ time+=dt;autoTonic();const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-
      else{world.walk(target.p);lastWalk=time}
    }
  }
- brew.tick(dt);if(ended)return;
+ if(!(raidRun&&raidRun.kipLocked()))brew.tick(dt);if(ended)return;
  kip.update(dt,dir.lengthSq()>.000001?1.6:0);
 
 
@@ -1265,7 +1276,9 @@ kip.kipG.position.y+=dash>0?.22:0;hero.visible=!riderOnBike()&&(inv<=0||inv>.42|
 
 
 if(ended)return;
+if(raidRun)try{raidRun.tick(dt)}catch(err){console.warn('[raid]',err)}
 for(const [i,e] of foes.entries()){
+ if(e.raid){if(e.hp>0&&e.root.visible)pose(e,i,!!e.rmove);continue}
  if(e.hp>0){
    if(e.engaged&&p.distanceTo(e.p)>15){e.engaged=false;clearPattern(e);e.wind=e.rush=0}
    if(e.engaged)enemyStep(e,i,dt);else pose(e,i,roamStep(e,dt))
@@ -2716,6 +2729,7 @@ function monThumb(id){
   cd[n]=cooldownFor(m[4]);energy-=skillCost(m);return true
  }
  function cast(n,automatic=false){
+  if(raidRun&&raidRun.kipLocked())return false;/* down / cocooned in a raid */
   if(data.job!==3)return castJob(n,automatic);
   const e=nearest(),s=preset();
   if((!e&&n!==3)||ended||paused||zone!=='field'||cd[n]>0||energy<skillCost(specs[n]))return false;
@@ -2836,7 +2850,7 @@ function hbTonic(kind){/* QA 19 Dec 2026: the hotbar called useTonic, which is s
 let tonicAt=-9;
 function autoTonic(){
  if(!data.tonicTip&&!trial&&!practice&&!world.viewOnly&&!world.journalOnly&&hp>0&&hp<max()*.5){data.tonicTip=1;save();try{world.toast('💡 Tip: tonics heal you in a fight. Juniper sells them at the Adventurer Pub, and Kip drinks one by himself at low HP (Battle Journal › Auto Combat).',6)}catch(e){}}
- const lim=data.autoTonic??35;if(!lim||trial||practice||world.viewOnly||world.journalOnly||ended||!(hp>0)||time-tonicAt<4)return;
+ const lim=data.autoTonic??35;if(raidRun&&raidRun.kipLocked())return;if(!lim||trial||practice||world.viewOnly||world.journalOnly||ended||!(hp>0)||time-tonicAt<4)return;
  data.tonics??={health:2,stamina:2};
  if(hp<=max()*lim/100&&data.tonics.health>0){tonicAt=time;if(hbTonic('health'))popup(p,'Auto tonic ❤️','#ffb3c1');try{hbPaint()}catch(e){}}
  else if(energy<15&&data.tonics.stamina>0&&foes.some(f=>f.hp>0&&f.engaged)){tonicAt=time;if(hbTonic('stamina'))popup(p,'Auto tonic ⚡','#bdf5ff');try{hbPaint()}catch(e){}}

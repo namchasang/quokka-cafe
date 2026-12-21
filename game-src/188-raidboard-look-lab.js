@@ -25,21 +25,38 @@ const RAIDB=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
     '#raidOv .rr{display:flex;align-items:center;gap:10px;background:#fffdf7;border:2px solid #d9b98a;border-radius:12px;padding:8px 10px;margin:7px 0}'+
     '#raidOv .ri{font-size:30px;width:40px;text-align:center}#raidOv .rm{flex:1;min-width:0}#raidOv .rm b{font:800 16px/1.15 Kanit,system-ui}#raidOv .rm i{display:block;font-style:normal;font-size:12px;color:#6b5238}'+
     '#raidOv .ok{color:#2f7a3a}#raidOv .no{color:#b0402c}#raidOv button{font:800 13px Kanit,system-ui;border-radius:10px;border:2px solid #5a3d2b;padding:7px 11px;cursor:pointer;background:#ffcf6b;color:#3b2a1c}'+
+    '#raidOv .tp{cursor:pointer}#raidOv .tp.on{border-color:#2f7a3a;background:#f1fbe9}#raidOv .tp.lk{opacity:.6;cursor:default}#raidOv .ck{width:30px;height:30px;border-radius:50%;border:2px solid #8a5a32;display:grid;place-items:center;font:800 16px Kanit;background:#fffaf0}#raidOv .tp.on .ck{background:#3e9a3a;color:#fff;border-color:#2f7a3a}'+
+    '#raidOv .pr{display:flex;gap:8px;align-items:center;margin:8px 2px 0;font-size:13px;cursor:pointer}#raidOv .pr input{width:18px;height:18px}'+
     '#raidOv button[disabled]{background:#e8ddc8;color:#8b7a64;border-color:#b9a688;cursor:default}#raidOv .foot{display:flex;gap:8px;justify-content:space-between;margin-top:10px}#raidOv .ghost{background:#fffaf0}';
   document.head.appendChild(css);
   let ov=null,prev=null;
   function close(){if(!ov)return;ov.classList.remove('on');if(overlay==='raid')overlay=prev||null;try{updateActButton&&updateActButton();}catch(e){}}
   function open(){if(!running)return;if(overlay&&overlay!=='raid')return;if(!ov){ov=document.createElement('div');ov.id='raidOv';ov.innerHTML='<div class="rc"></div>';ov.addEventListener('pointerdown',e=>{if(e.target===ov)close();});document.body.appendChild(ov);}
-    const L=lv(),left=runsLeft(),live=typeof API.enter==='function';
+    const L=lv(),left=runsLeft(),live=typeof API.enter==='function'&&(!API.live||API.live());
     let h='<h3>⚔️ Raid Boss</h3><div class="sub">Team up and take on a great boss in its hardest form. Kip Lv '+L+' · rewarded runs today: '+left+'/'+R.RUNS+'</div>';
     R.ROWS.forEach(r=>{const k=killed(r.sp),c=API.canEnter(r.id);
       h+='<div class="rr"><div class="ri">'+r.ic+'</div><div class="rm"><b>'+r.n+' · '+r.boss+'</b><i class="'+(L>=r.lv?'ok':'no')+'">'+(L>=r.lv?'✓':'✗')+' Lv '+r.lv+' needed</i><i class="'+(k?'ok':'no')+'">'+(k?'✓ ':'✗ ')+'Beat '+r.boss+' in '+r.map+'</i></div>'+
-        '<button data-r="'+r.id+'"'+(live&&c.ok?'':' disabled')+'>'+(live?(c.ok?'Enter':'Locked'):'Coming soon')+'</button></div>';});
+        '<button data-r="'+r.id+'"'+(live&&c.ok?'':' disabled')+'>'+(live&&c.why!=='Coming soon'?(c.ok?'Enter':'Locked'):'Coming soon')+'</button></div>';});
     h+='<div class="foot"><button class="ghost" data-x="old">📜 Quest board</button><button class="ghost" data-x="close">Close</button></div>';
     ov.firstChild.innerHTML=h;
-    ov.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,c=API.canEnter(id);if(!c.ok){toast&&toast('🔒 '+c.why);return;}close();try{API.enter(id);}catch(e){console.warn(e);}});
+    ov.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{const id=b.dataset.r,c=API.canEnter(id);if(!c.ok){toast&&toast('🔒 '+c.why);return;}if(API.allies)team(id);else{close();try{API.enter(id);}catch(e){console.warn(e);}}});
     ov.querySelector('[data-x=close]').onclick=close;ov.querySelector('[data-x=old]').onclick=()=>{close();try{R.oldBoard&&R.oldBoard();}catch(e){}};
     prev=overlay;overlay='raid';ov.classList.add('on');}
+  /* Team picker (Paul, 21 Dec 2026: 'ในหน้าต่าง raid มีให้เลือกเพื่อน ก่อนเริ่มกด start the challenge'): up to 2 NPC friends from the job quests
+     (locked until their quest is done; GM / Look Lab see all), practice switch (phases 1-2, no reward), then Start the challenge. */
+  function team(id){const r=R.ROWS.find(x=>x.id===id);if(!r||!ov)return;const AL=API.allies();
+    let pick=(API.lastTeam&&API.lastTeam())||['mudge','coral'];/* default: the tank and the healer (a team without Coral has no healing) */pick=pick.filter(x=>AL.some(a=>a.id===x&&!a.lock)).slice(0,2);let prac=false;
+    const draw=()=>{const n=pick.length;let h='<h3>'+r.ic+' '+r.n+' · '+r.boss+'</h3><div class="sub">Pick up to 2 friends for Kip’s team. Boss HP grows with the team (x'+(1+.6*n).toFixed(1)+' now). Every attack shows a red mark on the ground first: step out of it.</div>';
+      AL.forEach(a=>{const on=pick.includes(a.id);h+='<div class="rr tp'+(on?' on':'')+(a.lock?' lk':'')+'" data-a="'+a.id+'"><div class="ri">'+a.icon+'</div><div class="rm"><b>'+a.name+' · '+a.role+'</b><i>'+(a.lock?'🔒 '+a.lock:a.desc)+'</i></div><div class="ck">'+(a.lock?'🔒':on?'✓':'+')+'</div></div>';});
+      h+='<label class="pr"><input type="checkbox" '+(prac?'checked':'')+'> Practice: phases 1-2 only, learn the marks, no reward</label>';
+      h+='<div class="foot"><button class="ghost" data-x="back">‹ Back</button><button data-x="go"'+(n?'':' disabled')+'>⚔️ Start the challenge</button></div>';
+      ov.firstChild.innerHTML=h;
+      ov.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{const a=AL.find(x=>x.id===el.dataset.a);if(!a||a.lock){if(a)toast&&toast('🔒 '+a.lock);return;}const i=pick.indexOf(a.id);if(i>=0)pick.splice(i,1);else{if(pick.length>=2)pick.shift();pick.push(a.id);}draw();});
+      ov.querySelector('.pr input').onchange=e=>{prac=e.target.checked;};
+      ov.querySelector('[data-x=back]').onclick=()=>{close();open();};
+      ov.querySelector('[data-x=go]').onclick=()=>{if(!pick.length)return;close();try{API.enter(id,{allies:pick.slice(),practice:prac});}catch(e){console.warn(e);}};};
+    draw();}
+  R.team=team;
   addEventListener('keydown',e=>{if(e.key==='Escape'&&ov&&ov.classList.contains('on'))close();},true);
   R.open=open;R.close=close;API.open=open;
   /* the board tap: Raid Boss window while on, the old board otherwise */

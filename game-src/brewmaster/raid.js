@@ -1,0 +1,242 @@
+// Raid Boss, the game view (WO-9 step 1, 21 Dec 2026). Imported by scene.js; it runs only in the Silk Arena map ('silkarena')
+// when the game part 188-raid-look-lab set globalThis.__RAIDCFG = {id, allies, practice}. The rules live in raid-core.js and the
+// numbers in data/raid-<boss>.json; this file draws them: ground markers before every hit, the boss, spiderlings, the two NPC
+// allies (job-quest Anime models), web patches, cocoons, a raid HUD (boss bar, party frames, phase banner) and the result card.
+// Kip fights with his own Brewmaster skills: his hits land on the boss entity like any monster, and the view hands the HP
+// difference to the engine every frame. Nothing is saved or rewarded here (step 2 adds the server record).
+import { createRaidCore } from './raid-core.js?r1';
+
+const FILES = { silkarena: 'raid-weaver.json' };
+const dataCache = {};
+function loadData(id) {
+  if (!dataCache[id]) dataCache[id] = fetch(new URL('./data/' + FILES[id] + '?r1', import.meta.url)).then(r => { if (!r.ok) throw Error('raid data ' + r.status); return r.json(); });
+  return dataCache[id];
+}
+
+export function createRaid(ctx) {
+  const { T, world, p } = ctx, scene = ctx.scene, doc = globalThis.document;
+  const cfg = globalThis.__RAIDCFG || {};
+  const CX = ctx.CX, CZ = 0;
+  let D = null, core = null, boss = null, adds = new Map(), pool = [], allies = new Map(), markers = new Map(), patchMesh = [], anchorRings = [], cocoons = new Map();
+  let countdown = 5, dead = false, lastBossHp = 0, hud = null, resultShown = false, kipLying = false, bannerT = 0, failed = null;
+  const G = new T.Group(); G.name = 'raidView'; scene.add(G);
+  const W = (x, z) => ({ x: CX + x, z: CZ + z });
+  let gyLast = 0; const gy = (x, z) => { let h; try { h = world.K.h(x, z); } catch (e) { h = null; } if (!Number.isFinite(h)) h = gyLast; else gyLast = h; return h; };
+
+  // ---------- materials and marker meshes ----------
+  const fillM = () => new T.MeshBasicMaterial({ color: 0xff3b24, transparent: true, opacity: .22, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const edgeM = () => new T.MeshBasicMaterial({ color: 0xffd8a8, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
+  function fitGround(geo, ox, oz, lift) { const a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i) + ox, z = a.getZ(i) + oz; a.setY(i, gy(x, z) + lift); } a.needsUpdate = true; geo.computeBoundingSphere(); }
+  function flat(geo) { geo.rotateX(-Math.PI / 2); return geo; }
+  function circleGeo(r, inner = 0) { return flat(inner ? new T.RingGeometry(inner, r, 48, 1) : new T.CircleGeometry(r, 40)); }
+  function sectorGeo(r, deg, dx, dz) { const a0 = Math.atan2(dx, dz); const g = new T.BufferGeometry(); const pts = [0, 0, 0]; const n = 28; for (let i = 0; i <= n; i++) { const a = a0 - deg / 2 * Math.PI / 180 + i / n * deg * Math.PI / 180; pts.push(Math.sin(a) * r, 0, Math.cos(a) * r); } const idx = []; for (let i = 1; i <= n; i++) idx.push(0, i, i + 1); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setIndex(idx); return g; }
+  function stripGeo(dx, dz, len, w, seg = 16) { const g = new T.BufferGeometry(), pts = [], idx = []; const nx = dz, nz = -dx; for (let i = 0; i <= seg; i++) { const t = -.4 + (len + .4) * i / seg; pts.push(dx * t + nx * w / 2, 0, dz * t + nz * w / 2, dx * t - nx * w / 2, 0, dz * t - nz * w / 2); if (i < seg) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setIndex(idx); return g; }
+  function markerMesh(mk) {
+    const grp = new T.Group(); const at = W(mk.x, mk.z); const fill = fillM(), edge = edgeM(); const parts = [];
+    const add = (geo, mat, ox, oz, lift) => { fitGround(geo, at.x + ox, at.z + oz, lift); const m = new T.Mesh(geo, mat); m.position.set(at.x + ox, 0, at.z + oz); m.renderOrder = 6; m.__pxSkip = 1; grp.add(m); parts.push(m); return m; };
+    if (mk.shape === 'circle') { add(circleGeo(mk.r), fill, 0, 0, .1); add(circleGeo(mk.r, mk.r - .14), edge, 0, 0, .11); }
+    else if (mk.shape === 'cone') { add(sectorGeo(mk.range, mk.deg, mk.dx, mk.dz), fill, 0, 0, .1); }
+    else if (mk.shape === 'line') { add(stripGeo(mk.dx, mk.dz, mk.len, mk.w), fill, 0, 0, .1); add(stripGeo(mk.dx, mk.dz, mk.len, .1), edge, 0, 0, .11); }
+    else if (mk.shape === 'lines') mk.dirs.forEach(([dx, dz]) => { add(stripGeo(dx, dz, mk.len, mk.w), fill, 0, 0, .1); add(stripGeo(dx, dz, mk.len, .08), edge, 0, 0, .11); });
+    else if (mk.shape === 'rain') mk.pts.forEach(([px, pz]) => { add(circleGeo(mk.r), fill, px - mk.x, pz - mk.z, .1); add(circleGeo(mk.r, mk.r - .12), edge, px - mk.x, pz - mk.z, .11); });
+    // the inner fill grows from the middle as the hit comes (a growing disc for circles and rain, a brighter fill for the rest)
+    const grow = []; if (mk.shape === 'circle') grow.push(add(circleGeo(mk.r), fillM(), 0, 0, .12)); if (mk.shape === 'rain') mk.pts.forEach(([px, pz]) => grow.push(add(circleGeo(mk.r), fillM(), px - mk.x, pz - mk.z, .12)));
+    grow.forEach(m => { m.material.opacity = .45; m.scale.set(.01, 1, .01); });
+    G.add(grp); return { grp, fill, edge, grow, mk };
+  }
+  function dropMesh(o) { G.remove(o.grp); o.grp.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } }); }
+
+  // ---------- allies (job-quest Anime models) ----------
+  function allyModel(id) {
+    try {
+      const AC = globalThis.ANIME_CHARS, NPC = globalThis.__JOBQ && globalThis.__JOBQ.NPC && globalThis.__JOBQ.NPC[id];
+      if (!AC || !NPC) return null;
+      const sp = JSON.parse(JSON.stringify(AC.CAST[NPC.cast] || AC.CAST.bob)); if (NPC.patch) NPC.patch(sp);
+      const A = AC.create(sp, { gammaOut: true }); A.root.traverse(q => { q.__pxSkip = 1; if (q.isMesh) q.castShadow = true; });
+      A.root.scale.setScalar(1.4 * .95 / (sp.h || 1.6)); G.add(A.root); return A;
+    } catch (e) { console.warn('[raid] ally model', id, e); return null; }
+  }
+  function cocoonMesh() { const m = new T.Mesh(new T.SphereGeometry(.62, 14, 10), new T.MeshLambertMaterial({ color: 0xf4f1ea, transparent: true, opacity: .88 })); m.scale.set(1, 1.55, 1); m.__pxSkip = 1; G.add(m); return m; }
+
+  // ---------- HUD ----------
+  const css = doc.createElement('style'); css.textContent =
+    '#raidHud{position:fixed;inset:0;pointer-events:none;z-index:58;font:600 13px/1.25 Kanit,system-ui,sans-serif;color:#3b2a1c}' +
+    '#raidHud .rb{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,62vw);background:rgba(255,250,240,.9);border:2px solid #7a2418;border-radius:12px;padding:5px 10px 7px;box-shadow:0 3px 0 #5a3d2b}' +
+    '#raidHud .rb b{font:800 15px Kanit,system-ui,sans-serif;color:#7a2418}#raidHud .rb span{float:right;font-size:12px;color:#6b5238}' +
+    '#raidHud .bar{height:11px;border-radius:6px;background:#e8d9bf;overflow:hidden;position:relative;margin-top:3px;border:1px solid #b99a72}#raidHud .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff7a5a,#c8341f)}' +
+    '#raidHud .bar em{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#e8f6ff,#e8f6ff 4px,#9fd4ff 4px,#9fd4ff 8px);opacity:.95}' +
+    '#raidHud .ticks{position:absolute;inset:0}#raidHud .ticks u{position:absolute;top:0;bottom:0;width:2px;background:#5a3d2b88}' +
+    '#raidHud .pf{position:absolute;left:max(8px,env(safe-area-inset-left));top:120px;display:flex;flex-direction:column;gap:5px;width:170px}' +
+    '#raidHud .pm{background:rgba(255,250,240,.88);border:2px solid #8a5a32;border-radius:10px;padding:3px 7px 5px}#raidHud .pm b{font:800 12.5px Kanit,system-ui,sans-serif}#raidHud .pm small{float:right;font-size:11px;color:#7a5a3a}' +
+    '#raidHud .pm .bar{height:7px}#raidHud .pm .bar i{background:linear-gradient(#8fe07a,#3e9a3a)}#raidHud .pm.dn{opacity:.6;filter:grayscale(.6)}' +
+    '#raidHud .bn{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font:900 30px/1.1 Kanit,system-ui,sans-serif;color:#fff6e0;text-shadow:0 3px 0 #7a2418,0 0 12px #000a;text-align:center;transition:opacity .4s;white-space:nowrap}' +
+    '#raidHud .bn small{display:block;font:700 16px Kanit,system-ui,sans-serif;color:#ffe7b0}' +
+    '#raidHud .tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font:800 11px Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}' +
+    '#raidHud .tag i{display:block;width:44px;height:5px;margin:2px auto 0;border-radius:3px;background:#0006;overflow:hidden}#raidHud .tag i b{display:block;height:100%;background:#7ae06a}' +
+    'body.raidOn #h2quest,body.raidOn #h2track,body.raidOn #h2tr{display:none!important}'+
+    '#raidCard{position:fixed;inset:0;z-index:2147480001;display:flex;align-items:center;justify-content:center;background:rgba(20,14,8,.5);font:600 14px/1.35 Kanit,system-ui,sans-serif;color:#3b2a1c}' +
+    '#raidCard .c{width:min(440px,92vw);background:linear-gradient(#fffaf0,#f6e8cc);border:3px solid #8a5a32;border-radius:18px;box-shadow:0 8px 0 #5a3d2b;padding:14px 16px;text-align:center}' +
+    '#raidCard h3{margin:0 0 4px;font:900 26px Kanit,system-ui,sans-serif;color:#7a2418}#raidCard p{margin:4px 0}#raidCard .rw{display:flex;gap:8px;justify-content:center;margin-top:12px}' +
+    '#raidCard button{font:800 14px Kanit,system-ui,sans-serif;border-radius:10px;border:2px solid #5a3d2b;padding:8px 14px;cursor:pointer;background:#ffcf6b;color:#3b2a1c}#raidCard button.g{background:#fffaf0}';
+  doc.head.appendChild(css);
+  doc.body.classList.add('raidOn'); hud = doc.createElement('div'); hud.id = 'raidHud'; hud.innerHTML = '<div class="rb" hidden><b></b><span></span><div class="bar"><i></i><em></em><div class="ticks"></div></div></div><div class="pf"></div><div class="bn"></div><div class="tags"></div>'; doc.body.appendChild(hud);
+  const $h = s => hud.querySelector(s);
+  function banner(text, sub, secs = 2.2) { const b = $h('.bn'); b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : ''); b.style.opacity = 1; bannerT = secs; }
+
+  // ---------- start ----------
+  async function start() {
+    try { D = await loadData(cfg.id || 'silkarena'); } catch (e) { failed = e; console.warn('[raid]', e); banner('Raid data missing', 'Back to the pub and try again', 6); return; }
+    if (dead) return;
+    const lob = D.arena.lobby;
+    core = createRaidCore(D, { allies: cfg.allies || [], practice: !!cfg.practice, kipInv: () => ctx.inv(), kipMit: () => ctx.mit() });
+    // the boss waits in the middle; Kip and the team in the lobby
+    boss = ctx.spawnBoss(W(core.boss.x, core.boss.z), D);
+    boss.hp = boss.max = core.boss.max; lastBossHp = boss.hp;
+    core.M.forEach(m => { if (!m.ally) return; const A = allyModel(m.id); allies.set(m.id, { A, m, tag: null }); });
+    try { const pl = world.player; pl.x = CX + lob[0]; pl.z = CZ + lob[1]; } catch (e) { }
+    // anchors and the arena edge ring of the fight
+    (D.patches.anchors || []).forEach(([x, z]) => { const r = new T.Mesh(circleGeo(1.2, .95), new T.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); fitGround(r.geometry, CX + x, CZ + z, .12); r.position.set(CX + x, 0, CZ + z); r.__pxSkip = 1; G.add(r); anchorRings.push(r); });
+    const ticks = $h('.ticks'); ticks.innerHTML = D.phases.slice(1).map(p => '<u style="left:' + (p.at * 100) + '%"></u>').join('');
+    $h('.rb').hidden = false; $h('.rb b').textContent = D.boss + ' · Lv ' + D.lv + (cfg.practice ? ' · Practice' : '');
+    banner(D.name, (cfg.practice ? 'Practice: phases 1-2, no reward · ' : '') + 'Get ready', 2.5);
+    countdown = 5;
+  }
+  start();
+
+  // ---------- per frame ----------
+  function tick(dt) {
+    if (dead) return;
+    if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $h('.bn').style.opacity = 0; }
+    if (!core) return;
+    if (!core.st.started) {
+      countdown -= dt; const n = Math.ceil(countdown);
+      if (n >= 1 && n <= 3 && $h('.bn').dataset.n !== String(n)) { $h('.bn').dataset.n = n; banner(String(n), 'The Queen stirs…', 1); }
+      if (countdown <= 0) { core.begin(); banner('Fight!', 'Watch the red marks on the ground', 1.6); }
+      placeAllies(0); drawHud(); return;
+    }
+    // Kip's real hits on the boss and spiderlings, since the last frame
+    if (boss && !core.result) { const d = lastBossHp - boss.hp; if (d > 0) { const took = core.dmgBoss(d, 'kip'); if (!took && core.boss.air) ctx.dmgTag?.(boss.p, 'immune'); } }
+    for (const [id, e] of adds) { const a = core.st.adds.find(x => x.id === id); if (a && a.alive && e.__last != null) { const d = e.__last - e.hp; if (d > 0) core.dmgAdd(id, d, 'kip'); } }
+    const pl = world.player, kx = pl.x - CX, kz = pl.z - CZ;
+    const before = { x: kx, z: kz };
+    const kipMax = ctx.max(); const hpIn = core.alive(core.kip) ? Math.max(0, ctx.getHp()) / kipMax : null;
+    core.step(dt, { kip: { x: kx, z: kz }, kipHp: hpIn });
+    // write the engine's answers back
+    const k = core.kip;
+    if (Math.hypot(k.x - before.x, k.z - before.z) > .05) { pl.x = CX + k.x; pl.z = CZ + k.z; }
+    ctx.setHp(core.alive(k) ? Math.max(1, Math.round(k.hp * kipMax)) : 0);
+    if (boss) { boss.hp = Math.max(core.result && core.result.win ? 0 : 1, Math.round(core.boss.hp)); lastBossHp = boss.hp; boss.p.x = CX + core.boss.x; boss.p.z = CZ + core.boss.z; ctx.ground(boss.p); boss.root.rotation.y = core.boss.rot; boss.p.y += core.boss.air ? 5.2 : 0; boss.root.visible = !core.result || !core.result.win; }
+    syncAdds(); events(); drawMarkers(dt); placeAllies(dt); drawPatches(); kipPose(); drawHud();
+    if (core.result && !resultShown) { resultShown = true; for (const [, o] of markers) dropMesh(o); markers.clear(); core.st.adds.forEach(a => a.alive = false); syncAdds(); setTimeout(showResult, 1400); }
+  }
+  function syncAdds() {
+    for (const a of core.st.adds) {
+      let e = adds.get(a.id);
+      if (!e && a.alive) { e = pool.pop() || ctx.spawnAdd(W(a.x, a.z)); e.root.visible = true; e.el.hidden = false; e.hp = e.max = a.max; e.__raidAdd = a.id; adds.set(a.id, e); }
+      if (!e) continue;
+      if (!a.alive) { e.hp = 0; e.root.visible = false; e.el.hidden = true; adds.delete(a.id); pool.push(e); continue; }
+      e.p.x = CX + a.x; e.p.z = CZ + a.z; ctx.ground(e.p); e.hp = Math.max(1, Math.round(a.hp)); e.__last = e.hp;
+    }
+    for (const [id, e] of adds) if (!core.st.adds.some(a => a.id === id)) { e.hp = 0; e.root.visible = false; e.el.hidden = true; adds.delete(id); pool.push(e); }
+  }
+  function drawMarkers() {
+    const live = new Set(core.st.markers.map(m => m.id));
+    for (const mk of core.st.markers) { let o = markers.get(mk.id); if (!o) { o = markerMesh(mk); markers.set(mk.id, o); } const f = 1 - Math.max(0, mk.t) / mk.tele; o.fill.opacity = .18 + .32 * f; o.grow.forEach(m => m.scale.set(Math.max(.01, f), 1, Math.max(.01, f))); o.edge.opacity = .55 + .45 * Math.abs(Math.sin(performance.now() / 90)); }
+    for (const [id, o] of markers) if (!live.has(id)) { dropMesh(o); markers.delete(id); }
+    // the boss animates its wind-up while its marker is out
+    if (boss) { const cur = core.boss.cur && core.st.markers.find(m => m.id === core.boss.cur.mk); const KIND = { stab: 'fan', spit: 'web', dash: 'rush', weblines: 'sweep', weblines2: 'sweep', cocoon: 'web', slam: 'web' }; boss.forward = boss.forward || new T.Vector3(); boss.forward.set(Math.sin(core.boss.rot), 0, Math.cos(core.boss.rot)); boss.origin = boss.p; /* the monster VFX reads these during a wind-up */
+      if (cur) { const cx = cur.shape === 'circle' ? cur.x : cur.shape === 'line' ? cur.x + cur.dx * Math.min(cur.len, 8) : core.boss.x, cz = cur.shape === 'circle' ? cur.z : cur.shape === 'line' ? cur.z + cur.dz * Math.min(cur.len, 8) : core.boss.z; boss.center = boss.center || new T.Vector3(); boss.center.set(CX + cx, gy(CX + cx, CZ + cz), CZ + cz); }
+      if (cur) { boss.kind = KIND[cur.key] || 'fan'; boss.duration = cur.tele; boss.wind = Math.max(.001, cur.t); } else { boss.wind = 0; } boss.rmove = core.boss.moving; }
+  }
+  function placeAllies(dt) {
+    for (const [id, o] of allies) {
+      const m = o.m, at = W(m.x, m.z);
+      if (o.A) { const r = o.A.root, px = r.position.x, pz = r.position.z; r.position.set(at.x, gy(at.x, at.z), at.z); const mv = Math.hypot(at.x - px, at.z - pz) > .01; if (mv) r.rotation.y = Math.atan2(at.x - px, at.z - pz); else if (boss && core.st.started) r.rotation.y = Math.atan2(boss.p.x - at.x, boss.p.z - at.z);
+        r.rotation.z = m.down || m.out ? 1.45 : 0; r.position.y += m.down || m.out ? .25 : 0; try { o.A.update(dt, mv && !m.down ? 1.6 : 0); } catch (e) { } }
+      let c = cocoons.get(id); if (m.cocoon > 0) { if (!c) { c = cocoonMesh(); cocoons.set(id, c); } c.visible = true; c.position.set(at.x, gy(at.x, at.z) + .9, at.z); } else if (c) c.visible = false;
+    }
+    let c = cocoons.get('kip'); if (core.kip.cocoon > 0) { if (!c) { c = cocoonMesh(); cocoons.set('kip', c); } c.visible = true; c.position.set(p.x, p.y + .9, p.z); } else if (c) c.visible = false;
+  }
+  let patchN = -1;
+  function drawPatches() {
+    if (core.st.patches.length !== patchN) { patchN = core.st.patches.length; patchMesh.forEach(m => { G.remove(m); m.geometry.dispose(); m.material.dispose(); }); patchMesh = [];
+      core.st.patches.forEach(pt => { const g = circleGeo(pt.r, pt.r - D.patches.w); fitGround(g, CX, CZ, .06); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xf1ecff, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.position.set(CX, 0, CZ); m.__pxSkip = 1; G.add(m); patchMesh.push(m); }); }
+    const on = core.st.patches.length > 0; core.st.anchors.forEach((a, i) => { const r = anchorRings[i]; if (r) r.material.opacity = on && !a.cut ? .55 + .35 * Math.sin(performance.now() / 200) : 0; });
+  }
+  function kipPose() {
+    const k = core.kip, lie = k.down || k.out;
+    if (lie !== kipLying) { kipLying = lie; try { ctx.kip.setExp(lie ? 'shy' : 'normal'); } catch (e) { } }
+    ctx.hero.rotation.z = lie ? 1.45 : 0;
+  }
+  const NAME = { kip: 'Kip', mudge: 'Mudge', quill: 'Quill', coral: 'Coral' };
+  function events() {
+    for (const e of core.drain()) {
+      const who = e.who && NAME[e.who] || '';
+      const at = e.who === 'kip' ? p : e.who && allies.get(e.who) && allies.get(e.who).A ? allies.get(e.who).A.root.position : null;
+      if (e.type === 'hit' && e.who === 'kip') { ctx.dmgPop(p, Math.round(e.pct * ctx.max()), { hurt: 1 }); ctx.hurtFx(); }
+      else if (e.type === 'hit' && at) ctx.dmgPop(at, Math.round(e.pct * 100), { hurt: 1 });
+      else if (e.type === 'heal' && at) ctx.dmgPop(at, Math.round(e.pct * (e.who === 'kip' ? ctx.max() : 100)), { heal: 1 });
+      else if (e.type === 'dodge' && at) ctx.dmgTag?.(at, 'dodge');
+      else if (e.type === 'phase') banner('Phase ' + e.n + ' · ' + e.name, e.n === 2 ? 'Web lines pull you in · cut friends out of cocoons' : e.n === 3 ? 'Silk bombs from above · cut a web anchor to clear the floor' : 'Break the egg-sac shield before the Brood Cry!', 2.8);
+      else if (e.type === 'shield') banner('Brood Cry!', 'Break the shield in ' + e.time + ' s', 2.4);
+      else if (e.type === 'shieldBreak') banner('Shield broken!', '', 1.6);
+      else if (e.type === 'pulse') banner('Brood Cry', 'The shield held…', 1.8);
+      else if (e.type === 'down') banner(who + ' is down!', e.who === 'kip' ? 'A friend will help you up · ' + e.left + ' left' : 'Help them up: stand by them and tap', 1.8);
+      else if (e.type === 'out') banner(who + ' is out', e.who === 'kip' ? '' : 'Back at the next phase', 1.8);
+      else if (e.type === 'revive' && at) ctx.popup(at, who + ' is back up!', '#9dffcb');
+      else if (e.type === 'coralRevive') banner('Tide Call!', 'Coral brings ' + (NAME[e.who] || '') + ' back', 1.6);
+      else if (e.type === 'taunt' && at) ctx.popup(at, 'Taunt!', '#ffe08a');
+      else if (e.type === 'cocoon' && at) ctx.popup(at, 'Cocooned!', '#f4f1ea');
+      else if (e.type === 'free' && at) ctx.popup(at, 'Free!', '#bfe9ff');
+      else if (e.type === 'cut') banner('Web anchor cut', 'The sticky floor pulls back', 1.4);
+      else if (e.type === 'air') banner('The Queen climbs the web', 'Silk bombs! Keep moving', 1.8);
+      else if (e.type === 'summon') ctx.popup(boss.p, 'Spiderlings!', '#ffd2f0');
+      else if (e.type === 'cast' && boss) ctx.popup(boss.p, e.label, '#ffe7b0');
+    }
+  }
+  function frameHtml(m) { const st = m.out ? 'out' : m.down ? 'down' : m.cocoon > 0 ? 'cocoon' : ''; const role = m.id === 'kip' ? '☕' : D.allies[m.id].icon; return '<div class="pm' + (st === 'down' || st === 'out' ? ' dn' : '') + '"><b>' + role + ' ' + NAME[m.id] + '</b><small>' + (st || Math.round(m.hp * 100) + '%') + '</small><div class="bar"><i style="width:' + Math.round(m.hp * 100) + '%"></i></div></div>'; }
+  function drawHud() {
+    if (!core) return;
+    const b = core.boss; $h('.rb span').textContent = core.st.started ? 'Phase ' + b.phase + ' · ' + D.phases[b.phase - 1].name + ' · ' + fmt(core.st.t) + (core.st.t > D.enrage.at ? ' · ENRAGED' : '') : 'Get ready';
+    $h('.rb .bar i').style.width = (100 * b.hp / b.max) + '%'; $h('.rb .bar em').style.width = b.shield > 0 ? (100 * b.shield / b.max * 4) + '%' : '0';
+    const html = core.M.map(frameHtml).join(''); const pf = $h('.pf'); if (pf.__h !== html) { pf.__h = html; pf.innerHTML = html; }
+    // name + HP over each ally
+    const tags = $h('.tags'); for (const [id, o] of allies) { if (!o.A) continue; if (!o.tag) { o.tag = doc.createElement('div'); o.tag.className = 'tag'; tags.appendChild(o.tag); } const m = o.m; const h = D.allies[id].icon + '<i><b style="width:' + Math.round(m.hp * 100) + '%"></b></i>'; if (o.tag.__h !== h) { o.tag.__h = h; o.tag.innerHTML = h; } try { ctx.place(o.tag, o.A.root.position, 2.1); } catch (e) { } }
+  }
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function showResult() {
+    if (dead) return; const r = core.result; const card = doc.createElement('div'); card.id = 'raidCard';
+    const title = r.practice ? 'Practice done' : r.win ? 'Queen Weaver defeated!' : r.why === 'kip' ? 'Kip is out' : 'The team falls back';
+    const sub = r.practice ? 'Phases 1-2 cleared. Practice gives no rewards.' : r.win ? 'Raid rewards come with the next update (Look Lab).' : 'Nothing is lost. Rest at the pub and try again.';
+    card.innerHTML = '<div class="c"><h3>' + title + '</h3><p>' + sub + '</p><p>Time ' + fmt(r.time) + ' · downs ' + r.downs + ' · party ' + r.party + '</p><p style="font-size:12px;color:#7a5a3a">Phase times: ' + r.phaseTimes.map((t, i) => (i + 1) + ': ' + fmt(t)).join(' · ') + '</p>' +
+      '<div class="rw"><button class="g" data-x="pub">🍺 Back to the pub</button><button data-x="again">⚔️ Try again</button></div></div>';
+    doc.body.appendChild(card);
+    card.querySelector('[data-x=pub]').onclick = () => { card.remove(); try { globalThis.__RAID && globalThis.__RAID.toPub && globalThis.__RAID.toPub(); } catch (e) { } };
+    card.querySelector('[data-x=again]').onclick = () => { card.remove(); restart(); };
+    globalThis.__RAIDRESULT = r;
+  }
+  function clear() {
+    for (const [, o] of markers) dropMesh(o); markers.clear();
+    patchMesh.forEach(m => { G.remove(m); m.geometry.dispose(); m.material.dispose(); }); patchMesh = []; patchN = -1;
+    anchorRings.forEach(r => { G.remove(r); r.geometry.dispose(); r.material.dispose(); }); anchorRings = [];
+    for (const [, e] of adds) { e.hp = 0; e.root.visible = false; e.el.hidden = true; pool.push(e); } adds.clear();
+    for (const [, o] of allies) { if (o.A) { G.remove(o.A.root); } if (o.tag) o.tag.remove(); } allies.clear();
+    for (const [, c] of cocoons) { G.remove(c); c.geometry.dispose(); c.material.dispose(); } cocoons.clear();
+    if (boss) { boss.hp = 0; boss.root.visible = false; boss.el.hidden = true; ctx.dropBoss(boss); boss = null; }
+    ctx.hero.rotation.z = 0; kipLying = false;
+  }
+  function restart() { clear(); core = null; resultShown = false; globalThis.__RAIDRESULT = null; start(); }
+  function dispose() { if (dead) return; dead = true; try { clear(); } catch (e) { } scene.remove(G); hud.remove(); css.remove(); doc.body.classList.remove('raidOn'); doc.getElementById('raidCard')?.remove(); if (globalThis.__RAIDRUN === api) globalThis.__RAIDRUN = null; }
+  // the boss (and spiderlings) die only through the engine
+  function lethal(e) { if (e === boss) { const d = lastBossHp - e.hp; if (d > 0) core && core.dmgBoss(d, 'kip'); e.hp = Math.max(1, Math.round(core ? core.boss.hp : 1)); lastBossHp = e.hp; } else if (e.__raidAdd) { core && core.dmgAdd(e.__raidAdd, e.__last || e.max, 'kip'); } }
+  const api = {
+    tick, lethal, dispose, restart,
+    get core() { return core; }, get failed() { return failed; },
+    kipLocked: () => !!core && core.st.started && !core.result && core.kipLocked(),
+    kipMove: () => !core || !core.st.started || core.result ? 1 : core.kipMove(),
+    act: (kind, ref) => !!core && core.kipAct(kind, ref),
+    owns: e => e === boss || !!e.__raidAdd || pool.includes(e)
+  };
+  globalThis.__RAIDRUN = api;
+  return api;
+}
