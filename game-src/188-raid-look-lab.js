@@ -20,9 +20,9 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   const hAt=(x,z)=>{const r=Math.hypot(x,z),n=Math.sin(x*.21)*Math.cos(z*.17)*.25+Math.sin(x*.07+z*.11)*.35;
     if(r<FIELD)return 2.25+n*.12;if(inGap(x,z)&&r<36)return 2.25+n*.1;if(r<RING+2)return 2.4+(r-FIELD)*.25+n*.2;return Math.min(7,3.6+(r-RING-2)*.18+n);};
   let C=null;
-  try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Queen Weaver',bg:'#6f8a58',
+  try{if(typeof EDGEMAP!=='undefined'&&EDGEMAP.make)C=EDGEMAP.make({id:'silkarena',cx:R.CX,half:50,title:'Silk Arena',eb:'Raid Boss · Sylvara',bg:'#6f8a58',
     note:'Raid Boss arena · Back to the pub by the south gate',arrive:[0,20],hAt,
-    palette:{g0:'#5f7d47',g1:'#6c8a50',g2:'#7a955a',g3:'#88a062',g4:'#97a86c',dry:'#b0a274',dirt:'#7e6345',rock:'#8f918c',path:'#b8a888',pathE:'#a39478',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
+    palette:{g0:'#112436',g1:'#193049',g2:'#203957',g3:'#214659',g4:'#295766',dry:'#494260',dirt:'#303454',rock:'#59557b',path:'#345668',pathE:'#384963',gravel:'#a8a294',sandW:'#c9c7b2',sand:'#d3d0bc',sandB:'#bcb9a5'},
     paths:[{pts:[[0,34],[0,24],[0,18],[-2,9],[1.5,0],[-1,-8]],w:2.2}],
     trees:(()=>{const t=[],r=rnd(77);for(let i=0;i<46;i++){const a=r()*6.283,d=33+r()*14;if(Math.abs(a-Math.PI/2)<.25)continue;t.push({k:r()<.55?'gum':'teatree',x:+(Math.cos(a)*d).toFixed(1),z:+(Math.sin(a)*d).toFixed(1),s:.8+r()*.5});}return t;})(),
     fol:{tuft:.45,flower:.12,bush:.25,tree:0},life:{butterfly:2},
@@ -81,7 +81,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   API.live=()=>R.on();
   API.enter=(id,o)=>{if(!R.on())return toast('Raid Boss opens soon',2);if(id!=='silkarena')return toast('Coming soon',1.6);
     o=o||{};const allies=(o.allies||[]).filter(a=>ALLY.some(x=>x.id===a)).slice(0,2);try{localStorage.setItem('qc-raidteam',JSON.stringify(allies));}catch(e){}
-    window.__RAIDCFG={id,allies,practice:!!o.practice,t:Date.now()};
+    window.__RAIDCFG={id,allies,mode:o.mode,practice:!!o.practice,t:Date.now()};
     try{if(window.__RAIDRUN)window.__RAIDRUN.dispose();}catch(e){}
     try{SCENES&&SCENES.show&&SCENES.show('tgorge',4000,true);}catch(e){}
     EDGES.hop(R.CX,20,null,'silkarena');setTimeout(()=>{try{SCENES&&SCENES.hide&&SCENES.hide(900);}catch(e){}},1500);};

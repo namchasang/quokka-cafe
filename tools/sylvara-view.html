@@ -1,0 +1,159 @@
+<!doctype html><html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sylvara · Raid Chronicle</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#ffedbe;font:14px system-ui;overflow:hidden}canvas{display:block;touch-action:none}button,select{font:inherit;color:inherit;padding:9px 15px;background:#181732e6;border:1px solid #c4965e;border-radius:6px;cursor:pointer}#dock,#moves{position:fixed;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;padding:8px}#dock{top:0}#moves{bottom:0}#stats{position:fixed;pointer-events:none;top:14%;left:50%;transform:translateX(-50%);text-align:center;padding:8px;background:#111628dc;min-width:280px;border:1px solid #ba9255;border-radius:6px}#stats b{font:21px Georgia}#stats progress{display:block;width:100%;accent-color:#eb6a90}#notes{position:fixed;top:34%;left:10px;pointer-events:none;background:#101729be;padding:7px;font-size:12px}#moves button{touch-action:none}#help{flex:0 0 100%;text-align:center;text-shadow:1px 1px 4px black;font-size:12px}
+@media(max-width:760px),(max-height:540px){#dock *,#moves button{font-size:12px;padding:5px}#notes{font-size:10px}#stats{font-size:11px;top:15%;min-width:180px}#stats b{font-size:15px}#help{display:none}}
+</style><body>
+<div id=dock><button id=board>Raid Chronicle</button><select id=job><option>Guardian</option><option>Ranger</option><option>Tide Mage</option><option selected>Brewmaster</option></select><button id=sound>♫ Off</button><button id=pause>Pause</button><button id=view>Orbit</button><select id=speed><option value=".4">0.4×</option><option selected value="1">1×</option><option value="2">2×</option></select><button id=skip hidden>Test break</button></div>
+<div id=stats></div><div id=notes></div>
+<div id=moves><div id=help>WASD or tap the floor · Attack automatically in range · Space to dodge · E for skill · Drag to orbit · Wheel to zoom</div><button id=dodge>Dodge</button><button id=skill>Skill</button><button id=stash>Loot</button><button id=again>Retry</button></div>
+<dialog id="vault" style="border:1px solid #dcb886;background:#171b31;color:#ffe6bb;max-width:min(430px,92vw);padding:22px"><h2>Guild Treasury</h2><p id="bag"></p><button id="forge">20 tokens · Job weapon</button> <button id="tea">3 silk · Moonlit tea</button> <button onclick="this.closest('dialog').close()">Return</button></dialog><script>/*THREE*/</script>
+<script>/*ENGINE*/
+function treasury(action){
+ const key='qc.sylvara.lab.1',d=document.getElementById('vault'),el=document.getElementById('bag');
+ if(!d.open)d.showModal();
+ try{
+  const bag=JSON.parse(localStorage.getItem(key)||'{}'),j=document.getElementById('job').selectedIndex;
+  const weapon=['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'][j];
+  bag.collection??=[];
+  if(action==='forge'&&bag.tokens>=20&&!bag.collection.includes(weapon)){bag.tokens-=20;bag.collection.push(weapon)}
+  if(action==='tea'&&bag.silk>=3){bag.silk-=3;bag.tea=(bag.tea||0)+1}
+  if(action)localStorage.setItem(key,JSON.stringify(bag));
+  document.getElementById('forge').disabled=!(bag.tokens>=20)||bag.collection.includes(weapon);
+  document.getElementById('tea').disabled=!(bag.silk>=3);
+  el.textContent='Trial loot only · '+(bag.tokens||0)+' tokens · '+(bag.silk||0)+' silk · '+(bag.tea||0)+' teas. Collection: '+(bag.collection.join(', ')||'—')+'. Best time: '+Object.entries(bag.best||{}).map(([k,t])=>k+' '+t+'s').join(', ');
+ }catch{el.textContent='Local storage unavailable'}
+}
+document.getElementById('stash').onclick=()=>treasury();
+for(const k of ['forge','tea'])document.getElementById(k).onclick=()=>treasury(k);
+const $=s=>document.getElementById(s),T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.1,160);
+const renderer=new T.WebGLRenderer({antialias:true});renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(renderer.domElement);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+onresize=resize;resize();
+scene.background=new T.Color(0x101628);scene.fog=new T.FogExp2(0x272448,.016);
+scene.add(new T.HemisphereLight(0xffefd9,0x809aff,.79));
+const sun=new T.DirectionalLight(0xffe7b6,1.9);sun.position.set(-5,9,5);scene.add(sun);
+const rim=new T.DirectionalLight(0x9495ff,2);rim.position.set(4,1,-6);scene.add(rim);
+const groveView=grove(T,scene,0,()=>0),audio=soundscape();
+const field=new T.Mesh(new T.CircleGeometry(23.5,96),new T.MeshStandardMaterial({color:0x0b1927,roughness:.93}));
+field.rotation.x=-Math.PI/2;scene.add(field);
+const models=[],keys=new Set(),cursor=new T.Vector3(),pointer=new T.Vector2(),ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),aim=new T.Vector3();
+let game,state,config,clock=0,last=0,acc=0,playing=true,orbit=true,angle=0,zoom=1,drag,goal=false,roll=false,skill=false,score='',hitKey='',index=0,remote=null;
+const colors=[0x4e91ff,0x54d87d,0x55e8ff,0xf69750];
+function actor(j,add){
+ const g=new T.Group();scene.add(g);
+ const ball=(x,y,z,w,h,d,color)=>{const m=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({color}));m.scale.set(w,h,d);m.position.set(x,y,z);g.add(m)};
+ ball(0,.48,0,.46,.56,.39,add?0x612757:colors[j]);
+ for(const s of [-1,1]){ball(s*.42,1.42,0,.23,.21,.12,0x97522c);ball(s*.25,.13,.1,.2,.13,.27,0x563124)}
+ ball(0,1.11,0,.61,.52,.54,add?0x422138:0xd58e54);
+ ball(0,1,.49,.29,.18,.15,0xffcf98);ball(0,1.08,.62,.13,.085,.06,0x220d19);
+ for(const s of [-1,1])ball(.25*s,1.21,.48,.069,.095,.065,add?0xff354f:0x120613);
+ if(add)g.scale.setScalar(.53);
+ return g
+}
+const paint=document.createElement('canvas');paint.width=paint.height=1024;
+const pen=paint.getContext('2d'),tex=new T.CanvasTexture(paint);
+const warn=new T.Mesh(new T.PlaneGeometry(48,48),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));warn.rotation.x=-Math.PI/2;warn.position.y=.1;scene.add(warn);
+function warnings(){
+ pen.setTransform(1024/48,0,0,1024/48,512,512);pen.clearRect(-24,-24,48,48);
+ pen.lineWidth=.08;pen.strokeStyle='#ff5779';pen.fillStyle='#bb215837';
+ for(const p of state.patches){pen.beginPath();pen.arc(0,0,p.r,0,7);pen.arc(0,0,p.r-3,0,7);pen.fill('evenodd')}
+ for(const m of state.markers){
+  pen.fillStyle='rgba(255,64,44,'+(.72-.5*m.t/m.tele)+')';pen.strokeStyle='#ffea91';
+  const circle=(x,z)=>{pen.beginPath();pen.arc(x,z,m.r,0,Math.PI*2);pen.fill();pen.stroke()};
+  if(m.shape==='rain')m.pts.forEach(pt=>circle(...pt));
+  else if(m.shape==='circle')circle(m.x,m.z);
+  else for(const [x,z] of m.dirs||[[m.dx,m.dz]]){
+   pen.save();pen.translate(m.x,m.z);pen.rotate(Math.atan2(z,x));pen.beginPath();
+   if(m.shape==='cone'){const a=m.deg*Math.PI/360;pen.moveTo(0,0);pen.arc(0,0,m.range,-a,a);pen.closePath()}else pen.rect(0,-m.w/2,m.len,m.w);
+   pen.fill();pen.stroke();pen.restore()
+  }
+ }
+ const m=state.members[index];if(m){pen.strokeStyle='#ffe487';pen.beginPath();pen.arc(m.x,m.z,1,0,Math.PI*2);pen.stroke()}
+ tex.needsUpdate=true
+}
+function startRun(o){
+ config=o;score='';goal=false;playing=true;orbit=false;zoom=1;angle=0;acc=0;roll=skill=false;
+ $('pause').textContent='Pause';$('view').textContent='Inspect';$('skip').hidden=!o.practice;
+ for(const g of models){scene.remove(g);g.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})}models.length=0;
+ game=encounter(data,o.mode,[$('job').selectedIndex],o.practice,o.allies);state=game.state();aim.set(0,0,0)
+}
+$('board').onclick=()=>{RAIDB.open()};
+$('again').onclick=()=>config?startRun(config):RAIDB.open();
+$('job').onchange=()=>{if(config)startRun(config)};
+$('pause').onclick=()=>{$('pause').textContent=(playing=!playing)?'Pause':'Resume'};
+$('sound').onclick=()=>{if($('sound').textContent.includes('On')){audio.close();$('sound').textContent='♫ Off'}else if(audio.enable())$('sound').textContent='♫ On'};
+$('view').onclick=()=>{orbit=!orbit;zoom=1;angle=0;$('view').textContent=orbit?'Arena':'Inspect'};
+$('skip').onclick=()=>game?.preview();
+$('dodge').onclick=()=>roll=true;$('skill').onclick=()=>skill=true;
+addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();roll=true}if(e.code==='KeyE')skill=true});
+addEventListener('keyup',e=>keys.delete(e.code));onblur=()=>keys.clear();
+const canvas=renderer.domElement;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag)angle=drag[2]+(e.clientX-drag[0])*.01};
+canvas.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag[0])<6){pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pointer,camera);goal=!!ray.ray.intersectPlane(plane,cursor)}drag=null};
+canvas.onwheel=e=>zoom=Math.min(1.8,Math.max(.5,zoom+e.deltaY*.001));
+function input(){
+ const m=state.members[index];let x=+keys.has('KeyD')-keys.has('KeyA'),z=+keys.has('KeyS')-keys.has('KeyW');
+ if(x||z)goal=false;
+ if(goal){x=cursor.x-m.x;z=cursor.z-m.z;const r=Math.hypot(x,z);if(r<.18)goal=false;else{x/=r;z/=r}}
+ else [x,z]=[x*Math.cos(angle)+z*Math.sin(angle),z*Math.cos(angle)-x*Math.sin(angle)];
+ const cmd={x,z,roll,skill};roll=skill=false;return cmd
+}
+let frames=0,stamp=0,fps=0;
+function frame(ms){
+ const dt=Math.min(.1,(ms-last)/1000);last=ms;const run=playing&&overlay!=='raid'&&!$('vault').open;clock+=run?dt:0;
+ if(game&&!remote&&run&&!state.result){
+  acc+=dt*Number($('speed').value);
+  while(acc>=1/30){game.tick([input()]);acc-=1/30}
+  state=game.state()
+ }
+ const b=state?.boss||{x:0,z:0,phase:1,rot:0},pos=new T.Vector3(b.x,b.air?5:0,b.z),cast=state?.markers[0];
+ groveView.tick(run?dt:0,b,pos,cast,state?.result?.win);
+ if(state){
+  const m=state.members[index];
+  if(run&&!state.result)audio.tick(b.phase);
+  if(cast?.id!==hitKey){if(cast)audio.cue('cast');else{groveView.burst();audio.cue('impact')}hitKey=cast?.id}
+  models.forEach(g=>g.visible=false);
+  [...state.members,...state.adds].forEach((a,i)=>{
+   const g=models[i]??=actor(a.job??({mudge:0,quill:1,coral:2}[a.id]??3),i>=state.members.length);
+   g.visible=!a.out&&a.alive!==false;g.position.set(a.x,a.flash?.22:0,a.z);g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);g.rotation.z=a.down?1.45:a.roll?clock*18:0
+  });
+  if(run&&frames%2===0)warnings();
+  if(state.result&&!score){const r=state.result;score=(r.win?'Victory':r.why==='practice'?'Practice complete':'Try again')+' · '+r.time+'s<br>'+(remote?state.loot:specimen(r,config.mode,m.job));if(r.win)audio.cue('win')}
+  if(frames%5===0){
+   $('stats').innerHTML=score||'<b>Sylvara · '+b.phase+'</b><progress max="'+b.max+'" value="'+b.hp+'"></progress>'+Math.ceil(b.hp)+' HP · '+(b.shield?'Shield '+Math.ceil(b.shield):cast?cast.label+' '+cast.t.toFixed(1)+' s':Math.floor(state.time)+' s');
+   $('notes').innerHTML=state.members.map(a=>a.name+' · '+(a.down?'Down':a.cocoon>0?'Silk':Math.ceil(a.hp*100)+'%')).join('<br>')+'<br>'+fps+' fps';
+   $('skill').textContent=['Guard','Pierce','Torrent','Heal'][m.job]+' · E '+(m.cd>0?m.cd.toFixed(1):'')
+  }
+ }
+ const dist=(orbit?6.3:39)*zoom*Math.max(1,1/camera.aspect);
+ aim.lerp(orbit?pos.clone().add(new T.Vector3(0,1.18,0)):new T.Vector3(0,0,0),.14);
+ camera.position.set(Math.sin(angle)*dist,dist*(orbit?.34:1.24),Math.cos(angle)*dist*(orbit?1:.64)).add(aim);camera.lookAt(aim);
+ renderer.render(scene,camera);frames++;if(ms-stamp>1000){fps=Math.round(frames*1000/(ms-stamp));frames=0;stamp=ms}
+ requestAnimationFrame(frame)
+}
+if(location.origin==='http://127.0.0.1:8754'){
+ $('board').textContent='Join co-op';
+ $('board').onclick=()=>{
+  if(remote)return;
+  remote={join:true,job:$('job').selectedIndex};orbit=false;
+  for(const k of ['job','speed','pause','board','again','stash'])$(k).hidden=true;
+  $('dock').insertAdjacentHTML('beforeend','<select id="difficulty"><option>Normal</option><option>Hard</option><option>Mythic</option></select><button id="beginRoom">Start</button><button id="resetRoom">Reset room</button>');
+  $('beginRoom').onclick=()=>{remote.start=true;remote.mode=$('difficulty').value};
+  $('resetRoom').onclick=()=>remote.reset=true;
+  const poll=async()=>{
+   try{
+    const msg=await fetch('/room',{method:'POST',body:JSON.stringify({...remote,...(state?input():{})})}).then(r=>r.json());
+    if(msg.error){$('stats').textContent=msg.error;return}
+    index=msg.index;remote.key=msg.key;remote.join=false;
+    $('beginRoom').hidden=$('difficulty').hidden=!!index||!!msg.state;$('resetRoom').hidden=!!index;
+    if(msg.state){state=msg.state;config={mode:msg.mode}}
+    else $('stats').textContent='Player '+(index+1)+' · '+msg.party+'/4 · '+(index?'Waiting for host':'Start when ready');
+    setTimeout(poll,45)
+   }catch{$('stats').textContent='Connection interrupted';setTimeout(poll,900)}
+  };
+  poll()
+ };
+ $('stats').textContent='Pick a job, then join co-op'
+}else RAIDB.open();
+requestAnimationFrame(frame)
+</script></body></html>

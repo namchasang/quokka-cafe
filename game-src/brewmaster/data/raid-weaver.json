@@ -1,7 +1,7 @@
 {
   "id": "silkarena",
   "name": "Silk Arena",
-  "boss": "Queen Weaver",
+  "boss": "Sylvara",
   "lv": 30,
   "baseHp": 12000,
   "hpMul": 1.25,
@@ -17,10 +17,10 @@
     "coral": { "name": "Coral", "job": "tide", "role": "healer", "icon": "💧", "dodge": 0.7, "dps": 14, "range": 5, "speed": 4.5, "taken": 0.45, "heal": 0.18, "healEvery": 7, "reviveOnce": true, "quest": "adv_tide", "questName": "Songs of the Shell" }
   },
   "phases": [
-    { "n": 1, "name": "Hatching", "at": 1.0, "speed": 1.0, "attacks": ["stab", "spit", "dash"] },
-    { "n": 2, "name": "Silk", "at": 0.7, "speed": 1.0, "attacks": ["stab", "weblines", "spit", "cocoon", "brood", "dash"] },
-    { "n": 3, "name": "Web floor", "at": 0.4, "speed": 1.0, "dmg": 0.8, "attacks": ["bombs", "stab", "weblines", "spit", "cocoon"], "patches": true },
-    { "n": 4, "name": "Brood cry", "at": 0.15, "speed": 1.25, "dmg": 0.65, "attacks": ["weblines2", "stab", "spit", "dash", "cocoon"], "shield": true, "brood": 15 }
+    { "n": 1, "name": "Hatching", "at": 1.0, "speed": 1.0, "dmg": 0.9, "attacks": ["stab", "spit", "dash"] },
+    { "n": 2, "name": "Silk", "at": 0.7, "speed": 1.0, "dmg": 0.9, "attacks": ["stab", "weblines", "spit", "cocoon", "brood", "dash"] },
+    { "n": 3, "name": "Web floor", "at": 0.4, "speed": 1.0, "dmg": 0.624, "attacks": ["bombs", "stab", "weblines", "spit", "cocoon"], "patches": true },
+    { "n": 4, "name": "Brood cry", "at": 0.15, "speed": 1.25, "dmg": 0.507, "attacks": ["weblines2", "stab", "spit", "dash", "cocoon"], "shield": true, "brood": 15 }
   ],
   "attacks": {
     "stab":     { "label": "Leg stab",    "shape": "cone",  "tele": 1.1, "range": 5.5, "deg": 80, "dmg": 0.353, "cd": 2.6, "target": "aggro", "near": 6 },

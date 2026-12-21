@@ -4,12 +4,13 @@
 // allies (job-quest Anime models), web patches, cocoons, a raid HUD (boss bar, party frames, phase banner) and the result card.
 // Kip fights with his own Brewmaster skills: his hits land on the boss entity like any monster, and the view hands the HP
 // difference to the engine every frame. Nothing is saved or rewarded here (step 2 adds the server record).
-import { createRaidCore } from './raid-core.js?r1';
-
+import { createRaidCore } from './raid-core.js?syl1';
+import {grove} from './sylvara.js';
+import {tune,specimen,soundscape} from './silk-rules.js';
 const FILES = { silkarena: 'raid-weaver.json' };
 const dataCache = {};
 function loadData(id) {
-  if (!dataCache[id]) dataCache[id] = fetch(new URL('./data/' + FILES[id] + '?r1', import.meta.url)).then(r => { if (!r.ok) throw Error('raid data ' + r.status); return r.json(); });
+  if (!dataCache[id]) dataCache[id] = fetch(new URL('./data/' + FILES[id] + '?syl2', import.meta.url)).then(r => { if (!r.ok) throw Error('raid data ' + r.status); return r.json(); });
   return dataCache[id];
 }
 
@@ -19,6 +20,8 @@ export function createRaid(ctx) {
   const CX = ctx.CX, CZ = 0;
   let D = null, core = null, boss = null, adds = new Map(), pool = [], allies = new Map(), markers = new Map(), patchMesh = [], anchorRings = [], cocoons = new Map();
   let countdown = 5, dead = false, lastBossHp = 0, hud = null, resultShown = false, kipLying = false, bannerT = 0, failed = null;
+  const audio=soundscape(), mode=cfg.mode||'Normal';
+  let forest, resultTimer, cooldown=0;
   const G = new T.Group(); G.name = 'raidView'; scene.add(G);
   const W = (x, z) => ({ x: CX + x, z: CZ + z });
   let gyLast = 0; const gy = (x, z) => { let h; try { h = world.K.h(x, z); } catch (e) { h = null; } if (!Number.isFinite(h)) h = gyLast; else gyLast = h; return h; };
@@ -78,19 +81,36 @@ export function createRaid(ctx) {
     '#raidCard .c{width:min(440px,92vw);background:linear-gradient(#fffaf0,#f6e8cc);border:3px solid #8a5a32;border-radius:18px;box-shadow:0 8px 0 #5a3d2b;padding:14px 16px;text-align:center}' +
     '#raidCard h3{margin:0 0 4px;font:900 26px Kanit,system-ui,sans-serif;color:#7a2418}#raidCard p{margin:4px 0}#raidCard .rw{display:flex;gap:8px;justify-content:center;margin-top:12px}' +
     '#raidCard button{font:800 14px Kanit,system-ui,sans-serif;border-radius:10px;border:2px solid #5a3d2b;padding:8px 14px;cursor:pointer;background:#ffcf6b;color:#3b2a1c}#raidCard button.g{background:#fffaf0}';
+  css.textContent+='#raidHud .rb{background:linear-gradient(115deg,#101e31f5,#39254bf5);border:1px solid #e9be85;box-shadow:0 6px 22px #100c22aa;color:#ffdfa9}#raidHud .rb b,#raidHud .rb span{color:#fff1cf}#raidHud .rb .bar i{background:linear-gradient(90deg,#933376,#eb6b91,#ffbe85)}#raidHud .silkCast{display:block;text-align:center;color:#acffe1;font:bold 13px system-ui}#raidHud .silkAct{pointer-events:auto;position:absolute;bottom:22%;left:50%;transform:translateX(-50%);padding:12px;background:#163337;color:#ffe2a6;border:1px solid #e4bb78;border-radius:16px}#raidHud .music{left:auto;right:12px;transform:none;bottom:46%}';
   doc.head.appendChild(css);
   doc.body.classList.add('raidOn'); hud = doc.createElement('div'); hud.id = 'raidHud'; hud.innerHTML = '<div class="rb" hidden><b></b><span></span><div class="bar"><i></i><em></em><div class="ticks"></div></div></div><div class="pf"></div><div class="bn"></div><div class="tags"></div>'; doc.body.appendChild(hud);
   const $h = s => hud.querySelector(s);
+  $h('.rb').insertAdjacentHTML('beforeend','<strong class="silkCast"></strong>');
+  hud.insertAdjacentHTML('beforeend','<button class="silkAct" hidden></button><button class="silkAct music">♫ Off</button>');
+  const assist=$h('.silkAct'),music=$h('.music');
+  music.onclick=()=>{if(music.textContent==='♫ On'){audio.close();music.textContent='♫ Off'}else if(audio.enable())music.textContent='♫ On'};
+  function promptAction(){
+   const k=core.kip,near=m=>Math.hypot(k.x-m.x,k.z-m.z)<2.35;
+   const friend=core.M.find(m=>m!==k&&(m.down||m.cocoon>0)&&near(m));
+   const anchor=core.st.patches.length?core.st.anchors.findIndex(a=>!a.cut&&near(a)):-1;
+   assist.hidden=!!core.result||core.kipLocked()||(!friend&&anchor<0&&!k.ch);
+   if(assist.hidden)return;
+   const kind=friend?(friend.down?'revive':'free'):'cut';
+   assist.textContent=k.ch?k.ch.kind+' · '+k.ch.t.toFixed(1)+'s':friend?kind+' '+friend.name:'Cut silk';
+   assist.onclick=()=>{if(!k.ch)core.kipAct(kind,friend?friend.id:anchor)}
+  }
   function banner(text, sub, secs = 2.2) { const b = $h('.bn'); b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : ''); b.style.opacity = 1; bannerT = secs; }
 
   // ---------- start ----------
   async function start() {
     try { D = await loadData(cfg.id || 'silkarena'); } catch (e) { failed = e; console.warn('[raid]', e); banner('Raid data missing', 'Back to the pub and try again', 6); return; }
     if (dead) return;
+    D=tune(D,mode);forest=grove(T,G,CX,gy);
     const lob = D.arena.lobby;
-    core = createRaidCore(D, { allies: cfg.allies || [], practice: !!cfg.practice, kipInv: () => ctx.inv(), kipMit: () => ctx.mit() });
+    core = createRaidCore(D, { allies: cfg.allies || [], practice: !!cfg.practice, block:ctx.block,kipInv: () => ctx.inv(), kipMit: () => ctx.mit() });
     // the boss waits in the middle; Kip and the team in the lobby
     boss = ctx.spawnBoss(W(core.boss.x, core.boss.z), D);
+    if(boss.g)boss.g.visible=false;
     boss.hp = boss.max = core.boss.max; lastBossHp = boss.hp;
     core.M.forEach(m => { if (!m.ally) return; const A = allyModel(m.id); allies.set(m.id, { A, m, tag: null }); });
     try { const pl = world.player; pl.x = CX + lob[0]; pl.z = CZ + lob[1]; } catch (e) { }
@@ -108,6 +128,12 @@ export function createRaid(ctx) {
     if (dead) return;
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $h('.bn').style.opacity = 0; }
     if (!core) return;
+    const b=core.boss,cast=core.st.markers.find(m=>m.id===b.cur?.mk)||core.st.markers.find(m=>m.key!=='bite');
+    forest.tick(dt,b,boss.p,cast,core.result?.win);
+    if(!core.result)audio.tick(b.phase);
+    cooldown-=dt;
+    $h('.silkCast').textContent=b.shield>0?'BREAK  '+Math.ceil(b.shield)+' · '+b.shieldT.toFixed(1)+'s':cast?cast.label+' · '+cast.t.toFixed(1)+'s':'';
+    promptAction();
     if (!core.st.started) {
       countdown -= dt; const n = Math.ceil(countdown);
       if (n >= 1 && n <= 3 && $h('.bn').dataset.n !== String(n)) { $h('.bn').dataset.n = n; banner(String(n), 'The Queen stirs…', 1); }
@@ -127,7 +153,7 @@ export function createRaid(ctx) {
     ctx.setHp(core.alive(k) ? Math.max(1, Math.round(k.hp * kipMax)) : 0);
     if (boss) { boss.hp = Math.max(core.result && core.result.win ? 0 : 1, Math.round(core.boss.hp)); lastBossHp = boss.hp; boss.p.x = CX + core.boss.x; boss.p.z = CZ + core.boss.z; ctx.ground(boss.p); boss.root.rotation.y = core.boss.rot; boss.p.y += core.boss.air ? 5.2 : 0; boss.root.visible = !core.result || !core.result.win; }
     syncAdds(); events(); drawMarkers(dt); placeAllies(dt); drawPatches(); kipPose(); drawHud();
-    if (core.result && !resultShown) { resultShown = true; for (const [, o] of markers) dropMesh(o); markers.clear(); core.st.adds.forEach(a => a.alive = false); syncAdds(); setTimeout(showResult, 1400); }
+    if (core.result && !resultShown) { resultShown = true; for (const [, o] of markers) dropMesh(o); markers.clear(); core.st.adds.forEach(a => a.alive = false); syncAdds(); resultTimer=setTimeout(showResult, 1400); }
   }
   function syncAdds() {
     for (const a of core.st.adds) {
@@ -172,6 +198,8 @@ export function createRaid(ctx) {
   function events() {
     for (const e of core.drain()) {
       const who = e.who && NAME[e.who] || '';
+      if(e.type==='impact'&&e.key!=='bite'&&cooldown<=0){forest.burst();audio.cue('impact');cooldown=.14}
+      if(e.type==='phase'||e.type==='cast')audio.cue(e.type);
       const at = e.who === 'kip' ? p : e.who && allies.get(e.who) && allies.get(e.who).A ? allies.get(e.who).A.root.position : null;
       if (e.type === 'hit' && e.who === 'kip') { ctx.dmgPop(p, Math.round(e.pct * ctx.max()), { hurt: 1 }); ctx.hurtFx(); }
       else if (e.type === 'hit' && at) ctx.dmgPop(at, Math.round(e.pct * 100), { hurt: 1 });
@@ -206,8 +234,10 @@ export function createRaid(ctx) {
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function showResult() {
     if (dead) return; const r = core.result; const card = doc.createElement('div'); card.id = 'raidCard';
-    const title = r.practice ? 'Practice done' : r.win ? 'Queen Weaver defeated!' : r.why === 'kip' ? 'Kip is out' : 'The team falls back';
-    const sub = r.practice ? 'Phases 1-2 cleared. Practice gives no rewards.' : r.win ? 'Raid rewards come with the next update (Look Lab).' : 'Nothing is lost. Rest at the pub and try again.';
+    const title = r.why === "practice" ? 'Practice done' : r.win ? 'Sylvara defeated!' : r.why === 'kip' ? 'Kip is out' : 'The team falls back';
+    const loot=specimen(r,mode,ctx.job());
+    if(r.win)audio.cue('win');
+    const sub=r.practice?(r.why==='practice'?'Practice complete · no loot':'Practice ended · no loot'):r.win?'LookLab drops · '+loot:'Nothing lost. Try another formation.';
     card.innerHTML = '<div class="c"><h3>' + title + '</h3><p>' + sub + '</p><p>Time ' + fmt(r.time) + ' · downs ' + r.downs + ' · party ' + r.party + '</p><p style="font-size:12px;color:#7a5a3a">Phase times: ' + r.phaseTimes.map((t, i) => (i + 1) + ': ' + fmt(t)).join(' · ') + '</p>' +
       '<div class="rw"><button class="g" data-x="pub">🍺 Back to the pub</button><button data-x="again">⚔️ Try again</button></div></div>';
     doc.body.appendChild(card);
@@ -216,6 +246,7 @@ export function createRaid(ctx) {
     globalThis.__RAIDRESULT = r;
   }
   function clear() {
+    clearTimeout(resultTimer);forest?.dispose();forest=null;audio.close();music.textContent='♫ Off';assist.hidden=true;
     for (const [, o] of markers) dropMesh(o); markers.clear();
     patchMesh.forEach(m => { G.remove(m); m.geometry.dispose(); m.material.dispose(); }); patchMesh = []; patchN = -1;
     anchorRings.forEach(r => { G.remove(r); r.geometry.dispose(); r.material.dispose(); }); anchorRings = [];
@@ -225,14 +256,14 @@ export function createRaid(ctx) {
     if (boss) { boss.hp = 0; boss.root.visible = false; boss.el.hidden = true; ctx.dropBoss(boss); boss = null; }
     ctx.hero.rotation.z = 0; kipLying = false;
   }
-  function restart() { clear(); core = null; resultShown = false; globalThis.__RAIDRESULT = null; start(); }
+  function restart() { clear();ctx.setHp(ctx.max()); core = null; resultShown = false; globalThis.__RAIDRESULT = null; start(); }
   function dispose() { if (dead) return; dead = true; try { clear(); } catch (e) { } scene.remove(G); hud.remove(); css.remove(); doc.body.classList.remove('raidOn'); doc.getElementById('raidCard')?.remove(); if (globalThis.__RAIDRUN === api) globalThis.__RAIDRUN = null; }
   // the boss (and spiderlings) die only through the engine
   function lethal(e) { if (e === boss) { const d = lastBossHp - e.hp; if (d > 0) core && core.dmgBoss(d, 'kip'); e.hp = Math.max(1, Math.round(core ? core.boss.hp : 1)); lastBossHp = e.hp; } else if (e.__raidAdd) { core && core.dmgAdd(e.__raidAdd, e.__last || e.max, 'kip'); } }
   const api = {
     tick, lethal, dispose, restart,
     get core() { return core; }, get failed() { return failed; },
-    kipLocked: () => !!core && core.st.started && !core.result && core.kipLocked(),
+    kipLocked:()=>!core||!core.st.started||!!core.result||core.kipLocked()||!!core.kip.ch,
     kipMove: () => !core || !core.st.started || core.result ? 1 : core.kipMove(),
     act: (kind, ref) => !!core && core.kipAct(kind, ref),
     owns: e => e === boss || !!e.__raidAdd || pool.includes(e)
