@@ -1,6 +1,7 @@
 import bpy as b, json, math
 from pathlib import Path
 d=Path.cwd()
+b.context.preferences.filepaths.save_version=0
 scene=b.context.scene
 scene.render.fps=60
 scene.frame_start=0
