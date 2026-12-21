@@ -1,0 +1,121 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sylvara • Trial edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101425;color:#ffe1a9;font:14px system-ui;overflow:hidden}canvas{display:block;touch-action:none}button,select,dialog{background:#14172bf0;color:#ffe6b1;border:1px solid #bf9a62;padding:9px;border-radius:7px;font:inherit}button{cursor:pointer}
+#field{position:fixed;inset:0;pointer-events:none;z-index:55}
+#bar{position:fixed;top:8px;right:8px;display:grid;gap:4px;z-index:65}
+#readout,#tip{position:fixed;z-index:63;background:#100f20d9;padding:7px 12px;pointer-events:none;border-radius:8px}
+#readout{top:8px;left:8px;max-width:18vw}#tip{bottom:28%;left:50%;transform:translateX(-50%);text-align:center}
+#job{width:100%;margin:6px 0}#vault{max-width:min(440px,94vw);z-index:2147483000}
+#raidHud .pf{top:22%!important}#raidHud .music{bottom:36%!important}#raidCard{z-index:90!important}
+@media(max-width:820px),(max-height:510px){body{font-size:11px}#bar button{padding:6px}#readout{padding:4px}#raidHud .pf{transform:scale(.7);transform-origin:top left}#raidHud .rb{font-size:11px;transform:translateX(-50%) scale(.83)!important;transform-origin:top center}}
+</style><body>
+<div id="field"></div><div id="bar"><button id="home">Raid Chronicle</button><button id="book" hidden>Journal · L</button><button id="roll" hidden>Dodge · Shift</button><button id="hold" hidden>Pause</button></div>
+<div id="readout" hidden></div><div id="tip" hidden></div>
+<dialog id="vault"><h2>Trial loot</h2><p id="loot"></p><select id="weapon"><option>Silkguard</option><option>Thornwing</option><option>Lunar Spindle</option><option>Dew Kettle</option></select><button id="forge">Forge · 20 tokens</button><button id="tea">Moonlit tea · 3 silk</button><button onclick="this.closest('dialog').close()">Back</button></dialog>
+<script>/*THREE*/</script><script>
+/*PACK*/
+const running=true,S={fernRun:{lv:30}},isGM=()=>true,updateActButton=()=>{},$=id=>document.getElementById(id);
+let overlay=null,job=3,active=false,paused=false,battle,goal=null,timeout;
+function toast(msg){$('tip').hidden=false;$('tip').textContent=msg;clearTimeout(timeout);timeout=setTimeout(()=>$('tip').hidden=true,3400)}
+/*BOARD*/
+const urls={};
+function bundle(name){
+ if(!urls[name]){
+ const code=modules[name].replace(/"local:([\w-]+\.js)"/g,(_,dep)=>JSON.stringify(bundle(dep)));
+ urls[name]=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ }
+ return urls[name]
+}
+const jobs=['Guardian','Ranger','Tide Mage','Brewmaster'],gear={guardian:'Acorn shield',ranger:'Boomerang',tide:'Shell staff',brew:'Ceramic cup'};
+window.__JOBQ={NPC:{mudge:{cast:'bob'},quill:{cast:'remy'},coral:{cast:'nonna'}}};
+const api=window.__RAID;
+api.canEnter=id=>({ok:id==='silkarena'});api.allies=()=>ALLY;
+api.toPub=()=>location.reload();
+api.enter=(id,o)=>start(id,o).catch(e=>{console.error(e);toast(e.message)});
+$('home').onclick=()=>active?api.toPub():RAIDB.open();
+RAIDB.oldBoard=()=>{
+ const vault=$('vault'),key='qc.sylvara.lab.1';
+ function inventory(action){
+  try{
+   const bag=JSON.parse(localStorage.getItem(key)||'{}'),weapon=$('weapon').value;
+   bag.collection??=[];
+   if(action==='forge'&&bag.tokens>=20&&!bag.collection.includes(weapon)){bag.tokens-=20;bag.collection.push(weapon)}
+   if(action==='tea'&&bag.silk>=3){bag.silk-=3;bag.tea=(bag.tea||0)+1}
+   if(action)localStorage.setItem(key,JSON.stringify(bag));
+   $('forge').disabled=!(bag.tokens>=20)||bag.collection.includes(weapon);
+   $('tea').disabled=!(bag.silk>=3);
+   $('loot').textContent=(bag.tokens||0)+' tokens · '+(bag.silk||0)+' silk · '+(bag.tea||0)+' teas. Collection: '+(bag.collection.join(', ')||'—')+'. Best: '+(Object.entries(bag.best||{}).map(([mode,t])=>mode+' '+t+'s').join(' · ')||'—')
+  }catch{$('loot').textContent='Storage unavailable';$('forge').disabled=$('tea').disabled=true}
+ }
+ $('weapon').onchange=()=>inventory();$('forge').onclick=()=>inventory('forge');$('tea').onclick=()=>inventory('tea');
+ inventory();vault.showModal();vault.onclose=()=>RAIDB.open()
+};
+new MutationObserver(()=>{
+ const team=document.querySelector('.sylBody');if(!team||$('job'))return;
+ const pick=document.createElement('select');pick.id='job';pick.setAttribute('aria-label','Kip job');
+ jobs.forEach((j,i)=>pick.add(new Option('Kip  ·  '+j+'   /   Lv. 30',i,false,i===job)));
+ pick.onchange=()=>job=+pick.value;team.prepend(pick)
+}).observe(document.body,{childList:true,subtree:true});
+RAIDB.open();
+async function start(id,o){
+ if(active)return;active=true;$('home').textContent='↩ Raid board';
+ const {mount}=await import(bundle('scene.js'));
+ const T=THREE,renderer=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),group=new T.Group(),camera=new T.PerspectiveCamera(44,1,.1,160);
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));document.body.prepend(renderer.domElement);
+ const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};resize();onresize=resize;
+ scene.background=new T.Color(0x101627);scene.fog=new T.FogExp2(0x221e42,.012);
+ const sun=new T.DirectionalLight(0xffe4c7,1.25);sun.position.set(-4,8,6);
+ scene.add(group,sun,new T.HemisphereLight(0xffeee9,0x707fcf,1));
+ const floor=new T.Mesh(new T.CircleGeometry(24,112),new T.MeshLambertMaterial({color:0x183146}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+ const pin=new T.Mesh(new T.OctahedronGeometry(.23),new T.MeshBasicMaterial({color:0xffcf63,depthTest:false,transparent:true}));pin.scale.y=1.6;pin.renderOrder=22;scene.add(pin);
+ const pl={x:0,z:19,bike:false,mesh:new T.Object3D()},keys=new Set(),host=$('field'),ac=new AbortController();
+ const inMenu=()=>!!host.shadowRoot?.querySelector('dialog[open]');
+ const world={group,camera,renderer,player:pl,z:id,K:{x1:-50,x2:50,h:()=>0,walk:(x,z)=>Math.hypot(x,z)<21.6},paused:()=>paused,valid:()=>true,onFoot(){},stop(){goal=null},walk(v){goal={x:v.x,z:v.z}},walking:()=>!!goal,route:()=>!!goal,pub:api.toPub,toast};
+ globalThis.__RAIDCFG={id,...o};
+ const initial={lv:30,xp:0,job,campaign:{quality:'High',stock:{tea:0,beans:0}},bag:[0,0,0,0],coins:0,tonics:{health:3,stamina:3}};
+ try{const saved=JSON.parse(sessionStorage.getItem('syl-trial')||'null');if(saved)Object.assign(initial,saved,{job,health:undefined,tonics:{health:3,stamina:3}})}catch{}
+ battle=mount(host,T,ac.signal,{world,trial:false,jobSwitch:{unlocked:()=>true,weapon:k=>gear[k]},read:()=>JSON.stringify(initial),items:()=>[],jobs:()=>[],energy:()=>100,write:d=>{try{sessionStorage.setItem('syl-trial',JSON.stringify(d))}catch{}},exit:api.toPub});
+ for(const id of ['book','roll','hold','readout'])$(id).hidden=false;
+ $('book').onclick=()=>battle.openJob();
+ const roll=()=>{const r=window.__RAIDRUN;if(!paused&&!inMenu()&&r&&!r.kipLocked())battle.roll()};
+ $('roll').onclick=roll;
+ $('hold').onclick=()=>{$('hold').textContent=(paused=!paused)?'Resume':'Pause'};
+ addEventListener('keydown',e=>{if(inMenu())return;keys.add(e.code);if(!e.repeat&&e.key==='Shift')roll()});
+ addEventListener('keyup',e=>keys.delete(e.code));onblur=()=>keys.clear();
+ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0);
+ renderer.domElement.onpointerdown=e=>{const pt=new T.Vector3();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);if(ray.ray.intersectPlane(plane,pt)){globalThis.__autoAtkOff?.();goal=pt}};
+ let last=0,zoom=1,acquired=false;
+ const skip=document.createElement('button');skip.textContent='Skip intro';$('bar').append(skip);
+ let cinematic=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ skip.onclick=()=>{cinematic=false;skip.hidden=true};
+ const introStart=performance.now();
+ renderer.domElement.onwheel=e=>zoom=Math.min(1.65,Math.max(.7,zoom+e.deltaY*.001));
+ const target=new T.Vector3(0,0,7);
+ function frame(t){
+  const dt=Math.min(.08,(t-last)/1000);last=t;
+  const run=window.__RAIDRUN,b=run?.core?.boss;
+  let x=+keys.has('KeyD')-keys.has('KeyA'),z=+keys.has('KeyS')-keys.has('KeyW');
+  if(x||z){goal=null;if(window.__autoAtkOff)window.__autoAtkOff()}
+  if(goal){x=goal.x-pl.x;z=goal.z-pl.z;if(Math.hypot(x,z)<.2)goal=null}
+  if(!paused&&!inMenu()&&run?.core?.st.started&&!run.core.result){
+   const step=Math.min(Math.hypot(x,z),dt*5.6*run.kipMove())/(Math.hypot(x,z)||1);
+   pl.x+=x*step;pl.z+=z*step;const r=Math.hypot(pl.x,pl.z);if(r>21.5){pl.x*=21.5/r;pl.z*=21.5/r}
+  }
+  if(run?.core?.st.started&&!acquired){acquired=true;battle.focusBoss()}
+  const d=b?Math.hypot(pl.x-b.x,pl.z-b.z):25,scale=(12+Math.min(20,d*.82))*zoom*Math.max(1,1/camera.aspect);
+  target.lerp(new T.Vector3(pl.x*.61+(b?.x||0)*.39,0,pl.z*.61+(b?.z||0)*.39),.15);
+  camera.position.copy(target).add(new T.Vector3(0,scale,scale*.72));camera.lookAt(target);
+  const t0=(t-introStart)/3600;
+  if(cinematic&&b&&t0>=0&&t0<1){
+   const k=T.MathUtils.smoothstep(t0,.5,1),a=(1-t0)*.63;
+   const focus=new T.Vector3(b.x,.75,b.z);
+   camera.position.lerp(focus.clone().add(new T.Vector3(6*Math.sin(a),1.9,7*Math.cos(a)/Math.min(1,camera.aspect))),1-k);
+   camera.lookAt(focus.lerp(target,k))
+  }else if(t0>=1||!cinematic)skip.hidden=true;
+  pin.position.set(pl.x,2.5+.13*Math.sin(t*.005),pl.z);pin.rotation.y=t*.002;
+  const h=battle.hud();$('readout').textContent='Kip  ·  HP '+Math.round(h.hp)+' / '+h.maxHp+'  ·  STA '+Math.floor(h.stamina);
+  renderer.render(scene,camera);requestAnimationFrame(frame)
+ }
+ frame(0);toast('WASD / tap to move · Space auto · 1–4 skills · Shift dodge')
+}
+</script></body>
