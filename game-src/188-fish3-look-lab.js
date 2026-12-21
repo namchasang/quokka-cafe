@@ -57,6 +57,9 @@ const FISH3=(function(){const q=location.search+location.hash;
   let rig=null,ringP=null;const splashes=[];
   function waterDir(){let best=null,bd=1e9;const L=(x,z)=>{try{return IBMAP&&IBMAP.landD?IBMAP.landD(x,z):landD(x,z);}catch(e){try{return landD(x,z);}catch(e2){return 0;}}};
     for(let i=0;i<12;i++){const a=i/12*6.283,x=player.x+Math.cos(a)*3.6,z=player.z+Math.sin(a)*3.6,d=L(x,z);if(d<bd){bd=d;best=[Math.cos(a),Math.sin(a)];}}return best||[0,1];}
+  /* the way Kip faces (his Anime model's yaw; forward = +z in the scene's own space), so he casts straight ahead (Paul, 21 Dec 2026) */
+  function kipDir(){try{const a=window.__ANIME&&__ANIME.list.find(a=>a.id==='kip');if(a&&a.C&&a.C.root){const e=a.src&&a.src.__toon,y=e&&typeof e.yawT==='number'?e.yawT:a.C.root.rotation.y;return [Math.sin(y),Math.cos(y)];}}catch(e){}return waterDir();}
+  const CAST=9;/* metres in front of Kip (Paul: 8-10 m) */
   const M=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c,depthTest:false,depthWrite:false,transparent:true},o||{}));
   function makeRig(){const g=new THREE.Group();
     const rod=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,1.9,6),M(0x6b4423));pole.position.y=.95;rod.add(pole);
@@ -73,7 +76,7 @@ const FISH3=(function(){const q=location.search+location.hash;
     if(!rig){rig=makeRig();scene.add(rig.g);}
     const now=performance.now()/1000;
     if(ringP&&ringP.g===g&&ringP.lastM==='done'&&g.m2==='wait')ringP=null;/* Cast again on the same spot */
-    if(!ringP||ringP.g!==g){const d=waterDir();ringP={g,d,x:player.x+d[0]*3.6,z:player.z+d[1]*3.6,t0:now,landed:false,popT:0};}
+    if(!ringP||ringP.g!==g){const d=kipDir(),R=CAST;ringP={g,d,x:player.x+d[0]*R,z:player.z+d[1]*R,t0:now,landed:false,popT:0};}
     let wy=.06;try{const py=player.mesh.position.y;wy=Math.min(py-.25,.08);if(zoneOf(player.x)!=='island')wy=py-.45;}catch(e){}
     const P=ringP,d=P.d,t=now-P.t0,px=player.x,pz=player.z;let py=0;try{py=player.mesh.position.y;}catch(e){}
     /* rod: held at Kip's side, swung back then forward to cast, raised on a bite, bending in a fight */
@@ -83,10 +86,10 @@ const FISH3=(function(){const q=location.search+location.hash;
     rig.rod.rotation.set(0,0,0);rig.rod.rotateOnWorldAxis(v1.set(-d[1],0,d[0]).normalize(),lean);
     rig.rod.updateMatrixWorld(true);rig.tip.getWorldPosition(v2);if(rig.g.parent)rig.g.parent.worldToLocal(v2);
     /* float: flies along an arc from the rod tip, splashes in, dips under, pops back up, then bobs */
-    const FLY=.65,ts=t-CB-CF,fx=P.x,fz=P.z;let fy,tx=fx,tz=fz;P.lastM=g.m2;
+    const FLY=.85,ts=t-CB-CF,fx=P.x,fz=P.z;let fy,tx=fx,tz=fz;P.lastM=g.m2;
     if(ts<FLY+.5&&g.m2==='wait')g.t2=0;/* no nibble or bite before the float has landed */
     if(ts<0){tx=v2.x;tz=v2.z;fy=v2.y-.25;}
-    else if(ts<FLY){const k=ts/FLY;tx=v2.x+(fx-v2.x)*k;tz=v2.z+(fz-v2.z)*k;fy=v2.y+(wy-v2.y)*k+Math.sin(k*Math.PI)*1.6;}
+    else if(ts<FLY){const k=ts/FLY;tx=v2.x+(fx-v2.x)*k;tz=v2.z+(fz-v2.z)*k;fy=v2.y+(wy-v2.y)*k+Math.sin(k*Math.PI)*2.6;}
     else{if(!P.landed){P.landed=true;splash(fx,wy,fz,1);try{plop&&0;}catch(e){}}const k=ts-FLY;
       fy=wy+.02-(k<.25?Math.sin(k/.25*Math.PI)*.22:0)+(k>=.25&&k<.7?Math.sin((k-.25)/.45*Math.PI)*.07:0);
       if(g.m2==='wait')fy+=Math.sin(now*3)*.02-(g.nibT>0?.08:0);
@@ -129,6 +132,6 @@ const FISH3=(function(){const q=location.search+location.hash;
   (function loop(){requestAnimationFrame(loop);const on=typeof overlay!=='undefined'&&overlay==='fish'&&!!fishG;document.body.classList.toggle('fish3',on);
     if(!on){hideRig();cat.classList.remove('on');ringP=null;return;}
     try{draw();texts();placeRig();}catch(e){}})();
-  F.say=say;F.draw=draw;
+  F.say=say;F.draw=draw;F.qa=()=>({rig:rig&&{fl:rig.fl.position.toArray(),rod:rig.rod.position.toArray(),vis:rig.g.visible,par:rig.g.parent&&rig.g.parent.type},P:ringP&&{x:ringP.x,z:ringP.z,d:ringP.d},px:player.x,pz:player.z});
   return F;})();
 window.__FISH3=FISH3;
