@@ -440,11 +440,27 @@ FERN.authorize=async function(user,gm){
   }
   /* ======================= 1. Fern Falls (outside) ======================= */
   const CX=7020,WL=-1.4,zc=lx=>-30+2*Math.sin(lx*.07)/* cliff foot */,RAMP=[-34,-26];
-  const POOL={x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
-  const HOME=[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
-  const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=[8,-14];
+  /* Fern Falls on the Stream & Falls Engine (Paul, 21 Dec 2026: 'แก้ให้ fern falls ใช้ stream and falls engine ปรับปรุง map ใหม่หมด ... stream and falls engine ทำฉากและพื้น
+     น้ำตก ลำธาร สวยกว่ามาก'; Look Lab ?fernstream, remembered qc-fernstream, ?nofernstream clears, FERNSTREAM_LIVE=false, FERN.stream, FERN.FS):
+     the whole land is the engine's, as at Serpentine (lush look, Tree Engine firs): the scarp across the north with two falls into plunge pools, a river
+     down either side of the pub knoll, meadow, wildflowers, forest. Engine at scale FS.S (160 engine units = the 100-unit map); scarp moved north and fewer,
+     bigger streams (engine options scarp, cleft, th); the pub knoll, the yard, the three gates and Kip's Home stand on levelled pads; earth paths
+     are painted into the ground on a low causeway so streams cross them (options pads, paths, pathLift); nothing grows where FS.keep says.
+     The pub, beer garden, board, lanterns and signs keep their old spots. Timber footbridges are built wherever a path meets a stream.
+     Not in this mode: Water Sea, IslandMap ground / foliage / Life walkers, the old cliff, ramp and plateau stream, Fern Falls 2, meadow and local-plant labs. */
+  var FERNSTREAM_LIVE=false;const FSTREAM=(()=>{const q=location.search+location.hash;try{if(/[?&#]nofernstream\b/.test(q))localStorage.removeItem('qc-fernstream');else if(/[?&#]fernstream\b/.test(q))localStorage.setItem('qc-fernstream','1');}catch(e){}
+    try{return (FERNSTREAM_LIVE||localStorage.getItem('qc-fernstream')==='1')&&typeof STREAMS_ENGINE!=='undefined';}catch(e){return FERNSTREAM_LIVE&&typeof STREAMS_ENGINE!=='undefined';}})();
+  const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
+    pads:[[-5,9.5,14.5,5],[0,-1,9.6,5,0,6],[-45,8.2,4],[45,8.2,4],[0,45,4],[1,-21.5,4,0]],/* world units: x, z, r, rise, same level as pad n; then the blend width in engine units */
+    north:[[8,10.4],[10.6,3],[10.4,-7],[5.6,-12.6],[3.2,-17.6]],west:[[3.2,-17.6],[6,-19.6],[9.2,-20.6]]/* round the pub to Kip's Home, then on to the east falls pool */};FERN.stream=FSTREAM;FERN.FS=FS;
+  const POOL=FSTREAM?{x:14.4,z:-20.5,rx:2.2,rz:2.2}:{x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
+  const HOME=FSTREAM?[1,-21.5]:[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
+  const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=FSTREAM?[8.6,-18.8]:[8,-14];
   const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=FERN2?[[8,10.4],[9.2,0],[9.4,-10],[9.8,-17]]:[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,46]];/* Paul, 20 Dec 2026: the arrival path runs on south to the Leighton Beach gate */
-  const PATHS=[PM,PD,PP,PR,PA];
+  const PATHS=FSTREAM?[PM,PD,PA,FS.north,FS.west]:[PM,PD,PP,PR,PA];
+  /* stream mode: where nothing of the engine's grows (world units; m = the engine's margin, already in world units here) */
+  FS.keep=(x,z,m)=>(Math.abs(x-PUB.x)<PUB.w/2+2+m&&z>PUB.z-PUB.d/2-1.6-m&&z<8+m)||(x>-20.5-m&&x<-8.5+m&&z>3.6-m&&z<15.4+m)||Math.hypot(x-ARR[0],z-ARR[1])<3.2+m||Math.hypot(x-HOME[0],z-HOME[1]-1)<4+m||
+    Math.hypot(x+45,z-8.2)<3+m||Math.hypot(x-45,z-8.2)<3+m||Math.hypot(x,z-45)<3+m||Math.hypot(x-LOOK[0],z-LOOK[1])<1.6+m||(m>1.5&&x>-8.5-m*.4&&x<11+m*.4&&z>6&&z<15.5+m*.4)/* no trees on the front lawn */||(m>1.5&&Math.abs(x-HOME[0])<6.5&&z>HOME[1]-3&&z<HOME[1]+10)/* nor in front of Kip's Home */;
   const poolQ=(lx,lz)=>{const a=Math.atan2(lz-POOL.z,lx-POOL.x),w=1+.1*Math.sin(a*3);return Math.hypot((lx-POOL.x)/POOL.rx,(lz-POOL.z)/POOL.rz)/w;};
   const hAt=(lx,lz)=>{let h=2.15+.28*Math.sin(lx*.11)*Math.cos(lz*.09)+Math.max(0,(-lz-10))*.012;const c=zc(lx);
     const inR=lx>RAMP[0]&&lx<RAMP[1];
@@ -469,14 +485,31 @@ FERN.authorize=async function(user,gm){
     for(let i=0,n=0;i<120&&n<9;i++){const x=-44+r1()*88,z=-16+r1()*58;if(offPlace(x,z)||(Math.abs(x)<22&&z>12)||ADD.some(t=>Math.hypot(t.x-x,t.z-z)<4))continue;ADD.push({k:'grasstree',x,z,s:.8+r1()*.35});n++;}
     for(let i=TREES.length-1;i>=0;i--)if(ADD.some(t=>Math.hypot(t.x-TREES[i].x,t.z-TREES[i].z)<(t.k==='willow'?4.2:2.6)))TREES.splice(i,1);
     ADD.forEach(t=>TREES.push(t));FERN.plantList=ADD;}
-  const C=EDGEMAP.make({id:'fern',cx:CX,half:50,title:'Fern Falls',eb:'The adventurers’ stop · safe ground',bg:'#4a7a4a',palette:PAL,sea:true,WL,arrive:ARR,run:.2,
+  const C=EDGEMAP.make({id:'fern',cx:CX,half:50,title:'Fern Falls',eb:'The adventurers’ stop · safe ground',bg:'#4a7a4a',palette:PAL,sea:!FSTREAM,indoor:FSTREAM,WL,arrive:ARR,run:.2,
     note:'A safe place for adventurers: rest at the pub, read the adventure board.',
     hm:h=>h<=0?WL+h*.8:h<2?WL+.14+h/2*(-WL-.14):(h-2)*.85,hAt,
     paths:PATHS.map((pts,i)=>({pts,w:i===0?2:1.5})),trees:TREES,
     fol:FERN2?{tuft:.85,flower:.95,bush:.32,tree:0}:{tuft:.4,flower:.45,bush:.18,tree:0},life:{flock:3,butterfly:5,walker:3},
-    walk:(lx,lz)=>{const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
+    walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
+      if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
+          pads:FS.pads.map(([x,z,rr,l,sm,bl])=>[W(x),W(z),W(rr),l,sm,bl]),paths:PATHS.map((pts,i)=>({pts:pts.map(([x,z])=>[W(x),W(z)]),w:W(i===0?2:1.5)})),
+          noGrow:(x,z,m)=>FS.keep(x*S,z*S,m*S),treeEngine:window.TreeEngine?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});
+        E.root.scale.setScalar(S);E.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});R.add(E.root);
+        C.I={heightAt:(lx,lz)=>S*E.gAt(Math.max(-79.5,Math.min(79.5,lx/S)),Math.max(-79.5,Math.min(79.5,lz/S))),update(){}};
+        const TB=new Map();E.trees.forEach(t=>{const kk=Math.floor(t[0]/6)+','+Math.floor(t[2]/6);(TB.get(kk)||TB.set(kk,[]).get(kk)).push(t);});
+        FS.trunk=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const A=TB.get((Math.floor(x/6)+a)+','+(Math.floor(z/6)+b));if(A)for(const t of A)if(Math.hypot(x-t[0],z-t[2])<.75)return true;}return false;};
+        FS.wet=(lx,lz)=>E.wetAt(lx/S,lz/S);
+        /* the fishing pool = the engine's plunge pool nearest the planned spot */
+        const pl=E.plunge.slice().sort((a,b)=>Math.hypot(a.x*S-POOL.x,a.z*S-POOL.z)-Math.hypot(b.x*S-POOL.x,b.z*S-POOL.z))[0];if(pl){POOL.x=pl.x*S;POOL.z=pl.z*S;POOL.rx=POOL.rz=pl.r*S;}
+        {const e=FS.west[FS.west.length-1];let best=null,bs=1e9;for(let a=0;a<6.28;a+=.35)for(const d of [1.6,2.2,2.8]){const x=e[0]+Math.cos(a)*d,z=e[1]+Math.sin(a)*d;if(FS.wet(x,z).inWater||E.deepAt(W(x),W(z))||E.slopeAt(W(x),W(z))>.45||E.pathD(W(x),W(z))<1.2||FS.trunk(W(x),W(z)))continue;
+            const sc=Math.hypot(x-POOL.x,z-POOL.z)+d*.5+(z<e[1]?1.5:0);if(sc<bs){bs=sc;best=[x,z];}}if(best){LOOK[0]=best[0];LOOK[1]=best[1];}}
+        {const dx=LOOK[0]-POOL.x,dz=LOOK[1]-POOL.z,l=Math.hypot(dx,dz)||1;for(let d=POOL.rx+.6;d<POOL.rx+5;d+=.3){const x=POOL.x+dx/l*d,z=POOL.z+dz/l*d;if(!E.deepAt(W(x),W(z))&&!FS.wet(x,z).inWater&&E.slopeAt(W(x),W(z))<.9){FS.fish=[x,z];break;}}}
+        /* where a path meets a stream: world spans [path, x1,z1, x2,z2] */
+        FS.cross=[];PATHS.forEach((pts,pi)=>{let inw=false,st=null;for(let i=0;i<pts.length-1;i++){const n=Math.ceil(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])/.25);for(let k=0;k<=n;k++){const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*k/n,z=pts[i][1]+(pts[i+1][1]-pts[i][1])*k/n,w=FS.wet(x,z).inWater;
+          if(w&&!inw){st=[x,z];inw=true;}if(!w&&inw){FS.cross.push([pi,st[0],st[1],x,z]);inw=false;}}}});
+        }catch(e){console.error('fern stream',e);}
       if(window.__COZY?.MAPS)__COZY.MAPS.fern=__COZY.MAPS.timber;
       if(!navigator.connection?.saveData)JOBS.forEach(([k])=>portrait(k));
       /* the pub (Building Kit, gold-rush corner hotel: two storeys, cast-iron lace verandahs), front to the camera */
@@ -543,6 +576,12 @@ FERN.authorize=async function(user,gm){
           if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4500});else setTimeout(warm,1200);
         }
       }
+      if(FSTREAM&&FS.E){/* tree ferns and ground ferns (the place's name): thick along the wet banks and round the pools, scattered through the meadow */
+        const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6)return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
+        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
+        for(let i=0;i<n2*14&&gf.length<n2;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w)continue;if(r()>.1+w.w)continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
+        ferns(R,C,tf,true);ferns(R,C,gf,false);FS.ferns=[tf.length,gf.length];}
+      if(!FSTREAM){
       /* the cliff: grey rock faces with moss on top, two stacks either side of the fall, boulders round the pool */
       const RK=[];for(let x=-48;x<=48;x+=2.6){if(x>RAMP[0]-1&&x<RAMP[1]+1)continue;if(Math.abs(x-FALL.x)<FALL.w/2+.6)continue;const c=zc(x),sy=3.2+r()*1.2;RK.push({x:x+r()*.8,z:c-1.2-r()*.6,y:sy*.8+(Math.abs(x-FALL.x)<10?-.6:0),sx:1.8+r()*.8,sy,sz:1.6+r()*.6,ry:r()*3,rx:(r()-.5)*.3});}
       [-1,1].forEach(s=>{for(let i=0;i<4;i++){const x=FALL.x+s*(FALL.w/2+.9+r()*.3),c=zc(x);RK.push({x,z:c+.4-i*.5,y:-.6+i*2,sx:1.2+r()*.3,sy:1.05,sz:1.1+r()*.3,ry:r()*2});}});
@@ -572,14 +611,25 @@ FERN.authorize=async function(user,gm){
         ferns(R,C,tf,true);ferns(R,C,gf,false);}
       if(FERN2)try{fern2(R,C,r,q);}catch(e){console.warn('fern2',e);}
       if(MEADOW)try{meadow(R,C,r,q,offPlace);}catch(e){console.warn('fernmeadow',e);}
+      }
       /* Timber Kit: lanterns along the path, signposts, barrels and a fence round the beer garden; the lookout bench */
-      const K=kitIn(C);[[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));
+      const K=kitIn(C);
+      if(FSTREAM&&FS.E){const dryAt=(x,z)=>!FS.wet(x,z).inWater&&!FS.cross.some(c=>Math.hypot(x-(c[1]+c[3])/2,z-(c[2]+c[4])/2)<Math.hypot(c[3]-c[1],c[4]-c[2])/2+2.4);
+        [[-40,10.2],[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[40,9.8],[-4.1,5.1],[4.1,5.1],[11.8,1],[11.6,-8],[4.6,-15.4],[7.6,-21.6],[1.4,24],[1.4,36]].forEach(([x,z])=>{if(dryAt(x,z))K.lantern(x,z);});
+        K.signpost('SALT LAKE  ←',-41,11.2,.1);K.signpost('MILL LAKE  →',41,10.6,-.1);K.signpost('FERN FALLS',-3,16,.15);K.signpost('THE FALLS  ↑',9.6,8.4,.2);K.signpost('LEIGHTON BEACH  ↓',-1.8,40,.1);
+        K.barrel(7.6,4.6);K.barrel(8.4,5.2);K.crate(-8.4,4.4);K.bench(LOOK[0],LOOK[1],.9);K.fence([[-19,5],[-19,14],[-9.5,14]]);
+        /* a timber footbridge wherever a path meets a stream (walk height through the kit's walks) */
+        FS.bridges=[];FS.cross.forEach(([pi,x1,z1,x2,z2])=>{const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,e=1.5,ax=x1-ux*e,az=z1-uz*e,bx2=x2+ux*e,bz2=z2+uz*e,L=l+e*2;
+          if(L>16)return;const y=Math.max(C.gH(ax,az),C.gH(bx2,bz2))-.06;K.arch({x1:ax,z1:az,x2:bx2,z2:bz2,y,h:.3+L*.035,w:pi===0?2.2:1.8});FS.bridges.push([ax,az,bx2,bz2,y]);});
+        kitDone(R,C);const K0=C.K,h0=K0.h;K0.h=(x,z)=>{const wy=K.walkAt(x-C.CX,z);return wy!=null?wy:h0(x,z);};
+      }else{
+      [[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));
       K.signpost('SALT LAKE  ←',-40,11.2,.1);K.signpost('MILL LAKE  →',40,10.6,-.1);K.signpost('FERN FALLS',-3,16,.15);K.signpost('PLATEAU  ↑',-27,-12,.2);
       K.barrel(7.6,4.6);K.barrel(8.4,5.2);K.crate(-8.4,4.4);K.bench(LOOK[0],LOOK[1],-.6);K.bench(FERN2?7.2:13,FERN2?-15.4:-15.6,-.4);
-      K.fence([[-19,5],[-19,14],[-9.5,14]]);K.logs(-38,-6,{n:3,rows:2,len:2.4,rot:.3});kitDone(R,C);
+      K.fence([[-19,5],[-19,14],[-9.5,14]]);K.logs(-38,-6,{n:3,rows:2,len:2.4,rot:.3});kitDone(R,C);}
       /* the beer garden (Deco Kit): picnic tables under umbrellas, festoon lights, potted plants by the door */
-      [[-15,7.4,'umbn','#2f6a4a'],[-12,11,'umbw','#c8553d'],[-15.6,11.6,'umbn','#d8a03a']].forEach(([x,z,u,c])=>{deco(R,'picnic',x,z,.15);deco(R,u,x,z,0,c);C.solid(x-1,z-.5,x+1,z+.5);});
-      deco(R,'chalk',3.6,6.8,-.3);deco(R,'flowers',-9.6,4.2,0);deco(R,'flowers',9.6,4.2,0);
+      [[-15,7.4,'umbn','#2f6a4a'],[-12,11,'umbw','#c8553d'],[-15.6,11.6,'umbn','#d8a03a']].forEach(([x,z,u,c])=>{const y=FSTREAM?C.gH(x,z):0;deco(R,'picnic',x,z,.15,undefined,y);deco(R,u,x,z,0,c,y);C.solid(x-1,z-.5,x+1,z+.5);});
+      deco(R,'chalk',3.6,6.8,-.3,undefined,FSTREAM?C.gH(3.6,6.8):0);deco(R,'flowers',-9.6,4.2,0,undefined,FSTREAM?C.gH(-9.6,4.2):0);deco(R,'flowers',9.6,4.2,0,undefined,FSTREAM?C.gH(9.6,4.2):0);
       /* the adventure board out front (like Paul's painting: roof, lamp, notes and a big '!') */
       {const g=new THREE.Group();g.position.set(BOARD[0],C.gH(BOARD[0],BOARD[1]),BOARD[1]);g.rotation.y=.25;R.add(g);C.bx(g,.14,2.4,.14,'#5a3a22',-.9,1.2,0);C.bx(g,.14,2.4,.14,'#5a3a22',.9,1.2,0);C.bx(g,2.1,.08,.6,'#7a5a3a',0,2.42,0);
         const rf=C.bx(g,2.4,.1,.9,'#6a4a32',0,2.56,0);rf.rotation.x=.12;
@@ -595,8 +645,8 @@ FERN.authorize=async function(user,gm){
         let gy=-9;[[-1.5,-1],[1.5,-1],[-1.5,1],[1.5,1],[0,0]].forEach(([a,b])=>{gy=Math.max(gy,C.gH(HOME[0]+a,HOME[1]+b));});
         g.position.set(HOME[0],gy,HOME[1]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});R.add(g);C.HOMEG=g;
         C.solid(HOME[0]-W/2-.15,HOME[1]-D/2-.15,HOME[0]+W/2+.15,HOME[1]+D/2+.15);}}catch(e){console.warn('fern home',e);}
-      /* a warm light at the pub door at night */try{const pl=new THREE.PointLight(0xffc488,0,14,2);pl.position.set(0,2.6,4);R.add(pl);C.DOORL=pl;}catch(e){}},
-    tick:(dt,t,C)=>{const n=nt();if(C.FALLU){C.FALLU.t.value+=dt;C.FALLU.dark.value=n;}if(C.STRU){C.STRU.t.value+=dt;C.STRU.dark.value=n;}
+      /* a warm light at the pub door at night */try{const pl=new THREE.PointLight(0xffc488,0,14,2);pl.position.set(0,2.6+(FSTREAM?C.gH(0,4):0),4);R.add(pl);C.DOORL=pl;}catch(e){}},
+    tick:(dt,t,C)=>{const n=nt();if(FS.E)try{FS.E.update(dt);}catch(e){}if(C.FALLU){C.FALLU.t.value+=dt;C.FALLU.dark.value=n;}if(C.STRU){C.STRU.t.value+=dt;C.STRU.dark.value=n;}
       (C.FOAM||[]).forEach((f,i)=>{f.rotation.z+=dt*(.15+i*.1)*(i%2?-1:1);f.material.opacity=(.75-i*.18)*(1-n*.5)+Math.sin(t*3+i)*.06;});
       (C.MIST||[]).forEach(s=>{const u=s.userData;s.position.y=WL+.6+((t*.35+u.p)%2.4);s.position.x=u.x+Math.sin(t*.7+u.p)*.4;s.material.opacity=.42*(1-((t*.35+u.p)%2.4)/2.4)*(1-n*.6);});
       try{C.KIT&&C.KIT.tick(dt,{dark:n,wind:.4});}catch(e){}if(C.DOORL)C.DOORL.intensity=.35*n;
@@ -609,7 +659,7 @@ FERN.authorize=async function(user,gm){
       /* walking in once opens Fern Falls (Postie Ken can bring Kip back, free) */
       if(FERN_LIVE&&!(S.edgeOpen&&S.edgeOpen.fern)&&zoneOf(player.x)==='fern'){EDGES.open('fern');}},
     targets:(TT,C)=>{try{if(C.HOMEG){const dz=HOME[1]+QSHED.HD/2+.95;TT.push({x:C.CX+HOME[0],z:dz,r:1.6,label:'🏠 Kip’s Home · bed, kitchen, decorate',act:()=>{QSHED.exitTo={go:()=>{player.x=C.CX+HOME[0];player.z=dz+.3;player.bike=false;}};try{QSHED.enter();}catch(e){console.warn('fern home',e);}}});}}catch(e){}TT.push({x:C.CX+BOARD[0],z:BOARD[1]+1.1,r:1.6,label:'📜 Adventure board',act:()=>FERN.board()});
-      TT.push({x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+1.2,r:1.8,label:'🎣 Fish in the falls pool',act:()=>{try{startFishing({name:'the Fern Falls pool',river:true,x:C.CX+POOL.x-4,z:POOL.z+POOL.rz+.2});}catch(e){toast('Fishing opens soon here',1.6);}}});
+      {const fx=FS.fish?FS.fish[0]:POOL.x-4,fz=FS.fish?FS.fish[1]:POOL.z+POOL.rz+1.2;TT.push({x:C.CX+fx,z:fz,r:1.8,label:'🎣 Fish in the falls pool',act:()=>{try{startFishing({name:'the Fern Falls pool',river:true,x:C.CX+(FS.fish?POOL.x:fx),z:FS.fish?POOL.z:fz-1});}catch(e){toast('Fishing opens soon here',1.6);}}});}
       TT.push({x:C.CX+LOOK[0],z:LOOK[1]+1,r:1.6,label:'📷 Fern Falls view',act:()=>{S.fern=S.fern||{};if(!S.fern.view){S.fern.view=1;S.coins=(S.coins||0)+rw(10);save();toast('+'+rw(10)+' coins · Fern Falls view',2.4);}
         say1('Kip',nt()>.5?'The falls glow silver in the moonlight, and the pub windows are all gold. Adventurers must love coming home to this.':'Ferns taller than me, and a waterfall right behind the pub! Mum would want a picnic here.');}});}});
   FERN.C=C;
