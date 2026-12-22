@@ -39,7 +39,7 @@ function baseH(x,z){const s=1/(1+Math.exp((z-scarpZ(x))/6));/* 1 on the plateau,
   const mz=x-CLEFT-(6*Math.sin(z*.05)+2);const cleft=Math.exp(-(mz*mz)/(2*(5+Math.max(0,-z)*.05)**2));h-=cleft*Math.min(9,6*s+2)*(z<30+SCARP?1:0);/* the river cleft cut back into the scarp */
   [[-40,-45,9,4],[38,-50,8,3.5],[-55,-20,6,3],[25,-25,5,2.5]].forEach(([gx,gz,r,a])=>{const d=Math.hypot(x-gx,z-gz);h+=a*Math.exp(-(d*d)/(r*r));});/* granite domes */
   (o.pads||[]).forEach(([px,pz,r,lf])=>{const d=Math.hypot(x-px,z-pz);h+=(lf!=null?lf:o.padLift==null?3:o.padLift)*Math.exp(-(d*d)/((r*1.25)**2));});/* pads sit on a low rise so the streams find their way round them */
-  if(GO&&GO.lobe){const [lx,lz,rx,rz,ly]=GO.lobe,q=Math.hypot((x*gu-lx)/rx,(z*gu-lz)/rz);if(q<1){const t=Math.min(1,(1-q)/.24),tt=t*t*(3-2*t);h+=(Math.max(h,ly/gu+fbm(x*.08,z*.08)*1.5)-h)*tt;}}
+  if(GO&&GO.lobe){const [lx,lz,rx,rz,ly]=GO.lobe,q=Math.hypot((x*gu-lx)/rx,(z*gu-lz)/rz);if(q<1){const t=Math.min(1,(1-q)/.24),tt=t*t*(3-2*t);h+=(Math.max(h,(ly.call?ly(x*gu,z*gu):ly)/gu+fbm(x*.08,z*.08)*1.5)-h)*tt;}}
   if(PLIFT&&PTHS.length){const d=pathD(x,z);if(d<4)h+=PLIFT*Math.exp(-(Math.max(0,d)**2)/4);}
   return h;}
 const H=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let h=baseH(X0+i,X0+j);if(GO)h=Math.min(h,goH(X0+i,X0+j));H[idx(i,j)]=h;}
@@ -369,12 +369,12 @@ const tuftL=layer('tufts','กอหญ้า');
   L.forEach(([x,z,s,c],i)=>{d.position.set(x,gAt(x,z)-.04,z);d.rotation.set((Math.random()-.5)*.15,Math.random()*3,(Math.random()-.5)*.15);d.scale.set(s*(1+Math.random()*.4),s,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c);});
   im.receiveShadow=true;tuftL.add(im);})();
 // 7b2. lush look (o.lush): the whole ground turns meadow green except steep granite and the stream beds
-const OL=new THREE.Color(0xb2a45e),CL=new THREE.Color(0x7b8a68);L2(OL);L2(CL);
+const OL=new THREE.Color(0xb2a45e),CL=new THREE.Color(0x7b8a68),CG=new THREE.Color(0x52692f);L2(OL);L2(CL);L2(CG);
 if(LUSH)(()=>{const g=LAY.ground.children[0].geometry,P=g.attributes.position,C=g.attributes.color,c=new THREE.Color(),a=new THREE.Color(),b=new THREE.Color(),gr=new THREE.Color();
-  for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k);if(wetAt(x,z).inWater)continue;c.fromBufferAttribute(C,k);const gran=GO&&goIn(x,z,45)?Math.min(1,Math.max(0,(slopeAt(x,z)-1.7)*1.2))*.3:Math.min(1,Math.max(0,(slopeAt(x,z)-.7)*2.2));
+  for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k);if(wetAt(x,z).inWater)continue;c.fromBufferAttribute(C,k);const gran=GO&&goIn(x,z,45)?(q=>{const sl=slopeAt(x,z);return Math.max(Math.min(1,Math.max(0,(sl-1.7)*1.2))*.3,Math.min(1,Math.max(0,(sl-1.05)*2))*Math.min(1,Math.max(0,(fbm(x*.22+3,z*.22+gAt(x,z)*.12,3)-.40)*6)));})():Math.min(1,Math.max(0,(slopeAt(x,z)-.7)*2.2));
     const n=fbm(x*.09,z*.09,3),n2=fbm(x*.4+5,z*.4,2);a.set(0x6c9a48);b.set(0x9bbb5c);L2(a);L2(b);gr.copy(a).lerp(b,Math.min(1,Math.max(0,n*1.2-.1)*.9+n2*.2));
     const n3=fbm(x*.05+30,z*.05,2),sm=Math.min(1,Math.max(0,(n3-.52)/.25));gr.lerp(OL,sm*.28);/* olive, straw patches so the meadow is not one green */
-    c.lerp(gr,(1-gran)*.8);c.lerp(CL,gran*.6);C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();
+    c.lerp(gr,(1-gran)*.8);if(GO&&gran>.31)c.lerp(CG,gran*(.72+.25*n2));else c.lerp(CL,gran*.6);C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();
 // 7b2b. earth paths (o.paths): worn sandy earth painted into the ground colour, darker at the edges, grass showing through at the rim
 if(PTHS.length)(()=>{const g=LAY.ground.children[0].geometry,P=g.attributes.position,C=g.attributes.color,c=new THREE.Color(),e=new THREE.Color(o.pathColor||0xc7ab7c),d2=new THREE.Color(o.pathEdge||0x9c8258),t=new THREE.Color();L2(e);L2(d2);
   for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k),d=pathD(x,z);if(d>.9||goWet(x,z,.2))continue;if(wetAt(x,z).inWater)continue;c.fromBufferAttribute(C,k);
@@ -444,53 +444,76 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
     const tn=(u,v,px,py,k)=>{const x=u*px,y=v*py,i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=(i%px+px)%px,b=(a+1)%px,c=(j%py+py)%py,d=(c+1)%py;return(h1(a,c,k)*(1-f)+h1(b,c,k)*f)*(1-g)+(h1(a,d,k)*(1-f)+h1(b,d,k)*f)*g;};
     /* stretched cells: returns [distance to the edge, id tone] */const O=[0,0];const cell=(u,v,px,py,k)=>{const x=u*px,y=v*py,i=Math.floor(x),j=Math.floor(y);let d1=9,d2=9,id=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const ci=((i+a)%px+px)%px,cj=((j+b)%py+py)%py,cx=i+a+.12+.76*h1(ci,cj,k),cy=j+b+.1+.8*h1(ci,cj,k+1),dx=Math.abs(cx-x),dy=Math.abs(cy-y),d=Math.max(dx,dy*.92)+.12*(dx+dy);if(d<d1){d2=d1;d1=d;id=h1(ci,cj,k+2);}else if(d<d2)d2=d;}O[0]=d2-d1;O[1]=id;return O;};
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=i/W,v=j/H,wx=(tn(u,v,6,5,1)-.5)*.022+(tn(u,v,30,44,2)-.5)*.011+(tn(u,v,80,110,5)-.5)*.004,wy=(tn(u,v,14,8,3)-.5)*.035+(tn(u,v,60,40,6)-.5)*.008;
-      let c=cell(u+wx,v+wy,7,2,10);const e1=Math.min(1,c[0]/.1),id1=c[1];c=cell(u+wx*1.3,v+wy*.8,18,5,20);const e2=Math.min(1,c[0]/.16),id2=c[1];
-      const gr=tn(u+wx,v,70,8,30)*.4+tn(u+wx,v,150,20,31)*.35+tn(u,v,230,110,35)*.25,big=tn(u,v,5,4,32),chip=tn(u,v,34,40,33),fr=1-Math.min(1,Math.abs(tn(u,v+wx,8,22,34)-.5)*16);
+      let c=cell(u+wx,v+wy*1.4,5,4,10);const e1=Math.min(1,c[0]/.1),id1=c[1];c=cell(u+wx*1.3,v+wy*1.2,13,13,20);const e2=Math.min(1,c[0]/.16),id2=c[1];
+      const gr=tn(u+wx,v+wy,44,46,30)*.4+tn(u+wx,v+wy,110,90,31)*.35+tn(u,v,230,200,35)*.25,big=tn(u,v,5,4,32),chip=tn(u,v,34,40,33),fr=1-Math.min(1,Math.abs(tn(u,v+wx,8,22,34)-.5)*16);
       const s1=e1*e1*(3-2*e1),s2=Math.sqrt(e2),k=j*W+i;hh[k]=s1*.34+s2*.13+id1*.13+id2*.11+gr*.24+chip*.08+big*.05-fr*.05*(chip>.45?1:0);tone[k]=id1*.5+id2*.5;gz[k]=gr;stain[k]=tn(u,v,11,3,40)*.6+tn(u,v,40,7,41)*.4;}
-    const cv=document.createElement('canvas'),nv=document.createElement('canvas');cv.width=nv.width=W;cv.height=nv.height=H;const cg=cv.getContext('2d'),ng=nv.getContext('2d'),ci=cg.createImageData(W,H),ni=ng.createImageData(W,H),A=[62,60,70],B=[104,96,96],D=[142,134,130],K=[20,18,25],M=[104,82,68],sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+    const cv=document.createElement('canvas'),nv=document.createElement('canvas');cv.width=nv.width=W;cv.height=nv.height=H;const cg=cv.getContext('2d'),ng=nv.getContext('2d'),ci=cg.createImageData(W,H),ni=ng.createImageData(W,H),A=[62,60,70],B=[104,96,96],D=[142,134,130],K=[20,18,25],M=[112,102,94],sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=hh[k],xr=hh[j*W+(i+1)%W],xl=hh[j*W+(i+W-1)%W],yu=hh[((j+1)%H)*W+i],yd=hh[((j+H-1)%H)*W+i];
       const t=tone[k],lit=sm(.35,.95,h),cr=1-sm(.12,.42,h),st=sm(.5,.72,stain[k])*.55,ed=Math.max(0,(h*4-xr-xl-yu-yd))*3.2;for(let q=0;q<3;q++){let x=A[q]+(B[q]-A[q])*(t*.75+lit*.35);x+=(D[q]-x)*Math.max(0,lit-.55)*.7;x+=(M[q]-x)*st;x+=(K[q]-x)*cr*.88;x*=(1+Math.min(.3,ed))*(.8+gz[k]*.4);ci.data[k*4+q]=Math.max(0,Math.min(255,x*1.55));}ci.data[k*4+3]=255;
       const sx=(xl-xr)*W/512*5.5,sy=(yd-yu)*H/768*5.5,l=Math.hypot(sx,sy,1);ni.data[k*4]=(sx/l*.5+.5)*255;ni.data[k*4+1]=(sy/l*.5+.5)*255;ni.data[k*4+2]=(1/l*.5+.5)*255;ni.data[k*4+3]=255;}
     cg.putImageData(ci,0,0);ng.putImageData(ni,0,0);const mk=(c,enc)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=false;t.anisotropy=8;t.encoding=enc;return t;};return{map:mk(cv,ENC),nrm:mk(nv,THREE.LinearEncoding)};})();
+  const SN=q=>Array.isArray(q)?{x:q[0],w:q[1],out:q[2]}:q;/* a strand: {x,w,out,s: metres below the lip where it starts, l: height (0 foot..1 lip) of the ledge it strikes, d: how far that ledge stands out} */
   const rmat=LITE?new THREE.MeshLambertMaterial({vertexColors:true,map:RK.map,side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({vertexColors:true,map:RK.map,normalMap:RK.nrm,normalScale:new THREE.Vector2(.9,.9),specular:0x07090b,shininess:12,side:THREE.DoubleSide});
-  const leafAt=[];/* [x,y,z (host), size, tone 0..1, turn] leaves of the vines and ledge ferns */
+  const TAL=[],leafAt=[];/* [x,y,z (host), size, tone 0..1, turn] leaves of the vines and ledge ferns */
   GO.lips.forEach((lp,li)=>{
     /* the rim: up the west side, across the lip, down the east side (host units) */
     const DS=LITE?.2:.13,rim=[],st=.1,zE=lp.end;const side=s=>{const a=[];for(let z=lp.z+.02;z<=zE;z+=z<lp.z+1?.03:st)a.push([GO.cx(z)+s*GO.hw(z),z]);return a;};
     const w=side(-1).reverse(),e=side(1);rim.push(...w);const xa=w[w.length-1][0],xb=e[0][0];for(let x=xa+st;x<xb;x+=st)rim.push([x,lp.z]);rim.push(...e);
     /* even steps */const R=[];let acc0=0;R.push([rim[0][0],rim[0][1],0]);for(let i=1;i<rim.length;i++){let ax=rim[i-1][0],az=rim[i-1][1];const bx=rim[i][0],bz=rim[i][1];let l=Math.hypot(bx-ax,bz-az);while(acc0+l>=DS){const t=(DS-acc0)/l;ax+=(bx-ax)*t;az+=(bz-az)*t;l=Math.hypot(bx-ax,bz-az);R.push([ax,az,R.length*DS]);acc0=0;}acc0+=l;}
-    /* buttresses of uneven width, each split into two or three ribs that break off at their own heights */
-    const n=R.length,len=n*DS,cols=[];for(let s=0;s<len+4;){const cw=1.1+rnd()*rnd()*2.6,bf=.1+rnd()*1.05,nr=cw>2?3:cw>1.4?2:1,tn=.84+rnd()*.3,wm=rnd();let q=0;for(let r=0;r<nr;r++){const rw=cw/nr*(r===nr-1?1:.75+rnd()*.5),b=r===nr-1?s+cw:s+q+rw;cols.push({a:s+q,b,f:bf+rnd()*.42,l1:.16+rnd()*.34,l2:.52+rnd()*.36,s1:.12+rnd()*.42,s2:.12+rnd()*.5,tp:(rnd()-.25)*.9,t:tn*(.93+rnd()*.14),wm});q=b-s;}s+=cw;}
-    const NV=LITE?14:24,ND2=LITE?9:18,NR=NV+ND2,gR=(i,o)=>{const a=R[Math.max(0,i-5)],b=R[Math.min(n-1,i+5)];let nx=-(b[1]-a[1]),nz=b[0]-a[0];const l=Math.hypot(nx,nz)||1;return gAt((R[i][0]-nx/l*o)/gu,(R[i][1]-nz/l*o)/gu)*gu;};
-    /* how far back the steep ground reaches at each step, evened out along the rim */let OE=[];for(let i=0;i<n;i++){let o=.4;for(;o<6.5;o+=.3)if((gR(i,o+.5)-gR(i,o))/.5<.95)break;OE.push(o+.35);}for(let r=0;r<2;r++)OE=OE.map((v,i)=>{let m=0,q=0;for(let d=-6;d<=6;d++){m+=OE[Math.max(0,Math.min(n-1,i+d))];q++;}return Math.max(r?0:v,m/q);});
-    const pos=[],col=[],uv=[],ix=[],c=new THREE.Color(),grey=C(0xc6c4d0),warm=C(0xdcc8b6),mo=C(0x6f9a3a),mo2=C(0x47702c),wetk=C(0x6f7680);let ci=0;
-    for(let i=0;i<n;i++){const [x,z,s]=R[i];while(s>cols[ci].b)ci++;const K=cols[ci],a=R[Math.max(0,i-5)],b=R[Math.min(n-1,i+5)];let nx=-(b[1]-a[1]),nz=b[0]-a[0];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;/* into the ravine */
-      const t=(s-K.a)/(K.b-K.a),prof=1-Math.pow(Math.abs(2*t-1),5),bev=.16*(1-Math.abs(2*t-1)),fade=Math.min(1,Math.min(i,n-1-i)*DS/2.4),nbr=GO.bridge&&Math.abs(z-GO.bridge.z1)<2.1,xc=Math.abs(x-GO.cx(lp.z)),onLip=xc<GO.ww(lp.z-.7)+.35&&z<lp.z+.6;
-      const G=o=>gAt((x-nx*o)/gu,(z-nz*o)/gu)*gu,oE=OE[i],tE=onLip?0:G(oE);let top=G(.2);if(onLip)top=GO.bed(lp.z-.6)-.12;const bot=GO.bed(Math.max(z,lp.z+.6))-.5,wetN=Math.max(0,1-Math.max(0,xc-GO.ww(lp.z-.7))/3.2)*(z<lp.z+3?1:0),drip=.05+.34*Math.pow(fbm(s*1.5+li*17,3,3),1.6)*(fbm(s*.35,li*5+8,2)>.38?1:.35);
-      let lx=0,ly=0,lz=0,arc=0;for(let j=0;j<=NR;j++){let y,px,pz,v,o=0;
-        if(j<=NV)y=bot+(top-bot)*j/NV;else if(onLip)y=top-.3;else{const q=(j-NV)/ND2;o=.2+(oE-.2)*q;y=G(o);}v=onLip?j/NV:Math.max(0,Math.min(1,(y-bot)/Math.max(.5,tE-bot)));
-        if(j<=NV||!onLip){const br=(fbm(s*2.1+li*31,y*.9,2)-.5)*.1,u1=v+br<K.l1?1:0,u2=v+br<K.l2?1:0;/* a rib steps back above each break */
-          let f=(.1+K.f*prof+bev)*fade+(1-fade)*-.25+(u1*K.s1+u2*K.s2)*prof*fade+(fbm(s*1.9+li*31,y*1.1,4)-.45)*.42*fade+(1-v)*(1-v)*.55*fade;if(onLip)f=Math.min(f,.5);if(j>NV){const q=(j-NV)/ND2,en=Math.min(1,(1-q)*4);f=(f*.85+.28)*en+(1-en)*-.1;y+=(.16+K.tp*prof*.35)*en-(1-en)*.14;if(nbr){f=Math.min(f,.3);y=G(o)-.1;}}px=x+nx*(f-o);pz=z+nz*(f-o);}
-        else{px=x-nx*(j-NV)*.15;pz=z-nz*(j-NV)*.15;}
-        if(fade<.5)y-=(.5-fade)*1.6;/* the ends sink into the ground */
-        if(j)arc+=Math.hypot(px-lx,y-ly,pz-lz);lx=px;ly=y;lz=pz;pos.push(px/gu,y/gu,pz/gu);uv.push(s/5+li*.37,(bot+arc)/8);
-        const n1=fbm(s*.55+li*9,y*.35+9,3),n2=fbm(s*3.1,y*3.4,2);c.copy(grey).lerp(warm,Math.max(0,Math.min(1,(n1-.35)*2.2))*.8*(.5+K.wm*.5)).multiplyScalar(K.t);
-        const led=Math.min(Math.abs(v-K.l1),Math.abs(v-K.l2));c.multiplyScalar(.5+.5*Math.min(1,prof*1.25));/* deep joints */if(led<.03)c.multiplyScalar(.72);
-        c.multiplyScalar(.5+.5*Math.min(1,v*2.1+.12));/* less sky reaches the foot */c.lerp(wetk,wetN*.62*(j<=NV?1:0));
-        /* moss: hangs from the rim in tongues, sits on the ledges, creeps up from the water */let m=Math.max(0,Math.min(1,(v-(1-drip*.62))*9)*(.5+n2*.75));if(j>NR-3)m=1;if(led<.07&&v>.1&&n2>.44)m=Math.max(m,.75);const lowv=(y-bot-.5);if(lowv<1.1&&n2>.4)m=Math.max(m,(1.1-lowv)*.55);m*=onLip?.15:1;c.lerp(n2>.5?mo:mo2,Math.max(0,Math.min(.92,m)));
-        col.push(c.r,c.g,c.b);}
-      /* vines off the rim and ferns on the ledges */
-      if(!onLip&&fade>.6&&xc>GO.ww(lp.z-.7)+.9){if(rnd()<DS*.95){const L0=.9+rnd()*rnd()*4.6,oo=oE*.45,vx=x+nx*(K.f*prof+.75-oo*.6),vz=z+nz*(K.f*prof+.75-oo*.6),vy=G(oo)+.15,sw=rnd()*6;for(let q=0;q<L0;q+=.1){const y=vy-q,ww=.12*(1-q/L0*.65);if(y<bot+1.2)break;for(let r=0;r<2;r++)leafAt.push([vx+Math.sin(q*1.7+sw)*.07+(rnd()-.5)*ww*2.2,y,vz+(rnd()-.5)*ww*2.2,ww*(1.25+rnd()*.8),.55+rnd()*.45,rnd()*6.3]);}}
-        if(rnd()<DS*.42){const y=bot+Math.min(top-bot,(tE-bot)*(rnd()<.5?K.l1:K.l2)),vx=x+nx*(K.f*prof+.45),vz=z+nz*(K.f*prof+.45);for(let r=0;r<26;r++)leafAt.push([vx+(rnd()-.5)*.7,y+rnd()*.4-.05,vz+(rnd()-.5)*.55,.12+rnd()*.11,rnd()*.6,rnd()*6.3]);}}}
+    /* Paul, 22 Dec 2026 ('น้ำตกชั้นบนสุดทำให้สมจริง'): the wall is broken both ways. Broad bulges and hollows, three or four benches that step back at uneven heights,
+       and jointed blocks of uneven size, some fallen out; no rib runs from top to foot any more */
+    const n=R.length,len=n*DS,cols=[],STR=(lp.strands||[]).map(SN);for(let s=0;s<len+4;){const cw=.7+rnd()*rnd()*2.6,bl=[];for(let y=-2;y<24;){const h=.7+rnd()*rnd()*3.2;y+=h;const q=rnd();bl.push([y,q<.16?-.42-rnd()*.3:q>.86?.2+rnd()*.28:(rnd()-.5)*.3,rnd()]);}cols.push({a:s,b:s+cw,bl,sk:(rnd()-.5)*.5,t:.88+rnd()*.24,j1:rnd()-.5,j2:rnd()-.5,j3:rnd()-.5});s+=cw;}
+    const NV=LITE?26:52,ND2=LITE?8:14,NR=NV+ND2,gR=(i,o)=>{const a=R[Math.max(0,i-5)],b=R[Math.min(n-1,i+5)];let nx=-(b[1]-a[1]),nz=b[0]-a[0];const l=Math.hypot(nx,nz)||1;return gAt((R[i][0]-nx/l*o)/gu,(R[i][1]-nz/l*o)/gu)*gu;};
+    /* how far back the steep ground reaches at each step, evened out along the rim, then made ragged so the grass edge wanders */let OE=[];for(let i=0;i<n;i++){let o=.4;for(;o<6.5;o+=.3)if((gR(i,o+.5)-gR(i,o))/.5<.95)break;OE.push(o+.35);}for(let r=0;r<2;r++)OE=OE.map((v,i)=>{let m=0,q=0;for(let d=-6;d<=6;d++){m+=OE[Math.max(0,Math.min(n-1,i+d))];q++;}return Math.max(r?0:v,m/q);});
+    OE=OE.map((v,i)=>v+Math.max(0,fbm(i*DS*.55+li*7,3.3,3)-.42)*5+(fbm(i*DS*2.3,li*5+1,2)-.5)*.7);
+    const sst=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+    const pos=[],col=[],uv=[],ix=[],c=new THREE.Color(),grey=C(0xc2c4cb),warm=C(0xcfc4b6),mo=C(0x5f8636),mo2=C(0x3d6228),wetk=C(0x59616c),earth=C(0x7d6a4c);let ci=0;
+    const F=new Float32Array(n*(NR+1)),RW=[];
+    for(let i=0;i<n;i++){const [x,z,s]=R[i];while(s>cols[ci].b)ci++;const K=cols[ci],a=R[Math.max(0,i-7)],b=R[Math.min(n-1,i+7)];let nx=-(b[1]-a[1]),nz=b[0]-a[0];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;/* into the ravine */
+      const fade=Math.min(1,Math.min(i,n-1-i)*DS/2.4),nbr=GO.bridge&&Math.abs(z-GO.bridge.z1)<2.1,dx=x-GO.cx(lp.z),xc=Math.abs(dx),onLip=xc<GO.ww(lp.z-.7)+.35&&z<lp.z+.6;
+      const G=o=>gAt((x-nx*o)/gu,(z-nz*o)/gu)*gu,oE=OE[i],tE=onLip?0:G(oE);let top=G(.2);if(onLip)top=GO.bed(lp.z-.6)-.12-.0;const foot=GO.bed(Math.max(z,lp.z+.6)),bot=foot-1.3,hT=Math.max(1,(onLip?top:tE)-foot);
+      const near=sst(4.6,2,xc)*(z<lp.z+4?1:0);/* round the falls the wall stays back, so the water hangs in an alcove */
+      RW.push({x,z,s,nx,nz,K,fade,nbr,dx,xc,onLip,G,oE,tE,top,foot,bot,hT,near});
+      for(let j=0;j<=NR;j++){const y=j<=NV?bot+(top-bot)*j/NV:onLip?top:G(.2+(oE-.2)*(j-NV)/ND2),v=(y-foot)/hT;
+        const ss=s+K.sk*(y-foot)*.12+(fbm(s*.8,y*.6+li*9,2)-.5)*.7;let kk=ci;while(kk>0&&ss<cols[kk].a)kk--;while(kk<cols.length-1&&ss>cols[kk].b)kk++;const Q=cols[kk],tq=(ss-Q.a)/(Q.b-Q.a),yy=y-foot+(tq-.5)*Q.sk;let bi=0;while(bi<Q.bl.length-1&&yy>Q.bl[bi][0])bi++;
+        const y1=Q.bl[bi][0],y0=bi?Q.bl[bi-1][0]:-3,ed=Math.min((ss-Q.a),(Q.b-ss),(yy-y0)*.9,(y1-yy)*.9),crk=1-sst(0,.17,ed),jw=.35+.65*sst(.35,.6,fbm(ss*.5+4,y*.4+li*3,2));
+        /* benches */const w0=(fbm(s*.33+li*13,1.7,2)-.5)*.3,b1=sst(-.011,.011,v-(.30+w0+Q.j1*.07)),b2=sst(-.011,.011,v-(.57+w0*.8+Q.j2*.08)),b3=sst(-.010,.010,v-(.82-w0*.6+Q.j3*.06)),d1=.3+1.9*sst(.24,.46,fbm(s*.28+3,li*4+2,2)),d2=.25+1.7*sst(.24,.46,fbm(s*.24+31,li*4+5,2)),d3=.2+1.1*sst(.24,.46,fbm(s*.3+57,li*4+7,2));
+        let f=.62+(1-b1)*d1+(1-b2)*d2+(1-b3)*d3+Q.bl[bi][1]-crk*.2*jw+(fbm(s*.22+li*31,y*.2+7,2)-.5)*1.5+(fbm(s*1.7+li*31,y*1.6,3)-.5)*.34;
+        f+=Math.max(0,.2-v)*1.6*fbm(s*.5,li+3,2);f=f*(1-near*.72);f=Math.max(.14,f);for(const S of STR)if(S.s&&near>.3)f=Math.min(f,.3+2.5*sst(S.w*.5+.1,S.w*.5+.9,Math.abs(dx-S.x)));
+        if(onLip||near>.3){for(const S of STR)if(S.l){const g=sst(S.w*.85+.35,S.w*.35,Math.abs(dx-S.x+(fbm(y*1.3,s,2)-.5)*.5)),yl=S.l*hT;f+=g*((S.d||.6)-.3)*sst(yl-.12,yl-.5,y-foot)*(.75+.25*sst(0,yl,y-foot));}
+          if(onLip)f=Math.min(f,.42+(STR.some(S=>S.l&&(y-foot)<S.l*hT)?1.2:0));}
+        f=f*fade-(1-fade)*.25;
+        if(j>NV&&!onLip){const q=(j-NV)/ND2,en=Math.min(1,(1-q)*3.2);f=(f*.8+.2)*en-(1-en)*.12;if(nbr)f=Math.min(f,.3);}
+        F[i*(NR+1)+j]=f;}}
+    for(let i=0;i<n;i++){const {x,z,s,nx,nz,K,fade,nbr,xc,onLip,G,oE,tE,top,foot,bot,hT,near}=RW[i];
+      const wetN=Math.max(0,1-Math.max(0,xc-1.2)/3.4)*(z<lp.z+4?1:0),drip=.04+.3*Math.pow(fbm(s*1.1+li*17,3,3),1.6)*(fbm(s*.35,li*5+8,2)>.42?1.2:.25);let lx=0,ly=0,lz=0,arc=0;
+      for(let j=0;j<=NR;j++){const k=i*(NR+1)+j,f=F[k];let y,px,pz,oo=0;
+        if(j<=NV){y=bot+(top-bot)*j/NV;px=x+nx*f;pz=z+nz*f;}else if(onLip){y=top-.3;px=x-nx*(j-NV)*.15;pz=z-nz*(j-NV)*.15;}
+        else{const q=(j-NV)/ND2,o=.2+(oE-.2)*q,en=Math.min(1,(1-q)*3.2);oo=o;y=G(o)+(nbr?-.1:(.1+f*.22)*en-(1-en)*.16);px=x+nx*(f-o);pz=z+nz*(f-o);}
+        if(fade<.5)y-=(.5-fade)*1.6;/* the ends sink into the ground */const v=Math.max(0,Math.min(1,(y-foot)/hT));
+        if(j)arc+=Math.hypot(px-lx,y-ly,pz-lz);lx=px;ly=y;lz=pz;pos.push(px/gu,y/gu,pz/gu);uv.push(s/5+li*.37,(y-f*.55+oo*.8)/8);/* by height, so the joints run on from block to block */
+        /* open or shut in: how far this spot stands out from the wall round it */let mn=0,q=0;for(const [a,b] of [[-3,0],[3,0],[-6,0],[6,0],[0,2],[0,4],[-3,2],[3,2],[0,-2]]){const I=i+a,J=j+b;if(I<0||I>=n||J<0||J>NR)continue;mn+=F[I*(NR+1)+J];q++;}const op=f-mn/q,ao=Math.max(.3,Math.min(1.2,.95+op*1.1));
+        const up=j<NV?F[k+1]:f,dn=j>0&&j<NV?F[k-1]:f,ledge=Math.max(0,Math.min(1,Math.max(f-up,dn-f)*2.6-.4));/* a shelf: the rock above stands further back */
+        const n1=fbm(s*.4+li*9,y*.3+9,3),n2=fbm(s*2.3,y*2.6,2);c.copy(grey).lerp(warm,sst(.42,.68,n1)*.6).multiplyScalar(1+ledge*.25).multiplyScalar(K.t*(.8+.4*fbm(s*.9+3,y*.8,2))*ao);
+        c.multiplyScalar(.56+.44*Math.min(1,v*1.8+.15));/* less sky reaches the foot */c.lerp(wetk,wetN*.7);c.multiplyScalar(1-wetN*.2);
+        let m=Math.max(0,Math.min(1,(v-(1-drip*.7))*7)*(.35+n2*.8));m=Math.max(m,ledge*sst(.10,.30,n2));if(j>NV)m=Math.max(m,sst(NV,NR-1,j)*(.5+n2));const lowv=y-foot;if(lowv<1.2&&n2>.42)m=Math.max(m,(1.2-lowv)*.5);m*=onLip?.12:1;c.lerp(n2>.5?mo:mo2,Math.max(0,Math.min(.9,m)));
+        if(j>NV&&!onLip&&n2<.44)c.lerp(earth,.5*(j-NV)/ND2);
+        col.push(c.r,c.g,c.b);
+        /* ferns on the shelves */if(!onLip&&fade>.7&&ledge>.5&&v>.1&&rnd()<DS*.3)for(let r=0;r<26;r++)leafAt.push([px+(rnd()-.5)*.75,y+rnd()*.4,pz+(rnd()-.5)*.6,.09+rnd()*.10,rnd()*.4,rnd()*6.3]);}
+      /* bushes leaning over the rim, with a few creepers hanging out of them: in clumps, not everywhere */
+      if(!onLip&&fade>.5&&xc>GO.ww(lp.z-.7)+.8&&!nbr){const cl=sst(.44,.62,fbm(s*.42+li*3,11,2)),f=F[i*(NR+1)+NV];
+        if(rnd()<DS*(.25+cl*1.7)){const o=rnd()*oE*.8,vx=x+nx*(f-o+.1),vz=z+nz*(f-o+.1),vy=G(o)+.1,rr=.35+rnd()*.55;for(let r=0;r<(LITE?46:70);r++){const a=rnd()*6.3,h=rnd(),q=rr*Math.sqrt(rnd());leafAt.push([vx+Math.cos(a)*q,vy+h*rr*.85-q*.35,vz+Math.sin(a)*q,.16+rnd()*.15,.1+h*.5,rnd()*6.3]);}}
+        if(rnd()<DS*cl*1.5){const L0=.7+rnd()*rnd()*5,vx=x+nx*(f+.12),vz=z+nz*(f+.12),sw=rnd()*6;for(let q=0;q<L0;q+=.09){const y=top-q,jj=Math.max(0,Math.min(NV,Math.round((y-bot)/(top-bot)*NV))),ff=F[i*(NR+1)+jj]-f;if(y<foot+1.4)break;for(let r=0;r<2;r++)leafAt.push([vx+nx*ff+Math.sin(q*1.7+sw)*.08+(rnd()-.5)*.24,y,vz+nz*ff+(rnd()-.5)*.24,.11+rnd()*.1,.05+rnd()*.5,rnd()*6.3]);}}}
+      /* fallen rock along the foot, in heaps */if(!onLip&&fade>.4&&xc>2.6&&!nbr){const h=sst(.4,.62,fbm(s*.36+li*19,5,2));if(rnd()<DS*(.7+h*2.6)){const o=F[i*(NR+1)+Math.round(1.4/(top-bot)*NV)]+rnd()*(.25+h*1.1),r=.2+rnd()*rnd()*(.45+h*.75);TAL.push([x+nx*o,z+nz*o,r]);}}}
     for(let i=0;i<n-1;i++)for(let j=0;j<NR;j++){const a=i*(NR+1)+j,b=a+NR+1;ix.push(a,b,a+1,b,b+1,a+1);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
     const m=new THREE.Mesh(g,rmat);m.receiveShadow=true;/* the land behind it casts; the sheet itself would shade itself in lines */m.name='gorge-cliff';L.add(m);});
   if(leafAt.length){const g=new THREE.BufferGeometry();/* a folded pointed leaf */g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, -.42,-.5,.16, 0,-1.05,.05, .42,-.5,.16],3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
-    const N=LITE?leafAt.length>>1:leafAt.length,im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),N),d=new THREE.Object3D(),c=new THREE.Color(),c0=C(0x3f6b26),c1=C(0xa8c443);for(let i=0;i<N;i++){const [x,y,z,q,t,r]=leafAt[LITE?i*2:i];d.position.set(x/gu,y/gu,z/gu);d.rotation.set((rnd()-.5)*1.1,r,(rnd()-.5)*.9);d.scale.setScalar(q*(LITE?1.4:1)/gu);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.copy(c0).lerp(c1,t).multiplyScalar(.85+rnd()*.25));}im.frustumCulled=false;im.receiveShadow=true;im.name='gorge-vines';L.add(im);}
+    const N=LITE?leafAt.length>>1:leafAt.length,im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),N),d=new THREE.Object3D(),c=new THREE.Color(),c0=C(0x2c5220),c1=C(0x7d9f3e);for(let i=0;i<N;i++){const [x,y,z,q,t,r]=leafAt[LITE?i*2:i];d.position.set(x/gu,y/gu,z/gu);d.rotation.set((rnd()-.5)*1.1,r,(rnd()-.5)*.9);d.scale.setScalar(q*(LITE?1.4:1)/gu);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.copy(c0).lerp(c1,t).multiplyScalar(.85+rnd()*.25));}im.frustumCulled=false;im.receiveShadow=true;im.name='gorge-vines';L.add(im);}
   /* falls: a few curtains side by side; they leave the lip level, bend over and drop; long streaks run down them */
-  const fm=new THREE.ShaderMaterial({uniforms:{uT:WU.uT},transparent:true,depthWrite:false,side:THREE.DoubleSide,
-    vertexShader:'attribute vec4 fa;varying vec4 vA;void main(){vA=fa;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform float uT;varying vec4 vA;/* across 0..1, metres down, seed, 0 top..1 foot */
+  const HIT=[];/* where water strikes a ledge: spray */const fm=new THREE.ShaderMaterial({uniforms:{uT:WU.uT},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    vertexShader:'attribute vec4 fa;attribute float fo;varying vec4 vA;varying float vO;void main(){vA=fa;vO=fo;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float uT;varying vec4 vA;varying float vO;/* across 0..1, metres down, seed, 0 top..1 foot */
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     void main(){float x=vA.x,y=vA.y,s=vA.z,t=vA.w,veil=step(50.,s);
@@ -499,15 +522,20 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
       float th=pow(1.-abs(b*2.-1.),3.)*.75+pow(1.-abs(c*2.-1.),4.)*.45;/* thin bright threads */
       vec3 deep=vec3(.30,.46,.60),mid=vec3(.62,.77,.86);vec3 col=mix(deep,mid,smoothstep(.22,.66,a));col=mix(col,vec3(.95,.98,1.),clamp(th*.95+smoothstep(.62,.85,a)*.55,0.,1.));
       col=mix(col,vec3(1.),smoothstep(.55,1.,t)*(.25+.5*br));col=mix(vec3(.24,.56,.60),col,smoothstep(0.,.08,t));
-      float e=min(x,1.-x)*2.;float al=smoothstep(0.,.22,e+(n2(vec2(x*12.+s,y*.8-uT*3.))-.5)*.34*smoothstep(.05,.5,t));al*=mix(.97,.80+.20*th,smoothstep(.1,.5,t));
+      float hit=vO*smoothstep(.25,.75,br*.6+c*.5);col=mix(col,vec3(1.),clamp(hit,0.,1.));float e=min(x,1.-x)*2.;float al=smoothstep(0.,.22,e+(n2(vec2(x*12.+s,y*.8-uT*3.))-.5)*.34*smoothstep(.05,.5,t));al*=mix(.97,.66+.34*th,smoothstep(.1,.5,t)*(1.-vO*.6));al*=1.-.75*smoothstep(.60,.80,n2(vec2(X*5.+s*11.,y*.20-uT*.55)))*smoothstep(.12,.45,t);/* rents where the rock shows through */
       al=mix(al,al*smoothstep(.42,.75,b)*.55,veil);al*=1.-smoothstep(.96,1.,t)*.5;if(al<.02)discard;gl_FragColor=vec4(col,al);
       ${ENCF}
     }`});
-  const pos=[],fa=[],ix=[];GO.lips.forEach((lp,li)=>{const y0=lvlAt(lp.z-.7)+.03,y1=lvlAt(lp.z+1.2),cx=GO.cx(lp.z),D=y0-y1;[...(lp.strands||[[0,GO.ww(lp.z)*2]]),[0,GO.ww(lp.z-.7)*1.9,.16,1]].forEach(([dx,w,out,veil],si)=>{const NX=8,NY=20,b0=pos.length/3;
-      for(let j=0;j<=NY;j++){const t=j/NY,q=t<.14?t/.14:1,yy=t<.14?y0-.12*q*q:y0-.12-(D-.02)*((t-.14)/.86),zz=lp.z-.55+(t<.14?q*1.05:1.05+(out||.35)*Math.sqrt((t-.14)/.86)),wd=w*(1+.28*t);
-        for(let i=0;i<=NX;i++){const u=i/NX;pos.push((cx+dx+(u-.5)*wd)/gu,yy/gu,(zz+.16*Math.sin(u*Math.PI))/gu);fa.push(u,(t<.14?q*1.05:1.05+(y0-yy)),li*3.3+si*1.7+(veil?60:0),t);}}
-      for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=b0+j*(NX+1)+i,b=a+NX+1;ix.push(a,b,a+1,b,b+1,a+1);}});});
-  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('fa',new THREE.Float32BufferAttribute(fa,4));g.setIndex(ix);const m=new THREE.Mesh(g,fm);m.renderOrder=3;m.name='gorge-falls';L.add(m);}
+  const pos=[],fa=[],fo=[],ix=[];GO.lips.forEach((lp,li)=>{const y0=lvlAt(lp.z-.7)+.03,y1=lvlAt(lp.z+1.2),cx=GO.cx(lp.z),D=y0-y1;[...(lp.strands||[[0,GO.ww(lp.z)*2]]).map(SN),{x:0,w:GO.ww(lp.z-.7)*1.7,out:.12,veil:1}].forEach((S,si)=>{const NX=10,b0=pos.length/3,P=[],s0=S.s||0,yS=y0-s0,ph=si*2.1+li;
+      /* the way down: [y, out from the lip, foam, spread]. Over the lip (or out of a crack below it), free fall, off the ledge if it strikes one, free fall again */
+      if(!s0){for(const q of [0,.25,.5,.75,1])P.push([yS-.12*q*q,-.55+q*1.05,0,1]);}else P.push([yS+.05,.30,0,.08],[yS-.12,.42,.1,.4],[yS-.4,.5,.1,.7],[yS-.9,.56,0,.85]);
+      const drop=(a,z,b,n,o,w0,w1)=>{for(let k=1;k<=n;k++){const t=k/n;P.push([a+(b-a)*t,z+o*Math.sqrt(t),k===1&&w0>1.01?.55:0,w0+(w1-w0)*t]);}};let zN=P[P.length-1][1],yN=P[P.length-1][0];const wN=P[P.length-1][3];
+      if(S.l){const yl=y1+D*S.l,d=S.d||.6;drop(yN,zN,yl+.1,9,(S.out||.35)*.6,wN,1.12);zN=P[P.length-1][1];P.push([yl+.02,zN+d*.3,.55,1.18],[yl-.1,zN+d*.7,1,1.26],[yl-.24,zN+d*.98,.95,1.33],[yl-.55,zN+d*1.12,.7,1.38],[yl-1.1,zN+d*1.22,.3,1.42]);drop(yl-1.1,zN+d*1.22,y1,10,(S.out||.35)*.6,1.46,1.72);}else drop(yN,zN,y1,18,S.out||.35,wN,1.3);
+      const NY=P.length-1;for(let j=0;j<=NY;j++){const [yy,zz,fm0,wm]=P[j],t=Math.max(0,Math.min(1,(yS-yy)/(yS-y1))),wd=S.w*wm*(1+.10*Math.sin(yy*1.3+ph)*t),sh=.10*Math.sin(yy*.9+ph*2)*t;
+        for(let i=0;i<=NX;i++){const u=i/NX;const lj=S.l&&zz>zN+.01?Math.max(0,1-Math.max(0,y1+D*S.l-yy)/2.2):0,nu=fbm(u*S.w*2.6+si*7,li*5+1,3)-.44;/* the ledge is broken: every part of the curtain strikes it at its own height */pos.push((cx+S.x+sh+(u-.5)*wd)/gu,(yy+lj*nu*1.25)/gu,(lp.z+zz+lj*nu*.9+.16*Math.sin(u*Math.PI)+.07*Math.sin(u*9+ph))/gu);fa.push(u,y0-yy+(j<5&&!s0?zz+.55:1.05),li*3.3+si*1.7+(S.veil?60:0),s0?Math.max(.08,t):t);fo.push(fm0);}}
+      for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=b0+j*(NX+1)+i,b=a+NX+1;ix.push(a,b,a+1,b,b+1,a+1);}
+      if(S.l)HIT.push([cx+S.x,y1+D*S.l,lp.z+zN+(S.d||.6)*.7,S.w]);});});
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('fa',new THREE.Float32BufferAttribute(fa,4));g.setAttribute('fo',new THREE.Float32BufferAttribute(fo,1));g.setIndex(ix);const m=new THREE.Mesh(g,fm);m.renderOrder=3;m.name='gorge-falls';L.add(m);}
   /* the plunge: foam boiling where the water lands, rings running out over the pool, drops thrown up */
   const rm=new THREE.ShaderMaterial({uniforms:{uT:WU.uT},transparent:true,depthWrite:false,vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`uniform float uT;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -517,28 +545,30 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
       float al=clamp(boil+ring+lace*.6,0.,.95)*smoothstep(1.,.86,r);if(al<.01)discard;gl_FragColor=vec4(vec3(.97,.99,1.),al);
       ${ENCF}
     }`});
-  GO.lips.forEach(lp=>{const Zq=lp.z+1.15,g=new THREE.CircleGeometry(1,48);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,rm),r=(lp.pr||3.2)*1.02;m.scale.set(r/gu,1,r/gu);m.position.set(GO.cx(Zq)/gu,(lvlAt(Zq)+.07)/gu,Zq/gu);m.renderOrder=4;m.name='gorge-plunge';L.add(m);});
-  {const N=LITE?90:220,b=[],q=[];GO.lips.forEach(lp=>{for(let i=0;i<N;i++){const S=(lp.strands||[[0,1]])[i%(lp.strands||[1]).length];b.push((GO.cx(lp.z)+S[0]+(rnd()-.5)*S[1]*1.5)/gu,(lvlAt(lp.z+1.2)+.05)/gu,(lp.z+1.1+rnd()*.3)/gu);const an=rnd()*Math.PI,sp=.5+rnd()*1.5;q.push(Math.cos(an)*sp/gu,(1.3+rnd()*2.1)/gu,Math.sin(an)*sp*1.1/gu,rnd());}});
+  GO.lips.forEach(lp=>{const Zq=lp.z+1.15+Math.max(0,...(lp.strands||[]).map(q=>SN(q).d||0))*.9,g=new THREE.CircleGeometry(1,48);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,rm),r=(lp.pr||3.2)*1.02;m.scale.set(r/gu,1,r/gu);m.position.set(GO.cx(Zq)/gu,(lvlAt(Zq)+.07)/gu,Zq/gu);m.renderOrder=4;m.name='gorge-plunge';L.add(m);});
+  {const N=LITE?90:220,b=[],q=[];GO.lips.forEach(lp=>{for(let i=0;i<N;i++){const S=SN((lp.strands||[[0,1]])[i%(lp.strands||[1]).length]),H0=S.l&&rnd()<.4?HIT.find(h=>Math.abs(h[0]-GO.cx(lp.z)-S.x)<.01&&Math.abs(h[2]-lp.z)<4):null;b.push((GO.cx(lp.z)+S.x+(rnd()-.5)*S.w*1.7)/gu,(H0?H0[1]:lvlAt(lp.z+1.2)+.05)/gu,(H0?H0[2]:lp.z+1.1+(S.d||0)+rnd()*.3)/gu);const an=rnd()*Math.PI,sp=.5+rnd()*1.5;q.push(Math.cos(an)*sp/gu,(1.3+rnd()*2.1)/gu,Math.sin(an)*sp*1.1/gu,rnd());}});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b,3));g.setAttribute('q',new THREE.Float32BufferAttribute(q,4));
     const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uT:WU.uT},transparent:true,depthWrite:false,vertexShader:`uniform float uT;attribute vec4 q;varying float vF;void main(){float t=fract(uT*.95+q.w)*.95;vec3 p=position+q.xyz*t;p.y-=2.45*t*t/${gu.toFixed(3)};vF=1.-t;vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(54./-v.z,1.2,5.);}`,
       fragmentShader:'varying float vF;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(1.,1.,1.,vF*.8);}'}));m.frustumCulled=false;m.renderOrder=6;m.name='gorge-drops';L.add(m);}
   /* mist rolling off the foot of each fall */
-  GO.lips.forEach((lp,li)=>{const N=LITE?8:16,yb=lvlAt(lp.z+1.2),cx=GO.cx(lp.z+1);for(let i=0;i<N;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.renderOrder=5;s.userData={p:i/N,x:cx+(rnd()-.5)*5.6,z:lp.z+1.1+rnd()*2.6,y:yb,d:rnd()-.5,z2:.9+rnd()*1.2,h:(GO.bed(lp.z-1)-GO.bed(lp.z+1))*.34};L.add(s);GMIST.push(s);}});
+  GO.lips.forEach((lp,li)=>{const N=LITE?8:16,yb=lvlAt(lp.z+1.2),cx=GO.cx(lp.z+1);for(let i=0;i<N;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.renderOrder=5;s.userData={p:i/N,x:cx+(rnd()-.5)*5.6,z:lp.z+1.1+rnd()*2.6,y:yb,d:rnd()-.5,z2:.9+rnd()*1.2,a:.24,h:(GO.bed(lp.z-1)-GO.bed(lp.z+1))*.34};L.add(s);GMIST.push(s);}});
+  HIT.forEach(([x,y,z,w])=>{const N=LITE?2:4;for(let i=0;i<N;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.renderOrder=5;s.userData={p:i/N,x:x+(rnd()-.5)*w,z,y:y-.3,d:rnd()-.5,z2:.42+rnd()*.3,h:.9,a:.22};L.add(s);GMIST.push(s);}});
   /* rounded river boulders: noise-shaped, smooth, mossy on top, standing in the shallows and along the foot of the banks */
   const shapes=[0,1,2].map(k=>{const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position,cc=[],c=new THREE.Color(),v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=fbm(v.x*1.3+k*9+20,v.y*1.3+v.z*1.7+20,3);const r=.62+n*.8;p.setXYZ(i,v.x*r*(1+k*.12),v.y*r*.86,v.z*r);
       c.set(0xffffff).copy(C(0xc9c2c8)).multiplyScalar((.62+.5*Math.max(0,v.y*.5+.5))*(.8+n*.4));{const mm=Math.max(0,Math.min(.95,(v.y+n*1.1-.78)*2.4));c.lerp(n>.5?C(0x7fa83e):C(0x56802f),mm);}if(v.y<-.05)c.multiplyScalar(.6);cc.push(c.r,c.g,c.b);}{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(p.getX(i)*.8+p.getZ(i)*.6)*.13,(p.getY(i)*.8+p.getZ(i)*.7-p.getX(i)*.4)*.42);}g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));g.computeVertexNormals();
     /* the seam of the sphere: same normal both sides */const nn=g.attributes.normal;for(let j=0;j<=12;j++){const a=j*19,b=a+18;const x=nn.getX(a)+nn.getX(b),y=nn.getY(a)+nn.getY(b),z=nn.getZ(a)+nn.getZ(b),l=Math.hypot(x,y,z)||1;nn.setXYZ(a,x/l,y/l,z/l);nn.setXYZ(b,x/l,y/l,z/l);}return g;});
   const put=[[],[],[]],lipN=z=>GO.lips.some(l=>z>l.z-1&&z<l.z+2.4);for(let t=0;t<400&&put[0].length+put[1].length+put[2].length<(LITE?26:46);t++){const z=-13+rnd()*62;if(lipN(z))continue;const s=rnd()<.5?-1:1,mid=rnd()<.22,x=GO.cx(z)+s*(mid?rnd()*GO.ww(z)*.7:GO.ww(z)*(.88+rnd()*.3)),r=mid?.28+rnd()*.35:.35+rnd()*.75;if((GO.noRock||(()=>false))(x,z))continue;put[rnd()*3|0].push([x,z,r]);}
-  /* teeth at the lips, between the strands */GO.lips.forEach(lp=>{const S=(lp.strands||[]).slice().sort((a,b)=>a[0]-b[0]);for(let i=0;i<S.length-1;i++)put[i%3].push([GO.cx(lp.z)+(S[i][0]+S[i][1]/2+S[i+1][0]-S[i+1][1]/2)/2,lp.z-.15,.5]);});
+  /* teeth at the lips, between the strands */GO.lips.forEach(lp=>{const S=(lp.strands||[]).map(SN).filter(q=>!q.s).sort((a,b)=>a.x-b.x);for(let i=0;i<S.length-1;i++)put[i%3].push([GO.cx(lp.z)+(S[i].x+S[i].w/2+S[i+1].x-S[i+1].w/2)/2,lp.z-.2,.42]);(lp.stones||[]).forEach(([a,b,r],i)=>put[i%3].push([GO.cx(lp.z+b)+a,lp.z+b,r]));});
   /* wet boulders where the water lands, clear of the curtains */GO.lips.forEach(lp=>[[-2.7,1.5,.75],[2.8,1.7,.62],[-3.7,2.3,.5],[2.1,2.5,.36],[3.9,2.6,.8]].forEach(([a,b,r],i)=>put[i%3].push([GO.cx(lp.z+b)+a,lp.z+b,r])));
-  const d=new THREE.Object3D();put.forEach((A,k)=>{if(!A.length)return;const im=new THREE.InstancedMesh(shapes[k],rmat,A.length);A.forEach(([x,z,r],i)=>{d.position.set(x/gu,gAt(x/gu,z/gu)+r/gu*.26,z/gu);d.rotation.set(0,rnd()*6.28,0);const q=r/gu;d.scale.set(q*(1+rnd()*.35),q,q);d.updateMatrix();im.setMatrixAt(i,d.matrix);});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.name='gorge-rocks';L.add(im);});
+  TAL.forEach(([x,z,r],i)=>put[i%3].push([x,z,r]));
+  const d=new THREE.Object3D();put.forEach((A,k)=>{if(!A.length)return;const im=new THREE.InstancedMesh(shapes[k],rmat,A.length);A.forEach(([x,z,r],i)=>{d.position.set(x/gu,gAt(x/gu,z/gu)+r/gu*.26,z/gu);d.rotation.set((rnd()-.5)*.5,rnd()*6.28,(rnd()-.5)*.5);const q=r/gu;d.scale.set(q*(1+rnd()*.35),q,q);d.updateMatrix();im.setMatrixAt(i,d.matrix);});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.name='gorge-rocks';L.add(im);});
 })();
 
 const wetIn=(x,z)=>{const ns=nearS(x,z);if(wetP(ns.p)&&ns.d<ns.p.w*.55+.15)return true;return plunge.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.95);};
 function update(dt){WU.uT.value+=dt;if(sprayL.visible)spray.forEach(s=>{const L=s.q.land||s.q;for(let i=0;i<s.l.length;i++){s.l[i]+=dt*.35*s.sp[i];if(s.l[i]>1){s.l[i]=0;s.ang[i]=Math.random()*6.28;}const l=s.l[i],a=s.ang[i],r=.3+l*2.2;
     s.a[i*3]=L.x+Math.cos(a)*r+l*.6;s.a[i*3+1]=s.q.y+.7+l*2.4;s.a[i*3+2]=L.z+Math.sin(a)*r;const f=Math.sin(l*Math.PI)*.09;s.c[i*3]=s.c[i*3+1]=s.c[i*3+2]=f;}
     s.g.attributes.position.needsUpdate=true;s.g.attributes.color.needsUpdate=true;});
-  if(GMIST.length){const T=WU.uT.value;for(const s of GMIST){const u=s.userData,l=(T*.11+u.p)%1,z=(1.5+l*3.6)*u.z2;s.position.set((u.x+u.d*l*3)/gu,(u.y+.3+l*u.h)/gu,(u.z+l*1.6)/gu);s.scale.set(z/gu,z*.8/gu,1);s.material.opacity=Math.sin(l*Math.PI)*.34;}}}
+  if(GMIST.length){const T=WU.uT.value;for(const s of GMIST){const u=s.userData,l=(T*.11+u.p)%1,z=(1.5+l*3.6)*u.z2;s.position.set((u.x+u.d*l*3)/gu,(u.y+.3+l*u.h)/gu,(u.z+l*1.6)/gu);s.scale.set(z/gu,z*.8/gu,1);s.material.opacity=Math.sin(l*Math.PI)*(u.a||.34);}}}
 const big=plunge.slice().sort((a,b)=>(b.top.y-b.y)-(a.top.y-a.y))[0];
 const deepAt=(x,z)=>plunge.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.95);
 /* water surface height at a spot in a stream or pool (for swimmers), null on dry land */

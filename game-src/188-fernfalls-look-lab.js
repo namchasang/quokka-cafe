@@ -465,12 +465,12 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
   /*FG*/const FG=(()=>{const mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);},key=(K,z)=>{if(z<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(z<=K[i][0])return mix(K[i-1][1],K[i][1],sm((z-K[i-1][0])/(K[i][0]-K[i-1][0])));return K[K.length-1][1];};
     const L1=-16,L2=6,bow=(a,b,t)=>a+(b-a)*Math.sqrt(1-(1-Math.min(1,t))**2);
     const cx=z=>26+(z<L1?1.6*Math.sin((z-L1)*.13):z<L2?.9*Math.sin((z-L1)*Math.PI*2/(L2-L1)):1.8*Math.sin((z-L2)*.13)+Math.max(0,z-24)*.1);
-    const bed=z=>z<L1?14.4-(z+50)*.012:z<L2?key([[L1,3.6],[-5.4,3.4],[-3.8,2.6],[L2,2.2]],z):key([[L2,-6.6],[19,-6.9],[20.6,-7.9],[30,-8.1],[31.6,-9],[50,-9.3]],z);
-    const hw=z=>z<L1?1.9:z<L2?(z<L1+4?bow(1.9,12.5,(z-L1)/5.5):key([[-10.5,12.5],[-8.4,11.6],[-3,2.6],[L2,2.1]],z)):(z<L2+4?bow(2.1,7,(z-L2)/4):key([[10,7],[14.5,6.6],[22,4],[50,3.6]],z));
+    const bed=z=>z<L1?key([[-50,18.6],[-34,17.5],[-32.8,16.5],[-26.4,16.1],[-25.2,15.3],[-20.6,15],[-19.6,14.5],[L1,14.35]],z)/* the river comes down over low steps to the lip */:z<L2?key([[L1,3.6],[-5.4,3.4],[-3.8,2.6],[L2,2.2]],z):key([[L2,-6.6],[19,-6.9],[20.6,-7.9],[30,-8.1],[31.6,-9],[50,-9.3]],z);
+    const hw=z=>z<L1?1.9:z<L2?(z<L1+1.8?2.8+(z-L1)*.7:z<L1+6.2?bow(4.06,12.5,(z-L1-1.8)/4.4)/* the water hangs in an alcove */:key([[-9.8,12.5],[-8.4,11.6],[-3,2.6],[L2,2.1]],z)):(z<L2+4?bow(2.1,7,(z-L2)/4):key([[10,7],[14.5,6.6],[22,4],[50,3.6]],z));
     const k=z=>z<L1?.9:z<L2?key([[L1,9],[-10,9],[-7.6,1],[1,.8],[L2,.8]],z):key([[L2,9],[17,9],[23,2.2],[34,1.35],[50,1.2]],z);
-    const ww=z=>z<L1?1.7:z<L2?key([[L1,5.2],[-11,5],[-5,1.7],[L2,1.9]],z):key([[L2,5.6],[13,5.6],[21,2.7],[50,2.5]],z);
-    return {cx,hw,bed,k,ww,lobe:[27,-31,22.5,23,16.4],
-      lips:[{z:L1,end:-8.8,pr:3,strands:[[-1.15,1.0,.5],[.05,1.05,.35],[1.2,.85,.55]]},{z:L2,end:19.5,pr:3.2,strands:[[-1.05,1.15,.5],[.35,1.1,.35],[1.45,.75,.6]]}],
+    const ww=z=>z<L1?1.7:z<L2?key([[L1,2.7],[-13.6,4.6],[-11.6,5.1],[-5,1.7],[L2,1.9]],z):key([[L2,5.6],[13,5.6],[21,2.7],[50,2.5]],z);
+    return {cx,hw,bed,k,ww,lobe:[27,-31,22.5,23,(x,z)=>16+2.0*sm((29-x)/7)*sm((x-10)/7)+Math.max(0,-19-z)*.15+.7*Math.sin(x*.5+1)*Math.cos(z*.4)],
+      lips:[{z:L1,end:-8.8,pr:3,strands:[{x:-.45,w:2.0,out:.45,l:.44,d:.9},{x:1.2,w:.8,out:.3,l:.66,d:.5},{x:-2.15,w:.42,out:.2,s:2.6},{x:2.25,w:.34,out:.2,s:4.3}],stones:[[-1.6,-.35,.75],[1.75,-.5,.85],[.5,-1.7,.4],[-.9,-3.2,.5],[1.2,-4.4,.55]]},{z:L2,end:19.5,pr:3.2,strands:[{x:-.5,w:1.7,out:.45,l:.55,d:.6},{x:1.15,w:.7,out:.35,l:.3,d:.5},{x:-2.1,w:.3,out:.2,s:1.8}]}],
       bridge:{x1:17.6,z1:9.05,x2:36.2,z2:8.7,towers:[.24,.7]}};})();/*FG-END*/FERN.gorge=FGORGE;FERN.FG=FG;
   if(FGORGE){FS.cleft=41;FS.west=[[10.4,-7],[14,-7],[18.6,-8.4]];FS.pads.splice(3,1,[45,8.2,4]);}
   const POOL=FGORGE?{x:FG.cx(-13),z:-13.4,rx:5,rz:4}:FSTREAM?{x:14.4,z:-20.5,rx:2.2,rz:2.2}:{x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
@@ -605,7 +605,7 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
       }
       if(FSTREAM&&FS.E){/* tree ferns and ground ferns (the place's name): thick along the wet banks and round the pools, scattered through the meadow */
         const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6)return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
-        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
+        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(FGORGE&&((z<-8&&z>-17)||(z>5&&z<20))&&Math.abs(Math.abs(x-FG.cx(z))-FG.hw(z)+1.6)<3.2)continue;/* not inside the cliffs */if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
         for(let i=0;i<n2*14&&gf.length<n2;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w)continue;if(r()>.1+w.w)continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);FS.ferns=[tf.length,gf.length];}
       if(FGRASS3&&FSTREAM&&FS.E&&q>0)try{/* clumps of tapered, bent blades laid on a world-aligned grid within GR units of Kip; rebuilt when he has walked 1.2 units */
