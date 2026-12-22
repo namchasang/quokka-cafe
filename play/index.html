@@ -17945,7 +17945,7 @@ function buildWater(){waterL.clear();
       }`});
     const d=new THREE.Mesh(new THREE.CircleGeometry(R0*1.12,64),m);d.rotation.x=-Math.PI/2;d.position.set(q.x,q.y+(SEASON?.55:.35),q.z);d.renderOrder=1;waterL.add(d);q.land={x:q.x+cx,z:q.z+cz};});}
 buildWater();
-const GMIST=[];
+const GMIST=[],ROCKC=new Set(),rkey=(x,z)=>Math.round(x*gu/.3)+','+Math.round(z*gu/.3);/* ground covered by the cliff's foot (host cells of .3), for the host's walk test */
 // mist where each cascade lands: soft round puffs that rise, spread and fade (additive, no squares)
 const sprayL=layer('spray','ละอองน้ำ');const spray=[];
 const puff=cnv(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
@@ -18232,6 +18232,7 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
         if(j>NV&&!onLip&&n2<.44)c.lerp(earth,.5*(j-NV)/ND2);
         col.push(c.r,c.g,c.b);
         /* ferns on the shelves */if(!onLip&&fade>.7&&ledge>.5&&v>.1&&rnd()<DS*.3)for(let r=0;r<26;r++)leafAt.push([px+(rnd()-.5)*.75,y+rnd()*.4,pz+(rnd()-.5)*.6,.09+rnd()*.10,rnd()*.4,rnd()*6.3]);}
+      if(!onLip&&!nbr&&fade>.3){let f=0;for(const h of [.3,.8,1.4])f=Math.max(f,F[i*(NR+1)+Math.max(0,Math.min(NV,Math.round((foot+h-bot)/(top-bot)*NV)))]);for(let o=-.3;o<=f+.1;o+=.15)ROCKC.add(rkey((x+nx*o)/gu,(z+nz*o)/gu));}
       /* bushes leaning over the rim, with a few creepers hanging out of them: in clumps, not everywhere */
       if(!onLip&&fade>.5&&xc>GO.ww(lp.z-.7)+.8&&!nbr){const cl=sst(.44,.62,fbm(s*.42+li*3,11,2)),f=F[i*(NR+1)+NV];
         if(rnd()<DS*(.25+cl*1.7)){const o=rnd()*oE*.8,vx=x+nx*(f-o+.1),vz=z+nz*(f-o+.1),vy=G(o)+.1,rr=.35+rnd()*.55;for(let r=0;r<(LITE?46:70);r++){const a=rnd()*6.3,h=rnd(),q=rr*Math.sqrt(rnd());leafAt.push([vx+Math.cos(a)*q,vy+h*rr*.85-q*.35,vz+Math.sin(a)*q,.16+rnd()*.15,.1+h*.5,rnd()*6.3]);}}
@@ -18305,7 +18306,7 @@ const big=plunge.slice().sort((a,b)=>(b.top.y-b.y)-(a.top.y-a.y))[0];
 const deepAt=(x,z)=>plunge.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.95);
 /* water surface height at a spot in a stream or pool (for swimmers), null on dry land */
 const levelAt=(x,z)=>{const q=plunge.find(q=>Math.hypot(x-q.x,z-q.z)<q.r*.95);if(q)return q.y+(SEASON?.55:.35);const ns=nearS(x,z),p=ns.p;if(!p)return null;if(p.cls==='casc')return gAt(x,z)+.15;if(p.cls==='pool')return p.lvl;return p.y+depthOf(p.acc)*(SEASON?.75:.28);};
-return {root,LAY,goD:GO?(x,z)=>goD(x,z)/gu:null,camp:CAMP,pads:PADS,pathD,deepAt,levelAt,setCut:(a,b,r)=>{CUT.uA.value.copy(a);CUT.uB.value.copy(b);CUT.uCutR.value=r||0;},trees:TREES,gAt,slopeAt,nearS,wetAt,inWater:wetIn,plunge,streams:ST,big,update,detailTex,groundMat,sprayL,WU,
+return {root,LAY,goD:GO?(x,z)=>goD(x,z)/gu:null,inRock:(x,z)=>ROCKC.size>0&&ROCKC.has(rkey(x,z)),camp:CAMP,pads:PADS,pathD,deepAt,levelAt,setCut:(a,b,r)=>{CUT.uA.value.copy(a);CUT.uB.value.copy(b);CUT.uCutR.value=r||0;},trees:TREES,gAt,slopeAt,nearS,wetAt,inWater:wetIn,plunge,streams:ST,big,update,detailTex,groundMat,sprayL,WU,
   season:()=>SEASON,setSeason:s=>{SEASON=s?1:0;buildWater();sprayL.visible=!!SEASON;},stats:()=>({streams:ST.length,cascades:nC,pools:nP,maxDrop})};}
 window.STREAMS_ENGINE={create};})();
 // ---------- Camp Kit Engine (Paul Perth Library, lib/engines/campkit/campkit.js), embedded for the engine-built maps. Re-embed after engine changes (tools/engines-embed.py). ----------
@@ -33362,7 +33363,7 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
     hm:h=>h<=0?WL+h*.8:h<2?WL+.14+h/2*(-WL-.14):(h-2)*.85,hAt,
     paths:PATHS.map((pts,i)=>({pts,w:i===0?2:1.5})),trees:TREES,
     fol:FERN2?{tuft:.85,flower:.95,bush:.32,tree:0}:{tuft:.4,flower:.45,bush:.18,tree:0},life:{flock:3,butterfly:5,walker:3},
-    walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
+    walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z)||E.inRock(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
       if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,blades:FGRASS2,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
@@ -33449,8 +33450,8 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
         }
       }
       if(FSTREAM&&FS.E){/* tree ferns and ground ferns (the place's name): thick along the wet banks and round the pools, scattered through the meadow */
-        const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6)return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
-        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(FGORGE&&((z<-8&&z>-17)||(z>5&&z<20))&&Math.abs(Math.abs(x-FG.cx(z))-FG.hw(z)+1.6)<3.2)continue;/* not inside the cliffs */if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
+        const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6||E.inRock(x/S,z/S))return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
+        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(E.inRock(x/S,z/S))continue;/* not inside the cliffs */if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
         for(let i=0;i<n2*14&&gf.length<n2;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w)continue;if(r()>.1+w.w)continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);FS.ferns=[tf.length,gf.length];}
       if(FGRASS3&&FSTREAM&&FS.E&&q>0)try{/* clumps of tapered, bent blades laid on a world-aligned grid within GR units of Kip; rebuilt when he has walked 1.2 units */

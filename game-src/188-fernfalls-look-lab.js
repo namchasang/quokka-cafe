@@ -517,7 +517,7 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
     hm:h=>h<=0?WL+h*.8:h<2?WL+.14+h/2*(-WL-.14):(h-2)*.85,hAt,
     paths:PATHS.map((pts,i)=>({pts,w:i===0?2:1.5})),trees:TREES,
     fol:FERN2?{tuft:.85,flower:.95,bush:.32,tree:0}:{tuft:.4,flower:.45,bush:.18,tree:0},life:{flock:3,butterfly:5,walker:3},
-    walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
+    walk:(lx,lz)=>{if(FSTREAM){const E=FS.E;if(!E)return true;if(C.KIT&&C.KIT.walkAt(lx,lz)!=null)return true;const x=lx/FS.S,z=lz/FS.S;if(E.deepAt(x,z)||E.slopeAt(x,z)>1.05||FS.trunk(x,z)||E.inRock(x,z))return false;return true;}const c=zc(lx),inR=lx>RAMP[0]+.6&&lx<RAMP[1]-.6;if(!inR&&lz<c+.6&&lz>c-3.2)return false;/* cliff face */if(Math.abs(lx-FALL.x)<4.2&&lz<c+1.5&&lz>c-4)return false;return true;},
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
       if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,blades:FGRASS2,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
@@ -604,8 +604,8 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
         }
       }
       if(FSTREAM&&FS.E){/* tree ferns and ground ferns (the place's name): thick along the wet banks and round the pools, scattered through the meadow */
-        const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6)return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
-        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(FGORGE&&((z<-8&&z>-17)||(z>5&&z<20))&&Math.abs(Math.abs(x-FG.cx(z))-FG.hw(z)+1.6)<3.2)continue;/* not inside the cliffs */if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
+        const E=FS.E,S=FS.S,tf=[],gf=[],n1=[30,48,66][q],n2=[130,210,300][q],dry=(x,z)=>{if(Math.abs(x)>47||Math.abs(z)>47)return null;const w=FS.wet(x,z);if(w.inWater||E.deepAt(x/S,z/S)||E.slopeAt(x/S,z/S)>.6||E.inRock(x/S,z/S))return null;if(FS.keep(x,z,.6)||E.pathD(x/S,z/S)<1.2)return null;return w;};
+        for(let i=0;i<n1*14&&tf.length<n1;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w||FS.trunk(x/S,z/S))continue;if(E.inRock(x/S,z/S))continue;/* not inside the cliffs */if(r()>.12+w.w*.9)continue;tf.push({x,z,s:1+r()*.5,h:1.5+r()*1.2,r:r()*6});}
         for(let i=0;i<n2*14&&gf.length<n2;i++){const x=-47+r()*94,z=-47+r()*94,w=dry(x,z);if(!w)continue;if(r()>.1+w.w)continue;gf.push({x,z,s:.55+r()*.4,r:r()*6});}
         ferns(R,C,tf,true);ferns(R,C,gf,false);FS.ferns=[tf.length,gf.length];}
       if(FGRASS3&&FSTREAM&&FS.E&&q>0)try{/* clumps of tapered, bent blades laid on a world-aligned grid within GR units of Kip; rebuilt when he has walked 1.2 units */
