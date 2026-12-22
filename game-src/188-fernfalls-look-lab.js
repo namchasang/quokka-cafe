@@ -695,7 +695,7 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
         g.position.set(HOME[0],gy,HOME[1]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});R.add(g);C.HOMEG=g;
         C.solid(HOME[0]-W/2-.15,HOME[1]-D/2-.15,HOME[0]+W/2+.15,HOME[1]+D/2+.15);}}catch(e){console.warn('fern home',e);}
       /* a warm light at the pub door at night */try{const pl=new THREE.PointLight(0xffc488,0,14,2);pl.position.set(0,2.6+(FSTREAM?C.gH(0,4):0),4);R.add(pl);C.DOORL=pl;}catch(e){}},
-    tick:(dt,t,C)=>{const n=nt();if(FS.E)try{FS.E.update(dt);}catch(e){}if(C.G3)try{C.G3.U.uT.value+=dt;C.G3.t+=dt;const kx=player.x-CX,kz=player.z;if(C.G3.t>.25&&Math.hypot(kx-C.G3.last[0],kz-C.G3.last[1])>1.2){C.G3.t=0;C.G3.last=[kx,kz];C.G3.upd(kx,kz);}}catch(e){}if(C.FALLU){C.FALLU.t.value+=dt;C.FALLU.dark.value=n;}if(C.STRU){C.STRU.t.value+=dt;C.STRU.dark.value=n;}
+    tick:(dt,t,C)=>{const n=nt();if(FS.E)try{FS.E.update(dt);if(FGORGE)FS.E.setDay(1-n);}catch(e){}if(C.G3)try{C.G3.U.uT.value+=dt;C.G3.t+=dt;const kx=player.x-CX,kz=player.z;if(C.G3.t>.25&&Math.hypot(kx-C.G3.last[0],kz-C.G3.last[1])>1.2){C.G3.t=0;C.G3.last=[kx,kz];C.G3.upd(kx,kz);}}catch(e){}if(C.FALLU){C.FALLU.t.value+=dt;C.FALLU.dark.value=n;}if(C.STRU){C.STRU.t.value+=dt;C.STRU.dark.value=n;}
       (C.FOAM||[]).forEach((f,i)=>{f.rotation.z+=dt*(.15+i*.1)*(i%2?-1:1);f.material.opacity=(.75-i*.18)*(1-n*.5)+Math.sin(t*3+i)*.06;});
       (C.MIST||[]).forEach(s=>{const u=s.userData;s.position.y=WL+.6+((t*.35+u.p)%2.4);s.position.x=u.x+Math.sin(t*.7+u.p)*.4;s.material.opacity=.42*(1-((t*.35+u.p)%2.4)/2.4)*(1-n*.6);});
       try{C.KIT&&C.KIT.tick(dt,{dark:n,wind:.4});}catch(e){}if(C.DOORL)C.DOORL.intensity=.35*n;
