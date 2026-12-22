@@ -284,7 +284,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 29285-29359 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 29360-29402 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 29403-29428 | 4 |  |
-| 188-i18n-more.js | 29429-29430 | 147 | embedded data, do not open |
+| 188-i18n-more.js | 29429-29430 | 148 | embedded data, do not open |
 | 188-map2.js | 29431-29635 | 27 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 29636-29662 | 3 |  |
 | 188-theme-intro.js | 29663-29709 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -360,5 +360,5 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-talk-dismount.js | 37433-37447 | 1 |  |
 | 188-heroview-look-lab.js | 37448-37646 | 39 | HEROVIEW_LIVE, HERO |
 | 188-heromeadow-look-lab.js | 37647-37712 | 14 |  |
-| 188-raidcam-look-lab.js | 37713-37755 | 4 | RAIDWIDE_LIVE, RAIDCAM |
+| 188-raidcam-look-lab.js | 37713-37755 | 5 | RAIDWIDE_LIVE, RAIDCAM |
 | 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37756-37768 | 2 | SHOT |
