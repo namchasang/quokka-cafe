@@ -43,7 +43,7 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
 /* phones/tablets turned upright (Paul, 20 Dec 2026, iPhone 12 Pro Max: 'เผลอเอียงเครื่อง ... เกมออกโหลดใหม่เลย'): the game is landscape only, so an upright
    screen never resizes the renderer or its render targets (re-allocating every buffer twice on a rotate is the memory spike iOS kills the tab for);
    the 'Turn your phone sideways' card covers it and the main loop rests (part 069). `?portrait` = old behaviour. */
-function uprightLock(w,h){try{if(/[?&]portrait\b/.test(location.search))return false;const t=matchMedia('(pointer:coarse)').matches;return t&&Math.min(screen.width||w,screen.height||h)<1100&&h>w;}catch(e){return false;}}
+function uprightLock(w,h){try{if(/[?&]portrait\b/.test(location.search)||window.__UPRIGHT)return false;/* __UPRIGHT: the hero view lab plays upright too */const t=matchMedia('(pointer:coarse)').matches;return t&&Math.min(screen.width||w,screen.height||h)<1100&&h>w;}catch(e){return false;}}
 function resize(){
   const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight;
   if(uprightLock(w,h)&&resize.done)return;resize.done=1;

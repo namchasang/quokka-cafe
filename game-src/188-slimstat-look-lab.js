@@ -28,7 +28,7 @@ const SLIMSTAT_LIVE=true;
   /* Paul, 21 Dec 2026: 'ให้กรอบสถานะ kip ตรงกลางบนความสูงเท่ากรอบบอกวันเวลา': same top and height as the date/time pill (#h2time),
      measured on screen (it may be scaled by smallpills / Forest wood), still centred left-right */
   const fit=()=>{const t=document.getElementById('h2time'),b=document.getElementById('h2battleStatus');if(!t||!b)return;
-    const r=t.getBoundingClientRect();if(!r.height)return;const top=Math.round(r.top)+'px',h=Math.round(r.height)+'px';
+    const r=t.getBoundingClientRect();if(!r.height)return;const top=document.body.classList.contains('heroUp')?'122px':/* upright phone in the hero view lab: under the round map */Math.round(r.top)+'px',h=Math.round(r.height)+'px';
     if(b.style.getPropertyValue('top')!==top)b.style.setProperty('top',top,'important');
     if(b.style.getPropertyValue('height')!==h){b.style.setProperty('height',h,'important');b.style.setProperty('box-sizing','border-box','important');
       b.style.setProperty('padding-top','0','important');b.style.setProperty('padding-bottom','0','important');b.style.setProperty('align-content','center','important');}};

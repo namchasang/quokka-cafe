@@ -2892,7 +2892,7 @@ const portraitQuery=matchMedia('(orientation: portrait)');
 
 function orient(){
 
- const block=portraitQuery.matches&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);
+ const block=portraitQuery.matches&&!globalThis.__UPRIGHT&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);
 
  if(block&&!turn.open){clear();turn.showModal()}
 

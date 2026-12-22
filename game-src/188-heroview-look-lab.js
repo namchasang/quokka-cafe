@@ -15,6 +15,15 @@ const HERO=(function(){const q=location.search+location.hash;
   const HV={on:HEROVIEW_LIVE||lab,act:false,Z:null,zones:{},cam:true,walkDeg:25,fightDeg:35,min:20,max:35,dist:6.4,fightDist:9,fov:46,lift:.18,fight:0,pitch:25,ms:[0,0]};
   if(!HV.on)return HV;
   if(typeof EDGES==='undefined'||!EDGES.maps||typeof TRIP_BUILD==='undefined'){HV.on=false;return HV;}
+  /* ---- upright phones (Paul, 22 Dec 2026: 'ทำให้เล่นแนวตั้งได้'): with this lab on the game also plays with the phone held upright: a wider lens,
+     Kip a little higher so the buttons never cover him, and the battle buttons laid out for a tall screen (body.heroUp) ---- */
+  window.__UPRIGHT=true;try{checkOrient();resize();}catch(e){}
+  const UPQ=()=>innerHeight>innerWidth*1.05;HV.up=false;
+  {const st=document.createElement('style');st.textContent=`body.heroUp.heroUp #h2battleStatus#h2battleStatus{top:122px!important;height:auto!important;left:10px!important;right:auto!important;transform:none!important;width:min(220px,54vw)!important}body.heroUp #h2pills{transform:scale(.76);transform-origin:0 0}
+body.heroUp #rideBtn{left:10px!important;bottom:236px!important}body.heroUp #chatBtn{left:76px!important;right:auto!important;bottom:240px!important}`;document.head.appendChild(st);
+   const css=`@media(orientation:portrait){#ui #hotbar{bottom:172px;gap:6px}#ui #hotbar button{width:46px;height:46px}#ui #targetCard{zoom:.8!important;top:auto!important;bottom:284px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0!important}}`;
+   const fit=()=>{const u=UPQ();if(u!==HV.up){HV.up=u;document.body.classList.toggle('heroUp',u);}};addEventListener('resize',fit);fit();
+   setInterval(()=>{try{fit();const r=document.getElementById('fieldBattle')?.shadowRoot;if(r&&!r.getElementById('heroUpCss')){const s=document.createElement('style');s.id='heroUpCss';s.textContent=css;(r.querySelector('.brewRoot')||r).appendChild(s);}}catch(e){}},500);}
   const W=220,HN=441,MW=120,NC=6,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
   const h2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);};
   const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return lerp(lerp(h2(i,j),h2(i+1,j),f),lerp(h2(i,j+1),h2(i+1,j+1),f),g);};
@@ -110,7 +119,7 @@ vec2 p=d.xz/(d.y+.16)*1.1+uT*.006;float a=fb(p),b=fb(p+uSunD.xz*.16);c=mix(c,mix
   try{fernZone();if(typeof FERN!=='undefined'&&FERN.authorize&&!HV.zones.fern){const a0=FERN.authorize;FERN.authorize=async function(){const r=await a0.apply(this,arguments);try{fernZone();}catch(e){console.error('heroview fern',e);}return r;};}}catch(e){console.warn('heroview fern',e);}
   /* look round: right side of a touch screen, or the right mouse button */
   const P=new Map();let pin=0,free=0;
-  stage.addEventListener('pointerdown',e=>{if(!HV.act||!HV.cam||overlay||dlgOpen())return;const m=e.pointerType==='mouse';if(m?e.button!==2:e.clientX<innerWidth*.5)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});pin=0;try{stage.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopImmediatePropagation();},true);
+  stage.addEventListener('pointerdown',e=>{if(!HV.act||!HV.cam||overlay||dlgOpen())return;const m=e.pointerType==='mouse';if(m?e.button!==2:HV.up?e.clientY>innerHeight*.66:e.clientX<innerWidth*.5)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});pin=0;try{stage.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopImmediatePropagation();},true);
   stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;e.stopImmediatePropagation();const mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(P.size>1){const v=[...P.values()],l=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1;if(pin)zm=clamp(zm*pin/l,.55,1.6);pin=l;return;}yawT-=mx*.006;HV.pitch=clamp(HV.pitch+my*.12,HV.min,HV.max);free=2.4;},true);
   const up=e=>{if(P.delete(e.pointerId)){pin=0;e.stopImmediatePropagation();}};stage.addEventListener('pointerup',up,true);stage.addEventListener('pointercancel',up,true);
@@ -165,11 +174,11 @@ vec2 p=d.xz/(d.y+.16)*1.1+uT*.006;float a=fb(p),b=fb(p+uSunD.xz*.16);c=mix(c,mix
     HV.fight+=((fighting?1:0)-HV.fight)*(1-Math.exp(-dt*2.5));const f=HV.fight,vx=player.x-lx,vz=player.z-lz,sp=Math.hypot(vx,vz)/Math.max(dt,.001);lx=player.x;lz=player.z;free=Math.max(0,free-dt);
     if(HV.cam){if(sp>1&&sp<30&&!fighting&&!free&&!overlay){const w=Math.atan2(vx,vz)+Math.PI,df=Math.atan2(Math.sin(w-yawT),Math.cos(w-yawT));if(Math.abs(df)<2.3)yawT+=df*(1-Math.exp(-dt*.9));}
       if(fighting&&!free&&!overlay){let e=null;try{e=globalThis.__FIGHT&&globalThis.__FIGHT();}catch(_){}if(e){const ex=player.x-e.x,ez=player.z-e.z,l=Math.hypot(ex,ez);if(l>.8&&l<18){const w=Math.atan2(ex,ez),df=Math.atan2(Math.sin(w-yawT),Math.cos(w-yawT)),o1=Math.abs(df)-.45;if(o1>0)yawT+=Math.sign(df)*o1*(1-Math.exp(-dt*2.2));}}}/* keep the monster in front: turn only while it stands more than ~25 degrees off the middle */
-      const pi=lerp(HV.pitch,Math.max(HV.pitch,HV.fightDeg),f)*Math.PI/180,di=lerp(HV.dist,HV.fightDist,f)*clamp(zm,.55,1.6),cp=Math.cos(pi),sy=Math.sin(yaw),cy=Math.cos(yaw);look.set(camTarget.x,camTarget.y+.35,camTarget.z);let k=1;
+      const pi=lerp(HV.pitch,Math.max(HV.pitch,HV.fightDeg),f)*Math.PI/180,di=lerp(HV.dist,HV.fightDist,f)*clamp(zm,.55,1.6)*(HV.up?1.12:1),cp=Math.cos(pi),sy=Math.sin(yaw),cy=Math.cos(yaw);look.set(camTarget.x,camTarget.y+.35,camTarget.z);let k=1;
       for(let i=2;i<=10;i++){const a=i/10*di*cp,x=look.x+sy*a-CX,z=look.z+cy*a,y=look.y+Math.sin(pi)*di*i/10;if(outH(x,z)>y-.25){k=Math.max(.5,(i-1)/10);break;}if(y<o.solidH&&Z_big.some(s=>x>s[0]-.5&&x<s[2]+.5&&z>s[1]-.5&&z<s[3]+.5)){k=Math.max(o.lin?.24:.5,(i-1)/10);break;}}
       HV.k=(HV.k||1)+(k-(HV.k||1))*(1-Math.exp(-dt*(k<(HV.k||1)?14:3)));const D=di*HV.k;camera.position.set(look.x+sy*cp*D,look.y+Math.sin(pi)*D,look.z+cy*cp*D);camera.position.y=Math.max(camera.position.y,outH(camera.position.x-CX,camera.position.z)+(o.clear||.7));
-      look.y+=D*lerp(HV.lift,.05,f);camera.lookAt(look);HV.deg=pi*180/Math.PI;if(camera.fov!==HV.fov||camera.far!==430){camera.fov=HV.fov;camera.far=430;camera.updateProjectionMatrix();}}
-    else{HV.deg=90-Math.acos(CAM_DIR.y)*180/Math.PI;if(camera.fov===HV.fov)resize();if(camera.far!==430){camera.far=430;camera.updateProjectionMatrix();}}
+      look.y+=D*lerp(HV.lift,.05,f)*(HV.up?.35:1);camera.lookAt(look);HV.deg=pi*180/Math.PI;const fv=HV.fv=HV.up?64:HV.fov;if(camera.fov!==fv||camera.far!==430){camera.fov=fv;camera.far=430;camera.updateProjectionMatrix();}}
+    else{HV.deg=90-Math.acos(CAM_DIR.y)*180/Math.PI;if(camera.fov===HV.fv)resize();if(camera.far!==430){camera.far=430;camera.updateProjectionMatrix();}}
     /* light */
     const wet=typeof wxC!=='undefined'?1-.45*(wxC.rain||0):1,k=day*wet;U.uDay.value=k;sun.color.lerp(c1.set(o.sun),.7*k);sun.intensity=lerp(sun.intensity,o.sunI,k);hemi.color.copy(keep.hc).lerp(c1.set(o.sky),k);hemi.groundColor.copy(keep.hg).lerp(c1.set(o.gnd),k);hemi.intensity=lerp(hemi.intensity,o.hemiI,k);
     const ax=player.x-Math.sin(yaw)*(HV.cam?11:0),az=player.z-Math.cos(yaw)*(HV.cam?11:0);sun.target.position.set(Math.round(ax),0,Math.round(az));sun.position.copy(U.uSunD.value).multiplyScalar(35).add(sun.target.position);sun.target.updateMatrixWorld();
