@@ -18033,7 +18033,7 @@ function cards(tex,list,size){const g=new THREE.PlaneGeometry(size,size).transla
   if(LUSH){/* no rocks standing in the water, so Kip can swim the streams and pools (Paul, 15 Dec 2026: 'ลบก้อนหินที่โผล่พ้นน้ำออกจากลำธาร') */
     L=L.filter(([x,z,s])=>{const ns=nearS(x,z);if(ns.p&&ns.p.cls!=='casc'&&ns.d<ns.p.w*.55+.2+s*1.1)return false;return !plunge.some(q=>Math.hypot(x-q.x,z-q.z)<q.r*.98+s*1.1);});}
   if(PTHS.length||NGF)L=L.filter(([x,z,s])=>!noG(x,z,s+1));/* no boulders on a host's paths, bridges and yards */
-  const im=new THREE.InstancedMesh(geo,M(0xa39e93),L.length),d=new THREE.Object3D();L.forEach(([x,z,s,top],i)=>{d.position.set(x,gAt(x,z)+s*.15+(top?s*1.1:0),z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*(1+rnd()*.5),s*.6,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+  const im=new THREE.InstancedMesh(geo,M(0xa39e93),L.length),d=new THREE.Object3D();L.forEach(([x,z,s,top],i)=>{d.position.set(x,gAt(x,z)+s*.15+(top?s*1.1:0),z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*(1+rnd()*.5),s*.6,s);if(goIn(x,z,26))d.scale.setScalar(.0001);/* the ravine has its own boulders */d.updateMatrix();im.setMatrixAt(i,d.matrix);});
   if(LUSH){im.material.flatShading=true;im.material.needsUpdate=true;}im.castShadow=im.receiveShadow=true;rockL.add(im);})();
 
 
@@ -18088,8 +18088,8 @@ if(BLADES){(()=>{const N=512,rnd=(()=>{let a=SEED*7919+13;return()=>{a=(a*166452
       varying vec3 vGP;varying vec3 vGN;uniform sampler2D uRk;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}`)
       .replace('#include <map_fragment>',`vec3 gN=abs(normalize(vGN));float gst=1.-smoothstep(.62,.84,gN.y);float gx=gN.x/(gN.x+gN.z+.001);
-      #include <map_fragment>`);if(!LITE)sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      {float cr=gn(vGP.xz*.45+vGP.y*.3)*.5+gn(vGP.xz*1.7+vGP.y*.9)*.32+gn(vGP.xz*4.1)*.18;float rk=(1.-smoothstep(.30,.50,gN.y+(gn(vGP.xz*2.7+vGP.y)-.5)*.22))*smoothstep(.40,.54,cr);
+      #include <map_fragment>`);sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      if(gN.y<.62){float cr=gn(vGP.xz*.45+vGP.y*.3)*.5+gn(vGP.xz*1.7+vGP.y*.9)*.32+${LITE?'.09':'gn(vGP.xz*4.1)*.18'};float rk=(1.-smoothstep(.30,.50,gN.y+(gn(vGP.xz*2.7+vGP.y)-.5)*.22))*smoothstep(.40,.54,cr);
        if(rk>.01){vec4 r1=mapTexelToLinear(texture2D(uRk,vec2(vGP.x*.125,vGP.y*.08))),r2=mapTexelToLinear(texture2D(uRk,vec2(vGP.z*.125,vGP.y*.08)));diffuseColor.rgb=mix(diffuseColor.rgb,mix(r1,r2,gx).rgb*vec3(.50,.51,.50),rk);}}`);}
     sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
     vec4 sd=texture2D(map,vUv);sd=mapTexelToLinear(sd);${GO?'if(gst>.01){vec4 s1=mapTexelToLinear(texture2D(map,vec2(vGP.x,vGP.y*.8)*.2)),s2=mapTexelToLinear(texture2D(map,vec2(vGP.z,vGP.y*.8)*.2));sd=mix(sd,mix(s1,s2,gx),gst);}':''}
@@ -18098,7 +18098,7 @@ if(BLADES){(()=>{const N=512,rnd=(()=>{let a=SEED*7919+13;return()=>{a=(a*166452
     #else
     float gm=1.;
     #endif
-    diffuseColor*=mix(vec4(1.),sd*vec4(1.45,1.45,1.45,1.),gm);
+    ${GO?'vec3 bl=diffuseColor.rgb*sd.rgb*1.22;bl=mix(vec3(dot(bl,vec3(.35,.5,.15))),bl,.74);diffuseColor.rgb=mix(diffuseColor.rgb,bl,gm);/* noon sun has no tone mapping here: keep the meadow under clipping */':'diffuseColor*=mix(vec4(1.),sd*vec4(1.45,1.45,1.45,1.),gm);'}
     #endif`);};
   groundMat.customProgramCacheKey=()=>GO?'blades1g'+(LITE?'l':''):'blades1';groundMat.needsUpdate=true;})();}
 // 7b. grass tufts: green and thick by the water, olive under the forest, straw-coloured on the dry plain
@@ -18119,12 +18119,12 @@ const tuftL=layer('tufts','กอหญ้า');
   L.forEach(([x,z,s,c],i)=>{d.position.set(x,gAt(x,z)-.04,z);d.rotation.set((Math.random()-.5)*.15,Math.random()*3,(Math.random()-.5)*.15);d.scale.set(s*(1+Math.random()*.4),s,s);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c);});
   im.receiveShadow=true;tuftL.add(im);})();
 // 7b2. lush look (o.lush): the whole ground turns meadow green except steep granite and the stream beds
-const OL=new THREE.Color(0xb2a45e),CL=new THREE.Color(0x7b8a68),CG=new THREE.Color(0x52692f),CALM=new THREE.Color(0x4a6b3c);L2(CALM);L2(OL);L2(CL);L2(CG);
+const OL=new THREE.Color(0xb2a45e),CL=new THREE.Color(0x7b8a68),CG=new THREE.Color(0x52692f),CALM=new THREE.Color(0x4a6b3c),CALM2=new THREE.Color(0x667a45);L2(CALM);L2(CALM2);L2(OL);L2(CL);L2(CG);
 if(LUSH)(()=>{const g=LAY.ground.children[0].geometry,P=g.attributes.position,C=g.attributes.color,c=new THREE.Color(),a=new THREE.Color(),b=new THREE.Color(),gr=new THREE.Color();
   for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k);if(wetAt(x,z).inWater)continue;c.fromBufferAttribute(C,k);const gran=GO&&goIn(x,z,45)?(q=>{const sl=slopeAt(x,z);return Math.max(Math.min(1,Math.max(0,(sl-1.7)*1.2))*.3,Math.min(1,Math.max(0,(sl-1.05)*2))*Math.min(1,Math.max(0,(fbm(x*.22+3,z*.22+gAt(x,z)*.12,3)-.40)*6)));})():Math.min(1,Math.max(0,(slopeAt(x,z)-.7)*2.2));
     const n=fbm(x*.09,z*.09,3),n2=fbm(x*.4+5,z*.4,2);a.set(0x6c9a48);b.set(0x9bbb5c);L2(a);L2(b);gr.copy(a).lerp(b,Math.min(1,Math.max(0,n*1.2-.1)*.9+n2*.2));
     const n3=fbm(x*.05+30,z*.05,2),sm=Math.min(1,Math.max(0,(n3-.52)/.25));gr.lerp(OL,sm*.28);/* olive, straw patches so the meadow is not one green */
-    if(GO){const q=Math.max(0,1-Math.max(0,goD(x,z)-2)/20);if(q>0)gr.lerp(CALM,.74*q*q*(3-2*q));}/* quieter green round the ravine, so the rock and water lead */
+    if(GO){const q=Math.max(0,1-Math.max(0,goD(x,z)-2)/20);gr.lerp(CALM2,.62);if(q>0)gr.lerp(CALM,.70*q*q*(3-2*q));}/* quieter green round the ravine, so the rock and water lead */
     c.lerp(gr,(1-gran)*.8);if(GO&&gran>.31)c.lerp(CG,gran*(.72+.25*n2));else c.lerp(CL,gran*.6);C.setXYZ(k,c.r,c.g,c.b);}C.needsUpdate=true;})();
 // 7b2b. earth paths (o.paths): worn sandy earth painted into the ground colour, darker at the edges, grass showing through at the rim
 if(PTHS.length)(()=>{const g=LAY.ground.children[0].geometry,P=g.attributes.position,C=g.attributes.color,c=new THREE.Color(),e=new THREE.Color(o.pathColor||0xc7ab7c),d2=new THREE.Color(o.pathEdge||0x9c8258),t=new THREE.Color();L2(e);L2(d2);
@@ -18190,7 +18190,7 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
   const lvlAt=Z=>GO.bed(Z)+depthOf(TH*9)*.75*gu;/* water surface, host units */
   /* rock skin (Paul, 22 Dec 2026: 'หน้าผาหินน้ำตกปรับให้สมจริง', his sample picture): one seamless 5 x 8 m tile worked out as a height field: tall jointed columns inside bigger ones
      (distance to the cell edges = the cracks), fibrous upright grain, cross fractures, chips. Colour and normal map both come from that height, so cracks are dark and catch the light. */
-  const TW=LITE?256:512,TH2=LITE?384:768,RK=(()=>{const W=TW,H=TH2,hh=new Float32Array(W*H),tone=new Float32Array(W*H),gz=new Float32Array(W*H),stain=new Float32Array(W*H);
+  const TW=512,TH2=768,RK=(()=>{const W=TW,H=TH2,hh=new Float32Array(W*H),tone=new Float32Array(W*H),gz=new Float32Array(W*H),stain=new Float32Array(W*H);
     const h1=(x,y,k)=>{let n=Math.imul(x*374761393+y*668265263+k*974711,1274126177);n=(n^(n>>>13))>>>0;n=Math.imul(n,1103515245)>>>0;return((n^(n>>>16))>>>0)/4294967296;};
     const tn=(u,v,px,py,k)=>{const x=u*px,y=v*py,i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=(i%px+px)%px,b=(a+1)%px,c=(j%py+py)%py,d=(c+1)%py;return(h1(a,c,k)*(1-f)+h1(b,c,k)*f)*(1-g)+(h1(a,d,k)*(1-f)+h1(b,d,k)*f)*g;};
     /* stretched cells: returns [distance to the edge, id tone] */const O=[0,0];const cell=(u,v,px,py,k)=>{const x=u*px,y=v*py,i=Math.floor(x),j=Math.floor(y);let d1=9,d2=9,id=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const ci=((i+a)%px+px)%px,cj=((j+b)%py+py)%py,cx=i+a+.12+.76*h1(ci,cj,k),cy=j+b+.1+.8*h1(ci,cj,k+1),dx=Math.abs(cx-x),dy=Math.abs(cy-y),d=Math.max(dx,dy*.92)+.12*(dx+dy);if(d<d1){d2=d1;d1=d;id=h1(ci,cj,k+2);}else if(d<d2)d2=d;}O[0]=d2-d1;O[1]=id;return O;};
@@ -18200,9 +18200,9 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
       const s1=e1*e1*(3-2*e1),s2=Math.sqrt(e2),k=j*W+i;hh[k]=s1*.34+s2*.13+id1*.13+id2*.11+gr*.24+chip*.08+big*.05-fr*.05*(chip>.45?1:0);tone[k]=id1*.5+id2*.5;gz[k]=gr;stain[k]=tn(u,v,11,3,40)*.6+tn(u,v,40,7,41)*.4;}
     const cv=document.createElement('canvas'),nv=document.createElement('canvas');cv.width=nv.width=W;cv.height=nv.height=H;const cg=cv.getContext('2d'),ng=nv.getContext('2d'),ci=cg.createImageData(W,H),ni=ng.createImageData(W,H),A=[62,60,70],B=[104,96,96],D=[142,134,130],K=[20,18,25],M=[104,100,98],sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,h=hh[k],xr=hh[j*W+(i+1)%W],xl=hh[j*W+(i+W-1)%W],yu=hh[((j+1)%H)*W+i],yd=hh[((j+H-1)%H)*W+i];
-      const t=tone[k],lit=sm(.35,.95,h),cr=1-sm(.12,.42,h),st=sm(.5,.72,stain[k])*.55,ed=Math.max(0,(h*4-xr-xl-yu-yd))*3.2;for(let q=0;q<3;q++){let x=A[q]+(B[q]-A[q])*(t*.75+lit*.35);x+=(D[q]-x)*Math.max(0,lit-.55)*.7;x+=(M[q]-x)*st;x+=(K[q]-x)*cr*.88;x*=(1+Math.min(.3,ed))*(.8+gz[k]*.4);ci.data[k*4+q]=Math.max(0,Math.min(255,x*1.55));}ci.data[k*4+3]=255;
+      const t=tone[k],lit=sm(.35,.95,h),cr=1-sm(.12,.42,h),st=sm(.5,.72,stain[k])*.55,ed=Math.max(0,(h*4-xr-xl-yu-yd))*3.2;for(let q=0;q<3;q++){let x=A[q]+(B[q]-A[q])*(t*.75+lit*.35);x+=(D[q]-x)*Math.max(0,lit-.55)*.7;x+=(M[q]-x)*st;x+=(K[q]-x)*cr*.88;x*=(1+Math.min(.3,ed))*(.8+gz[k]*.4);if(LITE)x*=Math.max(.45,Math.min(1.6,1+(yu-yd)*3.2+(xl-xr)*2.2));/* Low has no normal map: the light on the relief is painted in */ci.data[k*4+q]=Math.max(0,Math.min(255,x*1.55));}ci.data[k*4+3]=255;
       const sx=(xl-xr)*W/512*5.5,sy=(yd-yu)*H/768*5.5,l=Math.hypot(sx,sy,1);ni.data[k*4]=(sx/l*.5+.5)*255;ni.data[k*4+1]=(sy/l*.5+.5)*255;ni.data[k*4+2]=(1/l*.5+.5)*255;ni.data[k*4+3]=255;}
-    cg.putImageData(ci,0,0);ng.putImageData(ni,0,0);const mk=(c,enc)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=false;t.anisotropy=8;t.encoding=enc;return t;};return{map:mk(cv,ENC),nrm:mk(nv,THREE.LinearEncoding)};})();
+    cg.putImageData(ci,0,0);ng.putImageData(ni,0,0);const mk=(c,enc)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=false;t.anisotropy=8;t.encoding=enc;return t;};return{map:mk(cv,ENC),nrm:LITE?null:mk(nv,THREE.LinearEncoding)};})();
   const SN=q=>Array.isArray(q)?{x:q[0],w:q[1],out:q[2]}:q;/* a strand: {x,w,out,s: metres below the lip where it starts, l: height (0 foot..1 lip) of the ledge it strikes, d: how far that ledge stands out} */
   GROCK.value=RK.map;const rmat=LITE?new THREE.MeshLambertMaterial({vertexColors:true,map:RK.map,side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({vertexColors:true,map:RK.map,normalMap:RK.nrm,normalScale:new THREE.Vector2(.9,.9),specular:0x07090b,shininess:12,side:THREE.DoubleSide});
   /* the cliff's own material: aWet 0..1 darkens the rock and gives it a wet shine that runs slowly down */
@@ -18245,13 +18245,19 @@ if(GO)(()=>{const L=layer('gorge','หุบเขา'),mat=new THREE.MeshLamber
         if(j>NV&&!onLip){const q=(j-NV)/ND2,en=Math.min(1,(1-q)*3.2);f=(f*.8+.2)*en-(1-en)*.12;if(nbr)f=Math.min(f,.3);}
         F[i*(NR+1)+j]=f;}}
     {const F0=F.slice(),w=NR+1;for(let i=2;i<n-2;i++)for(let j=0;j<w;j++){const k=i*w+j;F[k]=F0[k]*.4+(F0[k-w]+F0[k+w])*.2+(F0[k-2*w]+F0[k+2*w])*.1;}}/* no knife-thin pleats between neighbouring joints */
-    for(let i=0;i<n;i++){const {x,z,s,nx,nz,K,fade,nbr,xc,onLip,G,oE,tE,top,foot,bot,hT,near}=RW[i];
-      const wetN=Math.max(0,1-Math.max(0,xc-1.6)/4.6)*(z<lp.z+4?1:0),drip=.04+.3*Math.pow(fbm(s*1.1+li*17,3,3),1.6)*(fbm(s*.35,li*5+8,2)>.42?1.2:.25);let lx=0,ly=0,lz=0,arc=0;
-      for(let j=0;j<=NR;j++){const k=i*(NR+1)+j,f=F[k];let y,px,pz,oo=0;
+    /* where the wall bends inwards the columns of points crowd together and used to close up into upright grooves: slide them along the face (never in or out) until they are evenly spaced */
+    const PW=NR+1,PX=new Float32Array(n*PW),PY=new Float32Array(n*PW),PZ=new Float32Array(n*PW),PO=new Float32Array(n*PW),US=new Float32Array(n);
+    for(let i=0;i<n;i++){const {x,z,nx,nz,fade,nbr,onLip,G,oE,top,bot}=RW[i];for(let j=0;j<=NR;j++){const k=i*PW+j,f=F[k];let y,px,pz,oo=0;
         if(j<=NV){y=bot+(top-bot)*j/NV;px=x+nx*f;pz=z+nz*f;}else if(onLip){y=top-.3;px=x-nx*(j-NV)*.15;pz=z-nz*(j-NV)*.15;}
         else{const q=(j-NV)/ND2,o=.2+(oE-.2)*q,en=Math.min(1,(1-q)*3.2);oo=o;y=G(o)+(nbr?-.1:(.1+f*.22)*en-(1-en)*.16);px=x+nx*(f-o);pz=z+nz*(f-o);}
-        if(fade<.5)y-=(.5-fade)*1.6;/* the ends sink into the ground */const v=Math.max(0,Math.min(1,(y-foot)/hT));
-        if(j)arc+=Math.hypot(px-lx,y-ly,pz-lz);lx=px;ly=y;lz=pz;pos.push(px/gu,y/gu,pz/gu);uv.push(s/5+li*.37,(y-f*.55+oo*.8)/8);/* by height, so the joints run on from block to block */
+        if(fade<.5)y-=(.5-fade)*1.6;/* the ends sink into the ground */PX[k]=px;PY[k]=y;PZ[k]=pz;PO[k]=oo;}}
+    {const W2=LITE?3:5;for(let r=0;r<(LITE?14:26);r++)for(let i=2;i<n-2;i++){if(RW[i].onLip)continue;for(let j=0;j<=NV;j++){const k=i*PW+j,a=k-PW,b=k+PW,A=(i-Math.min(i,W2))*PW+j,B=Math.min(n-1,i+W2)*PW+j;let tx=PX[B]-PX[A],tz=PZ[B]-PZ[A];const l=Math.hypot(tx,tz);if(l<1e-4)continue;tx/=l;tz/=l;
+      const q=(((PX[a]+PX[b])*.5-PX[k])*tx+((PZ[a]+PZ[b])*.5-PZ[k])*tz)*.8;PX[k]+=tx*q;PZ[k]+=tz*q;}}
+      for(let i=1;i<n;i++){const d=[];for(let j=2;j<NV;j+=3){const k=i*PW+j;d.push(Math.hypot(PX[k]-PX[k-PW],PZ[k]-PZ[k-PW]));}d.sort((a,b)=>a-b);US[i]=US[i-1]+Math.max(DS*.35,Math.min(DS*6,d[d.length>>1]));}}
+    for(let i=0;i<n;i++){const {x,z,s,nx,nz,K,fade,nbr,xc,onLip,G,oE,tE,top,foot,bot,hT,near}=RW[i];
+      const wetN=Math.max(0,1-Math.max(0,xc-1.6)/4.6)*(z<lp.z+4?1:0),drip=.04+.3*Math.pow(fbm(s*1.1+li*17,3,3),1.6)*(fbm(s*.35,li*5+8,2)>.42?1.2:.25);
+      for(let j=0;j<=NR;j++){const k=i*(NR+1)+j,f=F[k],y=PY[k],px=PX[k],pz=PZ[k],oo=PO[k],v=Math.max(0,Math.min(1,(y-foot)/hT));
+        pos.push(px/gu,y/gu,pz/gu);uv.push(US[i]/5+li*.37,(y-f*.85+oo*.8)/8);/* by height, so the joints run on from block to block */
         /* open or shut in: how far this spot stands out from the wall round it */let mn=0,q=0;for(const [a,b] of [[-3,0],[3,0],[-6,0],[6,0],[0,2],[0,4],[-3,2],[3,2],[0,-2]]){const I=i+a,J=j+b;if(I<0||I>=n||J<0||J>NR)continue;mn+=F[I*(NR+1)+J];q++;}const op=f-mn/q,ao=Math.max(.3,Math.min(1.2,.95+op*1.1));
         const up=j<NV?F[k+1]:f,dn=j>0&&j<NV?F[k-1]:f,ledge=Math.max(0,Math.min(1,Math.max(f-up,dn-f)*2.6-.4));/* a shelf: the rock above stands further back */
         const n1=fbm(s*.4+li*9,y*.3+9,3),n2=fbm(s*2.3,y*2.6,2);c.copy(grey).lerp(warm,sst(.42,.68,n1)*.3).multiplyScalar(1+ledge*.25).multiplyScalar(K.t*(.8+.4*fbm(s*.9+3,y*.8,2))*ao);
