@@ -6,7 +6,7 @@ var FIXCAM_LIVE=!/[?&#]nofixcam\b/.test(location.search+location.hash);
 (()=>{const Q=location.search+location.hash;try{if(/[?&#]nofixcam\b/.test(Q))localStorage.removeItem('qc-fixcam');else if(/[?&#]fixcam\b/.test(Q))localStorage.setItem('qc-fixcam','1');}catch(e){}
   let on=FIXCAM_LIVE;try{on=on||localStorage.getItem('qc-fixcam')==='1';}catch(e){}if(!on)return;
   const STEP=Math.PI/4,LIM=STEP+1e-3,FC={on:true,STEP};window.__FIXCAM=FC;
-  const free=()=>{try{if(typeof isGM==='function'&&isGM())return true;}catch(e){}try{if(zoneOf(player.x)==='qshed')return true;}catch(e){}return false;};
+  const free=()=>{try{if(window.__HERO&&window.__HERO.act)return true;}catch(e){}/* hero view Look Lab turns freely */try{if(typeof isGM==='function'&&isGM())return true;}catch(e){}try{if(zoneOf(player.x)==='qshed')return true;}catch(e){}return false;};
   const clamp=v=>Math.max(-LIM,Math.min(LIM,v));
   FC.free=free;
   const _rc=rotateCam;rotateCam=function(d){if(free())return _rc.apply(this,arguments);const n=Math.round(yawT/STEP)+((typeof MIR!=='undefined'&&MIR)?-d:d);yawT=clamp(n*STEP);};

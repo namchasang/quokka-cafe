@@ -285,6 +285,7 @@
 188-world-registry.js
 188-timber-flag.js
 188-fern-flag.js
+188-heroview-flag.js
 188-edges-look-lab.js
 188-outpost-quest.js
 188-outpost-quests2.js
@@ -350,4 +351,5 @@
 188-smallpills-look-lab.js
 188-ambience-look-lab.js
 188-talk-dismount.js
+188-heroview-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
