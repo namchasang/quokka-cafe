@@ -924,6 +924,8 @@ function toggleHunt(){
  world.toast(autoHunt?'Auto Attack ON':'Auto Attack OFF',1.4);
 }
 globalThis.__autoAtkOff=()=>{try{if(autoHunt)toggleHunt()}catch(e){}};/* Take me there turns Auto Attack off (Paul, 21 Dec 2026) */
+/* who the fight is with, for the low camera of ?heroview (part 188-heroview-look-lab) */
+globalThis.__FIGHT=()=>{if(ended)return null;const e=focus&&focus.hp>0?focus:foes.filter(f=>f.hp>0&&f.engaged).sort((a,b)=>a.p.distanceToSquared(p)-b.p.distanceToSquared(p))[0];return e?e.p:null};signal.addEventListener('abort',()=>{globalThis.__FIGHT=null});
 let paintAttackRef=null;// paintAttack lives in the HUD scope below; Auto Attack / Esc used to call it from here and threw ReferenceError
 const residents=new Map();
 // Fixed monster levels (Paul, 19 Dec 2026): HP/damage depend on the monster's own level, never on Kip's.

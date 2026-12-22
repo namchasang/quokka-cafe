@@ -352,4 +352,5 @@
 188-ambience-look-lab.js
 188-talk-dismount.js
 188-heroview-look-lab.js
+188-heromeadow-look-lab.js
 189-photo-mode-shot-x-z-hour-weather-zoom.js
