@@ -457,14 +457,37 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
   const FS={S:.625,seed:3,scarp:-40,cleft:24,th:330,pl:.8,pb:11,E:null,
     pads:[[-5,9.5,14.5,5],[0,-1,9.6,5,0,6],[-45,8.2,4],[45,8.2,4],[0,45,4],[1,-21.5,4,0]],/* world units: x, z, r, rise, same level as pad n; then the blend width in engine units */
     north:[[8,10.4],[10.6,3],[10.4,-7],[5.6,-12.6],[3.2,-17.6]],west:[[3.2,-17.6],[6,-19.6],[9.2,-20.6]]/* round the pub to Kip's Home, then on to the east falls pool */};FERN.stream=FSTREAM;FERN.FS=FS;
-  const POOL=FSTREAM?{x:14.4,z:-20.5,rx:2.2,rz:2.2}:{x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
+  /* The ravine of the key art (Paul, 22 Dec 2026: 'เอาภาพนี้ทำ fern falls', his Quokka Adventure cover: a high timber bridge over a valley, big falls in two tiers, the river stepping
+     down): Look Lab ?ferngorge (remembered qc-ferngorge, ?noferngorge clears), FERNGORGE_LIVE=false, FERN.gorge, FERN.FG. On the road to Mill Lake: upper falls off the plateau (z -16),
+     a stream along a shelf, lower falls (z 6) into a deep ravine under the bridge (z 9), rapids on to the south edge. Streams engine option `gorge`, Timber Kit `viaduct`. */
+  var FERNGORGE_LIVE=false;const FGORGE=(()=>{const q=location.search+location.hash;try{if(/[?&#]noferngorge\b/.test(q))localStorage.removeItem('qc-ferngorge');else if(/[?&#]ferngorge\b/.test(q))localStorage.setItem('qc-ferngorge','1');}catch(e){}
+    let on=FERNGORGE_LIVE;try{on=on||localStorage.getItem('qc-ferngorge')==='1';}catch(e){}return on&&FSTREAM&&!/[?&#]noferngorge\b/.test(q);})();
+  /*FG*/const FG=(()=>{const mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);},key=(K,z)=>{if(z<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(z<=K[i][0])return mix(K[i-1][1],K[i][1],sm((z-K[i-1][0])/(K[i][0]-K[i-1][0])));return K[K.length-1][1];};
+    const L1=-16,L2=6,bow=(a,b,t)=>a+(b-a)*Math.sqrt(1-(1-Math.min(1,t))**2);
+    const cx=z=>26+(z<L1?1.6*Math.sin((z-L1)*.13):z<L2?.9*Math.sin((z-L1)*Math.PI*2/(L2-L1)):1.8*Math.sin((z-L2)*.13)+Math.max(0,z-24)*.1);
+    const bed=z=>z<L1?14.4-(z+50)*.012:z<L2?key([[L1,3.6],[-5.4,3.4],[-3.8,2.6],[L2,2.2]],z):key([[L2,-6.6],[19,-6.9],[20.6,-7.9],[30,-8.1],[31.6,-9],[50,-9.3]],z);
+    const hw=z=>z<L1?1.9:z<L2?(z<L1+4?bow(1.9,12.5,(z-L1)/5.5):key([[-10.5,12.5],[-8.4,11.6],[-3,2.6],[L2,2.1]],z)):(z<L2+4?bow(2.1,7,(z-L2)/4):key([[10,7],[14.5,6.6],[22,4],[50,3.6]],z));
+    const k=z=>z<L1?.9:z<L2?key([[L1,9],[-10,9],[-7.6,1],[1,.8],[L2,.8]],z):key([[L2,9],[17,9],[23,2.2],[34,1.35],[50,1.2]],z);
+    const ww=z=>z<L1?1.7:z<L2?key([[L1,5.2],[-11,5],[-5,1.7],[L2,1.9]],z):key([[L2,5.6],[13,5.6],[21,2.7],[50,2.5]],z);
+    return {cx,hw,bed,k,ww,lobe:[27,-31,22.5,23,16.4],
+      lips:[{z:L1,end:-8.8,pr:3,strands:[[-1.15,1.0,.5],[.05,1.05,.35],[1.2,.85,.55]]},{z:L2,end:19.5,pr:3.2,strands:[[-1.05,1.15,.5],[.35,1.1,.35],[1.45,.75,.6]]}],
+      bridge:{x1:17.6,z1:9.05,x2:36.2,z2:8.7,towers:[.24,.7]}};})();/*FG-END*/FERN.gorge=FGORGE;FERN.FG=FG;
+  if(FGORGE){FS.cleft=41;FS.west=[[10.4,-7],[14,-7],[18.6,-8.4]];FS.pads.splice(3,1,[45,8.2,4]);}
+  const POOL=FGORGE?{x:FG.cx(-13),z:-13.4,rx:5,rz:4}:FSTREAM?{x:14.4,z:-20.5,rx:2.2,rz:2.2}:{x:16,z:-24.6,rx:7.6,rz:5.6},FALL={x:16,w:5.2},OUT=[[21.5,-22],[30,-17.5],[40,-14],[54,-13]];
   const HOME=FSTREAM?[1,-21.5]:[2,-21.5];/* Kip's Home (Paul, 19 Dec 2026): a shed in the north forest by the pond, west of the pool */
-  const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=FSTREAM?[8.6,-18.8]:[8,-14];
+  const PUB={x:0,z:-2,w:15,d:9},DOOR=[0,5.4],BOARD=[-5.4,6.6],ARR=[0,18],LOOK=FGORGE?[17.6,-8]:FSTREAM?[8.6,-18.8]:[8,-14];
   const PM=[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[24,9],[48,8]],PD=[[0,10],[0,5.6]],PP=FERN2?[[8,10.4],[9.2,0],[9.4,-10],[9.8,-17]]:[[8,10.4],[10,0],[11,-10],[11.5,-17]],PR=[[-24,9],[-29,-8],[-30,-24],[-30,-48]],PA=[[0,10],[0,46]];/* Paul, 20 Dec 2026: the arrival path runs on south to the Leighton Beach gate */
-  const PATHS=FSTREAM?[PM,PD,PA,FS.north,FS.west]:[PM,PD,PP,PR,PA];
+  const PATHS=FGORGE?[[[-48,8],[-24,9],[-8,10.4],[0,10],[8,10.4],[17.9,9.1]],PD,PA,FS.north,FS.west,[[35.9,8.7],[40,8.4],[48,8]]]:FSTREAM?[PM,PD,PA,FS.north,FS.west]:[PM,PD,PP,PR,PA];
   /* stream mode: where nothing of the engine's grows (world units; m = the engine's margin, already in world units here) */
   FS.keep=(x,z,m)=>(Math.abs(x-PUB.x)<PUB.w/2+2+m&&z>PUB.z-PUB.d/2-1.6-m&&z<8+m)||(x>-20.5-m&&x<-8.5+m&&z>3.6-m&&z<15.4+m)||Math.hypot(x-ARR[0],z-ARR[1])<3.2+m||Math.hypot(x-HOME[0],z-HOME[1]-1)<4+m||
     Math.hypot(x+45,z-8.2)<3+m||Math.hypot(x-45,z-8.2)<3+m||Math.hypot(x,z-45)<3+m||Math.hypot(x-LOOK[0],z-LOOK[1])<1.6+m||(m>1.5&&x>-8.5-m*.4&&x<11+m*.4&&z>6&&z<15.5+m*.4)/* no trees on the front lawn */||(m>1.5&&Math.abs(x-HOME[0])<6.5&&z>HOME[1]-3&&z<HOME[1]+10)/* nor in front of Kip's Home */;
+  /* the forest round the ravine: marri and pepper crowns among the firs, fan palms and tree-high ferns down the wet west side, as in the key art */
+  /*FGO*/const gorgeOpts=()=>{const S=FS.S,pl=[],r=rnd(4411),off=(x,z)=>Math.abs(x-FG.cx(z))-FG.hw(z),bad=(x,z,m)=>(off(x,z)<m&&!(z<-5&&off(x,z)<-2&&Math.abs(x-FG.cx(z))>FG.ww(z)+2.4&&z>-11.5))||FS.keep(x,z,1.6)||PATHS.some(P=>segD(x,z,P)<2.2)||(z>4&&z<13&&(Math.abs(x-17.6)<3.4||Math.abs(x-36.2)<3.4))||pl.some(p=>Math.hypot(p[1]-x,p[2]-z)<p[4]+m*.2);
+      const put=(k,x,z,s,sp)=>pl.push([k,x,z,s,sp]),q=gq(),N=[46,84,110][q];
+      /* high crowns on the plateau either side of the upper falls */for(let i=0,n=0;i<400&&n<N*.4;i++){const x=6+r()*40,z=-46+r()*32;if(bad(x,z,1.7)||z>-17.5+Math.abs(x-26)*.1)continue;put(['gumnut','gum','pep','gumnut'][r()*4|0],x,z,.42+r()*.2,2.6);n++;}
+      /* down both rims of the shelf and the ravine; none right in front of the falls or the bridge */for(let i=0,n=0;i<900&&n<N*.6;i++){const z=-13+r()*60,sd=r()<.5?-1:1,o=1.6+r()*8.5,x=FG.cx(z)+sd*(FG.hw(z)+o+(z>20?(FG.k(z)<2?3:1):0));if(Math.abs(x)>47.5||bad(x,z,1.5)||(z>9&&z<27&&o<4.6))continue;
+        const low=z>20;put(low&&r()<.4?'fanpalm':['pep','gumnut','teatree','gum','fir'][r()*5|0],x,z,low?.34+r()*.14:.36+r()*.2,2.3);n++;}
+      return {gorge:Object.assign({u:S},FG),plants:pl.map(([k,x,z,s])=>[k,x/S,z/S,s/S]),treeKind:(x,z,rr)=>{const X=x*S,Z=z*S,d=off(X,Z);if(d<14&&rr()<.62)return [['pep','gum','gumnut'][rr()*3|0],(.34+rr()*.2)/S];return null;}};};/*FGO-END*/
   const poolQ=(lx,lz)=>{const a=Math.atan2(lz-POOL.z,lx-POOL.x),w=1+.1*Math.sin(a*3);return Math.hypot((lx-POOL.x)/POOL.rx,(lz-POOL.z)/POOL.rz)/w;};
   const hAt=(lx,lz)=>{let h=2.15+.28*Math.sin(lx*.11)*Math.cos(lz*.09)+Math.max(0,(-lz-10))*.012;const c=zc(lx);
     const inR=lx>RAMP[0]&&lx<RAMP[1];
@@ -498,8 +521,8 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
     keepOut:(x,z)=>offPlace(x,z),
     build:(R,C)=>{const r=rnd(901),q=gq();
       if(FSTREAM)try{const S=FS.S,W=a=>a/S,E=FS.E=STREAMS_ENGINE.create({gammaOut:true,lite:q===0,lush:true,blades:FGRASS2,seed:FS.seed,scarp:FS.scarp,cleft:FS.cleft,th:FS.th,pathLift:FS.pl,padBlend:FS.pb,
-          pads:FS.pads.map(([x,z,rr,l,sm,bl])=>[W(x),W(z),W(rr),l,sm,bl]),paths:PATHS.map((pts,i)=>({pts:pts.map(([x,z])=>[W(x),W(z)]),w:W(i===0?2:1.5)})),
-          noGrow:(x,z,m)=>FS.keep(x*S,z*S,m*S),treeEngine:window.TreeEngine?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});
+          pads:FS.pads.map(([x,z,rr,l,sm,bl])=>[W(x),W(z),W(rr),l,sm,bl]),paths:PATHS.map((pts,i)=>({pts:pts.map(([x,z])=>[W(x),W(z)]),w:W(i===0||(FGORGE&&i===5)?2:1.5)})),
+          ...(FGORGE?gorgeOpts():{}),noGrow:(x,z,m)=>FS.keep(x*S,z*S,m*S),treeEngine:window.TreeEngine?window.TreeEngine.create({gammaOut:true,firBare:.42,firThin:.45}):null});
         E.root.scale.setScalar(S);E.root.traverse(o=>{o.__pxSkip=1;o.__islKeep=1;});R.add(E.root);
         C.I={heightAt:(lx,lz)=>S*E.gAt(Math.max(-79.5,Math.min(79.5,lx/S)),Math.max(-79.5,Math.min(79.5,lz/S))),update(){}};
         const TB=new Map();E.trees.forEach(t=>{const kk=Math.floor(t[0]/6)+','+Math.floor(t[2]/6);(TB.get(kk)||TB.set(kk,[]).get(kk)).push(t);});
@@ -646,6 +669,7 @@ var FERNSTREAM_LIVE=true;const FSTREAM=(()=>{const q=location.search+location.ha
         /* a timber footbridge wherever a path meets a stream (walk height through the kit's walks) */
         FS.bridges=[];FS.cross.forEach(([pi,x1,z1,x2,z2])=>{const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,e=1.5,ax=x1-ux*e,az=z1-uz*e,bx2=x2+ux*e,bz2=z2+uz*e,L=l+e*2;
           if(L>16)return;const y=Math.max(C.gH(ax,az),C.gH(bx2,bz2))-.06;K.arch({x1:ax,z1:az,x2:bx2,z2:bz2,y,h:.3+L*.035,w:pi===0?2.2:1.8});FS.bridges.push([ax,az,bx2,bz2,y]);});
+        if(FGORGE)try{const B=FG.bridge;K.viaduct(Object.assign({y1:C.gH(B.x1,B.z1)+.1,y2:C.gH(B.x2,B.z2)+.1,w:2.7},B));}catch(e){console.error('fern bridge',e);}
         kitDone(R,C);const K0=C.K,h0=K0.h;K0.h=(x,z)=>{const wy=K.walkAt(x-C.CX,z);return wy!=null?wy:h0(x,z);};
       }else{
       [[-20,10.6],[-10,11.8],[6,11.8],[18,10.8],[10.8,-4],[-28,-4],[-30,-20],[-4.1,5.1],[4.1,5.1]].forEach(([x,z])=>K.lantern(x,z));

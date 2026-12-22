@@ -319,6 +319,25 @@ function trestle(op){const x=op.x,z1=op.z1,z2=op.z2,y=op.y,w=op.w||3.2,L=Math.ab
   for(let k=0;k<=Math.round(L/8);k++){const zz=Math.min(z1,z2)+k*L/Math.round(L/8);if(k%2===0)lantern(x-w/2+.1,zz,y,false,true);else lantern(x+w/2-.1,zz,y,false,true);}
   walks.push((X,Z)=>Math.abs(X-x)<w/2-.15&&Z>Math.min(z1,z2)-.2&&Z<Math.max(z1,z2)+.2?y:null);
   solids.push([x-w/2-.4,Math.min(z1,z2),x-w/2+.12,Math.max(z1,z2)],[x+w/2-.12,Math.min(z1,z2),x+w/2+.4,Math.max(z1,z2)]);}
+/* a high viaduct from (x1,z1,y1) to (x2,z2,y2) over a ravine: plank deck on cross ties and two girders, tall braced towers standing on the
+   ground below (op.towers = where along the deck, 0..1), curved struts from the towers up to the girders, rails, lanterns (Fern Falls, Paul 22 Dec 2026) */
+function viaduct(op){const {x1,z1,x2,z2,y1,y2}=op,w=op.w||2.4,dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux,rot=Math.atan2(ux,uz),xc=(x1+x2)/2,zc=(z1+z2)/2;frame(xc,0,zc,rot);
+  const P=bt('props','planks'),W=bt('props','wood'),S=bt('walls','stone'),t=TINT(op.col||'#96694c',.06),dk=TINT('#b98a5e',.06),X=V(1,0,0),Y=a=>y1+(y2-y1)*(a+L/2)/L,loc=(lx,lz)=>[xc+ux*lz+px*-lx,zc+uz*lz+pz*-lx];
+  const n=Math.round(L/.42);for(let k=0;k<n;k++){const a=-L/2+(k+.5)*L/n;box(P,0,Y(a)-.09,a,w,.09,L/n*.93,TINT('#d2a878',.1),1.3);}
+  for(let k=0;k<=Math.round(L/.9);k++){const a=-L/2+k*L/Math.round(L/.9);box(W,0,Y(a)-.24,a,w+.55,.15,.2,t,1);}
+  [-1,1].forEach(s=>{const xx=s*(w/2-.25);bar(W,V(xx,Y(-L/2)-.46,-L/2),V(xx,Y(L/2)-.46,L/2),.24,.44,X,t,1);});
+  const TT=(op.towers||[.27,.73]).map(q=>-L/2+q*L);
+  TT.forEach(a=>{const [gx,gz]=loc(0,a),g=Math.min(HA(gx,gz),HA(gx+.9,gz+.9),HA(gx-.9,gz-.9),HA(gx+.9,gz-.9),HA(gx-.9,gz+.9)),top=Y(a)-.68,H0=top-g,sp=q=>[.62+.62*(1-q),w/2-.2+.5*(1-q)];/* half length, half width at height q 0..1 */
+    const nL=Math.max(2,Math.round(H0/2.1)),y=q=>g-.3+(H0+.3)*q;box(S,0,g-1.2,a,(w/2+.75)*2,1.75,2.9,TINT('#b7a48a',.05),1.3);
+    for(let k=0;k<nL;k++){const q0=k/nL,q1=(k+1)/nL,[l0,w0]=sp(q0),[l1,w1]=sp(q1);[-1,1].forEach(s=>[-1,1].forEach(e=>bar(W,V(s*w0,y(q0),a+e*l0),V(s*w1,y(q1),a+e*l1),.2,.2,X,t,1)));
+      [-1,1].forEach(s=>{bar(W,V(s*w1,y(q1),a-l1),V(s*w1,y(q1),a+l1),.13,.15,X,t,1);bar(W,V(s*w0,y(q0),a-l0),V(s*w1,y(q1),a+l1),.09,.09,X,t,1);bar(W,V(s*w0,y(q0),a+l0),V(s*w1,y(q1),a-l1),.09,.09,X,t,1);});
+      [-1,1].forEach(e=>{const zz=a+e*l1;bar(W,V(-w1,y(q1),zz),V(w1,y(q1),zz),.13,.15,V(0,0,1),t,1);if(Q>0){bar(W,V(-w0,y(q0),a+e*l0),V(w1,y(q1),zz),.09,.09,V(0,0,1),t,1);bar(W,V(w0,y(q0),a+e*l0),V(-w1,y(q1),zz),.09,.09,V(0,0,1),t,1);}});}
+    /* curved struts to the girders */[-1,1].forEach(e=>[-1,1].forEach(s=>{const R=op.arch||2.7,m=Q>0?6:4;let pr=null;for(let k=0;k<=m;k++){const f=k/m*Math.PI/2,za=a+e*(.62+R*(1-Math.cos(f))),yy=Y(a)-.68-R*(1-Math.sin(f)),p=V(s*(w/2-.22),Math.min(yy,Y(za)-.66),za);if(pr)bar(W,pr,p,.15,.17,X,t,1);pr=p;if(k===2||k===4)bar(W,p,V(p.x,Y(za)-.6,za),.08,.08,X,t,1);}}));});
+  /* rails */const np=Math.round(L/1.5);[-1,1].forEach(s=>{const xx=s*(w/2-.03);for(let k=0;k<=np;k++){const a=-L/2+k*L/np;box(W,xx,Y(a)-.2,a,.12,1.12,.12,t,1);}
+    [.86,.45].forEach((h,i)=>{bar(W,V(xx,Y(-L/2)+h,-L/2),V(xx,Y(L/2)+h,L/2),i?.07:.12,i?.07:.09,X,i?t:dk,1);});});
+  [[-L/2+.1,-1],[-L/2+.1,1],[L/2-.1,-1],[L/2-.1,1]].forEach(([a,s])=>{const [lx,lz]=loc(s*(w/2+.12),a);lantern(lx,lz,Y(a),false,true);});
+  walks.push((A,B)=>{const lx=A-xc,lz=B-zc,a=lx*ux+lz*uz,b=lx*px+lz*pz;return Math.abs(b)>w/2-.2||Math.abs(a)>L/2+.25?null:Y(Math.max(-L/2,Math.min(L/2,a)));});
+  for(let k=0;k<=Math.ceil(L/.5);k++){const a=-L/2+k*L/Math.ceil(L/.5);[-1,1].forEach(s=>{const A=xc+ux*a+px*s*(w/2+.06),B=zc+uz*a+pz*s*(w/2+.06);solids.push([A-.14,B-.14,A+.14,B+.14]);});}}
 /* an arched footbridge from (x1,z1) to (x2,z2): deck rises h in the middle */
 function arch(op){const {x1,z1,x2,z2}=op,y0=op.y||0,h=op.h||.9,w=op.w||1.8,dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux,rot=Math.atan2(ux,uz);
   const xc=(x1+x2)/2,zc=(z1+z2)/2;frame(xc,y0,zc,rot);const P=bt('props','planks'),W=bt('props','wood'),t=TINT('#7a5434',.06),n=Q>0?12:7,Y=s=>h*Math.sin(Math.PI*s);
@@ -419,7 +438,7 @@ function finish(){for(const k in BT){const [layer,m]=k.split('|');const B=BT[k];
 let T=0;function tick(dt,op){op=op||{};T+=dt;const dk=Math.max(0,Math.min(1,op.dark||0));MAT.win.emissiveIntensity=dk*1.25;MAT.glow.color.setRGB(.55+dk*.5,.42+dk*.4,.28+dk*.2);MAT.pool.opacity=dk*.55;
   for(const s of spin){s.o.rotation[s.ax]+=s.v*dt;}if(LAYERS.smoke)tickSmoke(dt,op.wind==null?.4:op.wind,T);if(SM)SM.m.material.uniforms.uCol.value.setRGB(.95-dk*.55,.95-dk*.55,.97-dk*.5);}
 function setLayer(n,on){LAYERS[n]=!!on;(MESH[n]||[]).forEach(m=>m.visible=!!on);if(n==='smoke'&&SM)SM.m.visible=!!on;if(n==='props'){spin.forEach(s=>s.o.visible=!!on);signs.forEach(s=>s.visible=!!on);}}
-return{root,gateSign,lane,arched,house,cabin,hall,mill,trestle,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
+return{root,gateSign,lane,arched,house,cabin,hall,mill,trestle,viaduct,arch,wall,steps,logs,lantern,fence,well,stall,bench,barrel,crate,cart,boat,raft,sign,signpost,finish,tick,setLayer,layers:Object.keys(LAYERS),
   solids,walks,smokes,lamps,named,walkAt:(x,z)=>{let b=null;for(const f of walks){const y=f(x,z);if(y!=null&&(b==null||y>b))b=y;}return b;},
   blocked:(x,z)=>solids.some(s=>x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]),mats:MAT};}
 window.TIMBERKIT={create};})();
