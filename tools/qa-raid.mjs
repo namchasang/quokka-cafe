@@ -4,8 +4,12 @@
 // practice mode stops after phase 2 with no reward.
 import fs from 'node:fs';
 import { createRaidCore } from '../game-src/brewmaster/raid-core.js';
+import { widen } from '../game-src/brewmaster/raid-wide.js';
+import { tune } from '../game-src/brewmaster/silk-rules.js';
 const raid = process.argv[2] || 'weaver', RUNS = +(process.argv[3] || 40);
-const D = JSON.parse(fs.readFileSync(new URL(`../game-src/brewmaster/data/raid-${raid}.json`, import.meta.url)));
+let D = JSON.parse(fs.readFileSync(new URL(`../game-src/brewmaster/data/raid-${raid}.json`, import.meta.url)));
+// extra words: wide = with the arena-wide skills (Look Lab ?raidwide); Hard / Mythic = that difficulty
+const X = process.argv.slice(4), MODE = X.find(x => /Hard|Mythic/.test(x)); if (MODE) D = tune(D, MODE); if (X.includes('wide')) D = widen(D);
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 function run(dodge, seed, o = {}) {
   const c = createRaidCore(D, { allies: o.allies || ['mudge', 'coral'], practice: !!o.practice, rand: rng(seed), kipBot: { dodge, dpsMul: o.dpsMul || 1 } });

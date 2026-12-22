@@ -4,8 +4,9 @@
 // allies (job-quest Anime models), web patches, cocoons, a raid HUD (boss bar, party frames, phase banner) and the result card.
 // Kip fights with his own Brewmaster skills: his hits land on the boss entity like any monster, and the view hands the HP
 // difference to the engine every frame. Nothing is saved or rewarded here (step 2 adds the server record).
-import { createRaidCore } from './raid-core.js?syl3';
-import {grove} from './sylvara.js';
+import { createRaidCore } from './raid-core.js?w2';
+import {widen,createWideFx,WIDE_TEXT} from './raid-wide.js?w2';/* arena-wide skills + raid camera, Look Lab ?raidwide (part 188-raidcam) */
+import {grove} from './sylvara.js?w6';
 import {tune,specimen,soundscape} from './silk-rules.js';
 const FILES = { silkarena: 'raid-weaver.json' };
 const dataCache = {};
@@ -21,7 +22,7 @@ export function createRaid(ctx) {
   let D = null, core = null, boss = null, adds = new Map(), pool = [], allies = new Map(), markers = new Map(), patchMesh = [], anchorRings = [], cocoons = new Map();
   let countdown = 5, dead = false, lastBossHp = 0, hud = null, resultShown = false, kipLying = false, bannerT = 0, failed = null;
   const audio=soundscape(), mode=cfg.mode||'Normal';
-  let forest, resultTimer, cooldown=0;
+  let forest, resultTimer, cooldown=0, wide=null;
   const G = new T.Group(); G.name = 'raidView'; scene.add(G);
   const W = (x, z) => ({ x: CX + x, z: CZ + z });
   let gyLast = 0; const gy = (x, z) => { let h; try { h = world.K.h(x, z); } catch (e) { h = null; } if (!Number.isFinite(h)) h = gyLast; else gyLast = h; return h; };
@@ -105,7 +106,7 @@ export function createRaid(ctx) {
   async function start() {
     try { D = await loadData(cfg.id || 'silkarena'); } catch (e) { failed = e; console.warn('[raid]', e); banner('Raid data missing', 'Back to the pub and try again', 6); return; }
     if (dead) return;
-    D=tune(D,mode);forest=grove(T,G,CX,gy);
+    D=tune(D,mode);const RC=globalThis.__RAIDCAM,lab=!!(RC&&RC.on);if(lab)D=widen(D);forest=grove(T,G,CX,gy,lab?RC:null);if(lab)wide=createWideFx(T,G,CX,gy,D.arena.r);
     const lob = D.arena.lobby;
     core = createRaidCore(D, { allies: cfg.allies || [], practice: !!cfg.practice, block:ctx.block,kipInv: () => ctx.inv(), kipMit: () => ctx.mit() });
     // the boss waits in the middle; Kip and the team in the lobby
@@ -170,12 +171,13 @@ export function createRaid(ctx) {
     }
     for (const [id, e] of adds) if (!core.st.adds.some(a => a.id === id)) { e.hp = 0; e.root.visible = false; e.el.hidden = true; adds.delete(id); pool.push(e); }
   }
-  function drawMarkers() {
+  function drawMarkers(dt) {
+    if (wide) wide.tick(dt, core.st.markers.filter(m => m.wide));
     const live = new Set(core.st.markers.map(m => m.id));
-    for (const mk of core.st.markers) { let o = markers.get(mk.id); if (!o) { o = markerMesh(mk); markers.set(mk.id, o); } const f = 1 - Math.max(0, mk.t) / mk.tele; o.fill.opacity = .18 + .32 * f; o.grow.forEach(m => m.scale.set(Math.max(.01, f), 1, Math.max(.01, f))); o.edge.opacity = .55 + .45 * Math.abs(Math.sin(performance.now() / 90)); }
+    for (const mk of core.st.markers) { if (mk.wide) continue; let o = markers.get(mk.id); if (!o) { o = markerMesh(mk); markers.set(mk.id, o); } const f = 1 - Math.max(0, mk.t) / mk.tele; o.fill.opacity = .18 + .32 * f; o.grow.forEach(m => m.scale.set(Math.max(.01, f), 1, Math.max(.01, f))); o.edge.opacity = .55 + .45 * Math.abs(Math.sin(performance.now() / 90)); }
     for (const [id, o] of markers) if (!live.has(id)) { dropMesh(o); markers.delete(id); }
     // the boss animates its wind-up while its marker is out
-    if (boss) { const cur = core.boss.cur && core.st.markers.find(m => m.id === core.boss.cur.mk); const KIND = { stab: 'fan', spit: 'web', dash: 'rush', weblines: 'sweep', weblines2: 'sweep', cocoon: 'web', slam: 'web' }; boss.forward = boss.forward || new T.Vector3(); boss.forward.set(Math.sin(core.boss.rot), 0, Math.cos(core.boss.rot)); boss.origin = boss.p; /* the monster VFX reads these during a wind-up */
+    if (boss) { const cur = core.boss.cur && core.st.markers.find(m => m.id === core.boss.cur.mk); const KIND = { stab: 'fan', spit: 'web', dash: 'rush', weblines: 'sweep', weblines2: 'sweep', cocoon: 'web', slam: 'web', cross: 'sweep', petals: 'sweep', nova: 'sweep' }; boss.forward = boss.forward || new T.Vector3(); boss.forward.set(Math.sin(core.boss.rot), 0, Math.cos(core.boss.rot)); boss.origin = boss.p; /* the monster VFX reads these during a wind-up */
       if (cur) { const cx = cur.shape === 'circle' ? cur.x : cur.shape === 'line' ? cur.x + cur.dx * Math.min(cur.len, 8) : core.boss.x, cz = cur.shape === 'circle' ? cur.z : cur.shape === 'line' ? cur.z + cur.dz * Math.min(cur.len, 8) : core.boss.z; boss.center = boss.center || new T.Vector3(); boss.center.set(CX + cx, gy(CX + cx, CZ + cz), CZ + cz); }
       if (cur) { boss.kind = KIND[cur.key] || 'fan'; boss.duration = cur.tele; boss.wind = Math.max(.001, cur.t); } else { boss.wind = 0; } boss.rmove = core.boss.moving; }
   }
@@ -203,6 +205,7 @@ export function createRaid(ctx) {
   function events() {
     for (const e of core.drain()) {
       const who = e.who && NAME[e.who] || '';
+      if(e.type==='impact'&&wide&&WIDE_TEXT[e.key]&&globalThis.__RAIDCAM)globalThis.__RAIDCAM.shake=.35;
       if(e.type==='impact'&&e.key!=='bite'&&cooldown<=0){forest.burst();audio.cue('impact');cooldown=.14}
       if(e.type==='phase'||e.type==='cast')audio.cue(e.type);
       const at = e.who === 'kip' ? p : e.who && allies.get(e.who) && allies.get(e.who).A ? allies.get(e.who).A.root.position : null;
@@ -225,6 +228,7 @@ export function createRaid(ctx) {
       else if (e.type === 'cut') banner('Web anchor cut', 'The sticky floor pulls back', 1.4);
       else if (e.type === 'air') banner('The Queen climbs the web', 'Silk bombs! Keep moving', 1.8);
       else if (e.type === 'summon') ctx.popup(boss.p, 'Spiderlings!', '#ffd2f0');
+      else if (e.type === 'wide') { const w = WIDE_TEXT[e.key], x = Array.isArray(w) ? w : w[e.first]; banner(x[0], x[1], 2.6); }
       else if (e.type === 'cast' && boss) ctx.popup(boss.p, e.label, '#ffe7b0');
     }
   }
@@ -252,7 +256,7 @@ export function createRaid(ctx) {
     globalThis.__RAIDRESULT = r;
   }
   function clear() {
-    clearTimeout(resultTimer);forest?.dispose();forest=null;audio.close();music.textContent='♫ Off';assist.hidden=true;
+    clearTimeout(resultTimer);wide?.dispose();wide=null;forest?.dispose();forest=null;audio.close();music.textContent='♫ Off';assist.hidden=true;
     for (const [, o] of markers) dropMesh(o); markers.clear();
     patchMesh.forEach(m => { G.remove(m); m.geometry.dispose(); m.material.dispose(); }); patchMesh = []; patchN = -1;
     anchorRings.forEach(r => { G.remove(r); r.geometry.dispose(); r.material.dispose(); }); anchorRings = [];

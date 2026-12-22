@@ -5,6 +5,8 @@
 // soft enrage; boss HP x (1 + partyHp per extra member); down = revived by an ally in 5 s (Coral once instantly), 2 downs per player, then
 // out (allies until the next phase; Kip out = the raid is lost); practice stops after phase 2 with no reward.
 
+import { insideWide, wideWaves } from './raid-wide.js?w2';/* arena-wide skills, Look Lab ?raidwide: used only by attacks with `wide` */
+
 export function createRaidCore(D, opt = {}) {
   const rand = opt.rand || Math.random;
   const A = D.attacks, R = D.arena.r, AI = D.boss_ai;
@@ -29,6 +31,7 @@ export function createRaidCore(D, opt = {}) {
 
   // ---------- shapes ----------
   function inside(mk, x, z) {
+    if (mk.wide) return insideWide(mk, x, z);
     if (mk.shape === 'circle') return Math.hypot(x - mk.x, z - mk.z) <= mk.r;
     if (mk.shape === 'cone') { const dx = x - mk.x, dz = z - mk.z, d = Math.hypot(dx, dz); if (d > mk.range) return false; if (d < .6) return true; const c = (dx * mk.dx + dz * mk.dz) / d; return c >= Math.cos(mk.deg * Math.PI / 360); }
     if (mk.shape === 'line') return inLine(mk.x, mk.z, mk.dx, mk.dz, mk.len, mk.w, x, z);
@@ -38,13 +41,16 @@ export function createRaidCore(D, opt = {}) {
   }
   function inLine(ox, oz, dx, dz, len, w, x, z) { const vx = x - ox, vz = z - oz, t = vx * dx + vz * dz; if (t < -.4 || t > len) return false; return Math.abs(vx * dz - vz * dx) <= w / 2; }
   const inArena = (x, z) => Math.hypot(x, z) <= R - .6;
-  const danger = (x, z) => st.markers.some(mk => mk.harm && inside(mk, x, z));
+  const danger = (x, z) => st.markers.some(mk => mk.harm && !mk.hold && inside(mk, x, z));
+  const wideOn = () => st.markers.some(mk => mk.wide);
+  const near = (x, z) => danger(x, z) || danger(x + .6, z) || danger(x - .6, z) || danger(x, z + .6) || danger(x, z - .6);
   // nearest safe spot (outside every live marker, inside the arena)
   function safeSpot(m) {
     let best = null, bd = 1e9;
-    for (let ring = 1.2; ring <= 9; ring += 1.2) for (let k = 0; k < 16; k++) {
+    const W = wideOn(), far = W ? 17 : 9;
+    for (let ring = 1.2; ring <= far; ring += 1.2) for (let k = 0; k < 16; k++) {
       const a = k / 16 * 6.2832 + ring, x = m.x + Math.cos(a) * ring, z = m.z + Math.sin(a) * ring;
-      if (!inArena(x, z) || danger(x, z)) continue;
+      if (!inArena(x, z) || (W ? near(x, z) : danger(x, z))) continue;
       const d = ring + (boss.air ? 0 : Math.max(0, 2.5 - Math.hypot(x - boss.x, z - boss.z)) * 2);
       if (d < bd) { bd = d; best = { x, z }; }
     }
@@ -62,6 +68,11 @@ export function createRaidCore(D, opt = {}) {
   function addMarker(key, a, o) {
     const mk = { id: st.nid++, key, label: a.label, shape: a.shape, harm: true, tele: a.tele / spd(), t: a.tele / spd(), dmg: a.dmg * enr() * (ph().dmg || 1), ...o };
     st.markers.push(mk);
+    if (!mk.hold) react(mk);
+    ev('marker', { id: mk.id, key, shape: mk.shape });
+    return mk;
+  }
+  function react(mk) {
     // each member reacts once: dodge roll for allies (and the sim's Kip bot)
     for (const m of M) {
       if (!alive(m) || m.cocoon > 0) continue;
@@ -70,11 +81,16 @@ export function createRaidCore(D, opt = {}) {
       if (rand() < m.dodge) { const s = safeSpot(m); if (s) m.evade = { x: s.x, z: s.z, until: mk.t + .1, mk: mk.id }; }
       else m.stay = Math.max(m.stay || 0, mk.t + .05); // a missed dodge: stands still until the hit
     }
-    ev('marker', { id: mk.id, key, shape: mk.shape });
-    return mk;
+  }
+  // arena-wide skill: the boss walks to the middle, then a chain of marks; the next one wakes up when the one before it goes off
+  function castWide(key) {
+    const a = A[key], f = Math.min(1.35, spd()), W = wideWaves(a, R, rand); if (a.burn) { st.patches.length = 0; st.patchT = D.patches.every; } let t = 0, first = null, prev = null;
+    W.forEach((w, i) => { t += (i ? a.gap : a.tele) / f; const mk = addMarker(key, a, { ...w, x: 0, z: 0, wide: 1, wave: i, waves: W.length, t, tele: t, hold: i > 0 }); if (prev) prev.next = mk.id; else first = mk; prev = mk; });
+    boss.cur = { key, mk: first.id }; boss.busy = t + AI.recover; ev('cast', { key, label: a.label }); ev('wide', { key, first: W[0].zones && W[0].zones[0][0] === 0 ? 'in' : 'out' });
   }
   function bossAttack(key) {
     const a = A[key]; boss.cds[key] = st.t + (a.cd || 6) / spd();
+    if (a.wide) { boss.goC = key; boss.busy = 9; boss.cur = null; return; }
     if (a.summon) { summon(a.summon); boss.busy = 1.2; ev('cast', { key, label: a.label }); return; }
     if (a.air) { boss.air = true; boss.cur = { key, wave: 0, next: 0 }; ev('air', { label: a.label }); boss.busy = a.waves * a.gap + .4; return; }
     const tgt = targetOf(a.target || 'aggro'); if (!tgt) return;
@@ -87,8 +103,10 @@ export function createRaidCore(D, opt = {}) {
     else if (a.shape === 'lines') { const dirs = []; const base = rand() * 6.2832; for (let i = 0; i < a.n; i++) { const t = base + i / a.n * 6.2832; dirs.push([Math.sin(t), Math.cos(t)]); } mk = addMarker(key, a, { x: boss.x, z: boss.z, dirs, len: a.len, w: a.w, pull: true }); }
     boss.cur = { key, mk: mk.id }; boss.busy = mk.t + AI.recover; ev('cast', { key, label: a.label });
   }
+  let wake = null;
   function resolve(mk) {
     mk.harm = false;
+    if (mk.next) { const n = st.markers.find(q => q.id === mk.next); if (n) { n.hold = false; n.tele = Math.max(.1, n.t); if (boss.cur) boss.cur.mk = n.id; wake = n; } }
     ev('impact',{key:mk.key});
     const hitList = [];
     for (const m of M) { if (!alive(m)) continue; if (inside(mk, m.x, m.z)) hitList.push(m); }
@@ -101,6 +119,7 @@ export function createRaidCore(D, opt = {}) {
     if (mk.move) { boss.x = mk.x + mk.dx * Math.min(mk.len - 1, R); boss.z = mk.z + mk.dz * Math.min(mk.len - 1, R); clampBoss(); ev('dash', {}); }
     if (mk.key === 'slam') { boss.x = mk.x; boss.z = mk.z; clampBoss(); boss.air = false; ev('land', {}); }
     ev('resolve', { id: mk.id, key: mk.key, hits: hitList.map(m => m.id) });
+    if (wake) { const n = wake; wake = null; if (!st.result) react(n); }
   }
   function clampBoss() { const d = Math.hypot(boss.x, boss.z); if (d > R - 2) { boss.x *= (R - 2) / d; boss.z *= (R - 2) / d; } }
   function hurt(m, pct, key) {
@@ -171,15 +190,16 @@ export function createRaidCore(D, opt = {}) {
     // channel (revive / free / cut) in progress
     if (m.ch) { const tg = m.ch; if (tg.kind === 'cut') { const an = st.anchors[tg.i]; if (an.cut) { m.ch = null; return; } if (dist(m, an) > 1.8) { moveTo(m, an.x, an.z, dt); return; } } else { const o = M.find(q => q.id === tg.who); if (!o || (tg.kind === 'revive' && !o.down) || (tg.kind === 'free' && !(o.cocoon > 0))) { m.ch = null; return; } if (dist(m, o) > 1.6) { moveTo(m, o.x, o.z, dt); return; } }
       tg.t -= dt; if (tg.t <= 0) { const o = M.find(q => q.id === tg.who); if (tg.kind === 'revive') revive(o, D.down.reviveHp); else if (tg.kind === 'free') { o.cocoon = 0; ev('free', { who: o.id, by: m.id }); } else if (tg.kind === 'cut') cutAnchor(tg.i, m.id); m.ch = null; } return; }
+    const still = wideOn(); /* arena-wide skill: stay in the safe place, no helping or walking back in until it is over */
     // help others first
-    const downed = M.find(o => o.down && !o.claimed && o !== m);
+    const downed = !still && M.find(o => o.down && !o.claimed && o !== m);
     if (downed) {
       if (m.id === 'coral' && st.coralRevive) { st.coralRevive = false; revive(downed, D.down.reviveHp); ev('coralRevive', { who: downed.id }); return; }
       downed.claimed = m.id; m.ch = { kind: 'revive', who: downed.id, t: D.down.revive }; return;
     }
-    const caught = M.find(o => o.cocoon > 0 && !o.claimedC && o !== m);
+    const caught = !still && M.find(o => o.cocoon > 0 && !o.claimedC && o !== m);
     if (caught) { caught.claimedC = m.id; m.ch = { kind: 'free', who: caught.id, t: D.cocoon.free }; return; }
-    if (m.id === 'quill' && st.patches.length >= 2) { const i = st.anchors.findIndex(a => !a.cut); if (i >= 0) { m.ch = { kind: 'cut', i, t: D.patches.cut }; return; } }
+    if (!still && m.id === 'quill' && st.patches.length >= 2) { const i = st.anchors.findIndex(a => !a.cut); if (i >= 0) { m.ch = { kind: 'cut', i, t: D.patches.cut }; return; } }
     // healer
     if (m.def.heal) { m.healT -= dt; if (m.healT <= 0) { const low = M.filter(alive).reduce((p, c) => c.hp < p.hp ? c : p); if (low && low.hp < .9) { low.hp = Math.min(1, low.hp + m.def.heal); ev('heal', { who: low.id, by: m.id, pct: m.def.heal }); st.threat[m.id] = (st.threat[m.id] || 0) + TH.heal * m.def.heal * 1000; } m.healT = m.def.healEvery; } }
     // tank taunt
@@ -188,7 +208,8 @@ export function createRaidCore(D, opt = {}) {
     const tgtAdd = m.role === 'ranger' ? st.adds.find(a => a.alive) : null;
     const T = tgtAdd || boss;
     const want = m.def.range, d = Math.hypot(m.x - T.x, m.z - T.z);
-    if (m.role === 'healer') { const kp = kip; const ang = Math.atan2(kp.x - boss.x, kp.z - boss.z) + .6; const tx = boss.x + Math.sin(ang) * want, tz = boss.z + Math.cos(ang) * want; if (!danger(tx, tz)) moveTo(m, tx, tz, dt); }
+    if (still) { /* hold */ }
+    else if (m.role === 'healer') { const kp = kip; const ang = Math.atan2(kp.x - boss.x, kp.z - boss.z) + .6; const tx = boss.x + Math.sin(ang) * want, tz = boss.z + Math.cos(ang) * want; if (!danger(tx, tz)) moveTo(m, tx, tz, dt); }
     else if (d > want) moveTo(m, T.x, T.z, dt);
     else if (m.role === 'tank' && !boss.air) { /* hold the front */ }
     if (Math.hypot(m.x - T.x, m.z - T.z) <= want + .6) {
@@ -203,6 +224,7 @@ export function createRaidCore(D, opt = {}) {
     if (!alive(kip) || kip.cocoon > 0) return 0;
     if (kip.stay > 0) { kip.stay -= dt; return 1; }
     if (kip.evade) { if (moveTo(kip, kip.evade.x, kip.evade.z, dt)) kip.evade = null; return .3; }
+    if (wideOn()) return dist(kip, boss) < 9 ? 1 : .6;
     // like a player would: help a downed ally up when nobody else is on it (uses kipAct, the same path as the game's tap point)
     if (!kip.ch) { const o = M.find(q => q.down && !q.claimed && q !== kip); if (o) { if (dist(kip, o) > 2) { moveTo(kip, o.x, o.z, dt); return 0; } o.claimed = 'kip'; kipAct('revive', o.id); } }
     if (kip.ch) return 0;
@@ -272,6 +294,7 @@ export function createRaidCore(D, opt = {}) {
   }
   function bossThink(dt) {
     boss.moving = false;
+    if (boss.goC) { const d = Math.hypot(boss.x, boss.z), s = AI.speed * 4 * dt; if (d <= s + .05) { boss.x = 0; boss.z = 0; const k = boss.goC; boss.goC = null; castWide(k); } else { boss.rot = Math.atan2(-boss.x, -boss.z); boss.x -= boss.x / d * s; boss.z -= boss.z / d * s; boss.moving = true; } return; }
     if (boss.air) { // silk bomb waves, then the slam
       const c = boss.cur, a = A[c.key]; c.next -= dt;
       if (c.wave < a.waves && c.next <= 0) { const pts = []; for (let i = 0; i < a.n; i++) { const live = M.filter(alive); const m = live.length && rand() < .55 ? live[Math.floor(rand() * live.length)] : null; const ang = rand() * 6.2832, rr = Math.sqrt(rand()) * (R - 2); pts.push(m ? [m.x + (rand() - .5) * 2, m.z + (rand() - .5) * 2] : [Math.cos(ang) * rr, Math.sin(ang) * rr]); } addMarker('bombs', a, { pts, r: a.r }); c.wave++; c.next = a.gap / spd(); }

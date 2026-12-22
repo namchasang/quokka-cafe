@@ -3595,7 +3595,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon44-upright',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon49-raidwide',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -28836,7 +28836,7 @@ var FIXCAM_LIVE=!/[?&#]nofixcam\b/.test(location.search+location.hash);
 (()=>{const Q=location.search+location.hash;try{if(/[?&#]nofixcam\b/.test(Q))localStorage.removeItem('qc-fixcam');else if(/[?&#]fixcam\b/.test(Q))localStorage.setItem('qc-fixcam','1');}catch(e){}
   let on=FIXCAM_LIVE;try{on=on||localStorage.getItem('qc-fixcam')==='1';}catch(e){}if(!on)return;
   const STEP=Math.PI/4,LIM=STEP+1e-3,FC={on:true,STEP};window.__FIXCAM=FC;
-  const free=()=>{try{if(window.__HERO&&window.__HERO.act)return true;}catch(e){}/* hero view Look Lab turns freely */try{if(typeof isGM==='function'&&isGM())return true;}catch(e){}try{if(zoneOf(player.x)==='qshed')return true;}catch(e){}return false;};
+  const free=()=>{try{if(window.__HERO&&window.__HERO.act)return true;if(window.__RAIDCAM&&window.__RAIDCAM.act)return true;}catch(e){}/* hero view Look Lab turns freely */try{if(typeof isGM==='function'&&isGM())return true;}catch(e){}try{if(zoneOf(player.x)==='qshed')return true;}catch(e){}return false;};
   const clamp=v=>Math.max(-LIM,Math.min(LIM,v));
   FC.free=free;
   const _rc=rotateCam;rotateCam=function(d){if(free())return _rc.apply(this,arguments);const n=Math.round(yawT/STEP)+((typeof MIR!=='undefined'&&MIR)?-d:d);yawT=clamp(n*STEP);};
@@ -37097,7 +37097,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
     try{const sg=DECOKIT.create({gammaOut:true}).build('signwood',null,{text:'SILK ARENA',sub:'Raid Boss · Queen Weaver'});sg.position.set(-3.4,g(-3.4,25.5),25.5);sg.rotation.y=.35;R0.add(sg);}catch(e){}
     /* the field reads as trampled grass with bare patches */
     const dirt=new THREE.MeshLambertMaterial({color:'#8a7052',transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    {const r=rnd(9);for(let i=0;i<9;i++){const a=r()*6.283,d=r()*15,x=Math.sin(a)*d,z=Math.cos(a)*d;const m=new THREE.Mesh(new THREE.CircleGeometry(1.4+r()*2.2,18),dirt);m.rotation.x=-Math.PI/2;m.scale.set(1,.6+r()*.5,1);m.position.set(x,g(x,z)+.03,z);R0.add(m);}}
+    {const r=rnd(9);for(let i=0;i<9;i++){const a=r()*6.283,d=r()*15,x=Math.sin(a)*d,z=Math.cos(a)*d;const m=new THREE.Mesh(new THREE.CircleGeometry(1.4+r()*2.2,18),dirt);m.rotation.x=-Math.PI/2;m.scale.set(1,.6+r()*.5,1);m.position.set(x,g(x,z)+.03,z);if(window.__RAIDCAM&&window.__RAIDCAM.on)m.visible=false;/* brown discs read as boss marks from the low camera */R0.add(m);}}
   }
   /* ---------- tap points ---------- */
   const NAMES={kip:'Kip',mudge:'Mudge',quill:'Quill',coral:'Coral'};
@@ -37710,6 +37710,49 @@ if(typeof HERO!=='undefined'&&HERO.on)HERO.meadow=function(Z,G0,C){
   const mo=new T.Points(mg,new T.PointsMaterial({map:dot,size:.085,transparent:true,depthWrite:false,color:'#fff0c0',opacity:.85}));mo.frustumCulled=false;G0.add(mo);
   Z.tick=(t,day)=>{spin.rotation.z=t*.9;const c=U.uC.value;mo.visible=day>.3;if(!mo.visible)return;for(let i=0;i<MN;i++){const m=ms[i],x=(((m[0]+t*.55-c.x)%36)+36)%36+c.x-18,z=(((m[2]+t*.3-c.y)%36)+36)%36+c.y-18;mp[i*3]=x;mp[i*3+1]=H(x,z)+m[1]+Math.sin(t*.8+m[3])*.25;mp[i*3+2]=z;}mg.attributes.position.needsUpdate=true;};
 };
+/* ===== Raid camera + arena-wide boss skills (Paul, 22 Dec 2026: 'ผมชอบมุมมองกล้องของ raid boss แบบภาพ 4' + 'Raid boss มีสกิลที่เป็น aoe ทั้ง map ไม๊' -> 'ทำเลย') =====
+   Look Lab ?raidwide (remembered qc-raidwide, ?noraidwide clears). RAIDWIDE_LIVE=false: the live raid keeps its camera and attacks.
+   The skills are game-src/brewmaster/raid-wide.js (raid.js reads window.__RAIDCAM.on). This part is the camera, only in zone 'silkarena' while a raid
+   is set up: far behind Kip, 33 degrees down, wide lens, Sylvara kept near the middle of the picture so nearly the whole floor shows. It turns by
+   itself only when she is off the middle, slowly while an arena-wide mark is out; a drag or the turn buttons win for 3 s. Zoom works as usual.
+   With ?raidwide in the address the game goes straight to the arena with Mudge and Coral (same entry checks as the pub board). */
+var RAIDWIDE_LIVE=false;
+const RAIDCAM=(()=>{const q=location.search+location.hash,inUrl=/[?&#]raidwide\b/.test(q);let lab=false;
+  try{if(/[?&#]noraidwide\b/.test(q))localStorage.removeItem('qc-raidwide');else if(inUrl)localStorage.setItem('qc-raidwide','1');lab=localStorage.getItem('qc-raidwide')==='1';}catch(e){}
+  const R={on:RAIDWIDE_LIVE||lab,act:false,tilt:33,dist:19.5,fov:40,shake:0,cutD:{value:new THREE.Vector3(0,1,7540)}};window.__RAIDCAM=R;if(!R.on)return R;
+  /* short screens: a slim boss bar, smaller banner and toast, so Sylvara is not hidden behind them */
+  {const st=document.createElement('style');st.textContent='body.raidOn #toast{max-width:46vw!important;font-size:12px!important;padding:5px 10px!important}@media(max-height:520px){#raidHud .rb{width:min(330px,40vw)!important;padding:2px 9px 4px!important;top:4px!important}#raidHud .rb b{font-size:12px!important}#raidHud .rb span{font-size:10px!important}#raidHud .rb .bar{height:7px!important;margin-top:1px!important}#raidHud .silkCast{font-size:11px!important;line-height:1.1}#raidHud .bn{font-size:20px!important;top:44%!important}#raidHud .bn small{font-size:12px!important}#raidHud .pf{width:118px!important;gap:3px!important}#raidHud .pm{padding:1px 6px 3px!important}#raidHud .pm b{font-size:11px!important}#raidHud .pm small{font-size:10px!important}#raidHud .pm .bar{height:5px!important}}';document.head.appendChild(st);}
+  const CX=7540,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),T=new THREE.Vector3();let y=0,off=0,hold=0,last=0,keep=null,sd=0;
+  const u0=updateCamera;
+  updateCamera=function(dt,snap){let run=null;try{run=running&&!transit&&zoneOf(player.x)==='silkarena'&&window.__RAIDRUN;}catch(e){}
+    const core=run&&run.core;
+    if(!core){if(R.act){R.act=false;yaw=yawT=0;camera.fov=keep.fov;camera.updateProjectionMatrix();}return u0.apply(this,arguments);}
+    const first=!R.act;if(first){R.act=true;keep={fov:camera.fov};y=0;off=0;hold=0;yaw=yawT=last=0;}
+    /* what the player turned since the last frame (drag, buttons, keys) */
+    const d=yawT-last;if(Math.abs(d)>1e-4){off=wrap(off+d);hold=3;}
+    u0.apply(this,arguments);dt=Math.min(.1,dt||0);
+    const k={x:player.x-CX,z:player.z},b=core.boss,bx=k.x-b.x,bz=k.z-b.z,bd=Math.hypot(bx,bz);
+    const wide=core.st.markers.some(m=>m.wide);
+    if(hold>0)hold-=dt;else off*=Math.exp(-dt*1.6);
+    if(bd>1.2&&!core.result){const e=wrap(Math.atan2(bx,bz)-y),a=Math.abs(e),dead=wide?.5:.16;
+      if(a>dead)y+=Math.sign(e)*Math.min(a-dead,Math.min(2.4,(a-dead)*2.6)*clamp((bd-1.2)/3.5,0,1)*(wide?.45:1)*dt);}
+    y=wrap(y);const Y=y+off;yaw=yawT=last=Y;
+    const f=bd>.01?Math.min(.4,5.8/bd):0,tx=player.x-bx*f,tz=player.z-bz*f,ty=.9+groundY(player.x,player.z);
+    const e2=first||snap?1:1-Math.exp(-dt*5);if(first||snap)T.set(tx,ty,tz);else{T.x+=(tx-T.x)*e2;T.y+=(ty-T.y)*e2;T.z+=(tz-T.z)*e2;}
+    const D=(R.dist+clamp(bd-8,0,14)*.55)*Math.max(.55,Math.min(1.5,zm));sd=first?D:sd+(D-sd)*Math.min(1,dt*6);const t=R.tilt*Math.PI/180,h=Math.cos(t)*sd;
+    camera.position.set(T.x+Math.sin(Y)*h,T.y+Math.sin(t)*sd,T.z+Math.cos(Y)*h);
+    if(R.shake>0){R.shake=Math.max(0,R.shake-dt);const s=R.shake*.5,n=performance.now();camera.position.x+=Math.sin(n*.09)*s;camera.position.y+=Math.sin(n*.123)*s;}
+    camera.lookAt(T);const fv=camera.aspect<1?52:R.fov;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix();}
+    for(let i=0;i<BB.length;i++)BB[i].rotation.y=Y;
+    if(scene.fog){scene.fog.near=42;scene.fog.far=88;}
+    R.cutD.value.set(Math.sin(Y),Math.cos(Y),CX);
+  };
+  /* the lab link drops Kip straight into the arena, once */
+  if(inUrl){let n=0;const iv=setInterval(()=>{try{if(++n>400||window.__RAIDCFG)return clearInterval(iv);
+      if(!running||transit||overlay||(ui.dlg&&!ui.dlg.hidden)||!brewAllowed()||!window.__RAID||!window.__RAID.enter)return;
+      clearInterval(iv);const g=window.__RAID.canEnter('silkarena');if(!g.ok)return toast(g.why,4);
+      window.__RAID.enter('silkarena',{allies:['mudge','coral'],mode:'Normal'});}catch(e){}},1500);}
+  return R;})();
 // ---------- Photo mode (?shot=x,z,hour[,weather,zoom,yaw]): the real game with no menus, no saving, a fixed place and time ----------
 // For website and post screenshots. Nothing is saved and the player's own slots are never touched. Weather 0 sun, 3 rain.
 const SHOT=(()=>{const m=location.search.match(/[?&]shot=([-0-9.,]+)/);if(!m||LIVE)return null;const a=m[1].split(',').map(Number);

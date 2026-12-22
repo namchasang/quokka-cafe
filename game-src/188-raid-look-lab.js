@@ -56,7 +56,7 @@ const RAIDL=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
     try{const sg=DECOKIT.create({gammaOut:true}).build('signwood',null,{text:'SILK ARENA',sub:'Raid Boss · Queen Weaver'});sg.position.set(-3.4,g(-3.4,25.5),25.5);sg.rotation.y=.35;R0.add(sg);}catch(e){}
     /* the field reads as trampled grass with bare patches */
     const dirt=new THREE.MeshLambertMaterial({color:'#8a7052',transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    {const r=rnd(9);for(let i=0;i<9;i++){const a=r()*6.283,d=r()*15,x=Math.sin(a)*d,z=Math.cos(a)*d;const m=new THREE.Mesh(new THREE.CircleGeometry(1.4+r()*2.2,18),dirt);m.rotation.x=-Math.PI/2;m.scale.set(1,.6+r()*.5,1);m.position.set(x,g(x,z)+.03,z);R0.add(m);}}
+    {const r=rnd(9);for(let i=0;i<9;i++){const a=r()*6.283,d=r()*15,x=Math.sin(a)*d,z=Math.cos(a)*d;const m=new THREE.Mesh(new THREE.CircleGeometry(1.4+r()*2.2,18),dirt);m.rotation.x=-Math.PI/2;m.scale.set(1,.6+r()*.5,1);m.position.set(x,g(x,z)+.03,z);if(window.__RAIDCAM&&window.__RAIDCAM.on)m.visible=false;/* brown discs read as boss marks from the low camera */R0.add(m);}}
   }
   /* ---------- tap points ---------- */
   const NAMES={kip:'Kip',mudge:'Mudge',quill:'Quill',coral:'Coral'};

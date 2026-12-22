@@ -78,9 +78,13 @@ export function queen(T){
   }
  }};
 }
-export function grove(T,G,CX,gy){
+export function grove(T,G,CX,gy,cam){
  const q=queen(T),V=T.Vector3,geo=[new T.SphereGeometry(1,14,10),new T.OctahedronGeometry(),new T.CylinderGeometry(1,.035,2,9)];
  const mats=[new T.MeshStandardMaterial({roughness:.34,metalness:.26}),new T.MeshStandardMaterial({roughness:.19,metalness:.24,flatShading:true}),new T.MeshStandardMaterial({roughness:.4})];
+ /* raid camera (Look Lab ?raidwide): the trees standing between the low camera and the floor are not drawn */
+ if(cam)for(const m of mats)m.onBeforeCompile=sh=>{sh.uniforms.cutD=cam.cutD;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 cutP;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 cp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ncp=instanceMatrix*cp;\n#endif\ncutP=(modelMatrix*cp).xyz;}');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cutP;uniform vec3 cutD;').replace('void main() {','void main() {\nvec2 cq=cutP.xz-vec2(cutD.z,0.);float cr=length(cq);float cd=dot(cq/cr,cutD.xy);if((cr>21.4||(cr>19.6&&cutP.y>6.2))&&cd>-.4)discard;')};
  const batches=[];
  function batch(parts,parent,dynamic=false){
   for(let type=0;type<3;type++){
