@@ -3368,23 +3368,23 @@ ${tgKind('miss','#4a4f66','#ffffff 0%,#c9cde0 55%,#8f95b3 100%')}${tgKind('dodge
  listen('pointerdown',e=>{
    down=null;
    if(e.button!==0||modal()||e.composedPath().includes(host)||e.target.closest('button,input,dialog,a,#hud2 .pb,#h2quest'))return;
-   const x=e.clientX,y=e.clientY;
+   const x=e.clientX,y=e.clientY,hero=globalThis.__HERO,own=!!(hero&&hero.owns&&hero.owns(e));/* hero view: this finger also turns the camera */
    let best=Infinity;
    for(const a of foes){
      if(a.hp<=0)continue;
-     const box=a.el.getBoundingClientRect(),v=a.p.clone();v.y+=a.k===3?.85:.46;v.project(cam);
+     const box=a.el.getBoundingClientRect(),v=a.p.clone();v.y+=a.k===3?.85:.46;v.project(cam);if(hero&&hero.act&&v.z>1)continue;/* behind the low camera */
      const dx=x-(1+v.x)*innerWidth/2,dy=y-(1-v.y)*innerHeight/2;
      const d=Math.hypot(dx,dy);
      if(d<best&&(d<Math.min(68,Math.max(26,box.top-(1-v.y)*innerHeight/2+5))||(a.el.style.visibility!=='hidden'&&x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))){
-       best=d;down={x,y,id:e.pointerId,a}
+       best=d;down={x,y,id:e.pointerId,a,own}
      }
    }
-   if(down)e.stopImmediatePropagation()
+   if(down&&!own)e.stopImmediatePropagation()
  });
  listen('pointerup',e=>{
    const d=down;down=null;
    if(d&&d.id===e.pointerId&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<14&&!modal()){
-     e.stopImmediatePropagation();select(d.a)
+     if(!d.own)e.stopImmediatePropagation();select(d.a)
    }
  });
  })();

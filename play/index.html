@@ -3595,7 +3595,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon52-raidloot',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon53-herodrag',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -37488,7 +37488,7 @@ const AMBIENCE_LIVE=false;
    Look Lab ?heroview (remembered qc-heroview, ?noheroview clears). HEROVIEW_LIVE=false. window.__HERO. Maps: 'bflow' Wildflower Plains and 'fern' Fern Falls (Paul, same day: 'ลองทำของ map ?ferngorge ด้วย'; link ?heroview&ferngorge&fern, signed in); every other map and
    every player without the flag is untouched (nothing below the flag check runs). Try-out page: artifact 1b78e2d8 'Kip golden meadow look lab'.
    1. camera: low and behind Kip, 25 degrees while walking, 35 and further back in a fight (body.combatOnFoot). Drag the right side of the screen
-      (or the right mouse button) to look round, tilt stays 20-35; it swings behind Kip by itself while he walks; in a fight it only turns to keep the monster in front.
+      (or the right mouse button) to look round, the tilt is fixed (Paul, 23 Dec 2026): 25 walking, 35 in a fight, drags only turn; it swings behind Kip by itself while he walks; in a fight it only turns to keep the monster in front.
    2. ground + grass: own ground mesh on the map's own heights, wind grass as real blades in cells (only cells in view are drawn), golden with green
       patches, bends round Kip; in a fight the grass near Kip drops low so ground warnings show.
    3. sky dome, far ranges, golden light by day; follows the game's night. The game is drawn without an sRGB step, so shader colours here are raw sRGB.
@@ -37498,7 +37498,7 @@ var HEROVIEW_LIVE=false;
 const HERO=(function(){const q=location.search+location.hash;
   try{if(/[?&#]noheroview\b/.test(q))localStorage.removeItem('qc-heroview');else if(/[?&#]heroview\b/.test(q))localStorage.setItem('qc-heroview','1');}catch(e){}
   let lab=false;try{lab=localStorage.getItem('qc-heroview')==='1';}catch(e){}
-  const HV={on:HEROVIEW_LIVE||lab,act:false,Z:null,zones:{},cam:true,walkDeg:25,fightDeg:35,min:20,max:35,dist:6.4,fightDist:9,fov:46,lift:.18,fight:0,pitch:25,ms:[0,0]};
+  const HV={on:HEROVIEW_LIVE||lab,act:false,Z:null,zones:{},cam:true,walkDeg:25,fightDeg:35,dist:6.4,fightDist:9,fov:46,lift:.18,fight:0,ms:[0,0]};
   if(!HV.on)return HV;
   if(typeof EDGES==='undefined'||!EDGES.maps||typeof TRIP_BUILD==='undefined'){HV.on=false;return HV;}
   /* ---- upright phones (Paul, 22 Dec 2026: 'ทำให้เล่นแนวตั้งได้'): with this lab on the game also plays with the phone held upright: a wider lens,
@@ -37605,9 +37605,10 @@ vec2 p=d.xz/(d.y+.16)*1.1+uT*.006;float a=fb(p),b=fb(p+uSunD.xz*.16);c=mix(c,mix
   try{fernZone();if(typeof FERN!=='undefined'&&FERN.authorize&&!HV.zones.fern){const a0=FERN.authorize;FERN.authorize=async function(){const r=await a0.apply(this,arguments);try{fernZone();}catch(e){console.error('heroview fern',e);}return r;};}}catch(e){console.warn('heroview fern',e);}
   /* look round: right side of a touch screen, or the right mouse button */
   const P=new Map();let pin=0,free=0;
-  stage.addEventListener('pointerdown',e=>{if(!HV.act||!HV.cam||overlay||dlgOpen())return;const m=e.pointerType==='mouse';if(m?e.button!==2:HV.up?e.clientY>innerHeight*.66:e.clientX<innerWidth*.5)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});pin=0;try{stage.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopImmediatePropagation();},true);
-  stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;e.stopImmediatePropagation();const mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-    if(P.size>1){const v=[...P.values()],l=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1;if(pin)zm=clamp(zm*pin/l,.55,1.6);pin=l;return;}yawT-=mx*.006;HV.pitch=clamp(HV.pitch+my*.12,HV.min,HV.max);free=2.4;},true);
+  HV.owns=e=>{if(!HV.act||!HV.cam||overlay||dlgOpen())return false;return e.pointerType==='mouse'?e.button===2:HV.up?e.clientY<=innerHeight*.66:e.clientX>=innerWidth*.5;};/* the battle's tap-a-monster code asks this, so a drag that starts on a monster still turns */
+  stage.addEventListener('pointerdown',e=>{if(!HV.owns(e))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});pin=0;try{stage.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();e.stopImmediatePropagation();},true);
+  stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;e.stopImmediatePropagation();const mx=e.clientX-p.x;p.x=e.clientX;p.y=e.clientY;
+    if(P.size>1){const v=[...P.values()],l=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1;if(pin)zm=clamp(zm*pin/l,.55,1.6);pin=l;return;}yawT-=mx*.006;free=2.4;},true);
   const up=e=>{if(P.delete(e.pointerId)){pin=0;e.stopImmediatePropagation();}};stage.addEventListener('pointerup',up,true);stage.addEventListener('pointercancel',up,true);
   /* lighter monsters (46 of them at ~40,000 triangles each were four times the whole meadow): the same model with its points snapped to a small grid, so it
      keeps its buffers, joints and colours and only gets a shorter triangle list. Fine grid near Kip, coarse one far away, no shadow past 18 units. ?heronolod = off */
@@ -37660,7 +37661,7 @@ vec2 p=d.xz/(d.y+.16)*1.1+uT*.006;float a=fb(p),b=fb(p+uSunD.xz*.16);c=mix(c,mix
     HV.fight+=((fighting?1:0)-HV.fight)*(1-Math.exp(-dt*2.5));const f=HV.fight,vx=player.x-lx,vz=player.z-lz,sp=Math.hypot(vx,vz)/Math.max(dt,.001);lx=player.x;lz=player.z;free=Math.max(0,free-dt);
     if(HV.cam){if(sp>1&&sp<30&&!fighting&&!free&&!overlay){const w=Math.atan2(vx,vz)+Math.PI,df=Math.atan2(Math.sin(w-yawT),Math.cos(w-yawT));if(Math.abs(df)<2.3)yawT+=df*(1-Math.exp(-dt*.9));}
       if(fighting&&!free&&!overlay){let e=null;try{e=globalThis.__FIGHT&&globalThis.__FIGHT();}catch(_){}if(e){const ex=player.x-e.x,ez=player.z-e.z,l=Math.hypot(ex,ez);if(l>.8&&l<18){const w=Math.atan2(ex,ez),df=Math.atan2(Math.sin(w-yawT),Math.cos(w-yawT)),o1=Math.abs(df)-.45;if(o1>0)yawT+=Math.sign(df)*o1*(1-Math.exp(-dt*2.2));}}}/* keep the monster in front: turn only while it stands more than ~25 degrees off the middle */
-      const pi=lerp(HV.pitch,Math.max(HV.pitch,HV.fightDeg),f)*Math.PI/180,di=lerp(HV.dist,HV.fightDist,f)*clamp(zm,.55,1.6)*(HV.up?1.12:1),cp=Math.cos(pi),sy=Math.sin(yaw),cy=Math.cos(yaw);look.set(camTarget.x,camTarget.y+.35,camTarget.z);let k=1;
+      const pi=lerp(HV.walkDeg,HV.fightDeg,f)*Math.PI/180,di=lerp(HV.dist,HV.fightDist,f)*clamp(zm,.55,1.6)*(HV.up?1.12:1),cp=Math.cos(pi),sy=Math.sin(yaw),cy=Math.cos(yaw);look.set(camTarget.x,camTarget.y+.35,camTarget.z);let k=1;
       for(let i=2;i<=10;i++){const a=i/10*di*cp,x=look.x+sy*a-CX,z=look.z+cy*a,y=look.y+Math.sin(pi)*di*i/10;if(outH(x,z)>y-.25){k=Math.max(.5,(i-1)/10);break;}if(y<o.solidH&&Z_big.some(s=>x>s[0]-.5&&x<s[2]+.5&&z>s[1]-.5&&z<s[3]+.5)){k=Math.max(o.lin?.24:.5,(i-1)/10);break;}}
       HV.k=(HV.k||1)+(k-(HV.k||1))*(1-Math.exp(-dt*(k<(HV.k||1)?14:3)));const D=di*HV.k;camera.position.set(look.x+sy*cp*D,look.y+Math.sin(pi)*D,look.z+cy*cp*D);camera.position.y=Math.max(camera.position.y,outH(camera.position.x-CX,camera.position.z)+(o.clear||.7));
       look.y+=D*lerp(HV.lift,.05,f)*(HV.up?.35:1);camera.lookAt(look);HV.deg=pi*180/Math.PI;const fv=HV.fv=HV.up?64:HV.fov;if(camera.fov!==fv||camera.far!==430){camera.fov=fv;camera.far=430;camera.updateProjectionMatrix();}}
