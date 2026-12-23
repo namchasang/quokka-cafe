@@ -150,7 +150,8 @@ const FORM={
   for(const y of [-.44,-.12,.12,.5])K.ring(F.trim,[0,y,0],.031,.011,[PI/2,0,0]);
   K.at([0,-.63,0],[PI,0,0],1,()=>GEM[fam](K,F,.045));
   K.cone(F.trim,[0,.58,0],[.06,.12,.06],[PI,0,0],false,8);
-  K.at([0,.83,0],[0,0,0],.235,()=>{CREST[fam](K,F);K.at([0,0,0],[0,PI,0],1,()=>CREST[fam](K,F))});
+  /* the head sits on the cup: crests that are short below their middle sit lower */
+   K.at([0,{gale:.735,coral:.765,frost:.8}[fam]||.83,0],[0,0,0],.235,()=>{CREST[fam](K,F);K.at([0,0,0],[0,PI,0],1,()=>CREST[fam](K,F))});
  },
  kettle(K,F,fam){
   K.lathe(F.body,[[0,-.13],[.1,-.13],[.155,-.08],[.17,-.01],[.15,.06],[.1,.105]]);
