@@ -284,7 +284,7 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-wharfplaza-look-lab.js | 29285-29359 | 9 | WHARFPLAZA_LIVE, WPZ |
 | 188-hq-rottnest.js | 29360-29402 | 5 | HQROT_LIVE |
 | 188-menu-words.js | 29403-29428 | 4 |  |
-| 188-i18n-more.js | 29429-29430 | 148 | embedded data, do not open |
+| 188-i18n-more.js | 29429-29430 | 150 | embedded data, do not open |
 | 188-map2.js | 29431-29637 | 28 | MAP2_LIVE, MAP2 |
 | 188-welcome-howto.js | 29638-29664 | 3 |  |
 | 188-theme-intro.js | 29665-29711 | 4 | THEME_LIVE, TH, fromBuilder, off, playTheme, first, seen, css, ov, after |
@@ -349,16 +349,17 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-kippic-look-lab.js | 36605-36613 | 0 | KIPPIC_LIVE |
 | 188-gearaaa-look-lab.js | 36614-36620 | 0 | GEARAAA_LIVE |
 | 188-gear.js | 36621-36852 | 30 | GEAR_LIVE, GEAR |
-| 188-raidboard-look-lab.js | 36853-37043 | 21 | RAIDB_LIVE, RAIDB |
-| 188-raid-look-lab.js | 37044-37141 | 11 | RAID_LIVE, RAIDL |
-| 188-zz-collide-perf.js | 37142-37195 | 4 | COLP_LIVE |
-| 188-hudfit.js | 37196-37237 | 4 |  |
-| 188-slimstat-look-lab.js | 37238-37278 | 5 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 37279-37295 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 37296-37307 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 37308-37434 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 37435-37449 | 1 |  |
-| 188-heroview-look-lab.js | 37450-37648 | 39 | HEROVIEW_LIVE, HERO |
-| 188-heromeadow-look-lab.js | 37649-37714 | 14 |  |
-| 188-raidcam-look-lab.js | 37715-37757 | 5 | RAIDWIDE_LIVE, RAIDCAM |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37758-37770 | 2 | SHOT |
+| 188-raidboard-look-lab.js | 36853-37045 | 21 | RAIDB_LIVE, RAIDB |
+| 188-raid-look-lab.js | 37046-37143 | 11 | RAID_LIVE, RAIDL |
+| 188-raidloot.js | 37144-37178 | 3 | RAIDLOOT |
+| 188-zz-collide-perf.js | 37179-37232 | 4 | COLP_LIVE |
+| 188-hudfit.js | 37233-37274 | 4 |  |
+| 188-slimstat-look-lab.js | 37275-37315 | 5 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 37316-37332 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 37333-37344 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 37345-37471 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 37472-37486 | 1 |  |
+| 188-heroview-look-lab.js | 37487-37685 | 39 | HEROVIEW_LIVE, HERO |
+| 188-heromeadow-look-lab.js | 37686-37751 | 14 |  |
+| 188-raidcam-look-lab.js | 37752-37794 | 5 | RAIDWIDE_LIVE, RAIDCAM |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37795-37807 | 2 | SHOT |

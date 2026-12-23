@@ -7,7 +7,7 @@
 import { createRaidCore } from './raid-core.js?w2';
 import {widen,createWideFx,WIDE_TEXT} from './raid-wide.js?w2';/* arena-wide skills + raid camera, Look Lab ?raidwide (part 188-raidcam) */
 import {grove} from './sylvara.js?w6';
-import {tune,specimen,soundscape} from './silk-rules.js';
+import {tune,soundscape} from './silk-rules.js?s2';
 const FILES = { silkarena: 'raid-weaver.json' };
 const dataCache = {};
 function loadData(id) {
@@ -121,6 +121,7 @@ export function createRaid(ctx) {
     $h('.rb').hidden = false; $h('.rb b').textContent = D.boss + ' · Lv ' + D.lv + (cfg.practice ? ' · Practice' : '');
     banner(D.name, (cfg.practice ? 'Practice: phases 1-2, no reward · ' : '') + 'Get ready', 2.5);
     countdown = 2.5;
+    if (!cfg.practice) try { globalThis.__RAIDLOOT && globalThis.__RAIDLOOT.start({ raid: cfg.id || 'silkarena', mode, job: ctx.job(), party: core.M.length }); } catch (e) { }
   }
   start();
 
@@ -284,15 +285,26 @@ export function createRaid(ctx) {
   function showResult() {
     if (dead) return; const r = core.result; const card = doc.createElement('div'); card.id = 'raidCard';
     const title = r.why === "practice" ? 'Practice done' : r.win ? 'Sylvara defeated!' : r.why === 'kip' ? 'Kip is out' : 'The team falls back';
-    const loot=specimen(r,mode,ctx.job());
     if(r.win)audio.cue('win');
-    const sub=r.practice?(r.why==='practice'?'Practice complete · no loot':'Practice ended · no loot'):r.win?'Raid rewards · '+loot:'Nothing lost. Try another formation.';
+    const sub=r.practice?(r.why==='practice'?'Practice complete · no loot':'Practice ended · no loot'):r.win?'<span class="loot"><span>Saving your rewards…</span></span>':'Nothing lost. Try another formation.';
     card.innerHTML = '<div class="c"><h3>' + title + '</h3><p>' + sub + '</p><p>Time ' + fmt(r.time) + ' · downs ' + r.downs + ' · party ' + r.party + '</p><p style="font-size:12px;color:#7a5a3a">Phase times: ' + r.phaseTimes.map((t, i) => (i + 1) + ': ' + fmt(t)).join(' · ') + '</p>' +
       '<div class="rw"><button class="g" data-x="pub">🍺 Back to the pub</button><button data-x="again">⚔️ Try again</button></div></div>';
     doc.body.appendChild(card);
+    if (!r.practice) lootLine(r, card);
     card.querySelector('[data-x=pub]').onclick = () => { card.remove(); try { globalThis.__RAID && globalThis.__RAID.toPub && globalThis.__RAID.toPub(); } catch (e) { } };
     card.querySelector('[data-x=again]').onclick = () => { card.remove(); restart(); };
     globalThis.__RAIDRESULT = r;
+  }
+  /* rewards come from the server (part 188-raidloot): each piece is its own text node so the page translator can match it */
+  function lootLine(r, card) {
+    const LT = globalThis.__RAIDLOOT; const put = a => { const el = card.querySelector('.loot'); if (!el) return; el.innerHTML = ''; a.forEach((t, i) => { if (i) el.append(' · '); const s = doc.createElement('span'); s.textContent = t; el.append(s); }); };
+    if (!LT) { put(['Rewards could not be saved this time']); return; }
+    LT.finish(r).then(o => {
+      if (!r.win) return; const L = o.loot;
+      if (o.state !== 'ok' || !L) { put([{ cap: 'You have had today’s 3 rewards. Come back tomorrow!', signin: 'Sign in with Google to receive raid rewards', level: 'Raid rewards need Lv 30 on your account', boss: 'Beat Queen Weaver at Valley Bridge first to receive raid rewards', retry: 'No connection. Your rewards will be sent again soon' }[o.state] || 'Rewards could not be saved this time']); return; }
+      put(['Raid rewards', 'Moon silk × ' + L.silk, 'Raid tokens × ' + L.token, 'Coins × ' + L.coins].concat(L.gear ? ['★★★ ' + L.gear.name] : [], L.card ? ['Queen Weaver card'] : []));
+      if (L.card) try { const c = globalThis.__CARDREVEAL; if (c && c.on) { c.show('weaver_spider', 'Queen Weaver', L.card); const f = doc.getElementById('crfx'); if (f) f.style.zIndex = 2147480010; } } catch (e) { }
+    });
   }
   function clear() {
     clearTimeout(resultTimer);wide?.dispose();wide=null;forest?.dispose();forest=null;audio.close();music.textContent='♫ Off';assist.hidden=true;

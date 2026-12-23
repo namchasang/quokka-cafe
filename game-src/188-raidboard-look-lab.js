@@ -13,11 +13,12 @@ const RAIDB=(()=>{const q=location.search+location.hash;let dev=false;try{if(/[?
   R.on=()=>{try{return RAIDB_LIVE||R.dev||isGM();}catch(e){return RAIDB_LIVE||R.dev;}};
   const lv=()=>{try{return +(S.fernRun&&S.fernRun.lv)||1;}catch(e){return 1;}};
   const killed=sp=>{try{const bk=(window.__CARDS&&__CARDS.me&&__CARDS.me.boss_kills)||{};const a=(S.advs&&S.advs.bk)||{};return (+bk[sp]||0)>0||!!a[sp];}catch(e){return false;}};
-  const runsLeft=()=>{try{const d=S.raidRuns||{};return d.d===RDAY()?Math.max(0,R.RUNS-(d.n||0)):R.RUNS;}catch(e){return R.RUNS;}};
+  const runsLeft=()=>{try{const m=__RAIDLOOT.me;return m?Math.max(0,m.cap-m.today):R.RUNS;}catch(e){return R.RUNS;}};/* rewarded wins left today, from the server (qc_raid_me); more fights are allowed, without reward */
+  const purse=()=>{let m=null;try{m=__RAIDLOOT.me;}catch(e){}return m?'<span>🕸️ Moon silk '+m.silk+'</span> · <span>🎖️ Raid tokens '+m.token+'</span> · <span>Rewards today '+m.today+'/'+m.cap+'</span>':'<span>3 rewarded wins a day</span>';};
   /* WO-9 hooks: window.__RAID.enter(id) starts a raid; window.__RAID.canEnter(id) -> {ok,why}. Until enter exists every row is 'Coming soon'. */
   const API=window.__RAID=window.__RAID||{};API.ROWS=R.ROWS;API.runsLeft=runsLeft;API.killed=killed;
   API.canEnter=API.canEnter||(id=>{const r=R.ROWS.find(x=>x.id===id);if(!r)return{ok:false,why:'Unknown raid'};let gm=false;try{gm=isGM();}catch(e){}
-    if(gm)return{ok:true};if(lv()<r.lv)return{ok:false,why:'Reach Lv '+r.lv+' first'};if(!killed(r.sp))return{ok:false,why:'Beat '+(r.pre||r.boss)+' in '+r.map+' first'};if(runsLeft()<=0)return{ok:false,why:'No rewarded runs left today'};return{ok:true};});
+    if(gm)return{ok:true};if(lv()<r.lv)return{ok:false,why:'Reach Lv '+r.lv+' first'};if(!killed(r.sp))return{ok:false,why:'Beat '+(r.pre||r.boss)+' in '+r.map+' first'};return{ok:true};});
   const css=document.createElement('style');css.textContent=
     '#raidOv{position:fixed;inset:0;z-index:2147480000;display:none;align-items:center;justify-content:center;background:rgba(20,14,8,.45)}#raidOv.on{display:flex}'+
     '#raidOv .rc{width:min(560px,94vw);max-height:90dvh;overflow:auto;scrollbar-width:none;background:linear-gradient(#fffaf0,#f6e8cc);border:3px solid #8a5a32;border-radius:18px;box-shadow:0 8px 0 #5a3d2b,0 14px 34px #0008;padding:14px 16px;font:600 14px/1.35 Kanit,system-ui,sans-serif;color:#3b2a1c}'+
@@ -118,9 +119,9 @@ css.textContent+=`#raidOv.on{background:radial-gradient(ellipse at center,#08081
        <header><div class="guild">${crest}<span>ADVENTURER<br>GUILD</span></div><h2>Raid Chronicle</h2><div class="guild">KIP · LV ${L}<button class="exit" data-x="close" aria-label="Close">×</button></div></header>
        <div class="deck">${portraits}</div>
        <div class="verdict" aria-live="polite"><section><small>Entry requirements</small>Lv. ${r.lv} · Defeat ${r.pre||r.boss}<br>${r.map} ${killed(r.sp)?'✓':''}</section>
-       <section><small>${selected?'Sealed encounter':'Trial rewards · 4 phases'}</small>${selected?'The guild has not opened this raid.':'Moon silk · Raid tokens<br>Signature weapon 5% · Card 3%'}</section>
+       <section><small>${selected?'Sealed encounter':'Raid rewards · 4 phases'}</small>${selected?'The guild has not opened this raid.':'Moon silk · Raid tokens · Coins<br>Signature weapon 5% · Card 3%'}</section>
        <button class="accept" data-r="${r.id}" ${enabled?'':'disabled'}>${enabled?'Form party  ›':!live||selected?'Coming soon':'Locked'}</button></div>
-       <footer><button data-x="old">‹ Quest board</button><span>Trial loot only</span><div><button class="navKey" data-step="-1" aria-label="Previous">‹</button> 0${selected+1} / 03 <button class="navKey" data-step="1" aria-label="Next">›</button></div></footer></div>`;
+       <footer><button data-x="old">‹ Quest board</button><span class="purse">${purse()}</span><div><button class="navKey" data-step="-1" aria-label="Previous">‹</button> 0${selected+1} / 03 <button class="navKey" data-step="1" aria-label="Next">›</button></div></footer></div>`;
       ov.querySelectorAll('[data-select]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.select;if(i===selected)ov.querySelector('.accept').click();else display(i)});
       ov.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>display(selected+Number(btn.dataset.step)));
       ov.querySelector('[data-x=close]').onclick=close;
@@ -128,6 +129,7 @@ css.textContent+=`#raidOv.on{background:radial-gradient(ellipse at center,#08081
       ov.querySelector('[data-r]').onclick=()=>{if(!enabled||!API.canEnter(r.id).ok)return;if(API.allies)team(r.id);else{close();API.enter(r.id)}};
     }
     display(0);
+    try{__RAIDLOOT.refresh().then(()=>{const p=ov&&ov.querySelector('.purse');if(p)p.innerHTML=purse();});}catch(e){}
 
 
 
@@ -160,7 +162,7 @@ css.textContent+=`#raidOv.on{background:radial-gradient(ellipse at center,#08081
     const draw=()=>{const n=pick.length;
       let h='<div class="sylArt"><small>RAID CHRONICLE &nbsp; / &nbsp; 01</small><strong>Sylvara</strong><span>The Silk Empress &nbsp; · &nbsp; Lv.30</span></div><div class="sylBody"><div class="sylMode">'+['Normal','Hard','Mythic'].map(m=>'<button data-mode="'+m+'" aria-pressed="'+(m===mode)+'">'+m+'</button>').join('')+'</div><div class="sub">Silk Arena · '+(n?'Kip + '+n+' friends':'Solo')+' · '+Math.round(6750*(1+.6*n)*({Normal:1,Hard:1.26,Mythic:1.5})[mode])+' HP</div>';
       AL.forEach(a=>{const on=pick.includes(a.id);h+='<div class="rr tp'+(on?' on':'')+(a.lock?' lk':'')+'" data-a="'+a.id+'"><div class="ri">'+a.icon+'</div><div class="rm"><b>'+a.name+' · '+a.role+'</b><i>'+(a.lock?'🔒 '+a.lock:a.desc)+'</i></div><div class="ck">'+(a.lock?'🔒':on?'✓':'+')+'</div></div>';});
-      h+='<details><summary>Field guide &amp; trial drops</summary>Evade red lines. Stand close to cut a cocoon or revive a friend. At 40% cut web anchors. At 15% break the crown before the pulse.<br>Moon silk + tokens · Job weapon 5% · Card 3% · Cape 2% · Pet 1% · Aura 0.5%. LookLab only.</details><label class="pr"><input type="checkbox" '+(prac?'checked':'')+'> Practice: phases 1-2 only, learn the marks, no reward</label>';
+      h+='<details><summary>Field guide &amp; rewards</summary>Evade red lines. Stand close to cut a cocoon or revive a friend. At 40% cut web anchors. At 15% break the crown before the pulse.<br>Moon silk + tokens + coins · Job weapon 5% · Card 3%. Harder modes give more tokens and coins. 3 rewarded wins a day.</details><label class="pr"><input type="checkbox" '+(prac?'checked':'')+'> Practice: phases 1-2 only, learn the marks, no reward</label>';
       h+='<div class="foot"><button class="ghost" data-x="back">‹ Back</button><button data-x="go">⚔️ Start the challenge</button></div>';
       h+='</div>';
       ov.firstChild.innerHTML=h;

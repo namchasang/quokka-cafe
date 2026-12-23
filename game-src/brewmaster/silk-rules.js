@@ -9,21 +9,7 @@ export function tune(src,difficulty){
  if(k===2)d.phases[3].attacks.push('bombs');
  return d
 }
-// Isolated LookLab inventory. No account balances or live drops.
-export function specimen(r,mode,job,rand=Math.random){
- if(!r.win||r.practice)return '';
- const tokens=1+Math.max(0,modes.indexOf(mode)),weapon=['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'][job]||'Dew Kettle';
- const items=['Moon silk','Raid token × '+tokens];
- for(const [name,chance] of [[weapon,.05],['Empress card',.03],['Gossamer cape',.02],['Tiny Syl',.01],['Moon aura',.005]])if(rand()<chance)items.push(name);
- try{
-  const key='qc.sylvara.lab.1',s=JSON.parse(localStorage.getItem(key)||'{}');
-  s.tokens=(s.tokens||0)+tokens;s.silk=(s.silk||0)+1;
-  s.best??={};s.best[mode]=Math.min(s.best[mode]??Infinity,r.time);
-  s.collection=[...new Set([...(s.collection||[]),...items.slice(2)])];
-  localStorage.setItem(key,JSON.stringify(s))
- }catch{}
- return items.join(' · ')
-}
+// Rewards: rolled on the server (supabase/qc_raid.sql, part 188-raidloot). The old device-only drops (qc.sylvara.lab.1) are gone.
 export function soundscape(){
  let ctx,bus,next=0,beat=0;
  function tone(f,end,length,volume,offset=0,kind='sine'){
