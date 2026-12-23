@@ -1,5 +1,5 @@
 import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?arms1';
-import {createArmory,createWielder,createArmsFx} from './raid-arms.js?a3';/* raid weapons + their normal-attack effects (part 188-raidarms says which one is worn) */
+import {createArmory,createWielder,createArmsFx} from './raid-arms.js?b8';/* raid weapons + their normal-attack effects (part 188-raidarms says which one is worn) */
 import {createGuardianFx} from './guardian-fx.js?gfx2';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
@@ -1369,7 +1369,7 @@ if(!available(jobLink,data.job))data.job=3;
 const skillCost=m=>Math.round(m[5]*(1-(CB().cost||0)));
 const jfx=createGuardianFx({T:THREE,scene,p,emit,V:THREE.Vector3});
 const raidFam=()=>{try{return globalThis.__RAIDARMS?.family()||null}catch(e){return null}};
-const raidArmory=createArmory(THREE,{lit:.62}),raidWield=createWielder(THREE,raidArmory),raidFx=createArmsFx({T:THREE,scene,emit,armory:raidArmory});
+const raidArmory=createArmory(THREE,{detail:.6}),raidWield=createWielder(THREE,raidArmory),raidFx=createArmsFx({T:THREE,scene,emit,armory:raidArmory});
 signal.addEventListener('abort',()=>{raidFx.reset();raidWield.clear();raidArmory.dispose()},{once:true});
 let raidWarm=null;
 const actions=createActions({p,foes,now:()=>time,fx,jfx,arms:{family:raidFam,fx:raidFx},
@@ -1405,7 +1405,7 @@ function fieldUniform(actor,i){
  for(let side of [-1,1])ball(outfit,gold,side*.17,.402,.01,.124,.095,.16);
  const hat=attach(actor.head);
  ball(hat,c,0,.292,0,.53,.164,.46);rod(hat,gold,0,.265,0,.544,.024,.47);
- if(i===0){let disk=rod(outfit,c,0,.31,-.222,.39,.07,.39);disk.rotation.x=pi/2;ball(outfit,gold,0,.31,-.268,.2,.21,.046)}
+ if(i===0){let disk=rod(outfit,c,0,.31,-.222,.39,.07,.39);disk.rotation.x=pi/2;parts.back=[disk,ball(outfit,gold,0,.31,-.268,.2,.21,.046)]}
  if(i===1)ball(hat,0x92c851,.09,.401,0,.09,.29,.06,-.58);
  if(i===2){shape(hat,3,c,0,.44,0,.45,.39,.45);ball(hat,cream,0,.63,0,.075,.075,.075)}
  const hand=attach(actor.arms[1]);
@@ -1495,9 +1495,9 @@ function equipmentFor(actor,gamma=false){
  return function equip(level,hidden=new Set(),casting=false){
   const j=level>0?data.job:3,raidW=level>0?raidFam():null,mine=actor===kip;
   raidWield.wear(actor,j,raidW,mine&&(j===1&&raidFx.flying||j===3&&casting&&combatMotion.acting()!==4));
-  if(mine&&raidW&&raidWarm!==raidW){raidWarm=raidW;raidFx.warm(raidW,p)}
+  if(mine&&raidW&&raidWarm!==raidW+j){raidWarm=raidW+j;raidFx.warm(raidW,p,j)}
   if(j!==3&&!uniforms.has(j))uniforms.set(j,fieldUniform(actor,j));
-  uniforms.forEach((parts,id)=>parts.forEach((o,k)=>o.visible=id===j&&!(raidW&&k>1)));
+  uniforms.forEach((parts,id)=>{parts.forEach((o,k)=>o.visible=id===j&&!(raidW&&k>1));if(parts.back)parts.back.forEach(o=>{if(o)o.visible=!raidW})});/* a raid shield replaces the plain one on his back too */
   if(j!==3){cache.forEach(g=>g.visible=false);actor.apron.visible=false;fitArms();return}
   const tier=[46,41,36,31,26,21,1].find(v=>level>=v);
   actor.apron.visible=!cache.get(String(tier).padStart(2,'0')+'-Apron')?.parent;
@@ -3170,7 +3170,7 @@ function trailSpark(q,n){
 }
 function labFrame(dt){
  if(!dt)return;
- brewMagic.update(dt);jfx.update(dt);raidFx.update(dt);raidArmory.pulse(time);
+ brewMagic.update(dt);jfx.update(dt);raidFx.update(dt);raidArmory.pulse(time);raidArmory.light(1-.5*(world.night||0));
  ceramics.update(dt);
  if(practice){energy=100;cd.fill(0)}
  rollCD=Math.max(0,rollCD-dt);shake=Math.max(0,shake-dt);

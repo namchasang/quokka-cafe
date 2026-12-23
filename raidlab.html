@@ -61,7 +61,7 @@ ol,ul{padding-left:20px;margin:8px 0}li{margin:5px 0}
 </main>
 <script>window.KIP2_NOSCARF=true</script><script src="three.min.js"></script><script src="lib/engines/characters/anime.js"></script>
 <script type="module">
-import {FAMILIES,createArmory,createWielder,createArmsFx} from './game-src/brewmaster/raid-arms.js?a3';
+import {FAMILIES,createArmory,createWielder,createArmsFx} from './game-src/brewmaster/raid-arms.js?b8';
 import {parseGLB} from './game-src/brewmaster/bossmodels.js';
 import {partyLab} from './game-src/brewmaster/raid-party-mock.js?a1';
 const T=THREE,V=T.Vector3,$=i=>document.getElementById(i),q=new URLSearchParams(location.search),PI=Math.PI;
@@ -92,11 +92,11 @@ const post=new T.Group();{const m=c=>new T.MeshToonMaterial({color:new T.Color(c
  for(const y of [.78,1.42])add(new T.TorusGeometry(.4,.04,6,20),'#a8402a',0,y,0,PI/2);add(new T.CylinderGeometry(.2,.2,.03,20),'#c8452f',0,1.15,.41,PI/2);add(new T.CylinderGeometry(.09,.09,.04,16),'#fff3d2',0,1.15,.43,PI/2);S.add(post)}
 const postSh=blob(.8);
 /* ---------- weapons ---------- */
-const armory=createArmory(T,{lit:.74}),wield=createWielder(T,armory),fx=createArmsFx({T,scene:S,emit,armory});
+const armory=createArmory(T,{detail:+q.get('detail')||1}),wield=createWielder(T,armory),fx=createArmsFx({T,scene:S,emit,armory});
 let tab='arms',fam=FAMILIES[q.get('fam')]?q.get('fam'):'silk',job=Math.max(0,Math.min(3,+(q.get('job')||0))),slow=false,step=0,act=null,next=.6,near=q.has('near'),yaw=0,pitch=.58,pop=0;
 const JOBS=['Guardian','Ranger','Tide Mage','Brewmaster'];
-const HOW={0:'ฟันต่อเนื่อง 3 ครั้ง: ซ้าย ขวา แล้วปิดด้วยฟันไขว้หมุนรอบตัว',1:'ตัวอาวุธบินออกไปโค้งๆ ตัดเป้า แล้วบินกลับมาเข้ามือ',2:'ยิงลูกตราประจำบอส มีเส้นแสงสองเส้นพันรอบ แตกเป็นลายบนพื้น',3:'สาดหยดเรืองแสงจากกา ตกแล้วแตกเป็นมงกุฎน้ำ'};
-const FEEL={silk:'ใยไหมจันทรา สีม่วงกับเขียวมิ้นต์ ลายใยแมงมุม',thorn:'หนามพายุ คมเป็นฟันเลื่อย สีเขียวไฟฟ้า',ember:'เปลวลาวา ขอบไฟพลิ้ว ลายดวงอาทิตย์',gale:'ลมทะเล คมลม 3 ชั้น ลายก้นหอยลม',coral:'คลื่นปะการัง ขอบฟองขาว ไข่มุกชมพู',frost:'เกล็ดน้ำแข็ง คมแตกเป็นเหลี่ยม ลายเกล็ดหิมะ'};
+const HOW={0:'ฟันต่อเนื่อง 3 ครั้ง: ซ้าย ขวา แล้วปิดด้วยฟันไขว้หมุนรอบตัว',1:'ตัวอาวุธบินออกไปโค้งๆ ตัดเป้า แล้วบินกลับมาเข้ามือ มีธาตุลากตามหลัง',2:'ยิงลูกพลังธาตุที่มีตราบอสอยู่ข้างใน มีธาตุสองสายพันรอบ แล้วระเบิดที่เป้า',3:'สาดธาตุจากกาเป็นลูกกลม ตกแล้วพุ่งขึ้นรอบเป้า'};
+const FEEL={silk:'เงินขัดเงา ทอง อเมทิสต์ และเคลือบม่วงลงลาย ธาตุ: ใยไหมจันทราเรืองแสง ผลึกม่วงผุดจากพื้น',thorn:'ไม้มีชีวิต สำริดตี และหนามกระดูก มียางเรืองแสงในรอยแตก ธาตุ: สายฟ้าเขียว หนามแทงขึ้นจากพื้น',ember:'หินบะซอลต์มีลาวาในรอยแตก ทองแดง และโอปอลไฟ ธาตุ: เปลวไฟ ควัน สะเก็ดไฟ พื้นแตกเป็นลาวาแล้วค่อยเย็นลง',gale:'ขนนกเหล็กซ้อนชั้น เงิน และแซฟไฟร์ ธาตุ: ลมหมุน ขนนกปลิว',coral:'เปลือกหอยมุก ไข่มุก ปะการัง และทองชมพู ธาตุ: คลื่นน้ำใส ฟองขาว หยดน้ำ แอ่งน้ำกระเพื่อม',frost:'น้ำแข็งใส เงินมีเกล็ดน้ำค้าง และไม้เบิร์ช ธาตุ: แผ่นน้ำแข็งแตก หมอกเย็น เกล็ดหิมะ ผลึกผุดจากพื้น'};
 const BOSSN={silk:'Sylvara',thorn:'Thorny-Strider',ember:'Goanna-Fiend',gale:'Vaelwing',coral:'Maristelle',frost:'Old Hoarfrost'};
 const btn=(l,on,fn,p)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',!!on);b.onclick=fn;p.append(b);return b};
 const el=(c,h,p)=>{const d=document.createElement('div');d.className=c;if(h!=null)d.innerHTML=h;p.append(d);return d};

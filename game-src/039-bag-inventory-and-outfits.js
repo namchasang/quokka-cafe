@@ -266,7 +266,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon56-raidarms',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon57-elements',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -274,7 +274,7 @@ async function mountField(z,trial,only=false,view=false){
     host.id='fieldBattle';host.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55';
     document.body.append(host);
     group.name='Field combat';group.__pxSkip=group.__islKeep=1;T.G.add(group);
-    const world={group,pack:shorePacks[z],shore:shoreHunts[z],K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',viewOnly:view,
+    const world={group,pack:shorePacks[z],shore:shoreHunts[z],K:T.K,camera,renderer,player,z,valid,journalOnly:only||view||z==='fernpub',viewOnly:view,get night(){return typeof NIGHT==='number'?NIGHT:0},
       paused:()=>!!(overlay||!ui.dlg.hidden||document.hidden),
       onFoot(inCombat){
         document.body.classList.toggle('combatOnFoot',inCombat);
