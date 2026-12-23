@@ -20,7 +20,7 @@ export function createRaid(ctx) {
   const cfg = globalThis.__RAIDCFG || {};
   const CX = ctx.CX, CZ = 0;
   let D = null, core = null, boss = null, adds = new Map(), pool = [], allies = new Map(), markers = new Map(), patchMesh = [], anchorRings = [], cocoons = new Map();
-  let countdown = 5, dead = false, lastBossHp = 0, hud = null, resultShown = false, kipLying = false, bannerT = 0, failed = null;
+  let countdown = 5, dead = false, lastBossHp = 0, hud = null, resultShown = false, kipLying = false, bannerT = 0, hinted = false, failed = null;
   const audio=soundscape(), mode=cfg.mode||'Normal';
   let forest, resultTimer, cooldown=0, wide=null;
   const G = new T.Group(); G.name = 'raidView'; scene.add(G);
@@ -77,7 +77,7 @@ export function createRaid(ctx) {
     '#raidHud .bn small{display:block;font:700 16px Kanit,system-ui,sans-serif;color:#ffe7b0}' +
     '#raidHud .tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font:800 11px Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}' +
     '#raidHud .tag i{display:block;width:44px;height:5px;margin:2px auto 0;border-radius:3px;background:#0006;overflow:hidden}#raidHud .tag i b{display:block;height:100%;background:#7ae06a}' +
-    'body.raidOn #h2quest,body.raidOn #h2track,body.raidOn #h2tr{display:none!important}'+
+    'body.raidOn #h2quest,body.raidOn #h2track,body.raidOn #h2tr,body.raidOn #h2time,body.raidOn #h2wx{display:none!important}body.raidOn #rot#rot{top:max(4px,env(safe-area-inset-top,0px))!important;bottom:auto!important}'+
     '#raidCard{position:fixed;inset:0;z-index:2147480001;display:flex;align-items:center;justify-content:center;background:rgba(20,14,8,.5);font:600 14px/1.35 Kanit,system-ui,sans-serif;color:#3b2a1c}' +
     '#raidCard .c{width:min(440px,92vw);background:linear-gradient(#fffaf0,#f6e8cc);border:3px solid #8a5a32;border-radius:18px;box-shadow:0 8px 0 #5a3d2b;padding:14px 16px;text-align:center}' +
     '#raidCard h3{margin:0 0 4px;font:900 26px Kanit,system-ui,sans-serif;color:#7a2418}#raidCard p{margin:4px 0}#raidCard .rw{display:flex;gap:8px;justify-content:center;margin-top:12px}' +
@@ -120,7 +120,7 @@ export function createRaid(ctx) {
     const ticks = $h('.ticks'); ticks.innerHTML = D.phases.slice(1).map(p => '<u style="left:' + (p.at * 100) + '%"></u>').join('');
     $h('.rb').hidden = false; $h('.rb b').textContent = D.boss + ' · Lv ' + D.lv + (cfg.practice ? ' · Practice' : '');
     banner(D.name, (cfg.practice ? 'Practice: phases 1-2, no reward · ' : '') + 'Get ready', 2.5);
-    countdown = 5;
+    countdown = 2.5;
   }
   start();
 
@@ -141,10 +141,10 @@ export function createRaid(ctx) {
     $h('.silkCast').textContent=b.shield>0?'BREAK  '+Math.ceil(b.shield)+' · '+b.shieldT.toFixed(1)+'s':cast?cast.label+' · '+cast.t.toFixed(1)+'s':'';
     promptAction();
     if (!core.st.started) {
-      countdown -= dt; const n = Math.ceil(countdown);
-      if (n >= 1 && n <= 3 && $h('.bn').dataset.n !== String(n)) { $h('.bn').dataset.n = n; banner(String(n), 'The Queen stirs…', 1); }
-      if (countdown <= 0) { core.begin(); banner('Fight!', 'Watch the red marks on the ground', 1.6); }
-      placeAllies(0); drawHud(); return;
+      /* Paul, 23 Dec 2026: the boss waits until Kip lands the first hit (damage or a drained HP bar); no countdown */
+      countdown -= dt; if (countdown <= 0 && !hinted) { hinted = true; banner('Attack when you are ready', 'She waits for your first hit', 3.2); }
+      if (!(boss && boss.hp < lastBossHp)) { placeAllies(0); drawHud(); return; }
+      core.begin(); banner('Fight!', 'Watch the red marks on the ground', 1.6);
     }
     // Kip's real hits on the boss and spiderlings, since the last frame
     if (boss && !core.result) { const d = lastBossHp - boss.hp; if (d > 0) { const took = core.dmgBoss(d, 'kip'); if (!took && core.boss.air) ctx.dmgTag?.(boss.p, 'immune'); } }
@@ -233,9 +233,13 @@ export function createRaid(ctx) {
     }
   }
   function frameHtml(m) { const st = m.out ? 'out' : m.down ? 'down' : m.cocoon > 0 ? 'cocoon' : ''; const role = m.id === 'kip' ? '☕' : D.allies[m.id].icon; return '<div class="pm' + (st === 'down' || st === 'out' ? ' dn' : '') + '"><b>' + role + ' ' + NAME[m.id] + (core.boss.aggro === m.id && !st ? ' 🎯' : '') + '</b><small>' + (st || Math.round(m.hp * 100) + '%') + '</small><div class="bar"><i style="width:' + Math.round(m.hp * 100) + '%"></i></div></div>'; }
+  // the party list always starts just under the round minimap, whatever the screen or HUD size
+  let layAt = 0;
+  function layout() { const now = performance.now(); if (now < layAt) return; layAt = now + 400; const r = doc.getElementById('h2ring'), b = r && r.getBoundingClientRect(); if (b && b.height) { const t = Math.round(b.bottom + 12) + 'px', e = $h('.pf'); if (e.style.top !== t) e.style.top = t; } }
   function drawHud() {
     if (!core) return;
-    const b = core.boss; $h('.rb span').textContent = core.st.started ? 'Phase ' + b.phase + ' · ' + D.phases[b.phase - 1].name + ' · ' + fmt(core.st.t) + (core.st.t > D.enrage.at ? ' · ENRAGED' : '') : 'Get ready';
+    const b = core.boss; $h('.rb span').textContent = core.st.started ? 'Phase ' + b.phase + ' · ' + D.phases[b.phase - 1].name + ' · ' + fmt(core.st.t) + (core.st.t > D.enrage.at ? ' · ENRAGED' : '') : 'Attack to begin';
+    layout();
     $h('.rb .bar i').style.width = (100 * b.hp / b.max) + '%'; $h('.rb .bar em').style.width = b.shield > 0 ? (100 * b.shield / b.max * 4) + '%' : '0';
     const html = core.M.map(frameHtml).join(''); const pf = $h('.pf'); if (pf.__h !== html) { pf.__h = html; pf.innerHTML = html; }
     // name + HP over each ally
@@ -273,7 +277,7 @@ export function createRaid(ctx) {
   const api = {
     tick, lethal, dispose, restart,
     get core() { return core; }, get failed() { return failed; },
-    kipLocked:()=>!core||!core.st.started||!!core.result||core.kipLocked()||!!core.kip.ch,
+    kipLocked:()=>!core||!!core.result||core.kipLocked()||!!core.kip.ch,
     kipMove: () => !core || !core.st.started || core.result ? 1 : core.kipMove(),
     act: (kind, ref) => !!core && core.kipAct(kind, ref),
     owns: e => e === boss || !!e.__raidAdd || pool.includes(e)

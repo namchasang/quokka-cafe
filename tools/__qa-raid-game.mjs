@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const srv = http.createServer((q, r) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html' : p.endsWith('.js') ? 'text/javascript' : p.endsWith('.json') ? 'application/json' : p.endsWith('.webp') ? 'image/webp' : 'application/octet-stream' }); r.end(fs.readFileSync(p)); }).listen(0);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-proxy-server', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message + ' ' + String(e.stack || '').split('\n')[1]));
+const ctx = await b.newContext({ viewport: { width: +(process.env.VW||1280), height: +(process.env.VH||720) }, serviceWorkers: 'block' }); const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message + ' ' + String(e.stack || '').split('\n')[1]));
 pg.on('console', m => { const t = m.text(); if ((m.type() === 'error' || /\[raid\]/.test(t)) && !/Failed to load|net::|favicon|api\/config/.test(t)) errs.push(t.slice(0, 240)); });
 await pg.route(u => !u.hostname.endsWith('localhost') && u.hostname !== '127.0.0.1', r => r.abort());
 await pg.addInitScript(() => { try { localStorage.setItem('qc-gfx', 'low'); localStorage.setItem('qc-radio-tip', '1'); localStorage.setItem('qc-gm', '1'); } catch (e) { } });
@@ -36,10 +36,14 @@ await pg.waitForTimeout(1500); await shot('03-lobby');
 console.log('party:', await ev("JSON.stringify(__RAIDRUN.core.M.map(m=>m.id))+' bossHP '+__RAIDRUN.core.boss.max"));
 // wait for the countdown, keep Kip alive during the QA, follow each marker kind once with a screenshot
 const seen = new Set(), phases = new Set(); let lastPhaseStep = Date.now(), lastPhaseT = null;
-for (let i = 0; i < 20; i++) { await pg.waitForTimeout(1000); if (await ev("__RAIDRUN.core.st.started")) break; }
+// the boss waits for Kip's first hit (Paul, 23 Dec 2026): walk up to her, stand still, nothing may happen
+await ev("player.x=7540;player.z=-1;1"); await pg.waitForTimeout(14000); await shot('03b-waiting');
+console.log('waiting: started', await ev("__RAIDRUN.core.st.started"), 'marks', await ev("__RAIDRUN.core.st.markers.length"), 'hp', await ev("__BQA.hp+'/'+__BQA.max()"), 'bar', await ev("document.querySelector('#raidHud .rb span').textContent"));
+console.log('rects', await ev(`(()=>{const v=innerWidth+'x'+innerHeight,o=[...document.querySelectorAll('#h2ring,#raidHud .pf,#rot,#h2time,#h2wx,#h2place,#h2battleStatus,#raidHud .rb,#movePad,#chatBtn,#raidHud .music')].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return (e.id||e.className)+' '+(r.width?[r.left,r.top,r.right,r.bottom].map(Math.round):'hidden')+' '+c.visibility+c.opacity});
+ const tr=new Set();for(let x=innerWidth-160;x<innerWidth;x+=12)for(let y=3;y<60;y+=8){const e=document.elementFromPoint(x,y);if(e)tr.add((e.id||e.className||e.tagName)+'<'+(e.parentElement?.id||''));}return v+' | '+o.join(' | ')+' || topright: '+[...tr]})()`));
 console.log('auto attack', await ev("(()=>{try{if(!__BQA.autoHunt)__BQA.toggleHunt();return __BQA.autoHunt}catch(e){return 'no BQA '+e.message}})()"));
 const k0 = +(await ev("__RAIDRUN.core.st.dmgBy.kip||0")); await pg.waitForTimeout(12000);
-console.log('game time', await ev('__RAIDRUN.core.st.t.toFixed(1)'), 'aggro', await ev('__RAIDRUN.core.boss.aggro'), 'threat', await ev('JSON.stringify(__RAIDRUN.core.st.threat)'));
+console.log('started after attack', await ev('__RAIDRUN.core.st.started')); console.log('game time', await ev('__RAIDRUN.core.st.t.toFixed(1)'), 'aggro', await ev('__RAIDRUN.core.boss.aggro'), 'threat', await ev('JSON.stringify(__RAIDRUN.core.st.threat)'));
 console.log('Kip real damage in 12 s:', Math.round(+(await ev("__RAIDRUN.core.st.dmgBy.kip||0")) - k0), ' boss hp', await ev("Math.round(__RAIDRUN.core.boss.hp)+'/'+__RAIDRUN.core.boss.max"), ' kip hp', await ev("__BQA.hp+'/'+__BQA.max()"));
 await shot('04-autoattack');
 for (let i = 0; i < 120; i++) { const b = await ev("(document.querySelector('#raidHud .bn')||{}).innerText||''"); if (/Shield Roar/.test(b)) { await shot('05-roar'); console.log('roar banner:', b.replace(/\n/g,' | '), ' frames:', await ev("document.querySelector('#raidHud .pf')?document.querySelector('#raidHud .pf').innerText.replace(/\\n/g,' '):''")); break; } await new Promise(r => setTimeout(r, 400)); }

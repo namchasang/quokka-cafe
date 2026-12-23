@@ -22,7 +22,7 @@ await ev(`(()=>{const r0=acRpc;acRpc=async function(fn,a){if(fn==='qc_is_gm')ret
 
 let ok=false;for(let i=0;i<60;i++){await pg.waitForTimeout(2000);const s=await ev("zoneOf(player.x)+' '+!!(window.__RAIDRUN&&__RAIDRUN.core)");if(/silkarena true/.test(s)){ok=true;break;}if(i%5===0)console.log('waiting',s,await ev("overlay+' '+brewAllowed()+' '+JSON.stringify(__RAID.canEnter('silkarena'))+' dlg '+!ui.dlg.hidden"));if(i===8)await ev("dlgQ=[];dlgDone=null;ui.dlg.hidden=true;try{hideOverlays()}catch(e){};__RAID.enter('silkarena',{allies:['mudge','coral'],mode:'Normal'})");}
 console.log('arena',ok);await pg.waitForTimeout(3000);await shot('00-lobby');
-for(let i=0;i<40;i++){if(await ev("__RAIDRUN.core.st.started"))break;await pg.waitForTimeout(700);}
+await ev("__RAIDRUN.core.begin();1");for(let i=0;i<40;i++){if(await ev("__RAIDRUN.core.st.started"))break;await pg.waitForTimeout(700);}
 await ev("window.__alive=setInterval(()=>{const c=__RAIDRUN&&__RAIDRUN.core;if(c)c.M.forEach(m=>{m.hp=1})},50);1");
 const cam=()=>ev("(()=>{const c=__RAIDRUN.core,v=new THREE.Vector3(7540+c.boss.x,groundY(7540+c.boss.x,c.boss.z)+1,c.boss.z).project(camera),k=new THREE.Vector3(player.x,groundY(player.x,player.z)+.6,player.z).project(camera);return JSON.stringify({act:__RAIDCAM.act,boss:[v.x.toFixed(2),v.y.toFixed(2)],kip:[k.x.toFixed(2),k.y.toFixed(2)],fov:camera.fov,yaw:yaw.toFixed(2),calls:renderer.info.render.calls})})()");
 await pg.waitForTimeout(4000);await shot('01-fight');console.log(await cam());
