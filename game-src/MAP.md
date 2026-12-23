@@ -352,15 +352,16 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-raidboard-look-lab.js | 36853-37045 | 21 | RAIDB_LIVE, RAIDB |
 | 188-raid-look-lab.js | 37046-37143 | 11 | RAID_LIVE, RAIDL |
 | 188-raidloot.js | 37144-37178 | 3 | RAIDLOOT |
-| 188-zz-collide-perf.js | 37179-37232 | 4 | COLP_LIVE |
-| 188-hudfit.js | 37233-37274 | 4 |  |
-| 188-slimstat-look-lab.js | 37275-37315 | 5 | SLIMSTAT_LIVE |
-| 188-ghostpad-look-lab.js | 37316-37332 | 1 | GHOSTPAD_LIVE |
-| 188-smallpills-look-lab.js | 37333-37344 | 1 | SMALLPILLS_LIVE |
-| 188-ambience-look-lab.js | 37345-37471 | 14 | AMBIENCE_LIVE |
-| 188-talk-dismount.js | 37472-37486 | 1 |  |
-| 188-heroview-look-lab.js | 37487-37686 | 39 | HEROVIEW_LIVE, HERO |
-| 188-heromeadow-look-lab.js | 37687-37752 | 14 |  |
-| 188-alisa-look-lab.js | 37753-37796 | 4 | ALISA_LIVE, ALISA |
-| 188-raidcam-look-lab.js | 37797-37839 | 5 | RAIDWIDE_LIVE, RAIDCAM |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37840-37852 | 2 | SHOT |
+| 188-raidarms-look-lab.js | 37179-37195 | 2 | RAIDARMS_LIVE, RAIDARMS |
+| 188-zz-collide-perf.js | 37196-37249 | 4 | COLP_LIVE |
+| 188-hudfit.js | 37250-37291 | 4 |  |
+| 188-slimstat-look-lab.js | 37292-37332 | 5 | SLIMSTAT_LIVE |
+| 188-ghostpad-look-lab.js | 37333-37349 | 1 | GHOSTPAD_LIVE |
+| 188-smallpills-look-lab.js | 37350-37361 | 1 | SMALLPILLS_LIVE |
+| 188-ambience-look-lab.js | 37362-37488 | 14 | AMBIENCE_LIVE |
+| 188-talk-dismount.js | 37489-37503 | 1 |  |
+| 188-heroview-look-lab.js | 37504-37703 | 39 | HEROVIEW_LIVE, HERO |
+| 188-heromeadow-look-lab.js | 37704-37769 | 14 |  |
+| 188-alisa-look-lab.js | 37770-37813 | 4 | ALISA_LIVE, ALISA |
+| 188-raidcam-look-lab.js | 37814-37856 | 5 | RAIDWIDE_LIVE, RAIDCAM |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37857-37869 | 2 | SHOT |

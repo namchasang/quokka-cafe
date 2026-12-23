@@ -68,7 +68,7 @@ export function jobIcon(job,n){
 }
 
 // The field owns HP, cooldowns, enemy state and rewards. Only transient effects live here.
-export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
+export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx,arms}){
  let effects=[],guardEnd=0,reduction=0,barrier=0,barrierEnd=0,chain=0,chainEnd=0;
  const marks=new WeakMap(),wet=new WeakMap(),slows=new WeakMap();
  function nearby(center,r,fn){
@@ -95,7 +95,7 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
   if(j===0){
    if(n===0){const from0=p.clone();move(dir,Math.min(4,Math.max(0,distance-1.2)));if(jfx)jfx.rush(from0,p.clone(),e.p,color);else fx(e.p,.9,color)}
    if(p.distanceTo(e.p)>2.7)return;
-   if(n===4){chain=t<chainEnd?(chain+1)%3:0;chainEnd=t+.95;base*=[16,20,31][chain]/16}
+   if(n===4){chain=t<chainEnd?(chain+1)%3:0;chainEnd=t+.95;base*=[16,20,31][chain]/16;const w=arms&&arms.family();if(w)arms.fx.slash(w,p,e.p,chain,e.k===3)}/* raid weapon: its own cut */
    hit(e,n,base);return
   }
   if(j===1){
@@ -114,9 +114,11 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
     }
    }else{
     if(n===3){const h0=p.clone();move(dir.negate(),2);protect(.35);if(jfx)jfx.hop(h0,p.clone(),color)}
-    else if(jfx)jfx.shot(p,e.p,color,{size:n===4?.16:.22,ring:.7,n:6});
+    const w=n===4&&arms&&arms.family();
+    if(w)arms.fx.boomerang(w,p,e.p,()=>p,e.k===3);
+    else if(n!==3&&jfx)jfx.shot(p,e.p,color,{size:n===4?.16:.22,ring:.7,n:6});
     if(hit(e,n,base*(n===4?1.8:1))&&second)marks.set(e,t+4);
-    fx(e.p,.64,color)
+    if(!w)fx(e.p,.64,color)
    }
    return;
   }
@@ -128,7 +130,9 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
   }else if(n===2){
    if(jfx)jfx.shells(center,3,color);else fx(center,3,color);nearby(center,3,f=>{if(hit(f,n,base*(wet.get(f)>t?1.25:1)))wet.delete(f)});
   }else{
-   if(jfx)jfx.shot(p,center,color,{size:n===4?.16:.24,ring:.8});else fx(center,.78,color);
+   const w=n===4&&arms&&arms.family();
+   if(w)arms.fx.orb(w,p,center,e.k===3);
+   else if(jfx)jfx.shot(p,center,color,{size:n===4?.16:.24,ring:.8});else fx(center,.78,color);
    if(hit(e,n,base*(n===4?(wet.get(e)>t?2.7:2.15):1))&&n===0){wet.set(e,t+2);if(e.k!==3)slows.set(e,t+2)}
   }
  }
@@ -136,7 +140,7 @@ export function createActions({p,foes,now,hit,restore,fx,move,protect,jfx}){
   release,
   slow:f=>slows.get(f)>now(),
   clearEnemy(f){marks.delete(f);wet.delete(f);slows.delete(f)},
-  reset(){jfx&&jfx.reset();effects=[];guardEnd=barrierEnd=chainEnd=barrier=0;for(const e of foes)this.clearEnemy(e)},
+  reset(){jfx&&jfx.reset();arms&&arms.fx.reset();effects=[];guardEnd=barrierEnd=chainEnd=barrier=0;for(const e of foes)this.clearEnemy(e)},
   tick(){for(const a of effects)if(now()>=a.at){a.fn();a.at+=a.delay;a.count--}effects=effects.filter(a=>a.count)},
   block(loss){
    if(now()<guardEnd){loss=Math.ceil(loss*(1-reduction));jfx&&jfx.blocked()}

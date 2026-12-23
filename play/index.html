@@ -3595,7 +3595,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon54-alisa',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon55-raidarms',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -37176,6 +37176,23 @@ window.__RAIDLOOT=RAIDLOOT;
   setInterval(async()=>{if(busy||off||!running||RAIDLOOT.run)return;const u=uid(),a=load();if(!u||!a.length)return;busy=true;
     try{for(const p of a){if(Date.now()-p.t>1728e5){drop(p.run);continue;}if(p.u!==u||Date.now()-p.t<15000)continue;const j=await send(p);if(j&&j.ok&&j.rewarded&&!j.dup)toast('🕸️ Raid rewards saved to your account',2.6);}}catch(e){}busy=false;},20000);
 })();
+// ---------- Raid weapons in Kip's paws + their normal-attack effects (Paul, 23 Dec 2026: 'ออกแบบอาวุธที่จะดรอปจาก boss raid ให้ทุกอาชีพ ให้อาวุธมี vfx เวลาโจมตีปกติ') ----------
+// Look Lab ?raidarms (Sylvara's set) or ?raidarms=thorn|ember|gale|coral|frost (the other bosses' sets), remembered qc-raidarms, ?noraidarms clears.
+// RAIDARMS_LIVE=false until Paul says 'ขึ้นเกมได้'. Live = a raid weapon worn in the cup slot (Battle Journal, Job Gear) shows in Kip's paws and gives its
+// effects; without one nothing changes. The set takes the form of the job in use (sword + shield, boomerang, staff, kettle), like its stats already do.
+// Shapes and effects: game-src/brewmaster/raid-arms.js (scene.js asks window.__RAIDARMS.family()). Try-out page: raidlab.html.
+var RAIDARMS_LIVE=false;
+const RAIDARMS=(()=>{const q=location.search+location.hash,m=/[?&#]raidarms(?:=(\w+))?\b/.exec(q),NAMES={/* same names as FAMILIES in raid-arms.js (node tools/qa-raid-next.mjs checks it) */
+    silk:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],thorn:['Bramblewall','Spinifex Crescent','Stormroot Staff','Greenbriar Kettle'],
+    ember:['Cinderplate','Fireflick','Magma Sceptre','Ember Kettle'],gale:['Galeguard','Skyfeather','Tempest Rod','Cloud Kettle'],
+    coral:['Reefguard','Shellwing','Tidecrown Staff','Foam Kettle'],frost:['Winterguard','Snowfall Crescent','Hoarfrost Staff','Frostcap Kettle']};
+  let lab=null;try{if(/[?&#]noraidarms\b/.test(q))localStorage.removeItem('qc-raidarms');else if(m)localStorage.setItem('qc-raidarms',NAMES[m[1]]?m[1]:'silk');lab=localStorage.getItem('qc-raidarms');}catch(e){}
+  if(!NAMES[lab])lab=null;
+  const R={NAMES,lab,of:n=>{for(const k in NAMES)if(NAMES[k].includes(n))return k;return null;}};let v=null,t=-1e9;
+  /* the family worn now, or null; read half a second at a time (scene.js asks several times a frame) */
+  R.family=()=>{if(R.lab)return R.lab;if(!RAIDARMS_LIVE)return null;const n=performance.now();if(n-t<500)return v;t=n;v=null;
+    try{const id=S.gearEq&&S.gearEq.cup,g=id&&window.__GEAR&&__GEAR.list.find(x=>x.id===id);if(g)v=R.of(g.name);}catch(e){}return v;};
+  window.__RAIDARMS=R;return R;})();
 /* Collision for vehicles and big props, plus lighter frames while walking (Paul, 15 Dec 2026: a player said Kip walks through cars and
    buildings and the frame rate drops when walking around). `?nocolp` = no collision additions, `?noshadowt` = shadows every frame.
    Collision: the Island Builder's buildings already block (IslandMap `solidAt`); this adds the moving and parked vehicles of the Rottnest

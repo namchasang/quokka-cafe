@@ -1,4 +1,5 @@
-import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?gfx2';
+import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?arms1';
+import {createArmory,createWielder,createArmsFx} from './raid-arms.js?a2';/* raid weapons + their normal-attack effects (part 188-raidarms says which one is worn) */
 import {createGuardianFx} from './guardian-fx.js?gfx2';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
@@ -1367,7 +1368,11 @@ const jobLink=!trial&&!world.viewOnly?cafeLink.jobSwitch:null;
 if(!available(jobLink,data.job))data.job=3;
 const skillCost=m=>Math.round(m[5]*(1-(CB().cost||0)));
 const jfx=createGuardianFx({T:THREE,scene,p,emit,V:THREE.Vector3});
-const actions=createActions({p,foes,now:()=>time,fx,jfx,
+const raidFam=()=>{try{return globalThis.__RAIDARMS?.family()||null}catch(e){return null}};
+const raidArmory=createArmory(THREE,{lit:.62}),raidWield=createWielder(THREE,raidArmory),raidFx=createArmsFx({T:THREE,scene,emit,armory:raidArmory});
+signal.addEventListener('abort',()=>{raidFx.reset();raidWield.clear();raidArmory.dispose()},{once:true});
+let raidWarm=null;
+const actions=createActions({p,foes,now:()=>time,fx,jfx,arms:{family:raidFam,fx:raidFx},
  protect:s=>{inv=Math.max(inv,s)},
  move:(dir,len)=>{fallsMap.move(p,dir,len);world.player.x=p.x;world.player.z=p.z},
  restore:v=>{const before=hp;hp=Math.min(max(),hp+v);if(hp>before)popup(p,'+'+(hp-before)+' HP')},
@@ -1488,9 +1493,11 @@ function equipmentFor(actor,gamma=false){
  }
 
  return function equip(level,hidden=new Set(),casting=false){
-  const j=level>0?data.job:3;
+  const j=level>0?data.job:3,raidW=level>0?raidFam():null,mine=actor===kip;
+  raidWield.wear(actor,j,raidW,mine&&(j===1&&raidFx.flying||j===3&&casting&&combatMotion.acting()!==4));
+  if(mine&&raidW&&raidWarm!==raidW){raidWarm=raidW;raidFx.warm(raidW,p)}
   if(j!==3&&!uniforms.has(j))uniforms.set(j,fieldUniform(actor,j));
-  uniforms.forEach((parts,id)=>parts.forEach(o=>o.visible=id===j));
+  uniforms.forEach((parts,id)=>parts.forEach((o,k)=>o.visible=id===j&&!(raidW&&k>1)));
   if(j!==3){cache.forEach(g=>g.visible=false);actor.apron.visible=false;fitArms();return}
   const tier=[46,41,36,31,26,21,1].find(v=>level>=v);
   actor.apron.visible=!cache.get(String(tier).padStart(2,'0')+'-Apron')?.parent;
@@ -1499,7 +1506,7 @@ function equipmentFor(actor,gamma=false){
   fitArms();
   for(const slot of ['Shirt','LeftSleeve','RightSleeve','Apron','Belt','Satchel','Towel','Shorts','Cape','Kettle','Steam']){
    if(hidden.has(slot)||slot==='Cape'&&tier===1)continue;
-   if(['Kettle','Steam'].includes(slot)&&(casting||hidden.has('Kettle')))continue;
+   if(['Kettle','Steam'].includes(slot)&&(casting||raidW||hidden.has('Kettle')))continue;
    const v=['Cape','Kettle','Steam','Apron','Belt','Shorts'].includes(slot)?tier:1;
    part(String(v).padStart(2,'0')+'-'+slot).visible=true;
   }
@@ -1752,6 +1759,7 @@ const combatMotion=(()=>{
   }
   for(const prop of [mug,other,dish])prop.rotation.x=-prop.parent.rotation.x-(a?.n===3 ? .72*smooth(a.t/.31)*(1-smooth((a.t-.4)/.44)) : 0);
   if(data.job!==3)mug.visible=other.visible=dish.visible=false;
+  else if((!a||a.n===4)&&raidFam())mug.visible=false;
   if(!a)return;
   if(!a.fired&&a.t>=a.first){a.fired=1;a.release(a.n===1?dish:mug,false)}
   if(a.n===0&&a.fired===1&&a.t>=a.last){a.fired=2;a.release(other,true)}
@@ -1784,7 +1792,7 @@ const combatMotion=(()=>{
   if(!action)mug.visible=other.visible=dish.visible=false;
   return !!action;
  }
- return {start,apply,reset,hurt,impact,react,advance,showSkillProps};
+ return {start,apply,reset,hurt,impact,react,advance,showSkillProps,acting:()=>action?action.n:-1};
 })();
 
 // The two engraved plates are baked once per recipe, then counter-rotated in UV space.
@@ -2016,13 +2024,15 @@ const brewMagic=(()=>{
 
 function animateShot(a,f){
  const {m,run,start,e,second}=a,n=run.id;
- if(!m.visible)skillAudio.play(['toss','disc','lob',null,'cup'][n],second?1.11:1,n===4?.54:.86);
+ if(!m.visible&&!a.arm)skillAudio.play(['toss','disc','lob',null,'cup'][n],second?1.11:1,n===4?.54:.86);
  m.visible=true;m.position.lerpVectors(start,e.p,f);
  const arc=4*f*(1-f);
  m.position.y+=f*(e.k===3?1.28:e.k===2?1.08:.76)+arc*[.78,.22,2.25,0,.85][n];
  if(n===0)m.position.z+=arc*(second?.41:-.41);
  m.rotation.set(.18+arc*.24,n===1?f*pi*5:arc*.72,n===1?.35*Math.cos(f*pi*2):f*pi*2);
  m.scale.setScalar(n===2?1.5+arc*.85:n===4?1:1.32);
+ if(n===4&&a.arm===undefined){const w=raidFam();a.arm=w?raidFx.drop(w):null}
+ if(a.arm){m.visible=false;a.arm.move(m.position);return}
  if(n===4)trailSpark(m.position,n);else brewMagic.wake(a);
 }
 function impactCue(n,q,hop,second){
@@ -2789,6 +2799,7 @@ function monThumb(id){
    animateShot(a,f);
    if(f<1)continue;
    recycle(a);shots.splice(i,1);
+   if(a.arm)a.arm.hit(e.p,p,e.k===3);
    impactCue(n,e.p,seen.length,a.second);
    if(n===2){
     for(const b of foes.filter(b=>b.hp>0&&b.p.distanceTo(e.p)<=rules.radius))resolveHit(run,b);
@@ -3159,7 +3170,7 @@ function trailSpark(q,n){
 }
 function labFrame(dt){
  if(!dt)return;
- brewMagic.update(dt);jfx.update(dt);
+ brewMagic.update(dt);jfx.update(dt);raidFx.update(dt);raidArmory.pulse(time);
  ceramics.update(dt);
  if(practice){energy=100;cd.fill(0)}
  rollCD=Math.max(0,rollCD-dt);shake=Math.max(0,shake-dt);
