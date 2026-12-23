@@ -1,7 +1,7 @@
 // The raid weapons themselves: six families (one per raid boss) x sword, shield, boomerang, staff, kettle, plus each family's sign
 // (crest) and shard. Built with the forge in raid-forge.js. Sizes: sword y -.19..1.02, shield about .47 round, boomerang +-.51,
 // staff -.68..1.03, kettle about .3, crest about 1 unit round facing +z, shard about 1 unit long along y.
-import {M,KIND,rng} from './raid-forge.js?b8';
+import {M,KIND,rng} from './raid-forge.js?b9';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,pow=Math.pow,O=[0,0,0];
 const {metal,hammered,wood,leather,rock,crystal,nacre,enamel,feather,glow,coral}=KIND;
 const arc=(r,a0,a1,n,z=0,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+sin(a)*r,cy+cos(a)*r,z]});
@@ -78,62 +78,87 @@ const silk={
  }
 };
 
-/* ================= Thorny-Strider: the storm in the thorn wood. Living timber, aged bronze, bone thorns, green lightning in the sap ================= */
-const H={wood:M(0x6a4a2c,wood,0,.62,1),bark:M(0x4a3422,wood,0,.7,.8),vine:M(0x54522a,wood,0,.6,.5),bronze:M(0xb47c44,hammered,1,.36),old:M(0x7fa58a,hammered,.75,.5),bone:M(0xe9dcb4,nacre,0,.35),fang:M(0x2fae62,crystal,0,.06,.5),sap:M(0x7dff9a,glow,0,.3,1),cord:M(0x4a3a22,leather,0,.7)};
-const TH=t=>mix(0x4a3420,0xf0e2b8,Math.min(1,pow(t,1.25)*1.15));
-const thornP=(K,p,r,L,w,b)=>K.horn(H.bone,p,r,L,w,b,{tint:TH,seg:9,rad:6});
+/* ================= Thorny-Strider: the storm that crosses the golden plains. His two lyre horns, polished walnut, leaves of beaten gold, emerald with lightning for veins. No thorns (Paul, 23 Dec 2026) ================= */
+const H={horn:M(0x5e3416,nacre,0,.22),gold:M(0xf8bf56,metal,1,.2),old:M(0xe39c42,metal,.6,.36),leaf:M(0xfcc65e,metal,.62,.27),steel:M(0xfbf2da,metal,1,.09),wood:M(0x7c4320,wood,0,.34),dark:M(0x4a2814,wood,0,.45),ena:M(0x0c7f4e,enamel,0,.16),gem:M(0x10ab56,crystal,0,.04,.62),sap:M(0xb4ffcc,glow,0,.3,.95),cord:M(0x1d5238,leather,0,.58)};
+/* a polished horn along pts, r0 thick at the root, slender at the end: dark honey turning to ivory, gold wire round it (o.bands), a gold sleeve on the tip */
+const HT=t=>t<.45?mix(0x5e3416,0xc98f48,t/.45):mix(0xc98f48,0xfff0cc,Math.min(1,(t-.45)/.35));
+function ringed(K,pts,r0,o={}){const tip=o.tip??.16,R=t=>r0*(1-.80*pow(t,1.12)),seg=o.seg||40,rad=o.rad||11,cap=o.cap??.86;
+ K.tube(H.horn,pts,t=>R(t*(cap+.03)),{part:[0,cap+.03],seg,rad,tint:t=>HT(t*(cap+.03))});
+ for(const b of o.bands||[.10,.20,.30,.40,.50])K.tube(H.gold,pts,t=>R(b)*(1.03+.20*sin(PI*t)),{part:[b-.012,b+.012],seg:6,rad});
+ K.tube(H.gold,pts,t=>R(cap+(1-cap)*t)*(t<.18?1.32-.14*abs(t-.09)/.09:1.12)*pow(Math.max(0,1-pow(t,5)),.5)+.0004,{part:[cap,1],seg:14,rad})}
+/* one side of the lyre, 1 unit tall: out, in, and out again */
+const LY=[[.05,0,0],[.165,.085,.02],[.262,.25,.03],[.262,.45,.02],[.205,.64,0],[.185,.82,0],[.235,1,0]];
+const lyre=(K,p,s,r=.078,o={})=>{for(const x of [-1,1])K.at(p,o.r||O,[x*s,s,s],()=>ringed(K,LY.map(q=>[q[0]*(o.wide||1),q[1],q[2]]),r,o))};
+/* a leaf of beaten gold lying in xy, root at the origin, pointing +y: folded along its middle, soft tip, raised rib */
+function leaf(K,m,L,W,o={}){const b=o.bend||0,c=o.curl||0,f=o.fold??.30,w=t=>W*pow(Math.max(0,sin(PI*pow(t,.80)*.985+.02)),.56);
+ K.surf(m,6,14,(u,v)=>{const x=u*2-1;return [x*w(v)+b*v*v,v*L,c*v*v+(1-abs(x))*w(v)*f+.0005]},{crease:62});
+ K.tube(o.rib||H.steel,[[0,-L*.05,W*f*.2],[b*.25,L*.5,c*.25+W*f*1.02],[b*.86,L*.93,c*.86+W*f*.35]],t=>W*(.10-.075*t),{seg:9,rad:5})}
+/* a thread of lightning laid into the work: the way from a to b, stepping left and right */
+const zig=(a,b,n,w,side=1)=>{const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,x=-d[1]/l*w,y=d[0]/l*w;return Array.from({length:n+1},(_,i)=>{const t=i/n,k=(i%2?1:-1)*side*(i&&i<n?1:0)*(.6+.4*sin(i*2.7));return [a[0]+d[0]*t+x*k,a[1]+d[1]*t+y*k,a[2]+(b[2]-a[2])*t]})};
+/* leaf blade shared by the sword and the boomerang: gold spine, emerald field with lightning for veins, gold line, bright edge */
+function leafBlade(K,L,y0,D,edge,n,veins,r){
+ K.blade({L,y0,D,edge,n,thick:t=>1-.4*t,bands:[{u0:0,u1:.05,z0:1.0,z1:1.06,m:H.sap,t0:.05,t1:.86,nu:1},{u0:.05,u1:.13,z0:1.16,z1:.92,m:H.gold,t1:.95,nu:2},{u0:.13,u1:.56,z0:.80,z1:.66,m:H.gem,t1:.955,nu:3,crease:24},{u0:.56,u1:.645,z0:.84,z1:.70,m:H.gold,t1:.97,nu:2},{u0:.645,u1:1,z0:.58,z1:0,m:H.steel,nu:3}]});
+ for(const z of [-1,1])for(let i=0;i<veins;i++)for(const s of [-1,1]){const t=.09+i*(.74/veins)+(s>0?.035:0),t2=Math.min(.93,t+.085),e=edge(t),f=edge(t2),h=(1-.4*t)*D;K.tube(H.sap,zig([e[0]+s*.12*(s<0?e[1]:e[2]),y0+t*L,z*h*.90],[f[0]+s*.55*(s<0?f[1]:f[2]),y0+t2*L,z*h*.70],4,r*1.9,s),k=>r*(1-.45*k),{seg:12,rad:4})}
+}
+/* the storm stone in its setting, with a wreath of leaves below */
+function stone(K){
+  for(const s of [-1,1])for(let i=0;i<4;i++)K.at([s*(.10+.045*i),-.14+.05*i,-.02-.022*i],[0,0,-s*(2.62-i*.42)],s<0?[-1,1,1]:1,()=>leaf(K,i%2?H.old:H.leaf,.60-.03*i,.120,{bend:-.16,curl:.05}));
+  K.at([0,-.03,.02],[PI/2,0,0],1,()=>{K.lathe(H.gold,[[.20,-.06],[.31,-.05],[.345,.02],[.315,.09],[.27,.10],[.25,.06]],{seg:36,n:14});K.lathe(H.old,[[.25,.05],[.12,.03],[.002,.03]],{seg:24,n:5})});
+  K.ball(H.gem,[0,-.03,.09],[.262,.262,.15],O,22);K.spin(10,()=>K.ball(H.steel,[0,.31,.125],.024,O,8));
+ }
 const thorn={
- crest(K){
-  K.spin(9,i=>thornP(K,[0,.34,0],[.12,0,i%2?.12:-.1],i%2?.42:.68,.105,i%2?-.08:.16));
-  K.tube(H.vine,Array.from({length:60},(_,i)=>{const a=i/60*PI*2,r=.42+.06*cos(a*7);return [sin(a)*r,cos(a)*r,.08*sin(a*7)]}),.07,{seg:80,rad:7,closed:true});
-  K.tube(H.bark,Array.from({length:60},(_,i)=>{const a=i/60*PI*2,r=.42-.06*cos(a*7);return [sin(a)*r,cos(a)*r,-.08*sin(a*7)]}),.065,{seg:80,rad:7,closed:true});
-  K.ball(H.sap,[0,0,.06],[.25,.25,.2],O,20);K.crystal(H.fang,[0,0,.12],[PI/2-.1,0,.3],.2,.3,{tip:.7,n:6,seed:5});
-  for(let i=0;i<4;i++)K.at(O,[0,0,.4+i*PI/2],1,()=>K.tube(H.bronze,[[0,.4,.1],[0,.3,.22],[0,.14,.25]],t=>.05*(1-t*.6),{seg:8,rad:6}));
- },
- shard(K){K.horn(H.bone,[0,-.4,0],O,.95,.15,.2,{tint:TH});K.horn(H.bone,[.02,-.1,0],[0,0,-.9],.35,.07,.05,{tint:TH})},
+ crest(K){stone(K);lyre(K,[0,.10,.05],.92,.105,{rad:8,seg:22,bands:[.14,.30,.46]})},
+ shard(K){K.lathe(H.gem,[[.0001,-.44],[.165,-.06],[.135,.20],[.0001,.60]],{seg:6,hard:1,crease:1})},
  sword(K){
-  grip(K,H.cord,H.bronze);thornP(K,[0,-.115,0],[PI,0,0],.085,.026,.02);for(const s of [-1,1])thornP(K,[s*.014,-.112,0],[PI,0,s*.6],.045,.014,s*.012);
-  const W=.052,edge=t=>[.012*sin(t*8),W*(1-.55*t)*(1+.12*sin(t*23)),W*(1-.55*t)*(1+.12*sin(t*19+2))];
-  K.blade({L:.84,y0:.14,D:.04,edge,n:52,bands:[{u0:0,u1:.2,z0:.86,z1:.98,m:H.sap,t0:.04,t1:.9,nu:2},{u0:.2,u1:1,z0:1.05,z1:.1,m:H.wood,nu:5,pow:1.6,crease:60,jit:(t,q)=>.0022*sin(t*60+q*9)}]});
-  /* thorns set along both sides like teeth, longer towards the middle */
-  for(const s of [-1,1])for(let i=0;i<9;i++){const t=.07+i*.098+(s>0?.03:0),[c,l,r]=edge(t),k=.6+.55*sin(PI*Math.min(1,t*1.1)),y=.14+t*.84;
-   K.at([c+s*(s<0?l:r)*.8,y,0],[0,0,-s*(1.02-.35*t)],1,()=>{K.crystal(i%3===1?H.fang:H.bone,[0,-.012,0],[0,.5,0],.0205*k+.004,.098*k,{tip:.86,z:.5,seed:i+3,n:5});K.ring(H.bronze,[0,.004,0],.019*k,.0042,[PI/2,0,0],{seg:12,rad:5,s:[1,.6,1]})})}
-  thornP(K,[.012*sin(8),.965,0],[0,0,-.12],.085,.024,.012);
-  for(const ph of [0,PI])K.tube(H.vine,helix(t=>.045-.018*t,.15,.86,3.2,60,ph),t=>.0075*(1-t*.55),{seg:90,rad:6});
-  for(const s of [-1,1]){K.tube(H.bark,[[0,.13,0],[s*.05,.12,.012],[s*.1,.142,0],[s*.15,.12,-.01],[s*.168,.165,0],[s*.142,.2,.006]],t=>.021*pow(1-t,.6)+.002,{seg:26,rad:8});
-   for(const [x,y,a,L] of [[.07,.14,.35,.055],[.112,.128,2.5,.05],[.15,.125,1.9,.045],[.045,.112,2.9,.045]])thornP(K,[s*x,y,0],[0,0,-s*a],L,.0125,s*.01)}
-  K.tube(H.bronze,arc(.042,0,PI*2,26,0,0,.134),.012,{seg:30,rad:7,closed:true});K.ball(H.sap,[0,.134,0],[.032,.032,.03]);
+  grip(K,H.cord,H.gold);K.lathe(H.gold,[[.024,-.153],[.034,-.138],[.030,-.122],[.016,-.112]],{seg:24,n:10});K.ball(H.gem,[0,-.158,0],[.024,.026,.024],O,16);K.at([0,-.125,0],[PI,0,0],1,()=>{for(let i=0;i<4;i++)K.at(O,[0,i*PI/2,0],1,()=>K.at([0,0,.031],[-.12,0,0],1,()=>leaf(K,H.leaf,.046,.011,{curl:-.012})))});
+  const W=.083,edge=t=>{const w=t<.40?.46+.54*(k=>k*k*(3-2*k))(t/.40):pow(cos((t-.40)/.60*PI/2),.82);return [.016*sin(t*PI*1.6),W*w,W*w]};
+  leafBlade(K,.87,.145,.030,edge,56,7,.0021);
+  /* gold leaves lie over the foot of the blade; the horns are the guard */
+  for(const z of [0,PI])K.at([0,.150,0],[0,z,0],1,()=>{for(const s of [-1,1])K.at([s*.012,0,.030],[.05,0,-s*.40],s<0?[-1,1,1]:1,()=>leaf(K,H.leaf,.135,.022,{bend:-.02}));K.at([0,.0,.034],[.04,0,0],1,()=>leaf(K,H.leaf,.17,.021,{}))});
+  for(const s of [-1,1])K.at(O,O,[s,1,1],()=>ringed(K,[[.018,.133,0],[.066,.116,0],[.118,.118,0],[.156,.152,0],[.160,.198,0],[.146,.236,0],[.160,.278,0]],.0215,{bands:[.16,.30,.44,.58],seg:44}));
+   for(const z of [0,PI])K.at([0,.136,0],[0,z,0],1,()=>{K.at([0,0,.022],[PI/2,0,0],1,()=>K.lathe(H.gold,[[.020,-.02],[.034,-.012],[.036,.004],[.028,.012],[.024,.006]],{seg:28,n:10}));K.ball(H.gem,[0,0,.029],[.0255,.0255,.014],O,18)});K.ball(H.gold,[0,.136,0],[.034,.028,.022]);
  },
  shield(K){
-  const z=r=>.075*pow(Math.max(0,1-r*r/.115),.9);
-  K.at(O,[PI/2,0,0],1,()=>{K.lathe(H.wood,[[.33,-.004],[.3,z(.3)],[.22,z(.22)],[.12,z(.12)],[.002,z(0)]],{seg:80,n:26,lift:(a,w)=>.004*sin(a*11)*(1-w)+.0025*sin(a*29+w*7),crease:60});K.lathe(H.bark,[[.002,-.026],[.2,-.026],[.33,-.012]],{seg:36,n:8,flip:true})});
-  for(let j=0;j<3;j++)K.tube(j===1?H.vine:j?H.bark:M(0x7a5a34,wood,0,.6,.4),Array.from({length:120},(_,i)=>{const a=i/120*PI*2,b=a*11+j*PI*2/3;return [sin(a)*(.335+.019*cos(b)),cos(a)*(.335+.019*cos(b)),.004+.019*sin(b)]}),.0155,{seg:200,rad:7,closed:true});
-  const R=rng(17);for(let i=0;i<15;i++){const a=i/15*PI*2;K.at(O,[0,0,-a],1,()=>{thornP(K,[0,.338,.004],[.1-.25*R(),0,(R()-.5)*.35],i%3?.105:.15,i%3?.022:.028,(i%2?1:-1)*.035);if(i%3===0)K.ring(H.bronze,[0,.35,.004],.029,.0065,[PI/2,0,0],{seg:16,rad:6})})}
-  for(let i=0;i<5;i++){const a=.3+i/5*PI*2,p=r=>[sin(a)*r,cos(a)*r,z(r)+.004];K.tube(H.bronze,[p(.15),p(.2),p(.25),p(.31)],t=>.013,{seg:8,rad:7,flat:.4});for(const r of [.2,.28])K.ball(H.old,p(r),.0105,O,10)}
-  K.at([0,0,z(0)-.01],O,.17,()=>thorn.crest(K));
+  const R=a=>.350*(1+.115*pow(Math.max(0,-cos(a)),7)),z=q=>.080*pow(Math.max(0,1-q*q),.8)+.004,p=(a,q,d=0)=>[sin(a)*R(a)*q,cos(a)*R(a)*q,z(q)+d],disc=(m,q0,q1,n,o={})=>K.surf(m,72,n,(u,v)=>p(u*PI*2,q0+(q1-q0)*v,o.d||0),{loc:(u,v,k)=>o.wood?k:[k[0],k[2],k[1]]});
+  const rim=(q,d,r,m,o={})=>K.tube(m,Array.from({length:72},(_,i)=>p(i/72*PI*2,q,d)),r,{seg:110,rad:9,closed:true,...o});
+  disc(H.ena,.02,.575,9);disc(H.wood,.565,.97,6,{wood:1});K.surf(H.dark,48,5,(u,v)=>{const a=u*PI*2;return [sin(a)*R(a)*.98*v,cos(a)*R(a)*.98*v,-.03+.02*v*v]},{flip:true});
+  rim(.985,.004,.0205,H.gold,{flat:1.2});rim(.945,.010,.0055,H.old);rim(.575,.004,.0085,H.gold);
+  /* lightning spreads through the enamel from the stone */
+  for(let i=0;i<9;i++){const a=(i+.5)/9*PI*2,c=.17*(i%2?1:-1),P=(q,b)=>p(a+b,q,.0035),L=[P(.18,0),P(.25,.10),P(.31,-.09),P(.38,.10),P(.44,-.04),P(.545,.03)];K.tube(H.sap,L,t=>.0036*(1-.5*t),{seg:18,rad:5});K.tube(H.sap,[P(.38,.10),P(.42,.10+c*.6),P(.47,.10+c),P(.54,.10+c*1.5)],t=>.0024*(1-.5*t),{seg:10,rad:4})}
+  /* laurel on the walnut: six leaves a side climbing from the point, a stone between */
+  for(const s of [-1,1])for(let i=0;i<6;i++){const a=PI-.20-i*.375,q=.765,c=p(a,q,.004);K.at([s*c[0],c[1],c[2]],[-.16*cos(a),.16*s*sin(a),-s*(a-PI/2-.16)],s<0?[-1,1,1]:1,()=>leaf(K,H.leaf,.152,.0285,{bend:-.03,rib:H.old}));const b=p(a-.06,.885,.006);K.ball(H.gem,[s*b[0],b[1],b[2]],.0088,O,10)}
+  /* the horns stand over the rim */
+  lyre(K,[0,.055,.082],.45,.088,{seg:46,r:[-.05,0,0]});
+  for(const s of [-1,1])for(let i=0;i<4;i++)K.at([s*(.030+.010*i),-.004+.010*i,.086-.004*i],[-.10,0,-s*(2.66-i*.44)],s<0?[-1,1,1]:1,()=>leaf(K,i%2?H.old:H.leaf,.150-.008*i,.030,{bend:-.040,curl:-.012}));
+  K.at([0,.012,.080],[PI/2,0,0],1,()=>K.lathe(H.gold,[[.050,-.02],[.078,-.012],[.086,.006],[.078,.024],[.066,.027],[.060,.016]],{seg:44,n:14}));K.ball(H.gem,[0,.012,.094],[.064,.064,.036],O,26);K.at([0,.012,0],O,1,()=>K.spin(12,()=>K.ball(H.steel,[0,.077,.105],.0054,O,8)));
  },
- wing(K){const W=.055,edge=t=>[.06*t*t+.006*sin(t*9),W*(1-.5*t)*(1+.1*sin(t*21)),W*(1-.5*t)*(1+.1*sin(t*17+2))];
-  K.blade({L:.5,D:.036,edge,n:36,bands:[{u0:0,u1:.2,z0:.86,z1:.98,m:H.sap,t0:.05,t1:.88,nu:2},{u0:.2,u1:1,z0:1.05,z1:.1,m:H.wood,nu:5,pow:1.6,crease:60,jit:(t,q)=>.002*sin(t*50+q*9)}]});
-  for(const s of [-1,1])for(let i=0;i<6;i++){const t=.16+i*.135+(s>0?.04:0),[c,l,r]=edge(t),k=.65+.45*sin(PI*Math.min(1,t));K.at([c+s*(s<0?l:r)*.8,t*.5,0],[0,0,-s*.95],1,()=>K.crystal(i%3===1?H.fang:H.bone,[0,-.012,0],[0,.5,0],.018*k+.004,.082*k,{tip:.86,z:.5,seed:i+3,n:5}))}
-  thornP(K,[.062,.49,0],[0,0,-.3],.06,.02,.012);K.tube(H.vine,helix(t=>.04-.014*t,.02,.46,2.4,44),t=>.007*(1-t*.5),{seg:60,rad:6})},
- hub(K){K.tube(H.bark,[[-.1,-.045,0],[-.05,.025,.012],[0,.03,-.01],[.05,.025,.012],[.1,-.045,0]],t=>.02+.022*sin(PI*t),{seg:22,rad:9});K.at([0,.01,.03],O,.1,()=>thorn.crest(K));K.at([0,.01,-.03],[0,PI,0],.1,()=>thorn.crest(K))},
+ wing(K){const W=.078,edge=t=>{const w=t<.36?.55+.45*(k=>k*k*(3-2*k))(t/.36):pow(cos((t-.36)/.64*PI/2),.8);return [.026+.05*t*t-.02*t,W*w*.8,W*w]};
+  leafBlade(K,.53,0,.027,edge,38,5,.0019);
+  /* the horn is the leading edge, the leaf trails behind it */
+  ringed(K,[[-.005,-.03,0],[-.034,.06,0],[-.044,.16,0],[-.030,.27,0],[.002,.375,0]],.029,{bands:[.14,.27,.40,.53],seg:40})},
+ hub(K){K.tube(H.gold,[[-.1,-.045,0],[-.05,.012,0],[0,.030,0],[.05,.012,0],[.1,-.045,0]],t=>.012+.026*sin(PI*t),{seg:24,rad:11,flat:.9});for(const z of [0,PI])K.at([0,.002,0],[0,z,0],1,()=>K.at([0,.004,.036],O,.125,()=>stone(K)))},
  staff(K){
-  for(let j=0;j<3;j++)K.tube([H.wood,H.bark,H.vine][j],helix(t=>.0135+.004*sin(t*30+j)+(t>.86?(t-.86)*.12:0),-.62,.66,4.2,80,j*PI*2/3),t=>(j===2?.0115:.0155)*(1-.25*t),{seg:130,rad:8});
-  const R=rng(5);for(let i=0;i<11;i++){const y=-.45+i*.095,a=i*2.4;K.at([cos(a)*.022,y,sin(a)*.022],[0,-a,0],1,()=>thornP(K,O,[0,0,-1.15-R()*.4],.045+.03*R(),.0095,.008))}
-  for(const y of [-.5,.02,.5]){K.ring(H.bronze,[0,y,0],.031,.009,[PI/2,0,0],{seg:22,rad:7});K.ring(H.old,[0,y+.016,0],.03,.0045,[PI/2,0,0],{seg:22,rad:6})}
-  thornP(K,[0,-.6,0],[PI,0,0],.09,.026,.01);
-  /* roots open into a cage of thorns round the storm */
-  for(let i=0;i<6;i++){const a=i/6*PI*2,L=i%2?1:.9;K.at([0,.6,0],[0,a,0],1,()=>{K.tube(i%2?H.bark:H.wood,[[.012,0,0],[.075,.04,0],[.125*L,.13,.01],[.118*L,.23,.02],[.05,.33,.01]],t=>.0175*pow(1-t,.55)+.0015,{seg:24,rad:7,tint:t=>mix(0x5a4026,0xf0e2b8,pow(t,3))});thornP(K,[.118*L,.12,0],[0,0,-1.1],.075,.0135,.015);thornP(K,[.12*L,.215,.01],[0,0,-.75],.055,.011,.01)})}
-  K.ball(H.sap,[0,.775,0],[.066,.072,.066],O,22);for(let i=0;i<5;i++)K.at([0,.775,0],[i*1.3,i*2.1,0],1,()=>K.crystal(H.fang,[0,.035,0],O,.018,.06,{tip:.7,seed:i+2}));
+  K.tube(H.wood,[[0,-.58,0],[.006,-.2,0],[-.005,.2,0],[0,.6,0]],t=>.0195+.0035*t+.0012*sin(t*31),{seg:36,rad:13});
+  K.tube(H.gold,helix(.0238,-.06,.54,2.6,70),t=>.0062*pow(Math.max(.02,sin(PI*Math.min(1,t*1.04))),.4),{seg:96,rad:7,flat:.6});K.tube(H.sap,helix(.0232,-.02,.53,2.6,70,PI),.0024,{seg:86,rad:4});
+  for(let i=0;i<5;i++){const t=.1+i*.19,a=t*2.6*PI*2;K.at([cos(a)*.026,-.06+t*.6,sin(a)*.026],[0,-a+PI/2,0],1,()=>K.at(O,[.30,0,(i%2?1:-1)*.55],1,()=>leaf(K,H.leaf,.082,.0155,{curl:-.012})))}
+  for(const [y,b] of [[-.52,1],[-.12,0],[.555,1]]){K.lathe(H.gold,[[.019,y-.026],[.030,y-.020],[.0275,y-.008],[.034,y],[.0275,y+.008],[.030,y+.020],[.019,y+.026]],{seg:26,n:16});if(b)K.ring(H.sap,[0,y,0],.0335,.0026,[PI/2,0,0],{seg:24,rad:5})}
+  K.lathe(H.gold,[[.021,-.632],[.034,-.606],[.031,-.585],[.018,-.57]],{seg:24,n:10});K.ball(H.gem,[0,-.645,0],[.022,.032,.022],O,16);
+  /* cup of leaves, the stone, the horns round it */
+  for(let j=0;j<2;j++)for(let i=0;i<6;i++){const a=(i+j*.5)/6*PI*2;K.at([cos(a)*.020,.585+j*.012,sin(a)*.020],[0,-a+PI/2,0],1,()=>K.at(O,[j?.62:.98,0,0],1,()=>leaf(K,j?H.leaf:H.old,j?.135:.115,.0265,{curl:j?-.050:-.02})))}
+  lyre(K,[0,.592,0],.445,.080,{seg:46,wide:1.14});
+  K.ball(H.gem,[0,.785,0],[.080,.084,.080],O,30);K.at([0,.785,0],[.35,0,.42],1,()=>K.ring(H.gold,O,.1005,.0052,[PI/2,0,0],{seg:52,rad:7}));K.at([0,.785,0],[-.5,0,-.5],1,()=>K.ring(H.sap,O,.0945,.0021,[PI/2,0,0],{seg:52,rad:5}));
+  for(let i=0;i<5;i++){const a=i*1.257,q=(b,e)=>[cos(a+b)*cos(e)*.0815,.785+sin(e)*.0855,sin(a+b)*cos(e)*.0815];K.tube(H.sap,[q(0,-1.0),q(.22,-.62),q(-.06,-.30),q(.24,.05),q(.02,.40),q(.2,.85)],t=>.0027*(1-.4*t),{seg:18,rad:4})}
  },
  kettle(K){
-  pot(K,{body:H.wood,metal:H.bronze,lid:H.bronze,spout:H.bark,handle:H.bark,mod:(a,w)=>1+.012*sin(a*9)*sin(PI*w),crease:50});
-  for(const y of [-.075,.05])K.lathe(H.bronze,[[y>0?.152:.153,y-.014],[y>0?.167:.166,y-.007],[y>0?.164:.169,y+.007],[y>0?.146:.166,y+.014]],{seg:44,n:8});
-  for(let i=0;i<8;i++){const a=i/8*PI*2+.2;for(const y of [-.073,.052])K.ball(H.old,[cos(a)*.169,y,sin(a)*.169],.0072,O,8)}
-  K.tube(H.vine,helix(t=>.182-.018*pow(2*t-1,2),-.09,.07,1.15,50,1),.0085,{seg:70,rad:7});for(let i=0;i<8;i++){const t=i/8,a=1+t*1.15*PI*2,r=.186-.018*pow(2*t-1,2);K.at([cos(a)*r,-.09+.16*t,sin(a)*r],[0,-a,0],1,()=>thornP(K,O,[0,0,-1.3],.036,.0075,.006))}
-  for(const s of [1,-1])K.at([0,-.008,s*.172],[0,s>0?0:PI,0],.072,()=>thorn.crest(K));
-  for(let i=0;i<5;i++){const a=i/5*PI*2;K.at([cos(a)*.012,.165,sin(a)*.012],[0,-a,0],1,()=>thornP(K,O,[0,0,-.35],.05,.01,-.02))}K.ball(H.sap,[0,.185,0],.017);
-  for(const [x,y,a] of [[-.2,.104,.2],[-.26,.05,1.4],[-.25,-.02,1.9],[.224,.03,-1.5]])thornP(K,[x,y,0],[0,0,a],.045,.01,-.008);
+  pot(K,{body:H.ena,metal:H.gold,lid:H.wood,spout:H.gold});
+  const PR=[[-.132,.07],[-.12,.115],[-.07,.158],[-.005,.172],[.055,.158],[.092,.125],[.104,.098]],br=y=>{for(let i=1;i<PR.length;i++)if(y<=PR[i][0]){const a=PR[i-1],b=PR[i],k=(y-a[0])/(b[0]-a[0]),s=k*k*(3-2*k)*.4+k*.6;return a[1]+(b[1]-a[1])*s}return .098},on=(a,y,d=0)=>[cos(a)*(br(y)+d),y,sin(a)*(br(y)+d)];
+  /* two rows of gold leaves fold up round the pot; lightning runs between them to the neck */
+  for(let j=0;j<2;j++)for(let i=0;i<9;i++){const a=(i+j*.5)/9*PI*2,y0=-.124,H1=j?.088:.118,w=t=>(j?.29:.26)*pow(Math.max(0,sin(PI*pow(t*.93+.07,.66))),.72);
+   K.surf(j?H.old:H.leaf,6,12,(u,v)=>{const x=u*2-1;return on(a+x*w(v),y0+v*H1,.0045+(j?0:.004)+(1-abs(x))*.007*(1-v*.5))},{flip:true,crease:62});K.tube(j?H.gold:H.steel,[0,.3,.6,.95].map(v=>on(a,y0+v*H1,.0135+(j?0:.004)-.004*v)),t=>.0026*(1-.6*t),{seg:8,rad:5})}
+  for(let i=0;i<9;i++){const a=(i+.5)/9*PI*2,P=(b,y)=>on(a+b,y,.002);K.tube(H.sap,[P(0,-.03),P(.07,-.002),P(-.05,.018),P(.07,.044),P(-.02,.066),P(.04,.088)],t=>.0027*(1-.35*t),{seg:18,rad:4});K.tube(H.sap,[P(-.05,.018),P(-.12,.036),P(-.10,.052),P(-.17,.070)],t=>.0018*(1-.4*t),{seg:10,rad:4})}
+  K.lathe(H.gold,[[.030,.160],[.034,.170],[.020,.178],[.018,.186],[.028,.194]],{seg:26,n:14});K.ball(H.gem,[0,.208,0],[.024,.025,.024],O,18);
+  ringed(K,[[-.128,.080,0],[-.185,.112,0],[-.245,.098,0],[-.272,.040,0],[-.258,-.022,0],[-.232,-.062,0],[-.205,-.092,0]],.0265,{bands:[.10,.22,.34,.46],seg:50,cap:.88});K.tube(H.gold,[[-.247,-.040,0],[-.205,-.052,0],[-.150,-.052,0]],.0085,{seg:10,rad:8});
+  for(const s of [1,-1])K.at([0,.004,s*.178],[0,s>0?0:PI,0],.098,()=>s>0?thorn.crest(K):stone(K));
  }
 };
 

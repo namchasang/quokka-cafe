@@ -131,7 +131,7 @@ export function createForge(T,detail=1){
     for(let i=0;i<n;i++){const f=i-i%3,b=i*3,key=Math.imul(Math.round(X[b]*8e3),73856093)^Math.imul(Math.round(X[b+1]*8e3),19349663)^Math.imul(Math.round(X[b+2]*8e3),83492791),k=map.get(key);let x=0,y=0,z=0;
      for(let j=0;j<k.length;j+=2){const o=k[j];if(fn[o]*fn[f]+fn[o+1]*fn[f+1]+fn[o+2]*fn[f+2]>=lim){x+=fn[o]*k[j+1];y+=fn[o+1]*k[j+1];z+=fn[o+2]*k[j+1]}}const l=Math.hypot(x,y,z)||1;O[b]=x/l;O[b+1]=y/l;O[b+2]=z/l}
    }
-   for(let i=0;i<n;i++){
+   for(let j=0;j<n;j++){const i=flip&&j%3?j+(j%3===1?1:-1):j; /* a mirrored piece turns its triangles round, or its inside would be lit */
     pos.push(X[i*3],X[i*3+1],X[i*3+2]);
     if(O)nor.push(O[i*3],O[i*3+1],O[i*3+2]);else{v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.push(v.x,v.y,v.z)}
     if(C)col.push(C.getX(i),C.getY(i),C.getZ(i));else{tc.set(m.c);col.push(tc.r,tc.g,tc.b)}
@@ -152,8 +152,10 @@ export function createForge(T,detail=1){
    rod:(m,p,r,l,rot,n=14,r2=r)=>put(new T.CylinderGeometry(r2,r,l,n),m,p,rot,1),
    ring:(m,p,R,t,r,o={})=>put(new T.TorusGeometry(R,t,few(o.rad||10,5),o.seg===6?6:few(o.seg||44,14),o.arc||PI*2),m,p,r,o.s||1),
    surf:(m,nu,nv,fn,o={})=>put(grid(few(nu,3,half),few(nv,6,half),fn,o),m,[0,0,0],[0,0,0],1,o.crease||50),
-   /* a tube whose radius can change along its length; r = number or t => radius; flat squeezes the section */
-   tube(m,pts,r,o={}){const seg=few(o.seg||24,Math.min(o.seg||24,6)),rad=few(o.rad||8,4),c=new T.CatmullRomCurve3(pts.map(a=>new V3(...a)),!!o.closed),F=c.computeFrenetFrames(seg,!!o.closed),len=c.getLength(),R=typeof r==='function'?r:()=>r,a=new V3(),f=o.flat||1;
+   /* a tube whose radius can change along its length; r = number or t => radius; flat squeezes the section; part [f,g] = only that stretch */
+   tube(m,pts,r,o={}){const seg=few(o.seg||24,Math.min(o.seg||24,6)),rad=few(o.rad||8,4);let c=new T.CatmullRomCurve3(pts.map(a=>new V3(...a)),!!o.closed);
+    if(o.part){const [f,g]=o.part,w=c;c=new T.CatmullRomCurve3([0,.25,.5,.75,1].map(k=>w.getPointAt(f+(g-f)*k)))} /* only the stretch f..g of the way */
+    const F=c.computeFrenetFrames(seg,!!o.closed),len=c.getLength(),R=typeof r==='function'?r:()=>r,a=new V3(),f=o.flat||1;
     put(grid(rad,seg,(u,w)=>{const i=Math.round(w*seg),t=u*PI*2,x=cos(t)*R(w),y=sin(t)*R(w)*f;c.getPointAt(w,a);return [a.x+F.normals[i].x*x+F.binormals[i].x*y,a.y+F.normals[i].y*x+F.binormals[i].y*y,a.z+F.normals[i].z*x+F.binormals[i].z*y]},{loc:(u,w)=>[cos(u*PI*2)*R(w),w*len,sin(u*PI*2)*R(w)],tint:o.tint?((u,w)=>o.tint(w)):null}),m,[0,0,0],[0,0,0],1,o.crease||60);
     if(!o.closed)for(const w of [0,1])if(R(w)>.003){c.getPointAt(w,a);put(new T.SphereGeometry(R(w)*.99,rad,5),m,[a.x,a.y,a.z])}},
    /* turned on a lathe round y; prof = [[r,y],...] smoothed; mod(angle,t) -> radius factor */
