@@ -70,7 +70,7 @@ if(ANIME.on)(()=>{
       const show=e.on&&e.g.visible&&!!e.g.parent;R.visible=show&&!(a.id==='kip'&&brewSession?.ready&&!brewSession.only&&!brewSession.view)&&!(a.id==='kip'&&player.bike&&!(window.__ATV&&window.__ATV.on)&&typeof CRIT3!=='undefined'&&CRIT3.list.some(x=>x.src===player.bikeMesh&&x.__kip));if(!show)continue;if(R.parent!==e.g.parent)e.g.parent.add(R);
       R.position.set(a.src.position.x,a.src.position.y,a.src.position.z);R.rotation.y=e.yaw;
       if(a.id==='kip')kip2Sync(a.C);
-      try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);}catch(x){}
+      try{a.C.update(dt,e.amp>.05?(e.amp>.9&&a.id==='kip'&&player.ride?2:1)*Math.min(1,e.amp):0);if(a.id==='kip'&&R.visible&&window.__ALISA&&window.__ALISA.on)window.__ALISA.follow(a.C,dt,e.amp>.05?1:0);}catch(x){}
       if(a.C.head)a.C.head.rotation.x-=.38;/* the game camera looks down from high up: tilt the face up so it reads */}})();
   console.log('ANIME cast on');
 })();

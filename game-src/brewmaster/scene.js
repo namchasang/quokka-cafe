@@ -1274,7 +1274,7 @@ time+=dt;autoTonic();const speedFactor=hazardTick(dt);cd=cd.map(t=>Math.max(0,t-
 
 
 
-combatMotion.apply(dt);
+combatMotion.apply(dt);{const al=globalThis.__ALISA;if(al&&al.on)al.follow(kip,dt,dir.lengthSq()>.000001?1.6:0)}
 
 kip.kipG.position.y+=dash>0?.22:0;hero.visible=!riderOnBike()&&(inv<=0||inv>.42||dash>0||Math.floor(time*15)%3!==0);/* Paul 19 Dec 2026: on the bike the game's seated Kip is the rider, so the battle Kip stays hidden (they stood side by side) */
 
@@ -1684,7 +1684,8 @@ const combatMotion=(()=>{
   foes.forEach(e=>{e.kick=0;e.g.position.z=0;e.g.rotation.x=0;e.flash=0});
  }
  function start(n,release){
-  const [first,last,end]=timings[n];
+  const al=globalThis.__ALISA,her=al&&al.on&&al.ready();if(her)al.cast(n);/* Look Lab ?alisa: her own poses, released when her hands let go */
+  const [first,last,end]=her?al.times[n]:timings[n];
   action={n,first,last,end,t:0,fired:0,release};
   hit=last+.09;
   if(n===2)skillAudio.play('charge');
@@ -1757,6 +1758,7 @@ const combatMotion=(()=>{
   if(a.t>=a.end)action=null;
  }
  function hurt(side){
+  {const al=globalThis.__ALISA;if(al&&al.on)al.hurt()}
   recoil=.34;tilt=side;shake=Math.max(shake,.11);
   skillAudio.play('hurt');
   burst(p,0xff9147,9);

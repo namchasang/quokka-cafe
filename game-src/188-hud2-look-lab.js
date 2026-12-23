@@ -323,7 +323,7 @@ body.hud2 #menuSheet .hudBtn{background:#fffaf0!important;border:2px solid #dcc4
     const xp=live?.xp??save?.xp??0, maxXp=live?.maxXp??Math.round((60+10*lv+.4*lv*lv)*(1+lv/5)*(1+Math.max(0,lv-26)/24));
     const cameraButton=document.getElementById('camBtn');
     H.querySelector('#h2photo').hidden=!!live?.combat||!cameraButton||cameraButton.hidden||cameraButton.disabled||!cameraButton.classList.contains('ready');
-    battleHud.querySelector('strong').textContent='Kip · Lv. '+lv;
+    battleHud.querySelector('strong').textContent=(window.__ALISA&&window.__ALISA.on&&window.__ALISA.ready()?'Alisa':'Kip')+' · Lv. '+lv;
     battleHud.querySelector('span').textContent=hp+'/'+maxHp;
     battleHud.querySelector('.hp b').style.width=(100*hp/maxHp)+'%';
     battleHud.querySelector('.sta b').style.width=stamina+'%';

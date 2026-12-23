@@ -361,5 +361,6 @@ Find code: `grep -n 'name' game-src/*`.
 | 188-talk-dismount.js | 37472-37486 | 1 |  |
 | 188-heroview-look-lab.js | 37487-37686 | 39 | HEROVIEW_LIVE, HERO |
 | 188-heromeadow-look-lab.js | 37687-37752 | 14 |  |
-| 188-raidcam-look-lab.js | 37753-37795 | 5 | RAIDWIDE_LIVE, RAIDCAM |
-| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37796-37808 | 2 | SHOT |
+| 188-alisa-look-lab.js | 37753-37796 | 4 | ALISA_LIVE, ALISA |
+| 188-raidcam-look-lab.js | 37797-37839 | 5 | RAIDWIDE_LIVE, RAIDCAM |
+| 189-photo-mode-shot-x-z-hour-weather-zoom.js | 37840-37852 | 2 | SHOT |
