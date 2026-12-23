@@ -5,7 +5,7 @@
 // Shapes and effects: game-src/brewmaster/raid-arms.js (scene.js asks window.__RAIDARMS.family()). Try-out page: raidlab.html.
 var RAIDARMS_LIVE=false;
 const RAIDARMS=(()=>{const q=location.search+location.hash,m=/[?&#]raidarms(?:=(\w+))?\b/.exec(q),NAMES={/* same names as FAMILIES in raid-arms.js (node tools/qa-raid-next.mjs checks it) */
-    silk:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],thorn:['Bramblewall','Spinifex Crescent','Stormroot Staff','Greenbriar Kettle'],
+    silk:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],thorn:['Stormhorn Guard','Spinifex Crescent','Stormroot Staff','Greenstorm Kettle'],
     ember:['Cinderplate','Fireflick','Magma Sceptre','Ember Kettle'],gale:['Galeguard','Skyfeather','Tempest Rod','Cloud Kettle'],
     coral:['Reefguard','Shellwing','Tidecrown Staff','Foam Kettle'],frost:['Winterguard','Snowfall Crescent','Hoarfrost Staff','Frostcap Kettle']};
   let lab=null;try{if(/[?&#]noraidarms\b/.test(q))localStorage.removeItem('qc-raidarms');else if(m)localStorage.setItem('qc-raidarms',NAMES[m[1]]?m[1]:'silk');lab=localStorage.getItem('qc-raidarms');}catch(e){}

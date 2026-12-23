@@ -3,13 +3,13 @@
 // Everything is sculpted in code (no files to load): raid-forge.js = materials and sculpting, raid-smith.js = the models, raid-elements.js = the
 // normal-attack effects by element. A new raid boss needs an entry in FAMILIES, its models in raid-smith.js and its element in raid-elements.js.
 // Used by scene.js (the game) and raidlab.html (the Look Lab page).
-import {createForge} from './raid-forge.js?b9';
-import {sculpt} from './raid-smith.js?b9';
-import {createArmsFx as elements} from './raid-elements.js?b9';
+import {createForge} from './raid-forge.js?b10';
+import {sculpt} from './raid-smith.js?b10';
+import {createArmsFx as elements} from './raid-elements.js?b10';
 export const FAMILIES={
  silk:{boss:'Sylvara',names:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],style:0,
   body:0x6a45a0,deep:0x2c1a48,trim:0xf2c266,pale:0xf8e9f4,a:0xc77dff,b:0x7dffd6,lite:0xfff0ff},
- thorn:{boss:'Thorny-Strider',names:['Bramblewall','Spinifex Crescent','Stormroot Staff','Greenbriar Kettle'],style:1,
+ thorn:{boss:'Thorny-Strider',names:['Stormhorn Guard','Spinifex Crescent','Stormroot Staff','Greenstorm Kettle'],style:1,
   body:0x7d6a3c,deep:0x3c3420,trim:0xc9ae62,pale:0xe6e6b4,a:0x3df08a,b:0xc8ff5a,lite:0xf2ffd8},
  ember:{boss:'Goanna-Fiend',names:['Cinderplate','Fireflick','Magma Sceptre','Ember Kettle'],style:2,
   body:0x6a4a42,deep:0x2a1a1a,trim:0xf0b040,pale:0xffdf9a,a:0xff6a1e,b:0xffd54a,lite:0xfff3c8},

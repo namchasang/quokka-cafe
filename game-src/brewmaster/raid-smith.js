@@ -1,7 +1,7 @@
 // The raid weapons themselves: six families (one per raid boss) x sword, shield, boomerang, staff, kettle, plus each family's sign
 // (crest) and shard. Built with the forge in raid-forge.js. Sizes: sword y -.19..1.02, shield about .47 round, boomerang +-.51,
 // staff -.68..1.03, kettle about .3, crest about 1 unit round facing +z, shard about 1 unit long along y.
-import {M,KIND,rng} from './raid-forge.js?b9';
+import {M,KIND,rng} from './raid-forge.js?b10';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs,pow=Math.pow,O=[0,0,0];
 const {metal,hammered,wood,leather,rock,crystal,nacre,enamel,feather,glow,coral}=KIND;
 const arc=(r,a0,a1,n,z=0,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return [cx+sin(a)*r,cy+cos(a)*r,z]});

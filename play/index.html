@@ -3595,7 +3595,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon58-lyre',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon59-names',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -37183,7 +37183,7 @@ window.__RAIDLOOT=RAIDLOOT;
 // Shapes and effects: game-src/brewmaster/raid-arms.js (scene.js asks window.__RAIDARMS.family()). Try-out page: raidlab.html.
 var RAIDARMS_LIVE=false;
 const RAIDARMS=(()=>{const q=location.search+location.hash,m=/[?&#]raidarms(?:=(\w+))?\b/.exec(q),NAMES={/* same names as FAMILIES in raid-arms.js (node tools/qa-raid-next.mjs checks it) */
-    silk:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],thorn:['Bramblewall','Spinifex Crescent','Stormroot Staff','Greenbriar Kettle'],
+    silk:['Silkguard','Thornwing','Lunar Spindle','Dew Kettle'],thorn:['Stormhorn Guard','Spinifex Crescent','Stormroot Staff','Greenstorm Kettle'],
     ember:['Cinderplate','Fireflick','Magma Sceptre','Ember Kettle'],gale:['Galeguard','Skyfeather','Tempest Rod','Cloud Kettle'],
     coral:['Reefguard','Shellwing','Tidecrown Staff','Foam Kettle'],frost:['Winterguard','Snowfall Crescent','Hoarfrost Staff','Frostcap Kettle']};
   let lab=null;try{if(/[?&#]noraidarms\b/.test(q))localStorage.removeItem('qc-raidarms');else if(m)localStorage.setItem('qc-raidarms',NAMES[m[1]]?m[1]:'silk');lab=localStorage.getItem('qc-raidarms');}catch(e){}

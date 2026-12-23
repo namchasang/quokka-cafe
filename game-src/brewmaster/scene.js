@@ -1,5 +1,5 @@
 import {available,loadout,jobPicker,jobMoves,jobIcon,createActions} from './combat-jobs.js?arms1';
-import {createArmory,createWielder,createArmsFx} from './raid-arms.js?b9';/* raid weapons + their normal-attack effects (part 188-raidarms says which one is worn) */
+import {createArmory,createWielder,createArmsFx} from './raid-arms.js?b10';/* raid weapons + their normal-attack effects (part 188-raidarms says which one is worn) */
 import {createGuardianFx} from './guardian-fx.js?gfx2';
 import {monsterFX} from './monster-vfx.js?v=1';
 import {journalCss} from "./journal-design.js";
