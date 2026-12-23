@@ -77,7 +77,7 @@ export function createRaid(ctx) {
     '#raidHud .bn small{display:block;font:700 16px Kanit,system-ui,sans-serif;color:#ffe7b0}' +
     '#raidHud .tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;font:800 11px Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}' +
     '#raidHud .tag i{display:block;width:44px;height:5px;margin:2px auto 0;border-radius:3px;background:#0006;overflow:hidden}#raidHud .tag i b{display:block;height:100%;background:#7ae06a}' +
-    'body.raidOn #h2quest,body.raidOn #h2track,body.raidOn #h2tr,body.raidOn #h2time,body.raidOn #h2wx{display:none!important}body.raidOn #rot#rot{top:max(4px,env(safe-area-inset-top,0px))!important;bottom:auto!important}'+
+    'body.raidOn #h2quest,body.raidOn #h2track,body.raidOn #h2tr,body.raidOn #h2time,body.raidOn #h2wx,body.raidOn #h2ring .n{display:none!important}body.raidOn #rot#rot{top:max(4px,env(safe-area-inset-top,0px))!important;bottom:auto!important}'+
     '#raidCard{position:fixed;inset:0;z-index:2147480001;display:flex;align-items:center;justify-content:center;background:rgba(20,14,8,.5);font:600 14px/1.35 Kanit,system-ui,sans-serif;color:#3b2a1c}' +
     '#raidCard .c{width:min(440px,92vw);background:linear-gradient(#fffaf0,#f6e8cc);border:3px solid #8a5a32;border-radius:18px;box-shadow:0 8px 0 #5a3d2b;padding:14px 16px;text-align:center}' +
     '#raidCard h3{margin:0 0 4px;font:900 26px Kanit,system-ui,sans-serif;color:#7a2418}#raidCard p{margin:4px 0}#raidCard .rw{display:flex;gap:8px;justify-content:center;margin-top:12px}' +
@@ -236,6 +236,41 @@ export function createRaid(ctx) {
   // the party list always starts just under the round minimap, whatever the screen or HUD size
   let layAt = 0;
   function layout() { const now = performance.now(); if (now < layAt) return; layAt = now + 400; const r = doc.getElementById('h2ring'), b = r && r.getBoundingClientRect(); if (b && b.height) { const t = Math.round(b.bottom + 12) + 'px', e = $h('.pf'); if (e.style.top !== t) e.style.top = t; } }
+  /* Minimap of the fight (Paul, 23 Dec 2026: 'Minimap ให้เปนแผนที่ในฉาก raid'): drawn by part 188-map2 in the HUD ring while a raid runs.
+     The whole floor fits; up = where the camera looks, so left on the map is left on the screen. face = Kip's heading (rotation.y). */
+  function mini(x, S, yaw, face) {
+    if (!core) return false;
+    const c = S / 2, AR = D.arena.r, u = c * .88 / AR, st = core.st, b = core.boss, live = !core.result;
+    const disc = (px, pz, r) => { x.moveTo(px + r, pz); x.arc(px, pz, r, 0, 6.2832); };
+    const strip = (px, pz, dx, dz, len, w) => { const nx = -dz * w / 2, nz = dx * w / 2; x.moveTo(px + nx, pz + nz); x.lineTo(px + dx * len + nx, pz + dz * len + nz); x.lineTo(px + dx * len - nx, pz + dz * len - nz); x.lineTo(px - nx, pz - nz); x.closePath(); };
+    x.save(); x.clearRect(0, 0, S, S); x.beginPath(); x.arc(c, c, c, 0, 6.2832); x.clip(); x.fillStyle = '#93ad55'; x.fillRect(0, 0, S, S);
+    x.translate(c, c); x.scale(u, u); x.rotate(yaw);
+    x.beginPath(); disc(0, 0, AR); x.fillStyle = '#1f3038'; x.fill(); x.lineWidth = .5; x.strokeStyle = '#d8b66a'; x.stroke();
+    x.save(); x.beginPath(); disc(0, 0, AR); x.clip();
+    x.strokeStyle = 'rgba(150,225,205,.35)'; x.lineWidth = .28; x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; x.moveTo(-Math.sin(a) * AR, -Math.cos(a) * AR); x.lineTo(Math.sin(a) * AR, Math.cos(a) * AR); } disc(0, 0, AR * .36); disc(0, 0, AR * .7); x.stroke();
+    for (const q of st.patches) { x.beginPath(); disc(0, 0, q.r - D.patches.w / 2); x.lineWidth = D.patches.w; x.strokeStyle = 'rgba(241,236,255,.35)'; x.stroke(); }
+    if (live) for (const m of st.markers) {
+      x.fillStyle = m.hold ? 'rgba(255,170,90,.3)' : 'rgba(255,74,48,.88)'; x.beginPath();
+      if (m.shape === 'circle') disc(m.x, m.z, m.r);
+      else if (m.shape === 'cone') { const a = Math.atan2(m.dz, m.dx), h = m.deg * Math.PI / 360; x.moveTo(m.x, m.z); x.arc(m.x, m.z, m.range, a - h, a + h); x.closePath(); }
+      else if (m.shape === 'line') strip(m.x, m.z, m.dx, m.dz, m.len, m.w);
+      else if (m.shape === 'lines') m.dirs.forEach(([dx, dz]) => strip(m.x, m.z, dx, dz, m.len, m.w));
+      else if (m.shape === 'rain') m.pts.forEach(([px, pz]) => disc(px, pz, m.r));
+      else if (m.shape === 'cross') { const s = Math.sin(m.a), k = Math.cos(m.a), L = AR * 2; strip(-s * AR, -k * AR, s, k, L, m.w); strip(-k * AR, s * AR, k, -s, L, m.w); }
+      else if (m.shape === 'zones') for (const [p0, p1] of m.zones) { x.moveTo(p1, 0); x.arc(0, 0, p1, 0, 6.2832); if (p0 > 0) { x.moveTo(p0, 0); x.arc(0, 0, p0, 0, 6.2832, true); } }
+      x.fill();
+    }
+    x.restore();
+    const dot = (px, pz, r, f, line = '#fff') => { x.beginPath(); disc(px, pz, r); x.fillStyle = f; x.fill(); x.lineWidth = .5; x.strokeStyle = line; x.stroke(); };
+    for (const a of st.anchors) if (!a.cut) dot(a.x, a.z, 1, '#e9f6ff', '#6f8f9a');
+    for (const a of st.adds) if (a.alive) dot(a.x, a.z, .95, '#ff8a6a', '#5a1a14');
+    if (live || !core.result.win) dot(b.x, b.z, 2.7, b.shield > 0 ? '#8fd4ff' : '#a04be0');
+    const COL = { mudge: '#e0a53a', quill: '#5fb85a', coral: '#4aa8e0' };
+    for (const m of core.M) if (m.ally) dot(m.x, m.z, 1.75, m.down || m.out ? '#77716a' : COL[m.id] || '#ddd', m.down ? '#ff4a3a' : '#fff');
+    /* Kip: a white-edged orange arrow, on top */
+    x.translate(world.player.x - CX, world.player.z - CZ); x.rotate(-face); x.beginPath(); x.moveTo(0, 3.1); x.lineTo(2.2, -2.2); x.lineTo(0, -1.1); x.lineTo(-2.2, -2.2); x.closePath(); x.lineJoin = 'round'; x.lineWidth = 1.3; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#ff8a1f'; x.fill();
+    x.restore(); return true;
+  }
   function drawHud() {
     if (!core) return;
     const b = core.boss; $h('.rb span').textContent = core.st.started ? 'Phase ' + b.phase + ' · ' + D.phases[b.phase - 1].name + ' · ' + fmt(core.st.t) + (core.st.t > D.enrage.at ? ' · ENRAGED' : '') : 'Attack to begin';
@@ -251,7 +286,7 @@ export function createRaid(ctx) {
     const title = r.why === "practice" ? 'Practice done' : r.win ? 'Sylvara defeated!' : r.why === 'kip' ? 'Kip is out' : 'The team falls back';
     const loot=specimen(r,mode,ctx.job());
     if(r.win)audio.cue('win');
-    const sub=r.practice?(r.why==='practice'?'Practice complete · no loot':'Practice ended · no loot'):r.win?'LookLab drops · '+loot:'Nothing lost. Try another formation.';
+    const sub=r.practice?(r.why==='practice'?'Practice complete · no loot':'Practice ended · no loot'):r.win?'Raid rewards · '+loot:'Nothing lost. Try another formation.';
     card.innerHTML = '<div class="c"><h3>' + title + '</h3><p>' + sub + '</p><p>Time ' + fmt(r.time) + ' · downs ' + r.downs + ' · party ' + r.party + '</p><p style="font-size:12px;color:#7a5a3a">Phase times: ' + r.phaseTimes.map((t, i) => (i + 1) + ': ' + fmt(t)).join(' · ') + '</p>' +
       '<div class="rw"><button class="g" data-x="pub">🍺 Back to the pub</button><button data-x="again">⚔️ Try again</button></div></div>';
     doc.body.appendChild(card);
@@ -275,7 +310,7 @@ export function createRaid(ctx) {
   // the boss (and spiderlings) die only through the engine
   function lethal(e) { if (e === boss) { const d = lastBossHp - e.hp; if (d > 0) core && core.dmgBoss(d, 'kip'); e.hp = Math.max(1, Math.round(core ? core.boss.hp : 1)); lastBossHp = e.hp; } else if (e.__raidAdd) { core && core.dmgAdd(e.__raidAdd, e.__last || e.max, 'kip'); } }
   const api = {
-    tick, lethal, dispose, restart,
+    tick, lethal, dispose, restart, mini: (x, S, yaw) => mini(x, S, yaw, ctx.hero.rotation.y),
     get core() { return core; }, get failed() { return failed; },
     kipLocked:()=>!core||!!core.result||core.kipLocked()||!!core.kip.ch,
     kipMove: () => !core || !core.st.started || core.result ? 1 : core.kipMove(),

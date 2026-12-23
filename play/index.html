@@ -3595,7 +3595,7 @@ async function mountField(z,trial,only=false,view=false){
     if(error){brewRetry=performance.now()+15000;console.error('Brewmaster',error);toast(error.message,3)}
   }
   try{
-    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon50-raidhud',document.baseURI).href)]);
+    const [gm,{mount}]=await Promise.all([view?true:acRpc('qc_is_gm'),import(new URL('game-src/brewmaster/scene.js?field=mon51-raidmap',document.baseURI).href)]);
     if(!valid())return leave();
     /* limited opening (Paul, 19 Dec 2026): a verified Google account may fight in the released areas (Valley Bridge, pub) and use the journal elsewhere; every other battle map needs the server's GM answer */
     if(gm!==true&&!(window.__FERN?.live&&(view||only||BZ_FIRST.includes(z))))throw Error('GM verification required');
@@ -29556,7 +29556,9 @@ if(MAP2.on)(()=>{
   function mountMini(){const ring=document.getElementById('h2ring');if(!ring)return false;mini=document.createElement('canvas');mini.id='m2mini';mx=mini.getContext('2d');
     ring.insertBefore(mini,ring.querySelector('.n'));mini.addEventListener('click',()=>{try{openMap();}catch(e){}});return true;}
   function drawMini(){if(!mini)return;const ring=mini.parentElement;let z=null;try{z=zoneOf(player.x);}catch(e){}const p=z&&MAP2.pic[z];
-    ring.classList.toggle('m2has',!!p);if(!p)return;const r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),S=Math.round(r.width*d);if(!S)return;if(mini.width!==S){mini.width=mini.height=S;}
+    const RD=z==='silkarena'&&window.__RAIDRUN&&window.__RAIDRUN.core&&window.__RAIDRUN.mini?window.__RAIDRUN:null;/* the raid draws its own arena map (raid.js mini) */
+    ring.classList.toggle('m2has',!!(p||RD));if(!p&&!RD)return;const r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),S=Math.round(r.width*d);if(!S)return;if(mini.width!==S){mini.width=mini.height=S;}
+    if(RD&&RD.mini(mx,S,yaw))return;
     const R=S/2,units=z==='island'?46:36,ppu=p.W/(p.B.x2-p.B.x1),s=S/(units*ppu);const [kx,ky]=P(p,player.x,player.z);
     mx.save();mx.clearRect(0,0,S,S);mx.beginPath();mx.arc(R,R,R,0,6.283);mx.clip();mx.fillStyle=z==='island'?'#3496c4':'#6e8a6a';mx.fillRect(0,0,S,S);
     mx.imageSmoothingQuality='high';mx.drawImage(p.c,R-kx*s,R-ky*s,p.W*s,p.H*s);

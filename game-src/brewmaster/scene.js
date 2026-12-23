@@ -6,7 +6,7 @@ import {OUTBACK,OUTBACK_ZONES,BOSS_DEFS,BOSS_ZONES,buildOutback} from "./outback
 import {buildBossModel,playClip,parseGLB} from "./bossmodels.js";
 import {bookCss} from "./journal-book.js?jt11";
 import {buildBestiary,MAP_NAME} from "./bestiary.js?monTide4";
-import {createRaid} from "./raid.js?w7";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
+import {createRaid} from "./raid.js?w8";/* WO-9 Raid Boss (Look Lab, GM / ?silkarena) */
 export function mount(host,THREE,signal,cafeLink){
  // Keep the photo-mode toggle accessible without covering skills.
  const fieldStyle=globalThis.document.createElement('style');

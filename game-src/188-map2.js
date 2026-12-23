@@ -126,7 +126,9 @@ if(MAP2.on)(()=>{
   function mountMini(){const ring=document.getElementById('h2ring');if(!ring)return false;mini=document.createElement('canvas');mini.id='m2mini';mx=mini.getContext('2d');
     ring.insertBefore(mini,ring.querySelector('.n'));mini.addEventListener('click',()=>{try{openMap();}catch(e){}});return true;}
   function drawMini(){if(!mini)return;const ring=mini.parentElement;let z=null;try{z=zoneOf(player.x);}catch(e){}const p=z&&MAP2.pic[z];
-    ring.classList.toggle('m2has',!!p);if(!p)return;const r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),S=Math.round(r.width*d);if(!S)return;if(mini.width!==S){mini.width=mini.height=S;}
+    const RD=z==='silkarena'&&window.__RAIDRUN&&window.__RAIDRUN.core&&window.__RAIDRUN.mini?window.__RAIDRUN:null;/* the raid draws its own arena map (raid.js mini) */
+    ring.classList.toggle('m2has',!!(p||RD));if(!p&&!RD)return;const r=mini.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),S=Math.round(r.width*d);if(!S)return;if(mini.width!==S){mini.width=mini.height=S;}
+    if(RD&&RD.mini(mx,S,yaw))return;
     const R=S/2,units=z==='island'?46:36,ppu=p.W/(p.B.x2-p.B.x1),s=S/(units*ppu);const [kx,ky]=P(p,player.x,player.z);
     mx.save();mx.clearRect(0,0,S,S);mx.beginPath();mx.arc(R,R,R,0,6.283);mx.clip();mx.fillStyle=z==='island'?'#3496c4':'#6e8a6a';mx.fillRect(0,0,S,S);
     mx.imageSmoothingQuality='high';mx.drawImage(p.c,R-kx*s,R-ky*s,p.W*s,p.H*s);
