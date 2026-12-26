@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Joy Golf's page on quokka-cafe.com (Paul, 26 Dec 2026). The game itself is a separate project: https://joygolf.pages.dev (repo roo-point-golf). -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joy Golf · Golf with friends, from one link</title>
+<meta name="description" content="A 3D golf game with twelve courses. Open a room, send the link and play the round with friends. Free in the browser. เกมกอล์ฟ 3 มิติ เปิดห้อง ส่งลิงก์ แล้วออกรอบกับเพื่อน เล่นฟรีในเบราว์เซอร์">
+<link rel="canonical" href="https://quokka-cafe.com/golf/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quokka-cafe.com/golf/">
+<meta property="og:title" content="Joy Golf · Join Golf">
+<meta property="og:description" content="ตีกอล์ฟกับเพื่อนด้วยลิงก์เดียว 12 สนาม เล่นฟรีในเบราว์เซอร์ · Golf with friends, from one link. Free to play.">
+<meta property="og:image" content="https://quokka-cafe.com/golf/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5d93b5">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mitr:wght@400;500&display=swap">
+<link rel="preload" as="image" href="img/tall.webp" media="(max-aspect-ratio:1/1)">
+<link rel="preload" as="image" href="img/wide.webp" media="(min-aspect-ratio:1/1)">
+<style>
+:root{--lawn:#47792f;--lawn2:#406f2a;--pine:#16301c;--ink:#17303a;--soft:#4b5f63;--rule:#d8e3d2;--pale:#f0f6eb;--gold:#ffc53a;--disc:#e4532a;
+--head:Mitr,"Noto Sans Thai",system-ui,sans-serif;--body:Anuphan,"Noto Sans Thai",system-ui,sans-serif;--pad:clamp(20px,5vw,56px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.6 var(--body);color:var(--ink);background:var(--lawn)}
+h1,h2,h3{margin:0;font-family:var(--head);font-weight:500;line-height:1.25;text-wrap:balance}
+h2{font-size:clamp(26px,4.2vw,40px)}h3{font-size:20px}
+p{margin:0;text-wrap:pretty}html:lang(ja) :is(h1,h2,h3,dt),html:lang(zh) :is(h1,h2,h3,dt){font-weight:700;font-synthesis-weight:none}a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
+/* the lawn is mown in stripes, like a fairway */
+.lawn{background:repeating-linear-gradient(90deg,var(--lawn) 0 88px,var(--lawn2) 88px 176px);color:#fff}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 28px;border-radius:14px;background:var(--gold);color:#3a2505;font:500 20px/1 var(--head);text-decoration:none;box-shadow:0 4px 0 #b0741a,0 10px 24px rgba(16,34,10,.28);transition:background-color .15s,transform .1s,box-shadow .1s}
+.play:hover{background:#ffd05c}.play:active{transform:translateY(3px);box-shadow:0 1px 0 #b0741a,0 4px 10px rgba(16,34,10,.28)}
+/* first screen: four friends on the tee */
+.top{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.back,.lang select{min-height:44px;border-radius:12px;background:rgba(15,40,52,.52);color:#fff;font:500 15px/1 var(--body);border:0}
+.back{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px;text-decoration:none}.lang select{padding:0 12px}.lang option{color:var(--ink)}
+.back:hover,.lang select:hover{background:rgba(15,40,52,.72)}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#fff}
+.hero picture{position:absolute;inset:0 0 132px;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+.hero picture img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.logo{position:relative;width:min(76vw,340px);height:auto;margin-top:calc(max(12px,env(safe-area-inset-top)) + 56px);filter:drop-shadow(0 6px 14px rgba(20,44,60,.28))}
+.pitch{position:relative;margin-top:auto;width:100%;max-width:480px;padding:190px var(--pad) 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.pitch h1{font-size:clamp(26px,7.2vw,44px)}.pitch p{font-size:16px;line-height:1.5;text-wrap:balance}.pitch .play{margin-top:10px;width:100%;max-width:340px}
+/* friends */
+.friends{padding:56px 0 72px}
+.friends .wrap{display:grid;gap:40px}
+.photo{margin:0;padding:10px 10px 12px;background:#fff;border-radius:4px;box-shadow:0 14px 30px rgba(16,34,10,.35);transform:rotate(-1.2deg)}
+.photo img{width:100%;height:auto;border-radius:2px}
+.txt>p{margin-top:12px}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:24px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px}
+.steps b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--disc);color:#fff;border:3px solid #fff;box-shadow:0 0 0 1.5px #d9a94a,0 3px 8px rgba(16,34,10,.25);font:500 20px/1 var(--head)}
+.steps p{margin-top:2px}
+/* courses: a scorecard */
+.courses{padding:0 0 80px}
+.courses h2+p{margin-top:12px;max-width:62ch}
+.score{margin-top:28px;background:#fff;color:var(--ink);border-radius:8px;box-shadow:0 14px 30px rgba(16,34,10,.35)}
+.view{margin:0;position:sticky;top:0;z-index:1;background:#fff;border-radius:8px 8px 0 0;overflow:hidden}
+.view .pic{position:relative;aspect-ratio:16/10;background:#a9c7cf;overflow:hidden}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}.view img.on{opacity:1}
+.view figcaption{padding:14px 16px 16px}.view h3{font-size:22px}.view .rg{color:var(--soft);font-size:15px;line-height:1.4}.view .ab{margin-top:8px;font-size:16px;line-height:1.55;min-height:3.1em}
+.row{display:grid;grid-template-columns:36px 1fr 56px 68px;align-items:center;width:100%;min-height:44px;padding:0 16px 0 8px;border:0;border-top:1px solid var(--rule);background:none;color:inherit;font:400 16px/1.3 var(--body);text-align:left;cursor:pointer}
+.row span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.row:hover{background:var(--pale)}.row[aria-pressed=true]{background:#fff4d3;font-weight:600}
+.row:focus-visible{outline-offset:-3px}
+.row i{justify-self:center;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 35%,#dfe7ea 70%,#b9c6cb);box-shadow:0 1px 3px rgba(20,40,50,.45);opacity:0}.row[aria-pressed=true] i{opacity:1}
+.cap{cursor:default;min-height:36px;border-top:0;background:var(--pine)!important;color:#fff;font-size:14px;font-weight:500}
+.grp{padding:8px 16px 6px;background:var(--pale);border-top:1px solid var(--rule);font:500 14px/1.4 var(--body);color:#2f5a2b}
+.sheet .row:last-child{border-radius:0 0 8px 8px}
+/* how to hit */
+.how{background:var(--pale);padding:72px 0}
+.how .wrap{display:grid;gap:32px;justify-items:start}.how .phone{justify-self:center}.how .steps{margin:0}
+.phone{width:min(68vw,264px);height:auto;border-radius:34px;border:7px solid #10231a;box-shadow:0 18px 36px rgba(23,48,58,.28)}
+.how .steps p{color:var(--soft)}
+/* other modes, ruled with chalk lines */
+.modes{padding:72px 0 80px}
+.modes dl{margin:24px 0 0;display:grid}
+.modes dl div{padding:18px 0;border-top:1.5px solid rgba(255,255,255,.55)}.modes dl div:last-child{border-bottom:1.5px solid rgba(255,255,255,.55)}
+.modes dt{font:500 20px/1.3 var(--head)}.modes dd{margin:4px 0 0}
+/* last call */
+.end{position:relative;overflow:hidden;color:#fff;text-align:center;background:#3c6a2a}
+.end img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.end::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,40,14,0) 34%,rgba(16,40,14,.46) 56%,rgba(16,40,14,.68) 82%)}
+.end .wrap{position:relative;z-index:1;padding-top:min(64vw,340px);padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.end p{max-width:46ch;font-size:16px;text-wrap:balance}.end .play{width:100%;max-width:340px}
+footer{background:var(--pine);color:#e8f0e4;padding:48px 0 calc(48px + env(safe-area-inset-bottom))}
+footer h2{font-size:20px;color:#fff}
+.links{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 28px}.links a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;text-decoration-thickness:1px}.links a:hover{color:#fff;text-decoration-thickness:2px}
+footer p{margin-top:16px;font-size:14px;color:#b7c8b4}
+@media (min-width:900px){
+.friends{padding:96px 0 104px}.friends .wrap{grid-template-columns:1.3fr 1fr;gap:64px;align-items:center}
+.score{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch}.view{position:static;border-radius:8px 0 0 8px;display:flex;flex-direction:column}.view .pic{flex:1;aspect-ratio:auto;min-height:380px}.view figcaption{padding:18px 24px 22px}.view .ab{min-height:0}
+.cap{border-radius:0 8px 0 0}.sheet .row:last-child{border-radius:0 0 8px 0}.sheet .cap:first-child{border-radius:0 8px 0 0}
+.how .wrap{grid-template:'p h' .52fr 'p s' 1fr/auto 1fr;gap:28px 88px;max-width:920px}.how h2{grid-area:h;align-self:end}.how .phone{grid-area:p;width:280px}.how .steps{grid-area:s;align-content:start}
+.modes dl{grid-template-columns:1fr 1fr;column-gap:64px}.modes dl div:nth-last-child(2){border-bottom:1.5px solid rgba(255,255,255,.55)}.modes dl div:first-child{grid-column:1/-1}
+.end .wrap{padding-top:300px;padding-bottom:88px}}
+@media (min-aspect-ratio:1/1){
+.hero{align-items:flex-start;padding:0 clamp(24px,5vw,80px)}.hero picture{inset:0;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}.hero picture img{object-position:62% 60%}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(8deg,rgba(20,46,14,.72),rgba(20,46,14,.36) 30%,rgba(20,46,14,0) 52%)}
+.logo{width:clamp(260px,30vw,440px);margin-top:84px}.pitch{align-items:flex-start;text-align:left;max-width:560px;padding:24px 0 64px;gap:12px}.pitch h1{font-size:clamp(30px,3.6vw,50px)}.pitch p{font-size:19px}.pitch .play{width:auto;min-width:220px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.logo{margin-top:64px;width:220px}.pitch{padding:12px 0 24px}.pitch h1{font-size:26px}.pitch p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg>Quokka Café</a>
+<label class="lang"><select id="lang" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="zh">简体中文</option><option value="tw">繁體中文</option><option value="ja">日本語</option><option value="id">Indonesia</option></select></label>
+</header>
+<main>
+<section class="hero lawn">
+<picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide.webp" width="2200" height="1238"><img src="img/tall.webp" width="1080" height="2337" alt="Four friends on the tee, one of them a kangaroo with both arms in the air, looking down the hole at a waterfall and snowy mountains"></picture>
+<img class="logo" src="img/logo.svg" width="805" height="260" alt="Joy Golf, Join Golf">
+<div class="pitch"><h1 data-t="h1">Golf with friends, from one link</h1><p data-t="lead">A 3D golf game with twelve courses. Free in the browser, nothing to install.</p><a class="play" href="https://joygolf.pages.dev/"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play now</span></a></div>
+</section>
+
+<section class="friends lawn" aria-labelledby="fr"><div class="wrap">
+<figure class="photo"><img src="img/friends.webp" width="1460" height="900" loading="lazy" alt="Six golfers in different outfits on a green in front of a hillside of azaleas and a waterfall. The third one is a kangaroo, waving"></figure>
+<div class="txt"><h2 id="fr" data-t="frH">Open a room, send the link, tee off</h2><p data-t="frP">Everyone makes their own golfer and picks an outfit. You can also play as a kangaroo.</p>
+<ol class="steps"><li><b>1</b><div><h3 data-t="s1h">Open a room</h3><p data-t="s1">Choose Play with friends, then the course and how many holes.</p></div></li><li><b>2</b><div><h3 data-t="s2h">Send the link</h3><p data-t="s2">Friends tap it and land in your room. One room takes up to four devices.</p></div></li><li><b>3</b><div><h3 data-t="s3h">Play the round</h3><p data-t="s3">Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.</p></div></li></ol></div>
+</div></section>
+
+<section class="courses lawn" aria-labelledby="co"><div class="wrap">
+<h2 id="co" data-t="coH">Twelve courses, from the Sydney cliffs to the Swiss Alps</h2><p data-t="coP">Eighteen holes each. Tap a name to see it. Every picture is from the game.</p>
+<div class="score">
+<figure class="view"><div class="pic" id="pic"></div><figcaption aria-live="polite"><h3 id="cn"></h3><p class="rg" id="cr"></p><p class="ab" id="cb"></p></figcaption></figure>
+<div class="sheet" id="sheet"></div>
+</div></div></section>
+
+<section class="how" aria-labelledby="ho"><div class="wrap">
+<h2 id="ho" data-t="hoH">Two taps for every shot</h2>
+<img class="phone" id="phone" src="img/play-en.webp" width="780" height="1688" loading="lazy" alt="The game on a phone: a kangaroo at the top of the swing, with the meter and its gold diamond at the bottom of the screen">
+<ol class="steps"><li><b>1</b><div><h3 data-t="h1h">Aim</h3><p data-t="h1p">Drag left or right. The caddie has already picked a club.</p></div></li><li><b>2</b><div><h3 data-t="h2h">Press the orange button</h3><p data-t="h2p">The ball on the meter runs up, then comes back.</p></div></li><li><b>3</b><div><h3 data-t="h3h">Tap on the gold diamond</h3><p data-t="h3p">On time flies straight. Early goes left, late goes right.</p></div></li></ol>
+</div></section>
+
+<section class="modes lawn" aria-labelledby="mo"><div class="wrap"><h2 id="mo" data-t="moH">More ways to play</h2>
+<dl><div><dt data-t="m1h">Career</dt><dd data-t="m1">You pick up range balls in Perth before your mum’s Thai restaurant opens. The story goes all the way to a champion’s trophy.</dd></div><div><dt data-t="m2h">Quick round</dt><dd data-t="m2">Choose the course, holes, weather, time of day, wind and rules.</dd></div><div><dt data-t="m3h">Party</dt><dd data-t="m3">Every hole turns over a card with a new rule, and you can play pranks on each other.</dd></div><div><dt data-t="m4h">Daily challenge</dt><dd data-t="m4">Three holes with the same pins and the same wind for everybody.</dd></div><div><dt data-t="m5h">Practice</dt><dd data-t="m5">A driving range, chipping and putting.</dd></div></dl>
+</div></section>
+
+<section class="end" aria-labelledby="en"><img src="img/end.webp" width="2000" height="1000" loading="lazy" alt=""><div class="wrap"><h2 id="en" data-t="enH">The tee is free</h2><a class="play" href="https://joygolf.pages.dev/"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play now</span></a><p data-t="enP">No account needed. The game speaks English and Thai, and your progress stays on the device you play on.</p></div></section>
+</main>
+<footer><div class="wrap"><h2 data-t="mgH">More games from the developer</h2>
+<ul class="links"><li><a href="../">Quokka Café &amp; Adventure</a></li><li><a href="https://www.rooroadrescue.com" target="_blank" rel="noopener">Roo Road Rescue</a></li><li><a href="https://www.macpiemadness.com" target="_blank" rel="noopener">Magpie Madness</a></li><li><a href="https://kip-the-barista.netlify.app" target="_blank" rel="noopener">Kip the Barista</a></li></ul>
+<p data-t="by">Made by Paul Perth in Perth, Western Australia</p></div></footer>
+<script>
+/* Texts: English is in the page, the other languages of the site here. The choice is shared with the front page (qw-lang). */
+const LANGS = ['en', 'th', 'zh', 'tw', 'ja', 'id'], W = {
+  title: ["Joy Golf · Golf with friends, from one link", "Joy Golf · ตีกอล์ฟกับเพื่อนด้วยลิงก์เดียว", "Joy Golf · 一个链接，和朋友打高尔夫", "Joy Golf · 一個連結，和朋友打高爾夫", "Joy Golf · リンクひとつで友だちとゴルフ", "Joy Golf · Main golf bareng teman, cukup satu tautan"],
+  h1: ["Golf with friends, from one link", "ตีกอล์ฟกับเพื่อนด้วยลิงก์เดียว", "一个链接，和朋友打高尔夫", "一個連結，和朋友打高爾夫", "リンクひとつで、友だちとゴルフ", "Main golf bareng teman, cukup satu tautan"],
+  lead: ["A 3D golf game with twelve courses. Free in the browser, nothing to install.", "เกมกอล์ฟ 3 มิติ 12 สนาม เล่น⁠ฟรีในเบราว์เซอร์ ไม่ต้องติดตั้ง", "3D 高尔夫游戏，十二座球场。浏览器里免费玩，无需安装。", "3D 高爾夫遊戲，十二座球場。瀏覽器裡免費玩，無需安裝。", "12コースの3Dゴルフゲーム。ブラウザで無料、インストールはいりません。", "Game golf 3D dengan dua belas lapangan. Gratis di browser, tanpa instalasi."],
+  play: ["Play now", "เล่นเลย", "马上开玩", "馬上開玩", "今すぐ遊ぶ", "Main sekarang"],
+  frH: ["Open a room, send the link, tee off", "เปิดห้อง ส่งลิงก์ แล้วออกรอบด้วยกัน", "开房间，发链接，一起开球", "開房間，傳連結，一起開球", "部屋を開いてリンクを送れば、ラウンド開始", "Buka ruang, kirim tautan, lalu mulai"],
+  frP: ["Everyone makes their own golfer and picks an outfit. You can also play as a kangaroo.", "แต่ละคนสร้างตัวละครและเลือกชุดเอง จะเล่นเป็นจิงโจ้ก็ได้", "每个人都能创建自己的球员、挑选服装，也可以当一只袋鼠。", "每個人都能建立自己的球員、挑選服裝，也可以當一隻袋鼠。", "それぞれ自分のゴルファーを作り、服を選びます。カンガルーでもプレーできます。", "Setiap orang membuat pemainnya sendiri dan memilih busana. Jadi kanguru juga boleh."],
+  s1h: ["Open a room", "เปิดห้อง", "开房间", "開房間", "部屋を開く", "Buka ruang"],
+  s1: ["Choose Play with friends, then the course and how many holes.", "เลือก “เล่นกับเพื่อน” แล้วเลือกสนามกับจำนวนหลุม", "点 Play with friends，再选球场和洞数。", "點 Play with friends，再選球場和洞數。", "Play with friends を選び、コースとホール数を決めます。", "Pilih Play with friends, lalu lapangan dan jumlah hole."],
+  s2h: ["Send the link", "ส่งลิงก์", "发链接", "傳連結", "リンクを送る", "Kirim tautan"],
+  s2: ["Friends tap it and land in your room. One room takes up to four devices.", "เพื่อนแตะลิงก์แล้วเข้าห้องได้ทันที ห้องหนึ่งเล่นได้สูงสุด 4 เครื่อง", "朋友点一下就进到你的房间，一个房间最多四台设备。", "朋友點一下就進到你的房間，一個房間最多四台裝置。", "友だちがタップすれば、そのまま部屋へ。1部屋に最大4台まで入れます。", "Teman tinggal mengetuk dan langsung masuk. Satu ruang menampung sampai empat perangkat."],
+  s3h: ["Play the round", "ออกรอบ", "开始比赛", "開始比賽", "ラウンド開始", "Main bersama"],
+  s3: ["Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.", "ผลัดกันตี เห็นวงสวิงและลูกของทุกคน ถ้าอยู่ที่เดียวกัน ใช้เครื่องเดียวส่งต่อกันได้ 2 ถึง 4 คน", "轮流挥杆，每个人的球都看得到。如果坐在一起，二到四人传着一台手机也能玩。", "輪流揮桿，每個人的球都看得到。如果坐在一起，二到四人傳著一台手機也能玩。", "順番に打ち、みんなのスイングを見守ります。同じ場所にいるなら、1台を2〜4人で回して遊べます。", "Bergiliran memukul sambil melihat ayunan semua orang. Kalau sedang bersama, satu ponsel bisa dipakai bergantian oleh dua sampai empat orang."],
+  coH: ["Twelve courses, from the Sydney cliffs to the Swiss Alps", "12 สนาม จากหน้าผาซิดนีย์ถึงเทือกเขาแอลป์", "十二座球场，从悉尼海崖到瑞士阿尔卑斯", "十二座球場，從雪梨海崖到瑞士阿爾卑斯", "シドニーの断崖からスイスアルプスまで、12コース", "Dua belas lapangan, dari tebing Sydney sampai Alpen Swiss"],
+  coP: ["Eighteen holes each. Tap a name to see it. Every picture is from the game.", "สนามละ 18 หลุม แตะชื่อเพื่อดูภาพ ทุกภาพมาจากในเกม", "每座都有 18 洞。点名字就能看，图片全部来自游戏画面。", "每座都有 18 洞。點名字就能看，圖片全部來自遊戲畫面。", "各18ホール。名前をタップすると見られます。写真はすべてゲーム内の画面です。", "Masing-masing 18 hole. Ketuk nama untuk melihatnya. Semua gambar berasal dari dalam game."],
+  cCourse: ["Course", "สนาม", "球场", "球場", "コース", "Lapangan"],
+  cPar: ["Par", "พาร์", "标准杆", "標準桿", "パー", "Par"],
+  cM: ["Metres", "เมตร", "米", "公尺", "メートル", "Meter"],
+  cAu: ["Australia", "ออสเตรเลีย", "澳大利亚", "澳洲", "オーストラリア", "Australia"],
+  cWo: ["Around the world", "รอบโลก", "世界各地", "世界各地", "世界のコース", "Seluruh dunia"],
+  hoH: ["Two taps for every shot", "หนึ่งไม้ กดแค่สองครั้ง", "每一杆只要点两下", "每一桿只要點兩下", "1打につき、タップは2回", "Dua ketukan untuk setiap pukulan"],
+  h1h: ["Aim", "เล็ง", "瞄准", "瞄準", "ねらう", "Bidik"],
+  h1p: ["Drag left or right. The caddie has already picked a club.", "ลากซ้ายขวาเพื่อเล็ง แคดดี้เลือกไม้ให้แล้ว", "左右拖动。球童已经帮你选好球杆。", "左右拖曳。桿弟已經幫你選好球桿。", "左右にドラッグ。クラブはキャディーが選んでくれています。", "Geser ke kiri atau kanan. Kedi sudah memilihkan stiknya."],
+  h2h: ["Press the orange button", "กดปุ่มสีส้ม", "按橙色按钮", "按橘色按鈕", "オレンジのボタンを押す", "Tekan tombol oranye"],
+  h2p: ["The ball on the meter runs up, then comes back.", "ลูกบนเกจจะวิ่งขึ้นไปแล้ววิ่งกลับ", "计量条上的球会跑上去，再跑回来。", "計量條上的球會跑上去，再跑回來。", "メーターのボールが上まで走り、戻ってきます。", "Bola di meteran naik, lalu kembali."],
+  h3h: ["Tap on the gold diamond", "แตะตอนถึงเพชรทอง", "到金色菱形时再点一下", "到金色菱形時再點一下", "金のひし形でもう一度タップ", "Ketuk saat tiba di berlian emas"],
+  h3p: ["On time flies straight. Early goes left, late goes right.", "ตรงจังหวะลูกไปตรง เร็วไปออกซ้าย ช้าไปออกขวา", "时机准，球就直。点早了偏左，点晚了偏右。", "時機準，球就直。點早了偏左，點晚了偏右。", "ぴったりならまっすぐ。早いと左、遅いと右へ。", "Tepat waktu, bola lurus. Terlalu cepat ke kiri, terlambat ke kanan."],
+  moH: ["More ways to play", "เล่นได้อีกหลายแบบ", "更多玩法", "更多玩法", "ほかの遊び方", "Cara bermain lainnya"],
+  m1h: ["Career", "เส้นทางโปร", "职业生涯", "職業生涯", "キャリア", "Karier"],
+  m1: ["You pick up range balls in Perth before your mum’s Thai restaurant opens. The story goes all the way to a champion’s trophy.", "คุณเก็บลูกซ้อมอยู่ที่เพิร์ทก่อนร้านอาหารไทยของแม่จะเปิด เนื้อเรื่องพาไปจนถึงถ้วยแชมป์", "每天在妈妈的泰国餐馆开门之前，你先去珀斯的练习场捡球。故事会一路走到冠军奖杯。", "每天在媽媽的泰國餐館開門之前，你先去珀斯的練習場撿球。故事會一路走到冠軍獎盃。", "お母さんのタイ料理店が開く前に、パースの練習場で球拾い。物語はチャンピオンのトロフィーまで続きます。", "Kamu memungut bola latihan di Perth sebelum restoran Thailand milik ibumu buka. Ceritanya berlanjut sampai piala juara."],
+  m2h: ["Quick round", "ออกรอบเลย", "快速开局", "快速開局", "クイックラウンド", "Ronde cepat"],
+  m2: ["Choose the course, holes, weather, time of day, wind and rules.", "เลือกสนาม จำนวนหลุม อากาศ เวลา ลม และกติกาเอง", "球场、洞数、天气、时间、风和规则都由你选。", "球場、洞數、天氣、時間、風和規則都由你選。", "コース、ホール数、天気、時間、風、ルールを自由に選べます。", "Pilih lapangan, jumlah hole, cuaca, waktu, angin, dan aturannya."],
+  m3h: ["Party", "ปาร์ตี้", "派对", "派對", "パーティー", "Pesta"],
+  m3: ["Every hole turns over a card with a new rule, and you can play pranks on each other.", "ทุกหลุมเปิดการ์ดกติกาใหม่หนึ่งใบ และแกล้งเพื่อนได้", "每洞翻开一张新规则卡，还能互相捣乱。", "每洞翻開一張新規則卡，還能互相搗亂。", "ホールごとに新しいルールのカードをめくり、友だちにいたずらもできます。", "Setiap hole membuka satu kartu aturan baru, dan kalian bisa saling menjaili."],
+  m4h: ["Daily challenge", "ชาเลนจ์วันนี้", "每日挑战", "每日挑戰", "今日のチャレンジ", "Tantangan harian"],
+  m4: ["Three holes with the same pins and the same wind for everybody.", "สามหลุม ตำแหน่งธงและลมเหมือนกันทุกคน", "三洞，所有人的旗位和风都一样。", "三洞，所有人的旗位和風都一樣。", "3ホール。ピンの位置も風も、全員同じ条件です。", "Tiga hole dengan posisi bendera dan angin yang sama untuk semua orang."],
+  m5h: ["Practice", "ฝึกซ้อม", "练习", "練習", "練習", "Latihan"],
+  m5: ["A driving range, chipping and putting.", "สนามไดรฟ์ ลูกสั้น และพัตต์", "练习场、切球和推杆。", "練習場、切球和推桿。", "打ちっぱなし、アプローチ、パッティング。", "Driving range, chipping, dan putting."],
+  enH: ["The tee is free", "แท่นทีว่างอยู่", "发球台正空着", "發球台正空著", "ティーは空いています", "Tee sedang kosong"],
+  enP: ["No account needed. The game speaks English and Thai, and your progress stays on the device you play on.", "ไม่ต้องสมัครสมาชิก ในเกมมีภาษาไทยและอังกฤษ ความคืบหน้าเก็บไว้ในเครื่องที่ใช้เล่น", "无需注册。游戏内有英语和泰语，进度保存在你玩的那台设备上。", "無需註冊。遊戲內有英語和泰語，進度保存在你玩的那台裝置上。", "会員登録はいりません。ゲーム内の言語は英語とタイ語で、進行状況は遊んだ端末に保存されます。", "Tanpa daftar akun. Bahasa di dalam game: Inggris dan Thai. Progres tersimpan di perangkat yang kamu pakai."],
+  mgH: ["More games from the developer", "เกมอื่นจากผู้พัฒนา", "开发者的其他游戏", "開發者的其他遊戲", "開発者のほかのゲーム", "Game lain dari pengembang"],
+  by: ["Made by Paul Perth in Perth, Western Australia", "สร้างโดย Paul Perth ที่เมืองเพิร์ท ออสเตรเลียตะวันตก", "由 Paul Perth 在西澳大利亚珀斯制作", "由 Paul Perth 在西澳珀斯製作", "制作：Paul Perth（西オーストラリア州パース）", "Dibuat oleh Paul Perth di Perth, Australia Barat"]
+};
+/* id, name, Australian, par, metres (the whole course from the back tees), where, a line about it */
+const COURSES = [
+  ["roo", "Roo Point Links", 1, 72, 6473, ["Perth coast, Western Australia", "ชายฝั่งเพิร์ท ออสเตรเลียตะวันตก", "西澳大利亚，珀斯海岸", "西澳，珀斯海岸", "西オーストラリア州パースの海岸", "Pesisir Perth, Australia Barat"], ["Limestone bluffs, white dunes and a mob of kangaroos that treats the fairway as a couch.", "หน้าผาหินปูน เนินทรายขาว และฝูงจิงโจ้ที่ใช้แฟร์เวย์เป็นโซฟา", "石灰岩断崖、白色沙丘，还有一群把球道当沙发的袋鼠。", "石灰岩斷崖、白色沙丘，還有一群把球道當沙發的袋鼠。", "石灰岩の崖、白い砂丘、そしてフェアウェイをソファ代わりにするカンガルーの群れ。", "Tebing kapur, bukit pasir putih, dan kawanan kanguru yang menganggap fairway sebagai sofa."]],
+  ["banksia", "Banksia Heath", 1, 72, 6048, ["Sandbelt, Melbourne, Victoria", "แซนด์เบลต์ เมลเบิร์น รัฐวิกตอเรีย", "维多利亚州，墨尔本沙地带", "維多利亞州，墨爾本沙地帶", "ビクトリア州メルボルン、サンドベルト", "Sandbelt, Melbourne, Victoria"], ["Fast, firm and beautiful. Bunkers bite straight into the greens and every angle matters.", "กรีนไวและแข็ง บังเกอร์กัดเข้าไปถึงขอบกรีน มุมที่วางลูกสำคัญทุกหลุม", "又快又硬又漂亮。沙坑直咬果岭边缘，每个角度都很关键。", "又快又硬又漂亮。沙坑直咬果嶺邊緣，每個角度都很關鍵。", "速く、硬く、美しい。バンカーがグリーンに食い込み、攻める角度がものを言います。", "Cepat, keras, dan indah. Bunker menggigit tepi green, dan setiap sudut berarti."]],
+  ["wreck", "Shipwreck Dunes", 1, 71, 6097, ["Bass Strait, Tasmania", "ช่องแคบบาสส์ แทสเมเนีย", "塔斯马尼亚，巴斯海峡", "塔斯馬尼亞，巴斯海峽", "タスマニア州、バス海峡", "Selat Bass, Tasmania"], ["Giant dunes, marram grass and a wind that has sunk better ships than yours.", "เนินทรายยักษ์ หญ้ามาแรม และลมที่เคยจมเรือมาแล้วหลายลำ", "巨大的沙丘、滨草，还有弄沉过不少好船的大风。", "巨大的沙丘、濱草，還有弄沉過不少好船的大風。", "巨大な砂丘と浜辺の草、そして何隻もの船を沈めてきた風。", "Bukit pasir raksasa, rumput pantai, dan angin yang sudah menenggelamkan banyak kapal."]],
+  ["heads", "Harbour Heads", 1, 72, 6256, ["Pacific headland, Sydney", "แหลมริมแปซิฟิก ซิดนีย์", "悉尼，太平洋岬角", "雪梨，太平洋岬角", "シドニー、太平洋に突き出た岬", "Tanjung di tepi Pasifik, Sydney"], ["Sandstone cliffs, whales offshore and one par 3 that plays across open ocean.", "ผาหินทราย วาฬนอกชายฝั่ง และพาร์ 3 ที่ตีข้ามทะเลเปิด", "砂岩悬崖、近海的鲸鱼，还有一个要打过大海的三杆洞。", "砂岩懸崖、近海的鯨魚，還有一個要打過大海的三桿洞。", "砂岩の断崖、沖を泳ぐクジラ、そして海を越えて打つパー3。", "Tebing batu pasir, paus di lepas pantai, dan satu par 3 yang menyeberangi laut lepas."]],
+  ["gorge", "Red Gorge", 1, 72, 6593, ["Outback, Northern Territory", "เอาต์แบ็ก นอร์เทิร์นเทร์ริทอรี", "北领地，内陆", "北領地，內陸", "ノーザンテリトリーのアウトバック", "Outback, Northern Territory"], ["Ribbons of green through red rock and spinifex. Miss the grass and you play off the desert.", "แถบหญ้าเขียวกลางหินแดงและสปินิเฟ็กซ์ พลาดแฟร์เวย์คือตีจากทะเลทราย", "红岩和荒草之间的几条绿带。打偏了，就得在沙漠里接着打。", "紅岩和荒草之間的幾條綠帶。打偏了，就得在沙漠裡接著打。", "赤い岩と荒れ草の間を走る緑の帯。外せば、次は砂漠から打つことに。", "Pita hijau di antara batu merah dan spinifex. Meleset sedikit, kamu memukul dari gurun."]],
+  ["auld", "Auld Haven Old Links", 0, 72, 6672, ["Fife coast, Scotland", "ชายฝั่งไฟฟ์ สกอตแลนด์", "苏格兰，法夫海岸", "蘇格蘭，法夫海岸", "スコットランド、ファイフの海岸", "Pesisir Fife, Skotlandia"], ["Golf the way it began: huge greens, hidden pots, a burn, a stone bridge and the grey town watching.", "กอล์ฟแบบต้นกำเนิด กรีนใหญ่ บังเกอร์หลุมลึกซ่อนอยู่ ลำธาร สะพานหิน และเมืองหินเทาที่เฝ้ามอง", "高尔夫最初的样子：巨大的果岭、暗藏的深沙坑、小溪、石桥，还有静静看着的灰色小镇。", "高爾夫最初的樣子：巨大的果嶺、暗藏的深沙坑、小溪、石橋，還有靜靜看著的灰色小鎮。", "ゴルフのはじまりの姿。広いグリーン、隠れた深いバンカー、小川、石の橋、そして見守る灰色の町。", "Golf seperti awal mulanya: green luas, bunker dalam yang tersembunyi, sungai kecil, jembatan batu, dan kota kelabu yang mengawasi."]],
+  ["cypress", "Cypress Bluffs", 0, 72, 6422, ["Pacific coast, California", "ชายฝั่งแปซิฟิก แคลิฟอร์เนีย", "加利福尼亚，太平洋海岸", "加州，太平洋海岸", "カリフォルニアの太平洋岸", "Pesisir Pasifik, California"], ["Tiny greens on the edge of the continent, wind-bent cypress and fog that rolls in without asking.", "กรีนเล็กบนขอบทวีป ต้นไซเปรสที่ลมดัดจนเอียง และหมอกที่มาโดยไม่บอก", "大陆边缘的小果岭、被风吹弯的柏树，还有说来就来的雾。", "大陸邊緣的小果嶺、被風吹彎的柏樹，還有說來就來的霧。", "大陸の端の小さなグリーン、風に曲がった糸杉、そして断りもなく流れ込む霧。", "Green kecil di tepi benua, pohon cypress yang dibengkokkan angin, dan kabut yang datang tanpa permisi."]],
+  ["azalea", "Azalea Hollow", 0, 72, 6832, ["Georgia, USA", "จอร์เจีย สหรัฐอเมริกา", "美国，佐治亚州", "美國，喬治亞州", "アメリカ、ジョージア州", "Georgia, Amerika Serikat"], ["Cathedral pines, pink azaleas and greens as quick as polished marble. Spring here decides careers.", "สนสูงเหมือนเสาโบสถ์ อาซาเลียสีชมพู และกรีนไวเหมือนหินอ่อนขัดเงา ฤดูใบไม้ผลิที่นี่ตัดสินชีวิตนักกอล์ฟ", "参天的松树、粉红的杜鹃，果岭快得像抛光大理石。这里的春天能决定一位球手的生涯。", "參天的松樹、粉紅的杜鵑，果嶺快得像拋光大理石。這裡的春天能決定一位球手的生涯。", "大聖堂のような松林、ピンクのツツジ、磨いた大理石のように速いグリーン。ここの春が選手の運命を決めます。", "Pinus menjulang, azalea merah muda, dan green secepat marmer yang dipoles. Musim semi di sini menentukan karier."]],
+  ["sakura", "Sakura Ridge", 0, 72, 6505, ["Mt Fuji foothills, Japan", "เชิงเขาฟูจิ ญี่ปุ่น", "日本，富士山脚下", "日本，富士山腳下", "富士山のふもと", "Kaki Gunung Fuji, Jepang"], ["Cherry blossom drifts over still ponds while the mountain fills half the sky.", "กลีบซากุระปลิวเหนือบึงนิ่ง และภูเขาไฟที่กินพื้นที่ครึ่งฟ้า", "樱花飘过平静的池塘，大山占去半边天空。", "櫻花飄過平靜的池塘，大山占去半邊天空。", "静かな池に桜が舞い、山が空の半分を占めています。", "Bunga sakura melayang di atas kolam yang tenang, sementara gunung memenuhi separuh langit."]],
+  ["andaman", "Andaman Red Hill", 0, 72, 6473, ["Phuket, Thailand", "ภูเก็ต ประเทศไทย", "泰国，普吉", "泰國，普吉", "タイ、プーケット", "Phuket, Thailand"], ["Red clay cliffs, coconut palms and limestone towers rising out of a warm sea.", "ผาดินแดง ต้นมะพร้าว และเขาหินปูนที่ผุดขึ้นจากทะเลอุ่น", "红土悬崖、椰子树，还有从温暖海水中拔起的石灰岩峰。", "紅土懸崖、椰子樹，還有從溫暖海水中拔起的石灰岩峰。", "赤土の崖、ココヤシ、そして暖かい海から突き出す石灰岩の塔。", "Tebing tanah merah, pohon kelapa, dan menara kapur yang menjulang dari laut hangat."]],
+  ["gator", "Gator Lagoon", 0, 72, 6586, ["Florida, USA", "ฟลอริดา สหรัฐอเมริกา", "美国，佛罗里达州", "美國，佛羅里達州", "アメリカ、フロリダ州", "Florida, Amerika Serikat"], ["A stadium built on a swamp. There is water on every hole and thousands of people at the seventeenth.", "สนามกลางหนองน้ำ มีน้ำทุกหลุม และคนดูนับพันรออยู่ที่หลุม 17", "建在沼泽上的球场，每一洞都有水，第十七洞旁站着几千名观众。", "建在沼澤上的球場，每一洞都有水，第十七洞旁站著幾千名觀眾。", "沼地に造られたスタジアム。どのホールにも水があり、17番には何千人もの観客が待っています。", "Stadion di atas rawa. Ada air di setiap hole dan ribuan penonton di hole tujuh belas."]],
+  ["alps", "Edelweiss Peaks", 0, 71, 6499, ["Valais, Swiss Alps", "วาเล เทือกเขาแอลป์ สวิตเซอร์แลนด์", "瑞士阿尔卑斯，瓦莱", "瑞士阿爾卑斯，瓦萊", "スイスアルプス、ヴァレー州", "Valais, Alpen Swiss"], ["Fifteen hundred metres up, the air is thin and the ball flies forever. So do the views.", "สูง 1,500 เมตร อากาศบาง ลูกลอยไกลกว่าเดิม วิวก็เช่นกัน", "海拔一千五百米，空气稀薄，球飞得特别远，风景也一样。", "海拔一千五百公尺，空氣稀薄，球飛得特別遠，風景也一樣。", "標高1500メートル。空気が薄く、ボールはどこまでも飛びます。眺めもどこまでも続きます。", "Di ketinggian 1.500 meter udaranya tipis dan bola terbang sangat jauh. Pemandangannya juga."]]
+];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]; let L = 0, at = 3; // starts at Harbour Heads
+const row = (tag, cls, a) => { const e = document.createElement(tag); e.className = cls; for (const t of a) { const s = document.createElement(t === null ? 'i' : 'span'); if (t !== null) s.textContent = t; e.append(s); } return e; };
+function sheet() { const S = $('#sheet'); S.textContent = ''; const cap = row('div', 'row cap', ['', W.cCourse[L], W.cPar[L], W.cM[L]]); S.append(cap); let g = -1; COURSES.forEach((c, i) => { if (c[2] !== g) { g = c[2]; const h = document.createElement('div'); h.className = 'grp'; h.textContent = W[g ? 'cAu' : 'cWo'][L]; S.append(h); } const b = row('button', 'row', [null, c[1], c[3], c[4].toLocaleString('en-AU')]); b.type = 'button'; b.setAttribute('aria-pressed', i === at); b.onclick = () => show(i); S.append(b); }); }
+function show(i) { at = i; const c = COURSES[i], P = $('#pic'); $$('#sheet button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#cn').textContent = c[1]; $('#cr').textContent = c[5][L]; $('#cb').textContent = c[6][L];
+  if (P.dataset.id === c[0]) return; P.dataset.id = c[0]; const im = new Image(1120, 700); im.alt = c[1]; im.onload = () => { if (P.dataset.id !== c[0]) return; P.append(im); im.offsetWidth; im.className = 'on'; setTimeout(() => { while (P.children.length > 1 && P.lastChild.className === 'on') P.firstChild.remove(); }, 400); }; im.src = `img/c-${c[0]}.jpg`; }
+function lang(l, keep) { L = Math.max(0, LANGS.indexOf(l)); document.documentElement.lang = { zh: 'zh-Hans', tw: 'zh-Hant-TW' }[l] || LANGS[L]; $$('[data-t]').forEach(e => { e.textContent = W[e.dataset.t][L]; }); document.title = W.title[L]; $('#lang').value = LANGS[L]; $('#phone').src = `img/play-${l === 'th' ? 'th' : 'en'}.webp`; sheet(); show(at); if (keep) try { localStorage.setItem('qw-lang', l); } catch {} }
+$('#lang').onchange = e => lang(e.target.value, 1);
+let was = null; try { was = localStorage.getItem('qw-lang'); } catch {} const n = navigator.language || '';
+lang(LANGS.includes(was) ? was : /^th/i.test(n) ? 'th' : /^zh-(TW|HK|MO|Hant)/i.test(n) ? 'tw' : /^zh/i.test(n) ? 'zh' : /^ja/i.test(n) ? 'ja' : /^(id|in)\b/i.test(n) ? 'id' : 'en');
+</script>
+</body>
+</html>
