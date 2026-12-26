@@ -8,11 +8,11 @@
 (function(){var q=location.search,h=location.hash;if((q&&q.length>1)||/access_token|resume|pnew/.test(h))location.replace('play/'+q+h);else if(/^#(howto|battle|places|faq|builder|news|guide|radio)$/.test(h))location.replace('quokka/'+h)})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paul Perth AI Lab · Games made in Perth</title>
-<meta name="description" content="Five browser games made in Perth, Western Australia: Quokka Café &amp; Adventure, Joy Golf, Roo Road Rescue, Magpie Madness and Kip the Barista. All start free. รวมเกมของ Paul Perth เริ่มเล่นฟรีในเบราว์เซอร์">
+<meta name="description" content="Browser games made in Perth, Western Australia: Quokka Café &amp; Adventure, Joy Golf, Roo Road Rescue, Magpie Madness and Kip the Barista. Start free. รวมเกมของ Paul Perth เริ่มเล่นฟรีในเบราว์เซอร์">
 <link rel="canonical" href="https://quokka-cafe.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://quokka-cafe.com/">
 <meta property="og:title" content="Paul Perth AI Lab · Games made in Perth">
-<meta property="og:description" content="Five browser games. Pick one and play free. เลือกเกมแล้วกดเล่นได้เลย">
+<meta property="og:description" content="Browser games made in Perth. Pick one and play free. เลือกเกมแล้วกดเล่นได้เลย">
 <meta property="og:image" content="https://quokka-cafe.com/img/cover-quokka-adventure.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -49,22 +49,25 @@ main{display:grid}
 .ln{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
 .ln a,.more a{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-underline-offset:4px;text-decoration-thickness:1px}.ln a:hover,.more a:hover{text-decoration-thickness:2px}
 /* caption colours */
-.quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 60%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}
+.quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 60%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}.camping{--c:#2c463c;--at:75% 70%}
 .quokka .play{background:var(--sun)}.quokka .play:hover{background:#ffd66e}
+/* not out yet */
+.next{display:grid}.g .soon{margin-top:12px;font-weight:600;font-size:18px;color:var(--sun)}
 /* foot */
 footer{position:relative;background:#12394a;color:#fff;overflow:hidden}
 footer img{width:100%;height:clamp(220px,34vw,460px);object-fit:cover;object-position:50% 45%}
 .more{padding:28px max(var(--pad),env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
 .more h2{font-size:24px}.more div{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
 @media (min-width:640px){
-main{grid-template-columns:1fr 1fr}.quokka{grid-column:1/-1}.pic{min-height:clamp(180px,30vw,300px)}.quokka .pic{min-height:0;flex:none;aspect-ratio:16/9}}
+main{grid-template-columns:1fr 1fr}.quokka,.next{grid-column:1/-1}.next{grid-template-columns:1fr 1fr}.pic{min-height:clamp(180px,30vw,300px)}.quokka .pic{min-height:0;flex:none;aspect-ratio:16/9}}
 @media (min-width:1080px){
 header{padding-bottom:18px}
-main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;min-height:max(720px,calc(100svh - 176px))}
+main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50svh - 88px),auto) minmax(max(360px,50svh - 88px),auto) auto}
 .quokka{grid-column:1;grid-row:1/3}.pic{min-height:150px}.quokka .pic{flex:1 1 0;aspect-ratio:auto}.magpie{--at:50% 22%}
 .tx{padding:16px 24px 8px}.quokka .tx{padding:22px var(--pad) 14px}
 .g h2{font-size:24px}.g p{font-size:15.5px;line-height:1.45}.play{min-height:44px;font-size:17px;padding:0 18px}
 .quokka h2{font-size:34px}.quokka p{font-size:18px}.quokka .play{min-height:56px;font-size:21px;padding:0 30px}}
+@media (min-width:1080px){.next .g{flex-direction:row;min-height:260px}.next .tx{flex:1 1 0;align-self:center;padding:24px var(--pad)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.g:hover .pic img{transform:none}}
 </style>
 </head>
@@ -72,7 +75,7 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;min-height:
 <header>
 <a class="brand" href="./">Paul Perth AI Lab</a>
 <select id="lang" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="zh">简体中文</option><option value="tw">繁體中文</option><option value="ja">日本語</option><option value="id">Indonesia</option></select>
-<div class="hi"><h1 data-t="h1">Five games, made in Perth</h1><p data-t="sub">Pick one and play. All of them start free in your browser, on a phone or a computer.</p></div>
+<div class="hi"><h1 data-t="h1">Games made in Perth</h1><p data-t="sub">Pick one and play. Start free in your browser, on a phone or a computer.</p></div>
 </header>
 <main>
 <article class="g quokka" id="quokka">
@@ -105,6 +108,17 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;min-height:
 <div class="do"><a class="play" href="https://kip-the-barista.netlify.app/" target="_blank" rel="noopener" aria-label="Play the demo: Kip the Barista" data-n="Kip the Barista"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="demo">Play the demo</span></a><span class="st" data-t="ds">Free demo</span></div>
 <div class="ln"><a href="https://namchasang.itch.io/kip-the-barista" target="_blank" rel="noopener"><span data-t="full">Full game on itch.io</span><svg class="out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div></div>
 </article>
+<!-- Not out yet. When a game has its link: give it the same .do row (Play button) as the others. -->
+<div class="next">
+<article class="g tennis" id="tennis">
+<div class="pic"><img src="img/games/tennis.webp" width="640" height="360" loading="lazy" alt=""></div>
+<div class="tx"><h2>Roo Racket Online</h2><p data-t="t">Create your player, climb the rankings and play tennis with friends online.</p><p class="soon" data-t="soon">Coming soon</p></div>
+</article>
+<article class="g camping" id="camping">
+<div class="pic"><img src="img/games/camping.webp" width="960" height="600" loading="lazy" alt=""></div>
+<div class="tx"><h2>One More Road</h2><p data-t="c">Drive a 4x4 down forest tracks, cross rivers and set up camp for the night.</p><p class="soon" data-t="soon">Coming soon</p></div>
+</article>
+</div>
 </main>
 <footer>
 <img src="img/world-wide.webp" width="1920" height="1072" loading="lazy" alt="Kip rides his bike down a sandy track towards a turquoise bay and a red-roofed island town">
@@ -115,8 +129,11 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;min-height:
 /* Texts per language, order: en, th, zh, tw, ja, id. The choice is shared with the other pages of the site (qw-lang). */
 {
 const T={
-"h1":["Five games, made in Perth", "ห้าเกม สร้างที่เมืองเพิร์ท", "五款游戏，诞生于珀斯", "五款遊戲，誕生於伯斯", "パース生まれのゲーム、5本", "Lima game, dibuat di Perth"],
-"sub":["Pick one and play. All of them start free in your browser, on a phone or a computer.", "เลือกเกมแล้วกดเล่นได้เลย ทุกเกมเริ่มเล่นฟรีในเบราว์เซอร์ ทั้งมือถือและคอมพิวเตอร์", "选一款就能玩。每款都能在手机或电脑的浏览器里免费开始。", "選一款就能玩。每款都能在手機或電腦的瀏覽器裡免費開始。", "好きなゲームを選んですぐプレイ。どれもスマホやパソコンのブラウザで無料で始められます。", "Pilih satu dan langsung main. Semuanya bisa dimulai gratis di browser, di ponsel atau komputer."],
+"h1":["Games made in Perth", "เกมที่สร้างในเมืองเพิร์ท", "诞生于珀斯的游戏", "誕生於伯斯的遊戲", "パース生まれのゲーム", "Game buatan Perth"],
+"sub":["Pick one and play. Start free in your browser, on a phone or a computer.", "เลือกเกมแล้วกดเล่นได้เลย เริ่มเล่นฟรีในเบราว์เซอร์ ทั้งมือถือและคอมพิวเตอร์", "选一款就能玩，在手机或电脑的浏览器里免费开始。", "選一款就能玩，在手機或電腦的瀏覽器裡免費開始。", "好きなゲームを選んですぐプレイ。スマホやパソコンのブラウザで無料で始められます。", "Pilih satu dan langsung main. Mulai gratis di browser, di ponsel atau komputer."],
+"soon":["Coming soon", "เร็ว ๆ นี้", "即将推出", "即將推出", "近日公開", "Segera hadir"],
+"t":["Create your player, climb the rankings and play tennis with friends online.", "สร้างตัวละครของคุณเอง ไต่อันดับ และเล่นเทนนิสกับเพื่อนออนไลน์", "创建自己的球员，冲击排名，和朋友在线打网球。", "創建自己的球員，挑戰排名，和朋友線上打網球。", "自分だけの選手を作ってランキングを上がり、友だちとオンラインでテニスをしよう。", "Buat pemainmu sendiri, naiki peringkat, dan main tenis online bareng teman."],
+"c":["Drive a 4x4 down forest tracks, cross rivers and set up camp for the night.", "ขับรถ 4x4 ไปตามทางในป่า ลุยข้ามแม่น้ำ แล้วกางเต็นท์ค้างคืน", "开着四驱车穿行林间土路，涉水过河，扎营过夜。", "開著四輪驅動車穿行林間土路，涉水過河，紮營過夜。", "四輪駆動車で森の道を走り、川を渡って、夜はキャンプを張ろう。", "Kendarai mobil 4x4 di jalur hutan, seberangi sungai, lalu berkemah semalam."],
 "play":["Play", "เล่นเลย", "开始玩", "開始玩", "プレイ", "Main"],
 "demo":["Play the demo", "เล่นเดโม", "玩试玩版", "玩試玩版", "体験版をプレイ", "Main demo"],
 "about":["About the game", "รู้จักเกมนี้", "游戏介绍", "遊戲介紹", "ゲーム紹介", "Tentang game"],
