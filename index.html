@@ -7,11 +7,11 @@
 <script>/* Links back to the game (Island Builder, prologue, sign-in, old lab links) carry a query or a token: send them to the game. Old section links of the game's website go to its new address. */
 (function(){var q=location.search,h=location.hash;if((q&&q.length>1)||/access_token|resume|pnew/.test(h))location.replace('play/'+q+h);else if(/^#(howto|battle|places|faq|builder|news|guide|radio)$/.test(h))location.replace('quokka/'+h)})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paul Perth AI Lab · Games made in Perth</title>
+<title>Quokka-Cafe Browser Games</title>
 <meta name="description" content="Browser games made in Perth, Western Australia: Quokka Café &amp; Adventure, Joy Golf, Roo Road Rescue, Magpie Madness and Kip the Barista. Start free. รวมเกมของ Paul Perth เริ่มเล่นฟรีในเบราว์เซอร์">
 <link rel="canonical" href="https://quokka-cafe.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://quokka-cafe.com/">
-<meta property="og:title" content="Paul Perth AI Lab · Games made in Perth">
+<meta property="og:title" content="Quokka-Cafe Browser Games">
 <meta property="og:description" content="Browser games made in Perth. Pick one and play free. เลือกเกมแล้วกดเล่นได้เลย">
 <meta property="og:image" content="https://quokka-cafe.com/img/cover-quokka-adventure.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@ a{color:inherit}img{display:block}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 /* top */
 header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;padding:max(12px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) 20px max(var(--pad),env(safe-area-inset-left))}
-.brand{font-weight:600;font-size:18px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.brand{font-weight:600;font-size:18px;text-decoration:none;line-height:1.2;min-height:44px;display:flex;align-items:center}
 select{min-height:44px;padding:0 10px;border:1px solid #c5ced2;border-radius:10px;background:#fff;color:var(--ink);font:500 16px/1 K,system-ui,sans-serif}
 .hi{grid-column:1/-1}h1{font-size:clamp(32px,4.4vw,52px)}.hi p{margin-top:6px;color:var(--soft);font-size:17px;max-width:62ch}
 /* the wall: pictures edge to edge, each caption in its own game's colour */
@@ -49,7 +49,7 @@ main{display:grid}
 .ln{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
 .ln a,.more a{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-underline-offset:4px;text-decoration-thickness:1px}.ln a:hover,.more a:hover{text-decoration-thickness:2px}
 /* caption colours */
-.quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 60%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}.camping{--c:#2c463c;--at:75% 70%}
+.quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 60%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}
 .quokka .play{background:var(--sun)}.quokka .play:hover{background:#ffd66e}
 /* not out yet */
 .next{display:grid}.g .soon{margin-top:12px;font-weight:600;font-size:18px;color:var(--sun)}
@@ -59,7 +59,7 @@ footer img{width:100%;height:clamp(220px,34vw,460px);object-fit:cover;object-pos
 .more{padding:28px max(var(--pad),env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
 .more h2{font-size:24px}.more div{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:8px}
 @media (min-width:640px){
-main{grid-template-columns:1fr 1fr}.quokka,.next{grid-column:1/-1}.next{grid-template-columns:1fr 1fr}.pic{min-height:clamp(180px,30vw,300px)}.quokka .pic{min-height:0;flex:none;aspect-ratio:16/9}}
+main{grid-template-columns:1fr 1fr}.quokka,.next{grid-column:1/-1}.pic{min-height:clamp(180px,30vw,300px)}.quokka .pic{min-height:0;flex:none;aspect-ratio:16/9}}
 @media (min-width:1080px){
 header{padding-bottom:18px}
 main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50svh - 88px),auto) minmax(max(360px,50svh - 88px),auto) auto}
@@ -67,15 +67,15 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50
 .tx{padding:16px 24px 8px}.quokka .tx{padding:22px var(--pad) 14px}
 .g h2{font-size:24px}.g p{font-size:15.5px;line-height:1.45}.play{min-height:44px;font-size:17px;padding:0 18px}
 .quokka h2{font-size:34px}.quokka p{font-size:18px}.quokka .play{min-height:56px;font-size:21px;padding:0 30px}}
-@media (min-width:1080px){.next .g{flex-direction:row;min-height:260px}.next .tx{flex:1 1 0;align-self:center;padding:24px var(--pad)}}
+@media (min-width:640px){.next .g{flex-direction:row;min-height:240px}.next .pic{flex:1.35 1 0}.next .tx{flex:2 1 0;align-self:center;padding:24px var(--pad)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.g:hover .pic img{transform:none}}
 </style>
 </head>
 <body>
 <header>
-<a class="brand" href="./">Paul Perth AI Lab</a>
+<a class="brand" href="./">Quokka-Cafe Browser Games</a>
 <select id="lang" aria-label="Language"><option value="en">English</option><option value="th">ไทย</option><option value="zh">简体中文</option><option value="tw">繁體中文</option><option value="ja">日本語</option><option value="id">Indonesia</option></select>
-<div class="hi"><h1 data-t="h1">Games made in Perth</h1><p data-t="sub">Pick one and play. Start free in your browser, on a phone or a computer.</p></div>
+<div class="hi"><h1 data-t="h1">All our games, playable in your browser</h1><p data-t="sub">Pick one and play. Start free, on a phone or a computer.</p></div>
 </header>
 <main>
 <article class="g quokka" id="quokka">
@@ -114,10 +114,6 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50
 <div class="pic"><img src="img/games/tennis.webp" width="640" height="360" loading="lazy" alt=""></div>
 <div class="tx"><h2>Roo Racket Online</h2><p data-t="t">Create your player, climb the rankings and play tennis with friends online.</p><p class="soon" data-t="soon">Coming soon</p></div>
 </article>
-<article class="g camping" id="camping">
-<div class="pic"><img src="img/games/camping.webp" width="960" height="600" loading="lazy" alt=""></div>
-<div class="tx"><h2>One More Road</h2><p data-t="c">Drive a 4x4 down forest tracks, cross rivers and set up camp for the night.</p><p class="soon" data-t="soon">Coming soon</p></div>
-</article>
 </div>
 </main>
 <footer>
@@ -129,11 +125,10 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50
 /* Texts per language, order: en, th, zh, tw, ja, id. The choice is shared with the other pages of the site (qw-lang). */
 {
 const T={
-"h1":["Games made in Perth", "เกมที่สร้างในเมืองเพิร์ท", "诞生于珀斯的游戏", "誕生於伯斯的遊戲", "パース生まれのゲーム", "Game buatan Perth"],
-"sub":["Pick one and play. Start free in your browser, on a phone or a computer.", "เลือกเกมแล้วกดเล่นได้เลย เริ่มเล่นฟรีในเบราว์เซอร์ ทั้งมือถือและคอมพิวเตอร์", "选一款就能玩，在手机或电脑的浏览器里免费开始。", "選一款就能玩，在手機或電腦的瀏覽器裡免費開始。", "好きなゲームを選んですぐプレイ。スマホやパソコンのブラウザで無料で始められます。", "Pilih satu dan langsung main. Mulai gratis di browser, di ponsel atau komputer."],
+"h1":["All our games, playable in your browser", "รวมเกมส์ของเรา เล่นได้บน browser", "我们的全部游戏，浏览器里就能玩", "我們的全部遊戲，瀏覽器裡就能玩", "ブラウザで遊べる、私たちのゲーム", "Semua game kami, bisa dimainkan di browser"],
+"sub":["Pick one and play. Start free, on a phone or a computer.", "เลือกเกมแล้วกดเล่นได้เลย เริ่มเล่นฟรี ทั้งมือถือและคอมพิวเตอร์", "选一款就能玩，手机和电脑都能免费开始。", "選一款就能玩，手機和電腦都能免費開始。", "好きなゲームを選んですぐプレイ。スマホでもパソコンでも無料で始められます。", "Pilih satu dan langsung main. Mulai gratis, di ponsel atau komputer."],
 "soon":["Coming soon", "เร็ว ๆ นี้", "即将推出", "即將推出", "近日公開", "Segera hadir"],
 "t":["Create your player, climb the rankings and play tennis with friends online.", "สร้างตัวละครของคุณเอง ไต่อันดับ และเล่นเทนนิสกับเพื่อนออนไลน์", "创建自己的球员，冲击排名，和朋友在线打网球。", "創建自己的球員，挑戰排名，和朋友線上打網球。", "自分だけの選手を作ってランキングを上がり、友だちとオンラインでテニスをしよう。", "Buat pemainmu sendiri, naiki peringkat, dan main tenis online bareng teman."],
-"c":["Drive a 4x4 down forest tracks, cross rivers and set up camp for the night.", "ขับรถ 4x4 ไปตามทางในป่า ลุยข้ามแม่น้ำ แล้วกางเต็นท์ค้างคืน", "开着四驱车穿行林间土路，涉水过河，扎营过夜。", "開著四輪驅動車穿行林間土路，涉水過河，紮營過夜。", "四輪駆動車で森の道を走り、川を渡って、夜はキャンプを張ろう。", "Kendarai mobil 4x4 di jalur hutan, seberangi sungai, lalu berkemah semalam."],
 "play":["Play", "เล่นเลย", "开始玩", "開始玩", "プレイ", "Main"],
 "demo":["Play the demo", "เล่นเดโม", "玩试玩版", "玩試玩版", "体験版をプレイ", "Main demo"],
 "about":["About the game", "รู้จักเกมนี้", "游戏介绍", "遊戲介紹", "ゲーム紹介", "Tentang game"],
