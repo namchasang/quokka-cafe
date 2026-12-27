@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://quokka-cafe.com/golf/">
 <meta property="og:title" content="Joy Golf · Join Golf">
 <meta property="og:description" content="ตีกอล์ฟกับเพื่อนด้วยลิงก์เดียว 12 สนาม เล่นฟรีในเบราว์เซอร์ · Golf with friends, from one link. Free to play.">
-<meta property="og:image" content="https://quokka-cafe.com/golf/og.jpg">
+<meta property="og:image" content="https://quokka-cafe.com/golf/og.jpg?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#5d93b5">
@@ -113,19 +113,19 @@ footer p{margin-top:16px;font-size:14px;color:#b7c8b4}
 </header>
 <main>
 <section class="hero lawn">
-<picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide.webp" width="2200" height="1238"><img src="img/tall.webp" width="1080" height="2337" alt="Four friends on the tee, one of them a kangaroo with both arms in the air, looking down the hole at a waterfall and snowy mountains"></picture>
+<picture><source media="(min-aspect-ratio:1/1)" srcset="img/wide.webp" width="2200" height="1238"><img src="img/tall.webp" width="1080" height="2337" alt="Two girls, Kip the quokka, a kangaroo and a koala on the tee, looking down the hole at a waterfall and snowy mountains"></picture>
 <img class="logo" src="img/logo.svg" width="805" height="260" alt="Joy Golf, Join Golf">
 <div class="pitch"><h1 data-t="h1">Golf with friends, from one link</h1><p data-t="lead">A 3D golf game with twelve courses. Free in the browser, nothing to install.</p><a class="play" href="https://joygolf.pages.dev/"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play now</span></a></div>
 </section>
 
 <section class="friends lawn" aria-labelledby="fr"><div class="wrap">
-<figure class="photo"><img src="img/friends.webp" width="1460" height="900" loading="lazy" alt="Six golfers in different outfits on a green in front of a hillside of azaleas and a waterfall. The third one is a kangaroo, waving"></figure>
-<div class="txt"><h2 id="fr" data-t="frH">Open a room, send the link, tee off</h2><p data-t="frP">Everyone makes their own golfer and picks an outfit. You can also play as a kangaroo.</p>
+<figure class="photo"><img src="img/friends.webp" width="1460" height="900" loading="lazy" alt="A girl, Kip the quokka, a kangaroo, a koala, a wombat and a man in golf outfits on a green in front of a hillside of azaleas and a waterfall"></figure>
+<div class="txt"><h2 id="fr" data-t="frH">Open a room, send the link, tee off</h2><p data-t="frP">Everyone makes their own golfer and picks an outfit. Or play as Kip the quokka, a koala, a wombat or a kangaroo.</p>
 <ol class="steps"><li><b>1</b><div><h3 data-t="s1h">Open a room</h3><p data-t="s1">Choose Play with friends, then the course and how many holes.</p></div></li><li><b>2</b><div><h3 data-t="s2h">Send the link</h3><p data-t="s2">Friends tap it and land in your room. One room takes up to four devices.</p></div></li><li><b>3</b><div><h3 data-t="s3h">Play the round</h3><p data-t="s3">Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.</p></div></li></ol></div>
 </div></section>
 
 <section class="courses lawn" aria-labelledby="co"><div class="wrap">
-<h2 id="co" data-t="coH">Twelve courses, from the Sydney cliffs to the Swiss Alps</h2><p data-t="coP">Eighteen holes each. Tap a name to see it. Every picture is from the game.</p>
+<h2 id="co" data-t="coH">Twelve courses, from the Sydney cliffs to the Swiss Alps</h2><p data-t="coP">Eighteen holes each, with real recordings of birds, wind and water. Tap a name to see it. Every picture is from the game.</p>
 <div class="score">
 <figure class="view"><div class="pic" id="pic"></div><figcaption aria-live="polite"><h3 id="cn"></h3><p class="rg" id="cr"></p><p class="ab" id="cb"></p></figcaption></figure>
 <div class="sheet" id="sheet"></div>
@@ -154,7 +154,7 @@ const LANGS = ['en', 'th', 'zh', 'tw', 'ja', 'id'], W = {
   lead: ["A 3D golf game with twelve courses. Free in the browser, nothing to install.", "เกมกอล์ฟ 3 มิติ 12 สนาม เล่น⁠ฟรีในเบราว์เซอร์ ไม่ต้องติดตั้ง", "3D 高尔夫游戏，十二座球场。浏览器里免费玩，无需安装。", "3D 高爾夫遊戲，十二座球場。瀏覽器裡免費玩，無需安裝。", "12コースの3Dゴルフゲーム。ブラウザで無料、インストールはいりません。", "Game golf 3D dengan dua belas lapangan. Gratis di browser, tanpa instalasi."],
   play: ["Play now", "เล่นเลย", "马上开玩", "馬上開玩", "今すぐ遊ぶ", "Main sekarang"],
   frH: ["Open a room, send the link, tee off", "เปิดห้อง ส่งลิงก์ แล้วออกรอบด้วยกัน", "开房间，发链接，一起开球", "開房間，傳連結，一起開球", "部屋を開いてリンクを送れば、ラウンド開始", "Buka ruang, kirim tautan, lalu mulai"],
-  frP: ["Everyone makes their own golfer and picks an outfit. You can also play as a kangaroo.", "แต่ละคนสร้างตัวละครและเลือกชุดเอง จะเล่นเป็นจิงโจ้ก็ได้", "每个人都能创建自己的球员、挑选服装，也可以当一只袋鼠。", "每個人都能建立自己的球員、挑選服裝，也可以當一隻袋鼠。", "それぞれ自分のゴルファーを作り、服を選びます。カンガルーでもプレーできます。", "Setiap orang membuat pemainnya sendiri dan memilih busana. Jadi kanguru juga boleh."],
+  frP: ["Everyone makes their own golfer and picks an outfit. Or play as Kip the quokka, a koala, a wombat or a kangaroo.", "แต่ละคนสร้างตัวละครและเลือกชุดเอง หรือจะเล่นเป็น Kip เจ้าควอกก้า โคอาลา วอมแบต หรือจิงโจ้ก็ได้", "每个人都能创建自己的球员、挑选服装，也可以当短尾矮袋鼠 Kip、考拉、袋熊或袋鼠。", "每個人都能建立自己的球員、挑選服裝，也可以當短尾矮袋鼠 Kip、無尾熊、袋熊或袋鼠。", "それぞれ自分のゴルファーを作り、服を選びます。クオッカのKip、コアラ、ウォンバット、カンガルーでもプレーできます。", "Setiap orang membuat pemainnya sendiri dan memilih busana. Jadi Kip si quokka, koala, wombat, atau kanguru juga boleh."],
   s1h: ["Open a room", "เปิดห้อง", "开房间", "開房間", "部屋を開く", "Buka ruang"],
   s1: ["Choose Play with friends, then the course and how many holes.", "เลือก “เล่นกับเพื่อน” แล้วเลือกสนามกับจำนวนหลุม", "点 Play with friends，再选球场和洞数。", "點 Play with friends，再選球場和洞數。", "Play with friends を選び、コースとホール数を決めます。", "Pilih Play with friends, lalu lapangan dan jumlah hole."],
   s2h: ["Send the link", "ส่งลิงก์", "发链接", "傳連結", "リンクを送る", "Kirim tautan"],
@@ -162,7 +162,7 @@ const LANGS = ['en', 'th', 'zh', 'tw', 'ja', 'id'], W = {
   s3h: ["Play the round", "ออกรอบ", "开始比赛", "開始比賽", "ラウンド開始", "Main bersama"],
   s3: ["Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.", "ผลัดกันตี เห็นวงสวิงและลูกของทุกคน ถ้าอยู่ที่เดียวกัน ใช้เครื่องเดียวส่งต่อกันได้ 2 ถึง 4 คน", "轮流挥杆，每个人的球都看得到。如果坐在一起，二到四人传着一台手机也能玩。", "輪流揮桿，每個人的球都看得到。如果坐在一起，二到四人傳著一台手機也能玩。", "順番に打ち、みんなのスイングを見守ります。同じ場所にいるなら、1台を2〜4人で回して遊べます。", "Bergiliran memukul sambil melihat ayunan semua orang. Kalau sedang bersama, satu ponsel bisa dipakai bergantian oleh dua sampai empat orang."],
   coH: ["Twelve courses, from the Sydney cliffs to the Swiss Alps", "12 สนาม จากหน้าผาซิดนีย์ถึงเทือกเขาแอลป์", "十二座球场，从悉尼海崖到瑞士阿尔卑斯", "十二座球場，從雪梨海崖到瑞士阿爾卑斯", "シドニーの断崖からスイスアルプスまで、12コース", "Dua belas lapangan, dari tebing Sydney sampai Alpen Swiss"],
-  coP: ["Eighteen holes each. Tap a name to see it. Every picture is from the game.", "สนามละ 18 หลุม แตะชื่อเพื่อดูภาพ ทุกภาพมาจากในเกม", "每座都有 18 洞。点名字就能看，图片全部来自游戏画面。", "每座都有 18 洞。點名字就能看，圖片全部來自遊戲畫面。", "各18ホール。名前をタップすると見られます。写真はすべてゲーム内の画面です。", "Masing-masing 18 hole. Ketuk nama untuk melihatnya. Semua gambar berasal dari dalam game."],
+  coP: ["Eighteen holes each, with real recordings of birds, wind and water. Tap a name to see it. Every picture is from the game.", "สนามละ 18 หลุม เสียงนก ลม และน้ำอัดจากของจริง แตะชื่อเพื่อดูภาพ ทุกภาพมาจากในเกม", "每座都有 18 洞，鸟声、风声和水声都是真实录音。点名字就能看，图片全部来自游戏画面。", "每座都有 18 洞，鳥聲、風聲和水聲都是真實錄音。點名字就能看，圖片全部來自遊戲畫面。", "各18ホール。鳥の声、風、水の音は本物の録音です。名前をタップすると見られます。写真はすべてゲーム内の画面です。", "Masing-masing 18 hole, dengan rekaman asli burung, angin, dan air. Ketuk nama untuk melihatnya. Semua gambar berasal dari dalam game."],
   cCourse: ["Course", "สนาม", "球场", "球場", "コース", "Lapangan"],
   cPar: ["Par", "พาร์", "标准杆", "標準桿", "パー", "Par"],
   cM: ["Metres", "เมตร", "米", "公尺", "メートル", "Meter"],
