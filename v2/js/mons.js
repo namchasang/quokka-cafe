@@ -43,7 +43,7 @@ float hairs(vec3 p,float h,out float id){vec3 i=floor(p),f=fract(p)-.5;id=h31(i)
 const inkH=new T3.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:T3.BackSide,skinning:true});inkH.__keep=1;inkH.onBeforeCompile=s=>{s.vertexShader='attribute float aI;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*aI*.42;');s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor*.16;');};inkH.customProgramCacheKey=()=>'inkH';
 /* ---------- names, sizes, habits: h = height in metres, sp = speed, mv = attack kind, fly = hover height ---------- */
 const L=M.L={
- capy:{th:'เห็ดคาปี้',en:'Capy Mushroom',pack:1,h:1.05,mv:'puff',c:'#9fd67a',sp:2},bee:{th:'ผึ้งน้ำหวาน',en:'Honeybee',pack:1,h:.95,mv:'dive',fly:.75,c:'#ffcf4a',sp:3.2},
+ capy:{th:'เห็ดแคป',en:'Capy Mushroom',pack:1,h:1.05,mv:'puff',c:'#9fd67a',sp:2},bee:{th:'ผึ้งน้ำหวาน',en:'Honeybee',pack:1,h:.95,mv:'dive',fly:.75,c:'#ffcf4a',sp:3.2},
  scuttler:{th:'กิ้งก่าทราย',en:'Sand-Scuttler',pack:1,h:.78,mv:'dive',c:'#e08a4a',sp:3.4},bandicoot:{th:'แบนดิคูตดินเหลือง',en:'Yellow-Clay Bandicoot',h:.95,mv:'rush',c:'#e0b055',sp:3.4},
  wombat:{th:'วอมแบตพุ่มไม้',en:'Bush-Wombat',pack:1,h:1.15,mv:'puff',c:'#d9833a',sp:2},bcrab:{th:'ปูเพรียงปะการัง',en:'Barnacle-Crab',h:.95,mv:'rush',c:'#ff8a6a',sp:2.6},
  glider:{th:'จิงโจ้บินใบยูคา',en:'Leaf-Glider',h:.95,mv:'dive',fly:.95,c:'#a6d95a',sp:3.4},echidna:{th:'ตัวกินมดหลังมอส',en:'Moss-Back Echidna',h:.98,mv:'puff',c:'#8fb04a',sp:1.8},koala:{th:'โคอาลาเปลือกเหล็ก',en:'Ironbark Koala-Guard',h:2.1,mv:'puff',c:'#7ef0a0',sp:2.4,elite:1},

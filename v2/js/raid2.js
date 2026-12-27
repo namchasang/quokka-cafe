@@ -45,7 +45,7 @@ const set0=Q.raidSet;Q.raidSet=w=>{if(w.r2)tidy(w);const hp=set0(w),t=TUNE[w.id]
 /* do something t seconds from now, on the clock of the fight */
 const later=(r,t,f)=>r.L.push([r.t+t,f]);
 /* whom the boss looks at: the player, or the friend who is calling it */
-const foe=r=>{const co=Q.coFoe&&Q.coFoe(r);if(co)return co;const k=r.taunt>0&&r.pals.find(p=>p.role==='tank'&&!(p.down>0));/* or the Guardian who walks beside the one who is played */return k||(r.kt>0&&Q.buddy?Q.buddy:P);};
+const foe=r=>{const co=Q.coFoe&&Q.coFoe(r);if(co)return co;const k=r.taunt>0&&r.pals.find(p=>p.role==='tank'&&!(p.down>0));/* or the Guardian who walks beside the one who is played */return r.kt>0&&Q.buddy?Q.buddy:k||P;};
 /* tick: burns and winds, they never make a wound */const hurt=(r,d,name,tick)=>{const h=G.hp,c=r.cast;if(name)r.cast=name;const y=Q.hurtMe(d,r.m,tick);if(G.hp<h-.01){took(r,name||c,h-G.hp);r.self+=h-G.hp;}r.cast=c;return y;};
 const took=(r,n,v)=>{r.st.by[n]=(r.st.by[n]||0)+v;if(r.st.cur&&!r.st.cur.hit){r.st.cur.hit=1;r.st.hit++;}};
 const begin=(r,n)=>{r.cast=n;r.st.n++;r.st.cur={n,hit:0};};
@@ -216,8 +216,8 @@ function palHit(r,t,n,id){if(t.st==='dead'||r.w.rend)return;Q.hurtMob(t,n,false,
 /* whatever of the boss stands between the eye and the player turns to glass, so nobody loses sight of the hero or of the rings on the ground */
 function glass(r,dt){const m=r.m,q=m.m,g=q.G&&q.G.g,me=q.body.children[1];if(!g||!q.mat||!me)return;const b=g.boundingBox||(g.computeBoundingBox(),g.boundingBox),s=q.S*.42,cs=Math.cos(m.yaw),sn=Math.sin(m.yaw),ax=(b.max.x-b.min.x)*s,ay=Math.max(.4,(b.max.y-b.min.y)*s),az=(b.max.z-b.min.z)*s,cy=m.y+q.body.position.y+(b.max.y+b.min.y)*q.S/2,L=(x,y,z)=>{const u=x-m.x,v=z-m.z;return[(u*cs-v*sn)/ax,(y-cy)/ay,(u*sn+v*cs)/az];},E=L(C.position.x,C.position.y,C.position.z);let n=0;for(const h of[.3,1,1.6]){const e=L(P.x,P.y+h,P.z),x=e[0]-E[0],y=e[1]-E[1],z=e[2]-E[2],a=x*x+y*y+z*z,h2=E[0]*x+E[1]*y+E[2]*z,D=h2*h2-a*(E[0]*E[0]+E[1]*E[1]+E[2]*E[2]-1);if(D>0){const k=(-h2-Math.sqrt(D))/a;if(k>0&&k<.96)n++;}}
  r.gl=clamp((r.gl||0)+(n?dt*5:-dt*4),0,1);const on=r.gl>.01&&m.st!=='dead';q.mat.transparent=on;q.mat.opacity=on?1-.68*r.gl:1;me.renderOrder=on?8:0;if(on&&r.gl>.35)q.body.children[2].visible=false;}
-/* a Guardian beside the leader: every now and then the boss is his */
-function wardenStep(w,r,dt){r.kt=Math.max(0,(r.kt||0)-dt);if(!Q.isWarden||!Q.isWarden()||!w.raidOn||w.rend||w.U||G.hp<=0)return;if(r.kc==null)r.kc=by(w,[8,9,10]);r.kc-=dt;if(r.kc>0||r.taunt>0)return;r.kc=by(w,[17,19,21]);r.kt=by(w,[5.5,5,4.5]);Q.guardCall(r.kt);}
+/* a Guardian beside the leader: the boss is his */
+function wardenStep(w,r,dt){r.kt=Math.max(0,(r.kt||0)-dt);if(!Q.isWarden||!Q.isWarden()||!w.raidOn||w.rend||w.U||G.hp<=0)return;/* he holds it from the first moment to the last (Paul, 27 Dec); the shout is only heard now and then */r.kt=1;if(Q.buddy)Q.buddy.tnt=Q.G.T+1;r.kc=(r.kc==null?1.2:r.kc)-dt;if(r.kc>0)return;r.kc=16;Q.guardCall(1);}
 /* the partner's hands: a little health back when it is needed */
 function healStep(r,dt){const w=r.w,B=Q.buddy;r.heal-=dt;if(r.heal>0||!w.raidOn||w.rend||G.hp<=0||G.hp>by(w,[62,55,48])||!B)return;r.heal=by(w,[15,18,22]);const v=by(w,[18,15,12]);G.hp=Math.min(100,G.hp+v);Q.bars();Q.pop(P.x,P.y+1.8,P.z,'+'+Math.round(v*Q.st().HP/100),'he');Q.snd.play('heal');r.healed=(r.healed||0)+1;if(!window.__fast&&Q.kit(B.a.id).heal){B.a.cast('spring');B.lock=.9;}for(let i=0;i<16;i++)Q.fx(P.x+(Math.random()-.5),P.y+Math.random()*.6,P.z+(Math.random()-.5),0,1+Math.random()*1.6,0,{k:'star',s:.13,l:1,g:0,c:'#8dffce'});}
 

@@ -39,17 +39,18 @@ Q.map({id:'fern',gates:[[1.5,56],[-53,-3],[57,15.4]],th:'Fern Falls',sub:'น้
    if(VI.length)K.creeper(w,VI);w.solid(-9,36,1.6);w.solid(9.2,32.9,1.6);w.solid(-7.4,35.6,1.2);w.solid(7.6,33.1,1.0);}
   /* bridge */K.bridge(w,B,-4,9.4,-11.2,7.6,{w:2.3,arch:.75});for(const [x,z] of[[-3.6,7.9],[-11.8,9.2]])K.lampPost(B,GL,w,x,z);
   /* the pub */pubOut(w,B,GL,moss);
-  /* ferns, tree ferns, trees */
-  const TF=[[-5,44,3.4,1],[7,40,2.8,.9],[-7,28,3.8,1.1],[5.6,26,3,.9],[8,17,3.6,1.05],[-3.6,16.6,2.6,.85],[-19,10,3.6,1.1],[-24,6,2.8,.9],[-28.6,-4,3.8,1.1],[-30,-13,3.2,1],[-25,-16,3.8,1.05],[-4.4,-10,3.4,1],[-6.6,-17,4.2,1.15],[-2,-22,3.4,1],[26,3,3.2,1],[30,16,3.8,1.1],[21,14,2.8,.9],[-33,7,3.6,1],[-12,30,3.6,1.05],[13,30,3.8,1.1],[-13,44,3.6,1],[13,45,3.4,1],[38,4,3.6,1],[27,-8,3.4,1],[-40,-10,4,1.1],[4,-15,3,.9]].filter(q=>dP(q[0],q[1])>1.9&&dS(q[0],q[1])>2.8);K.treeFerns(w,TF);
+  /* ferns, tree ferns, trees: none through the boards of the terrace, nor with its crown among the sails */
+  const onDk=(x,z)=>{for(const [a,b] of[[0,0],[1.7,0],[-1.7,0],[0,1.7],[0,-1.7],[1.2,1.2],[-1.2,1.2],[1.2,-1.2],[-1.2,-1.2]])for(const f of w.decks){const y=f(x+a,z+b);if(y!=null&&Math.hypot(x-15,z+8)<17)return true;}return false;};
+  const TF=[[-5,44,3.4,1],[7,40,2.8,.9],[-7,28,3.8,1.1],[5.6,26,3,.9],[8,17,3.6,1.05],[-3.6,16.6,2.6,.85],[-19,10,3.6,1.1],[-24,6,2.8,.9],[-28.6,-4,3.8,1.1],[-30,-13,3.2,1],[-25,-16,3.8,1.05],[-4.4,-10,3.4,1],[-6.6,-17,4.2,1.15],[-2,-22,3.4,1],[26,3,3.2,1],[30,16,3.8,1.1],[21,14,2.8,.9],[-33,7,3.6,1],[-12,30,3.6,1.05],[13,30,3.8,1.1],[-13,44,3.6,1],[13,45,3.4,1],[38,4,3.6,1],[27,-8,3.4,1],[-40,-10,4,1.1],[4,-15,3,.9]].filter(q=>dP(q[0],q[1])>1.9&&dS(q[0],q[1])>2.8&&!onDk(q[0],q[1]));K.treeFerns(w,TF);
   K.scatter(w,Q.q?230:330,52,41,(x,z)=>{const p=dP(x,z),s=dS(x,z);if(p<1.7||s<2.6||dPool(x,z)<8.4||Math.hypot(x-15,z+8.6)<10||w.h(x,z)<.1)return 0;return sst(7,2,Math.min(p,s))*.75+.10;}).forEach(q=>{q[3]=.65+r()*.75;fern.push(q);});
   K.ferns(w,fern);moss.push(...K.scatter(w,150,46,77,(x,z)=>{const s=Math.min(dS(x,z)-2.4,dPool(x,z)-8);return dP(x,z)<1.6||s<.1||Math.hypot(x-15,z+8.6)<9||w.h(x,z)<.05?0:sst(4,.3,s);}).map(q=>{q[1]-=.06;q[3]=.35+r()*.55;return q;}));K.moss(w,moss);
   mush.push(...K.scatter(w,34,44,13,(x,z)=>{const p=dP(x,z);return p<1.7||p>4||dS(x,z)<2.6||w.h(x,z)<.1?0:.6;}).map(q=>{q[3]=.6+r()*.8;return q;}));K.mushrooms(w,mush,GL);
-  const L=[['gum',-15,38,1.35],['gum',14,36,1.3],['gum',-17,16,1.5],['fir',22,24,1.3],['gum',34,-4,1.5],['willow',-24,17,1.1],['gum',-34,16,1.4],['fir',-34,-16,1.2],['gum',2,-20,1.2],['teatree',-28,8,1],['maple',25,-3,.95],['maple',21,-20,1.05],['jacaranda',5,-9,.85],['gum',38,20,1.45],['fir',-20,38,1.2],['bush',9.5,10,.8],['bush',4.2,20,.7],['bush',-9,14.5,.8],['bush',21,3,.7],['bush',7,-2.5,.7]].filter(q=>dP(q[1],q[2])>2.2);
+  const L=[['gum',-15,38,1.35],['gum',14,36,1.3],['gum',-17,16,1.5],['fir',22,24,1.3],['gum',34,-4,1.5],['willow',-24,17,1.1],['gum',-34,16,1.4],['fir',-34,-16,1.2],['gum',2,-20,1.2],['teatree',-28,8,1],['maple',25,-3,.95],['maple',21,-20,1.05],['jacaranda',5,-9,.85],['gum',38,20,1.45],['fir',-20,38,1.2],['bush',9.5,10,.8],['bush',4.2,20,.7],['bush',-9,14.5,.8],['bush',21,3,.7],['bush',7,-2.5,.7]].filter(q=>dP(q[1],q[2])>2.2&&!onDk(q[1],q[2]));
   K.ring(L,Q.q?34:46,50,72,['gum','fir','gum','teatree','fir'],3,1.2,1.9,(x,z)=>dP(x,z)>3&&dS(x,z)>4);for(let i=0;i<13;i++){const x=-44+i*7+(r()-.5)*4;L.push([['fir','gum','fir'][i%3],x,cl(x)-6-r()*7,1.0+r()*.6]);}K.trees(w,L);
   K.shafts(w,[[-20,15,-12,16,4,.35,-.25],[-12,16,-14,17,3,.3,-.2],[-26,15,-6,16,3.5,.35,-.2],[-3,13,26,14,3,.35,-.2],[4,13,30,14,2.4,.35,-.2],[-6,13,12,13,3,.3,-.2],[3,14,40,15,3,.35,-.2]],{c:'#f3ffc9',a:.024});
   K.motes(w,{c:'#e9ffb0',n:90,s:.075,blink:1,b:34});K.motes(w,{c:'#ffffff',n:60,s:.045,a:.5});
   /* signs and ways on */K.gate(w,B,1.5,56,'columbus','COLUMBUS|TOWN',{sx:4.2,sz:54.5,ry:-.2,act:'ไป Columbus Town'});K.gate(w,B,-53,-3,'tlow','MILL LAKE|Lv 1-5',{sx:-51.4,sz:-6,ry:1.4,act:'ไป Mill Lake'});K.gate(w,B,57,15.4,'timber','TIMBER|TOWN',{sx:55.4,sz:12.2,ry:-1.4,act:'ไป Timber Town'});
-  K.sign(w,B,'ADVENTURER PUB|กาแฟร้อน เตียงนุ่ม เรื่องเล่าไม่หมด',5.6,w.h(5.6,8.6)+1.5,8.6,-.15,{posts:1,w:2.8});w.solid(5.6,8.6,.5);
+  /* no board before the pub: its name stands over the door (Paul, 27 Dec) */
   R.build();B.finish(w);K.glows(w,GL);
   w.spot({x:-24.6,z:-10.6,r:2.4,label:'ชมน้ำตก',ic:'see',act:()=>Q.view([-20,2.4,-6],[-15,4.4,-28],'น้ำตก Fern Falls','มอสพวกนี้ชุ่มน้ำตลอดปี ตกดึกเห็ดจะเรืองแสงทั้งหุบเขา')});
  },intro:w=>Q.intro&&Q.intro(w)});
@@ -187,7 +188,7 @@ const lkD=(x,z)=>Math.hypot((x-40)/90,(z+86)/62.5),CAN=[[-9,60],[-9,-34]],PLZ=[-
 const RD=[curve([[-13,73],[-14.2,66],[-9.5,60],[-1,55],[3.4,46],[3.4,36]],30),[[3.4,38],[3.4,6]],[[-62,6],[52,6]],[[3.4,22],[46,22]],[[24,6],[24,-20]],[[24,6],[24,38]],[[46,-21],[46,36]],[[-6,-19],[56,-19]],[[-37,6],[-37,34],[-54,42]],[[-54,42],[-62,46]],curve([[46,33],[53,38],[61,41]],14)];
 const inPlaza=(x,z)=>Math.max(Math.abs(x-PLZ[0]),Math.abs(z-PLZ[1]),(Math.abs(x-PLZ[0])+Math.abs(z-PLZ[1]))*.7071)-14.5,quayZ=x=>-86+62.5*Math.sqrt(Math.max(0,1-((x-40)/90)**2));
 const dR=(x,z)=>{let m=inPlaza(x,z);for(const L of RD)m=Math.min(m,segD(x,z,L)-2.2);if(x>-7&&x<58&&z<-16&&z>-24)m=Math.min(m,Math.abs(z+20)-3.6);return m;};
-Q.map({id:'columbus',steep:.8,cliffNo:(x,z)=>z>34&&z<76&&x>-60&&x<58,gates:[[-13,73,2.8],[61,41,3],[-57.4,42.4]],relief:{dp:dR,mossy:0,near:2,pads:[[-26.6,64.2,4.2,null,4]],roads:[{w:3.4,bl:7,L:[[-14.4,61],[-14.2,67],[-13,73.5]]}]},tall:[[76,-66,17,46],[-37,4,4,30]],th:'Columbus Town',sub:'เมืองหลักริมทะเลสาบ ศาลากลางเรือนกระจก',W:330,R:88,cx:0,cz:14,seed:12,WL:0,seg:270,wade:.35,run:6.6,camD:5.8,goal:'<b>เมืองหลัก</b> เดินลงไปที่จัตุรัสนาฬิกา หรือแวะท่าเรือ',
+Q.map({id:'columbus',steep:.8,cliffNo:(x,z)=>z>34&&z<76&&x>-60&&x<58,gates:[[-13,73,2.8],[61,41,3],[-57.4,42.4]],relief:{dp:dR,mossy:0,near:2,pads:[[-26.6,64.2,4.2,null,4]].concat(/* every house on the slopes stands on its own level terrace */[[-84,40],[-92,28],[-86,58],[86,14],[86,46],[-80,-14],[-34,72],[36,64],[48,58]].map(q=>[q[0],q[1],4.9,null,6])),roads:[{w:3.4,bl:7,L:[[-14.4,61],[-14.2,67],[-13,73.5]]}]},tall:[[76,-66,17,46],[-37,4,4,30]],th:'Columbus Town',sub:'เมืองหลักริมทะเลสาบ ศาลากลางเรือนกระจก',W:330,R:88,cx:0,cz:14,seed:12,WL:0,seg:270,wade:.35,run:6.6,camD:5.8,goal:'<b>เมืองหลัก</b> เดินลงไปที่จัตุรัสนาฬิกา หรือแวะท่าเรือ',
  H:(x,z)=>{const k=lkD(x,z);let h=2.05+(fbm(x*.03,z*.03)-.45)*1.2;const town=sst(-70,-60,x)*sst(66,56,x)*sst(47,38,z);h=mix(h,2.05,town);
   h+=8.2*sst(43,62,z)*sst(-60,-20,x)*sst(50,18,x);h+=Math.pow(Math.max(0,-62-x),1.28)*.62+Math.pow(Math.max(0,x-66),1.22)*.55*sst(-60,-6,z)+Math.pow(Math.max(0,z-66),1.2)*.42;h+=(fbm(x*.02+9,z*.02)-.4)*22*sst(70,130,Math.hypot(x*.9,z-10));
   const s=lkD(x,z);h=mix(-4.6,h,sst(.935,1.0,s));if(z<-86)h=mix(h,-4.6+(s>1?Math.pow((s-1)*60,1.05)*1.1+6:0),sst(-86,-110,z));
@@ -1756,5 +1757,12 @@ const q0=Q.setQ;Q.setQ=i=>{q0(i);if(LUX.iv){const sh=Q.sun.shadow;if(sh.mapSize.
 /* the fire is never still */
 const s0=Q.step;Q.step=dt=>{s0(dt);if(LUX.iv){const T=Q.U.uT.value;LU.ivK.value.y=1+.10*Math.sin(T*8.7)+.07*Math.sin(T*21.3+1)+.05*Math.sin(T*37.1);}};
 })();
+
+}catch(e){setTimeout(()=>{throw e;});}
+
+;/* ===== js/foot.js ===== */
+try{
+/* nothing hangs in the air: where the ground falls away under a corner, the stone foot of the house goes down to it */
+(()=>{const K=Q.K,DEF={house:[5.6,6],home:[8,7],villa:[7.6,6.4],shop:[5.4,6]};for(const f in DEF){const h=K[f];if(!h)continue;K[f]=(w,B,x,z,ry,o)=>{const r=h(w,B,x,z,ry,o),O=o||{},W=O.w||DEF[f][0],D=O.d||DEF[f][1],c=Math.cos(ry),s=Math.sin(ry),y=O.y==null?w.h(x,z):O.y;let lo=y;for(const a of[-.5,-.25,0,.25,.5])for(const b of[-.5,0,.5])lo=Math.min(lo,w.h(x+a*W*c+b*D*s,z-a*W*s+b*D*c));if(lo<y-.22){const t=y+.02,d=t-lo+.5;B.at(x,t-d/2,z,ry,1,e=>e.box(K.mat('ashlar'),W+.16,d,D+.16,0,0,0,{c:'#bdb39d'}));}return r;};}})();
 
 }catch(e){setTimeout(()=>{throw e;});}
