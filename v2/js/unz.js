@@ -1,0 +1,15 @@
+/* Large shape files (alisa/, folk/, people/, mon/) travel packed: NAME=UNZ("..."). The words are deflate in base64 and give back the very same JSON; nothing is lost.
+   Loaded before everything else. Written small and plain so that it runs at once, also on phones that have no DecompressionStream. */
+window.UNZ=(()=>{'use strict';
+const D=new Uint8Array(128);'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c,i)=>{D[c.charCodeAt(0)]=i;});
+const b64=s=>{let n=s.length;while(n&&s.charCodeAt(n-1)===61)n--;const u=new Uint8Array(n*3>>2);let o=0,i=0;for(;i+3<n;i+=4){const v=D[s.charCodeAt(i)]<<18|D[s.charCodeAt(i+1)]<<12|D[s.charCodeAt(i+2)]<<6|D[s.charCodeAt(i+3)];u[o++]=v>>16;u[o++]=v>>8;u[o++]=v;}if(n-i>1){const v=D[s.charCodeAt(i)]<<18|D[s.charCodeAt(i+1)]<<12|(n-i>2?D[s.charCodeAt(i+2)]<<6:0);u[o++]=v>>16;if(n-i>2)u[o++]=v>>8;}return u;};
+const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],CO=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+/* a table as wide as the longest word: every entry holds symbol*16+length */
+const tab=L=>{let m=1;const c=new Uint16Array(17),x=new Uint16Array(17);for(let i=0;i<L.length;i++){c[L[i]]++;if(L[i]>m)m=L[i];}c[0]=0;for(let i=1;i<17;i++)x[i]=x[i-1]+c[i-1]<<1;const T=new Uint16Array(1<<m);for(let i=0;i<L.length;i++){const l=L[i];if(!l)continue;let k=x[l]++,r=0;for(let j=0;j<l;j++){r=r<<1|k&1;k>>=1;}for(;r<T.length;r+=1<<l)T[r]=i<<4|l;}return[T,(1<<m)-1];};
+const inflate=(s,size)=>{const o=new Uint8Array(size);let p=0,b=0,n=0,q=0,last=0;const bits=k=>{while(n<k){b|=s[p++]<<n;n+=8;}const v=b&(1<<k)-1;b>>>=k;n-=k;return v;};
+ while(!last){last=bits(1);const t=bits(2);if(!t){b=n=0;const l=s[p]|s[p+1]<<8;p+=4;o.set(s.subarray(p,p+l),q);q+=l;p+=l;continue;}let A,B;
+  if(t===1){const L=new Uint8Array(288);L.fill(8,0,144);L.fill(9,144,256);L.fill(7,256,280);L.fill(8,280);A=tab(L);B=tab(new Uint8Array(30).fill(5));}
+  else{const a=bits(5)+257,d=bits(5)+1,c=bits(4)+4,C=new Uint8Array(19);for(let i=0;i<c;i++)C[CO[i]]=bits(3);const[T,M]=tab(C),L=new Uint8Array(a+d);for(let i=0;i<a+d;){while(n<7){b|=s[p++]<<n;n+=8;}const e=T[b&M],y=e>>4;b>>>=e&15;n-=e&15;if(y<16)L[i++]=y;else{const w=y===16?L[i-1]:0;let r=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);while(r--)L[i++]=w;}}A=tab(L.subarray(0,a));B=tab(L.subarray(a));}
+  const T=A[0],M=A[1],U=B[0],N=B[1];for(;;){while(n<15){b|=s[p++]<<n;n+=8;}const e=T[b&M],y=e>>4;b>>>=e&15;n-=e&15;if(y<256){o[q++]=y;continue;}if(y===256)break;const l=LB[y-257]+bits(LE[y-257]);while(n<15){b|=s[p++]<<n;n+=8;}const f=U[b&N],z=f>>4;b>>>=f&15;n-=f&15;let g=DB[z]+bits(DE[z]);let w=q-g;for(let i=0;i<l;i++)o[q++]=o[w++];}}
+ return o;};
+return(size,t)=>JSON.parse(new TextDecoder().decode(inflate(b64(t),size)));})();
