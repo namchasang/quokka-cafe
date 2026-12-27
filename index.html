@@ -52,7 +52,7 @@ main{display:grid}
 .quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 60%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}
 .quokka .play{background:var(--sun)}.quokka .play:hover{background:#ffd66e}
 /* not out yet */
-.next{display:grid}.g .soon{margin-top:12px;font-weight:600;font-size:18px;color:var(--sun)}
+.next{display:grid}
 /* foot */
 footer{position:relative;background:#12394a;color:#fff;overflow:hidden}
 footer img{width:100%;height:clamp(220px,34vw,460px);object-fit:cover;object-position:50% 45%}
@@ -108,11 +108,12 @@ main{grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:minmax(max(360px,50
 <div class="do"><a class="play" href="https://kip-the-barista.netlify.app/" target="_blank" rel="noopener" aria-label="Play the demo: Kip the Barista" data-n="Kip the Barista"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="demo">Play the demo</span></a><span class="st" data-t="ds">Free demo</span></div>
 <div class="ln"><a href="https://namchasang.itch.io/kip-the-barista" target="_blank" rel="noopener"><span data-t="full">Full game on itch.io</span><svg class="out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div></div>
 </article>
-<!-- Not out yet. When a game has its link: give it the same .do row (Play button) as the others. -->
 <div class="next">
 <article class="g tennis" id="tennis">
-<div class="pic"><img src="img/games/tennis.webp" width="640" height="360" loading="lazy" alt=""></div>
-<div class="tx"><h2>Roo Racket Online</h2><p data-t="t">Create your player, climb the rankings and play tennis with friends online.</p><p class="soon" data-t="soon">Coming soon</p></div>
+<a class="pic" href="https://roo-racket-online.ra14105.workers.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/games/tennis.webp" width="640" height="360" loading="lazy" alt=""></a>
+<div class="tx"><h2>Roo Racket Online</h2><p data-t="t">Create your player, climb the rankings and play tennis with friends online.</p>
+<div class="do"><a class="play" href="https://roo-racket-online.ra14105.workers.dev/" target="_blank" rel="noopener" aria-label="Play: Roo Racket Online" data-n="Roo Racket Online"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play</span></a><span class="st" data-t="gs">Free</span></div>
+</div>
 </article>
 </div>
 </main>
