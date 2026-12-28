@@ -56,6 +56,15 @@ p{margin:0;text-wrap:pretty}html:lang(ja) :is(h1,h2,h3,dt),html:lang(zh) :is(h1,
 .steps li{display:grid;grid-template-columns:44px 1fr;gap:16px}
 .steps b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--disc);color:#fff;border:3px solid #fff;box-shadow:0 0 0 1.5px #d9a94a,0 3px 8px rgba(16,34,10,.25);font:500 20px/1 var(--head)}
 .steps p{margin-top:2px}
+/* on the TV: the course on the wall, the club in the hand */
+.tv{background:var(--pale);padding:72px 0 80px}.tv+.courses{padding-top:72px}
+.tv .wrap{display:grid;gap:36px}
+.set{position:relative;margin:0;padding:0 9% 0 0}
+.set .scr{padding:8px 8px 14px;background:#12211a;border-radius:10px;box-shadow:0 18px 36px rgba(23,48,58,.28)}.set .scr img{width:100%;height:auto;border-radius:4px}
+.set::before{content:"";position:absolute;left:24%;width:42%;bottom:-14px;height:8px;border-radius:4px;background:#12211a}
+.set .rem{position:absolute;right:0;bottom:-34px;width:27%;border:4px solid #10231a;border-radius:18px;box-shadow:0 14px 28px rgba(23,48,58,.34);overflow:hidden;transform:rotate(3deg)}.set .rem img{width:100%;height:auto}
+.tv .steps{margin-top:32px}.tv .steps p,.tv .txt>p{color:var(--soft)}
+.tv .steps a{color:var(--ink);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
 /* courses: a scorecard */
 .courses{padding:0 0 80px}
 .courses h2+p{margin-top:12px;max-width:62ch}
@@ -93,6 +102,7 @@ footer h2{font-size:20px;color:#fff}
 footer p{margin-top:16px;font-size:14px;color:#b7c8b4}
 @media (min-width:900px){
 .friends{padding:96px 0 104px}.friends .wrap{grid-template-columns:1.3fr 1fr;gap:64px;align-items:center}
+.tv{padding:104px 0 112px}.tv+.courses{padding-top:104px}.tv .wrap{grid-template-columns:1fr 1.35fr;gap:72px;align-items:center}.tv .set{order:2}.set .rem{border-width:6px;border-radius:26px}
 .score{display:grid;grid-template-columns:1.25fr 1fr;align-items:stretch}.view{position:static;border-radius:8px 0 0 8px;display:flex;flex-direction:column}.view .pic{flex:1;aspect-ratio:auto;min-height:380px}.view figcaption{padding:18px 24px 22px}.view .ab{min-height:0}
 .cap{border-radius:0 8px 0 0}.sheet .row:last-child{border-radius:0 0 8px 0}.sheet .cap:first-child{border-radius:0 8px 0 0}
 .how .wrap{grid-template:'p h' .52fr 'p s' 1fr/auto 1fr;gap:28px 88px;max-width:920px}.how h2{grid-area:h;align-self:end}.how .phone{grid-area:p;width:280px}.how .steps{grid-area:s;align-content:start}
@@ -122,6 +132,12 @@ footer p{margin-top:16px;font-size:14px;color:#b7c8b4}
 <figure class="photo"><img src="img/friends.webp" width="1460" height="900" loading="lazy" alt="A girl, Kip the quokka, a kangaroo, a koala, a wombat and a man in golf outfits on a green in front of a hillside of azaleas and a waterfall"></figure>
 <div class="txt"><h2 id="fr" data-t="frH">Open a room, send the link, tee off</h2><p data-t="frP">Everyone makes their own golfer and picks an outfit. Or play as Kip the quokka, a koala, a wombat or a kangaroo.</p>
 <ol class="steps"><li><b>1</b><div><h3 data-t="s1h">Open a room</h3><p data-t="s1">Choose Play with friends, then the course and how many holes.</p></div></li><li><b>2</b><div><h3 data-t="s2h">Send the link</h3><p data-t="s2">Friends tap it and land in your room. One room takes up to four devices.</p></div></li><li><b>3</b><div><h3 data-t="s3h">Play the round</h3><p data-t="s3">Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.</p></div></li></ol></div>
+</div></section>
+
+<section class="tv" aria-labelledby="tvh"><div class="wrap">
+<div class="txt"><h2 id="tvh" data-t="tvH">Play it on the TV, with your phone as the club</h2><p data-t="tvP">The course fills the TV and everyone plays from their own phone. Up to four golfers, nothing to install.</p>
+<ol class="steps"><li><b>1</b><div><h3 data-t="t1h">Open it on the TV</h3><p><a href="https://joygolf.pages.dev/tv">joygolf.pages.dev/tv</a></p><p data-t="t1">If the TV’s own browser cannot show 3D, mirror a tablet or a computer to it.</p></div></li><li><b>2</b><div><h3 data-t="t2h">Scan the code</h3><p data-t="t2">Point the phone’s camera at the TV. Someone without a phone can play on yours.</p></div></li><li><b>3</b><div><h3 data-t="t3h">Swing</h3><p data-t="t3">Tap or hold the button. You can also swing the phone like a club: hold it tight and stand clear of each other.</p></div></li></ol></div>
+<figure class="set"><div class="scr"><img id="tvs" src="img/tv-en.webp" width="1280" height="720" loading="lazy" alt="The game on a TV: a kangaroo at the top of the swing on a tee between tall pines, with the scores of three players"></div><div class="rem"><img id="tvr" src="img/tvp-en.webp" width="520" height="1067" loading="lazy" alt="The phone: the club, a pad for aiming and the orange swing button"></div></figure>
 </div></section>
 
 <section class="courses lawn" aria-labelledby="co"><div class="wrap">
@@ -161,6 +177,14 @@ const LANGS = ['en', 'th', 'zh', 'tw', 'ja', 'id'], W = {
   s2: ["Friends tap it and land in your room. One room takes up to four devices.", "เพื่อนแตะลิงก์แล้วเข้าห้องได้ทันที ห้องหนึ่งเล่นได้สูงสุด 4 เครื่อง", "朋友点一下就进到你的房间，一个房间最多四台设备。", "朋友點一下就進到你的房間，一個房間最多四台裝置。", "友だちがタップすれば、そのまま部屋へ。1部屋に最大4台まで入れます。", "Teman tinggal mengetuk dan langsung masuk. Satu ruang menampung sampai empat perangkat."],
   s3h: ["Play the round", "ออกรอบ", "开始比赛", "開始比賽", "ラウンド開始", "Main bersama"],
   s3: ["Take turns and watch every swing. If you are in the same place, two to four people can pass one phone around.", "ผลัดกันตี เห็นวงสวิงและลูกของทุกคน ถ้าอยู่ที่เดียวกัน ใช้เครื่องเดียวส่งต่อกันได้ 2 ถึง 4 คน", "轮流挥杆，每个人的球都看得到。如果坐在一起，二到四人传着一台手机也能玩。", "輪流揮桿，每個人的球都看得到。如果坐在一起，二到四人傳著一台手機也能玩。", "順番に打ち、みんなのスイングを見守ります。同じ場所にいるなら、1台を2〜4人で回して遊べます。", "Bergiliran memukul sambil melihat ayunan semua orang. Kalau sedang bersama, satu ponsel bisa dipakai bergantian oleh dua sampai empat orang."],
+  tvH: ["Play it on the TV, with your phone as the club", "เล่นบนทีวี ใช้มือ⁠ถือแทนไม้กอล์ฟ", "在电视上玩，手机就是球杆", "在電視上玩，手機就是球桿", "テレビの大画面で、ス⁠マ⁠ホ⁠がクラブになる", "Main di TV, ponselmu jadi stiknya"],
+  tvP: ["The course fills the TV and everyone plays from their own phone. Up to four golfers, nothing to install.", "สนามขึ้นเต็มจอทีวี แต่ละคนเล่นจากมือถือตัวเอง ได้สูงสุด 4 คน ไม่ต้องติดตั้งอะไร", "球场铺满电视，每个人用自己的手机打球。最多四人，无需安装。", "球場鋪滿電視，每個人用自己的手機打球。最多四人，無需安裝。", "コースはテレビいっぱいに映り、操作は自分のスマホから。最大4人、インストール不要です。", "Lapangan memenuhi layar TV dan tiap orang main dari ponselnya sendiri. Sampai empat pemain, tanpa instal."],
+  t1h: ["Open it on the TV", "เปิดบนทีวี", "在电视上打开", "在電視上打開", "テレビで開く", "Buka di TV"],
+  t1: ["If the TV’s own browser cannot show 3D, mirror a tablet or a computer to it.", "ถ้าเบราว์เซอร์ของทีวีแสดงภาพ 3 มิติไม่ได้ ให้ส่งจอจากแท็บเล็ตหรือคอมขึ้นทีวีแทน", "如果电视自带的浏览器显示不了 3D，就把平板或电脑投屏到电视。", "如果電視內建的瀏覽器顯示不了 3D，就把平板或電腦投影到電視。", "テレビのブラウザで3Dが表示できないときは、タブレットやパソコンの画面をテレビに映してください。", "Kalau peramban TV tidak bisa menampilkan 3D, cerminkan layar tablet atau komputer ke TV."],
+  t2h: ["Scan the code", "สแกนโค้ด", "扫码", "掃碼", "コードを読み取る", "Pindai kodenya"],
+  t2: ["Point the phone’s camera at the TV. Someone without a phone can play on yours.", "ส่องกล้องมือถือไปที่ทีวี คนที่ไม่มีมือถือเล่นร่วมเครื่องกับเราได้", "用手机相机对准电视。没有手机的人可以用你的手机一起玩。", "用手機相機對準電視。沒有手機的人可以用你的手機一起玩。", "スマホのカメラをテレビに向けるだけ。スマホのない人は、あなたのスマホで一緒に遊べます。", "Arahkan kamera ponsel ke TV. Yang tidak punya ponsel bisa main di ponselmu."],
+  t3h: ["Swing", "สวิง", "挥杆", "揮桿", "スイング", "Ayunkan"],
+  t3: ["Tap or hold the button. You can also swing the phone like a club: hold it tight and stand clear of each other.", "แตะหรือกดปุ่มค้าง หรือจะเหวี่ยงมือถือเหมือนไม้กอล์ฟก็ได้ จับให้แน่นและยืนห่างกันไว้", "点按或长按按钮，也可以像挥杆一样挥动手机。请握紧手机，彼此站开一点。", "點按或長按按鈕，也可以像揮桿一樣揮動手機。請握緊手機，彼此站開一點。", "ボタンをタップか長押し。スマホをクラブのように振ることもできます。しっかり握り、周りの人と離れて振ってください。", "Ketuk atau tahan tombolnya. Ponsel juga bisa diayun seperti stik: pegang erat dan beri jarak satu sama lain."],
   coH: ["Twelve courses, from the Sydney cliffs to the Swiss Alps", "12 สนาม จากหน้าผาซิดนีย์ถึงเทือกเขาแอลป์", "十二座球场，从悉尼海崖到瑞士阿尔卑斯", "十二座球場，從雪梨海崖到瑞士阿爾卑斯", "シドニーの断崖からスイスアルプスまで、12コース", "Dua belas lapangan, dari tebing Sydney sampai Alpen Swiss"],
   coP: ["Eighteen holes each, with real recordings of birds, wind and water. Tap a name to see it. Every picture is from the game.", "สนามละ 18 หลุม เสียงนก ลม และน้ำอัดจากของจริง แตะชื่อเพื่อดูภาพ ทุกภาพมาจากในเกม", "每座都有 18 洞，鸟声、风声和水声都是真实录音。点名字就能看，图片全部来自游戏画面。", "每座都有 18 洞，鳥聲、風聲和水聲都是真實錄音。點名字就能看，圖片全部來自遊戲畫面。", "各18ホール。鳥の声、風、水の音は本物の録音です。名前をタップすると見られます。写真はすべてゲーム内の画面です。", "Masing-masing 18 hole, dengan rekaman asli burung, angin, dan air. Ketuk nama untuk melihatnya. Semua gambar berasal dari dalam game."],
   cCourse: ["Course", "สนาม", "球场", "球場", "コース", "Lapangan"],
@@ -211,7 +235,7 @@ const row = (tag, cls, a) => { const e = document.createElement(tag); e.classNam
 function sheet() { const S = $('#sheet'); S.textContent = ''; const cap = row('div', 'row cap', ['', W.cCourse[L], W.cPar[L], W.cM[L]]); S.append(cap); let g = -1; COURSES.forEach((c, i) => { if (c[2] !== g) { g = c[2]; const h = document.createElement('div'); h.className = 'grp'; h.textContent = W[g ? 'cAu' : 'cWo'][L]; S.append(h); } const b = row('button', 'row', [null, c[1], c[3], c[4].toLocaleString('en-AU')]); b.type = 'button'; b.setAttribute('aria-pressed', i === at); b.onclick = () => show(i); S.append(b); }); }
 function show(i) { at = i; const c = COURSES[i], P = $('#pic'); $$('#sheet button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#cn').textContent = c[1]; $('#cr').textContent = c[5][L]; $('#cb').textContent = c[6][L];
   if (P.dataset.id === c[0]) return; P.dataset.id = c[0]; const im = new Image(1120, 700); im.alt = c[1]; im.onload = () => { if (P.dataset.id !== c[0]) return; P.append(im); im.offsetWidth; im.className = 'on'; setTimeout(() => { while (P.children.length > 1 && P.lastChild.className === 'on') P.firstChild.remove(); }, 400); }; im.src = `img/c-${c[0]}.jpg`; }
-function lang(l, keep) { L = Math.max(0, LANGS.indexOf(l)); document.documentElement.lang = { zh: 'zh-Hans', tw: 'zh-Hant-TW' }[l] || LANGS[L]; $$('[data-t]').forEach(e => { e.textContent = W[e.dataset.t][L]; }); document.title = W.title[L]; $('#lang').value = LANGS[L]; $('#phone').src = `img/play-${l === 'th' ? 'th' : 'en'}.webp`; sheet(); show(at); if (keep) try { localStorage.setItem('qw-lang', l); } catch {} }
+function lang(l, keep) { L = Math.max(0, LANGS.indexOf(l)); document.documentElement.lang = { zh: 'zh-Hans', tw: 'zh-Hant-TW' }[l] || LANGS[L]; $$('[data-t]').forEach(e => { e.textContent = W[e.dataset.t][L]; }); document.title = W.title[L]; $('#lang').value = LANGS[L]; for (const [i, n] of [['#phone', 'play'], ['#tvs', 'tv'], ['#tvr', 'tvp']]) $(i).src = `img/${n}-${l === 'th' ? 'th' : 'en'}.webp`; sheet(); show(at); if (keep) try { localStorage.setItem('qw-lang', l); } catch {} }
 $('#lang').onchange = e => lang(e.target.value, 1);
 let was = null; try { was = localStorage.getItem('qw-lang'); } catch {} const n = navigator.language || '';
 lang(LANGS.includes(was) ? was : /^th/i.test(n) ? 'th' : /^zh-(TW|HK|MO|Hant)/i.test(n) ? 'tw' : /^zh/i.test(n) ? 'zh' : /^ja/i.test(n) ? 'ja' : /^(id|in)\b/i.test(n) ? 'id' : 'en');
