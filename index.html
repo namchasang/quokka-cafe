@@ -48,6 +48,7 @@ main{display:grid}
 .do{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
 .play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;background:#fff;color:var(--ink);font-weight:600;font-size:18px;text-decoration:none;transition:background-color .15s,transform .1s}
 .play:hover{background:var(--sun)}.play:active{transform:scale(.98)}
+.tvb{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor;padding:0 18px}.tvb:hover{background:#fff;color:var(--ink)}
 .st{font-size:15px}
 .ln{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
 .ln a,.more a{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-underline-offset:4px;text-decoration-thickness:1px}.ln a:hover,.more a:hover{text-decoration-thickness:2px}
@@ -101,7 +102,7 @@ main{grid-template-columns:1fr 1fr}.quokka,.hi,.box{grid-column:1/-1}
 <article class="g golf" id="golf">
 <a class="pic" href="https://joygolf.pages.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="golf/img/friends.webp" width="1460" height="900" alt=""></a>
 <div class="tx"><h2>Joy Golf</h2><p data-t="g">Fourteen courses. Open a room, send the link and tee off with friends.</p>
-<div class="do"><a class="play" href="https://joygolf.pages.dev/" target="_blank" rel="noopener" aria-label="Play: Joy Golf" data-n="Joy Golf"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play</span></a><span class="st" data-t="gs">Free</span></div>
+<div class="do"><a class="play" href="https://joygolf.pages.dev/" target="_blank" rel="noopener" aria-label="Play: Joy Golf" data-n="Joy Golf"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play</span></a><a class="play tvb" href="https://joygolf.pages.dev/tv" target="_blank" rel="noopener" aria-label="Play on TV: Joy Golf" data-n="Joy Golf"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/></svg><span data-t="tv">Play on TV</span></a><span class="st" data-t="gs">Free</span></div>
 <div class="ln"><a href="golf/"><span data-t="about">About the game</span></a></div></div>
 </article>
 <article class="g tennis" id="tennis">
@@ -158,6 +159,7 @@ const T={
 "v1a":["About Version 1", "รู้จัก Version 1", "第一版介绍", "第一版介紹", "バージョン1の紹介", "Tentang Versi 1"],
 "qs":["Free, early version, in Thai", "เล่นฟรี เวอร์ชันแรกเริ่ม", "免费，早期版本，仅泰语", "免費，早期版本，僅泰語", "無料・早期版・タイ語のみ", "Gratis, versi awal, bahasa Thai"],
 "g":["Fourteen courses. Open a room, send the link and tee off with friends.", "14 สนาม เปิดห้อง ส่งลิงก์ แล้วออกรอบกับเพื่อน", "十四座球场。开个房间，发出链接，和朋友一起开球。", "十四座球場。開個房間，傳出連結，和朋友一起開球。", "全14コース。部屋を作ってリンクを送れば、友だちと一緒にラウンドできます。", "Empat belas lapangan. Buka ruang, kirim tautan, lalu main bareng teman."],
+"tv":["Play on TV", "เล่นบนทีวี", "在电视上玩", "在電視上玩", "テレビでプレイ", "Main di TV"],
 "gs":["Free", "เล่นฟรี", "免费", "免費", "無料", "Gratis"],
 "r":["Drive around Australia and rescue the animals on the road.", "ขับรถเที่ยวรอบออสเตรเลีย และช่วยสัตว์ป่าบนถนน", "开车环游澳大利亚，救助路上的动物。", "開車環遊澳洲，救助路上的動物。", "オーストラリアをドライブして、道路の動物たちを助けよう。", "Berkendara keliling Australia dan selamatkan satwa di jalan."],
 "rs":["13 road trips free", "เล่นฟรี 13 เส้นทาง", "13 条路线免费", "13 條路線免費", "13ルート無料", "13 rute gratis"],
