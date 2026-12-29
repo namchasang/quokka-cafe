@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;background:#1a0d12;color:#fff1e4;font:400 17px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:600 16px/1.3 Anuphan,"Noto Sans Thai",sans-serif;color:#fff1e4;background:rgba(58,20,34,.82);border:0;border-radius:14px;min-height:46px;padding:11px 16px;cursor:pointer;text-align:start}button:focus-visible{outline:3px solid #ffb35c;outline-offset:2px}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#1a0d12}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#1a0d12}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0;display:flex;gap:8px;align-items:center}
 #top button{min-height:42px;padding:8px 13px;font-size:15px;flex:none}
 #hb{flex:1;min-width:60px;max-width:300px;height:12px;border-radius:8px;background:rgba(40,12,22,.7);overflow:hidden;margin-inline-end:auto}#hb i{display:block;height:100%;width:20%;border-radius:8px;background:#ff5c8e;transition:width .6s}#hb.up{outline:2px solid #ffc3d4}
@@ -44,4 +44,7 @@ button{font:600 16px/1.3 Anuphan,"Noto Sans Thai",sans-serif;color:#fff1e4;backg
 <div id="quit" role="dialog" aria-modal="true" aria-labelledby="q9" hidden><div><b id="q9" data-en="Leave tonight?">ออกจากคืนนี้ไหม</b><p data-en="You will go back to the first page, and tonight starts over from the door.">จะกลับไปหน้าแรก แล้วคืนนี้จะเริ่มใหม่ตั้งแต่หน้าประตู</p><div><button id="stay" data-en="Keep playing">เล่นต่อ</button><button id="out" data-en="Exit">ออก</button></div></div></div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="g18" hidden><div><i aria-hidden="true">18+</i><b id="g18" data-en="Are you 18 or older?">คุณอายุ 18 ปีขึ้นไปหรือเปล่า</b><p data-en="Drink or Dare is a flirting game for adults.">Drink or Dare เป็นเกมจีบสาว มีบทเกี้ยวพาราสีสำหรับผู้ใหญ่</p><div><button id="g_y" data-en="Yes, I am 18 or older">ใช่ อายุ 18 ปีขึ้นไป</button><a id="g_n" href="../" data-en="No, take me back">ยังไม่ถึง พากลับ</a></div></div></div>
 <div id="fade"></div>
-<div id="load">กำลังเปิดไฟในร้าน…</div><script src="pub.js"></script></body></html>
+<div id="load">กำลังเปิดไฟในร้าน…</div><script>
+/* say what is wrong instead of waiting for ever */
+{const L=document.getElementById('load'),en=!/^th/i.test(navigator.language||'')&&document.documentElement.dataset.pub;if(en)L.textContent='Turning on the lights…';const say=(a,b)=>{if(!L.hidden)L.textContent=en?b:a;};addEventListener('error',e=>{if(e.target===window||!e.target.tagName)say('เปิดไม่สำเร็จ ลองเปิดใหม่ หรือใช้เบราว์เซอร์อื่น ('+(e.message||'')+')','This did not open. Reload the page or try another browser. ('+(e.message||'')+')');else if(e.target.tagName==='SCRIPT')say('โหลดไฟล์เกมไม่ครบ ลองเปิดใหม่อีกครั้ง','Some game files did not load. Reload the page.');},true);const c=document.createElement('canvas');if(!(c.getContext('webgl2')))say('อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้ ลองใช้เบราว์เซอร์อื่น','This device cannot show 3D pictures. Try another browser.');}
+</script><script src="pub.js"></script></body></html>
