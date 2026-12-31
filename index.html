@@ -53,7 +53,7 @@ main{display:grid}
 .ln{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
 .ln a,.more a{display:inline-flex;align-items:center;gap:5px;min-height:44px;text-underline-offset:4px;text-decoration-thickness:1px}.ln a:hover,.more a:hover{text-decoration-thickness:2px}
 /* caption colours */
-.quokka{--c:#0e5f73}.golf{--c:#3f6f29;--at:50% 95%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}.drink{--c:#4a1030;--at:62% 38%}
+.quokka{--c:#0e5f73}.roadtrip{--c:#234e42;--at:50% 65%}.golf{--c:#3f6f29;--at:50% 95%}.roo{--c:#a8431a;--at:50% 65%}.magpie{--c:#9c1f2e}.kip{--c:#5f3a22;--at:50% 40%}.tennis{--c:#17508a}.drink{--c:#4a1030;--at:62% 38%}
 /* the first screen is Quokka alone: upright, picture above and words below; sideways, the words lie on the picture */
 .quokka{position:relative;min-height:100vh;min-height:100svh}.quokka .pic{--at:51% 100%;min-height:300px}.quokka h2{font-size:clamp(28px,7.4vw,46px)}
 .quokka .tx{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -76,7 +76,7 @@ footer img{width:100%;height:clamp(220px,34vw,460px);object-fit:cover;object-pos
 .box summary svg{flex:none;transition:transform .2s}.box[open] summary svg{transform:rotate(180deg)}
 .box+*,footer{border-top:1px solid rgba(255,255,255,.16)}
 @media (min-width:640px){
-main{grid-template-columns:1fr 1fr}.quokka,.hi,.box{grid-column:1/-1}
+main{grid-template-columns:1fr 1fr}.quokka,.hi,.box,.roadtrip{grid-column:1/-1}
 .g:not(.quokka) .pic{flex:none;min-height:0;height:clamp(200px,30vw,520px)}.g:not(.quokka) .tx{flex:1}
 .box .in{grid-template-columns:repeat(2,1fr)}.box .g .pic{height:clamp(150px,21vw,400px)!important}}
 @media (min-width:640px) and (max-width:899px){.box .tx{padding:16px 16px 12px}.box h2{font-size:21px}.box .play{padding:0 14px;font-size:16px}}
@@ -99,6 +99,12 @@ main{grid-template-columns:1fr 1fr}.quokka,.hi,.box{grid-column:1/-1}
 <div class="ln"><a href="play/"><span data-t="v1">Play Version 1 (café on Rottnest)</span></a><a href="quokka/"><span data-t="v1a">About Version 1</span></a><a href="https://namchasang.itch.io/quokka-cafe" target="_blank" rel="noopener">itch.io<svg class="out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><a href="https://playdeck.me/th/games/quokka-cafe-and-friends-y9uvg" target="_blank" rel="noopener">PlayDeck<svg class="out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div></div>
 </article>
 <div class="hi" id="games"><h1 data-t="h1">All our games, playable in your browser</h1><p data-t="sub">Pick one and play. Start free, on a phone or a computer.</p></div>
+<article class="g roadtrip" id="roadtrip">
+<a class="pic" href="https://one-more-road-online.ra14105.workers.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/games/roadtrip.webp" width="1600" height="900" loading="lazy" alt=""></a>
+<div class="tx"><h2>One More Road Online</h2><p data-t="roadtrip">Drive Highway 1 around Australia. Choose the same leg as your friends to see their cars online.</p>
+<div class="do"><a class="play" href="https://one-more-road-online.ra14105.workers.dev/" target="_blank" rel="noopener" aria-label="Play: One More Road Online" data-n="One More Road Online"><svg width="15" height="17" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M2 1.6v16.8L17 10z"/></svg><span data-t="play">Play</span></a><span class="st" data-t="gs">Free</span></div>
+</div>
+</article>
 <article class="g golf" id="golf">
 <a class="pic" href="https://joygolf.pages.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="golf/img/friends.webp" width="1460" height="900" alt=""></a>
 <div class="tx"><h2>Joy Golf</h2><p data-t="g">Fourteen courses. Open a room, send the link and tee off with friends.</p>
@@ -154,6 +160,7 @@ const T={
 "sub":["Pick one and play. Start free, on a phone or a computer.", "เลือกเกมแล้วกดเล่นได้เลย เริ่มเล่นฟรี ทั้งมือถือและคอมพิวเตอร์", "选一款就能玩，手机和电脑都能免费开始。", "選一款就能玩，手機和電腦都能免費開始。", "好きなゲームを選んですぐプレイ。スマホでもパソコンでも無料で始められます。", "Pilih satu dan langsung main. Mulai gratis, di ponsel atau komputer."],
 "mg":["More games", "เกมอื่น ๆ", "更多游戏", "更多遊戲", "ほかのゲーム", "Game lainnya"],
 "soon":["Coming soon", "เร็ว ๆ นี้", "即将推出", "即將推出", "近日公開", "Segera hadir"],
+"roadtrip":["Drive Highway 1 around Australia. Choose the same leg as your friends to see their cars online.", "ขับรถเที่ยวออสเตรเลียบนทางหลวงหมายเลข 1 เลือกช่วงเดียวกับเพื่อนเพื่อเจอกันบนถนน", "沿澳大利亚1号公路自驾，和朋友选择同一路段就能看到彼此的车。", "沿澳洲1號公路自駕，和朋友選擇同一路段就能看到彼此的車。", "オーストラリアの国道1号をドライブ。友だちと同じ区間を選ぶと、お互いの車が見えます。", "Jelajahi Australia lewat Highway 1. Pilih ruas yang sama dengan teman untuk melihat mobil mereka."],
 "t":["Create your player, climb the rankings and play tennis with friends online.", "สร้างตัวละครของคุณเอง ไต่อันดับ และเล่นเทนนิสกับเพื่อนออนไลน์", "创建自己的球员，冲击排名，和朋友在线打网球。", "創建自己的球員，挑戰排名，和朋友線上打網球。", "自分だけの選手を作ってランキングを上がり、友だちとオンラインでテニスをしよう。", "Buat pemainmu sendiri, naiki peringkat, dan main tenis online bareng teman."],
 "play":["Play", "เล่นเลย", "开始玩", "開始玩", "プレイ", "Main"],
 "demo":["Play the demo", "เล่นเดโม", "玩试玩版", "玩試玩版", "体験版をプレイ", "Main demo"],
