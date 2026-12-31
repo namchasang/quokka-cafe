@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<title>One More Road · Google sign-in</title>
+<p>Returning to <a href="https://one-more-road-online.ra14105.workers.dev/">One More Road</a>…</p>
+<script>
+const code = new URL(location.href).searchParams.get('code');
+history.replaceState(null, '', '/roadtrip-auth/');
+const next = new URL('https://one-more-road-online.ra14105.workers.dev/auth/callback');
+if (code) next.searchParams.set('code', code);
+location.replace(next.href);
+</script></html>
